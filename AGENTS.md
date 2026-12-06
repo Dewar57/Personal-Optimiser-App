@@ -1,0 +1,91 @@
+# AGENTS.md — Personal Optimization Engine
+
+Single-user, local-first PWA that estimates energy expenditure (TDEE) and
+circadian phase from daily logs and turns them into prioritized, honestly
+qualified recommendations. Owner and only user: Kuba.
+
+Full decisions, data model and milestones: `docs/spec.md`. Read it before any
+non-trivial change. If a task conflicts with the spec, stop and say so instead
+of improvising.
+
+## Stack
+
+- Vite + React + TypeScript (strict), PWA
+- Dexie.js (IndexedDB) for storage; no backend, no accounts, no cloud
+- Zod for every persisted record and every import/export
+- Vitest for tests; PapaParse for CSV
+- Recharts for standard trend charts; hand-written SVG (or visx) for the 24h timeline
+
+## Commands
+
+```bash
+npm run dev         # local dev server
+npm run typecheck   # tsc --noEmit
+npm run test        # vitest run
+npm run lint
+```
+
+A task is done only when `typecheck`, `test` and `lint` all pass.
+
+## Layout
+
+```text
+src/engines/     pure TS math (energy, circadian, caffeine, load, strength); no React,
+                 no DOM, no Dexie, no Date.now()
+src/storage/     Dexie schema, repositories, migrations, import/export
+src/adapters/    convert sources (manual form, CSV, Apple Health XML) to engine inputs
+src/components/  React UI; renders engine output, never computes physiology
+src/types/       shared types, including Reading / Estimate
+fixtures/        golden data; never edit by hand
+tools/           one-off scripts (fixture generation etc.)
+```
+
+## Hard rules
+
+1. **Engines are pure functions.** Inputs in, outputs out. Current time and
+   config are passed as arguments. Every engine function has unit tests.
+2. **No bare physiological numbers.** Anything estimated is an
+   `Estimate<T>` carrying `quality`, `confidence`, `algorithmVersion` and,
+   where meaningful, a `range`. The UI shows the range and confidence.
+3. **Data quality is explicit.** Every input value carries
+   `quality: 'measured' | 'estimated' | 'assumed'` and a `source`.
+   Missing data stays `null` with `source: 'missing'`; it is never silently
+   filled with a plausible number.
+4. **Algorithm changes are versioned.** Changing a formula or constant that
+   affects stored or displayed estimates requires a new `algorithmVersion`
+   string and an entry in `docs/spec.md` → *Algorithm changelog*.
+5. **Legacy parity first.** The TDEE port must reproduce
+   `fixtures/legacy-tdee-golden.json` within 1e-6 under
+   `algorithmVersion: 'legacy-ewma-v0'` before any improvement is made.
+   Improvements ship as a new version, side by side.
+6. **No scores dressed up as physiology.** No "recovery 73 %", no
+   "optimal window" claims without a cited basis. Prefer statements relative
+   to the user's own baseline ("HRV 14 % below 28-day baseline").
+7. **Recommendation ≠ physiological law.** Recommendation copy states the
+   evidence level (`high | moderate | low | unknown`). Do not reintroduce:
+   "0.8 g/kg fat for testosterone", "diet break every 8–12 weeks" as a rule,
+   7700 kcal/kg presented as anything but an approximation; supplement or
+   adaptogen efficacy claims; "biological age" outputs. The minimum-fat
+   constant (0.8 g/kg) is allowed as a nutritional constraint, labelled as such.
+8. **Scope.** Do not add anything listed under *Out of scope for 1.0* in
+   `docs/spec.md` (wearable APIs, backend, gram-level macro logging,
+   melatonin, supplement or nootropic recommendations, cycle module)
+   without an explicit request.
+9. **Storage changes** need a Dexie schema version bump and a migration test.
+10. **Dependencies**: ask before adding any runtime dependency not in *Stack*.
+
+## Style
+
+- Identifiers and UI strings in English; units always explicit in names
+  (`weightKg`, `intakeKcal`, `durationMin`).
+- Dates as ISO `YYYY-MM-DD` strings for days; times as `HH:mm` local plus the
+  day's IANA time zone. Never rely on the host time zone inside engines.
+- Small commits, one concern each. Commit message: imperative, ≤ 72 chars.
+
+## Working with multiple AI tools
+
+- This file is the single source of truth for every coding agent.
+  `CLAUDE.md` only imports it.
+- Plans go into `docs/plans/<yyyy-mm-dd>-<topic>.md` before large changes.
+- Reviews compare the diff against `docs/spec.md` and these rules, and list
+  findings; the reviewer does not rewrite the code.

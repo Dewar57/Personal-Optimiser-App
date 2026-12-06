@@ -1,0 +1,3976 @@
+{
+  "meta": {
+    "source": "Trenda legacy index.html MathEngine (executed verbatim)",
+    "algorithmVersion": "legacy-ewma-v0",
+    "generatedAt": "2026-12-06T00:36:00.304Z",
+    "defaultConfig": {
+      "baselineCals": 2500,
+      "calFloor": 1500,
+      "alpha": 0.1,
+      "outlierThreshold": 0.015,
+      "baseFatPerKg": 1,
+      "minFatPerKg": 0.8,
+      "bulkFatPerKg": 1.2,
+      "bulkTrainFatPerKg": 1,
+      "energyDensity": 7700
+    },
+    "note": "Numbers rounded to 6 decimals. Port must match within 1e-6 before any algorithm change."
+  },
+  "processEWMA": {
+    "maintenance_flat": {
+      "input": [
+        {
+          "date": "2026-01-05",
+          "wt": 80.1,
+          "cal": 2500,
+          "training": true,
+          "waist": 85
+        },
+        {
+          "date": "2026-01-06",
+          "wt": 79.6,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-01-07",
+          "wt": 80,
+          "cal": 2500,
+          "training": true
+        },
+        {
+          "date": "2026-01-08",
+          "wt": 80.4,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-01-09",
+          "wt": 80.4,
+          "cal": 2500,
+          "training": true
+        },
+        {
+          "date": "2026-01-10",
+          "wt": 79.8,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-01-11",
+          "wt": 80.1,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-01-12",
+          "wt": 80.2,
+          "cal": 2500,
+          "training": true,
+          "waist": 85
+        },
+        {
+          "date": "2026-01-13",
+          "wt": 79.9,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-01-14",
+          "wt": 80.4,
+          "cal": 2500,
+          "training": true
+        },
+        {
+          "date": "2026-01-15",
+          "wt": 80,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-01-16",
+          "wt": 80,
+          "cal": 2500,
+          "training": true
+        },
+        {
+          "date": "2026-01-17",
+          "wt": 79.7,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-01-18",
+          "wt": 79.9,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-01-19",
+          "wt": 79.8,
+          "cal": 2500,
+          "training": true,
+          "waist": 85
+        },
+        {
+          "date": "2026-01-20",
+          "wt": 79.7,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-01-21",
+          "wt": 80,
+          "cal": 2500,
+          "training": true
+        },
+        {
+          "date": "2026-01-22",
+          "wt": 79.7,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-01-23",
+          "wt": 79.9,
+          "cal": 2500,
+          "training": true
+        },
+        {
+          "date": "2026-01-24",
+          "wt": 80.2,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-01-25",
+          "wt": 79.8,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-01-26",
+          "wt": 79.8,
+          "cal": 2500,
+          "training": true,
+          "waist": 85
+        },
+        {
+          "date": "2026-01-27",
+          "wt": 79.6,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-01-28",
+          "wt": 79.9,
+          "cal": 2500,
+          "training": true
+        },
+        {
+          "date": "2026-01-29",
+          "wt": 80.1,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-01-30",
+          "wt": 80.2,
+          "cal": 2500,
+          "training": true
+        },
+        {
+          "date": "2026-01-31",
+          "wt": 79.8,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-02-01",
+          "wt": 79.8,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-02-02",
+          "wt": 80.1,
+          "cal": 2500,
+          "training": true,
+          "waist": 85
+        },
+        {
+          "date": "2026-02-03",
+          "wt": 80,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-02-04",
+          "wt": 80.2,
+          "cal": 2500,
+          "training": true
+        },
+        {
+          "date": "2026-02-05",
+          "wt": 79.8,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-02-06",
+          "wt": 80.2,
+          "cal": 2500,
+          "training": true
+        },
+        {
+          "date": "2026-02-07",
+          "wt": 80,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-02-08",
+          "wt": 80.2,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-02-09",
+          "wt": 80.4,
+          "cal": 2500,
+          "training": true,
+          "waist": 85
+        },
+        {
+          "date": "2026-02-10",
+          "wt": 79.8,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-02-11",
+          "wt": 80.2,
+          "cal": 2500,
+          "training": true
+        },
+        {
+          "date": "2026-02-12",
+          "wt": 79.7,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-02-13",
+          "wt": 79.9,
+          "cal": 2500,
+          "training": true
+        },
+        {
+          "date": "2026-02-14",
+          "wt": 79.9,
+          "cal": 2500,
+          "training": false
+        },
+        {
+          "date": "2026-02-15",
+          "wt": 79.8,
+          "cal": 2500,
+          "training": false
+        }
+      ],
+      "output": [
+        {
+          "date": "2026-01-05",
+          "effectiveCal": 2500,
+          "trendWt": 80.1,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-06",
+          "effectiveCal": 2500,
+          "trendWt": 80.05,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-07",
+          "effectiveCal": 2500,
+          "trendWt": 80.045,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-08",
+          "effectiveCal": 2500,
+          "trendWt": 80.0805,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-09",
+          "effectiveCal": 2500,
+          "trendWt": 80.11245,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-10",
+          "effectiveCal": 2500,
+          "trendWt": 80.081205,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-11",
+          "effectiveCal": 2500,
+          "trendWt": 80.083085,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-12",
+          "effectiveCal": 2500,
+          "trendWt": 80.094776,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2505.746345
+        },
+        {
+          "date": "2026-01-13",
+          "effectiveCal": 2500,
+          "trendWt": 80.075298,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2472.17171
+        },
+        {
+          "date": "2026-01-14",
+          "effectiveCal": 2500,
+          "trendWt": 80.107769,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2430.954539
+        },
+        {
+          "date": "2026-01-15",
+          "effectiveCal": 2500,
+          "trendWt": 80.096992,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2481.859086
+        },
+        {
+          "date": "2026-01-16",
+          "effectiveCal": 2500,
+          "trendWt": 80.087293,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2527.673177
+        },
+        {
+          "date": "2026-01-17",
+          "effectiveCal": 2500,
+          "trendWt": 80.048563,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2535.905859
+        },
+        {
+          "date": "2026-01-18",
+          "effectiveCal": 2500,
+          "trendWt": 80.033707,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2554.315273
+        },
+        {
+          "date": "2026-01-19",
+          "effectiveCal": 2500,
+          "trendWt": 80.010336,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2592.883746
+        },
+        {
+          "date": "2026-01-20",
+          "effectiveCal": 2500,
+          "trendWt": 79.979303,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2605.595371
+        },
+        {
+          "date": "2026-01-21",
+          "effectiveCal": 2500,
+          "trendWt": 79.981372,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2639.035834
+        },
+        {
+          "date": "2026-01-22",
+          "effectiveCal": 2500,
+          "trendWt": 79.953235,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2658.132251
+        },
+        {
+          "date": "2026-01-23",
+          "effectiveCal": 2500,
+          "trendWt": 79.947912,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2653.319026
+        },
+        {
+          "date": "2026-01-24",
+          "effectiveCal": 2500,
+          "trendWt": 79.97312,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2582.987123
+        },
+        {
+          "date": "2026-01-25",
+          "effectiveCal": 2500,
+          "trendWt": 79.955808,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2585.688411
+        },
+        {
+          "date": "2026-01-26",
+          "effectiveCal": 2500,
+          "trendWt": 79.940228,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2577.11957
+        },
+        {
+          "date": "2026-01-27",
+          "effectiveCal": 2500,
+          "trendWt": 79.906205,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2580.407613
+        },
+        {
+          "date": "2026-01-28",
+          "effectiveCal": 2500,
+          "trendWt": 79.905584,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2583.366852
+        },
+        {
+          "date": "2026-01-29",
+          "effectiveCal": 2500,
+          "trendWt": 79.925026,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2531.030166
+        },
+        {
+          "date": "2026-01-30",
+          "effectiveCal": 2500,
+          "trendWt": 79.952523,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2494.92715
+        },
+        {
+          "date": "2026-01-31",
+          "effectiveCal": 2500,
+          "trendWt": 79.937271,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2539.434435
+        },
+        {
+          "date": "2026-02-01",
+          "effectiveCal": 2500,
+          "trendWt": 79.923544,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2535.490991
+        },
+        {
+          "date": "2026-02-02",
+          "effectiveCal": 2500,
+          "trendWt": 79.941189,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2498.941892
+        },
+        {
+          "date": "2026-02-03",
+          "effectiveCal": 2500,
+          "trendWt": 79.947071,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2455.047703
+        },
+        {
+          "date": "2026-02-04",
+          "effectiveCal": 2500,
+          "trendWt": 79.972363,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2426.542933
+        },
+        {
+          "date": "2026-02-05",
+          "effectiveCal": 2500,
+          "trendWt": 79.955127,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2466.888639
+        },
+        {
+          "date": "2026-02-06",
+          "effectiveCal": 2500,
+          "trendWt": 79.979614,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2470.199775
+        },
+        {
+          "date": "2026-02-07",
+          "effectiveCal": 2500,
+          "trendWt": 79.981653,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2451.179798
+        },
+        {
+          "date": "2026-02-08",
+          "effectiveCal": 2500,
+          "trendWt": 80.003488,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2412.061818
+        },
+        {
+          "date": "2026-02-09",
+          "effectiveCal": 2500,
+          "trendWt": 80.043139,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2387.855636
+        },
+        {
+          "date": "2026-02-10",
+          "effectiveCal": 2500,
+          "trendWt": 80.018825,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2421.070073
+        },
+        {
+          "date": "2026-02-11",
+          "effectiveCal": 2500,
+          "trendWt": 80.036943,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2428.963065
+        },
+        {
+          "date": "2026-02-12",
+          "effectiveCal": 2500,
+          "trendWt": 80.003248,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2447.066759
+        },
+        {
+          "date": "2026-02-13",
+          "effectiveCal": 2500,
+          "trendWt": 79.992923,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2485.360083
+        },
+        {
+          "date": "2026-02-14",
+          "effectiveCal": 2500,
+          "trendWt": 79.983631,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2497.824075
+        },
+        {
+          "date": "2026-02-15",
+          "effectiveCal": 2500,
+          "trendWt": 79.965268,
+          "trendCal": 2500,
+          "trendWaist": 85,
+          "tdee": 2542.041667
+        }
+      ]
+    },
+    "deficit_half_kg_week": {
+      "input": [
+        {
+          "date": "2026-01-05",
+          "wt": 85.2,
+          "cal": 2000,
+          "training": true,
+          "waist": 85
+        },
+        {
+          "date": "2026-01-06",
+          "wt": 84.8,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-01-07",
+          "wt": 84.6,
+          "cal": 2000,
+          "training": true
+        },
+        {
+          "date": "2026-01-08",
+          "wt": 84.8,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-01-09",
+          "wt": 85.1,
+          "cal": 2000,
+          "training": true
+        },
+        {
+          "date": "2026-01-10",
+          "wt": 84.8,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-01-11",
+          "wt": 84.6,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-01-12",
+          "wt": 84.4,
+          "cal": 2000,
+          "training": true,
+          "waist": 84.6
+        },
+        {
+          "date": "2026-01-13",
+          "wt": 84.7,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-01-14",
+          "wt": 84,
+          "cal": 2000,
+          "training": true
+        },
+        {
+          "date": "2026-01-15",
+          "wt": 84.6,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-01-16",
+          "wt": 83.9,
+          "cal": 2000,
+          "training": true
+        },
+        {
+          "date": "2026-01-17",
+          "wt": 84.1,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-01-18",
+          "wt": 84.4,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-01-19",
+          "wt": 84.1,
+          "cal": 2000,
+          "training": true,
+          "waist": 84.2
+        },
+        {
+          "date": "2026-01-20",
+          "wt": 83.6,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-01-21",
+          "wt": 84,
+          "cal": 2000,
+          "training": true
+        },
+        {
+          "date": "2026-01-22",
+          "wt": 83.7,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-01-23",
+          "wt": 84.2,
+          "cal": 2000,
+          "training": true
+        },
+        {
+          "date": "2026-01-24",
+          "wt": 83.2,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-01-25",
+          "wt": 84,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-01-26",
+          "wt": 83.1,
+          "cal": 2000,
+          "training": true,
+          "waist": 83.8
+        },
+        {
+          "date": "2026-01-27",
+          "wt": 83.1,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-01-28",
+          "wt": 83,
+          "cal": 2000,
+          "training": true
+        },
+        {
+          "date": "2026-01-29",
+          "wt": 82.8,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-01-30",
+          "wt": 83.7,
+          "cal": 2000,
+          "training": true
+        },
+        {
+          "date": "2026-01-31",
+          "wt": 83.1,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-02-01",
+          "wt": 83.2,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-02-02",
+          "wt": 83.5,
+          "cal": 2000,
+          "training": true,
+          "waist": 83.4
+        },
+        {
+          "date": "2026-02-03",
+          "wt": 82.7,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-02-04",
+          "wt": 82.8,
+          "cal": 2000,
+          "training": true
+        },
+        {
+          "date": "2026-02-05",
+          "wt": 82.6,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-02-06",
+          "wt": 82.3,
+          "cal": 2000,
+          "training": true
+        },
+        {
+          "date": "2026-02-07",
+          "wt": 82.7,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-02-08",
+          "wt": 82.2,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-02-09",
+          "wt": 82.1,
+          "cal": 2000,
+          "training": true,
+          "waist": 83
+        },
+        {
+          "date": "2026-02-10",
+          "wt": 82.9,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-02-11",
+          "wt": 82.7,
+          "cal": 2000,
+          "training": true
+        },
+        {
+          "date": "2026-02-12",
+          "wt": 81.8,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-02-13",
+          "wt": 82.7,
+          "cal": 2000,
+          "training": true
+        },
+        {
+          "date": "2026-02-14",
+          "wt": 81.7,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-02-15",
+          "wt": 82.5,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-02-16",
+          "wt": 82,
+          "cal": 2000,
+          "training": true,
+          "waist": 82.6
+        },
+        {
+          "date": "2026-02-17",
+          "wt": 81.6,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-02-18",
+          "wt": 82,
+          "cal": 2000,
+          "training": true
+        },
+        {
+          "date": "2026-02-19",
+          "wt": 81.3,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-02-20",
+          "wt": 82,
+          "cal": 2000,
+          "training": true
+        },
+        {
+          "date": "2026-02-21",
+          "wt": 82.1,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-02-22",
+          "wt": 81.9,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-02-23",
+          "wt": 81.4,
+          "cal": 2000,
+          "training": true,
+          "waist": 82.2
+        },
+        {
+          "date": "2026-02-24",
+          "wt": 81.9,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-02-25",
+          "wt": 80.9,
+          "cal": 2000,
+          "training": true
+        },
+        {
+          "date": "2026-02-26",
+          "wt": 81.5,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-02-27",
+          "wt": 81.7,
+          "cal": 2000,
+          "training": true
+        },
+        {
+          "date": "2026-02-28",
+          "wt": 81.5,
+          "cal": 2000,
+          "training": false
+        },
+        {
+          "date": "2026-03-01",
+          "wt": 81.2,
+          "cal": 2000,
+          "training": false
+        }
+      ],
+      "output": [
+        {
+          "date": "2026-01-05",
+          "effectiveCal": 2000,
+          "trendWt": 85.2,
+          "trendCal": 2000,
+          "trendWaist": 85,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-06",
+          "effectiveCal": 2000,
+          "trendWt": 85.16,
+          "trendCal": 2000,
+          "trendWaist": 85,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-07",
+          "effectiveCal": 2000,
+          "trendWt": 85.104,
+          "trendCal": 2000,
+          "trendWaist": 85,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-08",
+          "effectiveCal": 2000,
+          "trendWt": 85.0736,
+          "trendCal": 2000,
+          "trendWaist": 85,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-09",
+          "effectiveCal": 2000,
+          "trendWt": 85.07624,
+          "trendCal": 2000,
+          "trendWaist": 85,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-10",
+          "effectiveCal": 2000,
+          "trendWt": 85.048616,
+          "trendCal": 2000,
+          "trendWaist": 85,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-11",
+          "effectiveCal": 2000,
+          "trendWt": 85.003754,
+          "trendCal": 2000,
+          "trendWaist": 85,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-12",
+          "effectiveCal": 2000,
+          "trendWt": 84.943379,
+          "trendCal": 2000,
+          "trendWaist": 84.96,
+          "tdee": 2282.283144
+        },
+        {
+          "date": "2026-01-13",
+          "effectiveCal": 2000,
+          "trendWt": 84.919041,
+          "trendCal": 2000,
+          "trendWaist": 84.96,
+          "tdee": 2265.05483
+        },
+        {
+          "date": "2026-01-14",
+          "effectiveCal": 2000,
+          "trendWt": 84.827137,
+          "trendCal": 2000,
+          "trendWaist": 84.96,
+          "tdee": 2304.549347
+        },
+        {
+          "date": "2026-01-15",
+          "effectiveCal": 2000,
+          "trendWt": 84.804423,
+          "trendCal": 2000,
+          "trendWaist": 84.96,
+          "tdee": 2296.094412
+        },
+        {
+          "date": "2026-01-16",
+          "effectiveCal": 2000,
+          "trendWt": 84.713981,
+          "trendCal": 2000,
+          "trendWaist": 84.96,
+          "tdee": 2398.484971
+        },
+        {
+          "date": "2026-01-17",
+          "effectiveCal": 2000,
+          "trendWt": 84.652583,
+          "trendCal": 2000,
+          "trendWaist": 84.96,
+          "tdee": 2435.636474
+        },
+        {
+          "date": "2026-01-18",
+          "effectiveCal": 2000,
+          "trendWt": 84.627325,
+          "trendCal": 2000,
+          "trendWaist": 84.96,
+          "tdee": 2414.072826
+        },
+        {
+          "date": "2026-01-19",
+          "effectiveCal": 2000,
+          "trendWt": 84.574592,
+          "trendCal": 2000,
+          "trendWaist": 84.884,
+          "tdee": 2405.665544
+        },
+        {
+          "date": "2026-01-20",
+          "effectiveCal": 2000,
+          "trendWt": 84.477133,
+          "trendCal": 2000,
+          "trendWaist": 84.884,
+          "tdee": 2486.098989
+        },
+        {
+          "date": "2026-01-21",
+          "effectiveCal": 2000,
+          "trendWt": 84.42942,
+          "trendCal": 2000,
+          "trendWaist": 84.884,
+          "tdee": 2437.48909
+        },
+        {
+          "date": "2026-01-22",
+          "effectiveCal": 2000,
+          "trendWt": 84.356478,
+          "trendCal": 2000,
+          "trendWaist": 84.884,
+          "tdee": 2492.740181
+        },
+        {
+          "date": "2026-01-23",
+          "effectiveCal": 2000,
+          "trendWt": 84.34083,
+          "trendCal": 2000,
+          "trendWaist": 84.884,
+          "tdee": 2410.466163
+        },
+        {
+          "date": "2026-01-24",
+          "effectiveCal": 2000,
+          "trendWt": 84.226747,
+          "trendCal": 2000,
+          "trendWaist": 84.884,
+          "tdee": 2468.419547
+        },
+        {
+          "date": "2026-01-25",
+          "effectiveCal": 2000,
+          "trendWt": 84.204072,
+          "trendCal": 2000,
+          "trendWaist": 84.884,
+          "tdee": 2465.577592
+        },
+        {
+          "date": "2026-01-26",
+          "effectiveCal": 2000,
+          "trendWt": 84.093665,
+          "trendCal": 2000,
+          "trendWaist": 84.7756,
+          "tdee": 2529.019833
+        },
+        {
+          "date": "2026-01-27",
+          "effectiveCal": 2000,
+          "trendWt": 83.994298,
+          "trendCal": 2000,
+          "trendWaist": 84.7756,
+          "tdee": 2531.11785
+        },
+        {
+          "date": "2026-01-28",
+          "effectiveCal": 2000,
+          "trendWt": 83.894869,
+          "trendCal": 2000,
+          "trendWaist": 84.7756,
+          "tdee": 2588.006065
+        },
+        {
+          "date": "2026-01-29",
+          "effectiveCal": 2000,
+          "trendWt": 83.785382,
+          "trendCal": 2000,
+          "trendWaist": 84.7756,
+          "tdee": 2628.205458
+        },
+        {
+          "date": "2026-01-30",
+          "effectiveCal": 2000,
+          "trendWt": 83.776844,
+          "trendCal": 2000,
+          "trendWaist": 84.7756,
+          "tdee": 2620.384912
+        },
+        {
+          "date": "2026-01-31",
+          "effectiveCal": 2000,
+          "trendWt": 83.709159,
+          "trendCal": 2000,
+          "trendWaist": 84.7756,
+          "tdee": 2569.346421
+        },
+        {
+          "date": "2026-02-01",
+          "effectiveCal": 2000,
+          "trendWt": 83.658243,
+          "trendCal": 2000,
+          "trendWaist": 84.7756,
+          "tdee": 2600.411779
+        },
+        {
+          "date": "2026-02-02",
+          "effectiveCal": 2000,
+          "trendWt": 83.642419,
+          "trendCal": 2000,
+          "trendWaist": 84.63804,
+          "tdee": 2496.370601
+        },
+        {
+          "date": "2026-02-03",
+          "effectiveCal": 2000,
+          "trendWt": 83.548177,
+          "trendCal": 2000,
+          "trendWaist": 84.63804,
+          "tdee": 2490.733541
+        },
+        {
+          "date": "2026-02-04",
+          "effectiveCal": 2000,
+          "trendWt": 83.473359,
+          "trendCal": 2000,
+          "trendWaist": 84.63804,
+          "tdee": 2463.660187
+        },
+        {
+          "date": "2026-02-05",
+          "effectiveCal": 2000,
+          "trendWt": 83.386023,
+          "trendCal": 2000,
+          "trendWaist": 84.63804,
+          "tdee": 2439.294168
+        },
+        {
+          "date": "2026-02-06",
+          "effectiveCal": 2000,
+          "trendWt": 83.277421,
+          "trendCal": 2000,
+          "trendWaist": 84.63804,
+          "tdee": 2549.364751
+        },
+        {
+          "date": "2026-02-07",
+          "effectiveCal": 2000,
+          "trendWt": 83.219679,
+          "trendCal": 2000,
+          "trendWaist": 84.63804,
+          "tdee": 2538.428276
+        },
+        {
+          "date": "2026-02-08",
+          "effectiveCal": 2000,
+          "trendWt": 83.117711,
+          "trendCal": 2000,
+          "trendWaist": 84.63804,
+          "tdee": 2594.585449
+        },
+        {
+          "date": "2026-02-09",
+          "effectiveCal": 2000,
+          "trendWt": 83.01594,
+          "trendCal": 2000,
+          "trendWaist": 84.474236,
+          "tdee": 2689.126904
+        },
+        {
+          "date": "2026-02-10",
+          "effectiveCal": 2000,
+          "trendWt": 83.004346,
+          "trendCal": 2000,
+          "trendWaist": 84.474236,
+          "tdee": 2598.214213
+        },
+        {
+          "date": "2026-02-11",
+          "effectiveCal": 2000,
+          "trendWt": 82.973911,
+          "trendCal": 2000,
+          "trendWaist": 84.474236,
+          "tdee": 2549.392792
+        },
+        {
+          "date": "2026-02-12",
+          "effectiveCal": 2000,
+          "trendWt": 82.85652,
+          "trendCal": 2000,
+          "trendWaist": 84.474236,
+          "tdee": 2582.453513
+        },
+        {
+          "date": "2026-02-13",
+          "effectiveCal": 2000,
+          "trendWt": 82.840868,
+          "trendCal": 2000,
+          "trendWaist": 84.474236,
+          "tdee": 2480.208162
+        },
+        {
+          "date": "2026-02-14",
+          "effectiveCal": 2000,
+          "trendWt": 82.726781,
+          "trendCal": 2000,
+          "trendWaist": 84.474236,
+          "tdee": 2542.187345
+        },
+        {
+          "date": "2026-02-15",
+          "effectiveCal": 2000,
+          "trendWt": 82.704103,
+          "trendCal": 2000,
+          "trendWaist": 84.474236,
+          "tdee": 2454.968611
+        },
+        {
+          "date": "2026-02-16",
+          "effectiveCal": 2000,
+          "trendWt": 82.633693,
+          "trendCal": 2000,
+          "trendWaist": 84.286812,
+          "tdee": 2420.47175
+        },
+        {
+          "date": "2026-02-17",
+          "effectiveCal": 2000,
+          "trendWt": 82.530324,
+          "trendCal": 2000,
+          "trendWaist": 84.286812,
+          "tdee": 2521.424575
+        },
+        {
+          "date": "2026-02-18",
+          "effectiveCal": 2000,
+          "trendWt": 82.477291,
+          "trendCal": 2000,
+          "trendWaist": 84.286812,
+          "tdee": 2546.282117
+        },
+        {
+          "date": "2026-02-19",
+          "effectiveCal": 2000,
+          "trendWt": 82.359562,
+          "trendCal": 2000,
+          "trendWaist": 84.286812,
+          "tdee": 2546.653906
+        },
+        {
+          "date": "2026-02-20",
+          "effectiveCal": 2000,
+          "trendWt": 82.323606,
+          "trendCal": 2000,
+          "trendWaist": 84.286812,
+          "tdee": 2568.988515
+        },
+        {
+          "date": "2026-02-21",
+          "effectiveCal": 2000,
+          "trendWt": 82.301245,
+          "trendCal": 2000,
+          "trendWaist": 84.286812,
+          "tdee": 2468.089664
+        },
+        {
+          "date": "2026-02-22",
+          "effectiveCal": 2000,
+          "trendWt": 82.261121,
+          "trendCal": 2000,
+          "trendWaist": 84.286812,
+          "tdee": 2487.280697
+        },
+        {
+          "date": "2026-02-23",
+          "effectiveCal": 2000,
+          "trendWt": 82.175009,
+          "trendCal": 2000,
+          "trendWaist": 84.078131,
+          "tdee": 2504.552627
+        },
+        {
+          "date": "2026-02-24",
+          "effectiveCal": 2000,
+          "trendWt": 82.147508,
+          "trendCal": 2000,
+          "trendWaist": 84.078131,
+          "tdee": 2421.097365
+        },
+        {
+          "date": "2026-02-25",
+          "effectiveCal": 2000,
+          "trendWt": 82.122558,
+          "trendCal": 2000,
+          "trendWaist": 84.078131,
+          "tdee": 2390.206937
+        },
+        {
+          "date": "2026-02-26",
+          "effectiveCal": 2000,
+          "trendWt": 82.060302,
+          "trendCal": 2000,
+          "trendWaist": 84.078131,
+          "tdee": 2329.186244
+        },
+        {
+          "date": "2026-02-27",
+          "effectiveCal": 2000,
+          "trendWt": 82.024272,
+          "trendCal": 2000,
+          "trendWaist": 84.078131,
+          "tdee": 2329.267619
+        },
+        {
+          "date": "2026-02-28",
+          "effectiveCal": 2000,
+          "trendWt": 81.971845,
+          "trendCal": 2000,
+          "trendWaist": 84.078131,
+          "tdee": 2362.340857
+        },
+        {
+          "date": "2026-03-01",
+          "effectiveCal": 2000,
+          "trendWt": 81.89466,
+          "trendCal": 2000,
+          "trendWaist": 84.078131,
+          "tdee": 2403.106772
+        }
+      ]
+    },
+    "weekend_pattern": {
+      "input": [
+        {
+          "date": "2026-01-05",
+          "wt": 80.2,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-06",
+          "wt": 79.6,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-07",
+          "wt": 79.9,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-08",
+          "wt": 79.6,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-09",
+          "wt": 80.1,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-10",
+          "wt": 79.8,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-01-11",
+          "wt": 79.8,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-01-12",
+          "wt": 79.5,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-13",
+          "wt": 79.6,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-14",
+          "wt": 79.8,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-15",
+          "wt": 79.5,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-16",
+          "wt": 79.4,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-17",
+          "wt": 79.8,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-01-18",
+          "wt": 79.6,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-01-19",
+          "wt": 79.8,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-20",
+          "wt": 79.9,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-21",
+          "wt": 79.4,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-22",
+          "wt": 79.7,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-23",
+          "wt": 79.3,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-24",
+          "wt": 79.6,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-01-25",
+          "wt": 79.4,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-01-26",
+          "wt": 79.7,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-27",
+          "wt": 79.4,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-28",
+          "wt": 79,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-29",
+          "wt": 79.6,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-30",
+          "wt": 79.1,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-31",
+          "wt": 79.6,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-02-01",
+          "wt": 79.4,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-02-02",
+          "wt": 79.1,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-03",
+          "wt": 79.3,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-04",
+          "wt": 78.9,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-05",
+          "wt": 79,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-06",
+          "wt": 79.3,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-07",
+          "wt": 78.7,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-02-08",
+          "wt": 78.6,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-02-09",
+          "wt": 79,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-10",
+          "wt": 79.3,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-11",
+          "wt": 79,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-12",
+          "wt": 79.1,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-13",
+          "wt": 79.1,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-14",
+          "wt": 78.9,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-02-15",
+          "wt": 78.9,
+          "cal": 3100,
+          "training": false
+        }
+      ],
+      "output": [
+        {
+          "date": "2026-01-05",
+          "effectiveCal": 2100,
+          "trendWt": 80.2,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-06",
+          "effectiveCal": 2100,
+          "trendWt": 80.14,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-07",
+          "effectiveCal": 2100,
+          "trendWt": 80.116,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-08",
+          "effectiveCal": 2100,
+          "trendWt": 80.0644,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-09",
+          "effectiveCal": 2100,
+          "trendWt": 80.06796,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-10",
+          "effectiveCal": 3100,
+          "trendWt": 80.041164,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-11",
+          "effectiveCal": 3100,
+          "trendWt": 80.017048,
+          "trendCal": 2290,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-12",
+          "effectiveCal": 2100,
+          "trendWt": 79.965343,
+          "trendCal": 2271,
+          "trendWaist": null,
+          "tdee": 2529.122876
+        },
+        {
+          "date": "2026-01-13",
+          "effectiveCal": 2100,
+          "trendWt": 79.928809,
+          "trendCal": 2253.9,
+          "trendWaist": null,
+          "tdee": 2486.210588
+        },
+        {
+          "date": "2026-01-14",
+          "effectiveCal": 2100,
+          "trendWt": 79.915928,
+          "trendCal": 2238.51,
+          "trendWaist": null,
+          "tdee": 2458.58953
+        },
+        {
+          "date": "2026-01-15",
+          "effectiveCal": 2100,
+          "trendWt": 79.874335,
+          "trendCal": 2224.659,
+          "trendWaist": null,
+          "tdee": 2433.730577
+        },
+        {
+          "date": "2026-01-16",
+          "effectiveCal": 2100,
+          "trendWt": 79.826901,
+          "trendCal": 2212.1931,
+          "trendWaist": null,
+          "tdee": 2477.357519
+        },
+        {
+          "date": "2026-01-17",
+          "effectiveCal": 3100,
+          "trendWt": 79.824211,
+          "trendCal": 2300.97379,
+          "trendWaist": null,
+          "tdee": 2539.621767
+        },
+        {
+          "date": "2026-01-18",
+          "effectiveCal": 3100,
+          "trendWt": 79.80179,
+          "trendCal": 2380.876411,
+          "trendWaist": null,
+          "tdee": 2617.65959
+        },
+        {
+          "date": "2026-01-19",
+          "effectiveCal": 2100,
+          "trendWt": 79.801611,
+          "trendCal": 2352.78877,
+          "trendWaist": null,
+          "tdee": 2532.893631
+        },
+        {
+          "date": "2026-01-20",
+          "effectiveCal": 2100,
+          "trendWt": 79.81145,
+          "trendCal": 2327.509893,
+          "trendWaist": null,
+          "tdee": 2456.604268
+        },
+        {
+          "date": "2026-01-21",
+          "effectiveCal": 2100,
+          "trendWt": 79.770305,
+          "trendCal": 2304.758904,
+          "trendWaist": null,
+          "tdee": 2464.943841
+        },
+        {
+          "date": "2026-01-22",
+          "effectiveCal": 2100,
+          "trendWt": 79.763275,
+          "trendCal": 2284.283013,
+          "trendWaist": null,
+          "tdee": 2406.449457
+        },
+        {
+          "date": "2026-01-23",
+          "effectiveCal": 2100,
+          "trendWt": 79.716947,
+          "trendCal": 2265.854712,
+          "trendWaist": null,
+          "tdee": 2386.804512
+        },
+        {
+          "date": "2026-01-24",
+          "effectiveCal": 3100,
+          "trendWt": 79.705252,
+          "trendCal": 2349.269241,
+          "trendWaist": null,
+          "tdee": 2480.12406
+        },
+        {
+          "date": "2026-01-25",
+          "effectiveCal": 3100,
+          "trendWt": 79.674727,
+          "trendCal": 2424.342317,
+          "trendWaist": null,
+          "tdee": 2564.111654
+        },
+        {
+          "date": "2026-01-26",
+          "effectiveCal": 2100,
+          "trendWt": 79.677254,
+          "trendCal": 2391.908085,
+          "trendWaist": null,
+          "tdee": 2528.700489
+        },
+        {
+          "date": "2026-01-27",
+          "effectiveCal": 2100,
+          "trendWt": 79.649529,
+          "trendCal": 2362.717276,
+          "trendWaist": null,
+          "tdee": 2540.83044
+        },
+        {
+          "date": "2026-01-28",
+          "effectiveCal": 2100,
+          "trendWt": 79.584576,
+          "trendCal": 2336.445549,
+          "trendWaist": null,
+          "tdee": 2540.747396
+        },
+        {
+          "date": "2026-01-29",
+          "effectiveCal": 2100,
+          "trendWt": 79.586118,
+          "trendCal": 2312.800994,
+          "trendWaist": null,
+          "tdee": 2507.672656
+        },
+        {
+          "date": "2026-01-30",
+          "effectiveCal": 2100,
+          "trendWt": 79.537507,
+          "trendCal": 2291.520895,
+          "trendWaist": null,
+          "tdee": 2488.905391
+        },
+        {
+          "date": "2026-01-31",
+          "effectiveCal": 3100,
+          "trendWt": 79.543756,
+          "trendCal": 2372.368805,
+          "trendWaist": null,
+          "tdee": 2550.014852
+        },
+        {
+          "date": "2026-02-01",
+          "effectiveCal": 3100,
+          "trendWt": 79.52938,
+          "trendCal": 2445.131925,
+          "trendWaist": null,
+          "tdee": 2605.013367
+        },
+        {
+          "date": "2026-02-02",
+          "effectiveCal": 2100,
+          "trendWt": 79.486442,
+          "trendCal": 2410.618732,
+          "trendWaist": null,
+          "tdee": 2620.51203
+        },
+        {
+          "date": "2026-02-03",
+          "effectiveCal": 2100,
+          "trendWt": 79.467798,
+          "trendCal": 2379.556859,
+          "trendWaist": null,
+          "tdee": 2579.460827
+        },
+        {
+          "date": "2026-02-04",
+          "effectiveCal": 2100,
+          "trendWt": 79.411018,
+          "trendCal": 2351.601173,
+          "trendWaist": null,
+          "tdee": 2542.514744
+        },
+        {
+          "date": "2026-02-05",
+          "effectiveCal": 2100,
+          "trendWt": 79.369916,
+          "trendCal": 2326.441056,
+          "trendWaist": null,
+          "tdee": 2564.26327
+        },
+        {
+          "date": "2026-02-06",
+          "effectiveCal": 2100,
+          "trendWt": 79.362925,
+          "trendCal": 2303.79695,
+          "trendWaist": null,
+          "tdee": 2495.836943
+        },
+        {
+          "date": "2026-02-07",
+          "effectiveCal": 3100,
+          "trendWt": 79.296632,
+          "trendCal": 2383.417255,
+          "trendWaist": null,
+          "tdee": 2655.253249
+        },
+        {
+          "date": "2026-02-08",
+          "effectiveCal": 3100,
+          "trendWt": 79.226969,
+          "trendCal": 2455.07553,
+          "trendWaist": null,
+          "tdee": 2787.727924
+        },
+        {
+          "date": "2026-02-09",
+          "effectiveCal": 2100,
+          "trendWt": 79.204272,
+          "trendCal": 2419.567977,
+          "trendWaist": null,
+          "tdee": 2729.955131
+        },
+        {
+          "date": "2026-02-10",
+          "effectiveCal": 2100,
+          "trendWt": 79.213845,
+          "trendCal": 2387.611179,
+          "trendWaist": null,
+          "tdee": 2666.959618
+        },
+        {
+          "date": "2026-02-11",
+          "effectiveCal": 2100,
+          "trendWt": 79.19246,
+          "trendCal": 2358.850061,
+          "trendWaist": null,
+          "tdee": 2599.263656
+        },
+        {
+          "date": "2026-02-12",
+          "effectiveCal": 2100,
+          "trendWt": 79.183214,
+          "trendCal": 2332.965055,
+          "trendWaist": null,
+          "tdee": 2538.337291
+        },
+        {
+          "date": "2026-02-13",
+          "effectiveCal": 2100,
+          "trendWt": 79.174893,
+          "trendCal": 2309.668549,
+          "trendWaist": null,
+          "tdee": 2516.503562
+        },
+        {
+          "date": "2026-02-14",
+          "effectiveCal": 3100,
+          "trendWt": 79.147404,
+          "trendCal": 2388.701695,
+          "trendWaist": null,
+          "tdee": 2552.853205
+        },
+        {
+          "date": "2026-02-15",
+          "effectiveCal": 3100,
+          "trendWt": 79.122663,
+          "trendCal": 2459.831525,
+          "trendWaist": null,
+          "tdee": 2574.567885
+        }
+      ]
+    },
+    "missing_calorie_run": {
+      "input": [
+        {
+          "date": "2026-01-05",
+          "wt": 80.3,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-06",
+          "wt": 79.8,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-07",
+          "wt": 79.7,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-08",
+          "wt": 79.5,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-09",
+          "wt": 79.6,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-10",
+          "wt": 79.8,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-01-11",
+          "wt": 79.4,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-01-12",
+          "wt": 80.1,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-13",
+          "wt": 79.8,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-14",
+          "wt": 79.8,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-15",
+          "wt": 79.8,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-16",
+          "wt": 79.4,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-17",
+          "wt": 79.7,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-01-18",
+          "wt": 79.7,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-01-19",
+          "wt": 79.4,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-20",
+          "wt": 79.6,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-21",
+          "wt": 79.3,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-22",
+          "wt": 79.3,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-23",
+          "wt": 79.4,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-24",
+          "wt": 79.5,
+          "cal": null,
+          "training": false
+        },
+        {
+          "date": "2026-01-25",
+          "wt": 79.5,
+          "cal": null,
+          "training": false
+        },
+        {
+          "date": "2026-01-26",
+          "wt": 79.1,
+          "cal": null,
+          "training": true
+        },
+        {
+          "date": "2026-01-27",
+          "wt": 78.9,
+          "cal": null,
+          "training": false
+        },
+        {
+          "date": "2026-01-28",
+          "wt": 79.2,
+          "cal": null,
+          "training": true
+        },
+        {
+          "date": "2026-01-29",
+          "wt": 78.8,
+          "cal": null,
+          "training": false
+        },
+        {
+          "date": "2026-01-30",
+          "wt": 79.1,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-31",
+          "wt": 78.9,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-02-01",
+          "wt": 78.7,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-02-02",
+          "wt": 78.8,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-03",
+          "wt": 78.4,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-04",
+          "wt": 78.7,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-05",
+          "wt": 78.7,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-06",
+          "wt": 78.8,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-07",
+          "wt": 78.3,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-02-08",
+          "wt": 78.8,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-02-09",
+          "wt": 78.4,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-10",
+          "wt": 78.3,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-11",
+          "wt": 78.5,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-12",
+          "wt": 78,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-13",
+          "wt": 78.4,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-14",
+          "wt": 78.1,
+          "cal": 3100,
+          "training": false
+        },
+        {
+          "date": "2026-02-15",
+          "wt": 78.3,
+          "cal": 3100,
+          "training": false
+        }
+      ],
+      "output": [
+        {
+          "date": "2026-01-05",
+          "effectiveCal": 2100,
+          "trendWt": 80.3,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-06",
+          "effectiveCal": 2100,
+          "trendWt": 80.25,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-07",
+          "effectiveCal": 2100,
+          "trendWt": 80.195,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-08",
+          "effectiveCal": 2100,
+          "trendWt": 80.1255,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-09",
+          "effectiveCal": 2100,
+          "trendWt": 80.07295,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-10",
+          "effectiveCal": 3100,
+          "trendWt": 80.045655,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-11",
+          "effectiveCal": 3100,
+          "trendWt": 79.98109,
+          "trendCal": 2290,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-12",
+          "effectiveCal": 2100,
+          "trendWt": 79.992981,
+          "trendCal": 2271,
+          "trendWaist": null,
+          "tdee": 2608.721395
+        },
+        {
+          "date": "2026-01-13",
+          "effectiveCal": 2100,
+          "trendWt": 79.973682,
+          "trendCal": 2253.9,
+          "trendWaist": null,
+          "tdee": 2557.849255
+        },
+        {
+          "date": "2026-01-14",
+          "effectiveCal": 2100,
+          "trendWt": 79.956314,
+          "trendCal": 2238.51,
+          "trendWaist": null,
+          "tdee": 2501.06433
+        },
+        {
+          "date": "2026-01-15",
+          "effectiveCal": 2100,
+          "trendWt": 79.940683,
+          "trendCal": 2224.659,
+          "trendWaist": null,
+          "tdee": 2427.957897
+        },
+        {
+          "date": "2026-01-16",
+          "effectiveCal": 2100,
+          "trendWt": 79.886615,
+          "trendCal": 2212.1931,
+          "trendWaist": null,
+          "tdee": 2417.162107
+        },
+        {
+          "date": "2026-01-17",
+          "effectiveCal": 3100,
+          "trendWt": 79.867953,
+          "trendCal": 2300.97379,
+          "trendWaist": null,
+          "tdee": 2496.445897
+        },
+        {
+          "date": "2026-01-18",
+          "effectiveCal": 3100,
+          "trendWt": 79.851158,
+          "trendCal": 2380.876411,
+          "trendWaist": null,
+          "tdee": 2523.801307
+        },
+        {
+          "date": "2026-01-19",
+          "effectiveCal": 2100,
+          "trendWt": 79.806042,
+          "trendCal": 2352.78877,
+          "trendWaist": null,
+          "tdee": 2558.421176
+        },
+        {
+          "date": "2026-01-20",
+          "effectiveCal": 2100,
+          "trendWt": 79.785438,
+          "trendCal": 2327.509893,
+          "trendWaist": null,
+          "tdee": 2534.579059
+        },
+        {
+          "date": "2026-01-21",
+          "effectiveCal": 2100,
+          "trendWt": 79.736894,
+          "trendCal": 2304.758904,
+          "trendWaist": null,
+          "tdee": 2546.121153
+        },
+        {
+          "date": "2026-01-22",
+          "effectiveCal": 2100,
+          "trendWt": 79.693205,
+          "trendCal": 2284.283013,
+          "trendWaist": null,
+          "tdee": 2556.509037
+        },
+        {
+          "date": "2026-01-23",
+          "effectiveCal": 2100,
+          "trendWt": 79.663884,
+          "trendCal": 2265.854712,
+          "trendWaist": null,
+          "tdee": 2510.858134
+        },
+        {
+          "date": "2026-01-24",
+          "effectiveCal": 2100,
+          "trendWt": 79.647496,
+          "trendCal": 2249.269241,
+          "trendWaist": null,
+          "tdee": 2491.77232
+        },
+        {
+          "date": "2026-01-25",
+          "effectiveCal": 2100,
+          "trendWt": 79.632746,
+          "trendCal": 2234.342317,
+          "trendWaist": null,
+          "tdee": 2474.595088
+        },
+        {
+          "date": "2026-01-26",
+          "effectiveCal": 2100,
+          "trendWt": 79.579472,
+          "trendCal": 2220.908085,
+          "trendWaist": null,
+          "tdee": 2470.135579
+        },
+        {
+          "date": "2026-01-27",
+          "effectiveCal": 2100,
+          "trendWt": 79.511524,
+          "trendCal": 2208.817276,
+          "trendWaist": null,
+          "tdee": 2510.122022
+        },
+        {
+          "date": "2026-01-28",
+          "effectiveCal": 2100,
+          "trendWt": 79.480372,
+          "trendCal": 2197.935549,
+          "trendWaist": null,
+          "tdee": 2480.109819
+        },
+        {
+          "date": "2026-01-29",
+          "effectiveCal": 2100,
+          "trendWt": 79.412335,
+          "trendCal": 2188.141994,
+          "trendWaist": null,
+          "tdee": 2497.098837
+        },
+        {
+          "date": "2026-01-30",
+          "effectiveCal": 2100,
+          "trendWt": 79.381101,
+          "trendCal": 2179.327795,
+          "trendWaist": null,
+          "tdee": 2490.388954
+        },
+        {
+          "date": "2026-01-31",
+          "effectiveCal": 3100,
+          "trendWt": 79.332991,
+          "trendCal": 2271.395015,
+          "trendWaist": null,
+          "tdee": 2617.350058
+        },
+        {
+          "date": "2026-02-01",
+          "effectiveCal": 3100,
+          "trendWt": 79.269692,
+          "trendCal": 2354.255514,
+          "trendWaist": null,
+          "tdee": 2753.615052
+        },
+        {
+          "date": "2026-02-02",
+          "effectiveCal": 2100,
+          "trendWt": 79.222723,
+          "trendCal": 2328.829962,
+          "trendWaist": null,
+          "tdee": 2721.253547
+        },
+        {
+          "date": "2026-02-03",
+          "effectiveCal": 2100,
+          "trendWt": 79.140451,
+          "trendCal": 2305.946966,
+          "trendWaist": null,
+          "tdee": 2714.128193
+        },
+        {
+          "date": "2026-02-04",
+          "effectiveCal": 2100,
+          "trendWt": 79.096405,
+          "trendCal": 2285.352269,
+          "trendWaist": null,
+          "tdee": 2707.715373
+        },
+        {
+          "date": "2026-02-05",
+          "effectiveCal": 2100,
+          "trendWt": 79.056765,
+          "trendCal": 2266.817042,
+          "trendWaist": null,
+          "tdee": 2657.943836
+        },
+        {
+          "date": "2026-02-06",
+          "effectiveCal": 2100,
+          "trendWt": 79.031088,
+          "trendCal": 2250.135338,
+          "trendWaist": null,
+          "tdee": 2635.149452
+        },
+        {
+          "date": "2026-02-07",
+          "effectiveCal": 3100,
+          "trendWt": 78.95798,
+          "trendCal": 2335.121804,
+          "trendWaist": null,
+          "tdee": 2747.634507
+        },
+        {
+          "date": "2026-02-08",
+          "effectiveCal": 3100,
+          "trendWt": 78.942182,
+          "trendCal": 2411.609624,
+          "trendWaist": null,
+          "tdee": 2771.871056
+        },
+        {
+          "date": "2026-02-09",
+          "effectiveCal": 2100,
+          "trendWt": 78.887963,
+          "trendCal": 2380.448662,
+          "trendWaist": null,
+          "tdee": 2748.683951
+        },
+        {
+          "date": "2026-02-10",
+          "effectiveCal": 2100,
+          "trendWt": 78.829167,
+          "trendCal": 2352.403795,
+          "trendWaist": null,
+          "tdee": 2694.815556
+        },
+        {
+          "date": "2026-02-11",
+          "effectiveCal": 2100,
+          "trendWt": 78.79625,
+          "trendCal": 2327.163416,
+          "trendWaist": null,
+          "tdee": 2657.334
+        },
+        {
+          "date": "2026-02-12",
+          "effectiveCal": 2100,
+          "trendWt": 78.716625,
+          "trendCal": 2304.447074,
+          "trendWaist": null,
+          "tdee": 2678.6006
+        },
+        {
+          "date": "2026-02-13",
+          "effectiveCal": 2100,
+          "trendWt": 78.684963,
+          "trendCal": 2284.002367,
+          "trendWaist": null,
+          "tdee": 2664.74054
+        },
+        {
+          "date": "2026-02-14",
+          "effectiveCal": 3100,
+          "trendWt": 78.626467,
+          "trendCal": 2365.60213,
+          "trendWaist": null,
+          "tdee": 2730.266486
+        },
+        {
+          "date": "2026-02-15",
+          "effectiveCal": 3100,
+          "trendWt": 78.59382,
+          "trendCal": 2439.041917,
+          "trendWaist": null,
+          "tdee": 2822.239837
+        }
+      ]
+    },
+    "water_spike": {
+      "input": [
+        {
+          "date": "2026-01-05",
+          "wt": 80.1,
+          "cal": 2200,
+          "training": true
+        },
+        {
+          "date": "2026-01-06",
+          "wt": 80.1,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-01-07",
+          "wt": 79.7,
+          "cal": 2200,
+          "training": true
+        },
+        {
+          "date": "2026-01-08",
+          "wt": 79.9,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-01-09",
+          "wt": 79.6,
+          "cal": 2200,
+          "training": true
+        },
+        {
+          "date": "2026-01-10",
+          "wt": 79.8,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-01-11",
+          "wt": 79.9,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-01-12",
+          "wt": 79.7,
+          "cal": 2200,
+          "training": true
+        },
+        {
+          "date": "2026-01-13",
+          "wt": 79.9,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-01-14",
+          "wt": 79.5,
+          "cal": 2200,
+          "training": true
+        },
+        {
+          "date": "2026-01-15",
+          "wt": 79.7,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-01-16",
+          "wt": 79.7,
+          "cal": 2200,
+          "training": true
+        },
+        {
+          "date": "2026-01-17",
+          "wt": 79.6,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-01-18",
+          "wt": 79.2,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-01-19",
+          "wt": 79.4,
+          "cal": 2200,
+          "training": true
+        },
+        {
+          "date": "2026-01-20",
+          "wt": 79.2,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-01-21",
+          "wt": 79.6,
+          "cal": 2200,
+          "training": true
+        },
+        {
+          "date": "2026-01-22",
+          "wt": 79.1,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-01-23",
+          "wt": 79.4,
+          "cal": 2200,
+          "training": true
+        },
+        {
+          "date": "2026-01-24",
+          "wt": 79.3,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-01-25",
+          "wt": 80.6,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-01-26",
+          "wt": 78.8,
+          "cal": 2200,
+          "training": true
+        },
+        {
+          "date": "2026-01-27",
+          "wt": 79.2,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-01-28",
+          "wt": 78.8,
+          "cal": 2200,
+          "training": true
+        },
+        {
+          "date": "2026-01-29",
+          "wt": 78.8,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-01-30",
+          "wt": 78.7,
+          "cal": 2200,
+          "training": true
+        },
+        {
+          "date": "2026-01-31",
+          "wt": 78.9,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-02-01",
+          "wt": 79.1,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-02-02",
+          "wt": 78.6,
+          "cal": 2200,
+          "training": true
+        },
+        {
+          "date": "2026-02-03",
+          "wt": 78.5,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-02-04",
+          "wt": 78.9,
+          "cal": 2200,
+          "training": true
+        },
+        {
+          "date": "2026-02-05",
+          "wt": 78.6,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-02-06",
+          "wt": 78.6,
+          "cal": 2200,
+          "training": true
+        },
+        {
+          "date": "2026-02-07",
+          "wt": 78.9,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-02-08",
+          "wt": 78.4,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-02-09",
+          "wt": 78.4,
+          "cal": 2200,
+          "training": true
+        },
+        {
+          "date": "2026-02-10",
+          "wt": 78.3,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-02-11",
+          "wt": 78.6,
+          "cal": 2200,
+          "training": true
+        },
+        {
+          "date": "2026-02-12",
+          "wt": 78.5,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-02-13",
+          "wt": 78.6,
+          "cal": 2200,
+          "training": true
+        },
+        {
+          "date": "2026-02-14",
+          "wt": 78.3,
+          "cal": 2200,
+          "training": false
+        },
+        {
+          "date": "2026-02-15",
+          "wt": 78.4,
+          "cal": 2200,
+          "training": false
+        }
+      ],
+      "output": [
+        {
+          "date": "2026-01-05",
+          "effectiveCal": 2200,
+          "trendWt": 80.1,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-06",
+          "effectiveCal": 2200,
+          "trendWt": 80.1,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-07",
+          "effectiveCal": 2200,
+          "trendWt": 80.06,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-08",
+          "effectiveCal": 2200,
+          "trendWt": 80.044,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-09",
+          "effectiveCal": 2200,
+          "trendWt": 79.9996,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-10",
+          "effectiveCal": 2200,
+          "trendWt": 79.97964,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-11",
+          "effectiveCal": 2200,
+          "trendWt": 79.971676,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-12",
+          "effectiveCal": 2200,
+          "trendWt": 79.944508,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2371.04076
+        },
+        {
+          "date": "2026-01-13",
+          "effectiveCal": 2200,
+          "trendWt": 79.940058,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2375.936684
+        },
+        {
+          "date": "2026-01-14",
+          "effectiveCal": 2200,
+          "trendWt": 79.896052,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2380.343016
+        },
+        {
+          "date": "2026-01-15",
+          "effectiveCal": 2200,
+          "trendWt": 79.876447,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2384.308714
+        },
+        {
+          "date": "2026-01-16",
+          "effectiveCal": 2200,
+          "trendWt": 79.858802,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2354.877843
+        },
+        {
+          "date": "2026-01-17",
+          "effectiveCal": 2200,
+          "trendWt": 79.832922,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2361.390058
+        },
+        {
+          "date": "2026-01-18",
+          "effectiveCal": 2200,
+          "trendWt": 79.76963,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2422.251053
+        },
+        {
+          "date": "2026-01-19",
+          "effectiveCal": 2200,
+          "trendWt": 79.732667,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2433.025947
+        },
+        {
+          "date": "2026-01-20",
+          "effectiveCal": 2200,
+          "trendWt": 79.6794,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2486.723353
+        },
+        {
+          "date": "2026-01-21",
+          "effectiveCal": 2200,
+          "trendWt": 79.67146,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2447.051017
+        },
+        {
+          "date": "2026-01-22",
+          "effectiveCal": 2200,
+          "trendWt": 79.614314,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2488.345916
+        },
+        {
+          "date": "2026-01-23",
+          "effectiveCal": 2200,
+          "trendWt": 79.592883,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2492.511324
+        },
+        {
+          "date": "2026-01-24",
+          "effectiveCal": 2200,
+          "trendWt": 79.563594,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2496.260192
+        },
+        {
+          "date": "2026-01-25",
+          "effectiveCal": 2200,
+          "trendWt": 79.667235,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2312.634172
+        },
+        {
+          "date": "2026-01-26",
+          "effectiveCal": 2200,
+          "trendWt": 79.580511,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2367.370755
+        },
+        {
+          "date": "2026-01-27",
+          "effectiveCal": 2200,
+          "trendWt": 79.54246,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2350.63368
+        },
+        {
+          "date": "2026-01-28",
+          "effectiveCal": 2200,
+          "trendWt": 79.468214,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2423.570312
+        },
+        {
+          "date": "2026-01-29",
+          "effectiveCal": 2200,
+          "trendWt": 79.401393,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2434.213281
+        },
+        {
+          "date": "2026-01-30",
+          "effectiveCal": 2200,
+          "trendWt": 79.331254,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2487.791952
+        },
+        {
+          "date": "2026-01-31",
+          "effectiveCal": 2200,
+          "trendWt": 79.288128,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2503.012757
+        },
+        {
+          "date": "2026-02-01",
+          "effectiveCal": 2200,
+          "trendWt": 79.269315,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2637.711482
+        },
+        {
+          "date": "2026-02-02",
+          "effectiveCal": 2200,
+          "trendWt": 79.202384,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2615.940333
+        },
+        {
+          "date": "2026-02-03",
+          "effectiveCal": 2200,
+          "trendWt": 79.132145,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2651.3463
+        },
+        {
+          "date": "2026-02-04",
+          "effectiveCal": 2200,
+          "trendWt": 79.108931,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2595.21167
+        },
+        {
+          "date": "2026-02-05",
+          "effectiveCal": 2200,
+          "trendWt": 79.058038,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2577.690503
+        },
+        {
+          "date": "2026-02-06",
+          "effectiveCal": 2200,
+          "trendWt": 79.012234,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2550.921453
+        },
+        {
+          "date": "2026-02-07",
+          "effectiveCal": 2200,
+          "trendWt": 79.001011,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2515.829307
+        },
+        {
+          "date": "2026-02-08",
+          "effectiveCal": 2200,
+          "trendWt": 78.94091,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2561.246377
+        },
+        {
+          "date": "2026-02-09",
+          "effectiveCal": 2200,
+          "trendWt": 78.886819,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2547.121739
+        },
+        {
+          "date": "2026-02-10",
+          "effectiveCal": 2200,
+          "trendWt": 78.828137,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2534.409565
+        },
+        {
+          "date": "2026-02-11",
+          "effectiveCal": 2200,
+          "trendWt": 78.805323,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2533.968609
+        },
+        {
+          "date": "2026-02-12",
+          "effectiveCal": 2200,
+          "trendWt": 78.774791,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2511.571748
+        },
+        {
+          "date": "2026-02-13",
+          "effectiveCal": 2200,
+          "trendWt": 78.757312,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2480.414573
+        },
+        {
+          "date": "2026-02-14",
+          "effectiveCal": 2200,
+          "trendWt": 78.711581,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2518.373116
+        },
+        {
+          "date": "2026-02-15",
+          "effectiveCal": 2200,
+          "trendWt": 78.680422,
+          "trendCal": 2200,
+          "trendWaist": null,
+          "tdee": 2486.535804
+        }
+      ]
+    },
+    "date_gaps": {
+      "input": [
+        {
+          "date": "2026-01-05",
+          "wt": 82,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-06",
+          "wt": 81.5,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-07",
+          "wt": 82,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-08",
+          "wt": 81.6,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-09",
+          "wt": 81.8,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-10",
+          "wt": 81.4,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-11",
+          "wt": 81.3,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-12",
+          "wt": 81.9,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-13",
+          "wt": 81.9,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-14",
+          "wt": 81.3,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-18",
+          "wt": 80.9,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-19",
+          "wt": 81.2,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-20",
+          "wt": 81.4,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-21",
+          "wt": 81.2,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-22",
+          "wt": 81,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-23",
+          "wt": 80.9,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-24",
+          "wt": 80.7,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-25",
+          "wt": 81.2,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-26",
+          "wt": 81.2,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-27",
+          "wt": 80.6,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-28",
+          "wt": 81,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-29",
+          "wt": 80.9,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-01-30",
+          "wt": 81,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-01-31",
+          "wt": 80.7,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-01",
+          "wt": 80.8,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-02",
+          "wt": 80.8,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-03",
+          "wt": 80.7,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-05",
+          "wt": 80.3,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-06",
+          "wt": 79.9,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-07",
+          "wt": 79.9,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-08",
+          "wt": 79.8,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-09",
+          "wt": 80.3,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-10",
+          "wt": 79.9,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-11",
+          "wt": 80,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-12",
+          "wt": 79.9,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-13",
+          "wt": 80.1,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-14",
+          "wt": 79.8,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-15",
+          "wt": 80,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-16",
+          "wt": 79.8,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-17",
+          "wt": 79.6,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-18",
+          "wt": 79.3,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-19",
+          "wt": 79.7,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-20",
+          "wt": 79.6,
+          "cal": 2100,
+          "training": true
+        },
+        {
+          "date": "2026-02-21",
+          "wt": 79.1,
+          "cal": 2100,
+          "training": false
+        },
+        {
+          "date": "2026-02-22",
+          "wt": 79.2,
+          "cal": 2100,
+          "training": false
+        }
+      ],
+      "output": [
+        {
+          "date": "2026-01-05",
+          "effectiveCal": 2100,
+          "trendWt": 82,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-06",
+          "effectiveCal": 2100,
+          "trendWt": 81.95,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-07",
+          "effectiveCal": 2100,
+          "trendWt": 81.955,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-08",
+          "effectiveCal": 2100,
+          "trendWt": 81.9195,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-09",
+          "effectiveCal": 2100,
+          "trendWt": 81.90755,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-10",
+          "effectiveCal": 2100,
+          "trendWt": 81.856795,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-11",
+          "effectiveCal": 2100,
+          "trendWt": 81.801116,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": null
+        },
+        {
+          "date": "2026-01-12",
+          "effectiveCal": 2100,
+          "trendWt": 81.811004,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2307.895655
+        },
+        {
+          "date": "2026-01-13",
+          "effectiveCal": 2100,
+          "trendWt": 81.819904,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2243.106089
+        },
+        {
+          "date": "2026-01-14",
+          "effectiveCal": 2100,
+          "trendWt": 81.767913,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2305.795481
+        },
+        {
+          "date": "2026-01-18",
+          "effectiveCal": 2100,
+          "trendWt": 81.681122,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2362.215932
+        },
+        {
+          "date": "2026-01-19",
+          "effectiveCal": 2100,
+          "trendWt": 81.63301,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2401.994339
+        },
+        {
+          "date": "2026-01-20",
+          "effectiveCal": 2100,
+          "trendWt": 81.609709,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2371.794905
+        },
+        {
+          "date": "2026-01-21",
+          "effectiveCal": 2100,
+          "trendWt": 81.568738,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2355.615415
+        },
+        {
+          "date": "2026-01-22",
+          "effectiveCal": 2100,
+          "trendWt": 81.511864,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2429.053873
+        },
+        {
+          "date": "2026-01-23",
+          "effectiveCal": 2100,
+          "trendWt": 81.450678,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2506.148486
+        },
+        {
+          "date": "2026-01-24",
+          "effectiveCal": 2100,
+          "trendWt": 81.37561,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2531.533637
+        },
+        {
+          "date": "2026-01-25",
+          "effectiveCal": 2100,
+          "trendWt": 81.358049,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2455.380274
+        },
+        {
+          "date": "2026-01-26",
+          "effectiveCal": 2100,
+          "trendWt": 81.342244,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2419.842246
+        },
+        {
+          "date": "2026-01-27",
+          "effectiveCal": 2100,
+          "trendWt": 81.26802,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2475.858022
+        },
+        {
+          "date": "2026-01-28",
+          "effectiveCal": 2100,
+          "trendWt": 81.241218,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2460.272219
+        },
+        {
+          "date": "2026-01-29",
+          "effectiveCal": 2100,
+          "trendWt": 81.207096,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2435.244998
+        },
+        {
+          "date": "2026-01-30",
+          "effectiveCal": 2100,
+          "trendWt": 81.186386,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2390.720498
+        },
+        {
+          "date": "2026-01-31",
+          "effectiveCal": 2100,
+          "trendWt": 81.137748,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2361.648448
+        },
+        {
+          "date": "2026-02-01",
+          "effectiveCal": 2100,
+          "trendWt": 81.103973,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2379.483603
+        },
+        {
+          "date": "2026-02-02",
+          "effectiveCal": 2100,
+          "trendWt": 81.073576,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2395.535243
+        },
+        {
+          "date": "2026-02-03",
+          "effectiveCal": 2100,
+          "trendWt": 81.036218,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2354.981719
+        },
+        {
+          "date": "2026-02-05",
+          "effectiveCal": 2100,
+          "trendWt": 80.962596,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2406.483547
+        },
+        {
+          "date": "2026-02-06",
+          "effectiveCal": 2100,
+          "trendWt": 80.856337,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2485.835192
+        },
+        {
+          "date": "2026-02-07",
+          "effectiveCal": 2100,
+          "trendWt": 80.760703,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2568.251673
+        },
+        {
+          "date": "2026-02-08",
+          "effectiveCal": 2100,
+          "trendWt": 80.664633,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2620.426506
+        },
+        {
+          "date": "2026-02-09",
+          "effectiveCal": 2100,
+          "trendWt": 80.628169,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2623.383855
+        },
+        {
+          "date": "2026-02-10",
+          "effectiveCal": 2100,
+          "trendWt": 80.555352,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2670.04547
+        },
+        {
+          "date": "2026-02-11",
+          "effectiveCal": 2100,
+          "trendWt": 80.499817,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2690.040923
+        },
+        {
+          "date": "2026-02-12",
+          "effectiveCal": 2100,
+          "trendWt": 80.439835,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2675.03683
+        },
+        {
+          "date": "2026-02-13",
+          "effectiveCal": 2100,
+          "trendWt": 80.405852,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2595.533147
+        },
+        {
+          "date": "2026-02-14",
+          "effectiveCal": 2100,
+          "trendWt": 80.345267,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2556.979833
+        },
+        {
+          "date": "2026-02-15",
+          "effectiveCal": 2100,
+          "trendWt": 80.31074,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2489.281849
+        },
+        {
+          "date": "2026-02-16",
+          "effectiveCal": 2100,
+          "trendWt": 80.259666,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2505.353664
+        },
+        {
+          "date": "2026-02-17",
+          "effectiveCal": 2100,
+          "trendWt": 80.193699,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2497.818298
+        },
+        {
+          "date": "2026-02-18",
+          "effectiveCal": 2100,
+          "trendWt": 80.10433,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2535.036468
+        },
+        {
+          "date": "2026-02-19",
+          "effectiveCal": 2100,
+          "trendWt": 80.063897,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2513.532821
+        },
+        {
+          "date": "2026-02-20",
+          "effectiveCal": 2100,
+          "trendWt": 80.017507,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2527.179539
+        },
+        {
+          "date": "2026-02-21",
+          "effectiveCal": 2100,
+          "trendWt": 79.925756,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2561.461585
+        },
+        {
+          "date": "2026-02-22",
+          "effectiveCal": 2100,
+          "trendWt": 79.853181,
+          "trendCal": 2100,
+          "trendWaist": null,
+          "tdee": 2603.315427
+        }
+      ]
+    }
+  },
+  "calculateTargets": [
+    {
+      "input": {
+        "tdee": 2600,
+        "goalOffset": -550,
+        "shiftPercent": 0,
+        "calFloor": 1500
+      },
+      "output": {
+        "weekdayTarget": 2050,
+        "weekendTarget": 2050,
+        "warning": null
+      }
+    },
+    {
+      "input": {
+        "tdee": 2600,
+        "goalOffset": -550,
+        "shiftPercent": 0.2,
+        "calFloor": 1500
+      },
+      "output": {
+        "weekdayTarget": 1939,
+        "weekendTarget": 2327,
+        "warning": null
+      }
+    },
+    {
+      "input": {
+        "tdee": 2000,
+        "goalOffset": -550,
+        "shiftPercent": 0.3,
+        "calFloor": 1500
+      },
+      "output": {
+        "weekdayTarget": 1500,
+        "weekendTarget": 1500,
+        "warning": "⚠️ <strong>Safety Guardrail Engaged:</strong> Base calories raised to 1500."
+      }
+    },
+    {
+      "input": {
+        "tdee": 1900,
+        "goalOffset": -550,
+        "shiftPercent": 0,
+        "calFloor": 1500
+      },
+      "output": {
+        "weekdayTarget": 1500,
+        "weekendTarget": 1500,
+        "warning": "⚠️ <strong>Safety Guardrail Engaged:</strong> Base calories raised to 1500."
+      }
+    },
+    {
+      "input": {
+        "tdee": 2800,
+        "goalOffset": 300,
+        "shiftPercent": 0.1,
+        "calFloor": 1500
+      },
+      "output": {
+        "weekdayTarget": 3014,
+        "weekendTarget": 3315,
+        "warning": null
+      }
+    }
+  ],
+  "calculateMacros": [
+    {
+      "input": {
+        "weight": 80,
+        "targetCalories": 2100,
+        "isBulking": false,
+        "isTrainingDay": true,
+        "proteinMultiplier": 1.6
+      },
+      "output": {
+        "p": 128,
+        "f": 64,
+        "c": 253
+      }
+    },
+    {
+      "input": {
+        "weight": 80,
+        "targetCalories": 2100,
+        "isBulking": false,
+        "isTrainingDay": false,
+        "proteinMultiplier": 1.6
+      },
+      "output": {
+        "p": 128,
+        "f": 80,
+        "c": 217
+      }
+    },
+    {
+      "input": {
+        "weight": 80,
+        "targetCalories": 3000,
+        "isBulking": true,
+        "isTrainingDay": true,
+        "proteinMultiplier": 2
+      },
+      "output": {
+        "p": 160,
+        "f": 80,
+        "c": 410
+      }
+    },
+    {
+      "input": {
+        "weight": 80,
+        "targetCalories": 3000,
+        "isBulking": true,
+        "isTrainingDay": false,
+        "proteinMultiplier": 2
+      },
+      "output": {
+        "p": 160,
+        "f": 96,
+        "c": 374
+      }
+    },
+    {
+      "input": {
+        "weight": 95,
+        "targetCalories": 1500,
+        "isBulking": false,
+        "isTrainingDay": false,
+        "proteinMultiplier": 2.4
+      },
+      "output": {
+        "p": 204,
+        "f": 76,
+        "c": 0
+      }
+    }
+  ]
+}

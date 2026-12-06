@@ -1,0 +1,316 @@
+# Personal Optimization Engine — Specification
+
+Status: draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
+(Claude, Gemini, Grok feedback), a Gemini caffeine/biohacking chat, and the
+owner's expanded scope (strength training and nutrition). Items marked
+ are not yet confirmed by Kuba. Distilled from design
+discussions with ChatGPT, Gemini and Claude, plus review of the two existing
+prototypes:
+
+- **Trenda** (`index.html`) — adaptive TDEE PWA with EWMA weight smoothing,
+  localStorage, CSV import/export. Working longitudinal core.
+- **Circadian Optimizer 2.0** (`circadian_optimizer_2_0.html`) — one-shot
+  form that scores a single day; no persistence, no solar maths, no DLMO.
+
+## 1. Purpose
+
+A personal longitudinal model, not a calculator, for living a healthy life
+with evidence-based methods (longevity and quality of life). Four pillars:
+
+1. **Energy**: how much energy does my body most likely need? (TDEE)
+2. **Circadian**: when is my body most likely set up for activity, food and sleep?
+3. **Strength**: track and plan resistance training (progression, volume, load)
+4. **Nutrition**: daily targets (kcal, protein range, fat floor, fibre, hydration)
+   and, later, meal planning
+
+Cardio/VO2max and recovery follow in 1.1. The first two pillars are the
+longitudinal core; all four feed one prioritized action list.
+
+The engines turn the answers into a short list of prioritized actions under
+explicit constraints, with honest uncertainty.
+
+Optimization means the best achievable configuration under constraints,
+not maximizing every metric. Example: a 550 kcal deficit that is "on target"
+combined with short sleep, high training load and suppressed HRV should
+produce "consider reducing the deficit or training load", not "good".
+
+## 2. Locked decisions
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| D1 | Working name *Personal Optimization Engine*; Circadian and TDEE are subsystems. | The project outgrew a circadian app. |
+| D2 | Single user, local-first PWA. No backend, accounts or cloud in 1.0. | No value for validating the maths; big cost. |
+| D3 | Storage: Dexie (IndexedDB), not localStorage. | Hourly environment data later; indexed date queries; localStorage reserializes everything. Supersedes the localStorage plan from earlier discussions. |
+| D4 | Backup: JSON (full fidelity) and CSV export; call `navigator.storage.persist()` on start. Run installed to the home screen on iOS. | iOS Safari may evict script-writable storage of non-installed sites after 7 days without use. |
+| D5 | Engines are pure TS, independent of input source. Adapters map manual / CSV / Apple Health XML / (later) HealthKit to the same engine input types. | Wearables later without touching models. |
+| D6 | Data quality model: every value `measured \| estimated \| assumed`; every conclusion `high \| moderate \| low \| unknown`. | Core principle: interval over false precision. |
+| D7 | Every stored or displayed estimate carries `algorithmVersion`. | Formula changes must not look like physiology changes in history charts. |
+| D8 | TDEE port reproduces legacy output exactly first (`legacy-ewma-v0`), improvements ship as new versions. | Verifiable port; regressions are visible. |
+| D9 | Caffeine is in MVP (user takes it daily). | Relevant and pharmacokinetically modellable. |
+| D10 | No gram-level macro logging in MVP. Optional manual protein/fat/carb totals may be entered later from food tables. | Keeps daily logging under ~30 s. |
+| D11 | No melatonin module. | User does not plan to supplement. |
+| D12 | Wearable and sensor data are wanted, but in 1.1+, starting with Apple Health XML import rather than native HealthKit. | Native HealthKit needs an iOS wrapper; XML import needs nothing. |
+| D13 | Remove from copy: "0.8 g/kg fat for testosterone"; "diet break every 8–12 weeks" as a rule. Keep a minimum-fat *nutritional constraint* without the hormone claim. Protein shown as a range (default 1.6–2.0 g/kg) with confidence. | Evidence does not support the claims as stated. |
+| D14 | Strength module with an in-app workout logger. 1.0: exercise library (own exercises, muscle groups), routines, session logger (exercise → sets: load, reps, RPE or RIR; previous-session values prefilled; rest timer; fast entry for gym use), plus engine and views: estimated 1RM, weekly hard sets per muscle group, load progression, PR and stall detection. 1.1: planning (templates, double progression, deload suggestions flagged as low-evidence heuristics). | Owner's training is dialled in; Hevy's free tier limits routines and the API needs Pro, so the logger lives in the app. |
+| D15 | Nutrition in 1.0 = targets only, ported from Trenda `calculateMacros` (kcal, protein range, fat floor, fibre and hydration scaled to bodyweight). No gram-level logging (keeps D10). 1.1: optional daily protein total; meal-prep templates. | Resolves tension between "nutrition" scope and D10. |
+| D16 | No supplement or nootropic recommendations in app copy. A supplement log (name, dose, time) may come later, with no efficacy claims unless an evidence level and source are attached. | Source chat recommended Lion's Mane, Bacopa, Rhodiola, ginseng and mushroom blends with strong, uncited claims; see §10. |
+| D17 | Caffeine: show the 400 mg/day guideline for healthy adults as a reference line (evidence: high, general population); bedtime residual comes from the half-life model, not a fixed cutoff. Show withdrawal/dependence as a note only if the user stops logging caffeine after regular use. | From the caffeine chat; the guideline claim is standard, the rest of that chat is not used. |
+| D18 | Cardio: log Zone 2 sessions and (manual) VO2max in 1.1; no "biological age" outputs. | Owner names VO2max as the weak area; "biological age" is a score dressed up as physiology (AGENTS rule 6). |
+| D19 | Weekend calorie shift is removed (Trenda `weekendShift`); not ported, not in v1. In `calculateTargets` golden cases, only `shiftPercent: 0` cases are parity-tested; cases with a non-zero shift are ignored by the port. | Owner decision. |
+| D20 | Evening light input is categorical (`bright / dim / filtered`) plus optional minutes after sunset. No lux estimates. | Lux cannot be measured without a sensor; a guessed number is false precision. Owner uses filters and red light after ~22:00, which the category captures. |
+| D21 | DLMO v1 = estimate from habitual sleep onset (MCTQ, free days corrected), shown as a ~2 h window placed roughly 2-3 h before onset, quality `estimated`, confidence `low`. A measured CBTmin overrides it. Literature pass before M4 fixes the exact offset and its uncertainty. | No saliva data; sleep-timing is the available proxy. |
+| D22 | Hosting: GitHub Pages serves code only. Health data lives in the browser's IndexedDB (Dexie) on the owner's device and is never committed or uploaded. Repo must never contain real exports, backups or fixtures built from real data. | See §12. |
+| D23 | Hevy is a one-time history source, not a dependency: an optional adapter imports a Hevy CSV export (if the free app offers it; check in-app) into the same strength model. Import is idempotent (dedupe by date + exercise + set). No Hevy API, no Pro. | Keeps past training history without tying the app to Hevy. |
+| D24 | Meals and planner (1.2): favourite foods and meals stored with per-serving kcal and protein/fat/carb/fibre; planner builds a 7-day plan meeting the energy target and protein range under constraints (meals per day, prep batch size, excluded foods), plus an aggregated grocery list. Targets come from the energy engine; plan shows the range, not one exact number. | Owner request. Food composition values are `assumed` unless taken from a label. |
+
+## 3. Scope for 1.0 (MVP)
+
+### In scope
+
+#### Profile (entered once, editable)
+
+- Location as a time series: `{ validFrom, lat, lon, timeZone }` (travel-ready; UI may expose only one entry in 1.0)
+- MCTQ inputs: work-day and free-day sleep onset / wake, number of work days → MSFsc
+- Body: sex, birth year, height (for sanity bounds only, not as TDEE source)
+- Goal mode: `cut | maintain | bulk` (Trenda's auto-bulking mode; drives target kcal and fat floor)
+- Self-reported habits that seed the circadian engine (editable): evening red/orange lighting from ~22:00, screen filters; bedtime varies, mean sleep about 7.5 h; recommended anchor is a fixed wake window
+
+#### Daily log (target ≤ 30 s)
+
+- Sleep: onset, wake (subjective quality 1–5 optional)
+- Morning outdoor light minutes; evening light condition (bright / dim / screen-filtered)
+- Weight (morning, after toilet), waist (optional, weekly)
+- Energy intake kcal (nullable — missing stays missing)
+- Training: duration min, type (strength / cardio / mixed / other), session RPE 1–10
+- Strength sessions : exercise, sets with load kg, reps and RPE or RIR (quick-repeat of last session)
+- Caffeine: list of `{ time, mg }` (presets: espresso, coffee, energy drink)
+- Meals: first and last substantial meal time
+- Flags: `sick`, `travel`, `alcohol` (units, optional)
+- Optional measured inputs: CBTmin time, resting HR, HRV (manual entry from watch)
+
+#### Engines
+
+- Energy: legacy-parity EWMA (v0), then v1 with intake provenance and an uncertainty range (see §6)
+- Circadian: solar times per day and location; MSFsc chronotype; estimated DLMO window; alignment of light/sleep/caffeine/meals vs. that window
+- Caffeine: one-compartment elimination with configurable half-life (default 5 h, range shown), residual mg at bedtime
+- Training load: sRPE load = duration × RPE; 7-day and 28-day sums (no "optimal ratio" claims)
+- Strength : estimated 1RM per exercise (formula and rep range stated, shown as a range), weekly hard sets per muscle group, personal-record and stall detection
+
+#### UI
+
+- Today: log form, today's targets with ranges, top 3 actions with evidence level
+- Energy: weight raw vs. trend, intake, TDEE estimate with band, weekly table (avg kcal, TDEE, balance, logged days x/7, training vs rest averages)
+- Strength : session logger, exercise history, weekly volume
+- 24h timeline: daylight, sleep, light exposure, DLMO window, caffeine curve, meals
+- Data quality panel: per metric, measured / estimated / assumed
+
+#### Data
+
+- Import of Trenda CSV (`Date,Weight,Calories,Waist,Training`) as the first real dataset
+- JSON export/import (full), CSV export (flat)
+
+### Out of scope for 1.0
+
+Native HealthKit / Health Connect APIs, backend, sync, accounts, gram-level
+macros, melatonin, supplement/nootropic recommendations, menstrual-cycle
+module, PVT, bedroom sensors, insight engine, N-of-1 experiment runner,
+notifications, strength program planning (1.1), cardio/VO2max (1.1).
+
+### Planned for 1.1+ (in order)
+
+0. Strength planning and progression suggestions (see item 8)
+
+1. Apple Health XML import (sleep, HRV, RHR, workouts, weight)
+2. Recovery view: HRV / RHR vs. personal 28-day baseline
+3. N-of-1 experiments as first-class objects (§5.4)
+4. Environment time series (CO₂, temperature, humidity) via CSV from sensors
+5. Insight engine: lagged correlations as *candidates* for experiments, with
+   a false-discovery warning when many pairs are tested
+6. Subjective scales (KSS sleepiness, mood, hunger) and PVT
+7. Hydration in context of weather and training
+8. Strength planning: templates, double progression, deload suggestions
+9. Cardio: Zone 2 log, manual VO2max trend 
+10. Nutrition: optional protein total, favourite foods/meals library, weekly meal planner and grocery list (D24) 
+
+## 4. Data model (TypeScript sketch)
+
+```ts
+type DataQuality = 'measured' | 'estimated' | 'assumed';
+type Confidence = 'high' | 'moderate' | 'low' | 'unknown';
+type Source = 'manual' | 'csv-import' | 'apple-health' | 'imputed' | 'missing' | 'default';
+
+interface Reading<T> {
+  value: T | null;
+  quality: DataQuality;
+  source: Source;
+}
+
+interface Estimate<T> {
+  value: T;
+  range?: [T, T];
+  quality: Exclude<DataQuality, 'measured'>;
+  confidence: Confidence;
+  algorithmVersion: string;
+  basis: string;          // short human explanation, e.g. "21 logged days, 3 imputed"
+}
+
+interface DayLog {
+  date: string;                       // YYYY-MM-DD, local day
+  timeZone: string;                   // IANA
+  sleep?: { onset: string; wake: string; quality?: 1|2|3|4|5 };
+  weightKg: Reading<number>;
+  waistCm?: Reading<number>;
+  intakeKcal: Reading<number>;
+  training?: { durationMin: number; type: 'strength'|'cardio'|'mixed'|'other'; rpe: number }[];
+  strength?: { exercise: string; sets: { loadKg: number; reps: number; rpe?: number; rir?: number }[] }[];
+  goalMode?: 'cut'|'maintain'|'bulk';
+  caffeine?: { time: string; mg: number }[];
+  meals?: { first?: string; last?: string };
+  light?: { morningOutdoorMin?: number; evening?: 'bright'|'dim'|'filtered' };
+  flags?: { sick?: boolean; travel?: boolean; alcoholUnits?: number };
+  measured?: { cbtMin?: string; restingHr?: number; hrvMs?: number };
+  schemaVersion: number;
+}
+```
+
+## 5. Engine contracts
+
+All engines: `(input, config, now) => output`, no I/O.
+
+### 5.1 Energy
+
+```ts
+estimateEnergy(days: DayLog[], cfg: EnergyConfig): {
+  series: { date: string; trendWeightKg: number | null; trendIntakeKcal: number | null;
+            tdee: Estimate<number> | null }[];
+  current: Estimate<number> | null;
+}
+```
+
+- `legacy-ewma-v0`: exact port of Trenda `processEWMA`, `calculateTargets`,
+  `calculateMacros`.
+- `ewma-v1`: see §6.
+
+### 5.2 Circadian
+
+```ts
+solarTimes(date, lat, lon, timeZone) -> { sunrise, sunset, civilDawn, civilDusk, solarNoon }
+chronotype(mctq) -> Estimate<{ msfsc: string; socialJetlagH: number }>
+dlmoWindow(days, profile) -> Estimate<{ start: string; end: string }>
+alignment(day, dlmo) -> { item: string; status: 'ok'|'warn'|'bad'; evidence: Confidence; note: string }[]
+```
+
+DLMO is an estimate from sleep timing (and CBTmin if measured); it is always
+shown as a window, with quality `estimated` and the basis stated.
+
+### 5.3 Caffeine
+
+`residualCaffeine(doses, halfLifeH, at) -> Estimate<number>`; half-life shown
+as a range because individual variation is large.
+
+### 5.4 Experiments (1.1)
+
+```ts
+interface Experiment {
+  id: string; hypothesis: string;
+  intervention: string;               // "caffeine cutoff 13:00"
+  baseline: { from: string; to: string };
+  active: { from: string; to: string };
+  outcomes: string[];                 // metric keys
+  result?: { metric: string; baselineMean: number; activeMean: number; note: string }[];
+}
+```
+
+## 6. Known issues in the legacy TDEE engine (measured on fixtures)
+
+Measured by running the legacy `MathEngine` verbatim on synthetic data
+(`tools/extract-legacy-golden.mjs`).
+
+1. **Imputation bias.** Missing intake is filled with the median of the
+   previous 7 `effectiveCal` values, which may themselves be imputed. In the
+   `missing_calorie_run` scenario (two 3100 kcal weekend days missing among
+   2100 kcal weekdays) both weekend days were imputed as 2100, and the TDEE
+   estimate was **190 kcal too low** at the worst point; the error decayed to
+   21 kcal by the end of the series. v1: keep `source: 'imputed'`, impute only
+   from logged days, widen the range by the number of imputed days in the
+   window.
+2. **Outlier threshold too wide for water swings.** The trend uses
+   `alpha = 0.02` only when the swing exceeds 1.5 % of trend weight (~1.2 kg
+   at 80 kg). In `water_spike`, a +1.6 kg spike on a low-noise day produced a
+   1.04 kg swing, under the threshold, so the full `alpha = 0.1` applied and
+   the TDEE estimate moved by ~180 kcal for several days. v1: robust update
+   (e.g. clipped residual / Huber) and report the swing as noise in the range
+   instead of in the point estimate.
+3. **TDEE from a 7-day trend difference** is sensitive to short-term water
+   changes; v1 should use a regression over a longer window (e.g. 14–21 days)
+   and derive the range from residual variance.
+4. **7700 kcal/kg** stays as a configurable approximation labelled `assumed`.
+5. Date gaps: `i >= 7` indexes records, not days. With missing weigh-ins,
+   "7 entries back" spans more than 7 calendar days while still dividing by
+   7. v1 must use calendar days.
+
+## 7. Milestones
+
+Each milestone ends with typecheck + tests + lint green and a short demo note
+in `docs/plans/`.
+
+| # | Milestone | Done when |
+| --- | --- | --- |
+| M0 | Scaffold | Vite/React/TS strict, Vitest, ESLint, PWA manifest, CI script; `AGENTS.md` in place |
+| M1 | Energy engine parity | `legacy-ewma-v0` in `src/engines/energy/` passes all golden fixtures within 1e-6 |
+| M2 | Storage + import | Dexie schema v1, Zod models, Trenda CSV import, JSON export/import round-trip test |
+| M3 | Daily log + Energy UI | Usable daily form (≤ 30 s), weight/trend/TDEE charts with data-quality markers |
+| M3b | Strength engine | Exercise/session/set Zod models and Dexie tables, 1RM and weekly-volume engine with unit tests |
+| M3c | Workout logger | Library, routines, session logger UI usable in the gym (≤ 3 taps per set, offline), previous-session prefill, rest timer; optional Hevy CSV import |
+| M4 | Circadian engine | Solar times verified against a reference table for Prague in Jan/Jun; MSFsc test cases; DLMO window; caffeine model |
+| M5 | Timeline + Today view | 24h timeline, top-3 actions with evidence level |
+| M6 | Energy v1 | `ewma-v1` with ranges; side-by-side comparison with v0 on own data |
+| M7 | Live use | 3–4 weeks of own data before starting 1.1 |
+
+## 8. Open questions
+
+- DLMO offset constant and its uncertainty (D21): short literature pass before M4.
+- Does the free Hevy app export CSV history? If not, past workouts are entered manually or skipped.
+- Logger UX details: set types (warm-up, drop set, superset), bodyweight and assisted exercises, units.
+- Trenda HTML that generated the fixtures is missing; check the Trenda GitHub repo history for a build containing `MathEngine` (§10).
+- Hosting: GitHub Pages vs. local only.
+
+## 9. Trenda feature carry-over
+
+| Trenda feature | Disposition |
+| --- | --- |
+| EWMA trend (alpha 0.1), TDEE from 7-day trend delta, 7700 kcal/kg | Port exactly as `legacy-ewma-v0`; improve in `ewma-v1` |
+| Outlier damping (1.5 % swing, alpha 0.02) | Port in v0; replace with robust update in v1 (§6.2) |
+| calFloor 1500, base/min fat floors, bulk fat floors | Port in v0 as configurable constants; fat floor stays as a nutritional constraint (D13) |
+| Weekend calorie shift | Removed (D19) |
+| Training toggle per log, T/R split in weekly table | Keep; superseded by structured sessions where present |
+| Goal modes incl. auto-bulking | Keep as profile goal mode |
+| Advanced Settings (live sliders), custom-config badge, config merge with defaults | Keep as settings screen; version the config schema |
+| Adherence (logged days x/7), balance column | Keep; compute from calendar days (§6.5) |
+| Coach modal (fibre, hydration targets) | Keep as nutrition targets with ranges and evidence level |
+| Trenda CSV `Date,Weight,Calories,Waist,Training` (Training Yes/No) | Import adapter (M2) |
+| localStorage | Replaced by Dexie (D3) |
+
+## 10. Reconciliation log (source conflicts and how they were handled)
+
+1. **Storage:** Trenda review assumed localStorage; D3 supersedes it with Dexie.
+2. **Fixture provenance:** `fixtures/legacy-tdee-golden.json` was generated verbatim from the owner's latest Trenda build, which contains a `MathEngine` object (`processEWMA`, `calculateTargets`, `calculateMacros`) and `baselineCals: 2500`. The six Trenda versions reviewed in the review chat predate that refactor (no `MathEngine`; baseline 2700, then 2000), so they cannot regenerate it. The HTML for the generating build is currently unavailable; **the fixture is the parity contract**. Do not hand-edit it. If the HTML is found, rerun `tools/extract-legacy-golden.mjs` and diff.
+3. **Bulk fat floors:** Trenda went 1.3/1.1 → 1.2/1.0 after external review; the final values are 1.2 and 1.0.
+4. **0.8 g/kg fat:** the Trenda review called it more defensible than 0.6; D13 and AGENTS rule 7 only remove the testosterone claim. The constant remains as a labelled minimum-fat constraint.
+5. **Scope:** spec draft 1 had no strength or nutrition modules and listed gram-level macros out of scope; the owner now wants lifting tracking/planning and nutrition. Resolved by D14, D15 (proposed).
+6. **Caffeine/biohacking chat:** used only for D17 and the self-reported habits. Not adopted: supplement stacks, mushroom/adaptogen claims, "double the antioxidant capacity" and similar comparisons, the Pasteur Institute quote, and the DIY-stack advice, because they carry no citations and conflict with AGENTS rules 6 and 7. The "up to 10 hours" caffeine duration in that chat is a ceiling, not a half-life; the model default stays 5 h with a range.
+
+## 11. Data location and hosting (D22)
+
+- **GitHub Pages hosts static files only** (HTML, JS, CSS, manifest, service worker). It never receives what you type into the app.
+- **Data stays in IndexedDB** in the browser profile of each device. It is scoped to the site's origin, so it is not visible to GitHub, to other sites, or to Claude Code.
+- **No sync between devices.** Phone and desktop have separate databases. Use JSON export/import to move data (D4). On iOS, add the app to the home screen and call `navigator.storage.persist()`; keep regular JSON backups.
+- **Pages sites are publicly reachable**, even when the repo is private on most plans. Do not rely on obscurity: the app must contain no personal data (no real baseline values, location or birth year in code or fixtures). Personal values live only in the database.
+- **Never commit** exports, backups, CSVs or fixtures generated from real logs. Add `*.csv`, `backup*.json` and `data/` to `.gitignore` (golden fixtures use synthetic data only).
+- Claude Code works on the repo (code); it does not see the app's database unless you paste or upload an export yourself.
+
+## 12. Algorithm changelog
+
+| Version | Date | Change |
+| --- | --- | --- |
+| legacy-ewma-v0 | 2026-12-06 | Port of Trenda MathEngine, unchanged behaviour |
