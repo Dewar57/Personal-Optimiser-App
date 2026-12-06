@@ -1,0 +1,25 @@
+# Dependencies and build output
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Local environment
+*.local
+.env
+.env.*
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Personal health data: never commit (docs/spec.md §11, D22)
+*.csv
+backup*.json
+data/
+# Synthetic fixtures only
+!fixtures/**/*.csv
