@@ -52,7 +52,7 @@ produce "consider reducing the deficit or training load", not "good".
 | D12 | Wearable and sensor data are wanted, but in 1.1+, starting with Apple Health XML import rather than native HealthKit. | Native HealthKit needs an iOS wrapper; XML import needs nothing. |
 | D13 | Remove from copy: "0.8 g/kg fat for testosterone"; "diet break every 8–12 weeks" as a rule. Keep a minimum-fat *nutritional constraint* without the hormone claim. Protein shown as a range (default 1.6–2.0 g/kg) with confidence. | Evidence does not support the claims as stated. |
 | D14 | Strength module with an in-app workout logger. 1.0: exercise library (own exercises, muscle groups), routines, session logger (exercise → sets: load, reps, RPE or RIR; previous-session values prefilled; rest timer; fast entry for gym use), plus engine and views: estimated 1RM, weekly hard sets per muscle group, load progression, PR and stall detection. 1.1: planning (templates, double progression, deload suggestions flagged as low-evidence heuristics). | Owner's training is dialled in; Hevy's free tier limits routines and the API needs Pro, so the logger lives in the app. |
-| D15 | Nutrition in 1.0 = targets only, ported from Trenda `calculateMacros` (kcal, protein range, fat floor, fibre and hydration scaled to bodyweight). No gram-level logging (keeps D10). 1.1: optional daily protein total; meal-prep templates. | Resolves tension between "nutrition" scope and D10. |
+| D15 | Nutrition in 1.0 = targets only, ported from Trenda `calculateMacros` (kcal, protein range, fat floor), plus Trenda's coach-modal fibre (per 1000 kcal of target) and hydration (per kg bodyweight); shipped as `nutrition-targets-v1`. No gram-level logging (keeps D10). 1.1: optional daily protein total; meal-prep templates. | Resolves tension between "nutrition" scope and D10. |
 | D16 | No supplement or nootropic recommendations in app copy. A supplement log (name, dose, time) may come later, with no efficacy claims unless an evidence level and source are attached. | Source chat recommended Lion's Mane, Bacopa, Rhodiola, ginseng and mushroom blends with strong, uncited claims; see §10. |
 | D17 | Caffeine: show the 400 mg/day guideline for healthy adults as a reference line (evidence: high, general population); bedtime residual comes from the half-life model, not a fixed cutoff. Show withdrawal/dependence as a note only if the user stops logging caffeine after regular use. | From the caffeine chat; the guideline claim is standard, the rest of that chat is not used. |
 | D18 | Cardio: log Zone 2 sessions and (manual) VO2max in 1.1; no "biological age" outputs. | Owner names VO2max as the weak area; "biological age" is a score dressed up as physiology (AGENTS rule 6). |
@@ -248,6 +248,12 @@ Measured by running the legacy `MathEngine` verbatim on synthetic data
 5. Date gaps: `i >= 7` indexes records, not days. With missing weigh-ins,
    "7 entries back" spans more than 7 calendar days while still dividing by
    7. v1 must use calendar days.
+6. **Missing intake on the first record becomes 0**, not `baselineCals`:
+   imputation only runs for `i > 0`, so the calorie trend starts at 0 and
+   needs weeks to recover. Found in the recovered source (§10.2); not in the
+   golden scenarios. v1: never start a trend from a missing value.
+7. **0 kcal is treated as missing** (`!cal`), so a genuine zero-intake day
+   cannot be logged. v1: missing is `null` only (rule 3).
 
 ## 7. Milestones
 
@@ -272,7 +278,6 @@ in `docs/plans/`.
 - DLMO offset constant and its uncertainty (D21): short literature pass before M4.
 - Does the free Hevy app export CSV history? If not, past workouts are entered manually or skipped.
 - Logger UX details: set types (warm-up, drop set, superset), bodyweight and assisted exercises, units.
-- Trenda HTML that generated the fixtures is missing; check the Trenda GitHub repo history for a build containing `MathEngine` (§10).
 - Hosting: GitHub Pages vs. local only.
 
 ## 9. Trenda feature carry-over
@@ -294,7 +299,7 @@ in `docs/plans/`.
 ## 10. Reconciliation log (source conflicts and how they were handled)
 
 1. **Storage:** Trenda review assumed localStorage; D3 supersedes it with Dexie.
-2. **Fixture provenance:** `fixtures/legacy-tdee-golden.json` was generated verbatim from the owner's latest Trenda build, which contains a `MathEngine` object (`processEWMA`, `calculateTargets`, `calculateMacros`) and `baselineCals: 2500`. The six Trenda versions reviewed in the review chat predate that refactor (no `MathEngine`; baseline 2700, then 2000), so they cannot regenerate it. The HTML for the generating build is currently unavailable; **the fixture is the parity contract**. Do not hand-edit it. If the HTML is found, rerun `tools/extract-legacy-golden.mjs` and diff.
+2. **Fixture provenance:** `fixtures/legacy-tdee-golden.json` was generated verbatim from the owner's latest Trenda build, which contains a `MathEngine` object (`processEWMA`, `calculateTargets`, `calculateMacros`) and `baselineCals: 2500`. The six Trenda versions reviewed in the review chat predate that refactor (no `MathEngine`; baseline 2700, then 2000), so they cannot regenerate it. The generating build was recovered as `reference/trenda/Trenda_final.html` (2026-12-06); rerunning `tools/extract-legacy-golden.mjs` on it reproduces the fixture byte for byte except `generatedAt`. **The fixture remains the parity contract**; do not hand-edit it. Tests also run the recovered `MathEngine` directly for paths the fixture does not exercise.
 3. **Bulk fat floors:** Trenda went 1.3/1.1 → 1.2/1.0 after external review; the final values are 1.2 and 1.0.
 4. **0.8 g/kg fat:** the Trenda review called it more defensible than 0.6; D13 and AGENTS rule 7 only remove the testosterone claim. The constant remains as a labelled minimum-fat constraint.
 5. **Scope:** spec draft 1 had no strength or nutrition modules and listed gram-level macros out of scope; the owner now wants lifting tracking/planning and nutrition. Resolved by D14, D15 (proposed).
@@ -313,4 +318,5 @@ in `docs/plans/`.
 
 | Version | Date | Change |
 | --- | --- | --- |
-| legacy-ewma-v0 | 2026-12-06 | Port of Trenda MathEngine, unchanged behaviour |
+| legacy-ewma-v0 | 2026-12-06 | Port of Trenda MathEngine, unchanged behaviour. `Estimate` wrapper adds metadata only: TDEE confidence `low` below 28 records, `moderate` from 28 (error plateau on golden scenarios), no range. |
+| nutrition-targets-v1 | 2026-12-06 | New. Protein 1.6–2.0 g/kg (D13) via the legacy macro split at both ends (moderate); fat floor (low); carbs as remainder (low); fibre 14 g/1000 kcal (Trenda; moderate); water 35–45 ml/kg (Trenda; low). Values are the lower end, ranges shown. |
