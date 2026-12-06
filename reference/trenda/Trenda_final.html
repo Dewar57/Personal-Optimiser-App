@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Adaptive TDEE</title>
+    
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icon.png">
+    <meta name="theme-color" content="#121212">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* BASE DARK THEME (DEFAULT) */
+        :root { --bg: #121212; --card: #1e1e1e; --text: #ffffff; --accent: #0a84ff; --success: #32d74b; --warning: #ff453a; --waist-color: #bf5af2; --fire: #ff9f0a; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 20px; text-align: center; }
+        
+        .header-container { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        h1 { font-size: 24px; margin: 0; }
+        
+        .info-btn { display: flex; align-items: center; justify-content: center; background-color: #2a2a2a; color: #888; border: none; border-radius: 50%; width: 32px; height: 32px; font-weight: bold; font-size: 16px; cursor: pointer; padding: 0; margin: 0; }
+        
+        .streak-badge { font-weight: bold; font-size: 14px; padding: 6px 12px; border-radius: 20px; background: #2a2a2a; color: #888; }
+        .streak-active { color: var(--fire) !important; border: 1px solid rgba(255, 159, 10, 0.3) !important; background: rgba(255, 159, 10, 0.1) !important; }
+
+        .dashboard { background: var(--card); border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .flex-dash { display: flex; justify-content: space-between; margin-top: 15px; gap: 10px; }
+        .dash-box { flex: 1; }
+        .tdee-highlight { font-size: 28px; font-weight: bold; color: var(--accent); margin: 5px 0; }
+        .target-highlight { font-size: 28px; font-weight: bold; color: var(--success); margin: 5px 0; }
+        
+        .macro-container { display: flex; justify-content: space-around; margin-top: 15px; padding-top: 15px; border-top: 1px solid #333; }
+        .macro-box { text-align: center; }
+        .macro-val { font-size: 20px; font-weight: bold; }
+        .macro-label { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+
+        .training-toggle-container { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 15px; padding: 10px; border-radius: 8px; transition: 0.3s; background: rgba(10, 132, 255, 0.1); border: 1px solid rgba(10, 132, 255, 0.3); }
+        .training-toggle-label { font-size: 14px; font-weight: bold; color: var(--accent); transition: 0.3s; }
+        .switch { position: relative; display: inline-block; width: 40px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider-round { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #444; transition: .4s; border-radius: 24px; }
+        .slider-round:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider-round { background-color: var(--accent); }
+        input:checked + .slider-round:before { transform: translateX(16px); }
+
+        #warningBanner { display: none; background-color: rgba(255, 69, 58, 0.2); color: var(--warning); padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 15px; font-weight: bold; border: 1px solid var(--warning); text-align: left;}
+
+        .chart-container { position: relative; height: 200px; width: 100%; margin-bottom: 10px;}
+
+        input[type="text"], input[type="number"], input[type="date"], select { width: calc(100% - 24px); padding: 12px; margin: 8px 0; border-radius: 8px; font-size: 16px; background: #2a2a2a; color: white; border: 1px solid #333; }
+        button { width: 100%; padding: 14px; background-color: var(--accent); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        button:active { opacity: 0.8; }
+        
+        .btn-secondary { font-weight: normal; background-color: #2a2a2a; border: 1px solid #444; color: white; }
+        .btn-delete { width: auto; padding: 6px 10px; background-color: transparent !important; color: var(--warning) !important; border: 1px solid var(--warning); border-radius: 6px; font-size: 12px; margin-top: 0; cursor: pointer; }
+        .btn-delete:active { background-color: rgba(255, 69, 58, 0.2) !important; }
+        
+        /* CHIRURGICKY PŘESNÝ SLIDER */
+        .slider { 
+            -webkit-appearance: none; 
+            width: 100%; 
+            height: 6px; 
+            border-radius: 3px; 
+            outline: none; 
+            margin: 15px 0; 
+            --slider-color: var(--accent); 
+            --slider-bg: #444;
+            background-color: var(--slider-bg); 
+            background-image: 
+                linear-gradient(var(--slider-bg), var(--slider-bg)), /* Maska pravého okraje */
+                linear-gradient(var(--slider-bg), var(--slider-bg)), /* Maska levého okraje */
+                repeating-linear-gradient(
+                    to right, 
+                    transparent 0, 
+                    transparent calc(var(--tick) - 1px), 
+                    rgba(255,255,255,0.25) calc(var(--tick) - 1px), 
+                    rgba(255,255,255,0.25) calc(var(--tick) + 1px),
+                    transparent calc(var(--tick) + 1px),
+                    transparent var(--tick)
+                );
+            background-size: 
+                12px 100%, 
+                12px 100%, 
+                calc(100% - 24px) 100%; 
+            background-position: 
+                right center, 
+                left center, 
+                12px center; 
+            background-repeat: no-repeat;
+        }
+        .slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--slider-color); cursor: pointer; transition: transform 0.1s; }
+        .slider::-webkit-slider-thumb:active { transform: scale(1.2); }
+
+        .table-container { overflow-x: auto; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: center; }
+        th, td { padding: 8px 4px; border-bottom: 1px solid #333; vertical-align: middle; }
+        th { color: #888; font-weight: normal; font-size: 12px; }
+
+        .modal { display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.8); backdrop-filter: blur(5px); }
+        .modal-content { background-color: var(--card); margin: 10% auto; padding: 25px; width: 85%; max-height: 80vh; overflow-y: auto; border-radius: 12px; text-align: left; line-height: 1.5; font-size: 14px; color: #ccc;}
+        .modal-content h2 { margin-top: 0; color: white; }
+        .close-btn { color: #888; float: right; font-size: 28px; font-weight: bold; cursor: pointer; margin-top: -10px;}
+        .cheat-item { margin-bottom: 15px; }
+        .cheat-item strong { color: white; }
+
+        details.adv-settings { background: var(--card); border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); text-align: left; }
+        details.adv-settings summary { font-size: 16px; font-weight: bold; color: #888; cursor: pointer; outline: none; list-style: none; display: flex; align-items: center; gap: 8px;}
+        details.adv-settings summary::-webkit-details-marker { display: none; }
+        .settings-category { font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; font-weight: bold; margin-top: 25px; border-bottom: 1px solid var(--accent); padding-bottom: 5px; }
+        .settings-group { margin-top: 15px; }
+        .settings-label { color: white; font-size: 14px; font-weight: bold; display: block; margin-bottom: 4px; }
+        .settings-desc { color: #888; font-size: 12px; margin-top: 0; margin-bottom: 10px; line-height: 1.4; }
+        .custom-badge { display: none; font-size: 10px; background: rgba(255, 159, 10, 0.2); color: var(--fire); padding: 3px 8px; border-radius: 12px; border: 1px solid rgba(255, 159, 10, 0.5); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* AUTOMATIC LIGHT MODE OVERRIDE */
+        @media (prefers-color-scheme: light) {
+            :root { --bg: #f2f2f7; --card: #ffffff; --text: #1c1c1e; --border: #e5e5ea; --accent: #007aff; --success: #34c759; --warning: #ff3b30; }
+            body { background-color: var(--bg); color: var(--text); }
+            .dashboard, details.adv-settings { background: var(--card); box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+            .macro-container, .settings-group, .settings-category, th, td { border-color: var(--border) !important; }
+            div[style*="border-top: 1px solid #333"] { border-top: 1px solid var(--border) !important; }
+            
+            input[type="text"], input[type="number"], input[type="date"], select { background: #ffffff; color: #1c1c1e; border: 1px solid #c7c7cc; }
+            .btn-secondary { background: #ffffff; color: #1c1c1e; border: 1px solid #c7c7cc; }
+            
+            .slider { 
+                --slider-bg: #d1d1d6;
+                background-color: var(--slider-bg) !important; 
+                background-image: 
+                    linear-gradient(var(--slider-bg), var(--slider-bg)),
+                    linear-gradient(var(--slider-bg), var(--slider-bg)),
+                    repeating-linear-gradient(
+                        to right, 
+                        transparent 0, 
+                        transparent calc(var(--tick) - 1px), 
+                        rgba(0,0,0,0.15) calc(var(--tick) - 1px), 
+                        rgba(0,0,0,0.15) calc(var(--tick) + 1px),
+                        transparent calc(var(--tick) + 1px),
+                        transparent var(--tick)
+                    ) !important; 
+            }
+            .streak-badge { background: #f2f2f7; color: #8e8e93; }
+            .info-btn { background-color: #e5e5ea !important; color: #8e8e93 !important; }
+            .macro-val { color: #1c1c1e; }
+            .modal-content { background-color: #ffffff; color: #1c1c1e; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+            .modal-content h2, .cheat-item strong { color: #000 !important; }
+            .settings-label { color: #1c1c1e; }
+            .settings-desc { color: #666; }
+            .coach-row td { background-color: rgba(10, 132, 255, 0.05) !important; font-weight: bold; }
+            thead { background: #ffffff !important; box-shadow: 0 1px 0 var(--border) !important;}
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .coach-row td { background-color: rgba(10, 132, 255, 0.1); font-weight: bold; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cheatSheetModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="document.getElementById('cheatSheetModal').style.display='none'">&times;</span>
+            <h2>Coach's Reference</h2>
+            <div class="cheat-item">💧 <strong>Hydration:</strong> Aim for <span id="dynamicWater" style="color:var(--accent); font-weight:bold;">3.0–4.0 Liters</span>/day based on your current weight. Pale yellow urine = well hydrated.</div>
+            <div class="cheat-item">🥦 <strong>Fiber:</strong> Target <span id="dynamicFiber" style="color:var(--success); font-weight:bold;">30g</span> today (14g per 1000 kcal). Prioritize veg, fruit, and legumes.</div>
+            <div class="cheat-item">🍗 <strong>Macros (Cutting):</strong><br>- Protein: 1.6–2.4 g/kg to preserve muscle.<br>- Fat: Minimum 0.8 g/kg for testosterone.<br>- Carbs: Fill the remainder.</div>
+            <div class="cheat-item">🥩 <strong>Macros (Bulking):</strong><br>The app automatically increases your fat to 1.2 g/kg (Rest) or 1.0 g/kg (Training) to prevent extreme carb bloating.</div>
+            <div class="cheat-item">🍎 <strong>The 80/20 Rule:</strong> 80% whole foods (nutrient-dense), 20% flexibility for sanity and long-term adherence.</div>
+            <div class="cheat-item">💊 <strong>Micros for Lifters:</strong> Magnesium (recovery/sleep), Zinc (testosterone), Vitamin D (hormones), Potassium (hydration).</div>
+            <div class="cheat-item">💤 <strong>Recovery:</strong> 7–9 hours of sleep. Poor sleep tanks progress, increases hunger, and lowers TDEE.</div>
+            <div class="cheat-item">🧘 <strong>Diet Breaks:</strong> Plan a diet break (eating at maintenance) or gym deload every 8–12 weeks to shed fatigue.</div>
+        </div>
+    </div>
+
+    <div class="header-container">
+        <h1>Adaptive TDEE</h1>
+        <div style="display:flex; gap:10px; align-items:center;">
+            <div id="streakCounter" class="streak-badge">🔥 0 Days</div>
+            <button class="info-btn" onclick="document.getElementById('cheatSheetModal').style.display='block'">?</button>
+        </div>
+    </div>
+    
+    <div class="dashboard">
+        <div id="warningBanner">⚠️ Safety Guardrail Engaged.</div>
+        
+        <select id="goalSelect" onchange="saveMainSettings()">
+            <option value="0">Maintain Weight</option>
+            <option value="-275">Lose 0.25 kg / week</option>
+            <option value="-550" selected>Lose 0.5 kg / week</option>
+            <option value="-825">Lose 0.75 kg / week</option>
+            <option value="-1100">Lose 1.0 kg / week</option>
+            <option value="275">Gain 0.25 kg / week (Lean Bulk)</option>
+        </select>
+
+        <div style="display: flex; gap: 15px; align-items: center; margin-top: 15px; padding-top: 15px; border-top: 1px solid #333; text-align: left;">
+            <div style="flex: 1;">
+                <label style="font-size: 14px; color: #888;">Target Wt (kg)</label>
+                <input type="text" inputmode="decimal" id="targetWtInput" placeholder="e.g. 68" oninput="saveTargetWt()" style="margin: 5px 0 0 0;">
+            </div>
+            <div style="flex: 1; text-align: right;">
+                <label style="font-size: 14px; color: #888;">Goal ETA</label>
+                <div id="displayEta" style="color: var(--accent); font-weight: bold; font-size: 18px; margin-top: 5px;">---</div>
+            </div>
+        </div>
+
+        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #333; text-align: left;">
+            <label style="font-size: 14px; color: #888;">Protein Target: <span id="proteinLabel" style="font-weight:bold;">1.6 g/kg</span></label>
+            <input type="range" id="proteinShift" class="slider" min="0.8" max="3.0" step="0.1" value="1.6" oninput="handleSliderDrag()" onchange="saveMainSettings()" style="--tick: calc(100% / 11);">
+        </div>
+
+        <div style="margin-top: 15px; text-align: left;">
+            <label style="font-size: 14px; color: #888;">Weekend Calorie Flex: <span id="shiftLabel" style="font-weight:bold;">Off</span></label>
+            <input type="range" id="weekendShift" class="slider" min="0" max="50" step="5" value="0" oninput="handleSliderDrag()" onchange="saveMainSettings()" style="--tick: 10%;">
+        </div>
+
+        <div class="flex-dash">
+            <div class="dash-box">
+                <p style="margin:0; font-size: 14px; color:#888;">Current TDEE</p>
+                <div class="tdee-highlight" id="displayTdee">---</div>
+            </div>
+            <div class="dash-box">
+                <p style="margin:0; font-size: 14px; color:#888;">Today's Target</p>
+                <div class="target-highlight" id="displayTarget">---</div>
+                <p id="displayTargetSubtext" style="margin:0; font-size: 11px; color:#666;">Mon-Fri: --- | Sat-Sun: ---</p>
+            </div>
+        </div>
+        
+        <div class="training-toggle-container" id="trainingContainer">
+            <span class="training-toggle-label" id="trainingLabel">💪 Training Day (Boost Carbs)</span>
+            <label class="switch">
+                <input type="checkbox" id="trainingToggle" onchange="saveTrainingState()">
+                <span class="slider-round"></span>
+            </label>
+        </div>
+        <p id="trainingSubtext" style="margin: 5px 0 0 0; font-size: 11px; color: #666; text-align:center;">Drops fat to your healthy minimum to maximize gym fuel.</p>
+
+        <div class="macro-container">
+            <div class="macro-box">
+                <div class="macro-val" id="displayProtein">--g</div>
+                <div class="macro-label">Protein</div>
+            </div>
+            <div class="macro-box">
+                <div class="macro-val" id="displayFat">--g</div>
+                <div class="macro-label">Fat</div>
+            </div>
+            <div class="macro-box">
+                <div class="macro-val" id="displayCarbs">--g</div>
+                <div class="macro-label">Carbs</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <h3 style="margin-top:0; color:#888; font-size:16px;">Weight Trend</h3>
+        <div class="chart-container">
+            <canvas id="trendChart"></canvas>
+        </div>
+        <p style="margin-top:5px; margin-bottom:20px; font-size:14px; color:#888;">Trend Weight: <span id="displayTrendWt" style="font-weight:bold;">---</span> kg</p>
+        
+        <h3 style="margin-top:0; color:#888; font-size:16px; border-top: 1px solid #333; padding-top: 15px;">Body Recomp (Waist)</h3>
+        <div class="chart-container">
+            <canvas id="waistChart"></canvas>
+        </div>
+        <p style="margin-top:5px; margin-bottom:0; font-size:14px; color:#888;">Trend Waist: <span id="displayTrendWaist" style="font-weight:bold;">---</span> cm</p>
+    </div>
+
+    <div class="dashboard">
+        <input type="date" id="dateInput" required onchange="syncTrainingCheckboxWithDate()">
+        <input type="text" inputmode="decimal" id="weightInput" placeholder="Morning Weight (kg)" required>
+        <input type="number" inputmode="numeric" pattern="[0-9]*" id="calInput" placeholder="Calories Eaten (Leave blank if missed)">
+        <input type="text" inputmode="decimal" id="waistInput" placeholder="Waist in cm (Optional)">
+        
+        <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin: 15px 0;">
+            <input type="checkbox" id="logTrainingToggle" style="width:24px; height:24px; margin:0;">
+            <label for="logTrainingToggle" style="color:#888; font-size:14px; cursor:pointer;">Did you lift this day? 💪</label>
+        </div>
+
+        <button onclick="logData()">Log Daily Data</button>
+    </div>
+
+    <div class="dashboard" style="padding: 10px 15px;">
+        <h3 style="margin-top:10px; margin-bottom: 0; color:#888; font-size:16px;">Coach's View (Weekly Averages)</h3>
+        <div class="table-container" style="margin-top: 10px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Wk</th>
+                        <th>Avg Wt</th>
+                        <th>Change</th>
+                        <th>Avg Cal<br><span style="font-size:9px; font-weight:normal;">(Train / Rest)</span></th>
+                        <th>TDEE</th>
+                        <th>Bal.</th>
+                    </tr>
+                </thead>
+                <tbody id="weeklyTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <details class="adv-settings">
+        <summary>📅 Log History (Edit / Delete)</summary>
+        <div class="table-container" style="max-height: 300px; overflow-y: auto; margin-top: 15px; border-radius: 6px; border: 1px solid #333;">
+            <table style="width: 100%; border-collapse: collapse; position: relative;">
+                <thead style="position: sticky; top: 0; background: var(--card); z-index: 10; box-shadow: 0 1px 0 #333;">
+                    <tr>
+                        <th>Date</th>
+                        <th>Wt</th>
+                        <th>Cals</th>
+                        <th>Waist</th>
+                        <th>TDEE</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="historyTable"></tbody>
+            </table>
+        </div>
+    </details>
+
+    <details class="adv-settings">
+        <summary>⚙️ Advanced Settings <span id="customBadge" class="custom-badge">(Custom)</span></summary>
+        
+        <div class="settings-category" style="margin-top: 0;">Cutting Macros</div>
+
+        <div class="settings-group">
+            <label class="settings-label">Base Fat (Rest/Maintain): <span id="lblBaseFat" style="color:var(--accent);">1.0 g/kg</span></label>
+            <p class="settings-desc">Standard dietary fat target on rest days during cutting/maintenance.</p>
+            <input type="range" id="setBaseFat" class="slider" min="0.8" max="1.5" step="0.1" oninput="updateLiveSettings()" style="--tick: calc(100% / 7);">
+        </div>
+
+        <div class="settings-group">
+            <label class="settings-label">Cutting Fat Floor (Train): <span id="lblFatFloor" style="color:var(--accent);">0.8 g/kg</span></label>
+            <p class="settings-desc">The absolute lowest dietary fat limit allowed while cutting before carbs are sacrificed instead.</p>
+            <input type="range" id="setFatFloor" class="slider" min="0.6" max="1.2" step="0.1" oninput="updateLiveSettings()" style="--tick: calc(100% / 6);">
+        </div>
+
+        <div class="settings-category">Bulking Macros</div>
+
+        <div class="settings-group">
+            <label class="settings-label">Bulking Fat (Rest Day): <span id="lblBulkFat" style="color:var(--success);">1.2 g/kg</span></label>
+            <p class="settings-desc">Fat target on rest days during a bulk to safely fill excess calories without bloating on carbs.</p>
+            <input type="range" id="setBulkFat" class="slider" min="1.0" max="2.0" step="0.1" oninput="updateLiveSettings()" style="--tick: 10%;">
+        </div>
+
+        <div class="settings-group">
+            <label class="settings-label">Bulking Fat (Train Day): <span id="lblBulkTrainFat" style="color:var(--success);">1.0 g/kg</span></label>
+            <p class="settings-desc">Fat target on lifting days during a bulk. Slightly lower to prioritize carb fueling.</p>
+            <input type="range" id="setBulkTrainFat" class="slider" min="0.8" max="1.5" step="0.1" oninput="updateLiveSettings()" style="--tick: calc(100% / 7);">
+        </div>
+
+        <div class="settings-category">Algorithm & Safety</div>
+        
+        <div class="settings-group">
+            <label class="settings-label">Smoothing Alpha: <span id="lblAlpha" style="color:var(--accent);">0.10</span></label>
+            <p class="settings-desc">Controls how fast the trendline reacts to your daily weight. <strong>0.1 is standard.</strong></p>
+            <input type="range" id="setAlpha" class="slider" min="0.05" max="0.50" step="0.01" oninput="updateLiveSettings()" style="--tick: calc(100% / 9);">
+        </div>
+
+        <div class="settings-group">
+            <label class="settings-label">Outlier Filter: <span id="lblOutlier" style="color:var(--accent);">1.5%</span></label>
+            <p class="settings-desc">If your weight jumps by more than this percentage in a day, the algorithm temporarily ignores it.</p>
+            <input type="range" id="setOutlier" class="slider" min="0.5" max="5.0" step="0.1" oninput="updateLiveSettings()" style="--tick: calc(100% / 9);">
+        </div>
+
+        <div class="settings-group">
+            <label class="settings-label">Fallback TDEE: <span id="lblBaseline" style="color:var(--accent);">2500 kcal</span></label>
+            <p class="settings-desc">The baseline number the math uses if you forget to track your calories for an extended period.</p>
+            <input type="range" id="setBaseline" class="slider" min="1500" max="4000" step="50" oninput="updateLiveSettings()" style="--tick: 10%;">
+        </div>
+
+        <div class="settings-group">
+            <label class="settings-label">Safety Calorie Floor: <span id="lblFloor" style="color:var(--accent);">1500 kcal</span></label>
+            <p class="settings-desc">The absolute minimum amount of calories the app is allowed to recommend.</p>
+            <input type="range" id="setFloor" class="slider" min="1000" max="2500" step="50" oninput="updateLiveSettings()" style="--tick: calc(100% / 6);">
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button onclick="resetAdvancedSettings()" class="btn-secondary" style="margin-top:0;">Reset to Defaults</button>
+        </div>
+    </details>
+
+    <div class="dashboard" style="margin-top: 20px;">
+        <h3 style="margin-top:0; color:#888; font-size:16px;">Data Backup</h3>
+        <div class="flex-dash">
+            <div class="dash-box">
+                <button class="btn-secondary" onclick="exportCSV()">Export Data</button>
+            </div>
+            <div class="dash-box">
+                <input type="file" id="importFile" accept=".csv" style="display: none;" onchange="importCSV(event)">
+                <button class="btn-secondary" onclick="document.getElementById('importFile').click()">Import Data</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. STATE & CONFIGURATION
+        // ==========================================
+        const DEFAULT_CONFIG = {
+            baselineCals: 2500, 
+            calFloor: 1500,            
+            alpha: 0.1,  
+            outlierThreshold: 0.015, 
+            baseFatPerKg: 1.0,         
+            minFatPerKg: 0.8,
+            bulkFatPerKg: 1.2,      
+            bulkTrainFatPerKg: 1.0, 
+            energyDensity: 7700        
+        };
+
+        let CONFIG = { ...DEFAULT_CONFIG, ...(JSON.parse(localStorage.getItem('tdeeConfig')) || {}) };
+        let logs = JSON.parse(localStorage.getItem('tdeeLogs')) || [];
+        let processedLogs = []; 
+        
+        let myChart = null; 
+        let myWaistChart = null; 
+
+        const configUIMap = [
+            { id: 'Alpha', key: 'alpha', format: v => v.toFixed(2) },
+            { id: 'Outlier', key: 'outlierThreshold', format: v => (v * 100).toFixed(1) + '%' },
+            { id: 'Floor', key: 'calFloor', format: v => v + ' kcal' },
+            { id: 'BaseFat', key: 'baseFatPerKg', format: v => v.toFixed(1) + ' g/kg' },
+            { id: 'FatFloor', key: 'minFatPerKg', format: v => v.toFixed(1) + ' g/kg' },
+            { id: 'BulkFat', key: 'bulkFatPerKg', format: v => v.toFixed(1) + ' g/kg' },
+            { id: 'BulkTrainFat', key: 'bulkTrainFatPerKg', format: v => v.toFixed(1) + ' g/kg' },
+            { id: 'Baseline', key: 'baselineCals', format: v => v + ' kcal' }
+        ];
+
+        function getAppState() {
+            return {
+                goalOffset: parseFloat(document.getElementById('goalSelect').value),
+                shiftPercent: parseInt(document.getElementById('weekendShift').value) / 100,
+                proteinMult: parseFloat(document.getElementById('proteinShift').value),
+                targetWt: parseFloat(document.getElementById('targetWtInput').value.replace(',', '.')) || null,
+                isTraining: document.getElementById('trainingToggle').checked
+            };
+        }
+
+        // ==========================================
+        // 2. MATH ENGINE (PURE FUNCTIONS)
+        // ==========================================
+        const MathEngine = {
+            getDaysBetween(dateStr1, dateStr2) {
+                const d1 = new Date(dateStr1);
+                const d2 = new Date(dateStr2);
+                const utc1 = Date.UTC(d1.getFullYear(), d1.getMonth(), d1.getDate());
+                const utc2 = Date.UTC(d2.getFullYear(), d2.getMonth(), d2.getDate());
+                return Math.floor((utc2 - utc1) / (1000 * 60 * 60 * 24));
+            },
+
+            calculateMacros(weight, targetCalories, isBulking, isTrainingDay, proteinMultiplier, cfg) {
+                let fatMultiplier = isBulking 
+                    ? (isTrainingDay ? cfg.bulkTrainFatPerKg : cfg.bulkFatPerKg) 
+                    : (isTrainingDay ? cfg.minFatPerKg : cfg.baseFatPerKg);
+
+                let proteinG = weight * proteinMultiplier;
+                let fatG = weight * fatMultiplier;
+
+                let proteinCals = proteinG * 4;
+                let fatCals = fatG * 9;
+                let remainingCals = targetCalories - proteinCals - fatCals;
+
+                let carbsG = Math.max(0, remainingCals / 4);
+
+                if (remainingCals < 0) {
+                    carbsG = 0;
+                    fatG = (targetCalories - proteinCals) / 9;
+                    const absoluteMinFat = weight * (isBulking ? (isTrainingDay ? cfg.bulkTrainFatPerKg : cfg.bulkFatPerKg) : cfg.minFatPerKg);
+                    if (fatG < absoluteMinFat) {
+                        fatG = absoluteMinFat;
+                        proteinG = (targetCalories - (fatG * 9)) / 4;
+                    }
+                }
+                return { p: Math.round(proteinG), f: Math.round(fatG), c: Math.round(carbsG) };
+            },
+
+            calculateTargets(tdee, goalOffset, shiftPercent, calFloor) {
+                if (!tdee) return null;
+
+                let baseDailyTarget = tdee + goalOffset;
+                let W = 7 / (7 + (2 * shiftPercent));
+                let E = W * (1 + shiftPercent);
+
+                let weekdayTarget = Math.round(baseDailyTarget * W);
+                let weekendTarget = Math.round(baseDailyTarget * E);
+                let warning = null;
+
+                if (weekdayTarget < calFloor && baseDailyTarget >= calFloor) {
+                    weekdayTarget = calFloor;
+                    weekendTarget = Math.round(((baseDailyTarget * 7) - (5 * calFloor)) / 2);
+                    warning = `⚠️ <strong>Safety Guardrail:</strong> Shift reduced. Weekdays raised to ${calFloor} kcal.`;
+                } else if (baseDailyTarget < calFloor) {
+                    weekdayTarget = calFloor;
+                    weekendTarget = calFloor;
+                    warning = `⚠️ <strong>Safety Guardrail Engaged:</strong> Base calories raised to ${calFloor}.`;
+                }
+
+                return { weekdayTarget, weekendTarget, warning };
+            },
+
+            processEWMA(rawLogs, cfg) {
+                let processed = JSON.parse(JSON.stringify(rawLogs)); 
+                processed.sort((a, b) => a.date.localeCompare(b.date));
+
+                for (let i = 0; i < processed.length; i++) {
+                    let current = processed[i];
+                    let effectiveCal = current.cal;
+                    
+                    if (!effectiveCal && i > 0) {
+                        let pastCals = processed.slice(Math.max(0, i-7), i).map(l => l.effectiveCal).filter(c => c > 0);
+                        if (pastCals.length > 0) {
+                            pastCals.sort((a,b) => a - b);
+                            effectiveCal = pastCals[Math.floor(pastCals.length / 2)]; 
+                        } else {
+                            effectiveCal = cfg.baselineCals; 
+                        }
+                    }
+                    current.effectiveCal = parseFloat(effectiveCal) || 0;
+
+                    if (i === 0) {
+                        current.trendWt = current.wt;
+                        current.trendCal = current.effectiveCal;
+                        current.tdee = null;
+                        current.trendWaist = current.waist ? current.waist : null; 
+                    } else {
+                        let prev = processed[i-1];
+                        let dynamicAlpha = cfg.alpha;
+                        let weightSwing = Math.abs(current.wt - prev.trendWt);
+                        
+                        if (weightSwing > (prev.trendWt * cfg.outlierThreshold)) {
+                            dynamicAlpha = 0.02; 
+                        }
+
+                        current.trendWt = (current.wt * dynamicAlpha) + (prev.trendWt * (1 - dynamicAlpha));
+                        current.trendCal = (current.effectiveCal * cfg.alpha) + (prev.trendCal * (1 - cfg.alpha));
+
+                        if (current.waist) {
+                            if (prev.trendWaist) {
+                                current.trendWaist = (current.waist * cfg.alpha) + (prev.trendWaist * (1 - cfg.alpha));
+                            } else {
+                                current.trendWaist = current.waist; 
+                            }
+                        } else {
+                            current.trendWaist = prev.trendWaist ? prev.trendWaist : null;
+                        }
+
+                        if (i >= 7) {
+                            let wtDiff = current.trendWt - processed[i-7].trendWt; 
+                            let dailyWtChange = wtDiff / 7;
+                            current.tdee = current.trendCal - (dailyWtChange * cfg.energyDensity); 
+                        } else {
+                            current.tdee = null;
+                        }
+                    }
+                }
+                return processed;
+            }
+        };
+
+        // ==========================================
+        // 3. CONTROLLER & EVENT HANDLERS
+        // ==========================================
+        
+        function initApp() {
+            document.getElementById('goalSelect').value = localStorage.getItem('tdeeGoal') || "-550";
+            document.getElementById('weekendShift').value = localStorage.getItem('tdeeShift') || "0";
+            document.getElementById('proteinShift').value = localStorage.getItem('tdeeProtein') || "1.6";
+            document.getElementById('targetWtInput').value = localStorage.getItem('tdeeTargetWt') || "";
+            
+            let savedTraining = localStorage.getItem('tdeeTrainingMode') === 'true';
+            document.getElementById('trainingToggle').checked = savedTraining;
+            document.getElementById('logTrainingToggle').checked = savedTraining; 
+            document.getElementById('dateInput').valueAsDate = new Date();
+
+            syncConfigUIToState();
+            recalculateAlgorithm(); 
+        }
+
+        function recalculateAlgorithm() {
+            processedLogs = MathEngine.processEWMA(logs, CONFIG);
+            renderAll();
+        }
+
+        function handleSliderDrag() {
+            renderDashboard(); 
+        }
+
+        function saveMainSettings() {
+            localStorage.setItem('tdeeGoal', document.getElementById('goalSelect').value);
+            localStorage.setItem('tdeeShift', document.getElementById('weekendShift').value);
+            localStorage.setItem('tdeeProtein', document.getElementById('proteinShift').value);
+            renderDashboard(); 
+        }
+
+        function saveTargetWt() {
+            localStorage.setItem('tdeeTargetWt', document.getElementById('targetWtInput').value.replace(',', '.'));
+            renderDashboard(); 
+        }
+
+        function saveTrainingState() {
+            localStorage.setItem('tdeeTrainingMode', document.getElementById('trainingToggle').checked);
+            syncTrainingCheckboxWithDate(); 
+            renderDashboard(); 
+        }
+
+        function syncTrainingCheckboxWithDate() {
+            const selectedDate = document.getElementById('dateInput').value;
+            const existingLog = logs.find(l => l.date === selectedDate);
+            if (existingLog && existingLog.hasOwnProperty('training')) {
+                document.getElementById('logTrainingToggle').checked = existingLog.training;
+            } else {
+                document.getElementById('logTrainingToggle').checked = document.getElementById('trainingToggle').checked;
+            }
+        }
+
+        function updateLiveSettings() {
+            configUIMap.forEach(item => {
+                let rawVal = parseFloat(document.getElementById('set' + item.id).value);
+                CONFIG[item.key] = item.id === 'Outlier' ? rawVal / 100 : rawVal;
+            });
+            localStorage.setItem('tdeeConfig', JSON.stringify(CONFIG));
+            syncConfigUIToState();
+            recalculateAlgorithm(); 
+        }
+
+        function resetAdvancedSettings() {
+            if(confirm("Reset the algorithm to factory defaults?")) {
+                CONFIG = { ...DEFAULT_CONFIG };
+                localStorage.setItem('tdeeConfig', JSON.stringify(CONFIG));
+                syncConfigUIToState();
+                recalculateAlgorithm();
+            }
+        }
+
+        function logData() {
+            const date = document.getElementById('dateInput').value;
+            const wt = parseFloat(document.getElementById('weightInput').value.replace(',', '.'));
+            const cal = document.getElementById('calInput').value ? parseFloat(document.getElementById('calInput').value) : null;
+            const rawWaist = document.getElementById('waistInput').value.replace(',', '.');
+            const waist = rawWaist ? parseFloat(rawWaist) : null;
+            const isTraining = document.getElementById('logTrainingToggle').checked;
+
+            if (!date || isNaN(wt)) { alert("Please enter at least the date and weight."); return; }
+
+            const existingIndex = logs.findIndex(l => l.date === date);
+            if (existingIndex > -1) {
+                logs[existingIndex] = { ...logs[existingIndex], wt, cal, training: isTraining };
+                if (waist !== null) logs[existingIndex].waist = waist; 
+            } else {
+                logs.push({ date, wt, cal, waist, training: isTraining });
+            }
+
+            localStorage.setItem('tdeeLogs', JSON.stringify(logs));
+            document.getElementById('weightInput').value = ''; document.getElementById('calInput').value = ''; document.getElementById('waistInput').value = '';
+            
+            syncTrainingCheckboxWithDate(); 
+            recalculateAlgorithm();
+        }
+
+        function deleteLog(dateToDelete) {
+            if (confirm("Are you sure you want to delete the log for " + dateToDelete + "?")) {
+                logs = logs.filter(l => l.date !== dateToDelete);
+                localStorage.setItem('tdeeLogs', JSON.stringify(logs));
+                recalculateAlgorithm();
+            }
+        }
+
+        // ==========================================
+        // 4. RENDERING ENGINE (DOM MANIPULATION ONLY)
+        // ==========================================
+        function renderAll() {
+            renderDashboard();
+            renderWeeklyAverages();
+            renderHistoryTable();
+            updateCharts();
+        }
+
+        function renderDashboard() {
+            const state = getAppState();
+            const latestLog = processedLogs.length > 0 ? processedLogs[processedLogs.length - 1] : null;
+            
+            renderSlidersUI(state);
+            renderStreakUI();
+
+            if (!latestLog) {
+                renderEmptyStateUI();
+                return;
+            }
+
+            const isBulking = state.goalOffset > 0;
+            renderETAUI(latestLog, state.targetWt, state.goalOffset);
+            renderTrainingThemeUI(isBulking);
+
+            const targets = MathEngine.calculateTargets(latestLog.tdee, state.goalOffset, state.shiftPercent, CONFIG.calFloor);
+            
+            if (!targets) { 
+                renderTargetsUI(null, null, null);
+                updateCoachModalUI(latestLog.trendWt, 2000);
+            } else {
+                let today = new Date().getDay();
+                let todayTarget = (today === 0 || today === 6) ? targets.weekendTarget : targets.weekdayTarget;
+                
+                renderTargetsUI(latestLog.tdee, targets, todayTarget);
+                
+                const macros = MathEngine.calculateMacros(latestLog.trendWt, todayTarget, isBulking, state.isTraining, state.proteinMult, CONFIG);
+                renderMacrosUI(macros);
+                updateCoachModalUI(latestLog.trendWt, todayTarget);
+            }
+        }
+
+        function renderSlidersUI(state) {
+            let shiftLabel = document.getElementById('shiftLabel');
+            let weekendSlider = document.getElementById('weekendShift');
+            let flexVal = Math.round(state.shiftPercent * 100);
+            
+            if (flexVal === 0) {
+                shiftLabel.innerText = "Off"; shiftLabel.style.color = ""; 
+                weekendSlider.style.setProperty('--slider-color', 'var(--accent)');
+            } else if (flexVal <= 20) {
+                shiftLabel.innerText = "+" + flexVal + "% (Routine)"; shiftLabel.style.color = "var(--success)";
+                weekendSlider.style.setProperty('--slider-color', 'var(--success)');
+            } else {
+                shiftLabel.innerText = "+" + flexVal + "% (Events Only)"; shiftLabel.style.color = "var(--fire)";
+                weekendSlider.style.setProperty('--slider-color', 'var(--fire)');
+            }
+
+            document.getElementById('proteinLabel').innerText = state.proteinMult.toFixed(1) + " g/kg";
+            document.getElementById('proteinLabel').style.color = ""; 
+        }
+
+        function renderTargetsUI(tdee, targets, todayTarget) {
+            const warningBanner = document.getElementById('warningBanner');
+            
+            if (!targets) {
+                document.getElementById('displayTdee').innerText = "Wait";
+                document.getElementById('displayTarget').innerText = "Wait";
+                document.getElementById('displayTargetSubtext').innerText = "Mon-Fri: --- | Sat-Sun: ---";
+                warningBanner.style.display = 'none';
+                return;
+            }
+
+            document.getElementById('displayTdee').innerText = Math.round(tdee);
+            document.getElementById('displayTarget').innerText = todayTarget;
+            document.getElementById('displayTargetSubtext').innerText = `Mon-Fri: ${targets.weekdayTarget} | Sat-Sun: ${targets.weekendTarget}`;
+
+            if (targets.warning) {
+                warningBanner.innerHTML = targets.warning;
+                warningBanner.style.display = 'block';
+            } else {
+                warningBanner.style.display = 'none';
+            }
+        }
+
+        function renderMacrosUI(macros) {
+            document.getElementById('displayProtein').innerText = macros.p + "g";
+            document.getElementById('displayFat').innerText = macros.f + "g";
+            document.getElementById('displayCarbs').innerText = macros.c + "g";
+        }
+
+        function renderStreakUI() {
+            const streakDisplay = document.getElementById('streakCounter');
+            if (processedLogs.length === 0) {
+                streakDisplay.innerText = "🔥 0 Days";
+                streakDisplay.classList.remove('streak-active');
+                return;
+            }
+            const todayStr = new Date().toISOString().split('T')[0];
+            let streak = 0;
+            let diffToToday = MathEngine.getDaysBetween(processedLogs[processedLogs.length - 1].date, todayStr);
+            if (diffToToday <= 1) {
+                streak = 1;
+                for (let i = processedLogs.length - 1; i > 0; i--) {
+                    if (MathEngine.getDaysBetween(processedLogs[i-1].date, processedLogs[i].date) === 1) streak++;
+                    else break;
+                }
+            }
+            streakDisplay.innerText = `🔥 ${streak} Day${streak !== 1 ? 's' : ''}`;
+            if (streak > 0) streakDisplay.classList.add('streak-active');
+            else streakDisplay.classList.remove('streak-active');
+        }
+
+        function renderETAUI(latestLog, targetWt, goalOffset) {
+            document.getElementById('displayTrendWt').innerText = latestLog.trendWt.toFixed(2);
+            document.getElementById('displayTrendWaist').innerText = latestLog.trendWaist ? latestLog.trendWaist.toFixed(1) : "---";
+            
+            const etaDisplay = document.getElementById('displayEta');
+
+            if (targetWt !== null && latestLog.trendWt) {
+                let weightDiff = targetWt - latestLog.trendWt;
+                let dailyKgChange = goalOffset / CONFIG.energyDensity; 
+                
+                if (goalOffset === 0) {
+                    etaDisplay.innerText = "Maintaining"; etaDisplay.style.color = "#888";
+                } else if (Math.abs(weightDiff) < 0.2) {
+                    etaDisplay.innerText = "Goal Reached! 🎉"; etaDisplay.style.color = "var(--success)";
+                } else if ((weightDiff < 0 && dailyKgChange > 0) || (weightDiff > 0 && dailyKgChange < 0)) {
+                    etaDisplay.innerText = "Wrong Direction"; etaDisplay.style.color = "var(--warning)";
+                } else {
+                    let daysNeeded = weightDiff / dailyKgChange;
+                    let etaDate = new Date(latestLog.date);
+                    etaDate.setMinutes(etaDate.getMinutes() + etaDate.getTimezoneOffset());
+                    etaDate.setDate(etaDate.getDate() + daysNeeded);
+                    etaDisplay.innerText = etaDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+                    etaDisplay.style.color = "var(--accent)";
+                }
+            } else {
+                etaDisplay.innerText = "---"; etaDisplay.style.color = "var(--accent)";
+            }
+        }
+
+        function renderTrainingThemeUI(isBulking) {
+            const trainLabel = document.getElementById('trainingLabel');
+            const trainSub = document.getElementById('trainingSubtext');
+            const trainContainer = document.getElementById('trainingContainer');
+            
+            if(isBulking) {
+                trainContainer.style.background = "rgba(50, 215, 75, 0.1)";
+                trainContainer.style.borderColor = "rgba(50, 215, 75, 0.3)";
+                trainLabel.style.color = "var(--success)";
+                trainLabel.innerText = "💪 Training Day (Optimize Bulk)";
+                trainSub.innerText = `Bulking Mode: Auto-increases fat on rest days to prevent carb bloat.`;
+            } else {
+                trainContainer.style.background = ""; 
+                trainContainer.style.borderColor = "";
+                trainLabel.style.color = "var(--accent)";
+                trainLabel.innerText = "💪 Training Day (Boost Carbs)";
+                trainSub.innerText = `Drops fat to ${CONFIG.minFatPerKg}g/kg minimum to maximize gym fuel.`;
+            }
+        }
+
+        function updateCoachModalUI(currentWeight, targetCals) {
+            let minWater = (currentWeight * 0.035).toFixed(1);
+            let maxWater = (currentWeight * 0.045).toFixed(1);
+            document.getElementById('dynamicWater').innerText = `${minWater}–${maxWater} Liters`;
+
+            let fiberTarget = Math.round((targetCals / 1000) * 14);
+            document.getElementById('dynamicFiber').innerText = `${fiberTarget}g`;
+        }
+
+        function renderEmptyStateUI() {
+            document.getElementById('displayTrendWt').innerText = "---";
+            document.getElementById('displayTrendWaist').innerText = "---";
+            document.getElementById('displayTdee').innerText = "---";
+            document.getElementById('displayTarget').innerText = "---";
+            document.getElementById('displayTargetSubtext').innerText = "Mon-Fri: --- | Sat-Sun: ---";
+            document.getElementById('displayProtein').innerText = "--g";
+            document.getElementById('displayFat').innerText = "--g";
+            document.getElementById('displayCarbs').innerText = "--g";
+            document.getElementById('displayEta').innerText = "---";
+            document.getElementById('dynamicWater').innerText = "3.0–4.0 Liters";
+            document.getElementById('dynamicFiber').innerText = "25-30g";
+        }
+
+        function syncConfigUIToState() {
+            let isCustom = false;
+            configUIMap.forEach(item => {
+                const val = CONFIG[item.key];
+                document.getElementById('set' + item.id).value = item.key === 'outlierThreshold' ? (val * 100).toFixed(1) : val;
+                document.getElementById('lbl' + item.id).innerText = item.format(val);
+                if (CONFIG[item.key] !== DEFAULT_CONFIG[item.key]) isCustom = true;
+            });
+            document.getElementById('customBadge').style.display = isCustom ? "inline-block" : "none";
+        }
+
+        function renderHistoryTable() {
+            const tbody = document.getElementById('historyTable');
+            tbody.innerHTML = '';
+            let reversedLogs = [...processedLogs].reverse();
+            reversedLogs.forEach(log => {
+                let tr = document.createElement('tr');
+                let dateDisplay = log.date.substring(5);
+                if (log.training) dateDisplay += " 💪";
+                tr.innerHTML = `
+                    <td style="font-size:12px;">${dateDisplay}</td>
+                    <td>${log.wt}</td>
+                    <td>${log.cal || '-'}</td>
+                    <td>${log.waist || '-'}</td>
+                    <td>${log.tdee ? Math.round(log.tdee) : '-'}</td>
+                    <td><button class="btn-delete" onclick="deleteLog('${log.date}')">❌</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderWeeklyAverages() {
+            const tbody = document.getElementById('weeklyTableBody');
+            tbody.innerHTML = '';
+            if (processedLogs.length === 0) return;
+
+            const startDate = processedLogs[0].date;
+            const todayStr = new Date().toISOString().split('T')[0];
+            let weeksMap = {};
+
+            processedLogs.forEach(log => {
+                let dayDiff = MathEngine.getDaysBetween(startDate, log.date);
+                let weekNum = Math.floor(dayDiff / 7) + 1;
+                if (!weeksMap[weekNum]) {
+                    weeksMap[weekNum] = { weekNum: weekNum, weights: [], cals: [], trainCals: [], restCals: [], tdees: [] };
+                }
+                if (log.wt) weeksMap[weekNum].weights.push(log.wt);
+                if (log.cal) {
+                    weeksMap[weekNum].cals.push(log.cal);
+                    if (log.training) weeksMap[weekNum].trainCals.push(log.cal); 
+                    else weeksMap[weekNum].restCals.push(log.cal);
+                }
+                if (log.tdee) weeksMap[weekNum].tdees.push(log.tdee);
+            });
+
+            let weeksArray = Object.values(weeksMap);
+            let prevAvgWt = null;
+
+            weeksArray.sort((a, b) => a.weekNum - b.weekNum).forEach(w => {
+                let daysElapsedInThisWeek = MathEngine.getDaysBetween(startDate, todayStr) - (w.weekNum - 1) * 7 + 1;
+                w.expectedDays = Math.max(1, Math.min(7, daysElapsedInThisWeek));
+
+                w.avgWt = w.weights.length ? (w.weights.reduce((a,b) => a+b, 0) / w.weights.length) : null;
+                w.avgCal = w.cals.length ? (w.cals.reduce((a,b) => a+b, 0) / w.cals.length) : null;
+                w.avgTrainCal = w.trainCals.length ? (w.trainCals.reduce((a,b) => a+b, 0) / w.trainCals.length) : null;
+                w.avgRestCal = w.restCals.length ? (w.restCals.reduce((a,b) => a+b, 0) / w.restCals.length) : null;
+                w.avgTdee = w.tdees.length ? (w.tdees.reduce((a,b) => a+b, 0) / w.tdees.length) : null;
+
+                w.change = (prevAvgWt !== null && w.avgWt !== null) ? w.avgWt - prevAvgWt : null;
+                w.balance = (w.avgCal !== null && w.avgTdee !== null) ? w.avgCal - w.avgTdee : null;
+                if (w.avgWt !== null) prevAvgWt = w.avgWt;
+            });
+
+            weeksArray.sort((a, b) => b.weekNum - a.weekNum).forEach((w, index) => {
+                let tr = document.createElement('tr');
+                if (index === 0) tr.classList.add('coach-row');
+
+                let changeStr = "-";
+                if (w.change !== null) {
+                    let sign = w.change > 0 ? "+" : "";
+                    let color = Math.abs(w.change) < 0.05 ? "#888" : (w.change > 0 ? "var(--warning)" : "var(--success)");
+                    changeStr = `<span style="color: ${color}; font-weight:bold;">${sign}${w.change.toFixed(2)}</span>`;
+                }
+
+                let balStr = "-";
+                if (w.balance !== null) {
+                    let bSign = w.balance > 0 ? "+" : "";
+                    let bColor = Math.abs(w.balance) < 50 ? "#888" : (w.balance < 0 ? "var(--success)" : "var(--warning)");
+                    balStr = `<span style="color: ${bColor}; font-weight:bold;">${bSign}${Math.round(w.balance)}</span>`;
+                }
+
+                let calDisplay = `<div style="line-height:1.2;">${w.avgCal ? Math.round(w.avgCal) : '-'}</div>`;
+                if (w.avgTrainCal !== null || w.avgRestCal !== null) {
+                    let t = w.avgTrainCal ? Math.round(w.avgTrainCal) : '-';
+                    let r = w.avgRestCal ? Math.round(w.avgRestCal) : '-';
+                    calDisplay += `<div style="font-size:10px; color:#888;">T: ${t} | R: ${r}</div>`;
+                }
+                
+                let adherenceColor = (w.cals.length >= w.expectedDays) ? "var(--success)" : "var(--warning)";
+                calDisplay += `<div style="font-size:10px; color:${adherenceColor};">Logs: ${w.cals.length}/${w.expectedDays}</div>`;
+
+                tr.innerHTML = `
+                    <td>${w.weekNum}</td>
+                    <td>${w.avgWt ? w.avgWt.toFixed(1) : '-'}</td>
+                    <td>${changeStr}</td>
+                    <td>${calDisplay}</td>
+                    <td>${w.avgTdee ? Math.round(w.avgTdee) : '-'}</td>
+                    <td>${balStr}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ==========================================
+        // 5. CHARTS & BACKUP
+        // ==========================================
+        function getChartColors() {
+            const isLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+            return {
+                rawLine: isLight ? 'rgba(0, 0, 0, 0.15)' : 'rgba(255, 255, 255, 0.2)',
+                rawBg: isLight ? 'rgba(0, 0, 0, 0.3)' : 'rgba(255, 255, 255, 0.4)',
+                grid: isLight ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.05)',
+                text: isLight ? '#8e8e93' : '#888'
+            };
+        }
+
+        function updateCharts() {
+            if (!document.getElementById('trendChart')) return;
+            const labels = processedLogs.map(l => l.date.substring(5)); 
+            const rawWeights = processedLogs.map(l => l.wt);
+            const trendWeights = processedLogs.map(l => l.trendWt);
+            const rawWaists = processedLogs.map(l => l.waist || null); 
+            const trendWaists = processedLogs.map(l => l.trendWaist || null);
+            
+            const colors = getChartColors();
+
+            const wtCtx = document.getElementById('trendChart').getContext('2d');
+            if (myChart) {
+                myChart.data.labels = labels; 
+                myChart.data.datasets[0].data = rawWeights; 
+                myChart.data.datasets[0].borderColor = colors.rawLine;
+                myChart.data.datasets[0].backgroundColor = colors.rawBg;
+                myChart.options.scales.y.grid.color = colors.grid;
+                myChart.options.scales.x.ticks.color = colors.text;
+                myChart.options.scales.y.ticks.color = colors.text;
+                myChart.data.datasets[1].data = trendWeights; 
+                myChart.update();
+            } else {
+                myChart = new Chart(wtCtx, {
+                    type: 'line',
+                    data: { labels: labels, datasets: [
+                        { label: 'Raw Scale', data: rawWeights, borderColor: colors.rawLine, backgroundColor: colors.rawBg, borderWidth: 1, borderDash: [5, 5], pointRadius: 3, fill: false, tension: 0.1 },
+                        { label: 'Trend', data: trendWeights, borderColor: '#0a84ff', backgroundColor: '#0a84ff', borderWidth: 3, pointRadius: 0, fill: false, tension: 0.4 }
+                    ]},
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: false, grid: { color: colors.grid }, ticks: { color: colors.text } }, x: { grid: { display: false }, ticks: { color: colors.text, maxTicksLimit: 7 } } } }
+                });
+            }
+
+            const waistCtx = document.getElementById('waistChart').getContext('2d');
+            if (myWaistChart) {
+                myWaistChart.data.labels = labels; 
+                myWaistChart.data.datasets[0].data = rawWaists;
+                myWaistChart.data.datasets[0].borderColor = colors.rawLine;
+                myWaistChart.data.datasets[0].backgroundColor = colors.rawBg;
+                myWaistChart.options.scales.y.grid.color = colors.grid;
+                myWaistChart.options.scales.x.ticks.color = colors.text;
+                myWaistChart.options.scales.y.ticks.color = colors.text; 
+                myWaistChart.data.datasets[1].data = trendWaists; 
+                myWaistChart.update();
+            } else {
+                myWaistChart = new Chart(waistCtx, {
+                    type: 'line',
+                    data: { labels: labels, datasets: [
+                        { label: 'Raw Waist', data: rawWaists, borderColor: colors.rawLine, backgroundColor: colors.rawBg, borderWidth: 1, borderDash: [5, 5], pointRadius: 4, spanGaps: true, fill: false, tension: 0 },
+                        { label: 'Trend Waist', data: trendWaists, borderColor: '#bf5af2', backgroundColor: '#bf5af2', borderWidth: 3, pointRadius: 0, spanGaps: true, fill: false, tension: 0.4 }
+                    ]},
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: false, grid: { color: colors.grid }, ticks: { color: colors.text } }, x: { grid: { display: false }, ticks: { color: colors.text, maxTicksLimit: 7 } } } }
+                });
+            }
+        }
+
+        if (window.matchMedia) {
+            window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+                updateCharts();
+            });
+        }
+
+        function exportCSV() {
+            if (logs.length === 0) { alert("No data to export!"); return; }
+            let csv = "Date,Weight,Calories,Waist,Training\n";
+            logs.forEach(row => {
+                csv += `${row.date},${row.wt},${row.cal || ""},${row.waist || ""},${row.training ? "Yes" : "No"}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `tdee_backup_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(a); a.click(); document.body.removeChild(a); window.URL.revokeObjectURL(url);
+        }
+
+        function importCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const rows = e.target.result.replace(/\r/g, "").split("\n");
+                    let newLogs = [];
+                    for (let i = 1; i < rows.length; i++) {
+                        const cols = rows[i].split(",");
+                        if (cols.length >= 2 && cols[0].trim() !== "") {
+                            const wt = parseFloat(cols[1]);
+                            if (!isNaN(wt)) {
+                                newLogs.push({
+                                    date: cols[0].trim(),
+                                    wt: wt,
+                                    cal: (cols[2] && cols[2].trim() !== "") ? parseFloat(cols[2]) : null,
+                                    waist: (cols[3] && cols[3].trim() !== "") ? parseFloat(cols[3]) : null,
+                                    training: (cols[4] && cols[4].trim().toLowerCase() === 'yes')
+                                });
+                            }
+                        }
+                    }
+                    if (newLogs.length > 0) {
+                        if (confirm(`Found ${newLogs.length} records. This will overwrite your current data. Are you sure?`)) {
+                            logs = newLogs; 
+                            localStorage.setItem('tdeeLogs', JSON.stringify(logs)); 
+                            recalculateAlgorithm(); 
+                            alert("Data imported successfully!");
+                        }
+                    } else {
+                        alert("No valid data found in the CSV. Please check the format.");
+                    }
+                } catch (err) {
+                    alert("Error reading file: " + err.message);
+                }
+                document.getElementById('importFile').value = "";
+            };
+            reader.readAsText(file);
+        }
+
+        // PWA INIT
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+        }
+
+        // START APP
+        initApp();
+    </script>
+</body>
+</html>
