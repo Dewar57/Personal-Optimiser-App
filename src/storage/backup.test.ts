@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest';
+import { freshDb } from '../test/db.ts';
+import { backupFileName, exportBackup, parseBackup, restoreBackup } from './backup.ts';
+import { createDayLogRepo } from './repos/dayLogRepo.ts';
+import { createSettingsRepo } from './repos/settingsRepo.ts';
+import type { DayLog } from './schema/dayLog.ts';
+import { DEFAULT_ENERGY_SETTINGS } from './schema/settings.ts';
+import { ValidationError } from './validation.ts';
+
+const NOW = new Date('2026-12-09T08:30:00.000Z');
+
+const days: DayLog[] = [
+  {
+    date: '2026-01-05',
+    timeZone: 'Europe/Prague',
+    weightKg: { value: 80.1, quality: 'measured', source: 'csv-import' },
+    waistCm: { value: 85, quality: 'measured', source: 'csv-import' },
+    intakeKcal: { value: 2500, quality: 'estimated', source: 'csv-import' },
+    isTrainingDay: true,
+    schemaVersion: 1,
+  },
+  {
+    date: '2026-01-06',
+    timeZone: 'Europe/Prague',
+    sleep: { onset: '23:10', wake: '06:50', quality: 3 },
+    weightKg: { value: 79.6, quality: 'measured', source: 'manual' },
+    intakeKcal: { value: null, source: 'missing' },
+    isTrainingDay: null,
+    caffeine: [{ time: '07:30', mg: 95 }],
+    light: { evening: 'filtered' },
+    schemaVersion: 1,
+  },
+];
+
+async function seeded() {
+  const db = freshDb();
+  await createDayLogRepo(db).putMany(days);
+  await createSettingsRepo(db).saveEnergy({ ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -400, legacyConfig: { calFloor: 1600 } });
+  return db;
+}
+
+describe('JSON backup', () => {
+  it('round-trips: export → restore into an empty DB → export is identical', async () => {
+    const first = await exportBackup(await seeded(), NOW);
+    const target = freshDb();
+    await restoreBackup(target, parseBackup(first));
+    expect(await exportBackup(target, NOW)).toBe(first);
+    expect(await createDayLogRepo(target).all()).toEqual(days);
+  });
+
+  it('keeps missing readings without a quality', async () => {
+    const backup = parseBackup(await exportBackup(await seeded(), NOW));
+    expect(backup.tables.dayLogs[1]?.intakeKcal).toEqual({ value: null, source: 'missing' });
+  });
+
+  it('restore replaces existing data', async () => {
+    const text = await exportBackup(await seeded(), NOW);
+    const target = freshDb();
+    await createDayLogRepo(target).put({ ...days[0], date: '2025-12-31' } as DayLog);
+    await restoreBackup(target, parseBackup(text));
+    expect((await createDayLogRepo(target).all()).map((d) => d.date)).toEqual(['2026-01-05', '2026-01-06']);
+  });
+
+  it('names files backup-YYYY-MM-DD.json', () => {
+    expect(backupFileName(NOW)).toBe('backup-2026-12-09.json');
+  });
+});
+
+describe('JSON backup: rejected input leaves the DB untouched', () => {
+  const rejects = async (mutate: (text: string) => string, message: RegExp) => {
+    const text = await exportBackup(await seeded(), NOW);
+    const target = await seeded();
+    const before = await exportBackup(target, NOW);
+    expect(() => parseBackup(mutate(text))).toThrow(ValidationError);
+    expect(() => parseBackup(mutate(text))).toThrow(message);
+    expect(await exportBackup(target, NOW)).toBe(before);
+  };
+
+  it('truncated JSON', () => rejects((t) => t.slice(0, 100), /not valid JSON/));
+  it('wrong format tag', () => rejects((t) => t.replace('"poe-backup"', '"trenda"'), /format/));
+  it('backup from a newer app', () => rejects((t) => t.replace('"dbSchemaVersion": 1', '"dbSchemaVersion": 7'), /newer app/));
+  it('an invalid record', () => rejects((t) => t.replace('80.1', '801'), /dayLogs\.0\.weightKg\.value/));
+  it('a quality on a missing reading', () =>
+    rejects((t) => t.replace('"value": null,\n', '"value": null,\n"quality": "assumed",\n'), /intakeKcal/));
+  it('duplicate dates', () => rejects((t) => t.replace('"2026-01-06"', '"2026-01-05"'), /duplicate dates/));
+
+  it('restoreBackup validates again and rolls back on failure', async () => {
+    const target = await seeded();
+    const before = await exportBackup(target, NOW);
+    const bad = parseBackup(before);
+    (bad.tables.dayLogs[0] as { weightKg: { value: number } }).weightKg.value = -1;
+    await expect(restoreBackup(target, bad)).rejects.toThrow(ValidationError);
+    expect(await exportBackup(target, NOW)).toBe(before);
+  });
+});
