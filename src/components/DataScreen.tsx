@@ -1,0 +1,19 @@
+import { useState } from 'react';
+import { Backup } from './data-management/Backup.tsx';
+import { CsvImport } from './data-management/CsvImport.tsx';
+import { Status } from './data-management/Status.tsx';
+
+/** Import, export and backup (M2). Unstyled by design (decision C6). */
+export function DataScreen() {
+  const [version, setVersion] = useState(0);
+  const changed = () => {
+    setVersion((v) => v + 1);
+  };
+  return (
+    <>
+      <Status version={version} />
+      <CsvImport onChanged={changed} />
+      <Backup onChanged={changed} />
+    </>
+  );
+}
