@@ -1,0 +1,33 @@
+// Maps stored DayLogs to legacy-ewma-v0 engine input (spec D5: adapters, not
+// engines, know about storage shapes).
+import type { LegacyLog } from '../engines/energy/legacy-ewma-v0/types.ts';
+import type { DayLog } from '../storage/schema/dayLog.ts';
+
+export interface LegacyInput {
+  logs: LegacyLog[];
+  /** Days without a weight; Trenda required one per log, so they are left out. */
+  skippedDates: string[];
+}
+
+/**
+ * Note: a logged 0 kcal is passed as 0, which legacy-ewma-v0 treats as missing
+ * (spec §6.7). That is the v0 behaviour being reproduced, not an adapter choice.
+ */
+export function toLegacyLogs(days: readonly DayLog[]): LegacyInput {
+  const logs: LegacyLog[] = [];
+  const skippedDates: string[] = [];
+  for (const day of days) {
+    if (day.weightKg.value === null) {
+      skippedDates.push(day.date);
+      continue;
+    }
+    logs.push({
+      date: day.date,
+      wt: day.weightKg.value,
+      cal: day.intakeKcal.value,
+      waist: day.waistCm?.value ?? null,
+      training: day.isTrainingDay ?? false,
+    });
+  }
+  return { logs, skippedDates };
+}
