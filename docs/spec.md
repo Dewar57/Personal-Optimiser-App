@@ -139,11 +139,10 @@ type DataQuality = 'measured' | 'estimated' | 'assumed';
 type Confidence = 'high' | 'moderate' | 'low' | 'unknown';
 type Source = 'manual' | 'csv-import' | 'apple-health' | 'imputed' | 'missing' | 'default';
 
-interface Reading<T> {
-  value: T | null;
-  quality: DataQuality;
-  source: Source;
-}
+// Missing data has no quality: if there is nothing, there is nothing to qualify.
+type Reading<T> =
+  | { value: T; quality: DataQuality; source: Exclude<Source, 'missing'> }
+  | { value: null; source: 'missing' };
 
 interface Estimate<T> {
   value: T;
@@ -161,6 +160,7 @@ interface DayLog {
   weightKg: Reading<number>;
   waistCm?: Reading<number>;
   intakeKcal: Reading<number>;
+  isTrainingDay: boolean | null;      // Trenda Yes/No toggle; sessions below win when present
   training?: { durationMin: number; type: 'strength'|'cardio'|'mixed'|'other'; rpe: number }[];
   strength?: { exercise: string; sets: { loadKg: number; reps: number; rpe?: number; rir?: number }[] }[];
   goalMode?: 'cut'|'maintain'|'bulk';

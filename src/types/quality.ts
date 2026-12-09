@@ -7,11 +7,26 @@ export type Confidence = 'high' | 'moderate' | 'low' | 'unknown';
 
 export type Source = 'manual' | 'csv-import' | 'apple-health' | 'imputed' | 'missing' | 'default';
 
-/** An input value. Missing data is `value: null` with `source: 'missing'`. */
-export interface Reading<T> {
-  value: T | null;
+/** A value that is present: it always has a quality and a real source. */
+export interface PresentReading<T> {
+  value: T;
   quality: DataQuality;
-  source: Source;
+  source: Exclude<Source, 'missing'>;
+}
+
+/** Nothing was recorded. With no value there is no quality to assign (C7). */
+export interface MissingReading {
+  value: null;
+  source: 'missing';
+}
+
+/** An input value. Missing data is never filled with a plausible number. */
+export type Reading<T> = PresentReading<T> | MissingReading;
+
+export const MISSING: MissingReading = Object.freeze({ value: null, source: 'missing' });
+
+export function isPresent<T>(reading: Reading<T>): reading is PresentReading<T> {
+  return reading.source !== 'missing';
 }
 
 /**
