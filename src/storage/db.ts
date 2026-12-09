@@ -1,0 +1,28 @@
+import { Dexie, type EntityTable } from 'dexie';
+import { SCHEMA_STEPS, type SchemaStep } from './migrations.ts';
+import type { DayLog } from './schema/dayLog.ts';
+import type { EnergySettings } from './schema/settings.ts';
+
+export const DB_NAME = 'poe';
+
+/** The app database. Data lives only in this browser's IndexedDB (D22). */
+export class PoeDb extends Dexie {
+  declare readonly dayLogs: EntityTable<DayLog, 'date'>;
+  declare readonly settings: EntityTable<EnergySettings, 'id'>;
+
+  constructor(name: string = DB_NAME, steps: readonly SchemaStep[] = SCHEMA_STEPS) {
+    super(name);
+    for (const step of steps) {
+      const version = this.version(step.version).stores(step.stores);
+      if (step.upgrade) version.upgrade(step.upgrade);
+    }
+  }
+}
+
+let instance: PoeDb | undefined;
+
+/** The shared database for the app. Tests create their own PoeDb instead. */
+export function getDb(): PoeDb {
+  instance ??= new PoeDb();
+  return instance;
+}
