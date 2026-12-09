@@ -53,7 +53,8 @@ export interface LegacyCsvRow {
   wt: number;
   cal: number | null;
   waist: number | null;
-  training: boolean;
+  /** `cols[4] && …` yields "" for an empty cell, which Trenda treats as No. */
+  training: boolean | '';
 }
 
 /** Trenda's importCSV row loop, without FileReader, confirm() or localStorage. */
