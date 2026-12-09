@@ -47,3 +47,24 @@ export function loadLegacyEngine(): { DEFAULT_CONFIG: LegacyConfig; MathEngine: 
   };
   return factory();
 }
+
+export interface LegacyCsvRow {
+  date: string;
+  wt: number;
+  cal: number | null;
+  waist: number | null;
+  training: boolean;
+}
+
+/** Trenda's importCSV row loop, without FileReader, confirm() or localStorage. */
+export function loadLegacyCsvImport(): (text: string) => LegacyCsvRow[] {
+  const html = readFileSync(LEGACY_HTML_PATH, 'utf8').replace(/\r\n/g, '\n');
+  const start = 'const rows = e.target.result.replace(';
+  const end = 'if (newLogs.length > 0) {';
+  const from = html.indexOf(start);
+  const to = html.indexOf(end, from);
+  if (from < 0 || to < 0) throw new Error('importCSV loop not found in legacy HTML');
+  const body = html.slice(from, to).replace('e.target.result', 'text');
+  // eslint-disable-next-line @typescript-eslint/no-implied-eval
+  return new Function('text', `${body}\nreturn newLogs;`) as (text: string) => LegacyCsvRow[];
+}
