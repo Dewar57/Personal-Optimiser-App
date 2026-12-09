@@ -1,0 +1,71 @@
+import { z } from 'zod';
+import { boundedNumber, IsoDateSchema, LocalTimeSchema, TimeZoneSchema } from './primitives.ts';
+import { ReadingSchema } from './reading.ts';
+
+export const DAY_LOG_SCHEMA_VERSION = 1;
+
+// Sanity bounds catch typos and unit mix-ups; they are not physiology.
+export const WeightKgSchema = boundedNumber(30, 300, 'kg');
+export const WaistCmSchema = boundedNumber(40, 200, 'cm');
+export const IntakeKcalSchema = boundedNumber(0, 15000, 'kcal');
+
+const TrainingSessionSchema = z.strictObject({
+  durationMin: boundedNumber(1, 600, 'min'),
+  type: z.enum(['strength', 'cardio', 'mixed', 'other']),
+  rpe: boundedNumber(1, 10, 'RPE'),
+});
+
+const StrengthSetSchema = z.strictObject({
+  loadKg: boundedNumber(0, 1000, 'kg'),
+  reps: z.number().int().min(0).max(100),
+  rpe: boundedNumber(1, 10, 'RPE').optional(),
+  rir: z.number().int().min(0).max(10).optional(),
+});
+
+/** Spec §4 DayLog. Fields for later milestones are optional. */
+export const DayLogSchema = z.strictObject({
+  date: IsoDateSchema,
+  timeZone: TimeZoneSchema,
+  sleep: z
+    .strictObject({
+      onset: LocalTimeSchema,
+      wake: LocalTimeSchema,
+      quality: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]).optional(),
+    })
+    .optional(),
+  weightKg: ReadingSchema(WeightKgSchema),
+  waistCm: ReadingSchema(WaistCmSchema).optional(),
+  intakeKcal: ReadingSchema(IntakeKcalSchema),
+  /** Trenda's training toggle (C2); structured sessions win when present. */
+  isTrainingDay: z.boolean().nullable(),
+  training: z.array(TrainingSessionSchema).optional(),
+  strength: z
+    .array(z.strictObject({ exercise: z.string().trim().min(1), sets: z.array(StrengthSetSchema) }))
+    .optional(),
+  goalMode: z.enum(['cut', 'maintain', 'bulk']).optional(),
+  caffeine: z.array(z.strictObject({ time: LocalTimeSchema, mg: boundedNumber(1, 1000, 'mg') })).optional(),
+  meals: z.strictObject({ first: LocalTimeSchema.optional(), last: LocalTimeSchema.optional() }).optional(),
+  light: z
+    .strictObject({
+      morningOutdoorMin: boundedNumber(0, 1440, 'min').optional(),
+      evening: z.enum(['bright', 'dim', 'filtered']).optional(),
+    })
+    .optional(),
+  flags: z
+    .strictObject({
+      sick: z.boolean().optional(),
+      travel: z.boolean().optional(),
+      alcoholUnits: boundedNumber(0, 50, 'units').optional(),
+    })
+    .optional(),
+  measured: z
+    .strictObject({
+      cbtMin: LocalTimeSchema.optional(),
+      restingHr: boundedNumber(25, 220, 'bpm').optional(),
+      hrvMs: boundedNumber(1, 500, 'ms').optional(),
+    })
+    .optional(),
+  schemaVersion: z.literal(DAY_LOG_SCHEMA_VERSION),
+});
+
+export type DayLog = z.infer<typeof DayLogSchema>;
