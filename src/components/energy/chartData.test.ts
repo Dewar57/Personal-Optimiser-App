@@ -11,7 +11,6 @@ import {
   kcalTicks,
   kgTicks,
   rangeStart,
-  signed,
   weightRows,
   weightSummary,
   type IntakeRow,
@@ -64,8 +63,6 @@ describe('chart data', () => {
     expect(weightSummary(weightRows(view, first, today))).toMatch(/^Trend \d+\.\d kg on .*kg vs\..* 41 of 42 days weighed\.$/);
     expect(intakeSummary(intakeRows(view, first, today))).toBe('35 of 42 days with logged intake; 6 filled in by the engine.');
     expect(weightSummary([])).toBe('No weigh-ins in this range.');
-    expect(signed(0.5, 1)).toBe('+0.5');
-    expect(signed(-0.25, 2)).toBe('-0.25');
   });
 });
 

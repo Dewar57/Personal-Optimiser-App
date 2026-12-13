@@ -38,6 +38,8 @@
       body { background: var(--surface-1); color: var(--text-primary); }
       table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
       th, td { padding: 0.25rem 0.5rem; text-align: right; border-bottom: 1px solid var(--grid); }
+      td, tbody th { white-space: nowrap; }
+      td.wrap { white-space: normal; text-align: left; }
       th:first-child, td:first-child { text-align: left; }
       .muted { color: var(--text-secondary); }
     </style>

@@ -6,6 +6,9 @@ import { deviceTimeZone } from '../download.ts';
 import { localDate } from '../log/parseNumber.ts';
 import { intakeRows, rangeStart, weightRows } from './chartData.ts';
 import { IntakeChart } from './IntakeChart.tsx';
+import { TargetsCard } from './TargetsCard.tsx';
+import { TdeeHeadline } from './TdeeHeadline.tsx';
+import { WeeklyTable } from './WeeklyTable.tsx';
 import { WeightChart } from './WeightChart.tsx';
 
 const RANGES = [
@@ -44,6 +47,15 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
   return (
     <section>
       <h2>Energy</h2>
+      <TdeeHeadline tdee={view.current} records={view.series.length} />
+      <TargetsCard
+        tdee={view.current}
+        target={view.target}
+        nutrition={view.nutrition}
+        goalOffsetKcal={view.goalOffsetKcal}
+        todayIsTrainingDay={view.todayIsTrainingDay}
+      />
+      <h3>Trends</h3>
       <p role="group" aria-label="Chart range">
         {RANGES.map((r) => (
           <button
@@ -61,6 +73,7 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
       </p>
       <WeightChart rows={weightRows(view, from, today)} />
       <IntakeChart rows={intakeRows(view, from, today)} />
+      <WeeklyTable weeks={view.weeks} />
     </section>
   );
 }

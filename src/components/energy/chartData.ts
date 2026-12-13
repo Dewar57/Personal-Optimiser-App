@@ -1,5 +1,6 @@
 // Shapes EnergyView data for the charts: one row per calendar day, so days
 // without data are gaps, never interpolated. Presentation only.
+import { fmtSigned } from './format.ts';
 import type { EnergyView } from '../../adapters/energy-view.ts';
 
 export interface WeightRow {
@@ -70,7 +71,7 @@ export function weightSummary(rows: readonly WeightRow[]): string {
   if (!last || last.trendKg === null) return 'No weigh-ins in this range.';
   const weekAgo = withTrend.filter((r) => r.date <= shift(last.date, -7)).at(-1);
   const change =
-    weekAgo?.trendKg != null ? `, ${signed(last.trendKg - weekAgo.trendKg, 2)} kg vs. ${weekAgo.date}` : '';
+    weekAgo?.trendKg != null ? `, ${fmtSigned(last.trendKg - weekAgo.trendKg, 2)} kg vs. ${weekAgo.date}` : '';
   const weighIns = rows.filter((r) => r.rawKg !== null).length;
   return `Trend ${last.trendKg.toFixed(1)} kg on ${last.date}${change}. ${weighIns} of ${rows.length} days weighed.`;
 }
@@ -84,11 +85,6 @@ export function intakeSummary(rows: readonly IntakeRow[]): string {
 
 function shift(date: string, days: number): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
-}
-
-export function signed(value: number, digits: number): string {
-  const s = value.toFixed(digits);
-  return value > 0 ? `+${s}` : s;
 }
 
 export interface AxisTicks {
