@@ -1,6 +1,6 @@
 # Personal Optimization Engine — Specification
 
-Status: draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
+Status: draft 4 (2026-12-13): D25 (food logging in 1.0) added. Draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
 (Claude, Gemini, Grok feedback), a Gemini caffeine/biohacking chat, and the
 owner's expanded scope (strength training and nutrition). Items marked
  are not yet confirmed by Kuba. Distilled from design
@@ -21,7 +21,7 @@ with evidence-based methods (longevity and quality of life). Four pillars:
 2. **Circadian**: when is my body most likely set up for activity, food and sleep?
 3. **Strength**: track and plan resistance training (progression, volume, load)
 4. **Nutrition**: daily targets (kcal, protein range, fat floor, fibre, hydration)
-   and, later, meal planning
+   and food logging (D25); later, meal planning
 
 Cardio/VO2max and recovery follow in 1.1. The first two pillars are the
 longitudinal core; all four feed one prioritized action list.
@@ -47,12 +47,12 @@ produce "consider reducing the deficit or training load", not "good".
 | D7 | Every stored or displayed estimate carries `algorithmVersion`. | Formula changes must not look like physiology changes in history charts. |
 | D8 | TDEE port reproduces legacy output exactly first (`legacy-ewma-v0`), improvements ship as new versions. | Verifiable port; regressions are visible. |
 | D9 | Caffeine is in MVP (user takes it daily). | Relevant and pharmacokinetically modellable. |
-| D10 | No gram-level macro logging in MVP. Optional manual protein/fat/carb totals may be entered later from food tables. | Keeps daily logging under ~30 s. |
+| D10 | *Superseded by D25 (2026-12-13).* No gram-level macro logging in MVP. Optional manual protein/fat/carb totals may be entered later from food tables. | Keeps daily logging under ~30 s. |
 | D11 | No melatonin module. | User does not plan to supplement. |
 | D12 | Wearable and sensor data are wanted, but in 1.1+, starting with Apple Health XML import rather than native HealthKit. | Native HealthKit needs an iOS wrapper; XML import needs nothing. |
 | D13 | Remove from copy: "0.8 g/kg fat for testosterone"; "diet break every 8–12 weeks" as a rule. Keep a minimum-fat *nutritional constraint* without the hormone claim. Protein shown as a range (default 1.6–2.0 g/kg) with confidence. | Evidence does not support the claims as stated. |
 | D14 | Strength module with an in-app workout logger. 1.0: exercise library (own exercises, muscle groups), routines, session logger (exercise → sets: load, reps, RPE or RIR; previous-session values prefilled; rest timer; fast entry for gym use), plus engine and views: estimated 1RM, weekly hard sets per muscle group, load progression, PR and stall detection. 1.1: planning (templates, double progression, deload suggestions flagged as low-evidence heuristics). | Owner's training is dialled in; Hevy's free tier limits routines and the API needs Pro, so the logger lives in the app. |
-| D15 | Nutrition in 1.0 = targets only, ported from Trenda `calculateMacros` (kcal, protein range, fat floor), plus Trenda's coach-modal fibre (per 1000 kcal of target) and hydration (per kg bodyweight); shipped as `nutrition-targets-v1`. No gram-level logging (keeps D10). 1.1: optional daily protein total; meal-prep templates. | Resolves tension between "nutrition" scope and D10. |
+| D15 | *Logging limits superseded by D25 (2026-12-13); targets stand.* Nutrition in 1.0 = targets only, ported from Trenda `calculateMacros` (kcal, protein range, fat floor), plus Trenda's coach-modal fibre (per 1000 kcal of target) and hydration (per kg bodyweight); shipped as `nutrition-targets-v1`. No gram-level logging (keeps D10). 1.1: optional daily protein total; meal-prep templates. | Resolves tension between "nutrition" scope and D10. |
 | D16 | No supplement or nootropic recommendations in app copy. A supplement log (name, dose, time) may come later, with no efficacy claims unless an evidence level and source are attached. | Source chat recommended Lion's Mane, Bacopa, Rhodiola, ginseng and mushroom blends with strong, uncited claims; see §10. |
 | D17 | Caffeine: show the 400 mg/day guideline for healthy adults as a reference line (evidence: high, general population); bedtime residual comes from the half-life model, not a fixed cutoff. Show withdrawal/dependence as a note only if the user stops logging caffeine after regular use. | From the caffeine chat; the guideline claim is standard, the rest of that chat is not used. |
 | D18 | Cardio: log Zone 2 sessions and (manual) VO2max in 1.1; no "biological age" outputs. | Owner names VO2max as the weak area; "biological age" is a score dressed up as physiology (AGENTS rule 6). |
@@ -61,7 +61,8 @@ produce "consider reducing the deficit or training load", not "good".
 | D21 | DLMO v1 = estimate from habitual sleep onset (MCTQ, free days corrected), shown as a ~2 h window placed roughly 2-3 h before onset, quality `estimated`, confidence `low`. A measured CBTmin overrides it. Literature pass before M4 fixes the exact offset and its uncertainty. | No saliva data; sleep-timing is the available proxy. |
 | D22 | Hosting: GitHub Pages serves code only. Health data lives in the browser's IndexedDB (Dexie) on the owner's device and is never committed or uploaded. Repo must never contain real exports, backups or fixtures built from real data. | See §12. |
 | D23 | Hevy is a one-time history source, not a dependency: an optional adapter imports a Hevy CSV export (if the free app offers it; check in-app) into the same strength model. Import is idempotent (dedupe by date + exercise + set). No Hevy API, no Pro. | Keeps past training history without tying the app to Hevy. |
-| D24 | Meals and planner (1.2): favourite foods and meals stored with per-serving kcal and protein/fat/carb/fibre; planner builds a 7-day plan meeting the energy target and protein range under constraints (meals per day, prep batch size, excluded foods), plus an aggregated grocery list. Targets come from the energy engine; plan shows the range, not one exact number. | Owner request. Food composition values are `assumed` unless taken from a label. |
+| D24 | Meals and planner (1.2), building on the D25 food library: favourite foods and meals stored with per-serving kcal and protein/fat/carb/fibre; planner builds a 7-day plan meeting the energy target and protein range under constraints (meals per day, prep batch size, excluded foods), plus an aggregated grocery list. Targets come from the energy engine; plan shows the range, not one exact number. | Owner request. Food composition values are `assumed` unless taken from a label. |
+| D25 | Food logging is in 1.0 (owner request, 2026-12-13). MacroFactor-style: foods and amounts per day and meal, each food with kcal, protein, fat, carbs and fibre per serving or per 100 g; quick-add of kcal/macros; own foods and recipes. Logged totals feed `intakeKcal` (quality `estimated`; food values `assumed` unless taken from a label). Food database source, barcode scanning and offline use are decided in the M3d plan (§8). The ≤ 30 s core daily log stays; food logging is its own flow. MacroFactor, Hevy and RP Hypertrophy are product references for features and UX only: no code, data, text or branding is copied. | Owner wants a MacroFactor- and Hevy-like app in one, with evidence-graded recommendations tailored to him. Supersedes D10 and the logging limits of D15. |
 
 ## 3. Scope for 1.0 (MVP)
 
@@ -85,6 +86,7 @@ produce "consider reducing the deficit or training load", not "good".
 - Strength sessions : exercise, sets with load kg, reps and RPE or RIR (quick-repeat of last session)
 - Caffeine: list of `{ time, mg }` (presets: espresso, coffee, energy drink)
 - Meals: first and last substantial meal time
+- Food log (own flow, D25): foods and amounts per meal, quick-add, own foods and recipes; daily totals feed intake kcal
 - Flags: `sick`, `travel`, `alcohol` (units, optional)
 - Optional measured inputs: CBTmin time, resting HR, HRV (manual entry from watch)
 
@@ -111,8 +113,8 @@ produce "consider reducing the deficit or training load", not "good".
 
 ### Out of scope for 1.0
 
-Native HealthKit / Health Connect APIs, backend, sync, accounts, gram-level
-macros, melatonin, supplement/nootropic recommendations, menstrual-cycle
+Native HealthKit / Health Connect APIs, backend, sync, accounts, melatonin,
+supplement/nootropic recommendations, menstrual-cycle
 module, PVT, bedroom sensors, insight engine, N-of-1 experiment runner,
 notifications, strength program planning (1.1), cardio/VO2max (1.1).
 
@@ -130,7 +132,7 @@ notifications, strength program planning (1.1), cardio/VO2max (1.1).
 7. Hydration in context of weather and training
 8. Strength planning: templates, double progression, deload suggestions
 9. Cardio: Zone 2 log, manual VO2max trend 
-10. Nutrition: optional protein total, favourite foods/meals library, weekly meal planner and grocery list (D24) 
+10. Nutrition: weekly meal planner and grocery list (D24); food logging and the food library moved to 1.0 (D25)
 
 ## 4. Data model (TypeScript sketch)
 
@@ -268,6 +270,7 @@ in `docs/plans/`.
 | M3 | Daily log + Energy UI | Usable daily form (≤ 30 s), weight/trend/TDEE charts with data-quality markers |
 | M3b | Strength engine | Exercise/session/set Zod models and Dexie tables, 1RM and weekly-volume engine with unit tests |
 | M3c | Workout logger | Library, routines, session logger UI usable in the gym (≤ 3 taps per set, offline), previous-session prefill, rest timer; optional Hevy CSV import |
+| M3d | Food log | Food, recipe and food-log Zod models and Dexie tables; fast food entry (search, recent, quick-add); daily totals vs. targets; logged totals feed `intakeKcal`; food database source decided and loaded per plan (D25) |
 | M4 | Circadian engine | Solar times verified against a reference table for Prague in Jan/Jun; MSFsc test cases; DLMO window; caffeine model |
 | M5 | Timeline + Today view | 24h timeline, top-3 actions with evidence level |
 | M6 | Energy v1 | `ewma-v1` with ranges; side-by-side comparison with v0 on own data |
@@ -279,6 +282,8 @@ in `docs/plans/`.
 - Does the free Hevy app export CSV history? If not, past workouts are entered manually or skipped.
 - Logger UX details: set types (warm-up, drop set, superset), bodyweight and assisted exercises, units.
 - Hosting: GitHub Pages vs. local only.
+- Food database (D25): USDA FoodData Central (public domain), Open Food Facts (ODbL, barcodes, good EU coverage), own foods only, or a mix; online lookup vs. bundled offline subset.
+- Barcode scanning (D25): check whether iOS Safari supports the browser `BarcodeDetector` API at M3d time; if not, scanning on iPhone needs a library (a new runtime dependency, rule 10) or manual entry.
 
 ## 9. Trenda feature carry-over
 
@@ -303,6 +308,7 @@ in `docs/plans/`.
 3. **Bulk fat floors:** Trenda went 1.3/1.1 → 1.2/1.0 after external review; the final values are 1.2 and 1.0.
 4. **0.8 g/kg fat:** the Trenda review called it more defensible than 0.6; D13 and AGENTS rule 7 only remove the testosterone claim. The constant remains as a labelled minimum-fat constraint.
 5. **Scope:** spec draft 1 had no strength or nutrition modules and listed gram-level macros out of scope; the owner now wants lifting tracking/planning and nutrition. Resolved by D14, D15 (proposed).
+7. **Food logging:** D10 kept daily logging under 30 s by excluding gram-level macros. On 2026-12-13 the owner asked for MacroFactor-style food logging in 1.0; D25 supersedes D10 and the logging limits of D15, and keeps the 30 s core log by making food logging its own flow.
 6. **Caffeine/biohacking chat:** used only for D17 and the self-reported habits. Not adopted: supplement stacks, mushroom/adaptogen claims, "double the antioxidant capacity" and similar comparisons, the Pasteur Institute quote, and the DIY-stack advice, because they carry no citations and conflict with AGENTS rules 6 and 7. The "up to 10 hours" caffeine duration in that chat is a ceiling, not a half-life; the model default stays 5 h with a range.
 
 ## 11. Data location and hosting (D22)

@@ -68,8 +68,8 @@ tools/           one-off scripts (fixture generation etc.)
    adaptogen efficacy claims; "biological age" outputs. The minimum-fat
    constant (0.8 g/kg) is allowed as a nutritional constraint, labelled as such.
 8. **Scope.** Do not add anything listed under *Out of scope for 1.0* in
-   `docs/spec.md` (wearable APIs, backend, gram-level macro logging,
-   melatonin, supplement or nootropic recommendations, cycle module)
+   `docs/spec.md` (wearable APIs, backend, melatonin, supplement or
+   nootropic recommendations, cycle module)
    without an explicit request.
 9. **Storage changes** need a Dexie schema version bump and a migration test.
 10. **Dependencies**: ask before adding any runtime dependency not in *Stack*.
