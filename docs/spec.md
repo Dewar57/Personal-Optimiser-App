@@ -320,3 +320,4 @@ in `docs/plans/`.
 | --- | --- | --- |
 | legacy-ewma-v0 | 2026-12-06 | Port of Trenda MathEngine, unchanged behaviour. `Estimate` wrapper adds metadata only: TDEE confidence `low` below 28 records, `moderate` from 28 (error plateau on golden scenarios), no range. |
 | nutrition-targets-v1 | 2026-12-06 | New. Protein 1.6–2.0 g/kg (D13) via the legacy macro split at both ends (moderate); fat floor (low); carbs as remainder (low); fibre 14 g/1000 kcal (Trenda; moderate); water 35–45 ml/kg (Trenda; low). Values are the lower end, ranges shown. |
+| legacy-ewma-v0 | 2026-12-13 | No formula change. Additions computed from v0 outputs: weekly summary (calendar weeks Mon–Sun; logged days over calendar days elapsed; average TDEE and balance carry the lowest TDEE confidence of the week) and goal-preset labels, approx. kg/week = offset × 7 / `energyDensity` (Trenda's rule, returned as an `assumed`, low-confidence `Estimate`). |
