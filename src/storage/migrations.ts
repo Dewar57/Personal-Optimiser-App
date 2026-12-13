@@ -1,6 +1,8 @@
 // Dexie schema history. Append a new entry for every schema change, never edit
 // a released one; each bump needs a migration test (AGENTS rule 9).
 import type { Transaction } from 'dexie';
+import { splitLegacyStrength } from './legacyStrength.ts';
+import type { DayLogV1 } from './schema/dayLog.ts';
 
 export interface SchemaStep {
   version: number;
@@ -17,6 +19,25 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
       dayLogs: 'date',
       // Settings documents keyed by id ('energy').
       settings: 'id',
+    },
+  },
+  {
+    version: 2,
+    stores: {
+      // Exercise library (M3b); names are unique case-insensitively (repo).
+      exercises: 'id, name',
+      // Workouts, by date for weekly views.
+      workouts: 'id, date',
+    },
+    upgrade: async (tx) => {
+      // Move any DayLog.strength into the new tables (M3b Q7).
+      const logs = (await tx.table('dayLogs').toArray()) as DayLogV1[];
+      const withStrength = logs.filter((log) => log.strength !== undefined);
+      if (withStrength.length === 0) return;
+      const split = splitLegacyStrength(withStrength, [], () => crypto.randomUUID());
+      await tx.table('exercises').bulkAdd(split.exercises);
+      await tx.table('workouts').bulkAdd(split.workouts);
+      await tx.table('dayLogs').bulkPut(split.dayLogs);
     },
   },
 ];

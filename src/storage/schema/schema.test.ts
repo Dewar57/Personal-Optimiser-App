@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { Reading } from '../../types/quality.ts';
-import { DayLogSchema, WeightKgSchema, type DayLog } from './dayLog.ts';
+import { DayLogSchema, DayLogV1Schema, WeightKgSchema, type DayLog } from './dayLog.ts';
 import { IsoDateSchema, LocalTimeSchema, TimeZoneSchema } from './primitives.ts';
 import { ReadingSchema } from './reading.ts';
 import { DEFAULT_ENERGY_SETTINGS, EnergySettingsSchema } from './settings.ts';
@@ -73,7 +73,6 @@ describe('DayLogSchema', () => {
       sleep: { onset: '23:10', wake: '06:45', quality: 4 },
       waistCm: { value: 85, quality: 'measured', source: 'manual' },
       training: [{ durationMin: 60, type: 'strength', rpe: 8 }],
-      strength: [{ exercise: 'Squat', sets: [{ loadKg: 100, reps: 5, rir: 2 }] }],
       goalMode: 'cut',
       caffeine: [{ time: '07:30', mg: 95 }],
       meals: { first: '08:00', last: '19:30' },
@@ -92,6 +91,13 @@ describe('DayLogSchema', () => {
     });
     expect(r.success).toBe(false);
     expect(issuesOf(r)).toEqual(expect.arrayContaining(['weightKg.value', 'intakeKcal.value']));
+  });
+
+  it('no longer holds strength; schema v1 day logs did (M3b Q7)', () => {
+    const legacy = { ...validDay, strength: [{ exercise: 'Squat', sets: [{ loadKg: 100, reps: 5, rir: 2 }] }] };
+    expect(DayLogSchema.safeParse(legacy).success).toBe(false);
+    expect(DayLogV1Schema.safeParse(legacy).success).toBe(true);
+    expect(DayLogV1Schema.safeParse({ ...legacy, mood: 3 }).success).toBe(false);
   });
 
   it('rejects unknown keys and wrong schema versions', () => {

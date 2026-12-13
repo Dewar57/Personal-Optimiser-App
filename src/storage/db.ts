@@ -2,6 +2,7 @@ import { Dexie, type EntityTable } from 'dexie';
 import { SCHEMA_STEPS, type SchemaStep } from './migrations.ts';
 import type { DayLog } from './schema/dayLog.ts';
 import type { EnergySettings } from './schema/settings.ts';
+import type { Exercise, Workout } from './schema/strength.ts';
 
 export const DB_NAME = 'poe';
 
@@ -9,6 +10,8 @@ export const DB_NAME = 'poe';
 export class PoeDb extends Dexie {
   declare readonly dayLogs: EntityTable<DayLog, 'date'>;
   declare readonly settings: EntityTable<EnergySettings, 'id'>;
+  declare readonly exercises: EntityTable<Exercise, 'id'>;
+  declare readonly workouts: EntityTable<Workout, 'id'>;
 
   constructor(name: string = DB_NAME, steps: readonly SchemaStep[] = SCHEMA_STEPS) {
     super(name);

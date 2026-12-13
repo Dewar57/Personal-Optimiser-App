@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { freshDb } from '../test/db.ts';
 import { backupFileName, exportBackup, parseBackup, restoreBackup } from './backup.ts';
+import { DB_SCHEMA_VERSION } from './migrations.ts';
 import { createDayLogRepo } from './repos/dayLogRepo.ts';
 import { createSettingsRepo } from './repos/settingsRepo.ts';
 import type { DayLog } from './schema/dayLog.ts';
@@ -78,7 +79,7 @@ describe('JSON backup: rejected input leaves the DB untouched', () => {
 
   it('truncated JSON', () => rejects((t) => t.slice(0, 100), /not valid JSON/));
   it('wrong format tag', () => rejects((t) => t.replace('"poe-backup"', '"trenda"'), /format/));
-  it('backup from a newer app', () => rejects((t) => t.replace('"dbSchemaVersion": 1', '"dbSchemaVersion": 7'), /newer app/));
+  it('backup from a newer app', () => rejects((t) => t.replace(`"dbSchemaVersion": ${DB_SCHEMA_VERSION}`, '"dbSchemaVersion": 7'), /newer app/));
   it('an invalid record', () => rejects((t) => t.replace('80.1', '801'), /dayLogs\.0\.weightKg\.value/));
   it('a quality on a missing reading', () =>
     rejects((t) => t.replace('"value": null,\n', '"value": null,\n"quality": "assumed",\n'), /intakeKcal/));

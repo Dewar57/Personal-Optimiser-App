@@ -15,13 +15,6 @@ const TrainingSessionSchema = z.strictObject({
   rpe: boundedNumber(1, 10, 'RPE'),
 });
 
-const StrengthSetSchema = z.strictObject({
-  loadKg: boundedNumber(0, 1000, 'kg'),
-  reps: z.number().int().min(0).max(100),
-  rpe: boundedNumber(1, 10, 'RPE').optional(),
-  rir: z.number().int().min(0).max(10).optional(),
-});
-
 /** Spec §4 DayLog. Fields for later milestones are optional. */
 export const DayLogSchema = z.strictObject({
   date: IsoDateSchema,
@@ -39,9 +32,6 @@ export const DayLogSchema = z.strictObject({
   /** Trenda's training toggle (C2); structured sessions win when present. */
   isTrainingDay: z.boolean().nullable(),
   training: z.array(TrainingSessionSchema).optional(),
-  strength: z
-    .array(z.strictObject({ exercise: z.string().trim().min(1), sets: z.array(StrengthSetSchema) }))
-    .optional(),
   goalMode: z.enum(['cut', 'maintain', 'bulk']).optional(),
   caffeine: z.array(z.strictObject({ time: LocalTimeSchema, mg: boundedNumber(1, 1000, 'mg') })).optional(),
   meals: z.strictObject({ first: LocalTimeSchema.optional(), last: LocalTimeSchema.optional() }).optional(),
@@ -69,3 +59,27 @@ export const DayLogSchema = z.strictObject({
 });
 
 export type DayLog = z.infer<typeof DayLogSchema>;
+
+/**
+ * Strength as sketched in day logs before Dexie schema v2. Nothing in the app
+ * wrote it, but schema v1 allowed it, so v1 databases and backups may hold it.
+ * Schema v2 moves it into the exercises and workouts tables (M3b Q7).
+ */
+export const LegacyStrengthSchema = z.array(
+  z.strictObject({
+    exercise: z.string().trim().min(1),
+    sets: z.array(
+      z.strictObject({
+        loadKg: boundedNumber(0, 1000, 'kg'),
+        reps: z.number().int().min(0).max(100),
+        rpe: boundedNumber(1, 10, 'RPE').optional(),
+        rir: z.number().int().min(0).max(10).optional(),
+      }),
+    ),
+  }),
+);
+
+/** A day log as Dexie schema v1 and backup version 1 allowed it. */
+export const DayLogV1Schema = z.strictObject({ ...DayLogSchema.shape, strength: LegacyStrengthSchema.optional() });
+
+export type DayLogV1 = z.infer<typeof DayLogV1Schema>;

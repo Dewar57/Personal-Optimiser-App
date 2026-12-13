@@ -43,25 +43,80 @@ describe('schema history', () => {
     SCHEMA_STEPS.forEach((s, i) => {
       if (i > 0) expect(s.version).toBeGreaterThan(SCHEMA_STEPS[i - 1]?.version ?? 0);
     });
-    expect(DB_SCHEMA_VERSION).toBe(1);
+    expect(DB_SCHEMA_VERSION).toBe(2);
   });
 });
 
-describe('migration: empty → v1', () => {
-  it('creates dayLogs and settings keyed by date and id', async () => {
+const V1_STEPS = SCHEMA_STEPS.filter((s) => s.version === 1);
+
+describe('migration: empty → current', () => {
+  it('creates every table with its key', async () => {
     const db = track(new PoeDb(uniqueName()));
     await db.open();
-    expect(db.verno).toBe(1);
-    expect(db.tables.map((t) => t.name).sort()).toEqual(['dayLogs', 'settings']);
+    expect(db.verno).toBe(2);
+    expect(db.tables.map((t) => t.name).sort()).toEqual(['dayLogs', 'exercises', 'settings', 'workouts']);
     expect(db.dayLogs.schema.primKey.keyPath).toBe('date');
     expect(db.settings.schema.primKey.keyPath).toBe('id');
+    expect(db.exercises.schema.primKey.keyPath).toBe('id');
+    expect(db.workouts.schema.primKey.keyPath).toBe('id');
+    expect(db.workouts.schema.indexes.map((i) => i.name)).toEqual(['date']);
+  });
+});
+
+describe('migration: v1 → v2 (strength tables, M3b)', () => {
+  const day = {
+    date: '2026-01-05',
+    timeZone: 'Europe/Prague',
+    weightKg: { value: 80.1, quality: 'measured', source: 'manual' },
+    intakeKcal: { value: null, source: 'missing' },
+    isTrainingDay: true,
+    schemaVersion: 1,
+  };
+  const settings = { id: 'energy', goalOffsetKcal: -400, proteinGPerKgRange: [1.6, 2], legacyConfig: {}, schemaVersion: 1 };
+
+  it('keeps day logs and settings unchanged and adds empty strength tables', async () => {
+    const db = await upgradeFrom(
+      uniqueName(),
+      V1_STEPS,
+      async (old) => {
+        await old.table('dayLogs').add(day);
+        await old.table('settings').add(settings);
+      },
+      SCHEMA_STEPS,
+    );
+    expect(db.verno).toBe(2);
+    expect(await db.dayLogs.toArray()).toEqual([day]);
+    expect(await db.settings.toArray()).toEqual([settings]);
+    expect(await db.exercises.count()).toBe(0);
+    expect(await db.workouts.count()).toBe(0);
+  });
+
+  it('moves DayLog.strength into exercises and workouts', async () => {
+    const db = await upgradeFrom(
+      uniqueName(),
+      V1_STEPS,
+      async (old) => {
+        await old.table('dayLogs').bulkAdd([
+          { ...day, strength: [{ exercise: 'Squat', sets: [{ loadKg: 100, reps: 5, rir: 2 }] }] },
+          { ...day, date: '2026-01-06' },
+        ]);
+      },
+      SCHEMA_STEPS,
+    );
+    expect(await db.dayLogs.toArray()).toEqual([day, { ...day, date: '2026-01-06' }]);
+    const [exercise] = await db.exercises.toArray();
+    expect(exercise?.name).toBe('Squat');
+    const workouts = await db.workouts.toArray();
+    expect(workouts.map((w) => [w.date, w.entries[0]?.exerciseId, w.entries[0]?.sets])).toEqual([
+      ['2026-01-05', exercise?.id, [{ type: 'working', loadKg: 100, reps: 5, effort: { kind: 'rir', value: 2 } }]],
+    ]);
   });
 });
 
 describe('migration harness', () => {
-  it('upgrades seeded data through a test-only v2 step', async () => {
-    const v2: SchemaStep = {
-      version: 2,
+  it('upgrades seeded data through a test-only next step', async () => {
+    const next: SchemaStep = {
+      version: DB_SCHEMA_VERSION + 1,
       stores: { dayLogs: 'date, isTrainingDay' },
       upgrade: async (tx) => {
         await tx
@@ -78,9 +133,9 @@ describe('migration harness', () => {
       async (old) => {
         await old.table('dayLogs').add({ date: '2026-01-05', isTrainingDay: null });
       },
-      [...SCHEMA_STEPS, v2],
+      [...SCHEMA_STEPS, next],
     );
-    expect(db.verno).toBe(2);
+    expect(db.verno).toBe(DB_SCHEMA_VERSION + 1);
     expect(await db.table('dayLogs').get('2026-01-05')).toEqual({ date: '2026-01-05', isTrainingDay: false });
   });
 });
