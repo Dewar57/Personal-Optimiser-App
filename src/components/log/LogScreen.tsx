@@ -76,6 +76,7 @@ export function LogScreen({ db = getDb(), now = new Date(), timeZone = deviceTim
         onSave={(log) => repo.put(log)}
         onDelete={() => repo.delete(date)}
         onMessage={setMessage}
+        nowTime={new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now)}
       />
       {message && <p role="status">{message}</p>}
     </section>

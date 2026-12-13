@@ -89,3 +89,20 @@ describe('LogScreen', () => {
     expect(confirm).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('LogScreen optional sections', () => {
+  it('logs a caffeine preset and a training session', async () => {
+    const { user, repo } = await setup();
+    await user.click(screen.getByText(/More: training/));
+    await user.type(screen.getByLabelText(/Weight/), '80');
+    await user.click(screen.getByRole('button', { name: /Coffee/ }));
+    await user.click(screen.getByRole('button', { name: '+ Session' }));
+    await user.type(screen.getByLabelText(/Minutes/), '55');
+    await user.type(screen.getByLabelText(/RPE/), '7');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByText(/Saved 2026-12-13/);
+    const saved = await repo.get('2026-12-13');
+    expect(saved?.caffeine).toEqual([{ time: '08:15', mg: 95 }]);
+    expect(saved?.training).toEqual([{ durationMin: 55, type: 'strength', rpe: 7 }]);
+  });
+});

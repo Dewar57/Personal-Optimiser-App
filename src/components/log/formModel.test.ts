@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
-import { buildDayLog, formFromLog, suggestTrainingDay, type CoreForm } from './formModel.ts';
+import { buildDayLog, EMPTY_MORE, formFromLog, hasMore, suggestTrainingDay, type CoreForm } from './formModel.ts';
 import { localDate, parseDecimal } from './parseNumber.ts';
 
 const TZ = 'Europe/Prague';
@@ -14,7 +14,7 @@ const imported: DayLog = {
   sleep: { onset: '23:00', wake: '07:00' },
   schemaVersion: 1,
 };
-const empty: CoreForm = { date: '2026-01-06', weight: '', intake: '', waist: '', isTrainingDay: null };
+const empty: CoreForm = { date: '2026-01-06', weight: '', intake: '', waist: '', isTrainingDay: null, more: EMPTY_MORE };
 
 describe('parseDecimal / localDate', () => {
   it('accepts comma and dot decimals', () => {
@@ -96,9 +96,81 @@ describe('formFromLog / suggestTrainingDay', () => {
       intake: '2500',
       waist: '85',
       isTrainingDay: true,
+      more: { ...EMPTY_MORE, sleepOnset: '23:00', sleepWake: '07:00' },
     });
     expect(suggestTrainingDay([imported], '2026-01-12')).toBe(true);
     expect(suggestTrainingDay([imported], '2026-01-13')).toBeNull();
     expect(formFromLog('2026-01-12', undefined, true).isTrainingDay).toBe(true);
+  });
+});
+
+describe('optional sections', () => {
+  const withMore = (more: Partial<CoreForm['more']>): CoreForm => ({ ...empty, weight: '80', more: { ...EMPTY_MORE, ...more } });
+
+  it('writes sleep, sessions, caffeine and flags', () => {
+    const r = buildDayLog(
+      withMore({
+        sleepOnset: '23:15',
+        sleepWake: '06:45',
+        sleepQuality: '4',
+        sessions: [
+          { durationMin: '60', type: 'strength', rpe: '8' },
+          { durationMin: '', type: 'cardio', rpe: '' },
+        ],
+        caffeine: [
+          { time: '07:30', mg: '95' },
+          { time: '13:00', mg: '' },
+        ],
+        sick: true,
+        alcoholUnits: '1,5',
+      }),
+      undefined,
+      TZ,
+    );
+    if (!r.ok) throw new Error(JSON.stringify(r.errors));
+    expect(r.log.sleep).toEqual({ onset: '23:15', wake: '06:45', quality: 4 });
+    expect(r.log.training).toEqual([{ durationMin: 60, type: 'strength', rpe: 8 }]);
+    expect(r.log.caffeine).toEqual([{ time: '07:30', mg: 95 }]);
+    expect(r.log.flags).toEqual({ sick: true, alcoholUnits: 1.5 });
+  });
+
+  it('leaves optional sections out when empty', () => {
+    const r = buildDayLog(withMore({}), undefined, TZ);
+    if (!r.ok) throw new Error('expected ok');
+    for (const key of ['sleep', 'training', 'caffeine', 'flags']) expect(key in r.log).toBe(false);
+  });
+
+  it('removes a section the user cleared, keeps untouched fields', () => {
+    const stored: DayLog = { ...imported, light: { evening: 'filtered' }, caffeine: [{ time: '08:00', mg: 63 }] };
+    const form = formFromLog('2026-01-05', stored, null);
+    const r = buildDayLog({ ...form, more: { ...form.more, caffeine: [], sleepOnset: '', sleepWake: '' } }, stored, TZ);
+    if (!r.ok) throw new Error('expected ok');
+    expect('caffeine' in r.log).toBe(false);
+    expect('sleep' in r.log).toBe(false);
+    expect(r.log.light).toEqual({ evening: 'filtered' });
+  });
+
+  it('reports errors by path', () => {
+    const r = buildDayLog(
+      withMore({
+        sleepOnset: '23:00',
+        sessions: [{ durationMin: '45', type: 'cardio', rpe: '12' }],
+        caffeine: [{ time: '07:00', mg: 'lots' }],
+      }),
+      undefined,
+      TZ,
+    );
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.errors['sleep']).toMatch(/both/);
+      expect(r.errors['caffeine.0.mg']).toBe('Enter a number');
+    }
+    const rpe = buildDayLog(withMore({ sessions: [{ durationMin: '45', type: 'cardio', rpe: '12' }] }), undefined, TZ);
+    expect(!rpe.ok && rpe.errors['training.0.rpe']).toMatch(/at most 10/);
+  });
+
+  it('knows when the section has content', () => {
+    expect(hasMore(EMPTY_MORE)).toBe(false);
+    expect(hasMore({ ...EMPTY_MORE, travel: true })).toBe(true);
   });
 });

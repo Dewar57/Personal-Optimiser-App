@@ -1,6 +1,7 @@
 import { useState, type SyntheticEvent } from 'react';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { buildDayLog, type CoreForm, type FieldErrors } from './formModel.ts';
+import { MoreSection } from './MoreSection.tsx';
 
 interface Props {
   initial: CoreForm;
@@ -10,11 +11,13 @@ interface Props {
   onDelete: () => Promise<void>;
   /** Reported to the parent: saving reloads this form, so it cannot keep the message. */
   onMessage: (message: string | null) => void;
+  /** Prefill for new caffeine doses, HH:mm. */
+  nowTime: string;
 }
 
 const fieldStyle = { display: 'block', margin: '0.5rem 0' } as const;
 
-export function DayForm({ initial, existing, timeZone, onSave, onDelete, onMessage }: Props) {
+export function DayForm({ initial, existing, timeZone, onSave, onDelete, onMessage, nowTime }: Props) {
   const [form, setForm] = useState<CoreForm>(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [showWaist, setShowWaist] = useState(initial.waist !== '');
@@ -42,7 +45,7 @@ export function DayForm({ initial, existing, timeZone, onSave, onDelete, onMessa
     onMessage(`Deleted ${form.date}.`);
   }
 
-  const error = (field: keyof FieldErrors) =>
+  const error = (field: string) =>
     errors[field] ? (
       <span role="alert" style={{ color: 'crimson', display: 'block' }}>
         {errors[field]}
@@ -119,6 +122,14 @@ export function DayForm({ initial, existing, timeZone, onSave, onDelete, onMessa
           + Waist
         </button>
       )}
+      <MoreSection
+        more={form.more}
+        onChange={(more) => {
+          set({ more });
+        }}
+        errors={errors}
+        nowTime={nowTime}
+      />
       {error('date')}
       {error('form')}
       <p>
