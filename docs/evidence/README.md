@@ -1,7 +1,6 @@
 # Evidence policy
 
-Status: proposed with the M3b plan (2026-12-13); becomes spec decision D26
-once approved.
+Status: adopted as spec decision D26 (2026-12-13).
 
 Every rule, constant or recommendation in the app that makes a claim about
 physiology or training carries an **evidence level** (AGENTS rule 7). This

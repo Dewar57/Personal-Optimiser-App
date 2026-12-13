@@ -1,6 +1,6 @@
 # Personal Optimization Engine — Specification
 
-Status: draft 4 (2026-12-13): D25 (food logging in 1.0) added. Draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
+Status: draft 5 (2026-12-13): D26 (evidence policy) and the strength data model (M3b) added. Draft 4 (2026-12-13): D25 (food logging in 1.0) added. Draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
 (Claude, Gemini, Grok feedback), a Gemini caffeine/biohacking chat, and the
 owner's expanded scope (strength training and nutrition). Items marked
  are not yet confirmed by Kuba. Distilled from design
@@ -63,6 +63,7 @@ produce "consider reducing the deficit or training load", not "good".
 | D23 | Hevy is a one-time history source, not a dependency: an optional adapter imports a Hevy CSV export (if the free app offers it; check in-app) into the same strength model. Import is idempotent (dedupe by date + exercise + set). No Hevy API, no Pro. | Keeps past training history without tying the app to Hevy. |
 | D24 | Meals and planner (1.2), building on the D25 food library: favourite foods and meals stored with per-serving kcal and protein/fat/carb/fibre; planner builds a 7-day plan meeting the energy target and protein range under constraints (meals per day, prep batch size, excluded foods), plus an aggregated grocery list. Targets come from the energy engine; plan shows the range, not one exact number. | Owner request. Food composition values are `assumed` unless taken from a label. |
 | D25 | Food logging is in 1.0 (owner request, 2026-12-13). MacroFactor-style: foods and amounts per day and meal, each food with kcal, protein, fat, carbs and fibre per serving or per 100 g; quick-add of kcal/macros; own foods and recipes. Logged totals feed `intakeKcal` (quality `estimated`; food values `assumed` unless taken from a label). Food database source, barcode scanning and offline use are decided in the M3d plan (§8). The ≤ 30 s core daily log stays; food logging is its own flow. MacroFactor, Hevy and RP Hypertrophy are product references for features and UX only: no code, data, text or branding is copied. | Owner wants a MacroFactor- and Hevy-like app in one, with evidence-graded recommendations tailored to him. Supersedes D10 and the logging limits of D15. |
+| D26 | Evidence policy (2026-12-13): `docs/evidence/README.md` defines the evidence levels (high, moderate, low, unknown) for rules and recommendation copy, separate from the confidence of personal estimates. Only primary research sets a level; books, Stronger by Science, MacroFactor, RP and similar are secondary and count as `low` unless traced to primary studies. Every citation is verified (PubMed, Crossref or arXiv) and its read depth recorded in a register per area (`docs/evidence/<area>.md`). Copyrighted books stay in the private library repo or the git-ignored `reference/books/`. | Owner wants recommendations backed by high-confidence research, tailored to him. |
 
 ## 3. Scope for 1.0 (MVP)
 
@@ -164,13 +165,40 @@ interface DayLog {
   intakeKcal: Reading<number>;
   isTrainingDay: boolean | null;      // Trenda Yes/No toggle; sessions below win when present
   training?: { durationMin: number; type: 'strength'|'cardio'|'mixed'|'other'; rpe: number }[];
-  strength?: { exercise: string; sets: { loadKg: number; reps: number; rpe?: number; rir?: number }[] }[];
   goalMode?: 'cut'|'maintain'|'bulk';
   caffeine?: { time: string; mg: number }[];
   meals?: { first?: string; last?: string };
   light?: { morningOutdoorMin?: number; evening?: 'bright'|'dim'|'filtered' };
   flags?: { sick?: boolean; travel?: boolean; alcoholUnits?: number };
   measured?: { cbtMin?: string; restingHr?: number; hrvMs?: number };
+  schemaVersion: number;
+}
+```
+
+Strength lives in its own tables since Dexie schema v2 (M3b Q7); a v1
+`DayLog.strength` is moved there on upgrade and on import of a version 1 backup.
+
+```ts
+type MuscleGroup = 'chest'|'lats'|'upperBack'|'traps'|'frontDelts'|'sideDelts'|'rearDelts'
+  |'biceps'|'triceps'|'forearms'|'abs'|'lowerBack'|'glutes'|'quads'|'hamstrings'|'adductors'|'calves';
+
+interface Exercise {
+  id: string;                          // UUID, or seed-… for the seeded library
+  name: string;                        // unique, case-insensitive
+  loadType: 'external'|'bodyweight'|'bodyweightPlus'|'assisted';
+  muscles: { direct: MuscleGroup[]; indirect: MuscleGroup[] };  // conventions, editable
+  archived: boolean;
+  origin: 'seed'|'user';
+  schemaVersion: number;
+}
+
+interface Workout {
+  id: string;
+  date: string; timeZone: string; startTime?: string; endTime?: string;
+  source: 'manual'|'hevy-csv';         // provenance of every value in the workout
+  entries: { exerciseId: string; note?: string;
+    sets: { type: 'warmup'|'working'|'drop'; loadKg: number; reps: number;
+            effort: { kind: 'rir'|'rpe'; value: number } | null }[] }[];
   schemaVersion: number;
 }
 ```
@@ -280,7 +308,7 @@ in `docs/plans/`.
 
 - DLMO offset constant and its uncertainty (D21): short literature pass before M4.
 - Does the free Hevy app export CSV history? If not, past workouts are entered manually or skipped.
-- Logger UX details: set types (warm-up, drop set, superset), bodyweight and assisted exercises, units.
+- Logger UX details: supersets and how bodyweight and assisted exercises are entered (set types, load types and kg-only units are settled in M3b).
 - Hosting: GitHub Pages vs. local only.
 - Food database (D25): USDA FoodData Central (public domain), Open Food Facts (ODbL, barcodes, good EU coverage), own foods only, or a mix; online lookup vs. bundled offline subset.
 - Barcode scanning (D25): check whether iOS Safari supports the browser `BarcodeDetector` API at M3d time; if not, scanning on iPhone needs a library (a new runtime dependency, rule 10) or manual entry.
@@ -327,3 +355,6 @@ in `docs/plans/`.
 | legacy-ewma-v0 | 2026-12-06 | Port of Trenda MathEngine, unchanged behaviour. `Estimate` wrapper adds metadata only: TDEE confidence `low` below 28 records, `moderate` from 28 (error plateau on golden scenarios), no range. |
 | nutrition-targets-v1 | 2026-12-06 | New. Protein 1.6–2.0 g/kg (D13) via the legacy macro split at both ends (moderate); fat floor (low); carbs as remainder (low); fibre 14 g/1000 kcal (Trenda; moderate); water 35–45 ml/kg (Trenda; low). Values are the lower end, ranges shown. |
 | legacy-ewma-v0 | 2026-12-13 | No formula change. Additions computed from v0 outputs: weekly summary (calendar weeks Mon–Sun; logged days over calendar days elapsed; average TDEE and balance carry the lowest TDEE confidence of the week) and goal-preset labels, approx. kg/week = offset × 7 / `energyDensity` (Trenda's rule, returned as an `assumed`, low-confidence `Estimate`). |
+| e1rm-v1 | 2026-12-13 | New. Estimated 1RM from working sets of external-load exercises: Epley at reps to failure (reps + RIR; RPE → RIR as 10 − RPE from RPE 6.5 up). Range: Epley and Brzycki at ±1 rep to failure (halperin-2022), never below the reps done. Moderate up to 10 reps to failure and 4 RIR (reynolds-2006, halperin-2022), low up to 15, none beyond. RIR not logged (or RPE ≤ 6): low-confidence lower bound, range up to 3 reps more. Evidence: `docs/evidence/strength.md`. |
+| strength-volume-v1 | 2026-12-13 | New. Weekly hard sets per muscle group, calendar weeks Mon–Sun: direct sets 1, indirect 0.5 (pelland-2026); warm-ups excluded; hard = RIR ≤ 4 (convention, adjustable); sets without usable effort counted apart. Counts, not estimates. |
+| stall-v1 | 2026-12-13 | New. Per exercise: progressing if a record (e1RM, load at a rep count, reps at a load) was beaten in the last 4 weeks; flat with ≥ 3 sessions and none; otherwise not enough data. Heuristic, evidence low. |
