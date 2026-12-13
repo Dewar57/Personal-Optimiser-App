@@ -23,3 +23,7 @@ backup*.json
 data/
 # Synthetic fixtures only
 !fixtures/**/*.csv
+
+# Copyrighted reference books: local only (see reference/books/README.md)
+reference/books/*
+!reference/books/README.md
