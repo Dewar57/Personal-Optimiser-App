@@ -3,6 +3,7 @@ import { Tabs } from './app/Tabs.tsx';
 import { useHashRoute } from './app/useHashRoute.ts';
 import { DataScreen } from './components/DataScreen.tsx';
 import { LogScreen } from './components/log/LogScreen.tsx';
+import { SettingsScreen } from './components/settings/SettingsScreen.tsx';
 
 // Recharts is large; load the Energy screen (and the chart library) only when it is opened.
 const EnergyScreen = lazy(() => import('./components/energy/EnergyScreen.tsx').then((m) => ({ default: m.EnergyScreen })));
@@ -20,7 +21,7 @@ export function App() {
         </Suspense>
       )}
       {route === 'data' && <DataScreen />}
-      {route === 'settings' && <p>This section arrives later in M3.</p>}
+      {route === 'settings' && <SettingsScreen />}
     </main>
   );
 }
