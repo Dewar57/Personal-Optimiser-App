@@ -3,11 +3,12 @@
 // data: never commit them (spec §11; .gitignore covers backup*.json).
 import type { PoeDb } from './db.ts';
 import { DB_SCHEMA_VERSION } from './migrations.ts';
-import { BACKUP_FORMAT, BACKUP_VERSION, BackupSchema, type Backup } from './schema/backup.ts';
+import { splitLegacyStrength } from './legacyStrength.ts';
+import { BACKUP_FORMAT, BACKUP_VERSION, BackupSchema, BackupV1Schema, type Backup, type BackupV1 } from './schema/backup.ts';
 import { parseOrThrow, ValidationError } from './validation.ts';
 
 export async function createBackup(db: PoeDb, now: Date): Promise<Backup> {
-  return db.transaction('r', db.dayLogs, db.settings, async () => ({
+  return db.transaction('r', [db.dayLogs, db.settings, db.exercises, db.workouts], async () => ({
     format: BACKUP_FORMAT,
     backupVersion: BACKUP_VERSION,
     dbSchemaVersion: DB_SCHEMA_VERSION,
@@ -15,6 +16,8 @@ export async function createBackup(db: PoeDb, now: Date): Promise<Backup> {
     tables: {
       dayLogs: await db.dayLogs.orderBy('date').toArray(),
       settings: await db.settings.orderBy('id').toArray(),
+      exercises: await db.exercises.orderBy('id').toArray(),
+      workouts: await db.workouts.orderBy('id').toArray(),
     },
   }));
 }
@@ -31,33 +34,50 @@ export function parseBackup(text: string): Backup {
   } catch {
     throw new ValidationError('Backup', [{ path: '', message: 'not valid JSON' }]);
   }
-  const version = typeof json === 'object' && json !== null && 'dbSchemaVersion' in json ? json.dbSchemaVersion : null;
-  if (typeof version === 'number' && version > DB_SCHEMA_VERSION) {
+  const field = (key: string): unknown =>
+    typeof json === 'object' && json !== null && key in json ? (json as Record<string, unknown>)[key] : null;
+  const dbVersion = field('dbSchemaVersion');
+  const backupVersion = field('backupVersion');
+  if (
+    (typeof dbVersion === 'number' && dbVersion > DB_SCHEMA_VERSION) ||
+    (typeof backupVersion === 'number' && backupVersion > BACKUP_VERSION)
+  ) {
     throw new ValidationError('Backup', [
       {
         path: 'dbSchemaVersion',
-        message: `made by a newer app (schema ${version}, this app has ${DB_SCHEMA_VERSION}); update the app first`,
+        message: `made by a newer app (schema ${String(dbVersion)}, this app has ${DB_SCHEMA_VERSION}); update the app first`,
       },
     ]);
   }
-  const backup = parseOrThrow(BackupSchema, json, 'Backup');
-  if (backup.dbSchemaVersion < DB_SCHEMA_VERSION) {
-    // No older schema exists yet; data migrations for backups come with v2.
-    throw new ValidationError('Backup', [
-      { path: 'dbSchemaVersion', message: `schema ${backup.dbSchemaVersion} cannot be restored yet` },
-    ]);
-  }
-  return backup;
+  if (backupVersion === 1) return upgradeV1(parseOrThrow(BackupV1Schema, json, 'Backup'));
+  return parseOrThrow(BackupSchema, json, 'Backup');
+}
+
+/** Version 1 → current: DayLog.strength moves into exercises and workouts. */
+function upgradeV1(v1: BackupV1): Backup {
+  const split = splitLegacyStrength(v1.tables.dayLogs, [], () => crypto.randomUUID());
+  return parseOrThrow(
+    BackupSchema,
+    {
+      format: BACKUP_FORMAT,
+      backupVersion: BACKUP_VERSION,
+      dbSchemaVersion: DB_SCHEMA_VERSION,
+      exportedAt: v1.exportedAt,
+      tables: { dayLogs: split.dayLogs, settings: v1.tables.settings, exercises: split.exercises, workouts: split.workouts },
+    },
+    'Backup',
+  );
 }
 
 /** Replaces all data with the backup, in one transaction. */
 export async function restoreBackup(db: PoeDb, backup: Backup): Promise<void> {
   const valid = parseOrThrow(BackupSchema, backup, 'Backup');
-  await db.transaction('rw', db.dayLogs, db.settings, async () => {
-    await db.dayLogs.clear();
-    await db.settings.clear();
+  await db.transaction('rw', [db.dayLogs, db.settings, db.exercises, db.workouts], async () => {
+    await Promise.all([db.dayLogs.clear(), db.settings.clear(), db.exercises.clear(), db.workouts.clear()]);
     await db.dayLogs.bulkPut(valid.tables.dayLogs);
     await db.settings.bulkPut(valid.tables.settings);
+    await db.exercises.bulkPut(valid.tables.exercises);
+    await db.workouts.bulkPut(valid.tables.workouts);
   });
 }
 

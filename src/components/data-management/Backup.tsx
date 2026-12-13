@@ -38,7 +38,8 @@ export function Backup({ onChanged }: { onChanged: () => void }) {
   async function onRestore() {
     if (!pending) return;
     await restoreBackup(getDb(), pending.backup);
-    setMessage(`Restored ${pending.backup.tables.dayLogs.length} days from ${pending.fileName}.`);
+    const { dayLogs, workouts } = pending.backup.tables;
+    setMessage(`Restored ${dayLogs.length} days and ${workouts.length} workouts from ${pending.fileName}.`);
     setPending(null);
     onChanged();
   }
@@ -63,7 +64,7 @@ export function Backup({ onChanged }: { onChanged: () => void }) {
       {pending && (
         <div>
           <p>
-            {pending.fileName}: {pending.backup.tables.dayLogs.length} days, made {pending.backup.exportedAt}. Restoring
+            {pending.fileName}: {pending.backup.tables.dayLogs.length} days, {pending.backup.tables.workouts.length} workouts, made {pending.backup.exportedAt}. Restoring
             replaces <strong>all</strong> current data.
           </p>
           <button type="button" onClick={() => void onRestore()}>
