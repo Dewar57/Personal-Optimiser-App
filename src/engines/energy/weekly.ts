@@ -3,7 +3,10 @@
 // calendar days (spec §6.5). Arithmetic only; no formula of legacy-ewma-v0
 // changes. `today` is an argument: engines never read the clock.
 import type { Confidence, Estimate } from '../../types/quality.ts';
+import { fromUtcDays, utcDays, weekStartOf } from '../calendar.ts';
 import { LEGACY_ALGORITHM_VERSION } from './legacy-ewma-v0/config.ts';
+
+export { weekStartOf };
 
 export interface WeeklyInputDay {
   date: string;
@@ -35,23 +38,7 @@ export interface WeekSummary {
   balance: Estimate<number> | null;
 }
 
-const DAY_MS = 86_400_000;
 const CONFIDENCE_ORDER: Confidence[] = ['unknown', 'low', 'moderate', 'high'];
-
-function utcDays(date: string): number {
-  return Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10))) / DAY_MS;
-}
-
-function fromUtcDays(days: number): string {
-  return new Date(days * DAY_MS).toISOString().slice(0, 10);
-}
-
-/** Monday of the calendar week containing `date`. */
-export function weekStartOf(date: string): string {
-  const days = utcDays(date);
-  const weekday = (new Date(days * DAY_MS).getUTCDay() + 6) % 7; // Monday = 0
-  return fromUtcDays(days - weekday);
-}
 
 const mean = (values: number[]): number | null =>
   values.length === 0 ? null : values.reduce((a, b) => a + b, 0) / values.length;
