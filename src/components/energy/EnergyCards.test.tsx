@@ -6,6 +6,7 @@ import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { DEFAULT_ENERGY_SETTINGS } from '../../storage/schema/settings.ts';
 import { loadGolden } from '../../test/golden.ts';
 import { MISSING } from '../../types/quality.ts';
+import { QualityPanel } from './QualityPanel.tsx';
 import { TargetsCard } from './TargetsCard.tsx';
 import { TdeeHeadline } from './TdeeHeadline.tsx';
 import { WeeklyTable } from './WeeklyTable.tsx';
@@ -94,5 +95,33 @@ describe('WeeklyTable', () => {
     const tenWeeks = Array.from({ length: 10 }, (_, i) => ({ ...base, weekStart: `2026-01-${10 + i}`, weekEnd: `2026-01-${10 + i}` }));
     render(<WeeklyTable weeks={tenWeeks} />);
     expect(screen.getByText('Older weeks (2)')).toBeTruthy();
+  });
+});
+
+describe('QualityPanel', () => {
+  it('reports 28-day coverage, the TDEE confidence reason and default settings', () => {
+    render(<QualityPanel view={view} />);
+    expect(screen.getByText(/Weight logged on 28 of 28 days \(28 measured\)/)).toBeTruthy();
+    expect(screen.getByText(/0 filled in by the engine/)).toBeTruthy();
+    expect(screen.getByText(/moderate: 56 records \(moderate from 28\)/)).toBeTruthy();
+    expect(screen.getByText('Energy settings: defaults.')).toBeTruthy();
+  });
+
+  it('flags custom settings and days left out for lack of weight', () => {
+    const custom = buildEnergyView(
+      [...logs, { ...logs[0], date: '2099-01-01', weightKg: MISSING } as DayLog],
+      { ...DEFAULT_ENERGY_SETTINGS, legacyConfig: { calFloor: 1600 } },
+      '2099-01-01',
+    );
+    render(<QualityPanel view={custom} />);
+    expect(screen.getByText('Custom energy settings')).toBeTruthy();
+    expect(screen.getByText(/1 logged day has no weight/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Review in Settings' }).getAttribute('href')).toBe('#/settings');
+  });
+
+  it('says why confidence is low', () => {
+    const early = buildEnergyView(logs.slice(0, 10), DEFAULT_ENERGY_SETTINGS, logs[9]?.date ?? '');
+    render(<QualityPanel view={early} />);
+    expect(screen.getByText(/low: 10 records, under the 28 needed for moderate/)).toBeTruthy();
   });
 });

@@ -90,4 +90,13 @@ describe('buildEnergyView', () => {
     expect((view.weeks.at(-1)?.weekStart ?? '') <= (logs[20]?.date ?? '')).toBe(true);
     expect(view.coverage.weightKg.measured).toBe(21);
   });
+
+  it('counts filled-in intakes inside the coverage window only', () => {
+    const gaps = new Set([5, 50, 51]);
+    const withGaps = logs.map((l, i) => (gaps.has(i) ? { ...l, intakeKcal: MISSING } : l));
+    const view = buildEnergyView(withGaps, DEFAULT_ENERGY_SETTINGS, lastDate);
+    expect(view.series.filter((p) => p.intakeImputed)).toHaveLength(3);
+    expect(view.imputedIntakeDaysInWindow).toBe(2);
+    expect(view.coverage.intakeKcal.missing).toBe(2);
+  });
 });

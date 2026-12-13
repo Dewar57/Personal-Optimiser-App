@@ -34,6 +34,8 @@ export interface EnergyView {
   todayIsTrainingDay: boolean | null;
   weeks: WeekSummary[];
   coverage: Coverage;
+  /** Days in the coverage window whose intake the engine filled in. */
+  imputedIntakeDaysInWindow: number;
   /** Days left out of the energy engine because they have no weight. */
   skippedNoWeight: string[];
 }
@@ -86,6 +88,9 @@ export function buildEnergyView(logs: readonly DayLog[], settings: EnergySetting
     today,
   );
 
+  const cov = coverage(logs, today);
+  const imputedIntakeDaysInWindow = series.filter((p) => p.intakeImputed && p.date >= cov.from && p.date <= cov.to).length;
+
   return {
     config,
     customKeys,
@@ -99,7 +104,8 @@ export function buildEnergyView(logs: readonly DayLog[], settings: EnergySetting
     nutrition,
     todayIsTrainingDay,
     weeks,
-    coverage: coverage(logs, today),
+    coverage: cov,
+    imputedIntakeDaysInWindow,
     skippedNoWeight: skippedDates,
   };
 }

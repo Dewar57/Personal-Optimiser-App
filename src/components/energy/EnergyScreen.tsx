@@ -6,6 +6,7 @@ import { deviceTimeZone } from '../download.ts';
 import { localDate } from '../log/parseNumber.ts';
 import { intakeRows, rangeStart, weightRows } from './chartData.ts';
 import { IntakeChart } from './IntakeChart.tsx';
+import { QualityPanel } from './QualityPanel.tsx';
 import { TargetsCard } from './TargetsCard.tsx';
 import { TdeeHeadline } from './TdeeHeadline.tsx';
 import { WeeklyTable } from './WeeklyTable.tsx';
@@ -74,6 +75,7 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
       <WeightChart rows={weightRows(view, from, today)} />
       <IntakeChart rows={intakeRows(view, from, today)} />
       <WeeklyTable weeks={view.weeks} />
+      <QualityPanel view={view} />
     </section>
   );
 }
