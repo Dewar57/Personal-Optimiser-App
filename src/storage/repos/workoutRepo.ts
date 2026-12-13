@@ -1,0 +1,40 @@
+import type { PoeDb } from '../db.ts';
+import { WorkoutSchema, type Workout } from '../schema/strength.ts';
+import { parseOrThrow, ValidationError } from '../validation.ts';
+
+export interface WorkoutRepo {
+  get(id: string): Promise<Workout | undefined>;
+  /** All workouts, ascending by date, then start time. */
+  all(): Promise<Workout[]>;
+  /** Workouts with from ≤ date ≤ to, ascending. */
+  range(from: string, to: string): Promise<Workout[]>;
+  /** Validates, checks every exercise exists, inserts or replaces. */
+  put(workout: Workout): Promise<void>;
+  delete(id: string): Promise<void>;
+}
+
+const byDateThenStart = (a: Workout, b: Workout): number =>
+  a.date.localeCompare(b.date) || (a.startTime ?? '').localeCompare(b.startTime ?? '');
+
+export function createWorkoutRepo(db: PoeDb): WorkoutRepo {
+  return {
+    get: (id) => db.workouts.get(id),
+    all: async () => (await db.workouts.toArray()).sort(byDateThenStart),
+    range: async (from, to) => (await db.workouts.where('date').between(from, to, true, true).toArray()).sort(byDateThenStart),
+    put: async (workout) => {
+      const valid = parseOrThrow(WorkoutSchema, workout, `Workout ${workout.date}`);
+      await db.transaction('rw', db.exercises, db.workouts, async () => {
+        const ids = [...new Set(valid.entries.map((e) => e.exerciseId))];
+        const found = await db.exercises.bulkGet(ids);
+        const missing = ids.filter((_, i) => found[i] === undefined);
+        if (missing.length > 0) {
+          throw new ValidationError(`Workout ${valid.date}`, [
+            { path: 'entries', message: `unknown exercise ${missing.join(', ')}` },
+          ]);
+        }
+        await db.workouts.put(valid);
+      });
+    },
+    delete: (id) => db.workouts.delete(id),
+  };
+}
