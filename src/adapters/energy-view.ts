@@ -1,0 +1,105 @@
+// Builds everything the Energy screen shows, so components only render.
+// DayLogs + settings → legacy-ewma-v0 → targets → nutrition-targets-v1,
+// plus the weekly table and data coverage.
+import { calculateTargets, type LegacyTargets } from '../engines/energy/legacy-ewma-v0/calculateTargets.ts';
+import { LEGACY_DEFAULT_CONFIG } from '../engines/energy/legacy-ewma-v0/config.ts';
+import { estimateEnergyLegacyV0, type LegacyEnergyPoint } from '../engines/energy/legacy-ewma-v0/estimateEnergy.ts';
+import type { LegacyConfig } from '../engines/energy/legacy-ewma-v0/types.ts';
+import { weeklySummary, type WeekSummary } from '../engines/energy/weekly.ts';
+import {
+  calculateNutritionTargets,
+  NUTRITION_TARGETS_DEFAULT_CONFIG,
+  type NutritionTargets,
+} from '../engines/nutrition/targets-v1.ts';
+import { coverage, type Coverage } from '../engines/quality/coverage.ts';
+import type { DayLog } from '../storage/schema/dayLog.ts';
+import type { EnergySettings } from '../storage/schema/settings.ts';
+import type { Estimate } from '../types/quality.ts';
+import { toLegacyLogs } from './legacy-energy.ts';
+
+export interface EnergyView {
+  config: LegacyConfig;
+  /** Keys of the legacy config that differ from the defaults. */
+  customKeys: (keyof LegacyConfig)[];
+  series: LegacyEnergyPoint[];
+  /** Raw weigh-ins, for dots under the trend line. */
+  weighIns: { date: string; weightKg: number }[];
+  current: Estimate<number> | null;
+  latestTrendWeightKg: number | null;
+  goalOffsetKcal: number;
+  isBulking: boolean;
+  target: LegacyTargets | null;
+  nutrition: NutritionTargets | null;
+  /** Today's training flag; null means not logged yet (rest-day floors used). */
+  todayIsTrainingDay: boolean | null;
+  weeks: WeekSummary[];
+  coverage: Coverage;
+  /** Days left out of the energy engine because they have no weight. */
+  skippedNoWeight: string[];
+}
+
+export function mergedConfig(settings: EnergySettings): { config: LegacyConfig; customKeys: (keyof LegacyConfig)[] } {
+  const config: LegacyConfig = { ...LEGACY_DEFAULT_CONFIG };
+  for (const [key, value] of Object.entries(settings.legacyConfig) as [keyof LegacyConfig, number | undefined][]) {
+    // An explicit undefined must not erase a default.
+    if (value !== undefined) config[key] = value;
+  }
+  const customKeys = (Object.keys(LEGACY_DEFAULT_CONFIG) as (keyof LegacyConfig)[]).filter(
+    (key) => config[key] !== LEGACY_DEFAULT_CONFIG[key],
+  );
+  return { config, customKeys };
+}
+
+const withCustomNote = (e: Estimate<number> | null, custom: boolean): Estimate<number> | null =>
+  e && custom ? { ...e, basis: `${e.basis}; custom config` } : e;
+
+export function buildEnergyView(logs: readonly DayLog[], settings: EnergySettings, today: string): EnergyView {
+  const { config, customKeys } = mergedConfig(settings);
+  const custom = customKeys.length > 0;
+  const { logs: legacyLogs, skippedDates } = toLegacyLogs(logs.filter((l) => l.date <= today));
+  const energy = estimateEnergyLegacyV0(legacyLogs, config);
+  const series = energy.series.map((p) => ({ ...p, tdee: withCustomNote(p.tdee, custom) }));
+  const current = withCustomNote(energy.current, custom);
+  const latestTrendWeightKg = series.at(-1)?.trendWeightKg ?? null;
+
+  const target = calculateTargets(current?.value ?? null, settings.goalOffsetKcal, config.calFloor);
+  const todayLog = logs.find((l) => l.date === today);
+  const todayIsTrainingDay = todayLog?.isTrainingDay ?? null;
+  const isBulking = settings.goalOffsetKcal > 0;
+  const nutrition =
+    target && latestTrendWeightKg !== null
+      ? calculateNutritionTargets(
+          { weightKg: latestTrendWeightKg, targetKcal: target.targetKcal, isBulking, isTrainingDay: todayIsTrainingDay ?? false },
+          { ...NUTRITION_TARGETS_DEFAULT_CONFIG, proteinGPerKgRange: settings.proteinGPerKgRange, macros: config },
+        )
+      : null;
+
+  const tdeeByDate = new Map(series.map((p) => [p.date, p.tdee]));
+  const weeks = weeklySummary(
+    logs.map((l) => ({
+      date: l.date,
+      weightKg: l.weightKg.value,
+      intakeKcal: l.intakeKcal.value,
+      isTrainingDay: l.isTrainingDay,
+      tdee: tdeeByDate.get(l.date) ?? null,
+    })),
+    today,
+  );
+
+  return {
+    config,
+    customKeys,
+    series,
+    weighIns: legacyLogs.map((l) => ({ date: l.date, weightKg: l.wt })),
+    current,
+    latestTrendWeightKg,
+    goalOffsetKcal: settings.goalOffsetKcal,
+    isBulking,
+    target,
+    nutrition,
+    todayIsTrainingDay,
+    weeks,
+    coverage: coverage(logs, today),
+    skippedNoWeight: skippedDates,
+  };
+}
