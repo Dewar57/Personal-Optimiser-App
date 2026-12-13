@@ -14,10 +14,14 @@ interface Props {
 function Row({ label, value, e }: { label: string; value: string; e: Estimate<number> }) {
   return (
     <tr>
-      <th scope="row">{label}</th>
-      <td>{value}</td>
-      <td>{e.confidence}</td>
-      <td className="muted wrap">{e.basis}</td>
+      <th scope="row" style={{ whiteSpace: 'normal', textAlign: 'left', verticalAlign: 'top' }}>
+        {label}
+        <span className="muted" style={{ display: 'block', fontWeight: 'normal', fontSize: '0.85rem' }}>
+          {e.basis}
+        </span>
+      </th>
+      <td style={{ verticalAlign: 'top' }}>{value}</td>
+      <td style={{ verticalAlign: 'top' }}>{e.confidence}</td>
     </tr>
   );
 }
@@ -54,12 +58,9 @@ export function TargetsCard({ tdee, target, nutrition, goalOffsetKcal, todayIsTr
         <table style={{ width: '100%' }}>
           <thead>
             <tr>
-              <th scope="col">Nutrient</th>
+              <th scope="col">Nutrient and basis</th>
               <th scope="col">Target</th>
               <th scope="col">Evidence</th>
-              <th scope="col" style={{ textAlign: 'left' }}>
-                Basis
-              </th>
             </tr>
           </thead>
           <tbody>

@@ -60,24 +60,26 @@ export function WeightChart({ rows }: { rows: WeightRow[] }) {
       <p className="muted">{weightSummary(rows)} Gaps are days without a weigh-in.</p>
       <details>
         <summary>Show as table</summary>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Date</th>
-              <th scope="col">Weigh-in (kg)</th>
-              <th scope="col">Trend (kg)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.date}>
-                <td>{r.date}</td>
-                <td>{kg(r.rawKg)}</td>
-                <td>{kg(r.trendKg)}</td>
+        <div style={{ overflowX: 'auto' }}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Weigh-in (kg)</th>
+                <th scope="col">Trend (kg)</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.date}>
+                  <td>{r.date}</td>
+                  <td>{kg(r.rawKg)}</td>
+                  <td>{kg(r.trendKg)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </details>
     </figure>
   );

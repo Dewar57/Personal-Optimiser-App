@@ -104,24 +104,26 @@ export function IntakeChart({ rows }: { rows: IntakeRow[] }) {
       <p className="muted">{intakeSummary(rows)} Empty days were not logged and could not be filled in.</p>
       <details>
         <summary>Show as table</summary>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Date</th>
-              <th scope="col">Intake (kcal)</th>
-              <th scope="col">TDEE (kcal, confidence)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.date}>
-                <td>{r.date}</td>
-                <td>{intakeCell(r)}</td>
-                <td>{tdeeCell(r)}</td>
+        <div style={{ overflowX: 'auto' }}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Intake (kcal)</th>
+                <th scope="col">TDEE (kcal, confidence)</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.date}>
+                  <td>{r.date}</td>
+                  <td>{intakeCell(r)}</td>
+                  <td>{tdeeCell(r)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </details>
     </figure>
   );
