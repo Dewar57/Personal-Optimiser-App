@@ -24,10 +24,14 @@ export default tseslint.config(
     },
   },
 
-  // React UI.
+  // React hooks rules apply wherever hooks may live; refresh rules to components.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    extends: [reactHooks.configs.flat['recommended-latest']],
+  },
   {
     files: ['src/**/*.tsx'],
-    extends: [reactHooks.configs.flat['recommended-latest'], reactRefresh.configs.vite],
+    extends: [reactRefresh.configs.vite],
   },
 
   // AGENTS.md rule 1: engines are pure. No UI, storage, DOM or wall clock.
