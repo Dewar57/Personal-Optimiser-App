@@ -16,6 +16,7 @@ or arXiv. "Read" says how far each one was read.
 | RPE ↔ RIR | RPE 10 = 0 RIR, RPE 9 = 1 RIR, … | convention | zourdos-2016, helms-2016 |
 | RIR accuracy | Self-reported RIR is off by about 1 rep on average (people underpredict reps left); better near failure and at ≤ 12 reps | moderate | halperin-2022 |
 | Estimated 1RM | Epley/Brzycki-type equations, only from sets with ≤ 10 reps to failure; shown as a range | moderate (≤ 10 reps); low (beyond, or other exercises) | reynolds-2006, lesuer-1997, epley-1985, brzycki-1993, marzagao-2026 |
+| Rest between sets | Default rest timer 2 min, adjustable; rest > 60 s gave slightly more growth, no clear difference beyond 90 s | low | singer-2024 |
 | Volume landmarks (MEV/MAV/MRV) | Not used as targets; at most a labelled coaching heuristic in 1.1 planning | low | rp-landmarks |
 
 ## Sources
@@ -217,6 +218,19 @@ Near-Failure Sets Across 388 Exercises. arXiv:2603.17495, 2026-03-18
   reps-to-%1RM relation changes with load.
 - Supports: a candidate for a later e1RM version, compared side by side.
 - Level: low. Read: abstract.
+
+### singer-2024
+Singer A, Wolf M, Generoso L, et al. Give it a rest: a systematic review with
+Bayesian meta-analysis on the effect of inter-set rest interval duration on
+muscle hypertrophy. *Front Sports Act Living.* 2024;6:1429789.
+doi:10.3389/fspor.2024.1429789. PMID 39205815.
+- Type: Bayesian meta-analysis, 9 randomized studies (19 measurements),
+  healthy adults, all other variables controlled.
+- Found: large overlap between rest durations with high heterogeneity; a
+  small benefit to resting more than 60 s, possibly through more volume load;
+  no appreciable difference beyond 90 s.
+- Supports: default rest timer of 2 min (above 90 s), freely adjustable.
+- Level: low (few small studies, wide intervals). Read: abstract.
 
 ### Secondary sources (not graded on their own)
 - **nuckols-2025:** Nuckols G. More Training, More Gaining: Everything You
