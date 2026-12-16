@@ -1,0 +1,64 @@
+# Evidence summary by app feature
+
+One line per feature: the rule the app follows, its evidence level and the
+register that holds the sources. Levels follow `README.md`. This is the
+app-facing summary of the book digest (phase 4, 2026-12-16); the books were
+used only to find studies and are cited in the registers.
+
+## Strength (`strength.md`)
+
+| Feature | Rule | Level |
+| --- | --- | --- |
+| Weekly volume | Count hard sets per muscle (direct 1, indirect 0.5); ≥ 10 sets/week shown as a population reference, not a target | high (≥ 10/wk); moderate (counting, shape) |
+| Effort | Log RIR per set; no failure rule; RIR targets are coaching defaults | moderate; low (targets) |
+| Rest timer | 2 min default; each exercise can set its own rest (for example longer on compound lifts) | low |
+| Frequency | No target; a way to fit volume in | moderate |
+| Tempo and ROM | No tempo default; full ROM default; long-length partials as a named variation | moderate; low (partials) |
+| Estimated 1RM | From sets ≤ 10 reps, shown as a range | moderate |
+| Progression and deloads (1.1) | Double progression and deload suggestions are labelled heuristics | low |
+| Warm-up | Static holds < 60 s per muscle before lifting | moderate |
+| Breath-holding on heavy sets | Safety note for users with high blood pressure or heart disease | low (see also `injury-recovery.md`) |
+
+## Nutrition and energy (`nutrition.md`)
+
+| Feature | Rule | Level |
+| --- | --- | --- |
+| Protein target | 1.6–2.0 g/kg; 1.6 is where the average benefit levelled off, imprecisely | moderate; high (protein aids training gains) |
+| Protein in a cut | Optional extended upper range | low |
+| Protein safety | No upper warning for healthy users; kidney-disease note | moderate |
+| Meals and timing | User's meals per day; no timing rule; no per-meal cap | moderate |
+| Time-restricted eating | Not offered | low |
+| TDEE and forecasts | Adaptive estimate from the weight trend; no linear forecast; 7700 kcal/kg stays `assumed` | moderate |
+| Starting estimate | Mifflin–St Jeor ± 10 % before weight data exist | moderate |
+| Goal rates | Cut about 0.5–1 %/wk (default near 0.7); bulk 0.25–0.5 %/wk | low |
+| Fat floor | Nutritional constraint, no hormone claim | low |
+| Fibre | 14 g/1000 kcal; EFSA reference 25 g/day | moderate |
+| Water | 35–45 ml/kg target (convention); EFSA reference 2.5 L/day men, 2.0 L/day women, total water | low (target); moderate (reference) |
+| Glycaemic index | No rule | low |
+| Creatine (supplement log, D16) | Evidence tag only | high (effect with training); moderate (dosing) |
+| Caffeine (D17) | 400 mg/day reference line; a neutral note when one logged dose is above 200 mg (EFSA single-dose level); the bedtime residual display mentions that about 100 mg taken near bedtime can disturb sleep in some adults (context, not a cutoff) | high (references); moderate (sleep effect); low (100 mg as a residual threshold) |
+| Hormone claims | None in copy | low |
+
+## Injury, recovery and mobility (`injury-recovery.md`; not in 1.0)
+
+| Feature | Rule | Level |
+| --- | --- | --- |
+| Warning signs | End self-management copy and advise a clinician; no probabilities | moderate (concept) |
+| Tendon pain | Adjust load rather than rest; thresholds are conventions | low |
+| Ice | No "ice it" advice; no claim that ice delays healing | low |
+| Cold-water immersion | Not a recovery tip; may blunt strength gains | moderate |
+| Technique and injury | No alarmist copy; no injury-risk numbers | low |
+| Deep squats | No depth warning for healthy users | low |
+| Mobility | Template structure only; no promises of longer muscles or fewer injuries | low |
+
+## Owner decisions (2026-12-16)
+
+- Caffeine: a neutral note when one logged dose is above 200 mg. Yes.
+- Caffeine and sleep: the bedtime residual display mentions the ~100 mg near-bedtime finding. Yes.
+- Protein copy: 1.6 g/kg is described as the point where the average benefit levelled off, not as a firm plateau. Yes.
+- Rest: 2-min default; each exercise can set its own rest (for example longer for compound lifts). Programme templates with short rest don't override it unless the user sets it.
+- Where the books clash (rest, meal count, calorie counting, deloads), the app follows the evidence-based rules above.
+
+## Not yet settled
+
+- Deload timing and dose, diet breaks and refeeds: no primary study checked; stay low.
