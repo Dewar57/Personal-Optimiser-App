@@ -4,10 +4,13 @@ import { useDraft, useExercises, useRoutines, useStrengthSettings, useWorkouts }
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { seedExercisesIfEmpty } from '../../storage/seed/exercises.ts';
 import { deviceTimeZone } from '../download.ts';
+import { localDate } from '../log/parseNumber.ts';
+import { ExerciseDetail } from './ExerciseDetail.tsx';
 import { History, WorkoutDetail } from './History.tsx';
 import { Library } from './Library.tsx';
 import { FinishedView, Logger } from './Logger.tsx';
 import { Routines } from './Routines.tsx';
+import { VolumeTable } from './VolumeTable.tsx';
 import type { DraftSummary } from './loggerModel.ts';
 import { TrainStart } from './TrainStart.tsx';
 
@@ -24,6 +27,7 @@ interface Props {
 const SUB_LINKS = [
   ['routines', 'Routines'],
   ['history', 'History'],
+  ['volume', 'Volume'],
   ['library', 'Exercises'],
 ] as const;
 
@@ -91,7 +95,24 @@ export function TrainScreen({ db = getDb(), now = realNow, timeZone = deviceTime
       <WorkoutDetail key={id} db={db} workout={workouts.value.find((w) => w.id === id)} exercises={exercises.value} />
     );
   } else if (view === 'history') body = <History workouts={workouts.value} exercises={exercises.value} />;
-  else if (view === 'routines') {
+  else if (view === 'exercise') {
+    body = (
+      <ExerciseDetail
+        exercise={exercises.value.find((e) => e.id === path[1])}
+        workouts={workouts.value}
+        today={localDate(now(), timeZone)}
+      />
+    );
+  } else if (view === 'volume') {
+    body = (
+      <VolumeTable
+        workouts={workouts.value}
+        exercises={exercises.value}
+        settings={settings.value}
+        today={localDate(now(), timeZone)}
+      />
+    );
+  } else if (view === 'routines') {
     body = <Routines db={db} routines={routines.value} exercises={exercises.value} settings={settings.value} newId={newId} />;
   }
   else if (view === 'workout' && finished !== null && draft.value === null) {
