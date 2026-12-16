@@ -5,7 +5,7 @@ Status: adopted as spec decision D26 (2026-12-13).
 Every rule, constant or recommendation in the app that makes a claim about
 physiology or training carries an **evidence level** (AGENTS rule 7). This
 file says how that level is assigned. The source registers next to it
-(`strength.md`, `nutrition.md`, `injury-recovery.md`, later `circadian.md`) list the sources;
+(`strength.md`, `nutrition.md`, `injury-recovery.md`, `circadian.md`) list the sources;
 `feature-summary.md` gives one line per app feature.
 
 ## Two different things
