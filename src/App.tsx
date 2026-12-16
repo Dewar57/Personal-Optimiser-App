@@ -1,12 +1,13 @@
 import { lazy, Suspense } from 'react';
 import { Tabs } from './app/Tabs.tsx';
 import { useHashRoute } from './app/useHashRoute.ts';
-import { DataScreen } from './components/DataScreen.tsx';
 import { LogScreen } from './components/log/LogScreen.tsx';
 import { SettingsScreen } from './components/settings/SettingsScreen.tsx';
-import { TrainScreen } from './components/train/TrainScreen.tsx';
 
 // Recharts is large; load the Energy screen (and the chart library) only when it is opened.
+// The Train tab (M3c) is loaded on first visit too, to keep the start-up bundle small.
+const TrainScreen = lazy(() => import('./components/train/TrainScreen.tsx').then((m) => ({ default: m.TrainScreen })));
+const DataScreen = lazy(() => import('./components/DataScreen.tsx').then((m) => ({ default: m.DataScreen })));
 const EnergyScreen = lazy(() => import('./components/energy/EnergyScreen.tsx').then((m) => ({ default: m.EnergyScreen })));
 
 export function App() {
@@ -16,13 +17,21 @@ export function App() {
       <h1>Personal Optimization Engine</h1>
       <Tabs current={route} />
       {route === 'log' && <LogScreen />}
-      {route === 'train' && <TrainScreen />}
+      {route === 'train' && (
+        <Suspense fallback={<p>Loading…</p>}>
+          <TrainScreen />
+        </Suspense>
+      )}
       {route === 'energy' && (
         <Suspense fallback={<p>Loading…</p>}>
           <EnergyScreen />
         </Suspense>
       )}
-      {route === 'data' && <DataScreen />}
+      {route === 'data' && (
+        <Suspense fallback={<p>Loading…</p>}>
+          <DataScreen />
+        </Suspense>
+      )}
       {route === 'settings' && <SettingsScreen />}
     </main>
   );

@@ -42,7 +42,11 @@
       th:first-child, td:first-child { text-align: left; }
       .muted { color: var(--text-secondary); }
       /* Train tab: gym use with wet or gloved hands needs large targets (M3c risks). */
-      .train button, .train select { min-height: 44px; min-width: 44px; font-size: 1rem; }
+      .train button, .train select { min-height: 44px; min-width: 40px; font-size: 1rem; }
+      .train .chip { min-width: 34px; padding: 0 4px; }
+      .train .stepper button { padding: 0 6px; }
+      .train .stepper { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 2px; }
+      .train .set-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; flex-basis: 100%; }
       .train input:not([type='checkbox']) { min-height: 36px; font-size: 1rem; }
       .train .chip[aria-pressed='true'] { background: var(--series-1); color: #fff; border-color: var(--series-1); }
       .train .superset { border-left: 4px solid var(--series-2); padding-left: 0.5rem; }

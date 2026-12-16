@@ -59,7 +59,8 @@ function planText(routine: Routine | undefined, exerciseId: string, settings: St
   const reps = item.repsMin === item.repsMax ? String(item.repsMin) : `${String(item.repsMin)}–${String(item.repsMax)}`;
   let target = '';
   if (item.targetRir !== null) {
-    target = settings.effortInput === 'rpe' ? ` @ RPE ${String(10 - item.targetRir)}` : ` @ RIR ${String(item.targetRir)}`;
+    target =
+      settings.effortInput === 'rpe' ? ` @ RPE ${String(10 - item.targetRir)}` : ` @ RIR ${String(item.targetRir)}`;
   }
   return `Plan: ${String(item.sets)} × ${reps}${target}`;
 }
@@ -73,6 +74,7 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const saving = useRef<Promise<unknown>>(Promise.resolve());
+  const [pendingSaves, setPendingSaves] = useState(0);
   const repo = createDraftRepo(db);
   useWakeLock(true);
 
@@ -84,10 +86,14 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
   /** Applies a change and saves it, in order, so a reload or a phone lock loses nothing. */
   const update = (next: WorkoutDraft) => {
     setDraft(next);
+    setPendingSaves((n) => n + 1);
     saving.current = saving.current
       .then(() => repo.save(next))
       .catch((e: unknown) => {
         setError(`Could not save: ${String(e)}`);
+      })
+      .finally(() => {
+        setPendingSaves((n) => n - 1);
       });
   };
 
@@ -116,14 +122,13 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
 
   const q = search.trim().toLocaleLowerCase('en');
   const matches =
-    q === ''
-      ? []
-      : exercises.filter((e) => !e.archived && e.name.toLocaleLowerCase('en').includes(q)).slice(0, 8);
+    q === '' ? [] : exercises.filter((e) => !e.archived && e.name.toLocaleLowerCase('en').includes(q)).slice(0, 8);
 
-  const restSec = (exerciseId: string) => restSecFor(routine, exerciseById.get(exerciseId) ?? { id: exerciseId }, settings);
+  const restSec = (exerciseId: string) =>
+    restSecFor(routine, exerciseById.get(exerciseId) ?? { id: exerciseId }, settings);
 
   return (
-    <section aria-label="Workout">
+    <section aria-label="Workout" aria-busy={pendingSaves > 0}>
       <h3>
         Workout · started {draft.startTime}
         {routine && ` · ${routine.name}`}
@@ -153,7 +158,11 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
             className={inSuperset ? 'superset' : undefined}
             style={{ margin: '1rem 0', paddingBottom: '0.5rem', borderBottom: '1px solid var(--grid)' }}
           >
-            {groupStart && <p className="muted" style={{ margin: 0 }}>Superset</p>}
+            {groupStart && (
+              <p className="muted" style={{ margin: 0 }}>
+                Superset
+              </p>
+            )}
             <h4 style={{ margin: '0.25rem 0' }}>
               <a href={`#/train/exercise/${entry.exerciseId}`}>{name}</a>
             </h4>
@@ -195,127 +204,141 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
                     {TYPE_LABEL[set.type] || String(si + 1)}
                   </button>
 
-                  {loadType !== 'bodyweight' &&
-                    (keypad?.at.entry === ei && keypad.at.set === si ? (
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          const v = parseDecimal(keypad.text);
-                          if (typeof v === 'number') update(setLoad(draft, at, v));
-                          setKeypad(null);
-                        }}
-                        style={{ display: 'inline-flex', gap: '0.25rem' }}
-                      >
-                        <input
-                          aria-label={`Load in kg, ${label}`}
-                          inputMode="decimal"
-                          autoFocus
-                          size={5}
-                          value={keypad.text}
-                          onChange={(e) => {
-                            setKeypad({ at, text: e.target.value });
+                  {loadType !== 'bodyweight' && (
+                    <span className="stepper">
+                      {keypad?.at.entry === ei && keypad.at.set === si ? (
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            const v = parseDecimal(keypad.text);
+                            if (typeof v === 'number') update(setLoad(draft, at, v));
+                            setKeypad(null);
                           }}
-                        />
-                        <button type="submit">OK</button>
-                      </form>
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          aria-label={`Load down, ${label}`}
-                          onClick={() => {
-                            update(stepLoad(draft, at, -1, settings.loadStepKg));
-                          }}
+                          style={{ display: 'inline-flex', gap: '0.25rem' }}
                         >
-                          −
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Load ${loadText(loadType, set.loadKg)}, ${label}; tap to type`}
-                          onClick={() => {
-                            setKeypad({ at, text: fmtKg(set.loadKg) });
-                          }}
-                        >
-                          {loadText(loadType, set.loadKg)}
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Load up, ${label}`}
-                          onClick={() => {
-                            update(stepLoad(draft, at, 1, settings.loadStepKg));
-                          }}
-                        >
-                          +
-                        </button>
-                      </>
-                    ))}
-
-                  <button
-                    type="button"
-                    aria-label={`Reps down, ${label}`}
-                    onClick={() => {
-                      update(stepReps(draft, at, -1));
-                    }}
-                  >
-                    −
-                  </button>
-                  <span aria-label={`Reps, ${label}`} style={{ minWidth: '3.5rem', textAlign: 'center' }}>
-                    {set.reps} reps
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={`Reps up, ${label}`}
-                    onClick={() => {
-                      update(stepReps(draft, at, 1));
-                    }}
-                  >
-                    +
-                  </button>
-
-                  <span role="group" aria-label={`${settings.effortInput === 'rir' ? 'RIR' : 'RPE'}, ${label}`} style={{ display: 'inline-flex', flexWrap: 'wrap', gap: '0.25rem' }}>
-                    {effortChips(settings.effortInput).map((chip) => (
-                      <button
-                        key={chip.label}
-                        type="button"
-                        className="chip"
-                        aria-pressed={set.effort?.kind === chip.effort.kind && set.effort.value === chip.effort.value}
-                        aria-label={`${chip.effort.kind.toUpperCase()} ${chip.label}, ${label}`}
-                        onClick={() => {
-                          update(toggleEffort(draft, at, chip.effort));
-                        }}
-                      >
-                        {chip.label}
-                      </button>
-                    ))}
-                  </span>
-
-                  {set.done ? (
-                    <button
-                      type="button"
-                      aria-label={`Undo ${label}`}
-                      onClick={() => {
-                        update(undoSet(draft, at));
-                      }}
-                    >
-                      ✓ done
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      aria-label={`Log ${label}`}
-                      style={{ fontWeight: 'bold', minWidth: '56px' }}
-                      onClick={() => {
-                        const r = completeSet(draft, at, now().getTime(), restSec(entry.exerciseId));
-                        update(r.draft);
-                        setFocus(r.next);
-                      }}
-                    >
-                      ✓
-                    </button>
+                          <input
+                            aria-label={`Load in kg, ${label}`}
+                            inputMode="decimal"
+                            autoFocus
+                            size={5}
+                            value={keypad.text}
+                            onChange={(e) => {
+                              setKeypad({ at, text: e.target.value });
+                            }}
+                          />
+                          <button type="submit">OK</button>
+                        </form>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            aria-label={`Load down, ${label}`}
+                            onClick={() => {
+                              update(stepLoad(draft, at, -1, settings.loadStepKg));
+                            }}
+                          >
+                            −
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Load ${loadText(loadType, set.loadKg)}, ${label}; tap to type`}
+                            onClick={() => {
+                              setKeypad({ at, text: fmtKg(set.loadKg) });
+                            }}
+                          >
+                            {loadText(loadType, set.loadKg)}
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Load up, ${label}`}
+                            onClick={() => {
+                              update(stepLoad(draft, at, 1, settings.loadStepKg));
+                            }}
+                          >
+                            +
+                          </button>
+                        </>
+                      )}
+                    </span>
                   )}
-                  {isRecordSet(set, events) && <strong aria-label={`Record, ${label}`}>record</strong>}
-                  <span className="muted" style={{ fontSize: '0.85rem' }}>
-                    {set.done ? `${loadText(loadType, set.loadKg)} × ${String(set.reps)}${effortText(set)}` : ''}
+
+                  <span className="stepper">
+                    <button
+                      type="button"
+                      aria-label={`Reps down, ${label}`}
+                      onClick={() => {
+                        update(stepReps(draft, at, -1));
+                      }}
+                    >
+                      −
+                    </button>
+                    <span aria-label={`Reps, ${label}`} style={{ minWidth: '2.5rem', textAlign: 'center' }}>
+                      {set.reps}{' '}
+                      <span className="muted" style={{ fontSize: '0.8rem' }}>
+                        reps
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Reps up, ${label}`}
+                      onClick={() => {
+                        update(stepReps(draft, at, 1));
+                      }}
+                    >
+                      +
+                    </button>
+                  </span>
+
+                  <span className="set-line">
+                    <span
+                      role="group"
+                      aria-label={`${settings.effortInput === 'rir' ? 'RIR' : 'RPE'}, ${label}`}
+                      style={{ display: 'inline-flex', gap: '0.25rem' }}
+                    >
+                      {effortChips(settings.effortInput).map((chip) => (
+                        <button
+                          key={chip.label}
+                          type="button"
+                          className="chip"
+                          aria-pressed={set.effort?.kind === chip.effort.kind && set.effort.value === chip.effort.value}
+                          aria-label={`${chip.effort.kind.toUpperCase()} ${chip.label}, ${label}`}
+                          onClick={() => {
+                            update(toggleEffort(draft, at, chip.effort));
+                          }}
+                        >
+                          {chip.label}
+                        </button>
+                      ))}
+                    </span>
+
+                    {set.done ? (
+                      <button
+                        type="button"
+                        aria-label={`Undo ${label}`}
+                        onClick={() => {
+                          update(undoSet(draft, at));
+                        }}
+                      >
+                        ✓ done
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        aria-label={`Log ${label}`}
+                        style={{ fontWeight: 'bold', minWidth: '56px' }}
+                        onClick={() => {
+                          const r = completeSet(draft, at, now().getTime(), restSec(entry.exerciseId));
+                          update(r.draft);
+                          setFocus(r.next);
+                        }}
+                      >
+                        ✓
+                      </button>
+                    )}
+                    {isRecordSet(set, events) && <strong aria-label={`Record, ${label}`}>record</strong>}
+                    <span className="muted" style={{ fontSize: '0.85rem' }}>
+                      {set.done ? `${loadText(loadType, set.loadKg)} × ${String(set.reps)}${effortText(set)}` : ''}
+                    </span>
                   </span>
                 </div>
               );
@@ -331,17 +354,18 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
               >
                 Add set
               </button>
-              {ei + 1 < draft.entries.length && (draft.entries[ei + 1]?.supersetGroup ?? null) !== (entry.supersetGroup ?? -1) && (
-                <button
-                  type="button"
-                  aria-label={`Superset ${name} with next`}
-                  onClick={() => {
-                    update(supersetWithNext(draft, ei));
-                  }}
-                >
-                  Superset with next
-                </button>
-              )}
+              {ei + 1 < draft.entries.length &&
+                (draft.entries[ei + 1]?.supersetGroup ?? null) !== (entry.supersetGroup ?? -1) && (
+                  <button
+                    type="button"
+                    aria-label={`Superset ${name} with next`}
+                    onClick={() => {
+                      update(supersetWithNext(draft, ei));
+                    }}
+                  >
+                    Superset with next
+                  </button>
+                )}
               {inSuperset && (
                 <button
                   type="button"

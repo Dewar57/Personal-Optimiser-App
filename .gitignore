@@ -27,3 +27,7 @@ data/
 # Copyrighted reference books: local only (see reference/books/README.md)
 reference/books/*
 !reference/books/README.md
+
+# Playwright output
+test-results/
+playwright-report/
