@@ -43,7 +43,7 @@ describe('schema history', () => {
     SCHEMA_STEPS.forEach((s, i) => {
       if (i > 0) expect(s.version).toBeGreaterThan(SCHEMA_STEPS[i - 1]?.version ?? 0);
     });
-    expect(DB_SCHEMA_VERSION).toBe(2);
+    expect(DB_SCHEMA_VERSION).toBe(3);
   });
 });
 
@@ -53,13 +53,15 @@ describe('migration: empty → current', () => {
   it('creates every table with its key', async () => {
     const db = track(new PoeDb(uniqueName()));
     await db.open();
-    expect(db.verno).toBe(2);
-    expect(db.tables.map((t) => t.name).sort()).toEqual(['dayLogs', 'exercises', 'settings', 'workouts']);
+    expect(db.verno).toBe(3);
+    expect(db.tables.map((t) => t.name).sort()).toEqual(['dayLogs', 'drafts', 'exercises', 'routines', 'settings', 'workouts']);
     expect(db.dayLogs.schema.primKey.keyPath).toBe('date');
     expect(db.settings.schema.primKey.keyPath).toBe('id');
     expect(db.exercises.schema.primKey.keyPath).toBe('id');
     expect(db.workouts.schema.primKey.keyPath).toBe('id');
     expect(db.workouts.schema.indexes.map((i) => i.name)).toEqual(['date']);
+    expect(db.routines.schema.primKey.keyPath).toBe('id');
+    expect(db.drafts.schema.primKey.keyPath).toBe('id');
   });
 });
 
@@ -84,7 +86,7 @@ describe('migration: v1 → v2 (strength tables, M3b)', () => {
       },
       SCHEMA_STEPS,
     );
-    expect(db.verno).toBe(2);
+    expect(db.verno).toBe(3);
     expect(await db.dayLogs.toArray()).toEqual([day]);
     expect(await db.settings.toArray()).toEqual([settings]);
     expect(await db.exercises.count()).toBe(0);
@@ -110,6 +112,53 @@ describe('migration: v1 → v2 (strength tables, M3b)', () => {
     expect(workouts.map((w) => [w.date, w.entries[0]?.exerciseId, w.entries[0]?.sets])).toEqual([
       ['2026-01-05', exercise?.id, [{ type: 'working', loadKg: 100, reps: 5, effort: { kind: 'rir', value: 2 } }]],
     ]);
+  });
+});
+
+const V2_STEPS = SCHEMA_STEPS.filter((s) => s.version <= 2);
+
+describe('migration: v2 → v3 (routines and drafts, M3c)', () => {
+  const exercise = {
+    id: 'seed-pull-up',
+    name: 'Pull-up',
+    loadType: 'assisted',
+    muscles: { direct: ['lats'], indirect: ['biceps'] },
+    archived: false,
+    origin: 'seed',
+    schemaVersion: 1,
+  };
+  const workout = {
+    id: 'w1',
+    date: '2026-12-01',
+    timeZone: 'Europe/Prague',
+    source: 'manual',
+    entries: [{ exerciseId: 'seed-pull-up', sets: [{ type: 'working', loadKg: 20, reps: 8, effort: null }] }],
+    schemaVersion: 1,
+  };
+  const settings = { id: 'energy', goalOffsetKcal: -400, proteinGPerKgRange: [1.6, 2], legacyConfig: {}, schemaVersion: 1 };
+
+  it('keeps every stored record as it was and adds empty routines and drafts', async () => {
+    const db = await upgradeFrom(
+      uniqueName(),
+      V2_STEPS,
+      async (old) => {
+        await old.table('exercises').add(exercise);
+        await old.table('workouts').add(workout);
+        await old.table('settings').add(settings);
+      },
+      SCHEMA_STEPS,
+    );
+    expect(db.verno).toBe(3);
+    expect(await db.exercises.toArray()).toEqual([exercise]);
+    expect(await db.workouts.toArray()).toEqual([workout]);
+    expect(await db.settings.toArray()).toEqual([settings]);
+    expect(await db.routines.count()).toBe(0);
+    expect(await db.drafts.count()).toBe(0);
+  });
+
+  it('stored workouts without supersetGroup still validate', async () => {
+    const { WorkoutSchema } = await import('./schema/strength.ts');
+    expect(WorkoutSchema.safeParse(workout).success).toBe(true);
   });
 });
 

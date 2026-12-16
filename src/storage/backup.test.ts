@@ -4,11 +4,13 @@ import { backupFileName, exportBackup, parseBackup, restoreBackup } from './back
 import { DB_SCHEMA_VERSION } from './migrations.ts';
 import { createDayLogRepo } from './repos/dayLogRepo.ts';
 import { createExerciseRepo } from './repos/exerciseRepo.ts';
+import { createDraftRepo } from './repos/draftRepo.ts';
+import { createRoutineRepo } from './repos/routineRepo.ts';
 import { createSettingsRepo } from './repos/settingsRepo.ts';
 import { createWorkoutRepo } from './repos/workoutRepo.ts';
-import type { Exercise, Workout } from './schema/strength.ts';
+import type { Exercise, Routine, Workout } from './schema/strength.ts';
 import type { DayLog } from './schema/dayLog.ts';
-import { DEFAULT_ENERGY_SETTINGS } from './schema/settings.ts';
+import { DEFAULT_ENERGY_SETTINGS, DEFAULT_STRENGTH_SETTINGS } from './schema/settings.ts';
 import { ValidationError } from './validation.ts';
 
 const NOW = new Date('2026-12-09T08:30:00.000Z');
@@ -55,12 +57,22 @@ const workout: Workout = {
   schemaVersion: 1,
 };
 
+const routine: Routine = {
+  id: 'routine-push',
+  name: 'Push',
+  archived: false,
+  items: [{ exerciseId: bench.id, sets: 3, repsMin: 6, repsMax: 10, targetRir: 2, restSec: 180 }],
+  schemaVersion: 1,
+};
+
 async function seeded() {
   const db = freshDb();
   await createDayLogRepo(db).putMany(days);
   await createExerciseRepo(db).put(bench);
   await createWorkoutRepo(db).put(workout);
+  await createRoutineRepo(db).put(routine);
   await createSettingsRepo(db).saveEnergy({ ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -400, legacyConfig: { calFloor: 1600 } });
+  await createSettingsRepo(db).saveStrength({ ...DEFAULT_STRENGTH_SETTINGS, loadStepKg: 1.25 });
   return db;
 }
 
@@ -73,11 +85,32 @@ describe('JSON backup', () => {
     expect(await createDayLogRepo(target).all()).toEqual(days);
     expect(await createExerciseRepo(target).all()).toEqual([bench]);
     expect(await createWorkoutRepo(target).all()).toEqual([workout]);
+    expect(await createRoutineRepo(target).all()).toEqual([routine]);
+    expect((await createSettingsRepo(target).getStrength()).loadStepKg).toBe(1.25);
   });
 
-  it('writes backup version 2 with the current schema version', async () => {
+  it('writes backup version 3 with the current schema version', async () => {
     const backup = parseBackup(await exportBackup(await seeded(), NOW));
-    expect([backup.backupVersion, backup.dbSchemaVersion]).toEqual([2, DB_SCHEMA_VERSION]);
+    expect([backup.backupVersion, backup.dbSchemaVersion]).toEqual([3, DB_SCHEMA_VERSION]);
+  });
+
+  it('leaves the workout in progress out, and restore discards it', async () => {
+    const db = await seeded();
+    await createDraftRepo(db).save({
+      id: 'active',
+      date: '2026-01-07',
+      timeZone: 'Europe/Prague',
+      startTime: '18:00',
+      source: 'manual',
+      routineId: null,
+      entries: [],
+      rest: null,
+      schemaVersion: 1,
+    });
+    const text = await exportBackup(db, NOW);
+    expect(text).not.toContain('2026-01-07');
+    await restoreBackup(db, parseBackup(text));
+    expect(await createDraftRepo(db).get()).toBeUndefined();
   });
 
   it('keeps missing readings without a quality', async () => {
@@ -100,6 +133,7 @@ describe('JSON backup', () => {
     await restoreBackup(target, parseBackup(emptyText));
     expect(await createExerciseRepo(target).all()).toEqual([]);
     expect(await createWorkoutRepo(target).all()).toEqual([]);
+    expect(await createRoutineRepo(target).all()).toEqual([]);
   });
 
   it('names files backup-YYYY-MM-DD.json', () => {
@@ -119,7 +153,7 @@ describe('JSON backup: version 1 files (before M3b)', () => {
 
   it('restores, with empty strength tables', async () => {
     const backup = parseBackup(v1(days));
-    expect(backup.backupVersion).toBe(2);
+    expect(backup.backupVersion).toBe(3);
     expect(backup.tables.dayLogs).toEqual(days);
     const target = await seeded();
     await restoreBackup(target, backup);
@@ -143,6 +177,32 @@ describe('JSON backup: version 1 files (before M3b)', () => {
   });
 });
 
+describe('JSON backup: version 2 files (M3b)', () => {
+  const v2 = JSON.stringify({
+    format: 'poe-backup',
+    backupVersion: 2,
+    dbSchemaVersion: 2,
+    exportedAt: '2026-12-10T10:00:00.000Z',
+    tables: { dayLogs: days, settings: [DEFAULT_ENERGY_SETTINGS], exercises: [bench], workouts: [workout] },
+  });
+
+  it('restores, with no routines and default strength settings', async () => {
+    const backup = parseBackup(v2);
+    expect(backup.backupVersion).toBe(3);
+    expect(backup.tables.routines).toEqual([]);
+    const target = await seeded();
+    await restoreBackup(target, backup);
+    expect(await createWorkoutRepo(target).all()).toEqual([workout]);
+    expect(await createRoutineRepo(target).all()).toEqual([]);
+    expect(await createSettingsRepo(target).getStrength()).toEqual(DEFAULT_STRENGTH_SETTINGS);
+  });
+
+  it('rejects strength settings, which version 2 did not have', () => {
+    const bad = v2.replace('"settings":[', `"settings":[${JSON.stringify(DEFAULT_STRENGTH_SETTINGS)},`);
+    expect(() => parseBackup(bad)).toThrow(ValidationError);
+  });
+});
+
 describe('JSON backup: rejected input leaves the DB untouched', () => {
   const rejects = async (mutate: (text: string) => string, message: RegExp) => {
     const text = await exportBackup(await seeded(), NOW);
@@ -160,7 +220,15 @@ describe('JSON backup: rejected input leaves the DB untouched', () => {
   it('a quality on a missing reading', () =>
     rejects((t) => t.replace('"value": null,\n', '"value": null,\n"quality": "assumed",\n'), /intakeKcal/));
   it('duplicate dates', () => rejects((t) => t.replace('"2026-01-06"', '"2026-01-05"'), /duplicate dates/));
-  it('a newer backup version', () => rejects((t) => t.replace('"backupVersion": 2', '"backupVersion": 3'), /newer app/));
+  it('a newer backup version', () => rejects((t) => t.replace('"backupVersion": 3', '"backupVersion": 4'), /newer app/));
+  it('a routine with an unknown exercise', () =>
+    rejects((t) => {
+      const key = '"exerciseId": "seed-barbell-bench-press"';
+      const at = t.lastIndexOf(key);
+      return `${t.slice(0, at)}"exerciseId": "seed-gone"${t.slice(at + key.length)}`;
+    }, /routines\.0\.items\.0\.exerciseId: unknown exercise seed-gone/));
+  it('two settings documents with the same id', () =>
+    rejects((t) => t.replace('"settings": [', `"settings": [${JSON.stringify(DEFAULT_STRENGTH_SETTINGS)},`), /duplicate settings ids/));
   it('a workout with an unknown exercise', () =>
     rejects((t) => t.replace('"exerciseId": "seed-barbell-bench-press"', '"exerciseId": "seed-gone"'), /unknown exercise seed-gone/));
   it('an invalid set', () => rejects((t) => t.replace('"reps": 8', '"reps": -8'), /workouts\.0\.entries\.0\.sets\.0\.reps/));

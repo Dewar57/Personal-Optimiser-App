@@ -4,11 +4,20 @@
 import type { PoeDb } from './db.ts';
 import { DB_SCHEMA_VERSION } from './migrations.ts';
 import { splitLegacyStrength } from './legacyStrength.ts';
-import { BACKUP_FORMAT, BACKUP_VERSION, BackupSchema, BackupV1Schema, type Backup, type BackupV1 } from './schema/backup.ts';
+import {
+  BACKUP_FORMAT,
+  BACKUP_VERSION,
+  BackupSchema,
+  BackupV1Schema,
+  BackupV2Schema,
+  type Backup,
+  type BackupV1,
+  type BackupV2,
+} from './schema/backup.ts';
 import { parseOrThrow, ValidationError } from './validation.ts';
 
 export async function createBackup(db: PoeDb, now: Date): Promise<Backup> {
-  return db.transaction('r', [db.dayLogs, db.settings, db.exercises, db.workouts], async () => ({
+  return db.transaction('r', [db.dayLogs, db.settings, db.exercises, db.workouts, db.routines], async () => ({
     format: BACKUP_FORMAT,
     backupVersion: BACKUP_VERSION,
     dbSchemaVersion: DB_SCHEMA_VERSION,
@@ -18,6 +27,7 @@ export async function createBackup(db: PoeDb, now: Date): Promise<Backup> {
       settings: await db.settings.orderBy('id').toArray(),
       exercises: await db.exercises.orderBy('id').toArray(),
       workouts: await db.workouts.orderBy('id').toArray(),
+      routines: await db.routines.orderBy('id').toArray(),
     },
   }));
 }
@@ -50,6 +60,7 @@ export function parseBackup(text: string): Backup {
     ]);
   }
   if (backupVersion === 1) return upgradeV1(parseOrThrow(BackupV1Schema, json, 'Backup'));
+  if (backupVersion === 2) return upgradeV2(parseOrThrow(BackupV2Schema, json, 'Backup'));
   return parseOrThrow(BackupSchema, json, 'Backup');
 }
 
@@ -63,21 +74,53 @@ function upgradeV1(v1: BackupV1): Backup {
       backupVersion: BACKUP_VERSION,
       dbSchemaVersion: DB_SCHEMA_VERSION,
       exportedAt: v1.exportedAt,
-      tables: { dayLogs: split.dayLogs, settings: v1.tables.settings, exercises: split.exercises, workouts: split.workouts },
+      tables: {
+        dayLogs: split.dayLogs,
+        settings: v1.tables.settings,
+        exercises: split.exercises,
+        workouts: split.workouts,
+        routines: [],
+      },
     },
     'Backup',
   );
 }
 
-/** Replaces all data with the backup, in one transaction. */
+/** Version 2 → current: no routines or strength settings yet. */
+function upgradeV2(v2: BackupV2): Backup {
+  return parseOrThrow(
+    BackupSchema,
+    {
+      format: BACKUP_FORMAT,
+      backupVersion: BACKUP_VERSION,
+      dbSchemaVersion: DB_SCHEMA_VERSION,
+      exportedAt: v2.exportedAt,
+      tables: { ...v2.tables, routines: [] },
+    },
+    'Backup',
+  );
+}
+
+/**
+ * Replaces all data with the backup, in one transaction. A workout in progress
+ * is discarded too: it may name exercises the backup does not have.
+ */
 export async function restoreBackup(db: PoeDb, backup: Backup): Promise<void> {
   const valid = parseOrThrow(BackupSchema, backup, 'Backup');
-  await db.transaction('rw', [db.dayLogs, db.settings, db.exercises, db.workouts], async () => {
-    await Promise.all([db.dayLogs.clear(), db.settings.clear(), db.exercises.clear(), db.workouts.clear()]);
+  await db.transaction('rw', [db.dayLogs, db.settings, db.exercises, db.workouts, db.routines, db.drafts], async () => {
+    await Promise.all([
+      db.drafts.clear(),
+      db.dayLogs.clear(),
+      db.settings.clear(),
+      db.exercises.clear(),
+      db.workouts.clear(),
+      db.routines.clear(),
+    ]);
     await db.dayLogs.bulkPut(valid.tables.dayLogs);
     await db.settings.bulkPut(valid.tables.settings);
     await db.exercises.bulkPut(valid.tables.exercises);
     await db.workouts.bulkPut(valid.tables.workouts);
+    await db.routines.bulkPut(valid.tables.routines);
   });
 }
 

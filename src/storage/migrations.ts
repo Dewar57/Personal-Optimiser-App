@@ -40,6 +40,17 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
       await tx.table('dayLogs').bulkPut(split.dayLogs);
     },
   },
+  {
+    version: 3,
+    stores: {
+      // Routines (M3c), listed by name.
+      routines: 'id, name',
+      // The workout being logged; one row, id 'active' (M3c).
+      drafts: 'id',
+    },
+    // No data changes: `supersetGroup` is optional on stored workouts, and
+    // strength settings are a new document in `settings`.
+  },
 ];
 
 export const DB_SCHEMA_VERSION = SCHEMA_STEPS.at(-1)?.version ?? 0;
