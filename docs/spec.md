@@ -58,7 +58,7 @@ produce "consider reducing the deficit or training load", not "good".
 | D18 | Cardio: log Zone 2 sessions and (manual) VO2max in 1.1; no "biological age" outputs. | Owner names VO2max as the weak area; "biological age" is a score dressed up as physiology (AGENTS rule 6). |
 | D19 | Weekend calorie shift is removed (Trenda `weekendShift`); not ported, not in v1. In `calculateTargets` golden cases, only `shiftPercent: 0` cases are parity-tested; cases with a non-zero shift are ignored by the port. | Owner decision. |
 | D20 | Evening light input is categorical (`bright / dim / filtered`) plus optional minutes after sunset. No lux estimates. | Lux cannot be measured without a sensor; a guessed number is false precision. Owner uses filters and red light after ~22:00, which the category captures. |
-| D21 | DLMO v1 = estimate from habitual sleep onset (MCTQ, free days corrected), shown as a ~2 h window placed roughly 2-3 h before onset, quality `estimated`, confidence `low`. A measured CBTmin overrides it. Literature pass before M4 fixes the exact offset and its uncertainty. | No saliva data; sleep-timing is the available proxy. |
+| D21 | DLMO v1 = estimate from habitual sleep onset (MCTQ, free days corrected), shown as a window centred about 2 h before onset and at least ±1.5 h wide, quality `estimated`, confidence `low` (lower still when work-day and free-day sleep differ a lot). A measured CBTmin overrides it. Offset and width set by the literature pass of 2026-12-16 (`docs/evidence/circadian.md`: sletten-2010, burgess-2005, cheng-2021). | No saliva data; sleep-timing is the available proxy. Melatonin onset sits about 2 h before sleep onset on average, but sleep timing predicts it much less well when sleep is work-constrained. |
 | D22 | Hosting: GitHub Pages serves code only. Health data lives in the browser's IndexedDB (Dexie) on the owner's device and is never committed or uploaded. Repo must never contain real exports, backups or fixtures built from real data. | See §12. |
 | D23 | Hevy is a one-time history source, not a dependency: an optional adapter imports a Hevy CSV export (if the free app offers it; check in-app) into the same strength model. Import is idempotent (dedupe by date + exercise + set). No Hevy API, no Pro. | Keeps past training history without tying the app to Hevy. |
 | D24 | Meals and planner (1.2), building on the D25 food library: favourite foods and meals stored with per-serving kcal and protein/fat/carb/fibre; planner builds a 7-day plan meeting the energy target and protein range under constraints (meals per day, prep batch size, excluded foods), plus an aggregated grocery list. Targets come from the energy engine; plan shows the range, not one exact number. | Owner request. Food composition values are `assumed` unless taken from a label. |
@@ -306,7 +306,6 @@ in `docs/plans/`.
 
 ## 8. Open questions
 
-- DLMO offset constant and its uncertainty (D21): short literature pass before M4.
 - Does the free Hevy app export CSV history? If not, past workouts are entered manually or skipped.
 - Logger UX details: supersets and how bodyweight and assisted exercises are entered (set types, load types and kg-only units are settled in M3b).
 - Hosting: GitHub Pages vs. local only.

@@ -36,8 +36,21 @@ used only to find studies and are cited in the registers.
 | Water | 35–45 ml/kg target (convention); EFSA reference 2.5 L/day men, 2.0 L/day women, total water | low (target); moderate (reference) |
 | Glycaemic index | No rule | low |
 | Creatine (supplement log, D16) | Evidence tag only | high (effect with training); moderate (dosing) |
-| Caffeine (D17) | 400 mg/day reference line; a neutral note when one logged dose is above 200 mg (EFSA single-dose level); the bedtime residual display mentions that about 100 mg taken near bedtime can disturb sleep in some adults (context, not a cutoff) | high (references); moderate (sleep effect); low (100 mg as a residual threshold) |
+| Caffeine (D17) | 400 mg/day reference line; a neutral note when one logged dose is above 200 mg (EFSA single-dose level); the bedtime residual display mentions that about 100 mg taken near bedtime can disturb sleep in some adults (context, not a cutoff). Timing detail in `circadian.md` | high (references); moderate (sleep effect); low (100 mg as a residual threshold) |
 | Hormone claims | None in copy | low |
+
+## Circadian and caffeine timing (`circadian.md`; M4)
+
+| Feature | Rule | Level |
+| --- | --- | --- |
+| Chronotype | MSFsc from the MCTQ, shown as a time with uncertainty | moderate |
+| DLMO window (D21) | Centred about 2 h before habitual sleep onset, window at least ±1.5 h, confidence low | moderate (the interval); low (with work-constrained sleep) |
+| Social jetlag and sleep regularity | Descriptive numbers, no health claim | low |
+| Sleep duration | 7 or more hours as a reference line | high |
+| Evening light (D20) | Categorical input; room light before bed delays melatonin onset, screens delay sleep and circadian timing; no lux numbers | moderate (room light); low (screens) |
+| Morning outdoor light | Input plus the direction of the clock shift; no size prediction | moderate (direction); low (size) |
+| Caffeine half-life | 5 h default is `assumed`, shown as a range; smoking shortens it, hormonal contraceptives lengthen it | moderate (variation); unknown (the value) |
+| Caffeine and sleep (D17) | Residual curve, not one cutoff, plus dose-based guidance (≈ 9 h before bed for a coffee, ≈ 13 h for a pre-workout serving) | moderate |
 
 ## Injury, recovery and mobility (`injury-recovery.md`; not in 1.0)
 
