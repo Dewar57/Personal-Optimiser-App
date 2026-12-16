@@ -1,0 +1,80 @@
+import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { ChartLegend } from '../energy/ChartLegend.tsx';
+import { AXIS_LINE, AXIS_TICK, GRID_STROKE, tickDate, TOOLTIP_PROPS } from '../energy/chartTheme.ts';
+import { e1rmDomain, type E1rmRow } from './exerciseData.ts';
+
+interface DotProps {
+  cx?: number;
+  cy?: number;
+  payload?: E1rmRow;
+}
+
+/** ≥ 8 px markers with a 2 px surface ring; low confidence drawn hollow. */
+function E1rmDot({ cx, cy, payload }: DotProps) {
+  if (cx === undefined || cy === undefined || payload === undefined) return null;
+  const hollow = payload.confidence === 'low' || payload.confidence === 'unknown';
+  return hollow ? (
+    <circle cx={cx} cy={cy} r={4.5} fill="var(--surface-1)" stroke="var(--series-1)" strokeWidth={2} />
+  ) : (
+    <circle cx={cx} cy={cy} r={5} fill="var(--series-1)" stroke="var(--surface-1)" strokeWidth={2} />
+  );
+}
+
+/** Best e1RM per session with its range band (e1rm-v1). Default export for lazy loading. */
+export default function E1rmChart({ rows }: { rows: E1rmRow[] }) {
+  const lowerBounds = rows.filter((r) => r.isLowerBound).length;
+  return (
+    <figure style={{ margin: '0 0 1.5rem' }}>
+      <figcaption>
+        <strong>Estimated 1RM</strong> <span className="muted">(kg, best set per session)</span>
+      </figcaption>
+      <ChartLegend
+        items={[
+          { label: 'e1RM', key: { kind: 'line', stroke: 'var(--series-1)' } },
+          { label: 'Range', key: { kind: 'band', fill: 'var(--series-1)' } },
+          { label: 'Low confidence', key: { kind: 'hollow-dot', stroke: 'var(--series-1)' } },
+        ]}
+      />
+      <div style={{ width: '100%', height: 260 }}>
+        <ResponsiveContainer>
+          <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+            <CartesianGrid stroke={GRID_STROKE} vertical={false} />
+            <XAxis dataKey="date" tickFormatter={tickDate} minTickGap={24} tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={false} />
+            <YAxis domain={e1rmDomain(rows)} width={40} tick={AXIS_TICK} axisLine={false} tickLine={false} />
+            <Tooltip
+              {...TOOLTIP_PROPS}
+              formatter={(value, name) =>
+                Array.isArray(value) ? [`${String(value[0])}–${String(value[1])} kg`, 'Range'] : [`${String(value)} kg`, String(name)]
+              }
+            />
+            <Area
+              name="Range"
+              dataKey="bandKg"
+              stroke="none"
+              fill="var(--series-1)"
+              fillOpacity={0.15}
+              isAnimationActive={false}
+              activeDot={false}
+            />
+            <Line
+              name="e1RM"
+              dataKey="e1rmKg"
+              stroke="var(--series-1)"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              dot={<E1rmDot />}
+              isAnimationActive={false}
+            />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+      {lowerBounds > 0 && (
+        <p className="muted">
+          {lowerBounds} session{lowerBounds === 1 ? '' : 's'} without logged effort: the value is a lower bound (marked in the
+          table).
+        </p>
+      )}
+    </figure>
+  );
+}

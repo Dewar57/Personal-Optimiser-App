@@ -4,3 +4,4 @@ export * from './e1rm.ts';
 export * from './progress.ts';
 export * from './records.ts';
 export * from './volume.ts';
+export * from './history.ts';

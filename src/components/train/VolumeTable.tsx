@@ -1,0 +1,76 @@
+import { addDays, weekStartOf } from '../../engines/calendar.ts';
+import { DEFAULT_VOLUME_CONFIG, weeklyVolume } from '../../engines/strength/index.ts';
+import type { StrengthSettings } from '../../storage/schema/settings.ts';
+import type { Exercise, Workout } from '../../storage/schema/strength.ts';
+import { MUSCLE_GROUPS } from '../../types/strength.ts';
+import { MUSCLE_LABELS } from './labels.ts';
+
+interface Props {
+  workouts: readonly Workout[];
+  exercises: readonly Exercise[];
+  settings: StrengthSettings;
+  today: string;
+}
+
+const fmt = (v: number): string => (v === 0 ? '·' : Number.isInteger(v) ? String(v) : v.toFixed(1));
+
+/** Weekly hard sets per muscle, last 8 weeks (strength-volume-v1). A table, not a chart (M3c plan §1). */
+export function VolumeTable({ workouts, exercises, settings, today }: Props) {
+  const from = addDays(weekStartOf(today), -7 * 7);
+  const volume = weeklyVolume(workouts, exercises, from, today, {
+    ...DEFAULT_VOLUME_CONFIG,
+    hardSetMaxRir: settings.hardSetMaxRir,
+  });
+  const weeks = volume.weeks;
+  const unknown = (m: (typeof MUSCLE_GROUPS)[number]) => weeks.reduce((n, w) => n + w.muscles[m].effortUnknownSets, 0);
+  const unmapped = weeks.reduce((n, w) => n + w.unmappedSets, 0);
+
+  return (
+    <section aria-label="Weekly volume">
+      <h3>Weekly hard sets per muscle</h3>
+      <p className="muted">
+        Hard set: RIR ≤ {settings.hardSetMaxRir} (a convention; change it in Settings). Direct sets count 1, indirect 0.5
+        (pelland-2026, moderate). Reference: ≥ 10 sets per muscle per week improved growth in studies of healthy adults
+        (high; currier-2026). That is a population finding, not a personal target.
+      </p>
+      <div style={{ overflowX: 'auto' }}>
+        <table>
+          <caption className="muted" style={{ textAlign: 'left' }}>
+            Weeks start Monday; {volume.algorithmVersion}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Muscle</th>
+              {weeks.map((w) => (
+                <th scope="col" key={w.weekStart}>
+                  {w.weekStart.slice(5)}
+                </th>
+              ))}
+              <th scope="col">No effort logged (8 wk)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {MUSCLE_GROUPS.map((m) => (
+              <tr key={m}>
+                <th scope="row">{MUSCLE_LABELS[m]}</th>
+                {weeks.map((w) => {
+                  const v = w.muscles[m].fractionalSets;
+                  return (
+                    <td key={w.weekStart} style={v >= 10 ? { fontWeight: 'bold' } : undefined}>
+                      {fmt(v)}
+                    </td>
+                  );
+                })}
+                <td>{fmt(unknown(m))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="muted">
+        Bold: 10 or more. Sets with no logged effort are never assumed hard; they are counted in the last column.
+        {unmapped > 0 && ` ${String(unmapped)} sets of exercises with no muscles mapped are not counted.`}
+      </p>
+    </section>
+  );
+}

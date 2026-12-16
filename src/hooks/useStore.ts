@@ -1,8 +1,13 @@
 import { getDb, type PoeDb } from '../storage/db.ts';
 import { createDayLogRepo } from '../storage/repos/dayLogRepo.ts';
+import { createDraftRepo } from '../storage/repos/draftRepo.ts';
+import { createExerciseRepo } from '../storage/repos/exerciseRepo.ts';
+import { createRoutineRepo } from '../storage/repos/routineRepo.ts';
 import { createSettingsRepo } from '../storage/repos/settingsRepo.ts';
+import { createWorkoutRepo } from '../storage/repos/workoutRepo.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
-import type { EnergySettings } from '../storage/schema/settings.ts';
+import type { EnergySettings, StrengthSettings } from '../storage/schema/settings.ts';
+import type { Exercise, Routine, Workout, WorkoutDraft } from '../storage/schema/strength.ts';
 import { useLiveQuery, type LiveResult } from './useLiveQuery.ts';
 
 /** All day logs, ascending by date, kept live. */
@@ -13,4 +18,29 @@ export function useDayLogs(db: PoeDb = getDb()): LiveResult<DayLog[]> {
 /** Stored energy settings (or defaults), kept live. */
 export function useEnergySettings(db: PoeDb = getDb()): LiveResult<EnergySettings> {
   return useLiveQuery(() => createSettingsRepo(db).getEnergy(), `settings:${db.name}`);
+}
+
+/** Stored strength settings (or defaults), kept live. */
+export function useStrengthSettings(db: PoeDb = getDb()): LiveResult<StrengthSettings> {
+  return useLiveQuery(() => createSettingsRepo(db).getStrength(), `strengthSettings:${db.name}`);
+}
+
+/** All exercises, archived included, by name. */
+export function useExercises(db: PoeDb = getDb()): LiveResult<Exercise[]> {
+  return useLiveQuery(() => createExerciseRepo(db).all(), `exercises:${db.name}`);
+}
+
+/** All workouts, ascending by date then start time. */
+export function useWorkouts(db: PoeDb = getDb()): LiveResult<Workout[]> {
+  return useLiveQuery(() => createWorkoutRepo(db).all(), `workouts:${db.name}`);
+}
+
+/** All routines, by name. */
+export function useRoutines(db: PoeDb = getDb()): LiveResult<Routine[]> {
+  return useLiveQuery(() => createRoutineRepo(db).all(), `routines:${db.name}`);
+}
+
+/** The workout in progress, or null. */
+export function useDraft(db: PoeDb = getDb()): LiveResult<WorkoutDraft | null> {
+  return useLiveQuery(async () => (await createDraftRepo(db).get()) ?? null, `draft:${db.name}`);
 }

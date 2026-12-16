@@ -1,11 +1,15 @@
 import { z } from 'zod';
 import { DayLogSchema, DayLogV1Schema } from './dayLog.ts';
-import { EnergySettingsSchema } from './settings.ts';
-import { ExerciseSchema, WorkoutSchema } from './strength.ts';
+import { AnySettingsSchema, EnergySettingsSchema } from './settings.ts';
+import { ExerciseSchema, RoutineSchema, WorkoutSchema } from './strength.ts';
 
 export const BACKUP_FORMAT = 'poe-backup';
-/** 2 adds the strength tables (M3b). Version 1 backups are still read. */
-export const BACKUP_VERSION = 2;
+/**
+ * 2 adds the strength tables (M3b); 3 adds routines and strength settings
+ * (M3c). Versions 1 and 2 are still read. The workout draft is never backed
+ * up (M3c Q5).
+ */
+export const BACKUP_VERSION = 3;
 
 const nameKey = (name: string): string => name.trim().toLocaleLowerCase('en');
 
@@ -25,18 +29,35 @@ export const BackupV1Schema = z.strictObject({
 
 export type BackupV1 = z.infer<typeof BackupV1Schema>;
 
+/** Version 2: Dexie schema 2, strength tables without routines. */
+export const BackupV2Schema = z.strictObject({
+  format: z.literal(BACKUP_FORMAT),
+  backupVersion: z.literal(2),
+  dbSchemaVersion: z.literal(2),
+  exportedAt: z.iso.datetime(),
+  tables: z.strictObject({
+    dayLogs: z.array(DayLogSchema),
+    settings: z.array(EnergySettingsSchema),
+    exercises: z.array(ExerciseSchema),
+    workouts: z.array(WorkoutSchema),
+  }),
+});
+
+export type BackupV2 = z.infer<typeof BackupV2Schema>;
+
 /** Full-fidelity JSON backup (D4). */
 export const BackupSchema = z
   .strictObject({
     format: z.literal(BACKUP_FORMAT),
     backupVersion: z.literal(BACKUP_VERSION),
-    dbSchemaVersion: z.number().int().min(2),
+    dbSchemaVersion: z.number().int().min(3),
     exportedAt: z.iso.datetime(),
     tables: z.strictObject({
       dayLogs: z.array(DayLogSchema),
-      settings: z.array(EnergySettingsSchema),
+      settings: z.array(AnySettingsSchema),
       exercises: z.array(ExerciseSchema),
       workouts: z.array(WorkoutSchema),
+      routines: z.array(RoutineSchema),
     }),
   })
   .superRefine(({ tables }, ctx) => {
@@ -54,6 +75,9 @@ export const BackupSchema = z
       exerciseIds.add(e.id);
       names.add(nameKey(e.name));
     });
+    if (new Set(tables.settings.map((st) => st.id)).size !== tables.settings.length) {
+      issue(['settings'], 'duplicate settings ids');
+    }
     const workoutIds = new Set<string>();
     tables.workouts.forEach((w, i) => {
       if (workoutIds.has(w.id)) issue(['workouts', i, 'id'], `duplicate workout id ${w.id}`);
@@ -61,6 +85,16 @@ export const BackupSchema = z
       w.entries.forEach((entry, j) => {
         if (!exerciseIds.has(entry.exerciseId)) {
           issue(['workouts', i, 'entries', j, 'exerciseId'], `unknown exercise ${entry.exerciseId}`);
+        }
+      });
+    });
+    const routineIds = new Set<string>();
+    tables.routines.forEach((r, i) => {
+      if (routineIds.has(r.id)) issue(['routines', i, 'id'], `duplicate routine id ${r.id}`);
+      routineIds.add(r.id);
+      r.items.forEach((item, j) => {
+        if (!exerciseIds.has(item.exerciseId)) {
+          issue(['routines', i, 'items', j, 'exerciseId'], `unknown exercise ${item.exerciseId}`);
         }
       });
     });

@@ -1,12 +1,21 @@
 import { useSyncExternalStore } from 'react';
 
-export const ROUTES = ['log', 'energy', 'settings', 'data'] as const;
+export const ROUTES = ['log', 'train', 'energy', 'settings', 'data'] as const;
 export type Route = (typeof ROUTES)[number];
 export const DEFAULT_ROUTE: Route = 'log';
 
-/** `#/energy` → 'energy'; anything unknown → the default route. */
+/** The hash as path segments: `#/train/exercise/x` → ['train', 'exercise', 'x']. */
+export function segmentsFromHash(hash: string): string[] {
+  return hash
+    .replace(/^#\/?/, '')
+    .split('/')
+    .filter((s) => s !== '')
+    .map((s) => decodeURIComponent(s));
+}
+
+/** `#/energy` → 'energy'; `#/train/library` → 'train'; anything unknown → the default route. */
 export function routeFromHash(hash: string): Route {
-  const name = hash.replace(/^#\/?/, '');
+  const name = segmentsFromHash(hash)[0] ?? '';
   return (ROUTES as readonly string[]).includes(name) ? (name as Route) : DEFAULT_ROUTE;
 }
 
@@ -21,6 +30,15 @@ function subscribe(onChange: () => void): () => void {
   };
 }
 
+/** Sub-path below the current tab: `#/train/exercise/x` → 'exercise/x'. */
+export function useHashSubPath(): string {
+  return useSyncExternalStore(
+    subscribe,
+    () => segmentsFromHash(window.location.hash).slice(1).join('/'),
+    () => '',
+  );
+}
+
 /** Current tab, from the URL hash. No router dependency. */
 export function useHashRoute(): Route {
   return useSyncExternalStore(
@@ -28,4 +46,9 @@ export function useHashRoute(): Route {
     () => routeFromHash(window.location.hash),
     () => DEFAULT_ROUTE,
   );
+}
+
+/** Goes to a hash route, e.g. '#/train/workout'. */
+export function navigate(hash: string): void {
+  window.location.hash = hash;
 }
