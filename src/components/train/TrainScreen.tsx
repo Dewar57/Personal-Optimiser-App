@@ -6,6 +6,7 @@ import { seedExercisesIfEmpty } from '../../storage/seed/exercises.ts';
 import { deviceTimeZone } from '../download.ts';
 import { Library } from './Library.tsx';
 import { FinishedView, Logger } from './Logger.tsx';
+import { Routines } from './Routines.tsx';
 import type { DraftSummary } from './loggerModel.ts';
 import { TrainStart } from './TrainStart.tsx';
 
@@ -19,7 +20,10 @@ interface Props {
   subPath?: string;
 }
 
-const SUB_LINKS = [['library', 'Exercises']] as const;
+const SUB_LINKS = [
+  ['routines', 'Routines'],
+  ['library', 'Exercises'],
+] as const;
 
 const realNow = () => new Date();
 const randomId = () => crypto.randomUUID();
@@ -79,6 +83,9 @@ export function TrainScreen({ db = getDb(), now = realNow, timeZone = deviceTime
 
   let body;
   if (view === 'library') body = <Library db={db} newId={newId} />;
+  else if (view === 'routines') {
+    body = <Routines db={db} routines={routines.value} exercises={exercises.value} settings={settings.value} newId={newId} />;
+  }
   else if (view === 'workout' && finished !== null && draft.value === null) {
     body = <FinishedView summary={finished.summary} workoutId={finished.workoutId} />;
   } else if (view === 'workout') {
