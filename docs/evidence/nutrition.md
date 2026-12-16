@@ -1,0 +1,215 @@
+# Evidence register: nutrition
+
+Sources for nutrition targets (`nutrition-targets-v1`, D13, D15), the energy
+engine, goal presets, the food log and planner (D24, D25), and the caffeine
+and supplement rules (D16, D17). Levels follow `README.md`. Citations were
+verified on 2026-12-16 against PubMed or Crossref. "Read" says how far each
+one was read; unless stated, the abstract.
+
+## Summary: what the app does with it
+
+| App feature | Rule | Level | Main sources |
+| --- | --- | --- | --- |
+| Protein target | Range, default 1.6–2.0 g/kg (D13). About 1.6 g/kg is where extra protein stopped adding lean mass on average; the upper end allows for individual variation | moderate (range); high (protein aids training gains) | morton-2018, jager-2017 |
+| Protein in cut mode | The range may extend upward (about 2.3–3.1 g/kg of lean mass, ≈ 2.0–2.7 g/kg body weight when lean) | low | helms-2014-ijsnem, helms-2014-jissn, jager-2017 |
+| Protein safety note | No upper-limit warning for healthy users; fixed note: with kidney disease, ask a doctor about protein targets | moderate | devries-2018, antonio-2016 |
+| Protein distribution (planner) | Spread protein over 3–5 meals by default; no per-meal cap; no timing rule around training | moderate (timing); low (per-meal amounts) | schoenfeld-2013-timing, jager-2017, areta-2013, macnaughton-2016, trommelen-2023 |
+| Meals per day | No meal-count rule; user preference | moderate | schoenfeld-2015-meals |
+| Time-restricted eating | Not offered or recommended | low | lowe-2020, moro-2016 |
+| Weight forecasts | No linear forecast from a deficit; 7700 kcal/kg stays `assumed`, used only for short-term trend → TDEE | moderate | hall-2011 |
+| Metabolic adaptation | Expect TDEE to drift down in a deficit; the adaptive estimate tracks it | low | trexler-2014 |
+| Starting estimate | If an equation seeds TDEE before weight data exist: Mifflin–St Jeor, shown with a ±10 % band | moderate | frankenfield-2005 |
+| Goal-rate presets | Cut about 0.5–1 % body weight per week (default nearer 0.7 %); bulk about 0.25–0.5 % per week | low | garthe-2011, helms-2014-jissn, iraki-2019, slater-2019 |
+| Fat floor | Kept as a nutritional constraint without a hormone claim (D13) | low | whittaker-2021, wang-2005 |
+| Fibre | 14 g per 1000 kcal (≈ 28 g at 2,000 kcal); benefits greatest from 25–29 g/day | moderate | reynolds-2019 |
+| Hydration copy | About 3 % dehydration lowers reps and strength; the water target (35–45 ml/kg) stays low | low | kraft-2010, judelson-2007 |
+| Creatine (supplement log, D16) | Evidence tag only: 3–5 g/day, optional loading at 0.3 g/kg/day for 5–7 days; safe in healthy adults | moderate | kreider-2017 |
+| Caffeine (D17) | A pre-training dose of 3–6 mg/kg improves performance and can reach the 400 mg/day reference on its own | moderate | guest-2021 |
+| Glycaemic index | No GI rule in the food log or planner | low | ludwig-1999, reynolds-2019 |
+| Hormone claims | No "anabolic hormone" claims in copy | low | morton-2016-hormones |
+
+## Sources
+
+### morton-2018
+- Morton RW, Murphy KT, McKellar SR, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. *Br J Sports Med* 2018;52(6):376-384. doi:10.1136/bjsports-2017-097608. PMID 28698222.
+- Type: Meta-analysis of 49 RCTs, 1,863 healthy adults.
+- Found: Protein supplementation increased resistance-training gains in 1RM (+2.5 kg) and fat-free mass (+0.3 kg), more in trained people and less with age; beyond about 1.62 g/kg/day total protein, lean mass gains levelled off (break-point analysis).
+- Supports: the protein default 1.6–2.0 g/kg (D13). Lead: Nippard J, Barakat C, *The Ultimate Guide to Body Recomposition*.
+- Level: high (protein aids RT gains); moderate (the 1.6 g/kg break point, an exploratory meta-regression). Read: abstract.
+
+### jager-2017
+- Jäger R, Kerksick CM, Campbell BI, et al. International Society of Sports Nutrition Position Stand: protein and exercise. *J Int Soc Sports Nutr* 2017;14:20. doi:10.1186/s12970-017-0177-8. PMID 28642676.
+- Type: Position stand (narrative), ISSN.
+- Found: 1.4–2.0 g/kg/day is enough for most exercisers; 2.3–3.1 g/kg/day may be needed to keep lean mass in a deficit; 0.25 g/kg or 20–40 g per serving, spread every 3–4 h; timing around training is a matter of tolerance.
+- Supports: the protein range and planner distribution.
+- Level: moderate. Read: abstract.
+
+### helms-2014-ijsnem
+- Helms ER, Zinn C, Rowlands DS, Brown SR. A systematic review of dietary protein during caloric restriction in resistance trained lean athletes: a case for higher intakes. *Int J Sport Nutr Exerc Metab* 2014;24(2):127-38. doi:10.1123/ijsnem.2013-0054. PMID 24092765.
+- Type: Systematic review, 6 studies, lean resistance-trained adults in a deficit.
+- Found: Protein needs in a deficit are likely 2.3–3.1 g/kg of fat-free mass, higher with leaner bodies and larger deficits.
+- Supports: an optional extended upper protein range in cut mode.
+- Level: low (few small studies, not pooled). Read: abstract.
+
+### helms-2014-jissn
+- Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. *J Int Soc Sports Nutr* 2014;11:20. doi:10.1186/1550-2783-11-20. PMID 24864135.
+- Type: Narrative review, natural bodybuilding contest preparation.
+- Found: Recommends losing about 0.5–1 % body weight per week, 2.3–3.1 g/kg of lean mass protein, 15–30 % of energy from fat; meal timing and frequency have little effect on fat loss or lean mass.
+- Supports: cut-rate presets and the extended cut-mode protein range.
+- Level: low. Read: abstract.
+
+### devries-2018
+- Devries MC, Sithamparapillai A, Brimble KS, et al. Changes in Kidney Function Do Not Differ between Healthy Adults Consuming Higher- Compared with Lower- or Normal-Protein Diets: A Systematic Review and Meta-Analysis. *J Nutr* 2018;148(11):1760-1775. doi:10.1093/jn/nxy197. PMID 30383278.
+- Type: Meta-analysis of 28 RCTs, 1,358 healthy adults.
+- Found: Higher-protein diets (≥ 1.5 g/kg or ≥ 20 % of energy) did not change GFR differently from lower-protein diets.
+- Supports: no upper protein warning for healthy users; a fixed note for people with kidney disease.
+- Level: moderate (unclear risk of selection bias). Read: abstract.
+
+### antonio-2016
+- Antonio J, Ellerbroek A, Silver T, et al. A High Protein Diet Has No Harmful Effects: A One-Year Crossover Study in Resistance-Trained Males. *J Nutr Metab* 2016;2016:9104792. doi:10.1155/2016/9104792. PMID 27807480.
+- Type: Randomised crossover, 14 resistance-trained men, 1 year.
+- Found: About 2.5–3.3 g/kg/day showed no harm to blood lipids, liver or kidney markers, and no fat gain despite more energy.
+- Supports: the safety note above.
+- Level: low. Read: abstract.
+
+### schoenfeld-2013-timing
+- Schoenfeld BJ, Aragon AA, Krieger JW. The effect of protein timing on muscle strength and hypertrophy: a meta-analysis. *J Int Soc Sports Nutr* 2013;10(1):53. doi:10.1186/1550-2783-10-53. PMID 24299050.
+- Type: Multilevel meta-regression, about 20 RCTs.
+- Found: After controlling for total protein, protein timing around training had no effect on strength or hypertrophy; total protein was the strongest predictor.
+- Supports: no pre- or post-workout timing rule.
+- Level: moderate. Read: abstract.
+
+### kerksick-2017
+- Kerksick CM, Arent S, Schoenfeld BJ, et al. International society of sports nutrition position stand: nutrient timing. *J Int Soc Sports Nutr* 2017;14:33. doi:10.1186/s12970-017-0189-4. PMID 28919842.
+- Type: Position stand (narrative), ISSN.
+- Found: Covers glycogen restoration and peri-workout intake; useful mainly for endurance or two-a-day training.
+- Supports: optional peri-workout hints only.
+- Level: moderate. Read: abstract.
+
+### schoenfeld-2015-meals
+- Schoenfeld BJ, Aragon AA, Krieger JW. Effects of meal frequency on weight loss and body composition: a meta-analysis. *Nutr Rev* 2015;73(2):69-82. doi:10.1093/nutrit/nuu017. PMID 26024494.
+- Type: Meta-analysis, 15 studies.
+- Found: More meals looked better for body composition, but the effect depended on one study.
+- Supports: no meal-count rule; the planner uses the user's preferred meals per day. Leads: Nippard J, Barakat C, *The Ultimate Guide to Body Recomposition*; Česlík A, *Performance Lifestyle 3.0* (Praha, 2017).
+- Level: moderate. Read: abstract.
+
+### areta-2013, macnaughton-2016, trommelen-2023
+- Areta JL, Burke LM, Ross ML, et al. Timing and distribution of protein ingestion during prolonged recovery from resistance exercise alters myofibrillar protein synthesis. *J Physiol* 2013;591(9):2319-31. doi:10.1113/jphysiol.2012.244897. PMID 23459753.
+- Macnaughton LS, Wardle SL, Witard OC, et al. The response of muscle protein synthesis following whole-body resistance exercise is greater following 40 g than 20 g of ingested whey protein. *Physiol Rep* 2016;4(15). doi:10.14814/phy2.12893. PMID 27511985.
+- Trommelen J, van Lieshout GAA, Nyakayiru J, et al. The anabolic response to protein ingestion during recovery from exercise has no upper limit in magnitude and duration in vivo in humans. *Cell Rep Med* 2023;4(12):101324. doi:10.1016/j.xcrm.2023.101324. PMID 38118410.
+- Type: Acute muscle protein synthesis studies.
+- Found: Areta (24 trained men): 4 × 20 g every 3 h beat 8 × 10 g and 2 × 40 g over 12 h. Macnaughton (30 trained men): 40 g beat 20 g after whole-body training. Trommelen: 100 g gave a larger and longer (> 12 h) response than 25 g, with no upper limit seen.
+- Supports: the planner spreads protein over 3–5 meals by default with no per-meal cap.
+- Level: low (acute MPS outcome, small samples). Read: abstract.
+
+### lowe-2020, moro-2016
+- Lowe DA, Wu N, Rohdin-Bibby L, et al. Effects of Time-Restricted Eating on Weight Loss and Other Metabolic Parameters in Women and Men With Overweight and Obesity: The TREAT Randomized Clinical Trial. *JAMA Intern Med* 2020;180(11):1491-1499. doi:10.1001/jamainternmed.2020.4153. PMID 32986097.
+- Moro T, Tinsley G, Bianco A, et al. Effects of eight weeks of time-restricted feeding (16/8) on basal metabolism, maximal strength, body composition, inflammation, and cardiovascular risk factors in resistance-trained males. *J Transl Med* 2016;14(1):290. doi:10.1186/s12967-016-1044-0. PMID 27737674.
+- Type: RCT, 116 adults with overweight (Lowe); 34 resistance-trained men, energy matched (Moro).
+- Found: 16:8 time-restricted eating did no better than three meals for weight loss and lowered appendicular lean mass more (Lowe). In trained men it kept strength and lean mass, lowered fat mass slightly, and lowered testosterone and IGF-1 (Moro).
+- Supports: no time-restricted eating mode or recommendation. Lead: Česlík A, *Performance Lifestyle 3.0* (Praha, 2017).
+- Level: low. Read: abstract.
+
+### hall-2011
+- Hall KD, Sacks G, Chandramohan D, et al. Quantification of the effect of energy imbalance on bodyweight. *Lancet* 2011;378(9793):826-37. doi:10.1016/S0140-6736(11)60812-X. PMID 21872751.
+- Type: Validated mathematical model of human energy balance.
+- Found: Body weight responds slowly to a change in energy intake (half-time about one year); people with more body fat lose more for the same deficit; static per-kilogram rules misjudge long-term change.
+- Supports: no linear weight forecasts from a deficit; 7700 kcal/kg stays an `assumed` constant only for turning short-term trend changes into a TDEE estimate (spec §6, issue 4). Lead: Nippard J, Barakat C, *The Ultimate Guide to Body Recomposition*, p64.
+- Level: moderate. Read: abstract.
+
+### trexler-2014
+- Trexler ET, Smith-Ryan AE, Norton LE. Metabolic adaptation to weight loss: implications for the athlete. *J Int Soc Sports Nutr* 2014;11(1):7. doi:10.1186/1550-2783-11-7. PMID 24571926.
+- Type: Narrative review.
+- Found: Energy restriction brings changes in hormones, mitochondrial efficiency and expenditure that shrink the deficit and favour regain.
+- Supports: expecting TDEE to drift down in a deficit (the adaptive estimate tracks it).
+- Level: low. Read: abstract.
+
+### frankenfield-2005
+- Frankenfield D, Roth-Yousey L, Compher C. Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: a systematic review. *J Am Diet Assoc* 2005;105(5):775-89. doi:10.1016/j.jada.2005.02.005. PMID 15883556.
+- Type: Systematic review of resting-metabolic-rate equations, non-obese and obese adults.
+- Found: Mifflin–St Jeor predicted RMR within 10 % of measured values in more people than Harris–Benedict, Owen or WHO/FAO/UNU, with the narrowest error range.
+- Supports: if an equation seeds the first TDEE estimate before weight data exist: Mifflin–St Jeor with a ±10 % band.
+- Level: moderate (validation study; not a trained population). Read: abstract.
+
+### garthe-2011
+- Garthe I, Raastad T, Refsnes PE, et al. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. *Int J Sport Nutr Exerc Metab* 2011;21(2):97-104. doi:10.1123/ijsnem.21.2.97. PMID 21558571.
+- Type: RCT, 24 elite athletes.
+- Found: Losing 0.7 % of body weight per week let athletes gain lean mass and strength; at 1.4 % per week lean mass did not change.
+- Supports: the cut-rate preset (about 0.5–1 % per week, default nearer 0.7).
+- Level: low. Read: abstract.
+
+### iraki-2019, slater-2019
+- Iraki J, Fitschen P, Espinar S, Helms E. Nutrition Recommendations for Bodybuilders in the Off-Season: A Narrative Review. *Sports (Basel)* 2019;7(7). doi:10.3390/sports7070154. PMID 31247944.
+- Slater GJ, Dieter BP, Marsh DJ, et al. Is an Energy Surplus Required to Maximize Skeletal Muscle Hypertrophy Associated With Resistance Training. *Front Nutr* 2019;6:131. doi:10.3389/fnut.2019.00131. PMID 31482093.
+- Type: Narrative reviews.
+- Found: Off-season: a 10–20 % energy surplus aiming for about 0.25–0.5 % body weight gain per week for novice and intermediate lifters (Iraki). The surplus that best builds muscle relative to fat is unknown (Slater).
+- Supports: the bulk-rate preset. Lead: Nippard J, *Pure Bodybuilding Nutrition Booklet*, p1.
+- Level: low. Read: abstract.
+
+### whittaker-2021, wang-2005
+- Whittaker J, Wu K. Low-fat diets and testosterone in men: Systematic review and meta-analysis of intervention studies. *J Steroid Biochem Mol Biol* 2021;210:105878. doi:10.1016/j.jsbmb.2021.105878. PMID 33741447.
+- Wang C, Catlin DH, Starcevic B, et al. Low-fat high-fiber diet decreased serum and urine androgens in men. *J Clin Endocrinol Metab* 2005;90(6):3550-9. doi:10.1210/jc.2004-1530. PMID 15741266.
+- Type: Meta-analysis of 6 intervention studies, 206 men (Whittaker); 39 men aged 50–60, 8 weeks (Wang).
+- Found: Low-fat diets lowered total testosterone modestly (SMD −0.38, 95 % CI −0.75 to −0.01); a low-fat, high-fibre diet lowered androgens by about 12 %.
+- Supports: keeping the fat floor as a nutritional constraint (D13); the hormone effect is real but small and uncertain, so copy makes no hormone claim.
+- Level: low. Read: abstract.
+
+### reynolds-2019
+- Reynolds A, Mann J, Cummings J, et al. Carbohydrate quality and human health: a series of systematic reviews and meta-analyses. *Lancet* 2019;393(10170):434-445. doi:10.1016/S0140-6736(18)31809-9. PMID 30638909.
+- Type: Series of systematic reviews and meta-analyses: 185 prospective studies, 58 trials.
+- Found: The largest risk reductions came at 25–29 g/day of fibre, with signs that more helps further; certainty was moderate for fibre and low to very low for glycaemic index.
+- Supports: fibre 14 g per 1000 kcal (≈ 28 g at 2,000 kcal); no glycaemic-index rule.
+- Level: moderate. Read: abstract.
+
+### kraft-2010, judelson-2007
+- Kraft JA, Green JM, Bishop PA, et al. Impact of dehydration on a full body resistance exercise protocol. *Eur J Appl Physiol* 2010;109(2):259-67. doi:10.1007/s00421-009-1348-3. PMID 20066432.
+- Judelson DA, Maresh CM, Anderson JM, et al. Hydration and muscular performance: does fluid balance affect strength, power and high-intensity endurance? *Sports Med* 2007;37(10):907-21. doi:10.2165/00007256-200737100-00006. PMID 17887814.
+- Type: Crossover, 10 men at about 3 % dehydration (Kraft); narrative review (Judelson).
+- Found: Dehydration of about 3 % cut 1–2 reps per exercise and raised effort ratings; across studies about −2 % strength and −3 % power.
+- Supports: hydration copy; the water target itself stays low.
+- Level: low. Read: abstract.
+
+### kreider-2017
+- Kreider RB, Kalman DS, Antonio J, et al. International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine. *J Int Soc Sports Nutr* 2017;14:18. doi:10.1186/s12970-017-0173-z. PMID 28615996.
+- Type: Position stand (narrative), ISSN.
+- Found: Loading about 0.3 g/kg/day (≈ 5 g four times daily) for 5–7 days, then 3–5 g/day maintains muscle stores; up to 30 g/day for 5 years was safe in healthy people.
+- Supports: an evidence tag in the supplement log, if D16's log ships.
+- Level: moderate. Read: abstract and the dosing passage of the full text.
+
+### guest-2021
+- Guest NS, VanDusseldorp TA, Nelson MT, et al. International society of sports nutrition position stand: caffeine and exercise performance. *J Int Soc Sports Nutr* 2021;18(1):1. doi:10.1186/s12970-020-00383-4. PMID 33388079.
+- Type: Position stand (narrative), ISSN.
+- Found: 3–6 mg/kg caffeine, typically 60 min before exercise, improves many kinds of performance; about 9 mg/kg adds side effects without more benefit; responses vary, including effects on sleep.
+- Supports: a D17 note that one pre-training dose of 3–6 mg/kg can reach the 400 mg/day reference.
+- Level: moderate. Read: abstract.
+
+### ludwig-1999
+- Ludwig DS, Majzoub JA, Al-Zahrani A, et al. High glycemic index foods, overeating, and obesity. *Pediatrics* 1999;103(3):E26. doi:10.1542/peds.103.3.e26. PMID 10049982.
+- Type: Crossover, 12 obese teenage boys.
+- Found: After a high-GI meal, boys ate 53–81 % more at the next meal than after medium- or low-GI meals.
+- Supports: nothing (no glycaemic-index rule). Lead: Nippard J, Barakat C, *The Ultimate Guide to Body Recomposition*, p148.
+- Level: low (single small study, population mismatch). Read: abstract.
+
+### morton-2016-hormones
+- Morton RW, Oikawa SY, Wavell CG, et al. Neither load nor systemic hormones determine resistance training-mediated hypertrophy or strength gains in resistance-trained young men. *J Appl Physiol (1985)* 2016;121(1):129-38. doi:10.1152/japplphysiol.00154.2016. PMID 27174923.
+- Type: Trial, 49 resistance-trained men, 12 weeks.
+- Found: Acute post-exercise rises in testosterone, growth hormone and IGF-1 were not related to gains in muscle or strength.
+- Supports: no 'anabolic hormone' claims in copy.
+- Level: low. Read: abstract.
+
+### Verified but not read
+- Hall KD, Chow CC. Why is the 3500 kcal per pound weight loss rule wrong? *Int J Obes (Lond)* 2013;37(12):1614. doi:10.1038/ijo.2013.112. PMID 23774459. A letter with no abstract.
+- EFSA Panel on Dietetic Products, Nutrition, and Allergies (NDA). Scientific Opinion on Dietary Reference Values for carbohydrates and dietary fibre. *EFSA Journal* 2010;8(3):1462. doi:10.2903/j.efsa.2010.1462. Not read.
+- EFSA NDA Panel. Scientific Opinion on Dietary Reference Values for water. *EFSA Journal* 2010;8(3):1459. doi:10.2903/j.efsa.2010.1459. Not read.
+- EFSA NDA Panel. Scientific Opinion on the safety of caffeine. *EFSA Journal* 2015;13(5):4102. doi:10.2903/j.efsa.2015.4102. Not read.
+- These EFSA opinions back the fibre and water reference values and the
+  400 mg/day caffeine line in D17. The abstracts aren't in PubMed, Crossref or
+  Europe PMC; to do: read them and set their levels.
+
+### Secondary sources (not graded on their own)
+- **Books (leads only):** Nippard J, Barakat C, *The Ultimate Guide to Body
+  Recomposition*; Nippard J, *Pure Bodybuilding Nutrition Booklet*;
+  Česlík A, *Performance Lifestyle 3.0* (Praha, 2017); Raimondi A, *Diet and
+  Fitness* (2021); Ethier J, *Built With Science Custom Meal Plan Builder*
+  (2021). Notes in the private library repo
+  (`notes/verification-nutrition.md`). Level: low on their own.
