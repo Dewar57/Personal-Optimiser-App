@@ -10,7 +10,7 @@ one was read; unless stated, the abstract.
 
 | App feature | Rule | Level | Main sources |
 | --- | --- | --- | --- |
-| Protein target | Range, default 1.6–2.0 g/kg (D13). About 1.6 g/kg is where extra protein stopped adding lean mass on average; the upper end allows for individual variation | moderate (range); high (protein aids training gains) | morton-2018, jager-2017 |
+| Protein target | Range, default 1.6–2.0 g/kg (D13). About 1.6 g/kg is where extra protein stopped adding lean mass on average, but that break point is imprecise (95 % CI 1.03–2.20 g/kg, not statistically significant); the upper end allows for individual variation, and Morton et al. suggest about 2.2 g/kg for people who want to maximise gains | moderate (range); low (the 1.6 break point itself); high (protein aids training gains) | morton-2018, jager-2017 |
 | Protein in cut mode | The range may extend upward (about 2.3–3.1 g/kg of lean mass, ≈ 2.0–2.7 g/kg body weight when lean) | low | helms-2014-ijsnem, helms-2014-jissn, jager-2017 |
 | Protein safety note | No upper-limit warning for healthy users; fixed note: with kidney disease, ask a doctor about protein targets | moderate | devries-2018, antonio-2016 |
 | Protein distribution (planner) | Spread protein over 3–5 meals by default; no per-meal cap; no timing rule around training | moderate (timing); low (per-meal amounts) | schoenfeld-2013-timing, jager-2017, areta-2013, macnaughton-2016, trommelen-2023 |
@@ -21,10 +21,11 @@ one was read; unless stated, the abstract.
 | Starting estimate | If an equation seeds TDEE before weight data exist: Mifflin–St Jeor, shown with a ±10 % band | moderate | frankenfield-2005 |
 | Goal-rate presets | Cut about 0.5–1 % body weight per week (default nearer 0.7 %); bulk about 0.25–0.5 % per week | low | garthe-2011, helms-2014-jissn, iraki-2019, slater-2019 |
 | Fat floor | Kept as a nutritional constraint without a hormone claim (D13) | low | whittaker-2021, wang-2005 |
-| Fibre | 14 g per 1000 kcal (≈ 28 g at 2,000 kcal); benefits greatest from 25–29 g/day | moderate | reynolds-2019 |
-| Hydration copy | About 3 % dehydration lowers reps and strength; the water target (35–45 ml/kg) stays low | low | kraft-2010, judelson-2007 |
-| Creatine (supplement log, D16) | Evidence tag only: 3–5 g/day, optional loading at 0.3 g/kg/day for 5–7 days; safe in healthy adults | moderate | kreider-2017 |
-| Caffeine (D17) | A pre-training dose of 3–6 mg/kg improves performance and can reach the 400 mg/day reference on its own | moderate | guest-2021 |
+| Fibre | 14 g per 1000 kcal (≈ 28 g at 2,000 kcal); at or above EFSA's 25 g/day adequate intake from about 1,800 kcal; benefits greatest from 25–29 g/day | moderate | reynolds-2019, efsa-2010-fibre |
+| Hydration copy | About 3 % dehydration lowers reps and strength; the water target (35–45 ml/kg) stays low. Reference: EFSA adequate intake of total water (drinks plus food) 2.5 L/day for men, 2.0 L/day for women, at moderate activity and temperature; training and heat raise needs | low (per-kg target); moderate (EFSA reference) | kraft-2010, judelson-2007, efsa-2010-water |
+| Creatine (supplement log, D16) | Evidence tag only, no recommendation: with resistance training, creatine adds lean mass (≈ 1 kg, clearer in men) and upper-body strength; 3–5 g/day, optional loading at 0.3 g/kg/day for 5–7 days; safe in healthy adults | high (effect with RT); moderate (dosing, safety) | delpino-2022, lanhers-2017, kreider-2017 |
+| Caffeine (D17) | Reference line: habitual intake up to 400 mg/day is of no safety concern for healthy non-pregnant adults (200 mg/day in pregnancy). Single doses up to 200 mg (≈ 3 mg/kg) are of no concern, also within 2 h before hard exercise; the performance range of 3–6 mg/kg goes above that single-dose level and can reach 400 mg on its own | high (400 mg/day and 200 mg single-dose references); moderate (performance dose) | efsa-2015-caffeine, guest-2021 |
+| Caffeine and sleep (D17, circadian) | About 100 mg taken close to bedtime can lengthen sleep latency and shorten sleep in some adults; supports showing bedtime residual from the half-life model. Using 100 mg as a residual threshold would be an extrapolation (EFSA describes a dose taken near bedtime, not a residual) | moderate (dose near bedtime); low (as a residual threshold) | efsa-2015-caffeine |
 | Glycaemic index | No GI rule in the food log or planner | low | ludwig-1999, reynolds-2019 |
 | Hormone claims | No "anabolic hormone" claims in copy | low | morton-2016-hormones |
 
@@ -33,9 +34,9 @@ one was read; unless stated, the abstract.
 ### morton-2018
 - Morton RW, Murphy KT, McKellar SR, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. *Br J Sports Med* 2018;52(6):376-384. doi:10.1136/bjsports-2017-097608. PMID 28698222.
 - Type: Meta-analysis of 49 RCTs, 1,863 healthy adults.
-- Found: Protein supplementation increased resistance-training gains in 1RM (+2.5 kg) and fat-free mass (+0.3 kg), more in trained people and less with age; beyond about 1.62 g/kg/day total protein, lean mass gains levelled off (break-point analysis).
+- Found: Protein supplementation increased resistance-training gains in 1RM (+2.5 kg) and fat-free mass (+0.3 kg), more in trained people and less with age; beyond about 1.62 g/kg/day total protein, lean mass gains levelled off (break-point analysis). Full text: the break point's 95 % CI was 1.03–2.20 g/kg/day and the two-phase model was not statistically significant (p = 0.079; 42 study arms, intakes 0.9–2.4 g/kg); the authors suggest about 2.2 g/kg/day for people seeking the largest gains. The books' "~2.2 g/kg" is this upper confidence limit.
 - Supports: the protein default 1.6–2.0 g/kg (D13). Lead: Nippard J, Barakat C, *The Ultimate Guide to Body Recomposition*.
-- Level: high (protein aids RT gains); moderate (the 1.6 g/kg break point, an exploratory meta-regression). Read: abstract.
+- Level: high (protein aids RT gains); low (the 1.6 g/kg break point: exploratory and imprecise). Read: abstract and the break-point section of the full text.
 
 ### jager-2017
 - Jäger R, Kerksick CM, Campbell BI, et al. International Society of Sports Nutrition Position Stand: protein and exercise. *J Int Soc Sports Nutr* 2017;14:20. doi:10.1186/s12970-017-0177-8. PMID 28642676.
@@ -176,12 +177,41 @@ one was read; unless stated, the abstract.
 - Supports: an evidence tag in the supplement log, if D16's log ships.
 - Level: moderate. Read: abstract and the dosing passage of the full text.
 
+### delpino-2022, lanhers-2017
+- Delpino FM, Figueiredo LM, Forbes SC, Candow DG, Santos HO. Influence of age, sex, and type of exercise on the efficacy of creatine supplementation on lean body mass: A systematic review and meta-analysis of randomized clinical trials. *Nutrition* 2022;103-104:111791. doi:10.1016/j.nut.2022.111791. PMID 35986981.
+- Lanhers C, Pereira B, Naughton G, et al. Creatine Supplementation and Upper Limb Strength Performance: A Systematic Review and Meta-Analysis. *Sports Med* 2017;47(1):163-173. doi:10.1007/s40279-016-0571-4. PMID 27328852.
+- Type: Meta-analyses of RCTs: 35 trials, 1,192 adults (Delpino); 53 trials, about 1,140 adults (Lanhers).
+- Found: With resistance training, creatine added about 1.1 kg of lean mass (95 % CI 0.56–1.65) regardless of age; the gain was clear in men (1.46 kg) and not significant in women (0.29 kg); without training it had no effect. Creatine improved upper-limb strength in efforts under 3 min (bench and chest press), independent of population, protocol, dose or duration.
+- Supports: the evidence tag for creatine in the supplement log (D16); no recommendation in copy.
+- Level: high (lean mass and strength with resistance training, in men). Read: abstract.
+
 ### guest-2021
 - Guest NS, VanDusseldorp TA, Nelson MT, et al. International society of sports nutrition position stand: caffeine and exercise performance. *J Int Soc Sports Nutr* 2021;18(1):1. doi:10.1186/s12970-020-00383-4. PMID 33388079.
 - Type: Position stand (narrative), ISSN.
 - Found: 3–6 mg/kg caffeine, typically 60 min before exercise, improves many kinds of performance; about 9 mg/kg adds side effects without more benefit; responses vary, including effects on sleep.
 - Supports: a D17 note that one pre-training dose of 3–6 mg/kg can reach the 400 mg/day reference.
 - Level: moderate. Read: abstract.
+
+### efsa-2015-caffeine
+- EFSA Panel on Dietetic Products, Nutrition and Allergies (NDA). Scientific Opinion on the safety of caffeine. *EFSA Journal* 2015;13(5):4102. doi:10.2903/j.efsa.2015.4102.
+- Type: Scientific opinion (risk assessment) of the European Food Safety Authority, general healthy population.
+- Found: Habitual intake up to 400 mg/day is of no safety concern for non-pregnant adults; up to 200 mg/day in pregnancy. Single doses up to 200 mg (about 3 mg/kg at 70 kg) are of no concern, including within 2 hours before intense exercise in normal conditions. Single doses of about 100 mg (1.4 mg/kg) may lengthen sleep latency and shorten sleep in some adults, mainly when taken close to bedtime.
+- Supports: the D17 reference line (400 mg/day); a neutral note when one logged dose exceeds 200 mg; the bedtime-residual display.
+- Level: high (400 mg/day and 200 mg single-dose references); moderate (sleep effect, few intervention studies). Read: abstract and the summary of the full text.
+
+### efsa-2010-fibre
+- EFSA Panel on Dietetic Products, Nutrition, and Allergies (NDA). Scientific Opinion on Dietary Reference Values for carbohydrates and dietary fibre. *EFSA Journal* 2010;8(3):1462. doi:10.2903/j.efsa.2010.1462.
+- Type: Scientific opinion (dietary reference values), general population.
+- Found: 25 g/day of fibre is adequate for normal laxation in adults. Reference intake range for carbohydrate 45–60 % of energy. Evidence that lower glycaemic index or load helps weight maintenance or disease prevention was inconclusive.
+- Supports: the fibre target (14 g/1000 kcal reaches 25 g from about 1,800 kcal); no glycaemic-index rule. The carbohydrate range is for the general population and is not used for targets (carbs stay the remainder, D13).
+- Level: moderate (adequate intake based on bowel function). Read: abstract.
+
+### efsa-2010-water
+- EFSA Panel on Dietetic Products, Nutrition, and Allergies (NDA). Scientific Opinion on Dietary Reference Values for water. *EFSA Journal* 2010;8(3):1459. doi:10.2903/j.efsa.2010.1459.
+- Type: Scientific opinion (dietary reference values), general population.
+- Found: Adequate intake of total water (drinking water, all beverages and food moisture) is 2.5 L/day for men and 2.0 L/day for women, set from observed intakes and urine osmolarity. It applies only at moderate temperature and moderate activity (PAL 1.6); losses from hard exercise and heat, up to about 8 L/day, must be replaced on top, with electrolytes.
+- Supports: hydration copy and a reference for the water target; the target itself (35–45 ml/kg) remains a Trenda convention.
+- Level: moderate (reference value from observed intakes, not health outcomes). Read: abstract and the summary of the full text.
 
 ### ludwig-1999
 - Ludwig DS, Majzoub JA, Al-Zahrani A, et al. High glycemic index foods, overeating, and obesity. *Pediatrics* 1999;103(3):E26. doi:10.1542/peds.103.3.e26. PMID 10049982.
@@ -199,12 +229,6 @@ one was read; unless stated, the abstract.
 
 ### Verified but not read
 - Hall KD, Chow CC. Why is the 3500 kcal per pound weight loss rule wrong? *Int J Obes (Lond)* 2013;37(12):1614. doi:10.1038/ijo.2013.112. PMID 23774459. A letter with no abstract.
-- EFSA Panel on Dietetic Products, Nutrition, and Allergies (NDA). Scientific Opinion on Dietary Reference Values for carbohydrates and dietary fibre. *EFSA Journal* 2010;8(3):1462. doi:10.2903/j.efsa.2010.1462. Not read.
-- EFSA NDA Panel. Scientific Opinion on Dietary Reference Values for water. *EFSA Journal* 2010;8(3):1459. doi:10.2903/j.efsa.2010.1459. Not read.
-- EFSA NDA Panel. Scientific Opinion on the safety of caffeine. *EFSA Journal* 2015;13(5):4102. doi:10.2903/j.efsa.2015.4102. Not read.
-- These EFSA opinions back the fibre and water reference values and the
-  400 mg/day caffeine line in D17. The abstracts aren't in PubMed, Crossref or
-  Europe PMC; to do: read them and set their levels.
 
 ### Secondary sources (not graded on their own)
 - **Books (leads only):** Nippard J, Barakat C, *The Ultimate Guide to Body
