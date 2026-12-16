@@ -74,6 +74,15 @@ export const DEFAULT_STRENGTH_SETTINGS: StrengthSettings = {
   schemaVersion: STRENGTH_SETTINGS_SCHEMA_VERSION,
 };
 
+/** Hevy exercise name → library exercise id, remembered between imports (M3c §5). */
+export const HevyNamesSchema = z.strictObject({
+  id: z.literal('hevyNames'),
+  names: z.record(z.string().min(1).max(200), z.string().regex(/^[a-z0-9-]{1,64}$/)),
+  schemaVersion: z.literal(1),
+});
+
+export type HevyNames = z.infer<typeof HevyNamesSchema>;
+
 /** Any settings document; the `settings` table holds one of each id. */
-export const AnySettingsSchema = z.union([EnergySettingsSchema, StrengthSettingsSchema]);
+export const AnySettingsSchema = z.union([EnergySettingsSchema, StrengthSettingsSchema, HevyNamesSchema]);
 export type AnySettings = z.infer<typeof AnySettingsSchema>;

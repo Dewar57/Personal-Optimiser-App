@@ -74,6 +74,30 @@ export function supersetIssues(entries: readonly { supersetGroup?: number | null
   return null;
 }
 
+/**
+ * Keeps superset groups valid: each group one adjacent run of two or more.
+ * A later run of a group already seen, and a run of one, are ungrouped.
+ */
+export function normalizeGroups<T extends { supersetGroup?: number | null | undefined }>(entries: readonly T[]): T[] {
+  const out = entries.map((e) => ({ ...e }));
+  const seen = new Set<number>();
+  let i = 0;
+  while (i < out.length) {
+    const g = out[i]?.supersetGroup ?? null;
+    let j = i + 1;
+    while (j < out.length && g !== null && (out[j]?.supersetGroup ?? null) === g) j += 1;
+    if (g !== null && (j - i < 2 || seen.has(g))) {
+      for (let k = i; k < j; k += 1) {
+        const e = out[k];
+        if (e !== undefined) e.supersetGroup = null;
+      }
+    }
+    if (g !== null) seen.add(g);
+    i = j;
+  }
+  return out;
+}
+
 const supersetRefine = (list: readonly { supersetGroup?: number | null | undefined }[], ctx: z.RefinementCtx) => {
   const message = supersetIssues(list);
   if (message !== null) ctx.addIssue({ code: 'custom', message });
