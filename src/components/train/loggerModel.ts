@@ -309,9 +309,17 @@ export function draftSummary(draft: WorkoutDraft, endTime: string, records: Read
   };
 }
 
-/** Rest for an exercise: its routine item's rest, else the default (M3c Q7). */
-export function restSecFor(routine: Routine | undefined, exerciseId: string, settings: StrengthSettings): number {
-  return routine?.items.find((i) => i.exerciseId === exerciseId)?.restSec ?? settings.defaultRestSec;
+/**
+ * Rest for an exercise (M3c Q7): the routine item's rest, else the exercise's
+ * own rest (e.g. longer for compound lifts), else the default.
+ */
+export function restSecFor(
+  routine: Routine | undefined,
+  exercise: Pick<Exercise, 'id' | 'restSec'> | undefined,
+  settings: StrengthSettings,
+): number {
+  const item = exercise === undefined ? undefined : routine?.items.find((i) => i.exerciseId === exercise.id);
+  return item?.restSec ?? exercise?.restSec ?? settings.defaultRestSec;
 }
 
 /** Exercises by id, for lookups in the logger. */

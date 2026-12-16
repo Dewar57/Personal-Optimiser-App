@@ -23,6 +23,8 @@ export const ExerciseSchema = z
     muscles: z.strictObject({ direct: muscleList, indirect: muscleList }),
     archived: z.boolean(),
     origin: z.enum(['seed', 'user']),
+    /** Rest after a set, s; absent or null uses the default (M3c, Kuba 2026-12-16). */
+    restSec: z.number().int().min(0).max(900).nullable().optional(),
     schemaVersion: z.literal(EXERCISE_SCHEMA_VERSION),
   })
   .refine((e) => !e.muscles.direct.some((m) => e.muscles.indirect.includes(m)), {

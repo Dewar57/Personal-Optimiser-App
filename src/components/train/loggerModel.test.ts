@@ -197,9 +197,11 @@ describe('records and summary', () => {
     expect(draftSummary(d, '00:45', new Map())).toEqual({ durationMin: 75, doneSets: 1, exercises: 1, records: 0 });
   });
 
-  it('rest: the routine item, else the default', () => {
-    expect(restSecFor(routine, 'bench', DEFAULT_STRENGTH_SETTINGS)).toBe(180);
-    expect(restSecFor(routine, 'curl', DEFAULT_STRENGTH_SETTINGS)).toBe(120);
-    expect(restSecFor(undefined, 'bench', DEFAULT_STRENGTH_SETTINGS)).toBe(120);
+  it('rest: the routine item, else the exercise, else the default', () => {
+    expect(restSecFor(routine, { id: 'bench', restSec: 240 }, DEFAULT_STRENGTH_SETTINGS)).toBe(180);
+    expect(restSecFor(routine, { id: 'curl', restSec: 90 }, DEFAULT_STRENGTH_SETTINGS)).toBe(90);
+    expect(restSecFor(routine, { id: 'curl' }, DEFAULT_STRENGTH_SETTINGS)).toBe(120);
+    expect(restSecFor(undefined, { id: 'bench', restSec: 240 }, DEFAULT_STRENGTH_SETTINGS)).toBe(240);
+    expect(restSecFor(undefined, { id: 'bench', restSec: null }, DEFAULT_STRENGTH_SETTINGS)).toBe(120);
   });
 });

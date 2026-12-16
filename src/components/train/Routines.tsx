@@ -30,6 +30,7 @@ function RoutineEditor({ initial, exercises, settings, onSave, onCancel }: Edito
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [search, setSearch] = useState('');
   const names = new Map(exercises.map((e) => [e.id, e.name]));
+  const exerciseRest = new Map(exercises.map((e) => [e.id, e.restSec ?? null]));
   const effortLabel = settings.effortInput === 'rpe' ? 'RPE' : 'RIR';
 
   const setItems = (items: ItemForm[]) => {
@@ -142,7 +143,7 @@ function RoutineEditor({ initial, exercises, settings, onSave, onCancel }: Edito
                   aria-label={`Rest seconds, ${name}`}
                   inputMode="numeric"
                   style={FIELD}
-                  placeholder={String(settings.defaultRestSec)}
+                  placeholder={String(exerciseRest.get(item.exerciseId) ?? settings.defaultRestSec)}
                   value={item.restSec}
                   onChange={(e) => {
                     setItem(k, { restSec: e.target.value });

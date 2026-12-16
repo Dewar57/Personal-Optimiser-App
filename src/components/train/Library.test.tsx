@@ -33,10 +33,16 @@ describe('Exercise library', () => {
     await user.selectOptions(within(form).getByLabelText('Load'), 'assisted');
     await user.click(within(form).getByLabelText('Lats direct'));
     await user.click(within(form).getByLabelText('Biceps indirect'));
+    await user.type(within(form).getByLabelText(/Rest after a set/), '150');
     await user.click(within(form).getByRole('button', { name: 'Save exercise' }));
     await screen.findByText(/Saved Assisted pull-up machine/);
     const saved = (await repo.all()).find((e) => e.name === 'Assisted pull-up machine');
-    expect(saved).toMatchObject({ loadType: 'assisted', origin: 'user', muscles: { direct: ['lats'], indirect: ['biceps'] } });
+    expect(saved).toMatchObject({
+      loadType: 'assisted',
+      origin: 'user',
+      restSec: 150,
+      muscles: { direct: ['lats'], indirect: ['biceps'] },
+    });
   });
 
   it('rejects a duplicate name', async () => {

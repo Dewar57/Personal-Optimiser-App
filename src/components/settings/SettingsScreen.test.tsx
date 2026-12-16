@@ -66,3 +66,29 @@ describe('SettingsScreen', () => {
     expect((await repo.getEnergy()).proteinGPerKgRange).toEqual([1.6, 2.0]);
   });
 });
+
+describe('Strength settings', () => {
+  it('saves effort input, a 1.25 kg load step and the default rest', async () => {
+    const { repo, user } = await setup();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Effort input' }), 'rpe');
+    await user.selectOptions(screen.getByRole('combobox', { name: /Load step/ }), '1.25');
+    const rest = screen.getByRole('textbox', { name: /Default rest/ });
+    await user.clear(rest);
+    await user.type(rest, '150');
+    await user.click(screen.getByRole('button', { name: 'Save strength settings' }));
+    await screen.findByText('Strength settings saved.');
+    expect(await repo.getStrength()).toMatchObject({ effortInput: 'rpe', loadStepKg: 1.25, defaultRestSec: 150, hardSetMaxRir: 4 });
+  });
+
+  it('rejects a rest that is out of range and saves nothing', async () => {
+    const { repo, user } = await setup();
+    const rest = screen.getByRole('textbox', { name: /Default rest/ });
+    await user.clear(rest);
+    await user.type(rest, '5');
+    await user.click(screen.getByRole('button', { name: 'Save strength settings' }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/defaultRestSec/);
+    await waitFor(async () => {
+      expect((await repo.getStrength()).defaultRestSec).toBe(120);
+    });
+  });
+});

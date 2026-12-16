@@ -120,7 +120,7 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
       ? []
       : exercises.filter((e) => !e.archived && e.name.toLocaleLowerCase('en').includes(q)).slice(0, 8);
 
-  const restSec = (exerciseId: string) => restSecFor(routine, exerciseId, settings);
+  const restSec = (exerciseId: string) => restSecFor(routine, exerciseById.get(exerciseId) ?? { id: exerciseId }, settings);
 
   return (
     <section aria-label="Workout">

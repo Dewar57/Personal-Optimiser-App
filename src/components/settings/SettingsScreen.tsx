@@ -2,11 +2,12 @@ import { useState, type SyntheticEvent } from 'react';
 import { mergedConfig } from '../../adapters/energy-view.ts';
 import { approxWeeklyChangeKg, GOAL_PRESETS_KCAL } from '../../engines/energy/goal.ts';
 import { LEGACY_DEFAULT_CONFIG } from '../../engines/energy/legacy-ewma-v0/config.ts';
-import { useEnergySettings } from '../../hooks/useStore.ts';
+import { useEnergySettings, useStrengthSettings } from '../../hooks/useStore.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { createSettingsRepo } from '../../storage/repos/settingsRepo.ts';
 import type { EnergySettings } from '../../storage/schema/settings.ts';
 import { fmtSigned } from '../energy/format.ts';
+import { StrengthSettingsForm } from './StrengthSettingsForm.tsx';
 import { buildSettings, CONFIG_FIELDS, formFromSettings, isCustom, resetOverrides, type SettingsForm } from './settingsForm.ts';
 
 const fieldStyle = { display: 'block', margin: '0.5rem 0' } as const;
@@ -176,8 +177,10 @@ function Editor({ settings, onSave }: EditorProps) {
 
 export function SettingsScreen({ db = getDb() }: { db?: PoeDb }) {
   const settings = useEnergySettings(db);
-  if (settings.status === 'loading') return <p>Loading…</p>;
+  const strength = useStrengthSettings(db);
+  if (settings.status === 'loading' || strength.status === 'loading') return <p>Loading…</p>;
   if (settings.status === 'error') return <p role="alert">Could not read the settings: {String(settings.error)}</p>;
+  if (strength.status === 'error') return <p role="alert">Could not read the settings: {String(strength.error)}</p>;
   const repo = createSettingsRepo(db);
   return (
     <section>
@@ -186,6 +189,7 @@ export function SettingsScreen({ db = getDb() }: { db?: PoeDb }) {
         settings={settings.value}
         onSave={(s) => repo.saveEnergy(s)}
       />
+      <StrengthSettingsForm settings={strength.value} onSave={(s) => repo.saveStrength(s)} />
     </section>
   );
 }

@@ -30,6 +30,7 @@ export function ExerciseEditor({ initial, isNew, onSave, onCancel }: EditorProps
   const [loadType, setLoadType] = useState<LoadType>(initial.loadType);
   const [direct, setDirect] = useState<MuscleGroup[]>(initial.muscles.direct);
   const [indirect, setIndirect] = useState<MuscleGroup[]>(initial.muscles.indirect);
+  const [rest, setRest] = useState(initial.restSec == null ? '' : String(initial.restSec));
   const [error, setError] = useState<string | null>(null);
 
   const toggle = (m: MuscleGroup, kind: 'direct' | 'indirect') => {
@@ -44,8 +45,13 @@ export function ExerciseEditor({ initial, isNew, onSave, onCancel }: EditorProps
 
   async function submit(e: SyntheticEvent) {
     e.preventDefault();
+    const restSec = rest.trim() === '' ? null : Number(rest.trim());
+    if (restSec !== null && !Number.isInteger(restSec)) {
+      setError('Rest must be whole seconds, or empty for the default.');
+      return;
+    }
     try {
-      await onSave({ ...initial, name: name.trim(), loadType, muscles: { direct, indirect } });
+      await onSave({ ...initial, name: name.trim(), loadType, muscles: { direct, indirect }, restSec });
     } catch (err) {
       setError(errorText(err));
     }
@@ -76,6 +82,19 @@ export function ExerciseEditor({ initial, isNew, onSave, onCancel }: EditorProps
             </option>
           ))}
         </select>
+      </label>
+      <label style={{ display: 'block', margin: '0.5rem 0' }}>
+        Rest after a set (s){' '}
+        <input
+          inputMode="numeric"
+          size={4}
+          placeholder="default"
+          value={rest}
+          onChange={(e) => {
+            setRest(e.target.value);
+          }}
+        />{' '}
+        <span className="muted">Empty uses the default from Settings; a routine can set its own.</span>
       </label>
       <table>
         <thead>
@@ -218,6 +237,7 @@ export function Library({ db, newId = () => crypto.randomUUID() }: LibraryProps)
             <br />
             <span className="muted">
               {LOAD_TYPE_LABELS[e.loadType]} · {muscleText(e)}
+              {e.restSec != null && ` · rest ${String(e.restSec)} s`}
             </span>
             <br />
             <span style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.25rem' }}>
