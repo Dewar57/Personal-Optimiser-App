@@ -47,3 +47,8 @@ export function useHashRoute(): Route {
     () => DEFAULT_ROUTE,
   );
 }
+
+/** Goes to a hash route, e.g. '#/train/workout'. */
+export function navigate(hash: string): void {
+  window.location.hash = hash;
+}

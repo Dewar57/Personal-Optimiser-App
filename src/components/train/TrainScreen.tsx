@@ -1,41 +1,126 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useHashSubPath } from '../../app/useHashRoute.ts';
+import { useDraft, useExercises, useRoutines, useStrengthSettings, useWorkouts } from '../../hooks/useStore.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { seedExercisesIfEmpty } from '../../storage/seed/exercises.ts';
+import { deviceTimeZone } from '../download.ts';
 import { Library } from './Library.tsx';
+import { FinishedView, Logger } from './Logger.tsx';
+import type { DraftSummary } from './loggerModel.ts';
+import { TrainStart } from './TrainStart.tsx';
 
 interface Props {
   db?: PoeDb;
+  /** Injected clock (tests); the real one otherwise. */
+  now?: () => Date;
+  timeZone?: string;
+  newId?: () => string;
   /** Sub-path below #/train; read from the URL when left out. */
   subPath?: string;
 }
 
-const SUB_LINKS = [
-  ['library', 'Exercises'],
-] as const;
+const SUB_LINKS = [['library', 'Exercises']] as const;
 
-export function TrainScreen({ db = getDb(), subPath }: Props) {
+const realNow = () => new Date();
+const randomId = () => crypto.randomUUID();
+
+export function TrainScreen({ db = getDb(), now = realNow, timeZone = deviceTimeZone(), newId = randomId, subPath }: Props) {
   const fromUrl = useHashSubPath();
   const path = (subPath ?? fromUrl).split('/');
   useEffect(() => {
     void seedExercisesIfEmpty(db);
   }, [db]);
+  const draft = useDraft(db);
+  const exercises = useExercises(db);
+  const workouts = useWorkouts(db);
+  const routines = useRoutines(db);
+  const settings = useStrengthSettings(db);
+  const [finished, setFinished] = useState<{ summary: DraftSummary; workoutId: string } | null>(null);
 
   const view = path[0] ?? '';
+  const nav = (
+    <nav aria-label="Train sections">
+      <p style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', margin: '0 0 1rem' }}>
+        <a href="#/train" aria-current={view === '' ? 'page' : undefined}>
+          Start
+        </a>
+        {SUB_LINKS.map(([href, label]) => (
+          <a key={href} href={`#/train/${href}`} aria-current={view === href ? 'page' : undefined}>
+            {label}
+          </a>
+        ))}
+      </p>
+    </nav>
+  );
+
+  const all = [draft, exercises, workouts, routines, settings] as const;
+  if (all.some((r) => r.status === 'error')) {
+    return (
+      <section className="train">
+        <h2>Train</h2>
+        <p role="alert">Could not read the database.</p>
+      </section>
+    );
+  }
+  if (
+    draft.status !== 'ready' ||
+    exercises.status !== 'ready' ||
+    workouts.status !== 'ready' ||
+    routines.status !== 'ready' ||
+    settings.status !== 'ready'
+  ) {
+    return (
+      <section className="train">
+        <h2>Train</h2>
+        <p>Loading…</p>
+      </section>
+    );
+  }
+
+  let body;
+  if (view === 'library') body = <Library db={db} newId={newId} />;
+  else if (view === 'workout' && finished !== null && draft.value === null) {
+    body = <FinishedView summary={finished.summary} workoutId={finished.workoutId} />;
+  } else if (view === 'workout') {
+    body =
+      draft.value === null ? (
+        <p>
+          No workout in progress. <a href="#/train">Start one</a>.
+        </p>
+      ) : (
+        <Logger
+          db={db}
+          draft={draft.value}
+          exercises={exercises.value}
+          workouts={workouts.value}
+          routines={routines.value}
+          settings={settings.value}
+          now={now}
+          newId={newId}
+          onFinished={(summary, workoutId) => {
+            setFinished({ summary, workoutId });
+          }}
+        />
+      );
+  } else {
+    body = (
+      <TrainStart
+        db={db}
+        draft={draft.value}
+        exercises={exercises.value}
+        workouts={workouts.value}
+        routines={routines.value}
+        now={now}
+        timeZone={timeZone}
+      />
+    );
+  }
+
   return (
     <section className="train">
       <h2>Train</h2>
-      <nav aria-label="Train sections">
-        <p style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', margin: '0 0 1rem' }}>
-          <a href="#/train">Start</a>
-          {SUB_LINKS.map(([href, label]) => (
-            <a key={href} href={`#/train/${href}`} aria-current={view === href ? 'page' : undefined}>
-              {label}
-            </a>
-          ))}
-        </p>
-      </nav>
-      {view === 'library' ? <Library db={db} /> : <p>Start a workout, or set up your exercises.</p>}
+      {nav}
+      {body}
     </section>
   );
 }
