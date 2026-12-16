@@ -1,7 +1,7 @@
 # Evidence register: strength
 
 Sources for the strength engine (M3b) and logger (M3c). Levels follow
-`README.md`. Citations were verified on 2026-12-13 against PubMed, Crossref
+`README.md`. Citations were verified on 2026-12-13 (batch 2026-12-16 added from the book digest) against PubMed, Crossref
 or arXiv. "Read" says how far each one was read.
 
 ## Summary: what the app does with it
@@ -18,6 +18,18 @@ or arXiv. "Read" says how far each one was read.
 | Estimated 1RM | Epley/Brzycki-type equations, only from sets with ≤ 10 reps to failure; shown as a range | moderate (≤ 10 reps); low (beyond, or other exercises) | reynolds-2006, lesuer-1997, epley-1985, brzycki-1993, marzagao-2026 |
 | Rest between sets | Default rest timer 2 min, adjustable; rest > 60 s gave slightly more growth, no clear difference beyond 90 s | low | singer-2024 |
 | Volume landmarks (MEV/MAV/MRV) | Not used as targets; at most a labelled coaching heuristic in 1.1 planning | low | rp-landmarks |
+| Tempo | No tempo default; optional tempo field. Rep durations of 0.5–8 s gave similar growth; very slow reps (> 10 s) probably worse | moderate | schoenfeld-2015-tempo |
+| Range of motion | Exercise default = full ROM; "lengthened partials" only as a named variation. Full ROM is trivially better overall; a long-length partial advantage for growth is uncertain | moderate (default); low (partials) | wolf-2023, pinto-2012, bloomquist-2013, mcmahon-2014 |
+| Load range | Hard sets count regardless of load; low-load sets count only when taken close to failure; heavy loads for strength | moderate (via schoenfeld-2017-load); low (failure at low load) | schoenfeld-2014-loads, lasevicius-2018, lasevicius-2022 |
+| Minimum dose (1.1 planning) | A "minimum dose" template: about 1 hard set per lift 1–3×/week maintains or builds 1RM in trained men; growth needs more volume | moderate (strength); low (growth floor ≥ 4 sets/muscle/week) | androulakis-2020, schoenfeld-2019-volume, iversen-2021 |
+| Autoregulation (1.1 planning) | RIR/RPE-based load targets may be offered; similar or slightly better strength than fixed %1RM | low | helms-2018-rpe, graham-2021 |
+| Failure on main lifts | No failure rule; non-failure training gives equal or slightly better strength | moderate | davies-2016, pareja-blanco-2017 |
+| Frequency and strength | Frequency raises strength mainly through extra volume; no frequency target | moderate | grgic-2018-freq |
+| Warm-up stretching | Warm-up builder caps static stretching before lifting at < 60 s per muscle; longer stretching after training | moderate | kay-2012, chaabene-2019 |
+| Machines vs free weights | Machine and free-weight versions are interchangeable for volume counting | low | hernandez-2023 |
+| Self-selected loads | Prompt for RIR on each set; people tend to pick light loads (~53 % 1RM) when left to choose | moderate (exploratory) | steele-2022-loads |
+| Valsalva caution | Exercise note for users reporting high blood pressure or heart disease: avoid long breath holds under heavy load; ask a doctor | low (conservative safety note) | narloch-1995 |
+| Recovery tips | Foam rolling after hard sessions may reduce soreness; attentional focus and inter-set stretching are optional cues only | low | pearcey-2015, macdonald-2014, schoenfeld-2018-focus, evangelista-2019, vanevery-2022 |
 
 ## Sources
 
@@ -232,6 +244,228 @@ doi:10.3389/fspor.2024.1429789. PMID 39205815.
 - Supports: default rest timer of 2 min (above 90 s), freely adjustable.
 - Level: low (few small studies, wide intervals). Read: abstract.
 
+### schoenfeld-2015-tempo
+Schoenfeld BJ, Ogborn DI, Krieger JW. Effect of repetition duration during
+resistance training on muscle hypertrophy: a systematic review and
+meta-analysis. *Sports Med.* 2015;45(4):577-85.
+doi:10.1007/s40279-015-0304-0. PMID 25601394.
+- Type: meta-analysis, 8 studies, sets to failure.
+- Found: similar growth with rep durations of 0.5–8 s; very slow reps
+  (> 10 s) probably inferior; few controlled studies.
+- Supports: no tempo default. Lead: Nippard, *Powerbuilding Technique
+  Handbook* (2020), p11.
+- Level: moderate. Read: abstract.
+
+### wolf-2023
+Wolf M, Androulakis-Korakakis P, Fisher J, Schoenfeld B, Steele J. Partial
+Vs Full Range of Motion Resistance Training: A Systematic Review and
+Meta-Analysis. *Int J Strength Cond.* 2023;3(1).
+doi:10.47206/ijsc.v3i1.182. Not in PubMed; verified on Crossref.
+- Type: pre-registered Bayesian multilevel meta-analysis.
+- Found: trivial advantage of full over partial ROM (SMD 0.12, 95 % CI
+  −0.02 to 0.26) across outcomes; possible growth benefit of partials at long
+  muscle lengths (−0.28, CI −0.81 to 0.16); strength is ROM-specific.
+- Supports: full ROM default; lengthened partials as a variation only.
+  Lead: Nippard, *The Hypertrophy Handbook*.
+- Level: moderate (default); low (partials). Read: abstract.
+
+### pinto-2012, bloomquist-2013, mcmahon-2014
+- Pinto RS, Gomes N, Radaelli R, et al. Effect of range of motion on muscle
+  strength and thickness. *J Strength Cond Res.* 2012;26(8):2140-5.
+  doi:10.1519/JSC.0b013e31823a3b15. PMID 22027847. RCT, 40 young men,
+  elbow flexors: full ROM gave more 1RM; thickness similar.
+- Bloomquist K, Langberg H, Karlsen S, et al. Effect of range of motion in
+  heavy load squatting on muscle and tendon adaptations. *Eur J Appl
+  Physiol.* 2013;113(8):2133-42. doi:10.1007/s00421-013-2642-7.
+  PMID 23604798. RCT, 17 male students: deep squats gave more front-thigh
+  growth than shallow squats.
+- McMahon GE, Morse CI, Burden A, et al. Impact of range of motion during
+  ecologically valid resistance training protocols on muscle size,
+  subcutaneous fat, and strength. *J Strength Cond Res.* 2014;28(1):245-55.
+  doi:10.1519/JSC.0b013e318297143a. PMID 23629583. RCT, 26 adults: longer
+  ROM gave greater adaptations.
+- Level: low each. Read: abstract.
+
+### schoenfeld-2014-loads, lasevicius-2018, lasevicius-2022
+- Schoenfeld BJ, Ratamess NA, Peterson MD, et al. Effects of different
+  volume-equated resistance training loading strategies on muscular
+  adaptations in well-trained men. *J Strength Cond Res.*
+  2014;28(10):2909-18. doi:10.1519/JSC.0000000000000480. PMID 24714538.
+  RCT, 17 trained men: 3 × 10RM and 7 × 3RM gave similar biceps growth;
+  more 1RM bench with 3RM sets.
+- Lasevicius T, Ugrinowitsch C, Schoenfeld BJ, et al. Effects of different
+  intensities of resistance training with equated volume load on muscle
+  strength and hypertrophy. *Eur J Sport Sci.* 2018;18(6):772-780.
+  doi:10.1080/17461391.2018.1450898. PMID 29564973. Within-subject, 30 men:
+  40–80 % 1RM grew alike; 20 % 1RM less.
+- Lasevicius T, Schoenfeld BJ, Silva-Batista C, et al. Muscle Failure
+  Promotes Greater Muscle Hypertrophy in Low-Load but Not in High-Load
+  Resistance Training. *J Strength Cond Res.* 2022;36(2):346-351.
+  doi:10.1519/JSC.0000000000003454. PMID 31895290. 25 untrained men: at
+  30 % 1RM growth needed failure; at 80 % failure added nothing.
+- Supports: hard sets counted regardless of load, with the low-load caveat.
+  Lead: Nippard, *Specialization* programmes.
+- Level: low each (consistent with schoenfeld-2017-load). Read: abstract.
+
+### schoenfeld-2016-rest
+Schoenfeld BJ, Pope ZK, Benik FM, et al. Longer Interset Rest Periods
+Enhance Muscle Strength and Hypertrophy in Resistance-Trained Men.
+*J Strength Cond Res.* 2016;30(7):1805-12. doi:10.1519/JSC.0000000000001272.
+PMID 26605807.
+- Type: RCT, 21 trained men, 8 weeks, 3 vs 1 min rest.
+- Found: 3 min gave more squat and bench 1RM and more anterior-thigh growth.
+- Supports: the 2-min default (with singer-2024); programmes with very short
+  rest (e.g. Rise PT Zero) are flagged as departing from it.
+- Level: low. Read: abstract.
+
+### androulakis-2020
+Androulakis-Korakakis P, Fisher JP, Steele J. The Minimum Effective Training
+Dose Required to Increase 1RM Strength in Resistance-Trained Men: A
+Systematic Review and Meta-Analysis. *Sports Med.* 2020;50(4):751-765.
+doi:10.1007/s40279-019-01236-0. PMID 31797219.
+- Type: systematic review and meta-analysis, 6 studies, trained men.
+- Found: a single set (6–12 reps, about 70–85 % 1RM, to failure) 1–3×/week
+  raised 1RM (overall about +12 kg, 95 % CI 8–16) over the short term.
+- Supports: a "minimum dose" template for strength.
+- Level: moderate (small meta-analysis). Read: abstract.
+
+### schoenfeld-2019-volume, iversen-2021, androulakis-2021
+- Schoenfeld BJ, Contreras B, Krieger J, et al. Resistance Training Volume
+  Enhances Muscle Hypertrophy but Not Strength in Trained Men. *Med Sci
+  Sports Exerc.* 2019;51(1):94-103. doi:10.1249/MSS.0000000000001764.
+  PMID 30153194. RCT, 34 trained men: 1, 3 or 5 sets per exercise gave
+  similar strength; growth rose with volume. Level: low.
+- Iversen VM, Norum M, Schoenfeld BJ, Fimland MS. No Time to Lift?
+  Designing Time-Efficient Training Programs for Strength and Hypertrophy:
+  A Narrative Review. *Sports Med.* 2021;51(10):2079-2095.
+  doi:10.1007/s40279-021-01490-1. PMID 34125411. Suggests ≥ 4 weekly sets
+  per muscle (6–15 RM) as a time-efficient minimum. Level: low.
+- Androulakis-Korakakis P, Michalopoulos N, Fisher JP, et al. The Minimum
+  Effective Training Dose Required for 1RM Strength in Powerlifters. *Front
+  Sports Act Living.* 2021;3:713655. doi:10.3389/fspor.2021.713655.
+  PMID 34527944. Mixed methods; about 3–6 sets of 1–5 reps per lift per week
+  at > 80 % 1RM, RPE 7.5–9.5. Level: low.
+- Lead: Nippard, *The Essentials Program*. Read: abstract.
+
+### helms-2018-rpe, graham-2021
+- Helms ER, Byrnes RK, Cooke DM, et al. RPE vs. Percentage 1RM Loading in
+  Periodized Programs Matched for Sets and Repetitions. *Front Physiol.*
+  2018;9:247. doi:10.3389/fphys.2018.00247. PMID 29628895. RCT, 21 trained
+  men: similar gains; probable small strength edge for RPE loading.
+- Graham T, Cleather DJ. Autoregulation by "Repetitions in Reserve" Leads to
+  Greater Improvements in Strength Over a 12-Week Training Program Than Fixed
+  Loading. *J Strength Cond Res.* 2021;35(9):2451-2456.
+  doi:10.1519/JSC.0000000000003164. PMID 31009432. RCT, 31 trained men:
+  RIR-based squat loading beat fixed loading (back squat +10.8 % vs +7.1 %),
+  with heavier average loads. Abstract read on Crossref.
+- Supports: optional RIR-based load targets in 1.1. Lead: Nippard,
+  *Powerbuilding 3.0*.
+- Level: low (two small trials). Read: abstract.
+
+### davies-2016, pareja-blanco-2017
+- Davies T, Orr R, Halaki M, Hackett D. Effect of Training Leading to
+  Repetition Failure on Muscular Strength: A Systematic Review and
+  Meta-Analysis. *Sports Med.* 2016;46(4):487-502.
+  doi:10.1007/s40279-015-0451-3. PMID 26666744. Meta-analysis, 8 studies:
+  small advantage for non-failure training (ES 0.34); none when volume was
+  matched. Level: moderate.
+- Pareja-Blanco F, Rodríguez-Rosell D, Sánchez-Medina L, et al. Effects of
+  velocity loss during resistance training on athletic performance, strength
+  gains and muscle adaptations. *Scand J Med Sci Sports.* 2017;27(7):724-735.
+  doi:10.1111/sms.12678. PMID 27038416. RCT, 22 men: 20 % velocity loss gave
+  the same squat strength as 40 % with 40 % fewer reps (less vastus growth).
+  Level: low.
+- Read: abstract.
+
+### grgic-2018-freq
+Grgic J, Schoenfeld BJ, Davies TB, et al. Effect of Resistance Training
+Frequency on Gains in Muscular Strength: A Systematic Review and
+Meta-Analysis. *Sports Med.* 2018;48(5):1207-1220.
+doi:10.1007/s40279-018-0872-x. PMID 29470825.
+- Type: meta-analysis, 22 studies.
+- Found: strength rose with frequency (ES 0.74 → 1.08 for 1 → 4+ ×/week),
+  but not in volume-equated studies.
+- Level: moderate. Read: abstract.
+
+### kay-2012, chaabene-2019
+- Kay AD, Blazevich AJ. Effect of acute static stretch on maximal muscle
+  performance: a systematic review. *Med Sci Sports Exerc.*
+  2012;44(1):154-64. doi:10.1249/MSS.0b013e318225cb27. PMID 21659901.
+  Systematic review, 106 studies: < 30 s no effect (−1.1 %), 30–45 s no
+  significant effect (−1.9 %), ≥ 60 s likely losses; many weak designs.
+- Chaabene H, Behm DG, Negra Y, Granacher U. Acute Effects of Static
+  Stretching on Muscle Strength and Power: An Attempt to Clarify Previous
+  Caveats. *Front Physiol.* 2019;10:1468. doi:10.3389/fphys.2019.01468.
+  PMID 31849713. Review: ≤ 60 s per muscle costs about 1–2 %, > 60 s about
+  4–7.5 %.
+- Supports: warm-up stretching cap. Lead: Horschig & Sonthana, *Rebuilding
+  Milo* (2021), pp. 159–171.
+- Level: moderate. Read: abstract.
+
+### hernandez-2023
+Hernández-Belmonte A, Martínez-Cava A, Buendía-Romero Á, et al. Free-Weight
+and Machine-Based Training Are Equally Effective on Strength and Hypertrophy:
+Challenging a Traditional Myth. *Med Sci Sports Exerc.*
+2023;55(12):2316-2327. doi:10.1249/MSS.0000000000003271. PMID 37535335.
+- Type: RCT, 38 trained men, 8 weeks.
+- Found: equal strength and growth; joint discomfort fell in both groups.
+- Level: low. Read: abstract.
+
+### steele-2022-loads, steele-2017-rir
+- Steele J, Malleron T, Har-Nir I, et al. Are Trainees Lifting Heavy Enough?
+  Self-Selected Loads in Resistance Exercise: A Scoping Review and
+  Exploratory Meta-analysis. *Sports Med.* 2022;52(12):2909-2923.
+  doi:10.1007/s40279-022-01717-9. PMID 35790622. 18 studies, 368 people:
+  self-selected loads averaged 53 % 1RM (CrI 49–58 %). Level: moderate
+  (exploratory).
+- Steele J, Endres A, Fisher J, et al. Ability to predict repetitions to
+  momentary failure is not perfectly accurate, though improves with
+  resistance training experience. *PeerJ.* 2017;5:e4105.
+  doi:10.7717/peerj.4105. PMID 29204323. 141 people: reps to failure were
+  underpredicted; accuracy tended to improve with experience. Level: low
+  (halperin-2022 is the main RIR-accuracy source).
+- Read: abstract.
+
+### narloch-1995
+Narloch JA, Brandstater ME. Influence of breathing technique on arterial
+blood pressure during heavy weight lifting. *Arch Phys Med Rehabil.*
+1995;76(5):457-62. doi:10.1016/s0003-9993(95)80578-8. PMID 7741618.
+- Type: acute study, 10 male athletes, intra-arterial pressure, leg press.
+- Found: mean 311/284 mmHg at 1RM with Valsalva vs 198/175 when exhaling.
+- Supports: a caution note for users reporting high blood pressure; no
+  treatment claim. Lead: Nippard, *Powerbuilding Technique Handbook*, p14.
+- Level: low. Read: abstract.
+
+### Recovery and cue sources (low, optional tips only)
+- Pearcey GE, Bradbury-Squires DJ, Kawamoto JE, et al. Foam rolling for
+  delayed-onset muscle soreness and recovery of dynamic performance
+  measures. *J Athl Train.* 2015;50(1):5-13. doi:10.4085/1062-6050-50.1.01.
+  PMID 25415413. 8 men, crossover.
+- Macdonald GZ, Button DC, Drinkwater EJ, Behm DG. Foam rolling as a
+  recovery tool after an intense bout of physical activity. *Med Sci Sports
+  Exerc.* 2014;46(1):131-42. doi:10.1249/MSS.0b013e3182a123db.
+  PMID 24343353. RCT, 20 trained men: less soreness, better ROM.
+- Schoenfeld BJ, Vigotsky A, Contreras B, et al. Differential effects of
+  attentional focus strategies during long-term resistance training. *Eur J
+  Sport Sci.* 2018;18(5):705-712. doi:10.1080/17461391.2018.1447020.
+  PMID 29533715. RCT, 30 untrained men: more elbow-flexor growth with an
+  internal focus.
+- Evangelista AL, De Souza EO, Moreira DCB, et al. Interset Stretching vs.
+  Traditional Strength Training: Effects on Muscle Strength and Size in
+  Untrained Individuals. *J Strength Cond Res.* 2019;33 Suppl 1:S159-S166.
+  doi:10.1519/JSC.0000000000003036. PMID 30688865.
+- Van Every DW, Coleman M, Rosa A, et al. Loaded inter-set stretch may
+  selectively enhance muscular adaptations of the plantar flexors. *PLoS
+  One.* 2022;17(9):e0273451. doi:10.1371/journal.pone.0273451.
+  PMID 36048793.
+- Aasa U, Svartholm I, Andersson F, Berglund L. Injuries among weightlifters
+  and powerlifters: a systematic review. *Br J Sports Med.*
+  2017;51(4):211-219. doi:10.1136/bjsports-2016-096037. PMID 27707741.
+  Observational, low quality: 1.0–4.4 injuries per 1,000 h in powerlifting,
+  similar to other non-contact sports. Used only to keep injury copy
+  non-alarmist.
+- Level: low each. Read: abstract.
+
 ### Secondary sources (not graded on their own)
 - **nuckols-2025:** Nuckols G. More Training, More Gaining: Everything You
   Need to Know About Training Volume. *Stronger by Science*, 2025-06-23
@@ -242,3 +476,8 @@ doi:10.3389/fspor.2024.1429789. PMID 39205815.
   https://rpstrength.com/blogs/articles/training-volume-landmarks-muscle-growth .
   Coaching heuristics; the per-muscle numbers are not validated. Level: low.
   Read: summary only.
+- **Books (leads only):** Nippard J, *Powerbuilding Technique Handbook*
+  (2020); Nippard J, *The Hypertrophy Handbook*; Nippard J, *The Essentials
+  Program*; Nippard J, *Powerbuilding 3.0*; Horschig A, Sonthana K,
+  *Rebuilding Milo* (Victory Belt, 2021). Notes in the private library repo
+  (`notes/verification-strength.md`). Level: low on their own.
