@@ -5,6 +5,7 @@ import { createDraftRepo } from '../../storage/repos/draftRepo.ts';
 import type { StrengthSettings } from '../../storage/schema/settings.ts';
 import type { DraftSet, Exercise, Routine, Workout, WorkoutDraft } from '../../storage/schema/strength.ts';
 import { navigate } from '../../app/useHashRoute.ts';
+import { useWakeLock } from '../../hooks/useWakeLock.ts';
 import { localTime, parseDecimal } from '../log/parseNumber.ts';
 import { fmtKg, loadText } from './labels.ts';
 import {
@@ -30,6 +31,7 @@ import {
   type DraftSummary,
   type Position,
 } from './loggerModel.ts';
+import { RestTimer } from './RestTimer.tsx';
 
 interface Props {
   db: PoeDb;
@@ -72,6 +74,7 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
   const [error, setError] = useState<string | null>(null);
   const saving = useRef<Promise<unknown>>(Promise.resolve());
   const repo = createDraftRepo(db);
+  useWakeLock(true);
 
   const exerciseById = useMemo(() => byId(exercises), [exercises]);
   const loadTypes = useMemo(() => new Map(exercises.map((e) => [e.id, e.loadType])), [exercises]);
@@ -125,6 +128,13 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
         Workout · started {draft.startTime}
         {routine && ` · ${routine.name}`}
       </h3>
+      <RestTimer
+        rest={draft.rest}
+        now={now}
+        onChange={(rest) => {
+          update({ ...draft, rest });
+        }}
+      />
       {error && <p role="alert">{error}</p>}
 
       {draft.entries.map((entry, ei) => {

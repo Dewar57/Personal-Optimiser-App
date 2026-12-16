@@ -199,6 +199,22 @@ describe('Logger: supersets', () => {
     await waitFor(async () => {
       expect((await createDraftRepo(db).get())?.rest).toEqual({ startedAtMs: clock.ms, durationSec: 120 });
     });
+    expect(screen.getByRole('timer', { name: 'Rest timer' }).textContent).toMatch(/Rest 2:00/);
+  });
+
+  it('uses the routine item rest, and the timer survives a remount', async () => {
+    const { user, utils, db } = await setup();
+    await startUpper(user);
+    await user.click(screen.getByRole('button', { name: 'Log set 1, Barbell bench press' }));
+    expect((await screen.findByRole('timer')).textContent).toMatch(/Rest 3:00/);
+    await waitFor(async () => {
+      expect((await createDraftRepo(db).get())?.rest).not.toBeNull();
+    });
+    utils.unmount();
+    clock.ms += 60_000;
+    render(<TrainScreen db={db} now={now} timeZone={TZ} newId={newId} />);
+    expect((await screen.findByRole('timer')).textContent).toMatch(/Rest 2:00/);
+    clock.ms -= 60_000;
   });
 
   it('groups two exercises with "Superset with next"', async () => {
