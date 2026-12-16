@@ -7,7 +7,7 @@ import { bestE1rm, type E1rmSetInput } from './e1rm.ts';
 export interface RecordWorkoutInput {
   id: string;
   date: string;
-  startTime?: string;
+  startTime?: string | undefined;
   entries: readonly { exerciseId: string; sets: readonly E1rmSetInput[] }[];
 }
 

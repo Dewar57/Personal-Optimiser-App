@@ -2,7 +2,9 @@ export type LegendKey =
   | { kind: 'bar'; fill: string }
   | { kind: 'hollow-bar'; stroke: string }
   | { kind: 'line'; stroke: string; dashed?: boolean }
-  | { kind: 'dot'; fill: string };
+  | { kind: 'dot'; fill: string }
+  | { kind: 'hollow-dot'; stroke: string }
+  | { kind: 'band'; fill: string };
 
 function KeySwatch({ k }: { k: LegendKey }) {
   return (
@@ -13,6 +15,8 @@ function KeySwatch({ k }: { k: LegendKey }) {
         <line x1="1" y1="6" x2="17" y2="6" stroke={k.stroke} strokeWidth="2" strokeDasharray={k.dashed ? '4 3' : undefined} />
       )}
       {k.kind === 'dot' && <circle cx="9" cy="6" r="4" fill={k.fill} />}
+      {k.kind === 'hollow-dot' && <circle cx="9" cy="6" r="3.5" fill="var(--surface-1)" stroke={k.stroke} strokeWidth="2" />}
+      {k.kind === 'band' && <rect x="1" y="2" width="16" height="8" rx="2" fill={k.fill} fillOpacity="0.2" />}
     </svg>
   );
 }

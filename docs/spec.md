@@ -1,6 +1,6 @@
 # Personal Optimization Engine — Specification
 
-Status: draft 5 (2026-12-13): D26 (evidence policy) and the strength data model (M3b) added. Draft 4 (2026-12-13): D25 (food logging in 1.0) added. Draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
+Status: draft 6 (2026-12-16): D27 (logger UX) and the M3c storage types (routines, workout draft, strength settings, supersets) added. Draft 5 (2026-12-13): D26 (evidence policy) and the strength data model (M3b) added. Draft 4 (2026-12-13): D25 (food logging in 1.0) added. Draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
 (Claude, Gemini, Grok feedback), a Gemini caffeine/biohacking chat, and the
 owner's expanded scope (strength training and nutrition). Items marked
  are not yet confirmed by Kuba. Distilled from design
@@ -64,6 +64,7 @@ produce "consider reducing the deficit or training load", not "good".
 | D24 | Meals and planner (1.2), building on the D25 food library: favourite foods and meals stored with per-serving kcal and protein/fat/carb/fibre; planner builds a 7-day plan meeting the energy target and protein range under constraints (meals per day, prep batch size, excluded foods), plus an aggregated grocery list. Targets come from the energy engine; plan shows the range, not one exact number. | Owner request. Food composition values are `assumed` unless taken from a label. |
 | D25 | Food logging is in 1.0 (owner request, 2026-12-13). MacroFactor-style: foods and amounts per day and meal, each food with kcal, protein, fat, carbs and fibre per serving or per 100 g; quick-add of kcal/macros; own foods and recipes. Logged totals feed `intakeKcal` (quality `estimated`; food values `assumed` unless taken from a label). Food database source, barcode scanning and offline use are decided in the M3d plan (§8). The ≤ 30 s core daily log stays; food logging is its own flow. MacroFactor, Hevy and RP Hypertrophy are product references for features and UX only: no code, data, text or branding is copied. | Owner wants a MacroFactor- and Hevy-like app in one, with evidence-graded recommendations tailored to him. Supersedes D10 and the logging limits of D15. |
 | D26 | Evidence policy (2026-12-13): `docs/evidence/README.md` defines the evidence levels (high, moderate, low, unknown) for rules and recommendation copy, separate from the confidence of personal estimates. Only primary research sets a level; books, Stronger by Science, MacroFactor, RP and similar are secondary and count as `low` unless traced to primary studies. Every citation is verified (PubMed, Crossref or arXiv) and its read depth recorded in a register per area (`docs/evidence/<area>.md`). Copyrighted books stay in the private library repo or the git-ignored `reference/books/`. | Owner wants recommendations backed by high-confidence research, tailored to him. |
+| D27 | Logger UX (2026-12-16, M3c): supersets are a grouping of adjacent workout entries (`supersetGroup`), in workouts and routines; set types stay warm-up / working / drop (a set to failure is a working set at RIR 0); assisted lifts log the assisting load (lower is progress), bodyweight lifts log reps only, bodyweight-plus lifts log the added load. Load stepper 2.5 kg by default, 1.25 kg smallest, with a keypad for any value. Rest: 2 min default, settable per exercise (e.g. longer for compounds) and per routine item; the routine item wins, then the exercise, then the default. The free Hevy app exports CSV, so the D23 importer is built in M3c. | Owner's answers to the M3c plan; Hevy-like logging with supersets. |
 
 ## 3. Scope for 1.0 (MVP)
 
@@ -189,6 +190,7 @@ interface Exercise {
   muscles: { direct: MuscleGroup[]; indirect: MuscleGroup[] };  // conventions, editable
   archived: boolean;
   origin: 'seed'|'user';
+  restSec?: number | null;             // M3c: own rest, e.g. longer for compounds; else the default
   schemaVersion: number;
 }
 
@@ -197,9 +199,29 @@ interface Workout {
   date: string; timeZone: string; startTime?: string; endTime?: string;
   source: 'manual'|'hevy-csv';         // provenance of every value in the workout
   entries: { exerciseId: string; note?: string;
+    supersetGroup?: number | null;     // D27: adjacent entries with the same number form a superset
     sets: { type: 'warmup'|'working'|'drop'; loadKg: number; reps: number;
             effort: { kind: 'rir'|'rpe'; value: number } | null }[] }[];
   schemaVersion: number;
+}
+
+interface Routine {                    // M3c
+  id: string; name: string; archived: boolean;
+  items: { exerciseId: string; sets: number; repsMin: number; repsMax: number;
+           targetRir: number | null; restSec: number | null; supersetGroup?: number | null; note?: string }[];
+  schemaVersion: number;
+}
+
+// The workout being logged; at most one (id 'active'), saved after every change,
+// not backed up. Sets carry `done`; only done sets become the Workout.
+interface WorkoutDraft extends Omit<Workout, 'id' | 'startTime'> {
+  id: 'active'; startTime: string; routineId: string | null;
+  rest: { startedAtMs: number; durationSec: number } | null;
+}
+
+interface StrengthSettings {           // in `settings`, id 'strength'
+  effortInput: 'rir'|'rpe'; hardSetMaxRir: number;
+  loadStepKg: 1.25 | 2.5 | 5; defaultRestSec: number;
 }
 ```
 
@@ -307,8 +329,6 @@ in `docs/plans/`.
 ## 8. Open questions
 
 - DLMO offset constant and its uncertainty (D21): short literature pass before M4.
-- Does the free Hevy app export CSV history? If not, past workouts are entered manually or skipped.
-- Logger UX details: supersets and how bodyweight and assisted exercises are entered (set types, load types and kg-only units are settled in M3b).
 - Hosting: GitHub Pages vs. local only.
 - Food database (D25): USDA FoodData Central (public domain), Open Food Facts (ODbL, barcodes, good EU coverage), own foods only, or a mix; online lookup vs. bundled offline subset.
 - Barcode scanning (D25): check whether iOS Safari supports the browser `BarcodeDetector` API at M3d time; if not, scanning on iPhone needs a library (a new runtime dependency, rule 10) or manual entry.
