@@ -41,6 +41,11 @@
       td, tbody th { white-space: nowrap; }
       th:first-child, td:first-child { text-align: left; }
       .muted { color: var(--text-secondary); }
+      /* Train tab: gym use with wet or gloved hands needs large targets (M3c risks). */
+      .train button, .train select { min-height: 44px; min-width: 44px; font-size: 1rem; }
+      .train input:not([type='checkbox']) { min-height: 36px; font-size: 1rem; }
+      .train .chip[aria-pressed='true'] { background: var(--series-1); color: #fff; border-color: var(--series-1); }
+      .train .superset { border-left: 4px solid var(--series-2); padding-left: 0.5rem; }
     </style>
   </head>
   <body>

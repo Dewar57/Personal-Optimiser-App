@@ -2,7 +2,7 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Tabs } from './Tabs.tsx';
-import { routeFromHash, useHashRoute } from './useHashRoute.ts';
+import { routeFromHash, segmentsFromHash, useHashRoute } from './useHashRoute.ts';
 
 afterEach(cleanup);
 
@@ -12,6 +12,7 @@ describe('routeFromHash', () => {
     expect(routeFromHash('#data')).toBe('data');
     expect(routeFromHash('')).toBe('log');
     expect(routeFromHash('#/nope')).toBe('log');
+    expect(routeFromHash('#/train/exercise/seed-pull-up')).toBe('train');
   });
 });
 
@@ -24,6 +25,13 @@ function Probe() {
     </>
   );
 }
+
+describe('segmentsFromHash', () => {
+  it('splits and decodes the path', () => {
+    expect(segmentsFromHash('#/train/exercise/a%20b')).toEqual(['train', 'exercise', 'a b']);
+    expect(segmentsFromHash('#/')).toEqual([]);
+  });
+});
 
 describe('useHashRoute', () => {
   it('follows hash changes and marks the current tab', () => {
