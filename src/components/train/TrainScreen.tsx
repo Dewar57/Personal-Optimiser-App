@@ -4,6 +4,7 @@ import { useDraft, useExercises, useRoutines, useStrengthSettings, useWorkouts }
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { seedExercisesIfEmpty } from '../../storage/seed/exercises.ts';
 import { deviceTimeZone } from '../download.ts';
+import { History, WorkoutDetail } from './History.tsx';
 import { Library } from './Library.tsx';
 import { FinishedView, Logger } from './Logger.tsx';
 import { Routines } from './Routines.tsx';
@@ -22,6 +23,7 @@ interface Props {
 
 const SUB_LINKS = [
   ['routines', 'Routines'],
+  ['history', 'History'],
   ['library', 'Exercises'],
 ] as const;
 
@@ -83,6 +85,12 @@ export function TrainScreen({ db = getDb(), now = realNow, timeZone = deviceTime
 
   let body;
   if (view === 'library') body = <Library db={db} newId={newId} />;
+  else if (view === 'history' && path[1] !== undefined) {
+    const id = path[1];
+    body = (
+      <WorkoutDetail key={id} db={db} workout={workouts.value.find((w) => w.id === id)} exercises={exercises.value} />
+    );
+  } else if (view === 'history') body = <History workouts={workouts.value} exercises={exercises.value} />;
   else if (view === 'routines') {
     body = <Routines db={db} routines={routines.value} exercises={exercises.value} settings={settings.value} newId={newId} />;
   }
