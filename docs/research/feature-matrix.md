@@ -22,7 +22,7 @@ the market version conflicts with AGENTS rules, we build the variant named;
 | Timed sets / holds, hold timer | Calisteniapp, Thenx, Fitify, Freeletics | no (M3c gap) | approved (D28); fits; schema bump | M3e |
 | Exercise chart metric switcher + best-per-rep-count table | Hevy, Strong | e1RM chart only | fits | M3e |
 | PR tiers (headline PR banner vs quiet set records), finish summary | Hevy | single "record" tag | fits | M3e |
-| Session RPE at finish → sRPE load | Freeletics (session rating) | sRPE in daily log only | fits | M3e |
+| Session RPE at finish → sRPE load | Freeletics (per-exercise rating after a workout) | sRPE in daily log only | fits | M3e |
 | Muscle map shaded by weekly hard sets | Hevy, JeFit, Caliber, Motra, MacroFactor Workouts | volume table | approved (D28); honest variant (no "recovery %") | M3e |
 | Monthly summary, sortable exercise list | Hevy Dashboard | no | fits | 1.1 |
 | Set modifiers (belt, straps, paused, bar type) | rare; SBS argues for it | no | decision | 1.1 |

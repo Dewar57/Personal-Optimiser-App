@@ -107,9 +107,19 @@ Climbing is Kuba's main sport. Design inputs from
    approximate and shown as such; charts are conventions, not physiology.
 5. **Hangboard and finger training** via the M3e timed sets (hang time +
    added or assisting load), so they share the hold model.
-6. **TopLogger**: no sync; Kuba uses it on its own. If TopLogger offers an
-   export of ascents, an import adapter (like the Hevy CSV, idempotent) can
-   bring the history in. **[decision once the export is known]**
+6. **TopLogger**: no sync; Kuba uses it on its own. TopLogger has no
+   user export or public API (checked 2026-12-18). It does push sessions to
+   Strava automatically, so history could come in through a Strava account
+   export, or through a GDPR data request to TopLogger. Either needs one real
+   file checked before an import adapter is planned. **[decision]**
+7. **Spray wall**: Boulderama (boulderama.cz) is a Czech spray-wall app
+   (holds marked on a wall photo, ascents and attempts logged). If Kuba
+   climbs on a Boulderama wall, the logbook needs a "spray wall / board"
+   venue type; no export is documented.
+8. **What TopLogger already does** (flash, on-sight, red-point, tries,
+   zones, top-N average, flash rate, grade pyramid, grade conversion) sets
+   the bar for the logbook views; our addition is the link to training
+   load, strength, sleep and energy.
 
 ## M4 — Circadian engine
 
@@ -250,7 +260,7 @@ Grouped by when they are needed.
 8. Gym bar and plate set for the plate calculator; a warm-up scheme preference?
 9. Which calisthenics skills are you training (for progression chains, 1.1)?
 10. Climbing: which grade scales do your gyms use (Font, V, colour circuits)? Boulder only, or also rope?
-11. Does TopLogger let you export your ascents (check in the app)? If yes, import it?
+11. TopLogger has no export: bring your history in through a Strava export or a GDPR request to TopLogger, or start fresh? Do you climb on a Boulderama spray wall?
 
 **Before M5 and M6**
 

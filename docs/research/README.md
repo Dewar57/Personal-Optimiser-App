@@ -28,14 +28,15 @@ split into seven parts, then combined into the summaries below.
 
 - **Sources.**
   - macrofactor.com, strongerbyscience.com, PubMed, Crossref and raw GitHub files were read directly.
-  - Most app websites, the App Store, Reddit and Google could not be reached from the research environment. Those apps are described from web-search results (store listings, help centres, reviews, press).
-  - Store ratings, prices and recent news (for example the reported WHOOP purchase of Motra) are as found on 2026-12-17 and not independently checked.
+  - In the first pass (2026-12-17) most app websites, the App Store, Reddit and Google could not be reached, so those apps were described from web-search results (store listings, help centres, reviews, press).
+  - On 2026-12-18 the official sites were allowed and a verification pass checked the claims the roadmap depends on against them. Corrections are marked in the files, for example: the Hevy deload rule is not on Hevy's own pages, Freeletics rates per exercise rather than per session, Boulderama is a spray-wall app, and TopLogger has no user export. Reddit is still blocked.
+  - Store ratings and prices are as found on those dates. The WHOOP acquisition of Motra and the app's shutdown dates are confirmed on motra.com.
 - **No copying (D25).** Products are described in our own words; no text, screenshots, data or branding are copied.
 - **Evidence (D26).**
   - MacroFactor and SBS are secondary sources: anything taken from them is `low` until traced to a primary study and verified.
   - Study entries marked "abstract" were checked on PubMed or Crossref. Everything else is "title only, not verified".
   - No evidence level in `docs/evidence/` was changed by this research. The proposed register updates are listed in `docs/roadmap.md` (Evidence track).
-- **Uncertain app identities.** Perform, Balance, BodyState, Livity, LifeApp, Rep Up and Boulderama are ambiguous names. Each file states its best guess and confidence; Boulderama turned out to be a bouldering gym, not an app.
+- **App identities.** Kuba confirmed the ambiguous names on 2026-12-18 and the sections were rewritten from the official sites: Balance is the meditation app (The Mind Company), BodyState, Livity, Motra and LifeApp are the apps he linked, Boulderama is a Czech spray-wall app (boulderama.cz), and Perform was a discontinued running app that matched music tempo to cadence (not identified further). Rep Up is still uncertain.
 
 ## Ten findings that matter most
 
