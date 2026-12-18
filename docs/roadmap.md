@@ -37,8 +37,8 @@ rest timer and Hevy CSV import). Live on GitHub Pages.
 | Parallel | Evidence track | Register updates from SBS, MF and the study triage | ongoing |
 | Parallel | Content track | Exercise technique notes, glossary | ongoing |
 
-The order of M3d, M3e and M3f is open **[decision]**: M3e could go first if
-the logger is in daily use and the small wins matter more now.
+Kuba chose M3d next (2026-12-18); plan: `docs/plans/2026-12-18-m3d.md`.
+The order of M3e and M3f after it is still open **[decision]**.
 
 ## M3d — Food log (next)
 
@@ -120,6 +120,10 @@ Climbing is Kuba's main sport. Design inputs from
    zones, top-N average, flash rate, grade pyramid, grade conversion) sets
    the bar for the logbook views; our addition is the link to training
    load, strength, sleep and energy.
+9. **Reference athlete**: Kuba follows Ben Galper's grip-strength work. If
+   Kuba shares his workouts, they become example routines and hangboard
+   protocols, labelled as coaching practice (evidence `low` per D26), and
+   they guide which grip and finger studies the literature pass looks for.
 
 ## M4 — Circadian engine
 
@@ -256,7 +260,7 @@ Grouped by when they are needed.
 
 **Before M3e and M3f**
 
-7. Order of M3d, M3e and M3f.
+7. Order of M3e and M3f after M3d (M3d chosen first on 2026-12-18).
 8. Gym bar and plate set for the plate calculator; a warm-up scheme preference?
 9. Which calisthenics skills are you training (for progression chains, 1.1)?
 10. Climbing: which grade scales do your gyms use (Font, V, colour circuits)? Boulder only, or also rope?
