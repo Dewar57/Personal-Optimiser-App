@@ -16,15 +16,17 @@ secondary source (D26): any physiological claim below is evidence `low`
 until traced to a primary study, and the studies they cite are listed at the
 end as *not yet verified*.
 
-Date: 2026-12-17.
+Date: 2026-12-17; verification pass 2026-12-18.
 Sources: macrofactor.com (pages plus its public WordPress JSON API for the
 post list and article bodies) + eutils.ncbi.nlm.nih.gov (to resolve the
-PubMed/PMC ids cited in their articles) + web search (help centre snippets,
-store listings, third-party reviews). `feedback.macrofactorapp.com` (public
-roadmap) and `help.macrofactorapp.com` (knowledge base) do not resolve from
-the container; roadmap content comes from their 2026 Annual Report and the
-2026 monthly newsletters instead, help-centre content only from search
-snippets.
+PubMed/PMC ids cited in their articles) + web search (store listings,
+third-party reviews) + help.macrofactorapp.com (about 35 knowledge-base
+articles read on 2026-12-18) + feedback.macrofactorapp.com (public roadmap
+board, read from the page's embedded data on 2026-12-18) + screenshots of the
+MacroFactor app shared by Kuba in chat on 2026-12-18 (described in our own
+words, no image copied). Statements checked against the help centre are
+marked "(verified on help.macrofactorapp.com, 2026-12-18)"; corrections are
+marked **Correction (2026-12-18)**.
 
 ## Key takeaways for our app
 
@@ -35,7 +37,14 @@ snippets.
    intake (they stopped needing 6 of 7 logged days and now infer intake on
    unlogged days), water swings (they damp transient weight jumps), and the
    stability–responsiveness trade-off of the lookback window. M6 should copy
-   the *method of evaluation* more than any formula (takeaway 2).
+   the *method of evaluation* more than any formula (takeaway 2). Help-centre
+   facts (verified on help.macrofactorapp.com, 2026-12-18): nutrition must be
+   logged on at least 4 of every 7 days and weight at least once a week,
+   otherwise the estimate switches from "updating" to "holding"; missing
+   weigh-ins are filled by linear interpolation; the calculation looks at
+   about three weeks of data; and the user can pick the algorithm version
+   (V1, V2, V3) in Settings, which is our side-by-side `algorithmVersion`
+   idea exposed in the UI.
 2. **Evaluate `ewma-v1` by predictive validity, not by eye.** They judge each
    version by how well the estimate predicted the next 30 days of weight
    change from logged intake (median absolute error, cumulative error per
@@ -57,7 +66,12 @@ snippets.
    biggest failure mode is a half-logged day: it silently lowers the estimate.
    They tag days whose intake is under half of the other logged days in the
    same week and let the user confirm; confirmed days are treated as missing.
-   This is rule 3 (missing stays missing) applied to intake.
+   This is rule 3 (missing stays missing) applied to intake. The help centre
+   confirms the check-in module and calls partial logging the algorithm's
+   "Achilles heel"; it also advises a rough quick-add estimate (within about
+   30 %) for an unlogged meal rather than a half-logged day (verified on
+   help.macrofactorapp.com, 2026-12-18). The 50 % threshold comes from their
+   accuracy article; the help article does not state it.
 6. **Log food on a timeline, not in meal buckets.** Each food carries a
    timestamp; the day is shown by hour. For us this is a cross-pillar win:
    first and last meal times for the circadian engine (M4/M5) come for free
@@ -75,10 +89,16 @@ snippets.
 9. **Show per-muscle weekly set counts while building a routine**, not only
    after training. Cheap (our `strength-volume-v1` already computes it) and
    one of the most useful things their program editor does.
-10. **Their honesty stops at the number.** They publish error distributions
-    in articles but show expenditure in the app as a single value without a
-    band. Our `Estimate<T>` with range and confidence is a real
-    differentiator; do not drop it to look cleaner.
+10. **Their band is not an error range; ours should say what it is.**
+    **Correction (2026-12-18):** the first pass said the app shows
+    expenditure without a band. A screenshot shared by Kuba (2026-12-18)
+    shows a shaded band around the expenditure line, and the help centre
+    calls the shaded area a "flux range": an indicator of how much the
+    estimate is moving, i.e. the space the algorithm could have moved
+    through, not a stated error or confidence interval. Our `Estimate<T>`
+    with a range *and* a confidence label, and a one-line explanation of
+    what the range means, is still the differentiator; do not drop it to
+    look cleaner.
 
 ---
 
@@ -117,10 +137,21 @@ snippets.
 - **Core features**:
   - Macro programs in three modes: *coached* (app sets calories and macros),
     *collaborative* (app sets the weekly calorie budget, user sets macros),
-    *manual* (user sets everything, no adjustments). Diet styles (balanced,
-    low-carb, keto, carb-focused), different targets per weekday, fasting
-    days.
-  - Food logger: verified database (≈ 1.36 M entries), barcode and
+    *manual* (user sets everything, no adjustments). **Correction
+    (2026-12-18):** coached diet styles are balanced, low-fat (the
+    carb-focused, "performance" option), low-carb and keto; then an opt-in
+    calorie floor (standard 1,200 kcal/day), training type (lifting, cardio,
+    both, none; mainly changes protein), and even or shifted calories across
+    the week within the weekly budget (verified on help.macrofactorapp.com,
+    2026-12-18). Fasting days.
+  - Expenditure settings: a manual initial estimate instead of their formula
+    and a "static" mode that fixes expenditure and stops weekly updates
+    (verified, 2026-12-18).
+  - Food logger: verified database (≈ 1.36 M searchable items, of which about
+    26,500 are micronutrient-complete common foods from research databases).
+    Two sources: research databases and user submissions checked by people
+    before they go public; an older third-party database stays as a barcode
+    fallback (verified, 2026-12-18). Barcode and
     nutrition-label scanning, AI photo / text / voice logging, recipe import
     from URL or cookbook photo, custom foods and recipes, copy/paste of
     foods, meals or whole days, "smart history", quick-add of calories and
@@ -137,8 +168,12 @@ snippets.
     optional modifier (see Part 3).
   - The FAQ gives a compact public description of the expenditure
     calculation (Part 3) and names partial logging as its main weakness.
-  - Historical import: last 30 days from Apple Health / Google Fit to seed
-    the expenditure estimate.
+  - Historical seed: entering about 30 days of earlier weight and nutrition
+    data (on the habits tab, or synced from Apple Health / Google Fit) starts
+    the expenditure estimate as if the app had been used for a month. With
+    consistent logging the estimate needs about 2–3 weeks to settle and
+    reacts to real changes within 1–2 weeks (verified on
+    help.macrofactorapp.com, 2026-12-18).
 - **UI & interaction**: dashboard home with customisable tiles; timeline food
   log; a bottom "+" quick-actions button and a configurable shortcuts
   toolbar (1 to 14 shortcuts); dark and light themes; nutrient accent
@@ -146,9 +181,13 @@ snippets.
 - **Strengths / complaints**: praised for the algorithm, logging speed and no
   ads; complaints in reviews and competitor blogs are price (no free tier),
   learning curve of "trend weight" and "expenditure" jargon, a dense
-  dashboard for newcomers, and barcode coverage outside the US/UK (Germany
-  improving, Czechia not named). Third-party sources are partly competitor
-  marketing; treat as indicative.
+  dashboard for newcomers, and barcode coverage outside the English-speaking
+  markets. Their own help article lists excellent barcode coverage for the
+  US, Canada, UK, Australia, Ireland, New Zealand, Japan, France and Spain,
+  with Germany improving; Czechia is not named, and the label scanner is
+  tuned for US and Canadian labels (verified on help.macrofactorapp.com,
+  2026-12-18). Third-party sources are partly competitor marketing; treat as
+  indicative.
 - **Ideas for us**:
 
 | Idea | Pillar | Effort | Fit |
@@ -161,7 +200,11 @@ snippets.
 | AI photo / voice logging | Nutrition | L | conflicts: needs a cloud model (D2 no backend) and sends food photos off device |
 
 - **Sources**: https://macrofactor.com/macrofactor/ ;
-  https://macrofactor.com/macrofactors-algorithms-and-core-philosophy/
+  https://macrofactor.com/macrofactors-algorithms-and-core-philosophy/ ;
+  help.macrofactorapp.com/en/articles/ 25 (database coverage), 46 (food
+  search database), 34 (coached program options), 64 (static expenditure),
+  70 (manual initial estimate), 26 (interpreting expenditure changes),
+  213 (label scanner)
 
 ### MacroFactor Workouts (macrofactor.com/workouts/)
 - **What it is**: separate subscription app (same prices, bundle discount),
@@ -197,10 +240,24 @@ snippets.
     *Levels* tab with a body map of average weekly sets per muscle (it
     explicitly does not reflect load or effort); PRs; customisable
     dashboard; planned per-muscle strength levels against anonymised
-    population benchmarks.
+    population benchmarks. Verified details (help.macrofactorapp.com,
+    2026-12-18): Levels offers 1 week, 1 month and 3 months, front and back
+    views, and tapping a muscle lists the exercises that contributed sets;
+    the Volume view splits **resistance volume** (external load) from
+    **bodyweight volume** (pull-ups, push-ups, dips), so bodyweight work is
+    counted rather than ignored.
+  - Defaults worth noting (verified, 2026-12-18): "initial log fill" can be
+    the Smart Progression targets or simply the previous workout's values
+    (what our M3c logger does); smart warm-ups are on by default and scale
+    from the working load; the plate calculator takes the total bar weight
+    and shows plates per side from the chosen bar and the gym's plates.
   - Platform: Apple Health write, iOS Live Activity (set and rest timer on
-    the lock screen), Apple Watch app, audible rest alerts over music, basic
-    cardio entries.
+    the lock screen), audible rest alerts over music, basic cardio entries.
+    **Correction (2026-12-18):** the public roadmap still lists a standalone
+    Apple Watch app (and a Wear OS app) for Workouts as *planned*; the first
+    pass listed a Watch app as shipped, which probably mixed it up with the
+    nutrition app's Watch app (2025). Treat a Workouts Watch app as not
+    shipped.
   - Import: programmes from a strict spreadsheet format (exact exercise
     names) and purchased Jeff Nippard programmes; **no import of past
     workout history from other apps**.
@@ -209,7 +266,10 @@ snippets.
 - **UI & interaction**: exercise search mirrors the nutrition "plate": added
   exercises slide into a tray above the search. Progression is presented as
   targets on each set (weight × reps @ RIR), so the default action is to
-  confirm.
+  confirm. Kuba's screenshots (2026-12-18) show the programme builder with a
+  per-muscle weekly set count at the top, one row per week listing set
+  counts with rep ranges and small RIR badges, and a "Set Levels" body map
+  shaded by average weekly sets over one month.
 - **Strengths / complaints**: praised for progression logic, substitutions
   and equipment awareness; complaints (Play Store snippets, one blog) are a
   clumsy dashboard, an overwhelming equipment list, missing exercises,
@@ -218,9 +278,11 @@ snippets.
 - **Ideas for us**: see Part 4 (comparison with our M3c logger).
 - **Sources**: https://macrofactor.com/workouts/ ;
   https://macrofactor.com/annual-report-2026/ ; Workouts release notes via
-  https://macrofactor.com/wp-json/wp/v2/posts?categories=1803 ; search
-  snippets of help.macrofactorapp.com articles 305, 372, 373, 385 (smart
-  progression, RIR), 280, 342, 343 (muscle groups, levels, volume);
+  https://macrofactor.com/wp-json/wp/v2/posts?categories=1803 ;
+  help.macrofactorapp.com/en/articles/ 305, 372, 373 (smart progression;
+  read in full 2026-12-18, earlier from search snippets), 280, 342 (muscle
+  groups, levels), 304 (warm-ups), 313 (plate calculator); 385 and 343
+  still from search snippets; screenshots shared by Kuba, 2026-12-18;
   https://gainframe.app/blog/macrofactor-workouts-review/ ;
   https://play.google.com/store/apps/details?id=com.sbs.train
 
@@ -399,35 +461,82 @@ snippets.
   https://macrofactor.com/10-macrofactor-features/
 
 ### Public roadmap (feedback.macrofactorapp.com/en/roadmap)
-- **What it is**: a public voting board (submit, upvote, statuses). Not
-  reachable from the container; reconstructed from the 2026 Annual Report
-  and the 2026 newsletters.
-- **Recently shipped (2026)**: Workouts app; Live Activity; Apple Watch for
-  Workouts; Apple Health write; 21 splits and advanced programme options;
-  custom RIR patterns; snap-a-recipe; AI logging upgrades; label scanner
-  for more languages; shortcuts revamp; tablet/landscape layouts.
-- **In progress / planned**: *Weight Trend V2* (beta, "experimental" label):
-  a smoother that may revise past trend values as new weigh-ins arrive to
-  reduce lag, with a choice between weight-only, goal-rate-only or blended
-  trend; cycle-aware weight trend (subtract typical menses/ovulation water
-  shifts, learned per user); food-log drag and drop, expand/collapse
-  recipes, time-based "copy from past days" predictions, new food detail
-  view; App Intents / Android AppFunctions so external AI agents can log;
-  German translation; Workouts: 600+ more videos, WearOS (exploring),
-  more programme customisation, per-muscle *strength levels* against
-  anonymised benchmarks, refined strength estimation and fatigue logic.
+- **What it is**: a public voting board run on a third-party feedback
+  portal: users submit requests and upvote; the team sorts them into
+  columns. **Correction (2026-12-18):** the first pass could not reach it
+  and reconstructed a "roadmap" from newsletters; the real board is below
+  (read 2026-12-18 from the data embedded in the page; vote counts rounded,
+  as of that day). It has five visible columns and **no "in progress"
+  column**; shipped work is announced in release notes and newsletters
+  rather than moved across the board.
+- **Planned, nutrition app (7 of 7)**: a water / hydration tracker with a
+  quick liquids menu (≈ 5.7k votes); a web app alpha ("actively working on
+  it", ≈ 5.5k); an alcoholic-drink calculator that derives calories from
+  volume and alcohol percentage (≈ 4.8k); grams as the default serving for
+  foods never logged before (≈ 2.5k); an option to show every search result
+  per 100 g (≈ 1.6k); net carbs in the log summary (≈ 1.4k); a volume unit
+  for water (≈ 0.8k).
+- **Planned, Workouts app (2 of 2)**: Apple Watch companion app (≈ 2.1k)
+  and Wear OS companion app (≈ 0.4k).
+- **Under consideration (31 items; the 21 we could see, by votes)**: import
+  sleep (≈ 14.7k, the most-voted item on the whole board; their blurb asks
+  whether sleep relates to expenditure or eating); weight sub-goals /
+  milestones (≈ 7.2k); meal-planning support (≈ 7.0k); weigh-in reminder
+  notifications (≈ 6.9k); recurring meals offered as one-tap suggestions on
+  the timeline (≈ 6.1k); meal suggestions to fill the day's remaining
+  macros (≈ 5.4k); a bowel-movement tracker (≈ 4.6k); **flagging
+  low-quality branded entries with basic checks** (≈ 4.1k); fasting timer
+  (≈ 4.0k); period overlay on the weight trend (≈ 3.7k); sharing meals or
+  the food log (≈ 3.4k); weight widget (≈ 2.6k); quick-add from the label
+  scanner (≈ 1.9k); period data import/export (≈ 1.8k); prepare/edit a
+  recipe from the timeline (≈ 1.6k); meal-time notifications (≈ 1.2k);
+  searchable custom food icons (≈ 1.2k); negative calories/macros (≈ 0.9k);
+  custom calorie distribution in coached plans (≈ 0.5k); editing a past
+  goal (≈ 0.4k); reordering food-logging tabs (≈ 0.4k); stone/lb unit
+  (≈ 0.2k).
+- **Won't do (7 of 7), with their reasons in short**: wearable integrations
+  beyond Apple Health and Health Connect (they integrate only through the
+  phone's health platform); family plan (flat pricing); a "vacation mode"
+  for expenditure (the algorithm already handles logging gaps); adding
+  activity calories to the calorie target (points to their wearables
+  article); cost of foods and recipes; a reverse-diet goal (they do not
+  recommend it; use the slowest gain rate instead); micronutrients as % of
+  daily value on custom foods.
+- **Completed column (6)**: the annual summaries for years 1–5 and "more
+  efficient plate recommendations" (November 2026).
+- **Announced elsewhere, not on the board** (2026 newsletters and annual
+  report, unchanged from the first pass): shipped: Workouts app, Live
+  Activity, Apple Health write, 21 splits and advanced programme options,
+  custom RIR patterns, snap-a-recipe, AI logging upgrades, label scanner for
+  more languages, shortcuts revamp, tablet/landscape layouts. In beta or
+  announced: *Weight Trend V2* (marked "experimental"): a smoother that may
+  revise past trend values as new weigh-ins arrive, with a choice between
+  weight-only, goal-rate-only or blended trend; cycle-aware weight trend;
+  food-log drag and drop, expand/collapse recipes, time-based "copy from
+  past days" predictions, new food detail view; App Intents / Android
+  AppFunctions so external AI agents can log; German translation; Workouts:
+  more videos, more programme customisation, per-muscle *strength levels*
+  against anonymised benchmarks, refined strength estimation.
 - **Historic vote counts** (from their posts): steps import ≈ 5,700 votes,
   widgets ≈ 3,000, label scanner ≈ 2,600, body metrics and photos ≈ 1,500
-  each. Users ask most for fewer taps and more context around weight.
+  each.
 - **Ideas for us**:
 
 | Idea | Pillar | Effort | Fit |
 | --- | --- | --- | --- |
 | Label any new estimator "experimental" in the UI while it runs side by side with the old one (their Weight Trend V2 beta does this); for us: show `ewma-v1` next to `legacy-ewma-v0` with its `algorithmVersion` until Kuba switches (M6) | Energy | S | fits (D7, D8) |
-| Cycle-aware weight trend | Energy | L | conflicts: cycle module out of scope (spec §3) |
+| Plausibility flag on foods (their "flag low-quality branded entries" request): warn when kcal differs from 4/4/9 × protein/carbohydrate/fat by more than a tolerance, or when salt, sugar or fat per 100 g is physically implausible; the food stays usable but shows the warning and quality `assumed` | Nutrition | S | fits (rule 3); catches errors like a bread entry in Open Food Facts with salt 0.003 g/100 g (see `apps/nutrition-and-recipes.md`) |
+| No "vacation mode": gaps are handled by the engine (hold the estimate, mark it stale, carry forward), as in E3/E4 | Energy | S | fits; their won't-do reasoning matches ours |
+| Show sleep next to energy and intake data (their most-voted request); we already log sleep for the circadian engine | Circadian / Energy | S | fits as a display; any claim that sleep changes expenditure needs an evidence entry first (rule 7) |
+| Alcoholic-drink helper: kcal from volume × ABV × ethanol density (0.789 g/ml) × 7 kcal/g, plus any carbohydrate from the label; logged as `estimated` | Nutrition | S | fits (physical conversion, not a recommendation); needs owner decision whether wanted |
+| Grams as the default serving and an optional per-100 g view in search | Nutrition | S | fits (EU labels are per 100 g) |
+| Weigh-in or meal-time reminder notifications | Cross-cutting | M | conflicts in 1.0: notifications out of scope; honest variant is an in-app prompt on the Today view |
+| Cycle-aware weight trend, period overlay | Energy | L | conflicts: cycle module out of scope (spec §3) |
 | Agent / shortcut integrations | Cross-cutting | L | conflicts: needs native wrapper or backend (D2, D12) |
 
-- **Sources**: https://macrofactor.com/annual-report-2026/ ;
+- **Sources**: https://feedback.macrofactorapp.com/en/roadmap and
+  https://feedback.macrofactorapp.com/en/feature-requests (read
+  2026-12-18) ; https://macrofactor.com/annual-report-2026/ ;
   https://macrofactor.com/mm-july-2026/ ; https://macrofactor.com/mm-oct-2026/ ;
   https://macrofactor.com/mm-sept-2026/ ; https://macrofactor.com/mm-april-2026/ ;
   https://macrofactor.com/dashboard-customization/ ;
@@ -512,15 +621,16 @@ snippets.
 
 | Topic | What they do | Public detail |
 | --- | --- | --- |
-| Expenditure | Intake − energy of trend-weight change, daily update, weekly use | Principle public; V3 techniques secret |
-| Weight trend | Recency-weighted average over a long window; V2 beta smoother can revise the past | No constants published |
-| Starting estimate | Own BMR equations × own activity factors (life vs exercise split); goal-aware nudge | Equations published as a calculator, not as code |
-| Missing intake | Infer intake on unlogged days; pause updates with > 3 of 7 days missing | Thresholds public |
-| Partial logging | Flag day < 50 % of the week's other logged days; confirm in check-in | Rule public (accuracy article) |
+| Expenditure | Intake − energy of trend-weight change, daily update, weekly use; uses about three weeks of data | Principle public (help article "Expenditure", verified 2026-12-18); V3 techniques secret |
+| Weight trend | Missing weigh-ins filled by linear interpolation, then a recency-weighted moving average; V2 beta smoother can revise the past | Interpolation and weighting principle public (verified 2026-12-18); no constants published |
+| Starting estimate | Own BMR equations × own activity factors (life vs exercise split); goal-aware nudge; user may enter a manual starting value or fix a static value | Equations published as a calculator, not as code |
+| Missing intake | Infer intake on unlogged days (most errors < 15 %); continuous updates need ≥ 4 of 7 days logged and ≥ 1 weigh-in a week, otherwise status "holding" | Thresholds public (verified 2026-12-18) |
+| Partial logging | Flag day < 50 % of the week's other logged days; confirm in check-in; confirmed days ignored | Rule public (accuracy article); module verified in help |
 | Water swings | Damped by V3 (method secret) | Examples only |
 | Energy density | Symmetric for gain and loss since V3; fat ≈ 39.5 MJ/kg, lean ≈ 7.6 MJ/kg as background | Public |
-| Accuracy | ≈ 135 kcal/day median error after 3–4 weeks; ≈ 4.4 % of TDEE over 100 days | App data, not peer reviewed |
-| Uncertainty in UI | Not shown as a band (as far as public material shows) | – |
+| Accuracy | ≈ 135 kcal/day median error after 3–4 weeks; ≈ 4.4 % of TDEE over 100 days; modifiers claimed 6–8 % better month-to-month | App data, not peer reviewed |
+| Versions | V1, V2, V3 selectable by the user in Settings; V3 recommended | Public (verified 2026-12-18) |
+| Uncertainty in UI | **Correction (2026-12-18):** a shaded "flux range" around the expenditure line (screenshot shared by Kuba; help article "Expenditure Version"). Defined as how much the estimate is moving, not as an error or confidence interval | Meaning public, computation not |
 
 ---
 
@@ -538,8 +648,8 @@ below 28 records, `moderate` from 28; no range. Known issues: spec §6.1–6.7.
 
 | Aspect | `legacy-ewma-v0` | MacroFactor (public description) | Gap that matters |
 | --- | --- | --- | --- |
-| Weight smoothing | One-sided EWMA, alpha 0.1, outlier alpha 0.02 above 1.5 % swing | Long, recency-weighted average; V3 damps transient jumps more; V2 trend beta revises past values | §6.2: our threshold misses typical water spikes |
-| TDEE window | 7-record trend difference | Effective window weeks long; tuned on a stability/responsiveness frontier | §6.3: 7 days too short |
+| Weight smoothing | One-sided EWMA, alpha 0.1, outlier alpha 0.02 above 1.5 % swing | Gaps linearly interpolated per calendar day, then a recency-weighted average; V3 damps transient jumps more; V2 trend beta revises past values | §6.2: our threshold misses typical water spikes |
+| TDEE window | 7-record trend difference | About three weeks of data (help article on weigh-in frequency); tuned on a stability/responsiveness frontier | §6.3: 7 days too short |
 | Calendar handling | Records, not days | Days (missing weigh-ins tolerated) | §6.5 |
 | Missing intake | Median imputation feeding later imputations; first missing = 0 | Model-based intake guess on unlogged days, pause if > 3 of 7 missing, carry forward last confident estimate after long gaps | §6.1, §6.6 |
 | Zero intake | Treated as missing | Zero-kcal days treated as "not logged" in their partial-logging rule | §6.7 (we want 0 to be loggable; keep `null` = missing) |
@@ -547,7 +657,7 @@ below 28 records, `moderate` from 28; no range. Known issues: spec §6.1–6.7.
 | Energy density | 7700 kcal/kg, symmetric, `assumed` | Symmetric since V3 | Keep symmetric |
 | Start | `baselineCals` 2500 | BMR × activity, goal-aware | Seed with Mifflin ± 10 % (nutrition.md) |
 | Evaluation | Golden-fixture parity only | Predicted vs observed weight change, error distribution, stability metric | New tool |
-| Uncertainty shown | Confidence label only | None in UI | We should add the range (rule 2) |
+| Uncertainty shown | Confidence label only | Shaded "flux range" (how much the estimate is moving), no stated confidence (corrected 2026-12-18) | We should add the range and say what it means (rule 2) |
 
 ### Ideas for `ewma-v1` (M6) and later versions
 
@@ -571,6 +681,12 @@ not change estimates. Version names are proposals.
 | E12 | **Steps as a trend modifier** (never kcal per step) | responsiveness | – | L | conflicts in 1.0: needs Apple Health import (D12, 1.1+); revisit after item 1 of the 1.1 list |
 | E13 | **Seed from Mifflin–St Jeor ± 10 %** instead of `baselineCals` 2500 until 14 logged days, then blend to data | slow start | `ewma-v1` | S | fits (nutrition.md "Starting estimate") |
 | E14 | **Weekly "frozen" target**: the engine updates daily, but the displayed target changes once a week on a chosen day (check-in), with an option to hold it during known anomalies | stability for the user | `nutrition-targets-v2` | S | fits |
+| E15 | **Version picker in Settings**: after M6, Kuba chooses which energy `algorithmVersion` drives targets (they let users pick V1/V2/V3); the others keep running side by side for comparison; stored estimates keep the version that produced them | M6 switch-over | – (UI only) | S | fits (rules 4, 5) |
+| E16 | **Say what the band means**: the TDEE range is labelled as a range of plausible values from the data (with confidence), and, if a "how much is it moving" view is wanted, show day-to-day change separately rather than mixing the two the way a single shaded "flux range" does | rule 2 copy | – (UI only) | S | fits |
+
+The E3 hold rule (fewer than 4 logged days in the last 7) matches the
+threshold MacroFactor publishes for V3 (verified on help.macrofactorapp.com,
+2026-12-18), which is support for the convention, not evidence (D26).
 
 External benchmark (not evidence): after 3–4 weeks their median implied
 error is about 135 kcal/day. If E1 shows our v1 in that region on synthetic
@@ -598,7 +714,24 @@ What they do:
 - **Energy balance view**: average intake vs expenditure over any interval,
   to explain why the scale moved, framed as information rather than a grade.
 - **Dynamic maintenance**: target trend weight with a band; outside the band
-  a small deficit or surplus is applied until back inside.
+  a small deficit or surplus is applied until back inside. Numbers (verified
+  on help.macrofactorapp.com, 2026-12-18): band ± 1.5 lb (≈ ± 0.7 kg) around
+  the target; outside it, targets aim at a change of 0.15 % of body weight
+  per week back toward the target.
+- **Roll-over is opt-in and manual**: compensation for an over- or
+  under-eaten day is possible only in the collaborative mode by editing and
+  locking days by hand; they state they do not recommend it for most users
+  (verified, 2026-12-18). The default stays "no payback".
+- **Check-in modules confirmed in help**: weigh-in (asks for today's weight
+  before the check-in), logging break (explains why the estimate paused and
+  when it resumes), partial logging, and program update as the final step;
+  the check-in day can be changed at any time without side effects
+  (verified, 2026-12-18).
+- **Strategy screen** (screenshot shared by Kuba, 2026-12-18): a countdown
+  ring to the next check-in with actions to check in early, set a new goal
+  or edit the goal. **Energy balance** is drawn as daily intake bars with a
+  dotted expenditure line and a header of "nutrition − expenditure =
+  difference".
 - **Goal ETA**: projected end date shown in the goal wizard.
 
 | Idea | Pillar | Effort | Fit |
@@ -608,7 +741,8 @@ What they do:
 | Neutral colour rule for intake vs target: same ink above and below target; target shown as a line; no red/green for "over/under" | Cross-cutting | S | fits (rule 6 spirit); add to `chartTheme.ts` conventions |
 | Partial-day review module in the weekly review (E5) | Energy | M | fits |
 | "Why did the scale move" card: intake − TDEE averaged over the window, with ranges, as kcal/day and kg-equivalent (assumed density) | Energy | S | fits; we already have weekly balance in `WeeklyTable` |
-| Dynamic maintenance: maintain mode targets a trend weight ± band (e.g. ± 1 kg) | Energy / Nutrition | M | needs owner decision (band width is a convention) |
+| Dynamic maintenance: maintain mode targets a trend weight ± band (theirs: ± 0.7 kg, nudge 0.15 % body weight per week) | Energy / Nutrition | M | needs owner decision (band width and nudge are conventions, evidence `unknown`) |
+| Energy-balance chart: daily intake bars, expenditure estimate as a dashed line with its range, header "intake − expenditure = difference" for the chosen period | Energy | S | fits (same ink above and below; no red) |
 | Goal ETA | Energy | S | conflicts as a single date: nutrition.md forbids linear forecasts (hall-2011). Honest variant: "at the current trend rate, the target is reached between <date> and <date>", labelled `assumed` |
 | Streaks of logging days (x/7 already exists) shown as a calendar heatmap, no streak-break penalties | Cross-cutting | S | fits |
 | Coach mascot / animations | – | – | not needed; adds no information |
@@ -642,9 +776,18 @@ What they do (2022 logger rebuild, 2023 timeline 2.0, later additions):
   *explode* a logged recipe into its ingredients to adjust one meal; share
   links; import from URL or a cookbook photo (AI).
 - **Quick-add** kcal and macros without a food; *log by calories* (choose
-  foods, enter target kcal, the app solves the amount).
-- **Barcode → label scanner fallback**: an unknown barcode opens the label
-  scanner, which pre-fills a custom food (EU label layout supported).
+  foods, enter target kcal, the app solves the amount). Verified details
+  (help.macrofactorapp.com, 2026-12-18): an optional name; calories are
+  computed from the macros but can be overwritten; quick-added items are not
+  searchable later, and "copy to custom" turns one into a custom food.
+  Multi-add is a small "+" on each search result that drops the food onto
+  the plate; favourites pin a food together with a preferred serving for
+  one-tap logging.
+- **Barcode → label scanner fallback**: an unknown barcode switches to the
+  label scanner, which pre-fills a custom food. **Correction
+  (2026-12-18):** the help article says the scanner is tuned for US and
+  Canadian labels and other formats may or may not work; "EU label layout
+  supported" was not confirmed.
 - **AI photo / text logging**: decomposes a meal into database foods and
   recipes on the plate, every item editable; user reviews before logging.
 - **Speed metric (FLSI)**: four tasks scored by number of discrete actions
@@ -681,20 +824,22 @@ What they do (2022 logger rebuild, 2023 timeline 2.0, later additions):
 | Set prefill | Algorithm targets (load × reps @ RIR) for every set | Same set number of last workout, else routine plan | Ours is a log, theirs a coach; ours is fine for 1.0 |
 | Effort | RIR 0–6+, optional | RIR chips 0–5+ or RPE 6–10 | Equivalent |
 | Set types | Warm-up, working, drop, failure, partials, myo-reps, L/R sides | Warm-up, working, drop; failure = working at RIR 0 (D27) | Partials and L/R are candidates for 1.1 if Kuba uses them |
-| Rest | Per-exercise timers, audible over music, Live Activity, Watch | Per-exercise rest, timer survives reload | PWA cannot do Live Activity/Watch (conflict D2/D12) |
+| Rest | Per-exercise timers, audible over music, Live Activity; Watch app planned | Per-exercise rest, timer survives reload | PWA cannot do Live Activity/Watch (conflict D2/D12) |
 | Supersets | Yes | Yes (D27) | Equal |
 | Equipment | Gym profiles, plate denominations, plate calculator, photo of weight stack | Load step setting (1.25/2.5/5 kg), keypad | Plate calculator is a cheap add |
 | Warm-ups | Suggested from a scheme | Manual | Warm-up ramp suggestion is S |
 | Swaps | Suggested substitutes by movement/equipment | Library search | Needs movement-pattern tags |
 | Progression | Smart Progression (below) | None in 1.0 (planned 1.1) | Main 1.1 input |
 | Programme | Generated or custom; periodisation; per-muscle set counts in editor | Routines with sets, rep range, RIR target, rest | Per-muscle counts in routine editor now |
-| Volume | Sets and volume per muscle (week/month/year/all); body map of avg weekly sets | Weekly hard sets per muscle (direct 1, indirect 0.5), 8-week table, ≥ 10 sets reference | Add a body-map twin of the table |
+| Volume | Sets and volume per muscle (week/month/year/all); volume split into resistance and bodyweight; body map of avg weekly sets with contributing exercises per muscle | Weekly hard sets per muscle (direct 1, indirect 0.5), 8-week table, ≥ 10 sets reference | Add a body-map twin of the table; count bodyweight load (Kuba confirmed body weight on pull-ups and dips, chat 2026-12-18) |
 | Strength | Estimated strength trend; planned "levels" vs population | e1RM with range band, records, stall flag | Ours shows uncertainty; theirs does not |
 | History import | None from other apps | Hevy CSV (D23) | Ours better here |
 | Change log | Plan edits made in a session shown before saving to the programme | – | Useful once routines auto-update (1.1) |
 
-**Smart Progression rule** (from help-centre snippets): each set has a rep
-range and an RIR target. Expected best performance = middle of the range +
+**Smart Progression rule** (verified on help.macrofactorapp.com,
+2026-12-18; first pass from snippets): each set has a rep range and an RIR
+target; for sets with an RIR 0 target, more reps than before at the same
+load counts as progress. Expected best performance = middle of the range +
 target RIR (e.g. 7–9 reps at RIR 2 → about 10 reps to failure). Logging
 more reps at the same RIR, or the same reps at a higher RIR, counts as
 progress and raises the next target (weight first by default, or reps
@@ -707,11 +852,11 @@ missed do not count as failures.
 | Idea | Pillar | Effort | Fit |
 | --- | --- | --- | --- |
 | **Per-muscle weekly set counts in the routine editor** (direct 1, indirect 0.5, same `strength-volume-v1` convention), with the ≥ 10 sets reference as a note | Strength | S | fits |
-| **Body-map SVG** of weekly hard sets per muscle as a twin of the volume table (front/back outline, 17 groups, sequential single-hue scale, "show as table" twin) | Strength | M | fits (hand-written SVG is in the stack) |
+| **Body-map SVG** of weekly hard sets per muscle as a twin of the volume table (front/back outline, 17 groups, sequential single-hue scale, "show as table" twin; tap a muscle to list contributing exercises, as their Levels view does) | Strength | M | fits (hand-written SVG is in the stack); Kuba likes it (chat, 2026-12-18) |
 | **1.1 progression heuristic**: expected reps to failure = reps + RIR vs routine's rep range midpoint + target RIR; suggest next load/reps; never auto-apply; label evidence `low` (heuristic) | Strength | M | fits as 1.1 item 0/8 (not 1.0) |
 | "Progression blocked by load step" message suggesting a smaller step or wider rep range | Strength | S | fits (1.1) |
-| Plate calculator from the bar and the load step | Strength | S | fits |
-| Warm-up ramp suggestion (e.g. 40/60/80 % of the first working load) as optional rows | Strength | S | needs owner decision; evidence `low` (warm-up rules in `strength.md` are about holds) |
+| Plate calculator: enter the total bar weight, show plates per side from the chosen bar and Kuba's plate set (their design, verified 2026-12-18) | Strength | S | fits; Kuba wants it (chat, 2026-12-18) |
+| Warm-up ramp suggestion (e.g. 40/60/80 % of the first working load) as optional rows, scaled from the working load like their smart warm-ups | Strength | S | Kuba likes the idea (chat, 2026-12-18); evidence `low` (warm-up rules in `strength.md` are about holds), label as a convention |
 | Session-change log when a routine is edited during a workout | Strength | S | fits (1.1) |
 | Workout duration estimate for a routine (sets × (set time + rest)) | Strength | S | fits |
 | Per-muscle "strength levels" vs other lifters | Strength | L | conflicts: needs population data and a backend; "level" risks a score dressed as physiology (rule 6). Honest variant: own e1RM relative to own 12-week best |
@@ -722,23 +867,41 @@ missed do not count as failures.
 
 ## Part 7: UI design language
 
-Observed (from their posts, help-centre snippets and release notes; no
+Observed (from their posts, help-centre articles, release notes and
+screenshots Kuba shared on 2026-12-18; described in our own words, no
 screenshots copied):
 - **Themes**: full dark and light modes; system theme for widgets.
 - **Colour**: each nutrient has its own accent colour used across charts,
   rings and widgets (calories, protein, fat, carbs). The weight trend chart
-  draws raw weigh-ins in a pale tone and the smoothed trend as a strong
-  deep-purple line, so the eye follows the trend, not the scale. Over-target
+  draws raw weigh-ins (gaps interpolated) as a pale line and the smoothed
+  trend as a strong deep-purple line, so the eye follows the trend, not the
+  scale (verified on help.macrofactorapp.com, 2026-12-18). Over-target
   states use the same colours as under-target (adherence neutral).
 - **Charts**: expenditure as a line over time; long-press to read values;
   daily / weekly / monthly aggregation toggle; any time range for energy
-  balance; body metrics charts with pan and zoom.
-- **Dashboard**: customisable sections and tiles (toggle and reorder), a
-  summary header that can show weekly nutrition, daily nutrition or energy
-  balance; "see all" opens a section dashboard.
-- **Ranges and uncertainty**: not shown as bands on expenditure or trend in
-  public material; uncertainty appears only in articles (error histograms)
-  and in the exercise calculator's range.
+  balance; body metrics charts with pan and zoom. From Kuba's screenshots
+  (2026-12-18): the expenditure card's header shows the period's daily
+  average and the difference from the previous period, with range chips
+  1W / 1M / 3M / 6M / 1Y / All and a D / W / M averaging selector; daily
+  macros appear as one stacked protein / fat / carbohydrate bar; a
+  tape-measurement table lists each site with its change since the last
+  entry.
+- **Habits**: cards with a 30-day dot grid each for weigh-ins and for food
+  logging (screenshot shared by Kuba, 2026-12-18): consistency shown as
+  presence, not as a score.
+- **Dashboard**: customisable sections and tiles (toggle and reorder, also
+  visible in Kuba's screenshots), a summary header that can show weekly
+  nutrition, daily nutrition or energy balance; "see all" opens a section
+  dashboard.
+- **Ranges and uncertainty**: **Correction (2026-12-18):** the first pass
+  said no band is shown on expenditure. The dashboard feature graphic in a
+  screenshot shared by Kuba (2026-12-18) shows the expenditure line inside a
+  shaded band. The help centre names a shaded area on the expenditure chart
+  the "flux range" and describes it as how much the estimate is moving (the
+  space the algorithm could have moved through), not as an error or
+  confidence interval. No band was seen on the weight trend. Statistical
+  uncertainty appears only in articles (error histograms) and in the
+  exercise calculator's range.
 - **Brand**: 2025 rebrand with a custom typeface, food icons, a space-themed
   illustration set and a mascot for check-ins. Playful, but kept out of the
   data views.
@@ -751,6 +914,9 @@ screenshots copied):
 | Idea | Pillar | Effort | Fit |
 | --- | --- | --- | --- |
 | Weight chart: raw readings as small pale dots, trend as the one strong line, TDEE band as a light area; keep "show as table" twin | Energy | S | fits (matches our dataviz rules; check current `WeightChart.tsx`) |
+| Chart header pattern: period average and change vs. previous period, range chips (1W … All) and a D/W/M averaging selector on Energy charts | Energy | S | fits; the change vs. previous period needs its range too (rule 2) |
+| 30-day dot grid for "weighed in" and "logged food" days on the Data or Today view | Cross-cutting | S | fits (presence only, no score; rule 6) |
+| Stacked protein / fat / carbohydrate bar for the day, fixed nutrient colours | Nutrition | S | fits |
 | Fixed nutrient colours (kcal, protein, fat, carbs, fibre) defined once in `chartTheme.ts` and reused in log, targets and charts | Nutrition | S | fits |
 | Aggregation toggle (day / week / month) on Energy charts | Energy | S | fits |
 | Long-press / tap to reveal the value and its quality marker | Cross-cutting | S | fits |
@@ -846,10 +1012,12 @@ our engines are listed; already registered sources are marked.
 6. **Goal-aware starting prior (E11)** and **training-status bulk presets**:
    worth verifying the underlying studies now, or park until M7 data exist?
 7. **Dynamic maintenance band**: if you use maintain mode, what band around
-   the target trend weight feels right (e.g. ± 1 kg)?
-8. **Network access**: the public roadmap (feedback.macrofactorapp.com) and
-   knowledge base (help.macrofactorapp.com) are blocked in this container.
-   If you want the live roadmap vote list or the full Smart Progression and
-   Weight Trend help articles, allow those two hosts or paste the pages.
-9. **Plate calculator, warm-up ramps, partial reps, left/right sets**: any of
-   these you actually use in the gym (would decide whether they enter 1.1)?
+   the target trend weight feels right? MacroFactor uses about ± 0.7 kg and
+   a gentle 0.15 %-per-week nudge.
+8. **Version picker (E15)**: once `ewma-v1` exists, do you want to choose the
+   active energy algorithm in Settings (MacroFactor lets users pick V1, V2 or
+   V3), or should the app switch once you have approved the M6 comparison?
+9. **Partial reps and left/right sets**: do you use them? (Plate calculator
+   and warm-up suggestions are already wanted, chat 2026-12-18.)
+10. **Alcohol helper**: worth a small "kcal from volume and ABV" entry in the
+    food log, or not needed?
