@@ -1,6 +1,6 @@
 # Personal Optimization Engine — Specification
 
-Status: draft 6 (2026-12-16): D27 (logger UX) and the M3c storage types (routines, workout draft, strength settings, supersets) added. Draft 5 (2026-12-13): D26 (evidence policy) and the strength data model (M3b) added. Draft 4 (2026-12-13): D25 (food logging in 1.0) added. Draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
+Status: draft 7 (2026-12-18): D28–D30 (owner decisions after the app and literature research in `docs/research/`: logger additions, climbing module, barcode scanning) and proposed milestones M3e and M3f added; order of M3d–M3f not yet confirmed. Draft 6 (2026-12-16): D27 (logger UX) and the M3c storage types (routines, workout draft, strength settings, supersets) added. Draft 5 (2026-12-13): D26 (evidence policy) and the strength data model (M3b) added. Draft 4 (2026-12-13): D25 (food logging in 1.0) added. Draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
 (Claude, Gemini, Grok feedback), a Gemini caffeine/biohacking chat, and the
 owner's expanded scope (strength training and nutrition). Items marked
  are not yet confirmed by Kuba. Distilled from design
@@ -65,6 +65,9 @@ produce "consider reducing the deficit or training load", not "good".
 | D25 | Food logging is in 1.0 (owner request, 2026-12-13). MacroFactor-style: foods and amounts per day and meal, each food with kcal, protein, fat, carbs and fibre per serving or per 100 g; quick-add of kcal/macros; own foods and recipes. Logged totals feed `intakeKcal` (quality `estimated`; food values `assumed` unless taken from a label). Food database source, barcode scanning and offline use are decided in the M3d plan (§8). The ≤ 30 s core daily log stays; food logging is its own flow. MacroFactor, Hevy and RP Hypertrophy are product references for features and UX only: no code, data, text or branding is copied. | Owner wants a MacroFactor- and Hevy-like app in one, with evidence-graded recommendations tailored to him. Supersedes D10 and the logging limits of D15. |
 | D26 | Evidence policy (2026-12-13): `docs/evidence/README.md` defines the evidence levels (high, moderate, low, unknown) for rules and recommendation copy, separate from the confidence of personal estimates. Only primary research sets a level; books, Stronger by Science, MacroFactor, RP and similar are secondary and count as `low` unless traced to primary studies. Every citation is verified (PubMed, Crossref or arXiv) and its read depth recorded in a register per area (`docs/evidence/<area>.md`). Copyrighted books stay in the private library repo or the git-ignored `reference/books/`. | Owner wants recommendations backed by high-confidence research, tailored to him. |
 | D27 | Logger UX (2026-12-16, M3c): supersets are a grouping of adjacent workout entries (`supersetGroup`), in workouts and routines; set types stay warm-up / working / drop (a set to failure is a working set at RIR 0); assisted lifts log the assisting load (lower is progress), bodyweight lifts log reps only, bodyweight-plus lifts log the added load. Load stepper 2.5 kg by default, 1.25 kg smallest, with a keypad for any value. Rest: 2 min default, settable per exercise (e.g. longer for compounds) and per routine item; the routine item wins, then the exercise, then the default. The free Hevy app exports CSV, so the D23 importer is built in M3c. | Owner's answers to the M3c plan; Hevy-like logging with supersets. |
+| D28 | Logger additions (owner, 2026-12-18): timed sets (holds: exercise metric `reps` or `time`, `durationSec` per set, hold timer, longest-hold records); body weight as the load for bodyweight, bodyweight-plus and assisted lifts, taken from the day's trend weight (quality `estimated`), so pull-ups and dips get volume and e1RM; plate calculator (bar and plate inventory in settings); warm-up set generator (percentage ramp to the first working set, labelled a convention); body map shaded by weekly hard sets (direct 1, indirect 0.5), no recovery percentages. Proposed milestone M3e. | From the app review (`docs/research/apps/strength-loggers.md`, `bodyweight-and-climbing.md`); the first two close gaps listed in the M3c demo. |
+| D29 | Climbing module (owner, 2026-12-18): climbing is the owner's main sport. Climbing sessions count as training (duration × session RPE, existing sRPE load); a logbook of climbs with the grade in its own scale plus an ordinal index for charts, style (boulder / lead / top rope), attempts and send; views such as a grade pyramid and best sends over time. No gym-route sync: the owner uses TopLogger on its own; an import of a TopLogger export may be added if one exists. A climbing literature pass (finger strength, hangboard, injury, training load) comes before the plan; grades and charts are conventions, not physiology. Proposed milestone M3f. | Owner request after the app review (`docs/research/apps/bodyweight-and-climbing.md`). |
+| D30 | Barcode scanning is in M3d (owner, 2026-12-18). The decoder library and its dependency approval (rule 10) are settled in the M3d plan; manual EAN entry stays as the fallback. | iOS Safari has no usable `BarcodeDetector` (`docs/research/apps/nutrition-and-recipes.md`). |
 
 ## 3. Scope for 1.0 (MVP)
 
@@ -125,7 +128,7 @@ notifications, strength program planning (1.1), cardio/VO2max (1.1).
 0. Strength planning and progression suggestions (see item 8)
 
 1. Apple Health XML import (sleep, HRV, RHR, workouts, weight)
-2. Recovery view: HRV / RHR vs. personal 28-day baseline
+2. Recovery view: HRV / RHR vs. personal 28-day baseline (owner confirmed 2026-12-18: separate baseline-relative lines, no composite score; design in `docs/research/apps/recovery-sleep-health.md`)
 3. N-of-1 experiments as first-class objects (§5.4)
 4. Environment time series (CO₂, temperature, humidity) via CSV from sensors
 5. Insight engine: lagged correlations as *candidates* for experiments, with
@@ -321,6 +324,8 @@ in `docs/plans/`.
 | M3b | Strength engine | Exercise/session/set Zod models and Dexie tables, 1RM and weekly-volume engine with unit tests |
 | M3c | Workout logger | Library, routines, session logger UI usable in the gym (≤ 3 taps per set, offline), previous-session prefill, rest timer; optional Hevy CSV import |
 | M3d | Food log | Food, recipe and food-log Zod models and Dexie tables; fast food entry (search, recent, quick-add); daily totals vs. targets; logged totals feed `intakeKcal`; food database source decided and loaded per plan (D25) |
+| M3e | Logger additions (D28; proposed 2026-12-18, order open) | Timed sets with a Dexie migration test, body weight as load, plate calculator, warm-up generator, body map; engines unit-tested |
+| M3f | Climbing (D29; proposed 2026-12-18, order open) | Climbing literature pass, climbing session and logbook models with Dexie migration, logbook UI and progress views |
 | M4 | Circadian engine | Solar times verified against a reference table for Prague in Jan/Jun; MSFsc test cases; DLMO window; caffeine model |
 | M5 | Timeline + Today view | 24h timeline, top-3 actions with evidence level |
 | M6 | Energy v1 | `ewma-v1` with ranges; side-by-side comparison with v0 on own data |
@@ -330,7 +335,7 @@ in `docs/plans/`.
 
 - DLMO offset constant and its uncertainty (D21): short literature pass before M4.
 - Food database (D25): USDA FoodData Central (public domain), Open Food Facts (ODbL, barcodes, good EU coverage), own foods only, or a mix; online lookup vs. bundled offline subset.
-- Barcode scanning (D25): check whether iOS Safari supports the browser `BarcodeDetector` API at M3d time; if not, scanning on iPhone needs a library (a new runtime dependency, rule 10) or manual entry.
+- Barcode scanning (D25, D30): wanted by the owner. iOS Safari has no usable `BarcodeDetector` (checked 2026-12-17), so scanning on iPhone needs a library (a new runtime dependency, rule 10); candidate `zxing-wasm`, self-hosted for offline use.
 
 ## 9. Trenda feature carry-over
 
