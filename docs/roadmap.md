@@ -57,8 +57,8 @@ Spec: D25, §7 M3d, open questions §8. Research inputs:
 - **Food data** (closes §8). **[decision]**
   - Own foods typed from the label (`measured`).
   - A bundled generic subset of USDA FoodData Central (CC0) with Czech names.
-  - Optional online Open Food Facts lookup by barcode, cached locally with ODbL attribution (`assumed` until checked).
-  - Kalorické Tabulky, MyFitnessPal and FÉR data are proprietary: not used, not scraped.
+  - Optional online Open Food Facts lookup by barcode, cached locally with ODbL attribution (`assumed` until checked). Checked 2026-12-18: about 22,400 products tagged for Czechia, about 76 % with nutrition facts but thin per brand and with entry errors; barcode lookups work from the browser (CORS open, 15 reads/min); anonymous search is often refused, so lookup by barcode only. An "Add to Open Food Facts" link covers missing products.
+  - Kalorické Tabulky, MyFitnessPal and FÉR databases: not used or scraped. User entries are licensed to the company and the compiled database is protected by the EU database right (see `research/apps/nutrition-and-recipes.md`). Kuba's own diary can come out through a GDPR data request.
   - NutriDatabáze (ÚZEI): licence unknown, ask first. NR
 - **Barcode** (wanted, D30; library **[decision]**)
   - iOS Safari has no working `BarcodeDetector`.

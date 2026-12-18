@@ -96,9 +96,11 @@ are not stored in the repo.
 
 - **Expenditure chart with a shaded band** around the trend line, a header
   with the period's daily average and the change vs the previous period,
-  range chips (1W … All) and a day / week / month averaging switch. This is
-  the M5/M6 target for our TDEE chart: band = our range, labelled with
-  confidence.
+  range chips (1W … All) and a day / week / month averaging switch. Their
+  help centre calls the band the "flux range": how much the estimate is
+  moving, not an error or confidence range. For our TDEE chart (M5/M6) the
+  band must be our uncertainty range, and the legend says so, so the two
+  are not confused.
 - **Energy balance** as daily intake bars with a dotted expenditure line
   and the sum written out: intake − expenditure = difference. Clear and
   honest; we add the range to the expenditure term and mark unlogged days
