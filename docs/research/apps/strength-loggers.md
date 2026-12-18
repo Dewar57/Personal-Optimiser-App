@@ -11,13 +11,17 @@ shown, deloads, exercise media and onboarding. Products are described in our
 own words (D25); vendor claims are marked as such; nothing here is evidence
 for a physiological rule (D26).
 
-Date: 2026-12-17. Sources: web search (app-store listings, vendor help and
-feature pages, review sites, news) + raw.githubusercontent.com (Hevy Dashboard
-source). The app sites themselves (hevyapp.com, help.hevyapp.com, jefit.com,
-caliberstrong.com, gymrat-app.com, reddit) were not reachable from the
-container, so their content is known only through search-result summaries.
-Reddit complaint threads could not be read directly; user sentiment is
-therefore thinner than hoped and comes mostly from store reviews.
+Date: 2026-12-17; updated 2026-12-18 (Motra and LifeApp confirmed by Kuba
+and rewritten; claims the roadmap depends on checked against official
+pages). Sources: web search (app-store listings, vendor help and feature
+pages, review sites, news) + raw.githubusercontent.com (Hevy Dashboard
+source) + (2026-12-18) help.hevyapp.com (public help-centre articles),
+www.boostcamp.app, www.jefit.com, caliberstrong.com, gymrat-app.com,
+www.motra.com and apps.apple.com. www.hevyapp.com answered with a bot
+challenge and Reddit stayed blocked, so Hevy marketing pages and Reddit
+threads are still known only through search summaries; user sentiment comes
+mostly from store reviews. "Verified on <host>, 2026-12-18" marks a claim
+read on the official page that day.
 
 ## Key takeaways for our app
 
@@ -25,6 +29,11 @@ therefore thinner than hoped and comes mostly from store reviews.
    side from bar weight and the gym's plate set) and a warm-up set generator
    (percent ramp to the first working set, rounded to loadable weights) exist
    in Hevy and Strong (Strong puts them behind Pro, Boostcamp limits free use).
+   Hevy's versions (verified on help.hevyapp.com, 2026-12-18): the plate
+   calculator opens from the load field, uses the user's own bars and plates
+   (custom sizes allowed) and shows the closest reachable load when the
+   target cannot be built; the warm-up calculator uses an editable list of
+   percent × reps sets with separate rounding for plates and dumbbells.
    Both are pure functions, fit `src/engines/strength/`, and save time
    between sets.
 2. **Exercise detail as a metric switcher.** Hevy lists records under the
@@ -33,36 +42,57 @@ therefore thinner than hoped and comes mostly from store reviews.
    adding metric chips and a "best load per rep count" table reuses existing
    engine output.
 3. **Use our own weight trend for bodyweight lifts.** Hevy needs a manually
-   entered bodyweight and silently drops volume without it; Hevy Dashboard
-   pulls imported body measurements into bodyweight-exercise load. We already
-   log morning weight and compute a trend, so pull-ups and dips can get a load
-   and an e1RM, labelled `estimated`. Our M3c demo lists this as not done.
+   entered bodyweight and drops it from volume without one; it adds
+   bodyweight only for library exercises that move the whole body (pull-up,
+   chin-up, dip, handstand push-up), uses bodyweight − assistance for
+   assisted and bodyweight + added load for weighted variants, and never
+   adds it for push-ups or custom exercises (verified on help.hevyapp.com,
+   2026-12-18). Hevy Dashboard and LifeApp also pull a logged body weight
+   into bodyweight-exercise load. We already log morning weight and compute
+   a trend, so pull-ups and dips can get a load and an e1RM, labelled
+   `estimated`. Our M3c demo lists this as not done.
 4. **A body map of weekly hard sets, not "recovery".** Hevy shades trained
-   muscles for the last 7 days; JeFit's map also shows a per-muscle recovery
-   percentage and time. The shading is useful; the recovery percentage
-   conflicts with AGENTS rule 6. Honest variant: shade by hard sets this week
-   (direct 1, indirect 0.5) with the number on tap.
+   muscles for the last 7 days; JeFit's map also shows, per muscle, how
+   recovered it is now and the time until it is "ready", from logs alone
+   with no published method (both verified on the official pages,
+   2026-12-18). The shading is useful; the recovery state conflicts with
+   AGENTS rule 6. Honest variant: shade by hard sets this week (direct 1,
+   indirect 0.5) with the number on tap, plus "last trained N days ago".
 5. **Progression for 1.1 has a clear, simple reference.** Hevy Trainer
-   (Pro, 2026) uses rep-range (double) progression and a scheduled deload
-   every 6 weeks at −40 % load; Boostcamp uses %1RM sets computed from entered
-   maxes and rounded to plate steps, with repeating or periodised weeks;
-   SmartGym lets users stop the trainer from swapping exercises. These all map
-   onto D14's 1.1 plan; deloads must stay labelled low-evidence heuristics.
+   (Pro, 2026) raises the load (or reps, for reps-only exercises) once every
+   set of a workout reaches the top of its rep range, lowers it when every
+   set falls below the bottom, and flags a plateau after 2 (beginner) or 4
+   (intermediate / advanced) workouts without an increase and with no e1RM
+   gain (verified on help.hevyapp.com, 2026-12-18). Correction: the
+   "deload every 6 weeks at −40 % load" in our first draft is not on any
+   official page we could read; a Hevy blog page surfaced by search says
+   deload weeks can be scheduled after each 6-week block, and the help
+   centre documents exercise rotation about every 6 weeks ("Program
+   Variety"). Treat the −40 % figure as unverified. Boostcamp computes %1RM
+   sets from entered maxes, with repeating or periodised weeks; SmartGym and
+   Hevy Trainer let users keep exercises fixed. These all map onto D14's 1.1
+   plan; deloads must stay labelled low-evidence heuristics.
 6. **Separate "record" from "PR" to avoid noise.** Hevy shows a live banner
    and a medal only for headline PRs (heaviest, e1RM, best volume) and keeps
    "best load for N reps" as quieter set records. Our M3c logger flags every
    beaten record the same way.
 7. **Scores and ranks are the industry norm and conflict with rule 6.**
    Caliber Strength Score (100–600 tiers), Liftoff ranks (Wood→Olympian, 1–1000
-   per set), Boostcamp Strength Score and JeFit NSPI (0–100) are all opaque
-   composite scores; Liftoff's main complaint is that users cannot see the
-   formula. Honest variant: e1RM change versus the user's own 8-week baseline,
-   optionally e1RM ÷ trend bodyweight with the formula shown.
-8. **"Offline, minimal, no social" is a real niche.** Gym Rat (Czech, iPhone)
-   sells exactly that; LifeApp and the r/Hevy thread show people who use Hevy
-   only as a logger and ignore the feed. This supports our local-first stance.
-9. **Watch apps are a gap we cannot close as a PWA.** Strong, Hevy, SmartGym
-   and Motra all lean on Apple Watch (logging, heart rate, auto rep counting).
+   per set), Boostcamp Strength Score, JeFit NSPI (0–100) and Hevy's
+   per-lift "Strength Level" against other users are all opaque scores or
+   comparisons (Caliber at least publishes the outline: weekly e1RM per
+   muscle group, scaled by body weight, age and sex); Liftoff's main
+   complaint is that users cannot see the formula. Honest variant: e1RM
+   change versus the user's own 8-week baseline, optionally e1RM ÷ trend
+   bodyweight with the formula shown.
+8. **"Offline, minimal, no social" is a real niche.** Gym Rat (Czech, iOS and
+   Android) sells exactly that: no ads, no feed, works offline; store
+   reviewers also use Hevy only as a logger and ignore its feed. LifeApp
+   shows the opposite direction (training inside a day planner) and also
+   keeps data on device or in iCloud. Both support our local-first stance.
+9. **Watch apps are a gap we cannot close as a PWA.** Strong, Hevy, SmartGym,
+   Gym Rat, LifeApp and Motra all lean on Apple Watch (logging, heart rate,
+   auto rep counting).
    A PWA cannot run on watchOS; anything here needs a native wrapper and is
    out of scope (wearable APIs). Hevy's best-known timer complaint (no sound
    when the app is in the background) also applies to us on iOS.
@@ -78,17 +108,19 @@ therefore thinner than hoped and comes mostly from store reviews.
 | Previous-session values while logging | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes (prefill) |
 | e1RM chart | yes (formula not stated) | yes (Brzycki, Pro) | Pro | via rank | yes | yes | unclear | via score | unclear | yes, with range |
 | Live PR banner | yes (opt-in) | records list | Pro records | rank-up | unclear | unclear | PR list | unclear | unclear | "record" tag |
-| Muscle map | 7-day heatmap | no | Pro muscle tracker | onboarding only | no | BodyMap + recovery % | no | Strength Balance | "recovery %" | no (table) |
-| Sets per muscle chart | yes (free 3 months) | no | Pro | unclear | no | yes | no | no | no | yes (8 weeks) |
+| Muscle map | 7-day heatmap | no | Pro muscle tracker | onboarding only | no | BodyMap + recovery map | yes | Strength Balance | "recovery %" | no (table) |
+| Sets per muscle chart | yes (free 3 months) | no | Pro | unclear | no | yes | unclear | no | no | yes (8 weeks) |
 | Warm-up calculator | yes | yes (Pro) | no | no | stretches | unclear | no | no | no | no |
 | Plate calculator | yes | yes (Pro) | 10 free uses | no | unclear | unclear | no | no | no | no |
-| Programme / progression engine | Trainer (Pro) | no | %1RM builder, auto (Pro) | no | Smart Trainer | AI overload (Elite) | plans (Premium) | human coach (paid) | AI weights | 1.1 |
-| Composite score / rank | no | no | Strength Score | ranks | no | NSPI | no | Strength Score | no | no (rule 6) |
-| Watch app | Apple + Wear OS | Apple | unclear | no | Apple, standalone | yes | no | unclear | Apple, auto reps | no (PWA) |
+| Programme / progression engine | Trainer (Pro) | no | %1RM builder, auto (Pro) | no | Smart Trainer | AI overload (Elite) | 23 programmes | human coach (paid) | AI weights | 1.1 |
+| Composite score / rank | Strength Level (some lifts) | no | Strength Score | ranks | no | NSPI | no | Strength Score | no | no (rule 6) |
+| Watch app | Apple + Wear OS | Apple | unclear | no | Apple, standalone | yes | Apple | unclear | Apple, auto reps | no (PWA) |
 | Social / backend needed | feed, follows | no | community | leaderboards | Strava | community | no | coaching | account | none |
-| CSV export | yes (free) | yes | unclear | unclear | unclear | unclear | unclear | unclear | unclear | JSON + CSV |
+| CSV export | yes (free) | yes | unclear | unclear | unclear | unclear | unclear | unclear | yes (in-app export) | JSON + CSV |
 
-"unclear" means the sources found did not say.
+"unclear" means the sources found did not say. LifeApp (not in the table)
+has set logging, a muscle-fatigue map, an Apple Watch app and PDF/CSV export
+of strength workouts.
 
 ## Apps
 
@@ -108,25 +140,59 @@ therefore thinner than hoped and comes mostly from store reviews.
   - Exercise detail: chart plus a records list (heaviest load, e1RM, best set
     volume, session volume, total reps); tap a record to re-plot it. A
     separate "set records" table holds the best load for each rep count.
-    History tab lists every session of that exercise.
-  - Statistics tab: a 7-day body heatmap (trained muscles shaded, blue in
-    their marketing), sets per muscle group by week, month or year, and a
-    period-comparison muscle distribution chart with workouts, duration,
-    volume and sets.
+    History tab lists every session of that exercise. Duration exercises
+    such as planks chart "best time" as their only record; cardio exercises
+    show best pace, longest distance and longest time; for some lifts a
+    "Strength Level" places the user from Beginner to Elite against Hevy
+    users of the same bodyweight, age and sex (verified on
+    help.hevyapp.com, 2026-12-18).
+  - Statistics tab (verified on help.hevyapp.com, 2026-12-18): a "last 7
+    days" body graph (heat map of trained muscles plus the number of
+    workouts) at the top; set count per muscle group by week, month or year;
+    a muscle-distribution chart comparing a period with the one before; a
+    weekly body diagram with trained areas highlighted in blue; most-logged
+    exercises; a monthly report for the last completed month only.
   - Live PR notification (opt-in in Settings → Workouts): a banner when a
     ticked set beats a PR, then a medal on that set and in the saved workout.
     Set records do not trigger the banner.
-  - Percentage warm-up calculator (method editable, plate rounding for
-    barbell lifts); plate calculator.
-  - Bodyweight handling: bodyweight, assisted and weighted-bodyweight types;
-    library exercises add the user's entered bodyweight to volume, custom
-    ones never do, and with no bodyweight entered there is no volume.
-  - Hevy Trainer (Pro, February 2026): onboarding asks goal, experience,
-    equipment, frequency, session length and muscle emphasis, then builds a
-    programme with sets, rep ranges, rest and starting loads. Load goes up only
-    when all sets reach the top of the rep range; a deload every 6 weeks drops
-    suggested loads by 40 % with sets and reps unchanged. Hevy says the
-    generator is an algorithm, not AI.
+  - Warm-up calculator (verified on help.hevyapp.com, 2026-12-18): switched
+    on in workout settings; the "warm-up method" is a list of sets, each a
+    percentage of the working load and a rep count, which the user can edit,
+    add or remove; separate rounding steps for plate-loaded and dumbbell
+    lifts; inserted from an exercise's menu by typing the target load.
+  - Plate calculator (verified on help.hevyapp.com, 2026-12-18): switched on
+    in workout settings; a "Calculator" button appears above the keyboard
+    when typing a barbell load; the user picks the plates and bar available
+    (custom bar and plate sizes can be added); if the target cannot be built
+    it shows the closest reachable load.
+  - Bodyweight handling (verified on help.hevyapp.com, 2026-12-18): three
+    types. Bodyweight: library exercises that move the whole body (pull-up,
+    chin-up, dip, handstand push-up) count reps × bodyweight; push-ups and
+    other partial-bodyweight moves do not. Assisted: bodyweight − assistance.
+    Weighted: bodyweight + added load, but only for whole-body exercises;
+    for weighted push-ups or sit-ups only the added load counts. Custom
+    exercises never include bodyweight. Bodyweight comes from Measurements
+    or an "update bodyweight" action during the workout; with none entered
+    it is left out. Record types differ by kind (bodyweight: best set and
+    most session reps; assisted: most reps; weighted: heaviest added load
+    and best set volume).
+  - Hevy Trainer (Pro, 2026): onboarding asks eleven questions (goal,
+    experience, sex, birth date, weight, height, equipment, weekly
+    frequency, cardio yes/no, session length, focus muscle group), then
+    builds a programme with sets, rep ranges, rest and starting loads. Hevy
+    says the generator is an algorithm, not AI. Progression (verified on
+    help.hevyapp.com, 2026-12-18): load (or reps, for reps-only exercises)
+    goes up once every set of a workout reaches the top of the rep range,
+    and goes down when every set falls below the bottom; a plateau flag
+    appears after 2 workouts (beginners) or 4 (intermediate / advanced)
+    without an increase and with no e1RM gain. Automatic progression works
+    only inside Trainer, not for the user's own routines. Settings include
+    equipment with the user's own dumbbell, plate and bar weights, rest
+    length bands, excluded exercises and "Program Variety" (exercises kept,
+    rotated about every 6 weeks, or weekly). Deloads: a Hevy blog page
+    surfaced by search says deload weeks can be scheduled after each 6-week
+    block; the "−40 % load" in our first draft could not be found on any
+    official page we could read and is treated as unverified.
   - Apple Watch: routines synced to the watch, set logging, heart rate,
     complications; Wear OS can log sets but not create routines.
   - Free CSV export of workouts and measurements.
@@ -165,23 +231,29 @@ therefore thinner than hoped and comes mostly from store reviews.
 | Bodyweight lifts take the morning weight trend as load (`estimated`), so pull-ups get volume and e1RM | Strength + Energy | S–M | fits; closes an M3c "not done" item |
 | Notes pinned to exercise, routine item or one workout | Strength | S | fits |
 | Per-set rest presets (e.g. longer after the top set) | Strength | S | needs owner decision (D27 has routine item > exercise > default) |
-| Rep-range progression suggestion for 1.1, "all sets at top of range → add one load step" | Strength | M | fits D14 1.1; label low |
-| Scheduled deload every N weeks at −X % | Strength | M | needs owner decision; only as a labelled low-evidence heuristic (D14) |
+| Rep-range progression suggestion for 1.1, "all sets at top of range → add one load step; all below bottom → step back", plus a plateau flag | Strength | M | fits D14 1.1; label low |
+| Scheduled deload every N weeks at −X % (Hevy's exact rule unverified) | Strength | M | needs owner decision; only as a labelled low-evidence heuristic (D14) |
+| "Strength Level" vs other users | Strength | M | conflicts: population comparison of unknown basis (rule 6); own-baseline trend instead |
 | Social feed, follows, share cards | — | L | conflicts: social/backend out of scope (rule 8) |
 | Watch app | — | L | conflicts: needs native app and wearable integration (out of scope) |
 
 - **Sources**:
+  - https://help.hevyapp.com/hc/en-us/articles/34518876511383-How-to-use-the-Plate-Calculator-Logging-and-Adding-Custom-Plates-and-Bars (read 2026-12-18)
+  - https://help.hevyapp.com/hc/en-us/articles/44098622782487-Bodyweight-Exercises-in-Hevy-Bodyweight-vs-Assisted-vs-Weighted (read 2026-12-18)
+  - https://help.hevyapp.com/hc/en-us/articles/45793537203991-How-does-progressive-overload-work-in-Hevy-Trainer (read 2026-12-18)
+  - https://help.hevyapp.com/hc/en-us/articles/43572343844247-How-Hevy-Trainer-Settings-Work (read 2026-12-18)
+  - https://www.hevyapp.com/?p=18191 (deload scheduling, via search summary only)
   - https://www.hevyapp.com/hevy-pricing-comparison/
   - https://aitoolsbakery.com/blog/hevy-review/
   - https://repreturn.com/hevy-app-review/
-  - https://help.hevyapp.com/hc/en-us/articles/35702030346903-Hevy-Statistics-Explained-Track-Your-Training-Progress-and-Muscle-Growth
+  - https://help.hevyapp.com/hc/en-us/articles/35702030346903-Hevy-Statistics-Explained-Track-Your-Training-Progress-and-Muscle-Growth (read 2026-12-18)
   - https://www.hevyapp.com/features/muscle-group-workout-chart/
-  - https://help.hevyapp.com/hc/en-us/articles/35382889578135-Exercise-Performance-Tracking-in-Library-Weight-Bodyweight-Cardio-and-Duration-Based-Exercises
+  - https://help.hevyapp.com/hc/en-us/articles/35382889578135-Exercise-Performance-Tracking-in-Library-Weight-Bodyweight-Cardio-and-Duration-Based-Exercises (read 2026-12-18)
   - https://help.hevyapp.com/hc/en-us/articles/38279531346455-Set-Records-vs-Personal-Records
   - https://help.hevyapp.com/hc/en-us/articles/36012016405655-Hevy-Live-PR-Notifications-Get-Instant-Updates-on-Your-Best-Lifts
-  - https://help.hevyapp.com/hc/en-us/articles/35650921359639-How-to-Use-the-Warm-Up-Calculator-for-Percentage-Based-Warm-Up-Sets
-  - https://help.hevyapp.com/hc/en-us/articles/38387131819799-Weighted-Bodyweight-Exercises-Is-Bodyweight-Included-in-Volume
-  - https://help.hevyapp.com/hc/en-us/articles/38385724273047-Hevy-Trainer-Explained-How-It-Builds-Your-Workout-Program
+  - https://help.hevyapp.com/hc/en-us/articles/35650921359639-How-to-Use-the-Warm-Up-Calculator-for-Percentage-Based-Warm-Up-Sets (read 2026-12-18)
+  - https://help.hevyapp.com/hc/en-us/articles/38387131819799-Weighted-Bodyweight-Exercises-Is-Bodyweight-Included-in-Volume (read 2026-12-18)
+  - https://help.hevyapp.com/hc/en-us/articles/38385724273047-Hevy-Trainer-Explained-How-It-Builds-Your-Workout-Program (read 2026-12-18)
   - https://www.hevyapp.com/features/hevy-trainer/
   - https://www.hevyapp.com/community-updates/july-26/
   - https://www.hevyapp.com/community-updates/october-26/
@@ -243,13 +315,22 @@ therefore thinner than hoped and comes mostly from store reviews.
 - **Use case & user**: intermediate lifters who want to run a known
   programme (powerlifting, hypertrophy, coach-written) without a spreadsheet.
 - **Core features**:
-  - Programme builder: up to 18 weeks, 7 days a week; intensity as RPE, RPE
-    range or %1RM; "repeating weeks" (one weekly template) or "periodised
-    weeks" (each week written separately).
-  - Weights for % sets are computed from the maxes the user enters and
-    rounded to a loadable step (the example rounds to 5 lb).
-  - Auto Progression (Pro): updates targets between sessions from what was
-    actually lifted; rep ranges for accessories, % for main lifts.
+  - Programme builder (verified on www.boostcamp.app, page updated October
+    2026): free with no cap on programmes (free tier: 1 single-workout
+    template, 3 custom exercises); up to 18 weeks, 7 days a week; set
+    targets as reps, rep range, rep max, AMRAP, time or time range;
+    intensity as RPE (6–10), RPE range or %1RM (on programme days);
+    "repeating weeks" (one weekly template) or "periodised weeks" (each
+    week written separately); supersets, duplicate week or day, phase
+    titles; the web builder can import a programme from a spreadsheet.
+  - Weights for % sets are computed from the 1RM the user enters at
+    programme start. Correction: the official worked example (70–85 % of a
+    300 lb squat) uses loads that are already 5 lb multiples, so the page
+    does not actually say how rounding works; our earlier "rounded to 5 lb"
+    was an inference.
+  - Auto Progression (Pro): suggests weights for rep-range sets from what
+    was actually lifted; the builder page recommends %1RM for main lifts and
+    rep ranges for accessories.
   - RPE/RIR stored per set with block averages; auto rest timer per exercise;
     weekly report; Strength Score; plate calculator (10 free uses);
     community feed added later.
@@ -269,8 +350,8 @@ therefore thinner than hoped and comes mostly from store reviews.
 | Programme marketplace and community | — | L | conflicts: social/backend; also copyright of coach programmes |
 
 - **Sources**:
+  - https://www.boostcamp.app/features/program-builder (read 2026-12-18)
   - https://boostcamp.app/features
-  - https://www.boostcamp.app/features/program-builder
   - https://www.boostcamp.app/features/rest-timer
   - https://www.boostcamp.app/features/rpe-logging
   - https://www.garagegymreviews.com/boostcamp-review
@@ -390,9 +471,14 @@ therefore thinner than hoped and comes mostly from store reviews.
   - Library of 1,300–1,400+ exercises mapped to 10 muscle groups and 38
     muscles, filterable by body part, equipment and training type; HD demo
     videos playable from inside a workout.
-  - Muscle recovery chart (Progress → Body): muscles shaded by how recently
-    they were trained, each with a recovery rate and time, computed from logs
-    only; free.
+  - Muscle recovery chart (Progress → Body; verified on www.jefit.com,
+    2026-12-18): a full-body map, dark for recently trained muscles and
+    light for recovered ones; each muscle shows a "recovery rate" (how
+    recovered it is now) and a recovery time until it is "ready"; computed
+    only from logged workouts (how hard each muscle was trained and how long
+    ago, via the exercise-to-muscle mapping); included in every account.
+    Instant Workouts and the Adaptive Plan use it by default to favour
+    "recovered" muscles. No method or evidence is published.
   - BodyMap: what a workout actually trained; basic on the workout summary,
     interactive with percentage breakdowns in Elite.
   - Progressive Overload System (staged rollout): suggests next load and reps
@@ -417,7 +503,7 @@ therefore thinner than hoped and comes mostly from store reviews.
 
 - **Sources**:
   - https://www.jefit.com/features/bodymap
-  - https://www.jefit.com/features/muscle-recovery
+  - https://www.jefit.com/features/muscle-recovery (read 2026-12-18)
   - https://www.jefit.com/features/exercise-library
   - https://www.jefit.com/blog/introducing-bodymap-a-smarter-way-to-visualize-your-training
   - https://www.jefit.com/post/127726529/here-we-go-another-crap-introduced-by-jefit-recently-so-called-body-map-how-is
@@ -428,29 +514,39 @@ therefore thinner than hoped and comes mostly from store reviews.
 
 ### Gym Rat (Czech)
 
-- **What it is**: *GymRat App* for iPhone (iOS 17.6+) by SudeTech Studio
-  s.r.o. (Czech company); legal links on the store page point to
-  gymrat-app.com, which matches Kuba's link. Free with Premium (about USD 5 a
-  month, 20 per three months, 35 a year). Store privacy label says no data
-  collected. Too few ratings to show a score. Confidence it is the right app:
-  high.
+- **What it is**: *GymRat* workout log by SudeTech Studio s.r.o. (Czech
+  company); gymrat-app.com matches Kuba's link. Now on iOS and Android
+  (site, 2026-12-18), with an Apple Watch app; site in 15 languages
+  including Czech and Slovak. Free with Premium (store: about USD 5 a month,
+  20 per three months, 35 a year). Store privacy label says no data
+  collected. Confidence it is the right app: high.
 - **Use case & user**: lifters tired of cluttered, social-style fitness apps
   who want a quiet, offline log.
-- **Core features**: log sets, reps and load; last session's values shown
-  before each set; PRs, volume trends and weight history charts that show
-  progress or stalls; works fully offline. Premium: unlimited custom
-  exercises and templates, unlimited history, training plans, statistics.
-- **UI & interaction**: positioned as minimalist and distraction-free; no
-  further UI detail found (the website was not reachable).
+- **Core features** (gymrat-app.com, read 2026-12-18): log sets, reps and
+  load; full history of an exercise one tap away; a per-set intensity mark
+  on a five-step letter scale (easy, medium, medium-plus, hard, failure)
+  that also separates warm-ups from working sets; each set shows whether
+  you beat last time (for example +2.5 kg or +2 reps); muscle map and
+  statistics; 152 exercises with video, description and muscles worked; 23
+  ready programmes (beginner to advanced); works offline and on the watch;
+  no ads and no feed. Premium: unlimited custom exercises and templates,
+  unlimited history, plans, statistics.
+- **UI & interaction**: minimalist logging table (set number, kg, reps,
+  intensity letter, tick), a rest countdown and a "next set" button, notes
+  per set; progress shown as small deltas next to each set rather than as
+  charts first.
 - **Strengths / complaints**: none published yet.
 - **Ideas for us**:
 
 | Idea | Pillar | Effort | Fit |
 | --- | --- | --- | --- |
 | Local, offline, no-account positioning and copy | Cross-cutting | S | fits; it is our design already (D2) |
+| "vs last time" delta next to each set while logging (+2.5 kg, +2 reps, or same) | Strength | S | fits; pure comparison with the prefilled previous set |
+| One-tap effort letters as a fast alternative input that maps to an RIR band (e.g. hard ≈ RIR 1–2, failure = RIR 0) | Strength | S | needs owner decision: the mapping is a convention (`low`), and we already log RIR/RPE |
 | Czech localisation of exercise names later | Cross-cutting | M | needs owner decision (style rule: UI strings in English) |
 
 - **Sources**:
+  - https://gymrat-app.com (read 2026-12-18)
   - https://apps.apple.com/app/id6755660742
   - https://chrome-stats.com/d/id6755660742
 
@@ -462,11 +558,17 @@ therefore thinner than hoped and comes mostly from store reviews.
   "Premium" far higher) with nutrition targets and form-video review.
 - **Use case & user**: beginners and intermediates who want structure; the
   paid side is a coaching service delivered through the app.
-- **Core features**: Strength Score from 100 to 600 in five levels up to
-  "Elite", built from five muscle-group sub-scores (legs, chest, back,
-  shoulders, arms) weighted by the body mass each represents, based on
-  strength relative to body size, age and sex; Strength Balance shows how even
-  the sub-scores are; both recomputed weekly (Sunday). Body-composition
+- **Core features**: Strength Score (verified on caliberstrong.com,
+  2026-12-18): five levels from 100–200 (beginner) to 500–600 (elite). Each
+  week the app takes that week's e1RMs per muscle group (some groups split
+  further, e.g. quads and hamstrings), applies a multiplier based on that
+  week's scale weight, places each group in a level, and combines the five
+  group sub-scores (legs, chest, back, shoulders, arms per the support
+  guide) weighted by body mass; age and sex are also factored in. First
+  computed on the first Sunday or Monday after logging starts (calendar
+  setting), then weekly. Strength Balance uses the same method to show how
+  even the groups are. The company frames it as relative strength that
+  should rise whether the goal is fat loss or muscle gain. Body-composition
   tracking; coach chat and plan changes in paid tiers.
 - **UI & interaction**: weekly score card as the main progress view;
   tutorials per exercise.
@@ -484,6 +586,8 @@ therefore thinner than hoped and comes mostly from store reviews.
 | Human coaching, form review | — | L | conflicts: backend, accounts |
 
 - **Sources**:
+  - https://caliberstrong.com/blog/introducing-strength-score/ (read 2026-12-18)
+  - https://caliberstrong.com/workout-app/ (read 2026-12-18)
   - https://apps.apple.com/us/app/caliber/id1482405410
   - https://caliberstrong.freshdesk.com/support/solutions/articles/48001257574-strength-score-user-guide
   - https://www.garagegymreviews.com/caliber-app-review
@@ -494,64 +598,113 @@ therefore thinner than hoped and comes mostly from store reviews.
 
 ### Motra (formerly Train Fitness)
 
-- **What it is**: Apple Watch (Series 4+) and iPhone app that recognises
-  exercises and counts sets and reps from wrist motion (470+ exercise types
-  claimed), plus AI-generated workouts and "Smart Weights" suggestions.
-  WHOOP announced on 2026-12-01 that it had bought Motra; the technology
-  becomes WHOOP "MotionTrace" (February 2027). Motra stops selling and
-  renewing subscriptions on 2027-01-01 and leaves the App Store on
-  2027-03-31.
+- **What it is**: Apple Watch (Series 4+) and iPhone app from Toronto that
+  recognises exercises and counts sets and reps from the watch's motion
+  sensors (470+ exercises claimed, under a patented method it calls Neural
+  Kinetic Profiling), plus AI-generated workouts and suggested weights.
+  Subscription (Pro).
+- **WHOOP acquisition and shutdown** (verified on www.motra.com/whoop,
+  2026-12-18): the official site confirms that WHOOP has acquired Motra
+  ("earlier this year"; the page gives no exact date; 2026-12-01 is the
+  date of the TechCrunch report, not of the deal). The official timeline:
+  - 2027-01-01: Motra subscriptions stop being sold or renewed (Pro keeps
+    working until the current period ends or 2027-03-31, whichever is
+    first).
+  - 2027-02-01: a new workout experience built on Motra's technology
+    launches in the WHOOP app; it needs a WHOOP device and membership and
+    will not be available on Apple Watch.
+  - 2027-03-31: the Motra app is removed from the App Store.
+  - Users can export their workout history at any time from the app
+    (You → Settings → Export Workout data); a transfer path to WHOOP is
+    promised. The name "MotionTrace" appears only in press coverage, not on
+    the official page.
 - **Use case & user**: Apple Watch owners who want logging without tapping.
-- **Core features**: automatic rep and exercise detection; plans generated
-  from goals and "recovery"; templates show a recovery percentage; streak
-  widgets on the watch.
+- **Core features** (www.motra.com, 2026-12-18): automatic exercise
+  detection and rep counting for bodyweight, barbell, dumbbell, kettlebell
+  and cable work; AI-generated routines from past sessions, "recovery" and
+  goals; "smart recovery insights" with template match scores that target
+  muscle groups "at their optimal time"; per-workout weight suggestions
+  from measured acceleration, velocity and tempo; community feed; streak
+  widgets on the watch; Apple Health logging.
 - **UI & interaction**: almost no manual entry during a set; the watch is
-  the primary screen.
-- **Strengths / complaints**: no independent reviews found; the app is being
-  shut down.
+  the primary screen; the phone shows a per-set motion profile.
+- **Strengths / complaints**: store quotes on the site praise detection
+  accuracy; no independent accuracy test found; the app is being shut down.
 - **Ideas for us**:
 
 | Idea | Pillar | Effort | Fit |
 | --- | --- | --- | --- |
-| Automatic rep counting | — | L | conflicts: wearable integration out of scope for 1.0; PWA cannot read watch motion |
-| Recovery percentage on routines | Recovery | M | conflicts: rule 6; honest variant is the per-muscle "last trained / sets this week" line |
-| Lesson: products tied to a vendor can disappear; keep exports first-class | Cross-cutting | S | fits (D4, D23) |
+| Automatic rep counting, bar-speed / tempo measurement | — | L | conflicts: wearable integration out of scope for 1.0; a PWA cannot read watch motion |
+| Recovery percentage on routines, "optimal time" for a muscle | Recovery | M | conflicts: rule 6; honest variant is the per-muscle "last trained / hard sets this week" line |
+| Import a Motra export file | Strength | S–M | needs owner decision: only if Kuba used Motra; format unknown until a real export is seen |
+| Lesson: products tied to a vendor can disappear (Motra users must move to WHOOP hardware or export); keep exports first-class | Cross-cutting | S | fits (D4, D23) |
 
 - **Sources**:
+  - https://www.motra.com (read 2026-12-18)
+  - https://www.motra.com/whoop (read 2026-12-18)
   - https://apps.apple.com/us/app/motra-formerly-train-fitness/id1548577496
   - https://techcrunch.com/2026/12/01/whoops-fitness-bands-can-now-detect-strength-exercises-automatically/
   - https://the5krunner.com/2026/10/29/whoop-motra-apple-watch/
   - https://athletechnews.com/whoop-acquires-motra-startup-that-uses-ai-to-automatically-track-strength-training/
-  - https://insider.fitt.co/press-release/riven-turns-the-apple-watch-into-an-automatic-strength-tracker/
 
-### LifeApp: Fitness & Planner (identity uncertain)
+### LifeApp: Fitness & Planner
 
-- **What it is**: best match is *LifeApp: Habit, Calendar, Todo* (App Store,
-  iPhone/iPad, by an independent developer; Product Hunt launch January 2026;
-  free, no ads, says it collects no data). A later update "revamped the
-  design and workout tracking"; the store subtitle may have changed to the
-  name Kuba saw. Confidence: medium. The r/Hevy thread could not be read; its
-  title says the poster does not use Hevy's social side, and similar store
-  reviews say the same.
-- **Use case & user**: people who want training inside a daily planner:
-  tasks, calendar (Apple, Google, Outlook), habits and workouts in one place.
-- **Core features**: to-dos, calendar sync, habit tracking, workout logging
-  with Apple Health sync.
-- **UI & interaction**: single planner timeline where workouts sit next to
-  meetings and habits. No detailed logging UI found.
-- **Strengths / complaints**: only 7 store ratings (5.0); no complaints
-  found.
+- **What it is** (confirmed by Kuba's link, read 2026-12-18):
+  *LifeApp: Fitness & Planner* (App Store id 1631700722), an all-in-one
+  planner with built-in workout tracking by an independent developer
+  (Charles Oxendine, oxtech.dev). iPhone, iPad, Apple-silicon Mac and Apple
+  Watch; listed under Productivity. Free; paid options are described as
+  cosmetic (the CZ store lists a yearly in-app purchase at 419 Kč). Too few
+  ratings to show a score. Very active: several releases a month in 2026,
+  latest 1.7.10 (December 2026). The earlier guesses (a habit/calendar app
+  of the same name, an r/Hevy connection) are superseded.
+- **Use case & user**: people who want tasks, calendar, habits, notes and
+  training in one app, with the day's workout sitting next to meetings.
+- **Core features** (listing and release notes):
+  - Strength logging: lifts, reps and load; supersets and exercise demo
+    animations (December 2026); rest timer; timed exercises as well as
+    weighted ones (June 2026); separate stats for each hand on one-arm
+    lifts; favourite lifts pinned in Insights.
+  - Bodyweight exercises use the logged body weight, and no load needs to be
+    typed for them (February 2026).
+  - Training Plans (formerly Routines): pick a training archetype, plan the
+    week, generate a workout for today's muscles and tweak it; presets,
+    running and cardio days, two sessions a day, and partial credit for a
+    half-finished day (October 2026); plan streaks.
+  - A muscle fatigue map, also as a home-screen widget.
+  - Runs, walks, rides and other workouts read automatically from Apple
+    Health (Apple Watch, Garmin, Fitbit) or logged by hand; weekly
+    summaries; body weight tracking with progress photos and a goal;
+    "fatigue" monitoring.
+  - Watch app: pause workouts, tick sets, edit load and reps.
+  - Export strength workouts as PDF or CSV; upload strength workouts to
+    Strava with total load, sets and muscle groups.
+  - Planner side: tasks with subtasks, recurring tasks and tags, habits,
+    rich-text notes (PDF export), calendar sync (Apple, Google, Outlook).
+  - Privacy as stated: data on device or synced through iCloud; a November
+    2026 release moved sync to the developer's own end-to-end encrypted
+    servers; the privacy label lists name, email and a user ID as linked
+    data. No ads.
+- **UI & interaction**: a home dashboard and a fitness page built from a
+  drag-and-resize widget grid; reorderable tab bar; every feature can be
+  switched off; scrubbing on weight and activity charts; redesigned workout
+  summary (October 2026).
+- **Strengths / complaints**: no reviews yet; the pace of releases suggests
+  a responsive solo developer.
 - **Ideas for us**:
 
 | Idea | Pillar | Effort | Fit |
 | --- | --- | --- | --- |
 | Show planned and done workouts on the M5 24h timeline / Today view next to meals, caffeine and sleep | Cross-cutting | S–M | fits M5 |
-| Calendar sync | — | L | conflicts: external accounts/APIs (out of scope) |
+| Partial credit for a half-finished planned session (adherence shown as done sets / planned sets) | Strength | S | fits 1.1 planning; descriptive only |
+| Per-side values for one-arm or one-leg sets (left / right) | Strength | M | needs owner decision: storage change (rule 9); useful for imbalance tracking |
+| Pillars or modules that can be hidden from the navigation | Cross-cutting | S | needs owner decision; single user, so low priority |
+| Muscle "fatigue" map | Recovery | M | conflicts: rule 6 unless shown as hard sets this week / days since last trained |
+| Calendar sync, Strava upload, own sync servers | — | L | conflicts: external accounts/APIs and backend (out of scope) |
 
 - **Sources**:
-  - https://apps.apple.com/app/id1631700722
-  - https://www.producthunt.com/products/lifeapp
-  - https://apps.apple.com/app/id1458862350 (store reviews on Hevy's social side)
+  - https://apps.apple.com/cz/app/lifeapp-fitness-planner/id1631700722 (read 2026-12-18)
+  - https://apps.apple.com/cz/app/lifeapp-fitness-planner/id1631700722?l=cs (read 2026-12-18)
 
 ### Hevy Dashboard (open source)
 
@@ -610,16 +763,23 @@ therefore thinner than hoped and comes mostly from store reviews.
   apps found shows a range or says which sets were excluded. Our range band,
   hollow low-confidence points and "≥" lower bounds are a real differentiator;
   keep them when adding metric chips.
-- **Deloads.** Only Hevy Trainer documents a rule (every 6 weeks, −40 %
-  load, same sets and reps); Boostcamp's programmes include deload weeks
-  written by coaches. No app cites evidence for the timing. For us: deloads
-  stay a 1.1 suggestion labelled `low` (D14), triggered by a stall flag or by
-  the user, not by a calendar rule presented as necessary.
-- **Onboarding.** Range from none (Strong, Gym Rat) to long quizzes before a
-  paywall (Liftoff). Hevy Trainer's six questions (goal, experience,
-  equipment, frequency, session length, emphasis) are a reasonable minimum
-  for any 1.1 programme generator. We have no paywall and one user, so
-  onboarding should stay a short profile plus seed library.
+- **Deloads.** No official page we could read states a deload rule. A Hevy
+  blog page (search summary only) says Hevy Trainer can schedule deload
+  weeks after each 6-week block; the −40 % figure from our first draft is
+  unverified. Hevy does document a plateau flag (no increase for 2 or 4
+  workouts and no e1RM gain) and a step back when all sets miss the bottom
+  of the range. Boostcamp leaves deload weeks to programme authors. No app
+  cites evidence for the timing. For us: deloads stay a 1.1 suggestion
+  labelled `low` (D14), triggered by a stall flag or by the user, not by a
+  calendar rule presented as necessary.
+- **Onboarding.** Range from none (Strong) to long quizzes before a
+  paywall (Liftoff). Hevy Trainer asks eleven questions (goal, experience,
+  sex, birth date, weight, height, equipment, frequency, cardio, session
+  length, focus muscle group; verified on help.hevyapp.com, 2026-12-18); we
+  already hold sex, age, weight and height in the profile, so a 1.1
+  programme generator would need only the training ones. We have no paywall
+  and one user, so onboarding should stay a short profile plus seed
+  library.
 - **Exercise media.** JeFit (HD videos), Caliber (tutorials), Liftoff
   (muscle-highlight animation) and Hevy (exercise preview videos mentioned as
   coming in its October 2026 community update; not confirmed shipped)
@@ -628,7 +788,8 @@ therefore thinner than hoped and comes mostly from store reviews.
 - **Needs social or backend (out of scope).** Hevy feed and follows, Hevy
   Coach, Liftoff leaderboards, Boostcamp community and programme sharing,
   Caliber coaching, JeFit community, SmartGym Strava sync, LifeApp calendar
-  sync, all watch apps and Motra rep detection.
+  and Strava sync, all watch apps and Motra rep detection (which moves to
+  WHOOP hardware in 2027).
 
 ## Ideas ranked
 
@@ -647,12 +808,14 @@ therefore thinner than hoped and comes mostly from store reviews.
 6. **PR vs set-record tiers with a banner at ✓ and a finish summary**
    (Strength, S): less noise, more reward for real PRs.
 7. **Rep-range (double) progression suggestions, exercises fixed by default**
-   (Strength, M, 1.1): Hevy Trainer and SmartGym show the simplest workable
-   rule; evidence `low`.
+   (Strength, M, 1.1): Hevy Trainer's documented rule (up when all sets top
+   the range, down when all miss the bottom, plateau flag) is the simplest
+   workable reference; evidence `low`.
 8. **%e1RM / RIR routine targets rounded to loadable steps** (Strength, M,
    1.1): Boostcamp's builder in our terms, showing inherited uncertainty.
-9. **Monthly summary page and sortable exercise list** (Strength, S): Hevy
-   Dashboard shows this is what free users miss.
+9. **Monthly summary page, sortable exercise list and "vs last time"
+   deltas per set** (Strength, S): Hevy Dashboard shows what free users
+   miss; Gym Rat shows progress as a delta next to every set.
 10. **Own-baseline strength trend instead of ranks/scores** (Strength, S):
     "bench e1RM +4 % (range +1 to +7 %) vs 8 weeks ago" answers the same
     question as Caliber/Liftoff scores without rule-6 conflict.
@@ -662,21 +825,26 @@ therefore thinner than hoped and comes mostly from store reviews.
 1. **Rep Up**: the Apple Watch rep counter (*Rep Up for Watch*) or the
    Android *RepUp* progression tracker? Best guess the watch app (low
    confidence).
-2. **LifeApp**: is it *LifeApp: Habit, Calendar, Todo* (planner with workout
-   tracking)? Medium confidence; the r/Hevy thread was not readable.
-3. **Plate inventory**: bar weight(s) and plates at your gym (is 1.25 kg the
+2. **Plate inventory** (plate calculator approved 2026-12-18, D28): bar weight(s) and plates at your gym (is 1.25 kg the
    smallest, any 0.5 kg fractional plates?) for the plate calculator.
-4. **Warm-ups**: do you want generated warm-up sets, and do you have a
+3. **Warm-ups** (generator approved 2026-12-18, D28): do you have a
    preferred ramp (for example 40/60/80 % of the first working set)?
-5. **Apple Watch**: do you log or want to log from a watch? A PWA cannot; it
+4. **Apple Watch**: do you log or want to log from a watch? A PWA cannot; it
    would need a native app (currently out of scope).
-6. **Ranks / strength standards**: any interest in comparing yourself with
+5. **Ranks / strength standards**: any interest in comparing yourself with
    population standards, or is own-baseline progress enough? Standards would
    need a graded source and are close to rule 6.
-7. **Hevy measurements**: do you have weight or circumference history in
+6. **Hevy measurements**: do you have weight or circumference history in
    Hevy worth importing?
-8. **Rest timer sound**: Hevy's top complaint is no alert when the app is in
+7. **Rest timer sound**: Hevy's top complaint is no alert when the app is in
    the background; our PWA has the same limit on iOS (no notifications in
    1.0). Acceptable, or a reason to revisit notifications?
-9. **Exercise media**: text cues only, an outbound video link per exercise,
+8. **Exercise media**: text cues only, an outbound video link per exercise,
    or nothing?
+9. **Motra**: did you use Motra? If so, export your history before
+   2027-03-31 (You → Settings → Export Workout data) and we can look at the
+   file for an import.
+
+Answered on 2026-12-18: LifeApp is *LifeApp: Fitness & Planner* (section
+rewritten); Motra's WHOOP acquisition and shutdown dates are confirmed on
+motra.com.

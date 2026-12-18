@@ -12,12 +12,15 @@ XML import, spec §3 *Planned for 1.1+* items 1–2). Apple's own Vitals app is
 added as a reference pattern because it is the closest existing example of
 the honest variant.
 
-Date: 2026-12-17
+Date: 2026-12-17; BodyState, Livity and Balance sections rewritten on
+2026-12-18 after Kuba confirmed the three apps and their official pages
+became reachable.
 
 Sources: web search (App Store listings, press reviews, review aggregators)
-+ eutils.ncbi.nlm.nih.gov (PubMed). App websites, help centres and Reddit
-were not reachable from this environment; method descriptions below come
-from search snippets of those pages and are marked as such. No app was
++ eutils.ncbi.nlm.nih.gov (PubMed) + (2026-12-18) bodystate.app,
+livity-app.com and apps.apple.com. Other app websites, help centres and
+Reddit were not reachable from this environment; method descriptions for
+those apps come from search snippets and are marked as such. No app was
 installed or used hands-on.
 
 ## Key takeaways for our app
@@ -29,8 +32,11 @@ installed or used hands-on.
    and sleep duration, each compared with the person's own recent history.
    We can show exactly those, separately, relative to a personal baseline,
    and lose nothing but the false precision.
-2. **Baseline windows vary: Athlytic and BodyState use 60 days, Apple Vitals
-   needs 7 nights, our spec says 28 days.** The literature (Plews 2013,
+2. **Baseline windows vary: Athlytic uses 60 days, BodyState's own FAQ
+   names 28 days, 6 weeks and 60 days in different places, Apple Vitals
+   needs 7 nights, our spec says 28 days.** BodyState at least publishes its
+   band (mean ± 1 SD) and input weights; its inconsistency is a reminder to
+   state our window once and show it on the chart. The literature (Plews 2013,
    Buchheit 2014) favours a short rolling average (about 7 days) of the
    daily value compared against a longer personal normal range, judged
    against measurement error and the smallest change that matters. Proposal:
@@ -60,13 +66,24 @@ installed or used hands-on.
    coding nobody can read (AutoSleep's clock face). Explicit data quality,
    a legend and "why this number" drill-downs address all of these.
 8. **Import hygiene matters**: Athlytic needed a setting to ignore HRV taken
-   during breathing (Mindfulness) sessions because it inflates the reading.
-   Our importer should keep only HRV samples inside the sleep window for the
-   overnight value and tag the rest.
+   during breathing (Mindfulness) sessions because it inflates the reading,
+   and meditation apps such as Balance write those sessions to Apple Health
+   as Mindful Minutes. Our importer should keep only HRV samples inside the
+   sleep window for the overnight value and tag the rest. BodyState and
+   Livity both define their HRV and heart rate as averages *during sleep*
+   and explain why their numbers differ from the Health app; we should show
+   our definitions the same way.
 9. **Out of reach for a PWA**: smart alarms, watch complications and iOS
    home-screen widgets (all need native code), real-time "energy" that
    drains through the day (needs live sensor data), social leaderboards
-   (out of scope) and biological age (D18).
+   (out of scope) and biological age (D18; Livity now ships a "Fitness Age").
+10. **Livity overlaps our roadmap more than any other app on the list.**
+    Since 2026 it adds a circadian "phase" timeline built from the sleep
+    midpoint, caffeine remaining at bedtime, a strength logger with import
+    from other apps, food logging with a barcode scanner, and an
+    export-or-delete-all-data promise. It validates our pillar mix; the
+    difference we can offer is stated methods, ranges and evidence levels
+    instead of phase "energy drain" claims and a biological-age number.
 
 ## What the scores in this group really are
 
@@ -76,10 +93,10 @@ installed or used hands-on.
 | Athlytic | Recovery 0–100 %, Exertion 0–10 | Overnight HRV and overnight RHR vs rolling 60-day baseline (HRV weighted slightly more); Exertion from time above a personal HR threshold set from 30-day max HR and 60-day RHR | Partly (help-centre description, no formula) | None; user anecdotes that it trends with Whoop |
 | Bevel | Recovery, Sleep, Strain, Stress 0–100, Energy Bank | HRV, RHR, sleep stages, workouts, heart rate | No | None |
 | HeartWatch | No composite; context-split heart rate tiles | Heart rate split into daytime, sedentary, sleeping, waking and workout; HRV, SpO2, blood pressure, glucose from Health | Categories described, rules not | None |
-| BodyState | Energy 1–100 | Sleep, "fatigue", HRV, RHR vs personal 60-day baseline; drains with activity and "sleep pressure" | No | None |
-| Livity | Recovery, Strain, Stress 0–100, sleep debt | HRV, RHR vs personal baselines for HRV, RHR, respiratory rate, SpO2, temperature | No | None |
+| BodyState | BodyState score 1–100 ("battery for body and mind") | Sleep duration (awake time excluded), "fatigue" (7-day weighted average of active energy), HRV averaged during sleep, HR averaged during sleep; each vs a personal mean ± 1 SD band | Partly: FAQ gives weights (sleep 35 %, HRV 20 %, HR 22.5 %, activity load 22.5 %), the band method and a 30-min update cycle; the curve itself is not published and the baseline window is stated inconsistently | None |
+| Livity | Recovery, training readiness, sleep, strain, stress, energy; Fitness Age | HRV (site says RMSSD during sleep), sleeping RHR, sleep, recent training; training load from TRIMP with ATL/CTL; Fitness Age from 8 markers vs age/sex norms | Partly: user manual names TRIMP, ATL/CTL/TSB and the Fitness Age inputs and source cohorts; no weights or validation | None |
 | Don't Die | Don't Die Score; biological-age leaderboard | Wearable sleep hours, steps, calories (2025 review) | No | None |
-| Balance (meditation, best guess) | None | Questionnaire answers | n/a | Marketing claims a music track is "clinically proven" to increase deep sleep; not verified |
+| Balance (meditation; confirmed) | None | Daily questionnaire answers | n/a | Listing calls some sleep activities "research-backed" without citing; not verified |
 
 ## Honest variants we would build instead
 
@@ -104,7 +121,7 @@ must stay synthetic, D22).
 | HealthKit type | Read by | Our use (1.1) | Notes |
 | --- | --- | --- | --- |
 | `HKCategoryTypeIdentifierSleepAnalysis` (values `InBed`, `AsleepUnspecified`, `AsleepCore`, `AsleepDeep`, `AsleepREM`, `Awake`; older exports use `Asleep`) | all | Sleep onset, wake, duration, awake minutes; feeds MCTQ / MSFsc, social jetlag, regularity, DLMO window | Several sources may write overlapping sleep (Apple, AutoSleep, other apps). Pick one source per night by `sourceName`, never sum them. Stages are `estimated`. |
-| `HKQuantityTypeIdentifierHeartRateVariabilitySDNN` (ms) | Athlytic, Bevel, BodyState, Livity, AutoSleep, HeartWatch | Overnight HRV value per night | SDNN, not RMSSD. Few, irregular samples per night. Drop or tag samples during `HKCategoryTypeIdentifierMindfulSession`. |
+| `HKQuantityTypeIdentifierHeartRateVariabilitySDNN` (ms) | Athlytic, Bevel, BodyState, Livity, AutoSleep, HeartWatch | Overnight HRV value per night | SDNN, not RMSSD. Few, irregular samples per night. Drop or tag samples during `HKCategoryTypeIdentifierMindfulSession`. Livity says it uses sleep RMSSD; exports appear to attach beat-level timings to each HRV record (`HeartRateVariabilityMetadataList`), from which RMSSD could be computed. Check on a real export before relying on it. |
 | `HKQuantityTypeIdentifierRestingHeartRate` (count/min) | all | Daily RHR | Computed by Apple from the whole day; a sleeping-HR value (below) may be cleaner. |
 | `HKQuantityTypeIdentifierHeartRate` | HeartWatch, AutoSleep, Athlytic | Sleeping HR (min or low percentile inside the sleep window), waking HR | Large; stream-parse. |
 | `HKQuantityTypeIdentifierRespiratoryRate`, `HKQuantityTypeIdentifierOxygenSaturation`, `HKQuantityTypeIdentifierAppleSleepingWristTemperature` | Livity, AutoSleep, Bevel, Apple Vitals | Optional extra "usual range" rows | Wrist temperature is a deviation-style signal; show relative to own baseline only. |
@@ -350,113 +367,196 @@ and any claim from the app makers about score accuracy.
   - https://justuseapp.com/en/app/1062745479/heartwatch-herzfrequenz/reviews
   - https://alternativeto.net/software/heartwatch/about
 
-### Balance (identity uncertain)
+### Balance (The Mind Company)
 
-- **Identification**: best guess, about 50 % confidence: *Balance:
-  Meditation & Sleep* by Elevate Labs, the best-known iOS app with this
-  exact name. Other candidates: *Balana: HRV & Mental Drain* (an HRV
-  readiness app, would fit this group better) and *Balance by HomeCooks*
-  (a UK nutrition logger). See open questions.
-- **What it is** (Elevate Labs): iPhone meditation and sleep app;
-  subscription around USD 50–70/year with a lifetime option, regional
-  prices vary; some stores have offered a free first year.
-- **Use case & user**: guided meditation and wind-down for beginners.
-- **Core features**: onboarding questionnaire (goals, experience) builds a
-  personalised daily plan; single sessions; sleep content including a
-  piano track the maker calls clinically proven to increase deep sleep, and
-  sleep affirmations.
-- **UI & interaction**: questionnaire-first onboarding that feels like a
-  conversation; a daily plan screen; calm, minimal visuals.
-- **Strengths / complaints**: praised for personalisation and a gentle
-  start; the deep-sleep claim is marketing and we found no primary study.
+- **Identification** (confirmed 2026-12-18): *Balance: Meditation & Sleep*.
+  Kuba's "the mind company" matches the seller named on the App Store
+  listing, The Mind Company; the copyright line still reads Elevate Labs,
+  LLC (the earlier guess), so it is the same app under a newer seller name.
+  The alternatives (Balana, Balance by HomeCooks) are ruled out.
+- **What it is**: iPhone-only meditation and sleep app. Free trial, then
+  USD 11.99/month or 69.99/year, or a USD 399.99 lifetime purchase (US
+  prices; other countries vary). 4.9 from about 121k ratings (US store).
+- **Use case & user**: guided meditation and wind-down for beginners and
+  regular meditators who want sessions tailored to mood and goals.
+- **Core features** (store listing):
+  - A daily guided meditation assembled from a library of thousands of
+    audio files, based on questions answered each day about experience,
+    goals and mood; it adapts as more answers accumulate.
+  - 10-day plans that teach basic techniques (a Foundations plan, an
+    Advanced plan); 10 named techniques such as breath focus and body scan.
+  - "Singles": short sessions for a moment (morning, commute, relax,
+    energise, concentrate) and animated breathing exercises.
+  - Sleep meditations, sleep sounds and a "Wind Down" activity that combines
+    bilateral stimulation with paced breathing; "Immersive" sessions that
+    add phone vibration and sound effects.
+  - Writes Mindful Minutes to Apple Health.
+- **UI & interaction**: question-first daily flow (one short question per
+  screen) that feels like a conversation; a plan screen; calm, minimal
+  visuals; the coach voices are often praised in reviews.
+- **Strengths / complaints**: reviews praise the personalisation, the short
+  sessions and a past free-first-year offer. The listing calls some sleep
+  activities "research-backed" without a citation; the earlier note about a
+  "clinically proven" deep-sleep track is not in the current listing and
+  was never verified (rule 7 applies to any such copy).
 - **Ideas for us**:
 
 | Idea | Pillar | Effort | Fit |
 | --- | --- | --- | --- |
 | Conversational onboarding (one question per screen) for the MCTQ and profile inputs | Cross-cutting | S | fits |
+| Mindful sessions from Apple Health used as HRV exclusion windows in the 1.1 import, and optionally shown as an evening context marker on the timeline | Recovery / Circadian | S (inside the importer) | fits; no claim that meditation improves sleep |
 | Wind-down cue on the timeline: start of the estimated DLMO window as "evening light matters from here" (copy from `circadian.md`) | Circadian | S | fits, evidence moderate / low as graded there |
 | Meditation or sleep audio content | – | – | out of scope; product claims of this kind conflict with rule 7 |
 
 - **Sources**:
-  - https://apps.apple.com/us/app/-/id1361356590
+  - https://apps.apple.com/us/app/balance-meditation-sleep/id1361356590 (read 2026-12-18)
   - https://techcrunch.com/?p=1877237
-  - https://apps.apple.com/app/id6817781115 (Balana, alternative)
-  - https://apps.apple.com/app/id6758914494 (Balance by HomeCooks, alternative)
 
 ### BodyState
 
-- **Identification**: *BodyState* (also listed as *BodyState: Vitals
-  Tracker*) by Nucleon AS (country not verified); high confidence (exact name, Apple
-  Health dashboard). The developer name differs in one storefront.
-- **What it is**: iPhone app (iOS 17+) with a watch view; free with in-app
-  purchases.
-- **Use case & user**: a single daily "energy" number from Apple Watch data,
-  for people who liked Garmin's Body Battery.
-- **Core features**:
-  - Energy score 1–100 from sleep, "fatigue", HRV and RHR, against a
-    personal 60-day baseline; drains through the day with activity and
-    "sleep pressure".
-  - One dashboard for energy, stress, sleep and training signals.
-  - Watch view of the score; medical-advice disclaimer.
-- **UI & interaction**: one big number with supporting cards; watch
-  widget.
+- **Identification** (confirmed 2026-12-18): bodystate.app links to
+  *BodyState: Vitals Tracker* (App Store id 6479940325, subtitle about body
+  battery and stress). The seller on the Norwegian storefront is now
+  "Fitness & Sports apps SRL" (copyright 2025); earlier search summaries
+  named Nucleon AS, so the app has probably changed hands (not verified).
+- **What it is**: iPhone (iOS 17+) and Apple Watch app; free with weekly or
+  yearly subscriptions; 4.6 from 273 ratings (NO store). Its privacy label
+  lists identifiers and usage data used to track across other companies'
+  apps and for third-party advertising, which is unusual in this group.
+- **Use case & user**: Apple Watch owners who want one Garmin-Body-Battery
+  style number for the day, plus stress and training-load context.
+- **How the score works** (bodystate.app FAQ, read 2026-12-18; their
+  description, not evidence):
+  - One score 1–100 from four inputs: sleep (35 %), sleeping HRV (20 %),
+    sleeping heart rate (22.5 %) and activity load (22.5 %).
+  - Each input is compared with a personal baseline band of mean ± 1 SD.
+    The FAQ names the window as 6 weeks, 28 days and 60 days in different
+    paragraphs, and elsewhere "at least 7 and up to 60 days".
+  - "Fatigue" is an acute training load: a weighted 7-day average of daily
+    active energy from Apple Health, regardless of training type.
+  - Scoring rewards values near the baseline and penalises deviations in
+    both directions (HRV and HR "not too high, not too low").
+  - The battery recharges during sleep and drains during the day with
+    activity and time awake; the score updates every 30 minutes.
+  - Sleep duration excludes awake periods, HRV and HR are averages over the
+    sleep window; the FAQ explains that this is why its values differ from
+    the Health app. It needs 7 full nights of Apple Watch sleep before
+    showing anything; iPhone-only sleep tracking is not supported.
+  - The FAQ suggests switching on Apple's AFib History to get more overnight
+    heart-rate samples, a setup that asks the user to confirm an AFib
+    diagnosis. We would never advise entering false medical information.
+- **Other features** (release notes): one year of history; respiratory rate
+  and wrist temperature; a timeline with sleep stages and workout types; an
+  Activity view of training vs baseline; an AI coach (v3.0, Aug 2025);
+  stress through the day and shareable widget "stickers" (v3.0.2, Sep
+  2025); a Journal with mood, custom tags and daily goals (v3.6, Oct 2026);
+  iPhone and watch widgets and complications.
+- **UI & interaction**: one big score with supporting cards; tap any vital
+  for its trend; widgets and an hourly-updating watch complication (the FAQ
+  explains iOS limits on widget refresh).
 - **Strengths / complaints**:
-  - Strengths: some users find it matches Body Battery and how they feel.
-  - Complaints: score set in the morning then only falls, ignoring new HRV
-    readings; watch widget does not refresh without a tap and disappeared
-    in one release; users ask to calibrate it with how they feel.
+  - Strengths: reviewers compare it favourably with Athlytic and Whoop; no
+    ads in the app (paid themes support the developer).
+  - Complaints: score set in the morning then only falls; watch widget not
+    refreshing; repeated rating prompts (2026 review); users ask to
+    calibrate it with how they feel.
 - **Ideas for us**:
 
 | Idea | Pillar | Effort | Fit |
 | --- | --- | --- | --- |
-| Subjective check-in (e.g. 1–5 energy or KSS) shown next to HRV / RHR, never blended into them | Recovery | S | fits 1.1 item 6 |
-| Personal-baseline framing everywhere ("vs your last 28 days") | Recovery | S | fits |
-| Energy 1–100 that drains during the day | Recovery | – | conflicts (rule 6) |
+| Baseline band as mean ± 1 SD over one stated window (our 28 days), drawn on the chart with the window and night count in the caption | Recovery | S | fits (rules 2, 3); band width is a convention, label it |
+| "Why this differs from Apple Health" note per metric (awake time excluded, sleep-window averages) | Recovery | S | fits (rule 3) |
+| Subjective check-in (e.g. 1–5 energy or KSS) and mood/tag journal shown next to HRV / HR, never blended into them | Recovery | S | fits 1.1 item 6 |
+| Training load from Apple active energy | Recovery | – | not needed: sRPE is our load measure; active energy is an estimate of an estimate |
+| Weighted composite 1–100 that drains during the day | Recovery | – | conflicts (rule 6) |
 
 - **Sources**:
-  - https://apps.apple.com/us/app/bodystate/id6479940325
-  - https://apps.apple.com/us/app/-/id6479940325
+  - https://bodystate.app (read 2026-12-18)
+  - https://bodystate.app/faq (read 2026-12-18)
+  - https://bodystate.app/disclaimer (read 2026-12-18)
+  - https://apps.apple.com/no/app/bodystate/id6479940325?l=en-GB (read 2026-12-18)
 
 ### Livity
 
-- **Identification**: *Livity: Sleep & Health Tracker* by MB Marnar
-  (country not verified); about 80 % confidence given the neighbouring apps in the
-  list. Alternative: *Livity* by Gym & Fitness Sverige AB, a Swedish diet
-  and exercise app (would belong to the nutrition group).
-- **What it is**: iPhone + Apple Watch (iOS 17.6+, watchOS 10.6+); free
-  with a PRO subscription (about USD 60/year in the US). Also imports
-  Fitbit history (90 days). States that all calculations run on the phone
-  and health data never leaves it.
+- **Identification** (confirmed 2026-12-18): livity-app.com is *Livity:
+  Sleep & Health Tracker* (App Store id 6498938838, subtitle about readiness,
+  workout log and HRV). The developer is listed on the US store under an
+  individual's name; the About page describes a three-person team (an iOS
+  developer who plays amateur volleyball, a UX designer, a product
+  researcher), with the site in English, German, French, Spanish and
+  Lithuanian. The Swedish diet app of the same name is ruled out.
+- **What it is**: iPhone, iPad and Apple Watch; free with Livity Pro
+  (monthly, yearly or lifetime). 4.7 from about 1.5k ratings (US store); the
+  site claims 40k+ users. Reads Apple Watch, iPhone and Apple Health data
+  and syncs Garmin, Fitbit and Oura. States that core calculations run on
+  the device; the AI coach, food and lab-report scans, Garmin/Fitbit/Oura
+  sync and community features use its servers and are optional. The site's
+  FAQ says users can export or delete all their data.
 - **Use case & user**: a Whoop-style recovery / sleep / strain dashboard
-  with a privacy angle.
-- **Core features**:
-  - Recovery from HRV and RHR; personal baselines for HRV, RHR, respiratory
-    rate, SpO2 and wrist temperature, with alerts when values leave the
-    usual range.
-  - Strain with a daily exertion target; stress 0–100.
-  - Sleep stages, sleep debt, sleep consistency.
-  - Water logging from app, widget or watch; HRV-through-the-day widget and
-    complication with overnight readings marked.
-- **UI & interaction**: clean card layout reviewers prefer to Apple Health
-  and Garmin; home-screen widgets; fast water logging.
+  that has grown into an all-in-one health app, with a privacy angle.
+- **Core features** (listing and user manual, read 2026-12-18):
+  - Scores for recovery, training readiness, sleep, strain, stress and
+    energy; sleep stages, sleep debt and consistency; an iPhone-only sleep
+    estimate for people without a watch.
+  - Training load from TRIMP-style heart-rate zones (plus perceived effort
+    when available), with acute and chronic load (ATL / CTL), their balance
+    (TSB) and six "cardio status" labels such as declining, maintaining,
+    building and peaking. The manual cites Mujika & Padilla 2003 on tapering
+    for the balance idea.
+  - "Circadian Rhythm Intelligence": the day split into seven phases
+    (circadian nadir, early morning, peak alertness, afternoon dip, evening
+    rise, wind down, early night), shifted to the user's sleep midpoint,
+    each with its own colour, suggested activities and a claimed
+    body-battery drain rate; notifications for energy peaks and the
+    afternoon dip.
+  - Fitness Age: a "biological age" from eight markers (VO2max, sleeping
+    resting HR, sleep HRV as RMSSD, sleep duration, steps, moderate and
+    vigorous activity, strength training) against age/sex norms (the manual
+    names the FRIEND registry and the Lifelines cohort).
+  - New in 2026: a gym workout log on phone and watch (sets, reps, weight,
+    rest timer, supersets, personal records, watch rep counting, import from
+    other lifting apps); food logging by AI photo, barcode or text, written
+    to Apple Health; water, habits, journal, 100+ achievements; caffeine
+    still in your system at bedtime; cycle and pregnancy mode; glucose and
+    blood-pressure views from Health; lab-report scanning; an AI coach with
+    a "Buddy" or "Nerd" style; friends, groups and challenges; monthly
+    recaps; in-app feature voting; 20+ widgets; Siri and Shortcuts.
+- **UI & interaction**: recovery, sleep and strain rings on the watch;
+  clean card layout reviewers prefer to Apple Health and Garmin; a colour
+  per circadian phase (blues at night, cyan at peak, orange for the dip,
+  teal to indigo in the evening); custom charts across every metric; fast
+  water logging from app, widget or watch.
 - **Strengths / complaints**:
-  - Strengths: local processing; clearer presentation of Apple Watch data
-    than the Health app.
-  - Complaints: naps not handled; no sleep quality; widgets look dated.
+  - Strengths: users call it the closest thing to Garmin's app on an Apple
+    Watch; developer active on Reddit; feature voting.
+  - Complaints (earlier reviews): naps not handled; no sleep quality;
+    widgets looked dated.
+  - Honesty note: phase "drain rates", the training-status labels and
+    Fitness Age are presented as body facts; the manual cites large cohort
+    studies for each marker but publishes no validation of the combined
+    outputs.
 - **Ideas for us**:
 
 | Idea | Pillar | Effort | Fit |
 | --- | --- | --- | --- |
+| Circadian bands on our 24h timeline from the sleep midpoint (MSFsc): habitual sleep window and the estimated DLMO window, each with a range | Circadian | M | fits M4/M5; only phases with a graded basis; no per-phase "energy drain" or "peak productivity" claims (rules 6, 7) |
+| Caffeine remaining at the user's usual bedtime on Today | Circadian | S | already planned (caffeine engine); Livity confirms users value it |
 | "Usual range" per vital, with an in-app banner when several leave it on the same night | Recovery | M | fits (in-app only; notifications out of scope) |
 | HRV chart that marks which samples were overnight vs daytime | Recovery | S | fits |
 | Naps as their own sleep episodes (count toward the 24h total, excluded from MSFsc) | Circadian | S | fits; MCTQ handling to confirm in M4 |
-| Local-only processing as a visible promise in settings | Cross-cutting | S | fits (D2, D22) |
-| Strain target, stress score | Recovery | – | conflicts (rule 6) |
+| "Export or delete all data" as a visible promise in settings | Cross-cutting | S | fits (D2, D4, D22); we already export |
+| Training load 7-day vs 28-day sRPE as plain numbers | Strength / Recovery | S | fits; ATL/CTL/TSB with "peaking / building" labels conflicts with rules 6–7 |
+| Fitness Age | – | – | conflicts: D18 (biological age); show the input trends instead |
+| Energy / stress / strain scores and phase notifications | Recovery | – | conflicts (rule 6); notifications out of scope |
 
 - **Sources**:
-  - https://apps.apple.com/us/app/id6498938838
+  - https://livity-app.com/en (read 2026-12-18)
+  - https://livity-app.com/en/about (read 2026-12-18)
+  - https://livity-app.com/en/user-manual/circadian-phase (read 2026-12-18)
+  - https://livity-app.com/en/user-manual/training-load (read 2026-12-18)
+  - https://livity-app.com/en/user-manual/fitness-age (read 2026-12-18)
+  - https://apps.apple.com/us/app/livity-sleep-health-tracker/id6498938838 (read 2026-12-18)
   - https://mwm.ai/apps/livity-sleep-health-tracker/6498938838
-  - https://apps.apple.com/lb/app/livity/id1548250500 (alternative)
 
 ### Don't Die (Bryan Johnson)
 
@@ -519,19 +619,22 @@ and any claim from the app makers about score accuracy.
    the composite score, and it is already 1.1 item 2.
 2. **Apple Health XML importer for sleep, HRV, RHR, HR, workouts, weight**
    with streaming parse, one sleep source per night, mindful-session HRV
-   excluded. Every other idea in this file depends on it (1.1 item 1).
+   excluded (Balance and similar apps write those sessions). Every other
+   idea in this file depends on it (1.1 item 1).
 3. **Morning summary card on Today** (M5): last night's sleep vs 7 h line,
    timing vs usual, HRV / sleeping HR vs baseline, caffeine residual at
-   last bedtime; facts only, each with quality and confidence.
+   last bedtime (Livity ships the same caffeine view); facts only, each
+   with quality and confidence.
 4. **Sleep ledger (sleep bank)**: the most liked feature in this group,
    cheap to build, supported by Van Dongen 2003; need value shown as
    `assumed`.
 5. **"Usual range" calendar with a multi-metric note** (Apple Vitals /
    Livity pattern), using our existing `alcohol`, `sick`, `travel` flags as
    context.
-6. **Sleep on the 24h timeline with stages behind an "estimated" toggle**;
-   avoids AutoSleep's unreadable colour clock and states the known stage
-   bias.
+6. **Sleep on the 24h timeline with stages behind an "estimated" toggle,
+   plus habitual-sleep and DLMO-window bands from the sleep midpoint**;
+   avoids AutoSleep's unreadable colour clock, states the known stage bias,
+   and is the honest version of Livity's seven-phase day.
 7. **Training load next to recovery lines** (sRPE 7-day vs 28-day average);
    lets Kuba see load and HRV together without a "train / rest" verdict.
 8. **Derived sleeping HR and waking HR from raw HR** (HeartWatch idea):
@@ -546,29 +649,35 @@ and any claim from the app makers about score accuracy.
 
 ## Open questions for Kuba
 
-1. **Balance**: which app did you mean? Our guess is *Balance: Meditation &
-   Sleep* (Elevate Labs). If it was *Balana* (HRV readiness) or *Balance by
-   HomeCooks* (UK nutrition logger), tell us and we will redo that section.
-2. **Livity**: we assumed *Livity: Sleep & Health Tracker* (MB Marnar). Was
-   it instead the Swedish diet and exercise app *Livity*?
-3. **Which watch and which sleep source** do you use? Apple's own sleep
-   tracking, AutoSleep, or both writing to Health? This decides the default
-   source in the importer.
-4. **Baseline window**: keep 28 days (spec) or move to 60 days like
-   Athlytic and BodyState? Longer is steadier but slower to follow real
-   changes such as a training block.
-5. **Assumed sleep need** for the sleep ledger: use the 7 h reference line,
+Answered on 2026-12-18: Balance is *Balance: Meditation & Sleep* (The Mind
+Company); Livity is *Livity: Sleep & Health Tracker* (livity-app.com);
+BodyState is bodystate.app. Sections above are rewritten accordingly.
+
+1. **Which watch and which sleep source** do you use? Apple's own sleep
+   tracking, AutoSleep, or both writing to Health? Do you use Balance (or
+   another app) that writes Mindful Minutes? This decides the default
+   source and the exclusion windows in the importer.
+2. **Baseline window**: keep 28 days (spec) or move to 60 days like
+   Athlytic (BodyState's FAQ is inconsistent between 28 days, 6 weeks and
+   60 days)? Longer is steadier but slower to follow real changes such as a
+   training block.
+3. **Assumed sleep need** for the sleep ledger: use the 7 h reference line,
    your own mean (spec profile says about 7.5 h), or a value you set?
-6. **Data model wording**: may we rename the manual `hrvMs` field to
+4. **Data model wording**: may we rename the manual `hrvMs` field to
    `hrvSdnnMs` (Apple's metric) before any real data is stored, so it is
    not mixed with RMSSD from other devices later? This is a storage change
    (rule 9) and would be done in its own plan.
-7. **AI chat over your data** (Athlytic, Bevel): of interest at all? It
-   would need either an on-device model or an external service, which
-   conflicts with local-first (D2) unless you decide otherwise.
-8. **Lab / biomarker measurements page** (Don't Die "Me" tab idea): wanted
-   in a later version, or out of scope?
-9. Network: the help centres of Athlytic and AutoSleep
+5. **AI chat over your data** (Athlytic, Bevel, BodyState, Livity): of
+   interest at all? It would need either an on-device model or an external
+   service, which conflicts with local-first (D2) unless you decide
+   otherwise.
+6. **Lab / biomarker measurements page** (Don't Die "Me" tab, Livity lab
+   report scan): wanted in a later version, or out of scope?
+7. **What did you like in Livity?** It now overlaps several of our pillars
+   (circadian phases, caffeine at bedtime, strength log, food log). Knowing
+   which parts you used helps us decide what to copy in spirit and what to
+   leave.
+8. Network: the help centres of Athlytic and AutoSleep
    (`athlyticapp.helpscoutdocs.com`, `autosleep.tantsissa.com`) were not
    reachable here; method details above come from search snippets. Allow
    those hosts if you want them read in full.
