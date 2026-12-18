@@ -73,7 +73,72 @@ Supporting UI for this:
   CSV, Hevy CSV, later Apple Health XML). Long quizzes before value
   (Liftoff) are a common complaint.
 
-## 6. What a PWA cannot do (do not plan for it)
+## 6. From Kuba's screenshots (2026-12-18)
+
+Kuba shared four screenshots in chat: the Hevy workout logger (dark), a
+MacroFactor dashboard feature graphic, MacroFactor Workouts (programme
+builder and "Set Levels" body map) and three MacroFactor screens
+(Dashboard, Strategy, Energy balance). Notes in our own words; the images
+are not stored in the repo.
+
+### Hevy logger
+
+| What it does | Ours today (M3c) | Take |
+| --- | --- | --- |
+| Per-set **PREVIOUS** column in grey ("load × reps" from the last session) next to the editable load and reps fields | One "Last (date): …" line per exercise; rows are prefilled | Add a per-row previous value. With prefill alone you can't see what changed from last time. |
+| Completed row turns green; the ✓ button is the biggest target on the row | ✓ per row | Keep; check contrast and target size. |
+| A medal replaces the set number on a set that beat a record | "record" tag | Use as the quiet set-record marker (PR tiers, M3e). |
+| Sticky summary under the header: running duration, volume, sets, and a small front/back figure of muscles worked so far | Duration and sets on finish | Live summary row; the mini figure can reuse the M3e body map. |
+| Rest timer line per exercise, clock button in the header, prominent Finish | Same idea | Done. |
+| Watch strip with heart rate and kcal during lifting | none | Not built: watch apps are out of scope, and smartwatch kcal during resistance exercise disagree with lab measurement (yun-2026, `literature/study-triage.md`). |
+
+### MacroFactor dashboard and energy screens
+
+- **Expenditure chart with a shaded band** around the trend line, a header
+  with the period's daily average and the change vs the previous period,
+  range chips (1W … All) and a day / week / month averaging switch. This is
+  the M5/M6 target for our TDEE chart: band = our range, labelled with
+  confidence.
+- **Energy balance** as daily intake bars with a dotted expenditure line
+  and the sum written out: intake − expenditure = difference. Clear and
+  honest; we add the range to the expenditure term and mark unlogged days
+  as gaps, never zero.
+- **Nutrition & targets**: seven small vertical bars per nutrient (kcal,
+  protein, fat, carbs; one fixed colour each) with today's consumed vs
+  target, and a consumed / remaining toggle. Fits the M3d daily totals and
+  the fixed nutrient colours in §5.
+- **Habit cards**: 30-day dot grids for weigh-ins and food logging. For us
+  this is a **data-completeness calendar** (logged / missing per day), not
+  a streak; it makes rule 3 visible.
+- **Macro split per day** as one stacked bar (protein / fat / carbs %).
+- **Tape measurements** table with change since the previous entry; our
+  waist field could use the same.
+- **Food search always one tap away**: a search field with a barcode
+  button sits above the tab bar on the dashboard. Matches the "+"
+  quick-actions idea (M5).
+- **Strategy screen**: a countdown ring to the next weekly check-in with
+  "check in early", "new goal" and "edit goal" chips; the week's plan as
+  stacked daily blocks (kcal, P, F, C). Relevant only if Kuba picks weekly
+  target updates (open decision 13).
+- **Customisable sections** (toggle and reorder). Not needed for one user.
+
+### MacroFactor Workouts
+
+- **Programme builder**: day sequence as tabs (Workout A, Rest, Workout B
+  …); an equipment profile per gym; **target-muscle cards** showing how
+  many exercises and sets each muscle gets; exercises with muscle tags;
+  for each exercise, **week columns** whose set rows show the rep range and
+  a coloured **RIR target badge** that changes from week to week. This is
+  the clearest reference found for the 1.1 planner: planned RIR per set per
+  week, with per-muscle set counts computed live by `strength-volume-v1`.
+- **"Set Levels" body map**: front/back figure shaded by **average weekly
+  sets over a chosen window** (e.g. 1 month), with a per-muscle bar list
+  underneath. This is the body-map design Kuba approved for M3e, with our
+  rule: shade by hard sets (direct 1, indirect 0.5), number on tap, the
+  ≥ 10 sets/week reference as a line in the list (not a target), no
+  recovery colours.
+
+## 7. What a PWA cannot do (do not plan for it)
 
 Watch apps and complications, iOS home-screen widgets, smart alarms, Live
 Activities, background rest-timer alerts on iOS (notifications are also out

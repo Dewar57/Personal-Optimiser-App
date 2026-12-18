@@ -19,7 +19,8 @@ split into seven parts, then combined into the summaries below.
 | `macrofactor.md` | B | All 13 pages; ~115 articles grouped; their expenditure method vs our `legacy-ewma-v0` with 14 ideas for M6; coaching, food logging, Workouts app, UI language; 29 cited studies (not yet verified) |
 | `stronger-by-science.md` | C | All 13 pages; rules vs our registers; master lists → primary studies to verify; gaps in our registers |
 | `literature/journals.md` | D | The 138 journal entries grouped by field with a quality tier; three PubMed queries for a monthly scan |
-| `literature/study-triage.md` | D | 497 unique studies classified by app area, design and relevance (A 38, B 102, C 357); abstracts read for 21 of the A list |
+| `literature/study-triage.md` | D | The 141 relevant studies of the 497 (A 38, B 103) by app area, design and relevance; abstracts read for 21 of the A list |
+| `literature/excluded-studies.md` | D | The other 356 studies with the reason they were excluded (not relevant, or out of scope by the spec) |
 | `feature-matrix.md` | E | One row per capability: who does it, our state, fit with the spec, where it goes |
 | `ui-patterns.md` | E | UI and interaction patterns worth adopting, and the honest variants of market scores |
 

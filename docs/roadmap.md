@@ -1,10 +1,12 @@
 # Roadmap (proposal)
 
-Status: **proposal, 2026-12-17**, from the market and literature research in
+Status: **proposal, 2026-12-17; owner decisions of 2026-12-18 recorded**
+(spec D28–D30, see *Decided* below). Built from the market and literature research in
 `docs/research/` (plan: `docs/plans/2026-12-17-market-research.md`). It
-does not change `docs/spec.md`. Milestones M3d–M7 and the 1.1+ list are the
-spec's; this file adds what the research suggests for each, proposes one new
-milestone (**M3e**), and lists the owner decisions needed. Items marked
+follows `docs/spec.md`. Milestones M3d–M7 and the 1.1+ list are the
+spec's; this file adds what the research suggests for each, and two new
+milestones (**M3e** logger additions, **M3f** climbing) that Kuba approved in
+content on 2026-12-18; their order is still open. Items marked
 **[decision]** need Kuba's answer before they are planned in detail. Every
 milestone still gets its own plan in `docs/plans/` and must pass typecheck,
 test and lint.
@@ -24,18 +26,19 @@ rest timer and Hevy CSV import). Live on GitHub Pages.
 | Order | Milestone | Theme | Size |
 | --- | --- | --- | --- |
 | 1 | M3d | Food log | L |
-| 2 | M3e (new, proposed) | Logger follow-ups from the app review | M |
-| 3 | M4 | Circadian engine | L |
-| 4 | M5 | Timeline and Today view | L |
-| 5 | M6 | Energy v1 | L |
-| 6 | M7 | Live use (3–4 weeks) | — |
-| 7 | 1.1 | Strength planning and analytics, Apple Health import, recovery view, … | XL |
-| 8 | 1.2 | Meal planner and grocery list | L |
+| 2 | M3e (D28) | Logger additions: holds, body weight as load, plate and warm-up calculators, body map | M |
+| 3 | M3f (D29) | Climbing: sessions, logbook, progress views | L |
+| 4 | M4 | Circadian engine | L |
+| 5 | M5 | Timeline and Today view | L |
+| 6 | M6 | Energy v1 | L |
+| 7 | M7 | Live use (3–4 weeks) | — |
+| 8 | 1.1 | Strength planning and analytics, Apple Health import, recovery view, … | XL |
+| 9 | 1.2 | Meal planner and grocery list | L |
 | Parallel | Evidence track | Register updates from SBS, MF and the study triage | ongoing |
 | Parallel | Content track | Exercise technique notes, glossary | ongoing |
 
-M3e could go before M3d if the logger is in daily use and the small wins
-matter more now **[decision]**.
+The order of M3d, M3e and M3f is open **[decision]**: M3e could go first if
+the logger is in daily use and the small wins matter more now.
 
 ## M3d — Food log (next)
 
@@ -57,26 +60,56 @@ Spec: D25, §7 M3d, open questions §8. Research inputs:
   - Optional online Open Food Facts lookup by barcode, cached locally with ODbL attribution (`assumed` until checked).
   - Kalorické Tabulky, MyFitnessPal and FÉR data are proprietary: not used, not scraped.
   - NutriDatabáze (ÚZEI): licence unknown, ask first. NR
-- **Barcode** **[decision]**
+- **Barcode** (wanted, D30; library **[decision]**)
   - iOS Safari has no working `BarcodeDetector`.
   - Proposed: `zxing-wasm` (MIT, about 1 MiB), lazy-loaded and self-hosted for offline use, with manual EAN entry as the fallback.
   - It is a new runtime dependency (rule 10). NR
 - **Not in M3d:** AI photo logging (needs an outside service, D2); recipe import from a URL (CORS without a backend; 1.2 gets a paste-and-parse variant instead).
 
-## M3e — Logger follow-ups (proposed new milestone) [decision]
+## M3e — Logger additions (D28, approved 2026-12-18)
 
 Small, high-value items from the app review. Most are pure functions in
-`src/engines/strength/`. The first four close gaps listed in the M3c demo.
+`src/engines/strength/`. Timed sets and body weight as load close gaps
+listed in the M3c demo. Approved by Kuba: holds, body weight on pull-ups and
+dips, plate calculator, warm-up generator, body map. The rows marked
+*(proposed)* are still suggestions.
 
 | Item | Notes | From |
 | --- | --- | --- |
 | Timed sets / holds | `Exercise.metric: 'reps' \| 'time'`, `durationSec` per set, hold timer with absolute start time, longest-hold records. Dexie version bump + migration test (rule 9). | BW |
-| Body weight as load for pull-ups / dips | Load = trend weight that day (+ added load), quality `estimated`; enables e1RM and volume for these lifts. **[decision: use trend weight?]** | SL, BW |
+| Body weight as load for pull-ups / dips | Load = trend weight that day (+ added load, − assistance), quality `estimated`; enables e1RM and volume for these lifts. | SL, BW |
 | Plate calculator | Bar weight and plate inventory in settings; plates per side. | SL |
 | Warm-up set generator | Percentage ramp to first working set, rounded via the plate calculator; labelled a convention. | SL |
-| Exercise detail metric chips | e1RM range, heaviest load, best set volume, session volume, total reps; best-load-per-rep-count table. Keep the range band. | SL |
-| PR tiers and finish summary | Banner for headline PRs only; quiet set records; finish summary with session RPE prompt. | SL |
-| Session RPE at finish, `climbing` training type | Completes sRPE load (duration × RPE) for workouts and climbing sessions; no climbing model needed. | BW |
+| Body map | Front/back figure shaded by average weekly hard sets over a chosen window (direct 1, indirect 0.5), per-muscle bar list with the ≥ 10 sets/week reference line; no recovery colours. Design reference: MacroFactor Workouts "Set Levels" (`research/ui-patterns.md` §6). | SL, MF |
+| Exercise detail metric chips *(proposed)* | e1RM range, heaviest load, best set volume, session volume, total reps; best-load-per-rep-count table. Keep the range band. | SL |
+| PR tiers, per-row previous value, finish summary *(proposed)* | Banner for headline PRs only; quiet set records (medal on the row); a grey previous "load × reps" per set row, as in Hevy; finish summary with session RPE prompt. | SL |
+| Session RPE at finish *(proposed)* | Completes sRPE load (duration × RPE) for logged workouts. | BW |
+
+## M3f — Climbing (D29, approved 2026-12-18)
+
+Climbing is Kuba's main sport. Design inputs from
+`research/apps/bodyweight-and-climbing.md` (TopLogger, Redpoint, Boulderama):
+
+1. **Climbing literature pass first.** Finger strength and hangboard
+   training, grip and pulling strength, common injuries (finger pulleys,
+   shoulder), session load. None of the 497 SBS-archive studies is about
+   climbing (`research/literature/study-triage.md`), so this is a new
+   search; results go into a new register `docs/evidence/climbing.md`.
+2. **Climbing session** as a training type with duration × session RPE
+   (existing sRPE load), so climbing counts in training load next to
+   lifting.
+3. **Logbook**: each climb with the grade in its own scale (Font, V, UIAA,
+   French or the gym's colour circuit) plus an ordinal index for charts;
+   style (boulder / lead / top rope); attempts; send or not; optional
+   gym, wall angle and hold-type tags.
+4. **Views**: grade pyramid, best sends over time (e.g. top 10 in the last
+   60 days), sessions per week. Grade conversions between scales are
+   approximate and shown as such; charts are conventions, not physiology.
+5. **Hangboard and finger training** via the M3e timed sets (hang time +
+   added or assisting load), so they share the hold model.
+6. **TopLogger**: no sync; Kuba uses it on its own. If TopLogger offers an
+   export of ascents, an import adapter (like the Hevy CSV, idempotent) can
+   bring the history in. **[decision once the export is known]**
 
 ## M4 — Circadian engine
 
@@ -131,7 +164,7 @@ The spec's list stays; the research adds detail and suggests this order.
    - Progression chains for bodyweight skills. BW
    - e1RM v2 candidate from rep-to-%1RM data per exercise (Nuzzo 2024), side by side. SBS
    - PR noise band (~2 % day-to-day variation, amdi-2026) as `stall-v2`. LIT **[decision]**
-   - Muscle map of weekly hard sets; monthly summary; own-baseline strength trend in place of scores. SL
+   - Monthly summary; own-baseline strength trend in place of scores (the muscle map moved to M3e). SL
    - Set modifiers (belt, straps, paused, bar type). SBS **[decision]**
 1. **Apple Health XML import**
    - Streaming parse.
@@ -139,7 +172,7 @@ The spec's list stays; the research adds detail and suggests this order.
    - HRV recorded during mindfulness sessions excluded.
    - Workouts deduped against logged sessions.
    - Rename `hrvMs` to `hrvSdnnMs` while no real data is stored **[decision]**. RS
-2. **Recovery view:** HRV (SDNN) and sleeping HR as 7-day mean vs 28-day baseline band, nights-out-of-range count, sample count; "usual range" calendar with a note when two or more metrics are out of range; training load alongside. No composite score. RS
+2. **Recovery view** (confirmed by Kuba 2026-12-18): HRV (SDNN) and sleeping HR as 7-day mean vs 28-day baseline band, nights-out-of-range count, sample count; "usual range" calendar with a note when two or more metrics are out of range; training load alongside. No composite score. RS
 3. N-of-1 experiments (unchanged).
 4. Environment time series (unchanged).
 5. Insight engine: habit flags vs next-night metrics as candidates, with the false-discovery warning. RS
@@ -182,7 +215,21 @@ Verify per `docs/evidence/README.md` before any level changes:
 - **Supplement advice:** D16.
 - **Social and cloud:** social features, leaderboards, coaching, accounts, sync, AI photo logging, cloud AI chat (D2).
 - **Native-only features:** watch apps, widgets, smart alarms, background notifications on iOS.
-- **Gym route sync:** no TopLogger API.
+- **Gym route sync:** no public TopLogger API; Kuba uses TopLogger on its own (D29).
+
+## Decided (2026-12-18)
+
+| Topic | Decision | Recorded in |
+| --- | --- | --- |
+| Timed holds | Yes, in M3e | spec D28 |
+| Body weight as load for pull-ups and dips | Yes, from the trend weight | spec D28 |
+| Plate calculator, warm-up generator | Yes | spec D28 |
+| Body map | Yes, shaded by hard sets, no recovery colours | spec D28 |
+| Climbing | Yes: sessions, logbook and progress views; TopLogger stays separate | spec D29 |
+| Barcode scanning | Yes, in M3d; library settled in the M3d plan | spec D30 |
+| Recovery view | Yes (already 1.1 item 2), as separate baseline-relative lines | spec §3 1.1 list |
+| App identities | Perform = running app with music tempo matched to BPM (discontinued); Balance = meditation app; BodyState, Livity, Motra, LifeApp, Boulderama per Kuba's links | `research/apps/*` |
+| Study list | Cut to the relevant studies; the rest listed with the reason in `research/literature/excluded-studies.md` | `research/literature/` |
 
 ## Open decisions for Kuba
 
@@ -191,19 +238,19 @@ Grouped by when they are needed.
 **Before the M3d plan**
 
 1. Food entries on a timeline or in meal buckets?
-2. Food data: own + USDA subset + Open Food Facts lookup? Is the online barcode lookup acceptable (only the barcode leaves the device)? Ask ÚZEI about NutriDatabáze?
-3. Approve `zxing-wasm` as a runtime dependency?
+2. Food data sources: own foods + USDA subset + Open Food Facts (online lookup sends only the barcode)? Ask ÚZEI about NutriDatabáze? See the note on proprietary databases in `research/apps/nutrition-and-recipes.md`.
+3. Barcode decoder: `zxing-wasm` (MIT, about 1 MiB, self-hosted) as the new runtime dependency (rule 10)?
 4. Food names in Czech only, or Czech and English?
-5. Diary history in Kalorické Tabulky worth importing (via in-app export or a GDPR request)?
+5. Your own diary history in Kalorické Tabulky worth importing (in-app export or a GDPR data request)?
 6. Show product facts (ingredients, allergens) after a scan, without a score?
 
-**Before M3e**
+**Before M3e and M3f**
 
-7. Add M3e, and before or after M3d?
-8. Use the weight trend as the load for bodyweight lifts?
-9. Gym bar and plate set for the plate calculator; a warm-up scheme preference?
-10. Timed holds now or in 1.1? Which calisthenics skills are you training?
-11. Climbing: a session with duration and RPE only, or a full logbook later? Which grade scale do your gyms use?
+7. Order of M3d, M3e and M3f.
+8. Gym bar and plate set for the plate calculator; a warm-up scheme preference?
+9. Which calisthenics skills are you training (for progression chains, 1.1)?
+10. Climbing: which grade scales do your gyms use (Font, V, colour circuits)? Boulder only, or also rope?
+11. Does TopLogger let you export your ascents (check in the app)? If yes, import it?
 
 **Before M5 and M6**
 
@@ -219,7 +266,7 @@ Grouped by when they are needed.
 18. Bulk rate: keep up to 0.5 %/week, or cap at 0.25 %?
 19. PR noise band (stall-v2)?
 20. Set modifiers: do you use a belt or straps?
-21. Rename `hrvMs` to `hrvSdnnMs`?
+21. Rename `hrvMs` to `hrvSdnnMs` (field exists in storage; needs a migration)?
 22. Baseline window for recovery: 28 days or 60 days?
 23. Which source writes your sleep to Apple Health?
 24. Monthly literature watch: manual or a script?
