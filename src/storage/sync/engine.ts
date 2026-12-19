@@ -110,7 +110,8 @@ export async function prepareAccount(db: PoeDb): Promise<number> {
       await db.syncMeta.bulkPut(missing);
     }
     const all = await db.syncMeta.toArray();
-    await db.outbox.bulkPut(all.map(({ table, key, updatedAt }) => ({ table, key, updatedAt })));
+    // Nothing from this server has been seen yet: every queued change is on no base.
+    await db.outbox.bulkPut(all.map(({ table, key, updatedAt }) => ({ table, key, updatedAt, base: null })));
     return all.length;
   });
 }

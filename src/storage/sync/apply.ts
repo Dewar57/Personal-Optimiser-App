@@ -107,16 +107,21 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
       summary.conflicts += 1;
     };
 
-    /** Writes a record (null deletes it) with its meta; clears the outbox row. */
-    const write = async (table: SyncedTable, key: string, data: object | null, stamp: Stamp, pending: boolean) => {
+    /**
+     * Writes a record (null deletes it) with its meta. `queue` null: the
+     * server has this version, so the outbox row goes. Otherwise it is a
+     * local edit made on top of `queue.base`, to push.
+     */
+    const write = async (table: SyncedTable, key: string, data: object | null, stamp: Stamp, queue: { base: Stamp } | null) => {
       const store = syncedTable(db, table);
       if (data === null) await store.delete(key);
       else await store.put(data);
       const meta: SyncMeta = { table, key, updatedAt: stamp.updatedAt, deviceId: stamp.deviceId, deleted: data === null };
       await db.syncMeta.put(meta);
-      if (pending) await db.outbox.put({ table, key, updatedAt: stamp.updatedAt });
-      else await db.outbox.delete([table, key]);
+      if (queue === null) await db.outbox.delete([table, key]);
+      else await db.outbox.put({ table, key, updatedAt: stamp.updatedAt, base: queue.base });
     };
+    const stampOf = (r: Stamp): Stamp => ({ updatedAt: r.updatedAt, deviceId: r.deviceId });
 
     interface Winner {
       table: SyncedTable;
@@ -124,21 +129,22 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
       data: object | null;
       remote: RemoteRecord;
       local: object | null;
-      /** The local version had changes not yet on the server. */
-      pending: boolean;
+      /** The local version holds unsent changes made without seeing this remote one. */
+      concurrent: boolean;
     }
 
-    /** The remote version wins: write it; keep the local one if it held unsent changes. */
-    const accept = async ({ table, key, data, remote, local, pending }: Winner) => {
-      if (pending && !sameRecord(local, data) && !isPristineSeed(table, local)) {
+    /** The remote version wins: write it; keep the local one if it held concurrent changes. */
+    const accept = async ({ table, key, data, remote, local, concurrent }: Winner) => {
+      if (concurrent && !sameRecord(local, data) && !isPristineSeed(table, local)) {
         await conflict({ table, key, local, remote: data, kept: 'remote', reason: 'concurrentEdit' });
       }
-      await write(table, key, data, remote, false);
+      await write(table, key, data, remote, null);
       summary.applied += 1;
     };
 
     const exerciseDeletes: Winner[] = [];
-    const writtenExercises = new Set<string>();
+    /** Exercises written from remote in this page, with their remote stamps. */
+    const writtenExercises = new Map<string, Stamp>();
 
     for (const remote of sorted) {
       clock = observeStamp(clock, remote.updatedAt);
@@ -162,16 +168,26 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
       // A record without meta predates sync here: stamp 0, not yet on the server.
       const localStamp: Stamp | null = meta ?? (local === null ? null : { updatedAt: 0, deviceId: state.deviceId });
       const pending = outboxRow !== undefined || (meta === undefined && local !== null);
+      // An unsent edit is concurrent with every remote version but the one it was made on.
+      const base = outboxRow?.base ?? null;
+      const concurrent = pending && !(base !== null && base.updatedAt === remote.updatedAt && base.deviceId === remote.deviceId);
 
       if (localStamp === null) {
-        await write(table, key, data, remote, false);
+        await write(table, key, data, remote, null);
         summary.applied += 1;
-        if (table === 'exercises' && data !== null) writtenExercises.add(key);
+        if (table === 'exercises' && data !== null) writtenExercises.set(key, stampOf(remote));
         continue;
       }
       const cmp = compareStamps(remote, localStamp);
       if (cmp < 0) {
+        // The local edit is newer and will be pushed. If it was made without
+        // seeing this version, that version loses: keep it as a conflict.
         summary.keptLocal += 1;
+        if (concurrent && !sameRecord(local, data) && !isPristineSeed(table, data)) {
+          await conflict({ table, key, local, remote: data, kept: 'local', reason: 'concurrentEdit' });
+          // Seen now: pulling the same version again is no new conflict.
+          if (outboxRow !== undefined) await db.outbox.put({ ...outboxRow, base: stampOf(remote) });
+        }
         continue;
       }
       if (cmp === 0 && remote.deviceId === localStamp.deviceId) {
@@ -181,14 +197,14 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
         continue;
       }
       // Remote is newer, or both are pre-sync data (0): the server copy stays.
-      const winner: Winner = { table, key, data, remote, local, pending };
+      const winner: Winner = { table, key, data, remote, local, concurrent };
       if (table === 'exercises' && data === null && local !== null) {
         // Decided after the page's workouts and routines are in (below).
         exerciseDeletes.push(winner);
         continue;
       }
       await accept(winner);
-      if (table === 'exercises' && data !== null) writtenExercises.add(key);
+      if (table === 'exercises' && data !== null) writtenExercises.set(key, stampOf(remote));
     }
 
     // An exercise deleted elsewhere but still used here is archived instead,
@@ -205,7 +221,7 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
         continue;
       }
       const local = winner.local as Exercise;
-      await write('exercises', key, { ...local, archived: true }, own(), true);
+      await write('exercises', key, { ...local, archived: true }, own(), { base: stampOf(winner.remote) });
       await conflict({ table: 'exercises', key, local, remote: null, kept: 'local', reason: 'referencedDelete' });
     }
 
@@ -216,7 +232,7 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
       const all = await db.exercises.toArray();
       const taken = new Set(all.map((e) => exerciseNameKey(e.name)));
       // Incoming ones in id order, so every device renames the same ones.
-      for (const id of [...writtenExercises].sort()) {
+      for (const [id, received] of [...writtenExercises].sort(([a], [b]) => (a < b ? -1 : 1))) {
         const incoming = all.find((e) => e.id === id);
         if (incoming === undefined) continue;
         const nameKey = exerciseNameKey(incoming.name);
@@ -224,12 +240,12 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
           (e) => e.id !== id && exerciseNameKey(e.name) === nameKey && (!writtenExercises.has(e.id) || e.id < id),
         );
         if (holder === undefined) continue;
-        const received = { ...incoming };
+        const original = { ...incoming };
         const renamed: Exercise = { ...incoming, name: freeName(incoming.name, taken) };
         taken.add(exerciseNameKey(renamed.name));
         incoming.name = renamed.name;
-        await write('exercises', id, renamed, own(), true);
-        await conflict({ table: 'exercises', key: id, local: { ...holder }, remote: received, kept: 'local', reason: 'nameClash' });
+        await write('exercises', id, renamed, own(), { base: received });
+        await conflict({ table: 'exercises', key: id, local: { ...holder }, remote: original, kept: 'local', reason: 'nameClash' });
       }
     }
 

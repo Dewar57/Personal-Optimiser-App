@@ -93,13 +93,13 @@ export function createCaptureMiddleware({
       async function record(trans: DBCoreTransaction, table: SyncedTable, origin: WriteOrigin, changes: Change[]) {
         const stateTable = down.table('syncState');
         const metaTable = down.table('syncMeta');
+        const outboxTable = down.table('outbox');
         const stored = (await stateTable.get({ trans, key: SYNC_STATE_ID })) as SyncState | undefined;
         const state = stored ?? initialSyncState(newDeviceId());
         const stamp = nextStamp(state.clock, nowMs());
-        let known: (SyncMeta | undefined)[] = [];
-        if (origin === 'seed') {
-          known = (await metaTable.getMany({ trans, keys: changes.map((c) => [table, c.key]) })) as (SyncMeta | undefined)[];
-        }
+        const keys = changes.map((c) => [table, c.key]);
+        const known = (await metaTable.getMany({ trans, keys })) as (SyncMeta | undefined)[];
+        const queued = (await outboxTable.getMany({ trans, keys })) as (OutboxItem | undefined)[];
         const metas: SyncMeta[] = changes.map((c, i) => ({
           table,
           key: c.key,
@@ -109,9 +109,14 @@ export function createCaptureMiddleware({
           deleted: c.deleted,
         }));
         const usedStamp = metas.some((m) => m.updatedAt === stamp);
-        const outbox: OutboxItem[] = metas.map(({ key, updatedAt }) => ({ table, key, updatedAt }));
+        const outbox: OutboxItem[] = metas.map(({ key, updatedAt }, i) => {
+          // The first unsent edit records the version it was made on; later ones keep it.
+          const before = known[i];
+          const base = queued[i] ? (queued[i].base ?? null) : before ? { updatedAt: before.updatedAt, deviceId: before.deviceId } : null;
+          return { table, key, updatedAt, base };
+        });
         await metaTable.mutate({ trans, type: 'put', values: metas });
-        await down.table('outbox').mutate({ trans, type: 'put', values: outbox });
+        await outboxTable.mutate({ trans, type: 'put', values: outbox });
         if (usedStamp || stored === undefined) {
           await stateTable.mutate({ trans, type: 'put', values: [{ ...state, clock: usedStamp ? stamp : state.clock }] });
         }

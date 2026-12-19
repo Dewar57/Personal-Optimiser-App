@@ -146,6 +146,50 @@ describe('applyRemote', () => {
     });
   });
 
+  it('a remote edit that loses to a concurrent local one is stored as a conflict, once', async () => {
+    const { db, ctx, clock } = testDb(9_000);
+    await createDayLogRepo(db).put(day('2026-12-19', 80));
+    const page = [remote('dayLogs', '2026-12-19', day('2026-12-19', 81), 5_000)];
+    const summary = await applyRemote(db, page, ctx);
+    expect(summary).toEqual({ applied: 0, keptLocal: 1, conflicts: 1, skipped: [] });
+    const [c] = await db.syncConflicts.toArray();
+    expect(c).toMatchObject({ local: day('2026-12-19', 80), remote: day('2026-12-19', 81), kept: 'local', reason: 'concurrentEdit' });
+    // The local edit is still to be pushed, now known to be based on that version.
+    expect(await db.outbox.toArray()).toEqual([
+      { table: 'dayLogs', key: '2026-12-19', updatedAt: 9_000, base: { updatedAt: 5_000, deviceId: 'dev-remote' } },
+    ]);
+    clock.now = 9_500;
+    expect((await applyRemote(db, page, ctx)).conflicts).toBe(0);
+    expect(await db.syncConflicts.count()).toBe(1);
+  });
+
+  it('a local edit made on top of the remote version is no conflict, whichever wins', async () => {
+    const { db, ctx, clock } = testDb(4_000);
+    const repo = createDayLogRepo(db);
+    await applyRemote(db, [remote('dayLogs', '2026-12-19', day('2026-12-19', 81), 3_000)], ctx);
+    clock.now = 6_000;
+    await repo.put(day('2026-12-19', 82));
+    expect((await db.outbox.toArray())[0]?.base).toEqual({ updatedAt: 3_000, deviceId: 'dev-remote' });
+    // Seen again in the overlap window: local is newer, nothing lost.
+    await applyRemote(db, [remote('dayLogs', '2026-12-19', day('2026-12-19', 81), 3_000)], ctx);
+    expect(await db.syncConflicts.count()).toBe(0);
+    // A later edit elsewhere, made without seeing 82, is a conflict.
+    await applyRemote(db, [remote('dayLogs', '2026-12-19', day('2026-12-19', 83), 7_000)], ctx);
+    expect((await db.syncConflicts.toArray()).map((c) => [c.kept, c.local])).toEqual([['remote', day('2026-12-19', 82)]]);
+  });
+
+  it('edits in a row keep the base of the first unsent one', async () => {
+    const { db, ctx, clock } = testDb(4_000);
+    const repo = createDayLogRepo(db);
+    await applyRemote(db, [remote('dayLogs', '2026-12-19', day('2026-12-19', 81), 3_000)], ctx);
+    await repo.put(day('2026-12-19', 82));
+    clock.now = 5_000;
+    await repo.put(day('2026-12-19', 83));
+    expect(await db.outbox.toArray()).toEqual([
+      { table: 'dayLogs', key: '2026-12-19', updatedAt: 5_000, base: { updatedAt: 3_000, deviceId: 'dev-remote' } },
+    ]);
+  });
+
   it('a pending local edit equal to the remote one is no conflict', async () => {
     const { db, ctx } = testDb(4_000);
     await createDayLogRepo(db).put(day('2026-12-19', 80));
@@ -232,7 +276,7 @@ describe('applyRemote: data from before sync (stamp 0)', () => {
     await db.dayLogs.put(day('2026-12-19', 80));
     // As the first sync leaves pre-sync data: stamp 0, in the outbox.
     await db.syncMeta.put({ table: 'dayLogs', key: '2026-12-19', updatedAt: 0, deviceId: 'dev-local', deleted: false });
-    await db.outbox.put({ table: 'dayLogs', key: '2026-12-19', updatedAt: 0 });
+    await db.outbox.put({ table: 'dayLogs', key: '2026-12-19', updatedAt: 0, base: null });
     await applyRemote(db, [remote('dayLogs', '2026-12-19', day('2026-12-19', 81), 0)], ctx);
     expect((await db.dayLogs.get('2026-12-19'))?.weightKg.value).toBe(81);
     const [c] = await db.syncConflicts.toArray();

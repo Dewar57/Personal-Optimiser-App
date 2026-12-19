@@ -31,11 +31,20 @@ export const SyncMetaSchema = z.strictObject({
 });
 export type SyncMeta = z.infer<typeof SyncMetaSchema>;
 
+/** A version of a record: when (hybrid clock) and on which device it was written. */
+export const StampSchema = z.strictObject({ updatedAt: UpdatedAtSchema, deviceId: DeviceIdSchema });
+
 /** A local change the server has not accepted yet; at most one per record. */
 export const OutboxItemSchema = z.strictObject({
   table: SyncedTableSchema,
   key: RecordKeySchema,
   updatedAt: UpdatedAtSchema,
+  /**
+   * The version this change was made on: the record's stamp before the first
+   * unsent edit (null for a new record). A remote version other than this one
+   * is a concurrent edit, and whichever side loses becomes a conflict.
+   */
+  base: StampSchema.nullable(),
 });
 export type OutboxItem = z.infer<typeof OutboxItemSchema>;
 

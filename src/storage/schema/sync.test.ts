@@ -7,7 +7,9 @@ describe('sync schemas', () => {
     expect(SyncMetaSchema.safeParse(meta).success).toBe(true);
     expect(SyncMetaSchema.safeParse({ ...meta, table: 'drafts' }).success).toBe(false);
     expect(SyncMetaSchema.safeParse({ ...meta, updatedAt: -1 }).success).toBe(false);
-    expect(OutboxItemSchema.safeParse({ table: 'workouts', key: 'w1', updatedAt: 3 }).success).toBe(true);
+    expect(OutboxItemSchema.safeParse({ table: 'workouts', key: 'w1', updatedAt: 3, base: null }).success).toBe(true);
+    const based = { table: 'workouts', key: 'w1', updatedAt: 3, base: { updatedAt: 2, deviceId: 'd2' } };
+    expect(OutboxItemSchema.safeParse(based).success).toBe(true);
   });
 
   it('keeps deleted sides as null in conflicts', () => {
