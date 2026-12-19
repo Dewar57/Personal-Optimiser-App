@@ -1,12 +1,16 @@
-import { Dexie, type EntityTable } from 'dexie';
+import { Dexie, type EntityTable, type Table } from 'dexie';
 import { SCHEMA_STEPS, type SchemaStep } from './migrations.ts';
 import type { DayLog } from './schema/dayLog.ts';
 import type { AnySettings } from './schema/settings.ts';
 import type { Exercise, Routine, Workout, WorkoutDraft } from './schema/strength.ts';
+import type { OutboxItem, SyncConflict, SyncedTable, SyncMeta, SyncState } from './schema/sync.ts';
 
 export const DB_NAME = 'poe';
 
-/** The app database. Data lives only in this browser's IndexedDB (D22). */
+/** Primary key of `syncMeta` and `outbox`. */
+export type SyncKey = [table: SyncedTable, key: string];
+
+/** The app database. Data lives in this browser's IndexedDB (D22), optionally synced (D28). */
 export class PoeDb extends Dexie {
   declare readonly dayLogs: EntityTable<DayLog, 'date'>;
   declare readonly settings: EntityTable<AnySettings, 'id'>;
@@ -14,6 +18,10 @@ export class PoeDb extends Dexie {
   declare readonly workouts: EntityTable<Workout, 'id'>;
   declare readonly routines: EntityTable<Routine, 'id'>;
   declare readonly drafts: EntityTable<WorkoutDraft, 'id'>;
+  declare readonly syncMeta: Table<SyncMeta, SyncKey>;
+  declare readonly outbox: Table<OutboxItem, SyncKey>;
+  declare readonly syncConflicts: EntityTable<SyncConflict, 'id'>;
+  declare readonly syncState: EntityTable<SyncState, 'id'>;
 
   constructor(name: string = DB_NAME, steps: readonly SchemaStep[] = SCHEMA_STEPS) {
     super(name);

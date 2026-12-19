@@ -51,6 +51,22 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
     // No data changes: `supersetGroup` is optional on stored workouts, and
     // strength settings are a new document in `settings`.
   },
+  {
+    version: 4,
+    stores: {
+      // Sync side tables (M3s, D28). Device-local; domain tables unchanged.
+      // One meta row per synced record ever seen, tombstones included.
+      syncMeta: '[table+key]',
+      // Local changes the server has not accepted yet, one per record.
+      outbox: '[table+key]',
+      // Losing sides of conflicts, for the Data screen.
+      syncConflicts: 'id, resolvedAt',
+      // One row, id 'sync': server, token, cursor, device id, clock.
+      syncState: 'id',
+    },
+    // No data changes: meta for records stored before sync is written by the
+    // first sync (updatedAt 0, plan §4).
+  },
 ];
 
 export const DB_SCHEMA_VERSION = SCHEMA_STEPS.at(-1)?.version ?? 0;
