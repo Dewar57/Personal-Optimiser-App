@@ -4,8 +4,9 @@ Setup guide for the self-hosted sync server of spec D28: PocketBase on a
 Raspberry Pi Zero 2 W, reachable only inside your tailnet through
 `tailscale serve`. Plan: `docs/plans/2026-12-19-m3s-sync.md`.
 
-Parts 1–5 are needed now, for the M3s spike (can the app on GitHub Pages
-reach the Pi from each browser?). Part 6 comes with later M3s commits.
+Parts 1–5 set up the server and were used for the M3s spike (can the app on
+GitHub Pages reach the Pi from each browser? It can: plan §12). Part 6 adds
+the sync collection and the app's account.
 
 Checked on 2026-12-19 against the Tailscale docs (install, Serve, HTTPS
 certificates, key expiry) and the PocketBase docs ("Introduction", "Going
@@ -234,20 +235,70 @@ server check** is live, run the check on each browser:
 Paste the server URL and press **Check**. Send me a screenshot of each
 result: they decide whether the app can stay on GitHub Pages (plan Q1).
 
-## 6. Later (with the M3s code)
+## 6. Sync collection and the app's account
 
-These steps get their commands when the code exists:
+The collection the app syncs into, its access rules and the account settings
+are one migration in this repository, `server/pb_migrations/`. PocketBase
+applies migrations it has not applied yet each time it starts.
 
-- **Collection and rules:** copy `server/pb_migrations/` to
-  `/opt/pocketbase/pb_migrations/` and restart the service (M3s commit 6).
-- **App user account:** created in the admin screen, in the `users`
-  collection. Sign-up stays disabled. The app signs in with this account.
-- **Off-Pi backups:** `server/deploy/backup.sh` copies the newest backup to
-  the desktop over Tailscale, and every night to an encrypted cloud bucket
-  with restic (commit 11, plan §7).
-- **Restore drill:** fresh PocketBase, restore the zip, sign in from a fresh
-  browser profile, check that the data appears. Written down here once
-  done.
+What the migration sets up:
+
+- a `records` collection: one row per app record (day log, exercise,
+  workout, routine, settings), owned by one account. Each account sees and
+  changes only its own rows.
+- last-write-wins on the server: an update is accepted only if it is newer
+  than the stored version (plan §3). Rows are never deleted through the
+  API; a deletion is stored as a marker, so every device learns about it.
+- sign-up off: accounts are created only in the admin screen.
+- sign-in lasts 30 days (plan Q5). Every sync renews it.
+- no "login from a new location" e-mails (there is no mail server).
+
+**1. Copy the migration to the Pi.** From the repository folder on your
+computer:
+
+```bash
+scp server/pb_migrations/*.js <user>@pi-sync.local:/tmp/
+```
+
+On the Pi:
+
+```bash
+sudo install -m 644 /tmp/*_m3s_records.js /opt/pocketbase/pb_migrations/
+sudo systemctl restart pocketbase
+journalctl -u pocketbase -n 20 --no-pager
+```
+
+The log should show no error. In the admin screen
+(`https://<pi-name>.<tailnet>.ts.net/_/`), **Collections** now lists
+`records`, and **users → ⚙ (collection settings)** shows the create rule as
+superuser-only.
+
+**2. Create the app's account.** Admin screen → **Collections → users → New
+record**:
+
+- **email:** the address you sign in with (it is not sent anywhere; there is
+  no mail server);
+- **password:** a long random one from your password manager;
+- **verified:** on.
+
+This account is separate from the superuser account of part 3. The app
+never sees the superuser password.
+
+**3. Sign in from the app**, on the device with the most data first (plan
+§4; for you, the iPhone). Before that, take a JSON backup on every device:
+Data → **Download backup**. Then Data → **Sync**: server address
+`https://<pi-name>.<tailnet>.ts.net`, the account's email and password →
+**Sign in** → **Sync now**. Then sign in on each other device. The app keeps
+only the sign-in token, never the password.
+
+The first sync of a device sends every record once: in batches when the
+Batch Web API is on (part 5), else one request per record, which can take a
+few minutes on the Pi. If the rate limiter answers "too many requests", the
+app waits and goes on by itself.
+
+**Later in M3s:** off-Pi backups (`server/deploy/backup.sh`, to the desktop
+over Tailscale and to an encrypted cloud bucket with restic, plan §7) and a
+restore drill, written down here once done.
 
 ## 7. Upgrading PocketBase
 

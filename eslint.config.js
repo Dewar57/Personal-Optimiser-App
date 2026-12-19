@@ -84,4 +84,13 @@ export default tseslint.config(
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: globals.node },
     rules: { 'no-new-func': 'error' },
   },
+
+  // PocketBase migrations run in PocketBase's own JS engine, not Node (server/, D28).
+  {
+    files: ['server/pb_migrations/**/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: { migrate: 'readonly', Collection: 'readonly', Record: 'readonly', $app: 'readonly' },
+    },
+  },
 );
