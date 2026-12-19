@@ -5,7 +5,8 @@
 # to the tailnet over HTTPS. Nothing is reachable from the internet.
 #   --origins            the one web page that may call it (the app on GitHub Pages)
 #   --automigrate=false  collections change only through server/pb_migrations in the repo
-#   GOMEMLIMIT           the Pi Zero 2 W has 512 MB; PocketBase docs suggest a soft limit
+#   GOMEMLIMIT           soft memory limit (PocketBase docs); the Pi Zero 2 W has 512 MB
+#                        and other services, so keep it well below what `free -h` shows available
 
 [Unit]
 Description=PocketBase (Personal Optimiser sync)
@@ -24,7 +25,7 @@ ExecStart=/opt/pocketbase/pocketbase serve \
     --migrationsDir=/opt/pocketbase/pb_migrations \
     --hooksDir=/opt/pocketbase/pb_hooks \
     --automigrate=false
-Environment=GOMEMLIMIT=256MiB
+Environment=GOMEMLIMIT=96MiB
 LimitNOFILE=4096
 Restart=always
 RestartSec=5s

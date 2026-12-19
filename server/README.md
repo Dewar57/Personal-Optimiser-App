@@ -279,5 +279,5 @@ stay the same (plan §6).
 | Works on the Pi, not from the phone | Tailscale connected on the phone? `tailscale serve status` on the Pi |
 | Browser opens the URL, but the app's check says "blocked" | The page's origin is not allowed. From a tailnet computer: `curl -si -H 'Origin: https://dewar57.github.io' https://<pi-name>.<tailnet>.ts.net/api/health`, then look for `access-control-allow-origin` |
 | Chrome asks to allow access to devices on your local network | Allow it; note it in the spike result |
-| Service restarts often | `free -h`; out of memory shows in `journalctl -k` |
+| Service restarts often | `free -h`; out of memory shows in `journalctl -k`; what uses memory: `ps -eo rss,comm --sort=-rss \| head` |
 | Pi gone from the tailnet after months | Key expiry was not disabled (part 2, step 2) |
