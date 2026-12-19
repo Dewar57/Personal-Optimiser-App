@@ -23,6 +23,7 @@ import {
   removeExercise,
   restSecFor,
   setLoad,
+  setReps,
   stepLoad,
   stepReps,
   supersetWithNext,
@@ -31,6 +32,7 @@ import {
   type DraftSummary,
   type Position,
 } from './loggerModel.ts';
+import { primeRestAlert } from './restAlert.ts';
 import { RestTimer } from './RestTimer.tsx';
 
 interface Props {
@@ -69,7 +71,7 @@ function planText(routine: Routine | undefined, exerciseId: string, settings: St
 export function Logger({ db, draft: initial, exercises, workouts, routines, settings, now, newId, onFinished }: Props) {
   const [draft, setDraft] = useState(initial);
   const [focus, setFocus] = useState<Position | null>(() => firstOpen(initial));
-  const [keypad, setKeypad] = useState<{ at: Position; text: string } | null>(null);
+  const [keypad, setKeypad] = useState<{ at: Position; field: 'load' | 'reps'; text: string } | null>(null);
   const [search, setSearch] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -206,7 +208,7 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
 
                   {loadType !== 'bodyweight' && (
                     <span className="stepper">
-                      {keypad?.at.entry === ei && keypad.at.set === si ? (
+                      {keypad?.field === 'load' && keypad.at.entry === ei && keypad.at.set === si ? (
                         <form
                           onSubmit={(e) => {
                             e.preventDefault();
@@ -223,7 +225,7 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
                             size={5}
                             value={keypad.text}
                             onChange={(e) => {
-                              setKeypad({ at, text: e.target.value });
+                              setKeypad({ at, field: 'load', text: e.target.value });
                             }}
                           />
                           <button type="submit">OK</button>
@@ -243,7 +245,7 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
                             type="button"
                             aria-label={`Load ${loadText(loadType, set.loadKg)}, ${label}; tap to type`}
                             onClick={() => {
-                              setKeypad({ at, text: fmtKg(set.loadKg) });
+                              setKeypad({ at, field: 'load', text: fmtKg(set.loadKg) });
                             }}
                           >
                             {loadText(loadType, set.loadKg)}
@@ -263,30 +265,64 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
                   )}
 
                   <span className="stepper">
-                    <button
-                      type="button"
-                      aria-label={`Reps down, ${label}`}
-                      onClick={() => {
-                        update(stepReps(draft, at, -1));
-                      }}
-                    >
-                      −
-                    </button>
-                    <span aria-label={`Reps, ${label}`} style={{ minWidth: '2.5rem', textAlign: 'center' }}>
-                      {set.reps}{' '}
-                      <span className="muted" style={{ fontSize: '0.8rem' }}>
-                        reps
-                      </span>
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={`Reps up, ${label}`}
-                      onClick={() => {
-                        update(stepReps(draft, at, 1));
-                      }}
-                    >
-                      +
-                    </button>
+                    {keypad?.field === 'reps' && keypad.at.entry === ei && keypad.at.set === si ? (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const v = Number(keypad.text.trim());
+                          if (keypad.text.trim() !== '') update(setReps(draft, at, v));
+                          setKeypad(null);
+                        }}
+                        style={{ display: 'inline-flex', gap: '0.25rem' }}
+                      >
+                        <input
+                          aria-label={`Reps, ${label}`}
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          autoFocus
+                          size={3}
+                          value={keypad.text}
+                          onChange={(e) => {
+                            setKeypad({ at, field: 'reps', text: e.target.value });
+                          }}
+                        />
+                        <button type="submit">OK</button>
+                      </form>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          aria-label={`Reps down, ${label}`}
+                          onClick={() => {
+                            update(stepReps(draft, at, -1));
+                          }}
+                        >
+                          −
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Reps ${String(set.reps)}, ${label}; tap to type`}
+                          style={{ minWidth: '2.5rem' }}
+                          onClick={() => {
+                            setKeypad({ at, field: 'reps', text: String(set.reps) });
+                          }}
+                        >
+                          {set.reps}{' '}
+                          <span className="muted" style={{ fontSize: '0.8rem' }}>
+                            reps
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Reps up, ${label}`}
+                          onClick={() => {
+                            update(stepReps(draft, at, 1));
+                          }}
+                        >
+                          +
+                        </button>
+                      </>
+                    )}
                   </span>
 
                   <span className="set-line">
@@ -327,6 +363,7 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
                         aria-label={`Log ${label}`}
                         style={{ fontWeight: 'bold', minWidth: '56px' }}
                         onClick={() => {
+                          primeRestAlert();
                           const r = completeSet(draft, at, now().getTime(), restSec(entry.exerciseId));
                           update(r.draft);
                           setFocus(r.next);

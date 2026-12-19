@@ -157,6 +157,24 @@ describe('Logger: tap budget (≤ 3 edits plus ✓)', () => {
       expect((await done(db))[0]?.loadKg).toBe(92.5);
     });
   });
+
+  it('types reps with the keypad too, and ignores what is not a whole number', async () => {
+    const { user, db } = await setup();
+    await startUpper(user);
+    await user.click(screen.getByRole('button', { name: /^Reps 8, set 1, Barbell bench press; tap to type/ }));
+    const input = screen.getByRole('textbox', { name: 'Reps, set 1, Barbell bench press' });
+    await user.clear(input);
+    await user.type(input, '12{Enter}');
+    await user.click(screen.getByRole('button', { name: /^Reps 8, set 2, Barbell bench press; tap to type/ }));
+    const second = screen.getByRole('textbox', { name: 'Reps, set 2, Barbell bench press' });
+    await user.clear(second);
+    await user.type(second, '7.5{Enter}');
+    await user.click(screen.getByRole('button', { name: 'Log set 1, Barbell bench press' }));
+    await user.click(screen.getByRole('button', { name: 'Log set 2, Barbell bench press' }));
+    await waitFor(async () => {
+      expect((await done(db)).map((s) => s.reps)).toEqual([12, 8]);
+    });
+  });
 });
 
 describe('Logger: load types and set types', () => {

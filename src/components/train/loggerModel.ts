@@ -144,6 +144,12 @@ export function stepReps(draft: WorkoutDraft, at: Position, dir: -1 | 1): Workou
   return mapSet(draft, at, (s) => ({ ...s, reps: Math.min(100, Math.max(0, s.reps + dir)) }));
 }
 
+/** Keypad entry for reps: a whole number from 0 to 100; anything else is ignored. */
+export function setReps(draft: WorkoutDraft, at: Position, reps: number): WorkoutDraft {
+  if (!Number.isInteger(reps) || reps < 0 || reps > 100) return draft;
+  return mapSet(draft, at, (s) => ({ ...s, reps }));
+}
+
 /** Tapping the chosen chip again clears the effort. */
 export function toggleEffort(draft: WorkoutDraft, at: Position, effort: NonNullable<Effort>): WorkoutDraft {
   return mapSet(draft, at, (s) => ({

@@ -1,0 +1,64 @@
+# Research: apps, MacroFactor, Stronger by Science, literature
+
+Date: 2026-12-17. Plan: `docs/plans/2026-12-17-market-research.md`.
+Roadmap built from it: `docs/roadmap.md`.
+
+Input: Kuba's list *Performance Tracker*. It names about 35 apps, 13
+MacroFactor pages, 13 Stronger by Science pages, the journals SBS monitors
+and about 540 study links from the SBS studies archive. The research was
+split into seven parts, then combined into the summaries below.
+
+## Files
+
+| File | Part | What is in it |
+| --- | --- | --- |
+| `apps/strength-loggers.md` | A1 | Hevy, Strong, Boostcamp, Liftoff, Rep Up, SmartGym, JeFit, Gym Rat, Caliber, Motra, LifeApp, Hevy Dashboard (open source); feature table vs our M3c logger |
+| `apps/bodyweight-and-climbing.md` | A2 | Calisteniapp, Thenx, Fitify, Freeletics, Perform; Redpoint, TopLogger, Boulderama; what timed sets need; whether climbing fits our pillars |
+| `apps/nutrition-and-recipes.md` | A3 | MyFitnessPal, Kalorické Tabulky, FÉR potravina, Eat This Much, Samsung Food, Supercook, Tasty, My Tefal; food data licences, barcode scanning on iPhone, recipe import |
+| `apps/recovery-sleep-health.md` | A4 | AutoSleep, AutoWake, Athlytic, Bevel, HeartWatch, Balance, BodyState, Livity, Don't Die (+ Apple Vitals as reference); what their scores are; honest variants; Apple Health types for the XML import |
+| `macrofactor.md` | B | All 13 pages; ~115 articles grouped; their expenditure method vs our `legacy-ewma-v0` with 14 ideas for M6; coaching, food logging, Workouts app, UI language; 29 cited studies (not yet verified) |
+| `stronger-by-science.md` | C | All 13 pages; rules vs our registers; master lists → primary studies to verify; gaps in our registers |
+| `literature/journals.md` | D | The 138 journal entries grouped by field with a quality tier; three PubMed queries for a monthly scan |
+| `literature/study-triage.md` | D | The 141 relevant studies of the 497 (A 38, B 103) by app area, design and relevance; abstracts read for 21 of the A list |
+| `literature/excluded-studies.md` | D | The other 356 studies with the reason they were excluded (not relevant, or out of scope by the spec) |
+| `recipe-import.md` | — | 2026-12-19: recipe import from a link or pasted text, Samsung Food and My Tefal for reference, what Cook4Me support can mean |
+| `apps/hevy-community.md` | — | 2026-12-19: five r/Hevy posts Kuba pasted (measurement goals, days since a routine, Liftmap, warm-up rest), Hevy's Apple Watch screens, and Kuba's ideas (watch app, one app or several, logging guide, calendar) |
+| `coaching/ben-galper-programs.md` | — | 2026-12-19: structure of Ben Galper's grip and pull-up programs (no tables copied) and what the logger needs to run them |
+| `feature-matrix.md` | E | One row per capability: who does it, our state, fit with the spec, where it goes |
+| `ui-patterns.md` | E | UI and interaction patterns worth adopting, and the honest variants of market scores |
+
+## Method and limits
+
+- **Sources.**
+  - macrofactor.com, strongerbyscience.com, PubMed, Crossref and raw GitHub files were read directly.
+  - In the first pass (2026-12-17) most app websites, the App Store, Reddit and Google could not be reached, so those apps were described from web-search results (store listings, help centres, reviews, press).
+  - On 2026-12-18 the official sites were allowed and a verification pass checked the claims the roadmap depends on against them. Corrections are marked in the files, for example: the Hevy deload rule is not on Hevy's own pages, Freeletics rates per exercise rather than per session, Boulderama is a spray-wall app, and TopLogger has no user export. Reddit was allowed on 2026-12-19, but Reddit itself refuses this environment; Kuba pasted the posts instead (`apps/hevy-community.md`).
+  - Store ratings and prices are as found on those dates. The WHOOP acquisition of Motra and the app's shutdown dates are confirmed on motra.com.
+- **No copying (D25).** Products are described in our own words; no text, screenshots, data or branding are copied.
+- **Evidence (D26).**
+  - MacroFactor and SBS are secondary sources: anything taken from them is `low` until traced to a primary study and verified.
+  - Study entries marked "abstract" were checked on PubMed or Crossref. Everything else is "title only, not verified".
+  - No evidence level in `docs/evidence/` was changed by this research. The proposed register updates are listed in `docs/roadmap.md` (Evidence track).
+- **App identities.** Kuba confirmed the ambiguous names on 2026-12-18 and the sections were rewritten from the official sites: Balance is the meditation app (The Mind Company), BodyState, Livity, Motra and LifeApp are the apps he linked, Boulderama is a Czech spray-wall app (boulderama.cz), and Perform was a discontinued running app that matched music tempo to cadence (not identified further). Rep Up is still uncertain.
+
+## Ten findings that matter most
+
+1. **The market sells scores; we sell baselines.**
+   - Readiness, recovery %, strain, strength scores and ranks are everywhere, and none of the apps reviewed publishes a validation.
+   - The useful inputs (overnight HRV, sleeping HR, sleep duration, e1RM) can be shown on their own against Kuba's own baseline. That is our differentiator, not a gap (`ui-patterns.md` §3).
+2. **MacroFactor's expenditure method is ours, done more carefully.** Their published version history maps onto our known issues (spec §6). M6 should begin with their evaluation method: a backtest of 30-day prediction error and stability.
+3. **Missing and half-logged intake is the largest real-world TDEE error.** Use logged days only, hold the estimate when fewer than 4 of 7 days are logged, and flag likely partial days for confirmation.
+4. **Food data quality is the top complaint in every food tracker.**
+   - Every food and log entry should carry a source and quality from day one of M3d.
+   - Data we may use: own foods, USDA FDC (CC0) and Open Food Facts (ODbL). Kalorické Tabulky and FÉR are proprietary. NutriDatabáze may be used by its registered user but not passed on, so it is a local import of Kuba's own download (2026-12-19).
+5. **Barcode scanning on iPhone needs a WebAssembly decoder.** Safari has no usable `BarcodeDetector`. This is a dependency decision.
+6. **Food logging speed comes from repetition:** repeat or copy meal and day, plus recents. Search matters less. Timestamped entries also give the circadian engine its meal times.
+7. **The logger's remaining gaps are small and cheap:** timed holds, body weight as load (from our own weight trend, which no competitor has), plate and warm-up calculators, metric chips, PR tiers.
+8. **1.1 progression rules now have located primary studies:** Plotkin, Chaves, Coleman, Bell, Zhang, Hickmott, plus ferrari and kassiano 2026. Rest (mohan-2026) and failure (vasconcelos, pang) findings support our current defaults.
+9. **Protein:** SBS now argues for about 2.0 g/kg (or more), the top of our 1.6–2.0 range. The primary studies need reading before any change.
+10. **The SBS journal list misses sleep, chronobiology and energy-balance journals,** which M4 and M6 depend on. `literature/journals.md` adds a query for them.
+
+## Open questions
+
+The consolidated list of owner decisions is at the end of
+`docs/roadmap.md`. Each source file also ends with its own open questions.
