@@ -45,6 +45,8 @@
       .train button, .train select { min-height: 44px; min-width: 40px; font-size: 1rem; }
       .train .chip { min-width: 34px; padding: 0 4px; }
       .train .stepper button { padding: 0 6px; }
+      /* Same width for "1", "W" and "D", so changing the set type never re-wraps the row (iOS pads buttons more). */
+      .train .set-type { width: 40px; padding: 0; font-variant-numeric: tabular-nums; }
       .train .stepper { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 2px; }
       .train .set-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; flex-basis: 100%; }
       .train input:not([type='checkbox']) { min-height: 36px; font-size: 1rem; }
