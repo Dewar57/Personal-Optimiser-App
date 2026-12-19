@@ -43,9 +43,16 @@ tailscale status      # the Pi and your other devices
 free -h; df -h /      # memory and free space
 ```
 
-On `aarch64` with Tailscale working, skip to part 2, step 3. On `armv7l`,
-the 32-bit OS needs a reflash with the 64-bit one (part 1). If other things
-run on the Pi, tell me before you reflash it.
+On `aarch64` with Tailscale working, skip to part 2, step 2. On `armv7l`
+(32-bit), do not reflash a Pi that already does other jobs (for example
+wake-on-LAN for a desktop): send me the output first, and we pick a
+PocketBase build for it instead.
+
+Nothing in this guide changes what else runs on the Pi. PocketBase listens
+only on `127.0.0.1:8090`, and `tailscale serve` adds HTTPS on port 443 of
+the Pi's tailnet address. Renaming the Pi in Tailscale (part 2, step 2)
+changes its MagicDNS name, so anything that reaches the Pi by name (an SSH
+shortcut, a wake-on-LAN script on another device) needs the new name.
 
 ## 1. Flash Raspberry Pi OS Lite (64-bit)
 
@@ -205,8 +212,13 @@ no longer load. That confirms the server is not on the internet.
 **Admin screen:** `https://<pi-name>.<tailnet>.ts.net/_/`, sign in with the
 superuser account from part 3. Set these now:
 
-- **Settings → Application:** turn on the rate limiter (PocketBase docs:
-  "highly recommended").
+- **Settings → Application:** set the application name and set the
+  application URL to the server URL. Turn on the rate limiter (PocketBase
+  docs: "highly recommended") with its default rules, and the Batch Web API
+  (the sync client pushes in batches when it is on, plan §4). Leave
+  Superuser IPs and IP proxy headers off: every request reaches PocketBase
+  from `127.0.0.1` through `tailscale serve`, so neither would tell devices
+  apart.
 - **Settings → Backups:** automatic backups nightly (for example cron
   `0 3 * * *`), keep 14 (plan §7). Off-Pi copies come in part 6.
 - Mail (SMTP) is not needed: there is no sign-up and no password reset by
@@ -272,5 +284,5 @@ stay the same (plan §6).
 | Works on the Pi, not from the phone | Tailscale connected on the phone? `tailscale serve status` on the Pi |
 | Browser opens the URL, but the app's check says "blocked" | The page's origin is not allowed. From a tailnet computer: `curl -si -H 'Origin: https://dewar57.github.io' https://<pi-name>.<tailnet>.ts.net/api/health`, then look for `access-control-allow-origin` |
 | Chrome asks to allow access to devices on your local network | Allow it; note it in the spike result |
-| Service restarts often | `free -h`; out of memory shows in `journalctl -k` |
+| Service restarts often | `free -h`; out of memory shows in `journalctl -k`; what uses memory: `ps -eo rss,comm --sort=-rss \| head` |
 | Pi gone from the tailnet after months | Key expiry was not disabled (part 2, step 2) |

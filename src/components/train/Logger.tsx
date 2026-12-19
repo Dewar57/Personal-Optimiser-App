@@ -198,6 +198,7 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
                 >
                   <button
                     type="button"
+                    className="set-type"
                     aria-label={`Set type of ${label}: ${TYPE_NAME[set.type]}`}
                     onClick={() => {
                       update(cycleSetType(draft, at));

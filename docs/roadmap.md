@@ -177,7 +177,7 @@ As in the spec, plus:
 - **Adherence-neutral targets:** neutral colours on both sides of the target, no payback for past weeks. MF
 - **Chart polish:** pale raw dots with a strong trend line, day / week / month toggle, fixed nutrient colours in `chartTheme.ts`, glossary links. MF
 - **Quick-actions "+"** (weight, food, workout, caffeine). MF
-- **Logging calendar:** a month view with one mark per kind of log on each day (food, workout, weight), as Kuba asked on 2026-12-19; facts, no streaks. MF, HC
+- **Logging calendar:** a month view with one mark per kind of log on each day (food, workout, weight), as Kuba asked on 2026-12-19; facts, no streaks (agreed). MF, HC
 - **Sleep on the timeline,** stages (after import) behind an "estimated" label. RS
 
 ## M6 — Energy v1
@@ -326,13 +326,10 @@ Grouped by when they are needed. The M3d questions were answered on
 
 23. Body measurements and goals: which sites, and when (with M3e, its own
     milestone, or 1.1)?
-24. Logging conventions (`research/apps/hevy-community.md` §4): agree with
-    the proposed ones, or change them?
-25. Watch app later: do you have a Mac that can run Xcode? (Needed to build
-    and install any native watch app.)
-26. One app or several? Recommendation: one app, with the option to hide
-    areas you do not use (reasons in `research/apps/hevy-community.md` §4).
-27. Google Takeout: which Google products are in it, and what do you want
-    from it (Google Fit or Fitbit history, location, other)? An import
-    would be a local adapter like the Apple Health one; no data goes into
-    the repo (D22).
+24. *Decided 2026-12-19:* logging conventions as proposed, with the bar
+    included for barbells (`research/apps/hevy-community.md` §4). Still
+    open: plate-loaded machines (recommended: plates only).
+25. *Answered 2026-12-19:* Kuba has a Mac, so a native watch app is
+    possible after M3s. When, and whether, is still open.
+26. *Decided 2026-12-19:* one app.
+27. *Decided 2026-12-19:* Google Takeout is not relevant; not used.

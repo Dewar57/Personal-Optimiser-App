@@ -88,26 +88,36 @@ The watch app itself: see §4.
   from the tabs we have plus an option to hide the areas not in use.
 - **Logging guide per exercise.** How to log dumbbell work, one arm at a
   time on a cable, lunges and similar, so that numbers stay comparable.
-  Proposed conventions, to be agreed:
+  Conventions (agreed by Kuba 2026-12-19, except where marked):
   - two dumbbells at once (dumbbell bench, curls together): the weight of
-    one dumbbell, the number printed on it;
+    one dumbbell, the number printed on it. This does not change weekly
+    volume, which counts hard sets, not kilograms (`strength-volume-v1`).
+    e1RM stays comparable within the exercise. Only tonnage (kg × reps,
+    e.g. the proposed session-volume chip) needs both dumbbells, so the
+    exercise records that it uses two and tonnage counts the load twice;
   - one side at a time (one-arm row, single-arm cable, lunges, split
     squats): the load in that hand (or both hands for lunges with two
     dumbbells), reps **per side**, and both sides done = one set for each
     side's muscles;
+  - barbells: bar plus plates (Kuba: include the bar);
   - cable stacks: the number on the stack, as shown; different machines are
     not comparable, so a different machine is a different exercise;
-  - plate-loaded machines and the Smith machine: plates only, without the
-    sled or bar, since their weight is usually unknown;
+  - plate-loaded machines (e.g. a plate-loaded row) and the Smith machine:
+    plates only, since the weight and leverage of the arm, sled or
+    counterbalanced bar are usually unknown. *Recommended; Kuba was unsure
+    for plate-loaded machines (2026-12-19).* If a machine's own resistance
+    is known, a per-exercise base load could be added later;
   - bodyweight, assisted and weighted: as in D27 and D29.
-  Each exercise would carry its convention (`perImplement`, `total`,
-  `perSide`), and the load field shows it ("kg per dumbbell", "kg, reps per
-  side"). The one-line "how to log" text goes with each seeded exercise
-  (content track); the field is an M3e item.
+  Each exercise would carry its convention (`perImplement` with an
+  implement count, `total`, `perSide`), and the load field shows it ("kg
+  per dumbbell", "kg, reps per side"). The one-line "how to log" text goes
+  with each seeded exercise (content track); the field is an M3e item.
 - **Calendar of logged days.** A month calendar with one mark per kind of
   log on each day (food, workout, weight), like Hevy's dot calendar of
   training days. Facts, not streaks: no "streak broken" messages
   (MacroFactor's adherence-neutral approach, roadmap M5). M3d's day status
   (complete unless marked) gives food days a clear meaning.
-- **Google Takeout (3.5 GB).** Contents not known yet; see the roadmap's
-  open decisions.
+- **Google Takeout (3.5 GB).** Kuba looked: not relevant to the app, so
+  not used (2026-12-19).
+- **Answers (2026-12-19):** one app, not several; Kuba has a Mac, so a
+  native watch app can be built later (after M3s).
