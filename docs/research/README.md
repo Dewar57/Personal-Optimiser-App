@@ -21,6 +21,8 @@ split into seven parts, then combined into the summaries below.
 | `literature/journals.md` | D | The 138 journal entries grouped by field with a quality tier; three PubMed queries for a monthly scan |
 | `literature/study-triage.md` | D | The 141 relevant studies of the 497 (A 38, B 103) by app area, design and relevance; abstracts read for 21 of the A list |
 | `literature/excluded-studies.md` | D | The other 356 studies with the reason they were excluded (not relevant, or out of scope by the spec) |
+| `recipe-import.md` | — | 2026-12-19: recipe import from a link or pasted text, Samsung Food and My Tefal for reference, what Cook4Me support can mean |
+| `coaching/ben-galper-programs.md` | — | 2026-12-19: structure of Ben Galper's grip and pull-up programs (no tables copied) and what the logger needs to run them |
 | `feature-matrix.md` | E | One row per capability: who does it, our state, fit with the spec, where it goes |
 | `ui-patterns.md` | E | UI and interaction patterns worth adopting, and the honest variants of market scores |
 
@@ -29,7 +31,7 @@ split into seven parts, then combined into the summaries below.
 - **Sources.**
   - macrofactor.com, strongerbyscience.com, PubMed, Crossref and raw GitHub files were read directly.
   - In the first pass (2026-12-17) most app websites, the App Store, Reddit and Google could not be reached, so those apps were described from web-search results (store listings, help centres, reviews, press).
-  - On 2026-12-18 the official sites were allowed and a verification pass checked the claims the roadmap depends on against them. Corrections are marked in the files, for example: the Hevy deload rule is not on Hevy's own pages, Freeletics rates per exercise rather than per session, Boulderama is a spray-wall app, and TopLogger has no user export. Reddit is still blocked.
+  - On 2026-12-18 the official sites were allowed and a verification pass checked the claims the roadmap depends on against them. Corrections are marked in the files, for example: the Hevy deload rule is not on Hevy's own pages, Freeletics rates per exercise rather than per session, Boulderama is a spray-wall app, and TopLogger has no user export. Reddit was allowed on 2026-12-19 but has not been used yet.
   - Store ratings and prices are as found on those dates. The WHOOP acquisition of Motra and the app's shutdown dates are confirmed on motra.com.
 - **No copying (D25).** Products are described in our own words; no text, screenshots, data or branding are copied.
 - **Evidence (D26).**
@@ -47,7 +49,7 @@ split into seven parts, then combined into the summaries below.
 3. **Missing and half-logged intake is the largest real-world TDEE error.** Use logged days only, hold the estimate when fewer than 4 of 7 days are logged, and flag likely partial days for confirmation.
 4. **Food data quality is the top complaint in every food tracker.**
    - Every food and log entry should carry a source and quality from day one of M3d.
-   - Data we may use: own foods, USDA FDC (CC0) and Open Food Facts (ODbL). Czech databases are proprietary or of unknown licence.
+   - Data we may use: own foods, USDA FDC (CC0) and Open Food Facts (ODbL). Kalorické Tabulky and FÉR are proprietary. NutriDatabáze may be used by its registered user but not passed on, so it is a local import of Kuba's own download (2026-12-19).
 5. **Barcode scanning on iPhone needs a WebAssembly decoder.** Safari has no usable `BarcodeDetector`. This is a dependency decision.
 6. **Food logging speed comes from repetition:** repeat or copy meal and day, plus recents. Search matters less. Timestamped entries also give the circadian engine its meal times.
 7. **The logger's remaining gaps are small and cheap:** timed holds, body weight as load (from our own weight trend, which no competitor has), plate and warm-up calculators, metric chips, PR tiers.

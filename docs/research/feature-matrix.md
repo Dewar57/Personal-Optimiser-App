@@ -49,7 +49,7 @@ the market version conflicts with AGENTS rules, we build the variant named;
 | Generic food database | MFP, MacroFactor, Kalorické Tabulky (proprietary) | no | decision: own + USDA FDC subset + Open Food Facts lookup | M3d |
 | Recipes with cooked yield weight | MFP, My Tefal | no | fits | M3d |
 | Logging-speed acceptance test (tap budget) | MacroFactor (speed index) | M3c has a tap budget | fits | M3d |
-| Recipe import from URL | Samsung Food, MFP, MacroFactor | no | honest variant: paste ingredients, parse locally (CORS, no backend) | 1.2 |
+| Recipe import from URL | Samsung Food, MFP, MacroFactor | no | honest variant: paste ingredients and parse locally; links fetched by Kuba's own server (D28), not a third party (`recipe-import.md`) | decision |
 | Meal planner (lock, regenerate, shuffle, objective) | Eat This Much, Samsung Food | planned D24 | fits | 1.2 |
 | Grocery list with pack-size rounding | Samsung Food, Eat This Much | planned D24 | fits | 1.2 |
 | Pantry-based recipe search | Supercook | no | decision | later |
