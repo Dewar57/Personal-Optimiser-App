@@ -121,7 +121,7 @@ are not stored in the repo.
 - **Strategy screen**: a countdown ring to the next weekly check-in with
   "check in early", "new goal" and "edit goal" chips; the week's plan as
   stacked daily blocks (kcal, P, F, C). Relevant only if Kuba picks weekly
-  target updates (open decision 13).
+  target updates (open decision 11).
 - **Customisable sections** (toggle and reorder). Not needed for one user.
 
 ### MacroFactor Workouts

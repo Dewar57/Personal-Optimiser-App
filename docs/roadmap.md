@@ -1,7 +1,7 @@
 # Roadmap (proposal)
 
-Status: **proposal, 2026-12-17; owner decisions of 2026-12-18 recorded**
-(spec D29–D31, see *Decided* below). Built from the market and literature research in
+Status: **proposal, 2026-12-17; owner decisions of 2026-12-18 and
+2026-12-19 recorded** (spec D28–D32, see *Decided* below). Built from the market and literature research in
 `docs/research/` (plan: `docs/plans/2026-12-17-market-research.md`). It
 follows `docs/spec.md`. Milestones M3d–M7 and the 1.1+ list are the
 spec's; this file adds what the research suggests for each, and two new
@@ -13,7 +13,8 @@ test and lint.
 
 Where it came from: **SL** strength loggers, **BW** bodyweight and
 climbing, **NR** nutrition and recipes, **RS** recovery, sleep and health,
-**MF** MacroFactor, **SBS** Stronger by Science, **LIT** study triage.
+**MF** MacroFactor, **SBS** Stronger by Science, **LIT** study triage, **BG**
+Ben Galper's programs.
 
 ## Where we are
 
@@ -25,46 +26,60 @@ rest timer and Hevy CSV import). Live on GitHub Pages.
 
 | Order | Milestone | Theme | Size |
 | --- | --- | --- | --- |
-| 1 | M3d | Food log | L |
-| 2 | M3e (D29) | Logger additions: holds, body weight as load, plate and warm-up calculators, body map | M |
-| 3 | M3f (D30) | Climbing: sessions, logbook, progress views | L |
-| 4 | M4 | Circadian engine | L |
-| 5 | M5 | Timeline and Today view | L |
-| 6 | M6 | Energy v1 | L |
-| 7 | M7 | Live use (3–4 weeks) | — |
-| 8 | 1.1 | Strength planning and analytics, Apple Health import, recovery view, … | XL |
-| 9 | 1.2 | Meal planner and grocery list | L |
+| 1 | M3s (D28) | Self-hosted sync on Kuba's Pi | L |
+| 2 | M3d (D32) | Food log | L |
+| 3 | M3e (D29) | Logger additions: holds, body weight as load, plate and warm-up calculators, body map | M |
+| 4 | M3f (D30) | Climbing: sessions, logbook, progress views | L |
+| — | Recipe import | Paste, then link import through the Pi server; not scheduled **[decision]** | M |
+| 5 | M4 | Circadian engine | L |
+| 6 | M5 | Timeline and Today view | L |
+| 7 | M6 | Energy v1 | L |
+| 8 | M7 | Live use (3–4 weeks) | — |
+| 9 | 1.1 | Strength planning and analytics, Apple Health import, recovery view, … | XL |
+| 10 | 1.2 | Meal planner and grocery list | L |
 | Parallel | Evidence track | Register updates from SBS, MF and the study triage | ongoing |
 | Parallel | Content track | Exercise technique notes, glossary | ongoing |
 
-Kuba chose M3d next (2026-12-18); plan: `docs/plans/2026-12-18-m3d.md`.
-The order of M3e and M3f after it is still open **[decision]**.
+Order set by Kuba: M3s first (sync plan `docs/plans/2026-12-19-m3s-sync.md`,
+"before M3d"), then M3d (plan `docs/plans/2026-12-18-m3d.md`, approved
+2026-12-19). The order of M3e and M3f after them is still open
+**[decision]**.
 
-## M3d — Food log (next)
+## M3s — Self-hosted sync (D28, next)
 
-Spec: D25, §7 M3d, open questions §8. Research inputs:
+Kuba's plan (2026-12-19): IndexedDB stays primary on every device; a
+PocketBase server on his Raspberry Pi, reachable only over Tailscale,
+relays changes and keeps a copy; record-level last-write-wins with a
+conflict list; nightly backups off the Pi. Commit 1 is a spike on Kuba's
+iPhone and desktop browsers (can the Pages origin call the Tailscale host?),
+so it needs Kuba's devices. Takes Dexie schema v4, so M3d becomes v5 and
+its tables are synced.
+
+## M3d — Food log (after M3s; plan approved 2026-12-19, D32)
+
+Spec: D25, D31, D32, §7 M3d. Kuba's answers are in the plan's §11. Research inputs:
 
 - **Data model**
   - Every food and log entry carries `source` (`label`, `fdc`, `off`, `own`, `estimate`) and a quality; a day total inherits its weakest entry (rule 3). NR
   - Nutrients are copied into each log entry and food edits are versioned, so fixing a food never rewrites past intake. NR
   - Recipes carry a cooked yield weight for batch cooking. NR
-  - Each entry carries a time, so first and last meal times reach the circadian engine without a separate input. MF **[decision: timeline vs meal buckets]**
+  - Each entry carries a time and a meal, grouped by meal, so first and last meal times reach the circadian engine without a separate input (decided 2026-12-19). MF
 - **Speed**
   - Recents and favourites per meal and per time of day.
   - Repeat last meal, copy meal, copy day, free quick-add. NR, MF
   - Czech search that ignores missing diacritics ("rohlik" finds "rohlík"), offline. NR
   - Acceptance test: four scripted tasks with a tap budget (search with a non-default amount, re-log a known food, barcode, quick-add). MF
-- **Food data** (closes §8). **[decision]**
+- **Food data** (decided 2026-12-19, D32)
   - Own foods typed from the label (`measured`).
   - A bundled generic subset of USDA FoodData Central (CC0) with Czech names.
   - Optional online Open Food Facts lookup by barcode, cached locally with ODbL attribution (`assumed` until checked). Checked 2026-12-18: about 22,400 products tagged for Czechia, about 76 % with nutrition facts but thin per brand and with entry errors; barcode lookups work from the browser (CORS open, 15 reads/min); anonymous search is often refused, so lookup by barcode only. An "Add to Open Food Facts" link covers missing products.
   - Kalorické Tabulky, MyFitnessPal and FÉR databases: not used or scraped. User entries are licensed to the company and the compiled database is protected by the EU database right (see `research/apps/nutrition-and-recipes.md`). Kuba's own diary can come out through a GDPR data request.
-  - NutriDatabáze (ÚZEI): licence unknown, ask first. NR
-- **Barcode** (wanted, D31; library **[decision]**)
+  - NutriDatabáze (ÚZEI, 1,136 Czech foods with Czech and English names): its terms let the registered user use the export file but not pass it on, so it is a local import of Kuba's own download, never bundled (`research/apps/nutrition-and-recipes.md`, "NutriDatabáze terms"). NR
+- **Barcode** (D31; `zxing-wasm` approved 2026-12-19)
   - iOS Safari has no working `BarcodeDetector`.
-  - Proposed: `zxing-wasm` (MIT, about 1 MiB), lazy-loaded and self-hosted for offline use, with manual EAN entry as the fallback.
-  - It is a new runtime dependency (rule 10). NR
-- **Not in M3d:** AI photo logging (needs an outside service, D2); recipe import from a URL (CORS without a backend; 1.2 gets a paste-and-parse variant instead).
+  - `zxing-wasm` (MIT, about 1 MiB), lazy-loaded and self-hosted for offline use, with manual EAN entry as the fallback; approved as a runtime dependency (rule 10). NR
+  - After a scan: ingredients, allergens and traces from Open Food Facts as facts, no scores.
+- **Not in M3d:** AI photo logging (needs an outside service, D2); recipe import (proposal in `research/recipe-import.md`: paste first, then links fetched by the Pi server).
 
 ## M3e — Logger additions (D29, approved 2026-12-18)
 
@@ -84,6 +99,8 @@ dips, plate calculator, warm-up generator, body map. The rows marked
 | Exercise detail metric chips *(proposed)* | e1RM range, heaviest load, best set volume, session volume, total reps; best-load-per-rep-count table. Keep the range band. | SL |
 | PR tiers, per-row previous value, finish summary *(proposed)* | Banner for headline PRs only; quiet set records (medal on the row); a grey previous "load × reps" per set row, as in Hevy; finish summary with session RPE prompt. | SL |
 | Session RPE at finish *(proposed)* | Completes sRPE load (duration × RPE) for logged workouts. | BW |
+| From Ben Galper's programs *(proposed)* | % of a tested max in routine items (on system load for pull-ups and dips, showing the added or assisting load); time on / time off per rep; eccentric tempo; eccentric + concentric reps in one set; drop sets with a % drop; tutorial link per exercise. Needs list: `research/coaching/ben-galper-programs.md`. | BG |
+| Programs as multi-week blocks *(proposed)* | Weeks × days with week-specific prescriptions and "next session"; otherwise one routine per week-day. M3e or 1.1 strength planning **[decision]**. | BG |
 
 ## M3f — Climbing (D30, approved 2026-12-18)
 
@@ -120,10 +137,13 @@ Climbing is Kuba's main sport. Design inputs from
    zones, top-N average, flash rate, grade pyramid, grade conversion) sets
    the bar for the logbook views; our addition is the link to training
    load, strength, sleep and energy.
-9. **Reference athlete**: Kuba follows Ben Galper's grip-strength work. If
-   Kuba shares his workouts, they become example routines and hangboard
-   protocols, labelled as coaching practice (evidence `low` per D26), and
-   they guide which grip and finger studies the literature pass looks for.
+9. **Reference athlete**: Kuba follows Ben Galper's grip-strength work and
+   sent two of his programs (grip, pull-up) on 2026-12-19. They are paid
+   programs, so only their structure is recorded
+   (`research/coaching/ben-galper-programs.md`); Kuba enters them as his own
+   routines. Coaching practice, evidence `low` (D26). The note lists the
+   questions they raise for the literature pass (grip-training transfer,
+   isometric holds, eccentric overload, forearm and elbow injury).
 
 ## M4 — Circadian engine
 
@@ -199,7 +219,7 @@ The spec's list stays; the research adds detail and suggests this order.
 
 - **Planner:** own foods only; lock a meal and regenerate the rest; shuffle one meal; objective switch (least waste / most variety / tightest macros); deterministic seeded engine for tests. NR
 - **Grocery list:** in base units with pack-size rounding, aisle grouping and pantry flags. NR
-- **Recipe import:** paste the ingredient list and parse it locally. NR
+- **Recipe import:** may come earlier as its own milestone; see `research/recipe-import.md` (paste first, then links through the Pi server; Cook4Me only as manual-mode steps). NR
 - **Cook mode:** wake lock and step timers. NR
 
 ## Evidence track (parallel, no app code)
@@ -227,11 +247,12 @@ Verify per `docs/evidence/README.md` before any level changes:
 - **Scores:** readiness, recovery, strain and energy scores; strength scores, ranks and population standards. Rule 6; the honest variants are listed in `research/ui-patterns.md`.
 - **Biological age:** D18.
 - **Supplement advice:** D16.
-- **Social and cloud:** social features, leaderboards, coaching, accounts, sync, AI photo logging, cloud AI chat (D2).
+- **Social and third-party cloud:** social features, leaderboards, coaching, third-party accounts and cloud sync, AI photo logging, cloud AI chat (D2). Sync through Kuba's own server is planned (D28).
+- **Cooker control:** the Tefal Cook4Me Connect talks only to Tefal's app over Bluetooth, and iOS web apps have no Web Bluetooth; recipes can carry manual-mode steps instead (`research/recipe-import.md`).
 - **Native-only features:** watch apps, widgets, smart alarms, background notifications on iOS.
 - **Gym route sync:** no public TopLogger API; Kuba uses TopLogger on its own (D30).
 
-## Decided (2026-12-18)
+## Decided (2026-12-18 and 2026-12-19)
 
 | Topic | Decision | Recorded in |
 | --- | --- | --- |
@@ -244,43 +265,44 @@ Verify per `docs/evidence/README.md` before any level changes:
 | Recovery view | Yes (already 1.1 item 2), as separate baseline-relative lines | spec §3 1.1 list |
 | App identities | Perform = running app with music tempo matched to BPM (discontinued); Balance = meditation app; BodyState, Livity, Motra, LifeApp, Boulderama per Kuba's links | `research/apps/*` |
 | Study list | Cut to the relevant studies; the rest listed with the reason in `research/literature/excluded-studies.md` | `research/literature/` |
+| Sync (2026-12-19) | Own PocketBase server on the Pi over Tailscale; M3s before M3d | spec D28, `plans/2026-12-19-m3s-sync.md` |
+| Food log (2026-12-19) | Times and meals; complete unless marked; Czech names with optional English; snapshots; USDA starter set, NutriDatabáze local import, Open Food Facts barcode lookup with product facts; `zxing-wasm` approved | spec D32, `plans/2026-12-18-m3d.md` §11 |
 
 ## Open decisions for Kuba
 
-Grouped by when they are needed.
-
-**Before the M3d plan**
-
-1. Food entries on a timeline or in meal buckets?
-2. Food data sources: own foods + USDA subset + Open Food Facts (online lookup sends only the barcode)? Ask ÚZEI about NutriDatabáze? See the note on proprietary databases in `research/apps/nutrition-and-recipes.md`.
-3. Barcode decoder: `zxing-wasm` (MIT, about 1 MiB, self-hosted) as the new runtime dependency (rule 10)?
-4. Food names in Czech only, or Czech and English?
-5. Your own diary history in Kalorické Tabulky worth importing (in-app export or a GDPR data request)?
-6. Show product facts (ingredients, allergens) after a scan, without a score?
+Grouped by when they are needed. The M3d questions were answered on
+2026-12-19 (plan §11); the list was renumbered then.
 
 **Before M3e and M3f**
 
-7. Order of M3e and M3f after M3d (M3d chosen first on 2026-12-18).
-8. Gym bar and plate set for the plate calculator; a warm-up scheme preference?
-9. Which calisthenics skills are you training (for progression chains, 1.1)?
-10. Climbing: which grade scales do your gyms use (Font, V, colour circuits)? Boulder only, or also rope?
-11. TopLogger has no export: bring your history in through a Strava export or a GDPR request to TopLogger, or start fresh? Do you climb on a Boulderama spray wall?
+1. Order of M3e and M3f after M3s and M3d.
+2. Gym bar and plate set for the plate calculator; a warm-up scheme preference?
+3. Which calisthenics skills are you training (for progression chains, 1.1)?
+4. Climbing: which grade scales do your gyms use (Font, V, colour circuits)? Boulder only, or also rope?
+5. TopLogger has no export: bring your history in through a Strava export or a GDPR request to TopLogger, or start fresh? Do you climb on a Boulderama spray wall?
+6. Body map: split `forearms` into flexors and extensors for grip work, or keep one group (`research/coaching/ben-galper-programs.md`, need 11)?
+7. Multi-week programs (weeks × days, % of max changing each week): in M3e, or wait for 1.1 strength planning (same note, need 10)?
+
+**Recipes and food history**
+
+8. Recipe import (`research/recipe-import.md`): its own milestone after M3d, or part of 1.2? Paste import first? Are Cook4Me manual-mode steps in recipes worth having?
+9. Your Kalorické Tabulky diary: a GDPR data-portability request, then an import adapter (kept as a suggestion, 2026-12-19).
 
 **Before M5 and M6**
 
-12. Sleep need for the ledger.
-13. Weekly or daily target updates.
-14. Is it OK that past trend values shift slightly when new weigh-ins arrive?
-15. Band around the target weight for maintain mode.
+10. Sleep need for the ledger.
+11. Weekly or daily target updates.
+12. Is it OK that past trend values shift slightly when new weigh-ins arrive?
+13. Band around the target weight for maintain mode.
 
 **Before 1.1 and the evidence track**
 
-16. Protein default after reading the new studies.
-17. Fat floor: keep 0.8 g/kg or consider SBS's height-based minimum?
-18. Bulk rate: keep up to 0.5 %/week, or cap at 0.25 %?
-19. PR noise band (stall-v2)?
-20. Set modifiers: do you use a belt or straps?
-21. Rename `hrvMs` to `hrvSdnnMs` (field exists in storage; needs a migration)?
-22. Baseline window for recovery: 28 days or 60 days?
-23. Which source writes your sleep to Apple Health?
-24. Monthly literature watch: manual or a script?
+14. Protein default after reading the new studies.
+15. Fat floor: keep 0.8 g/kg or consider SBS's height-based minimum?
+16. Bulk rate: keep up to 0.5 %/week, or cap at 0.25 %?
+17. PR noise band (stall-v2)?
+18. Set modifiers: do you use a belt or straps?
+19. Rename `hrvMs` to `hrvSdnnMs` (field exists in storage; needs a migration)?
+20. Baseline window for recovery: 28 days or 60 days?
+21. Which source writes your sleep to Apple Health?
+22. Monthly literature watch: manual or a script?
