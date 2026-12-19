@@ -1,7 +1,9 @@
 # Ben Galper's programs: what the app needs to run them
 
 Status: research note, 2026-12-19. Input to M3e (logger additions, D29) and
-M3f (climbing, D30). Evidence level of everything here: **low** (coaching
+M3f (climbing, D30). Kuba decided on 2026-12-19: multi-week programs (need
+10, option B) go in M3e, and `forearms` is split into flexors and extensors
+(need 11); spec D29 amended. Evidence level of everything here: **low** (coaching
 practice; the programs cite no studies; D26).
 
 ## Source and copyright

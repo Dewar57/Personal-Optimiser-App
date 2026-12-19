@@ -30,7 +30,7 @@ rest timer and Hevy CSV import). Live on GitHub Pages.
 | 2 | M3d (D32) | Food log | L |
 | 3 | M3e (D29) | Logger additions: holds, body weight as load, plate and warm-up calculators, body map | M |
 | 4 | M3f (D30) | Climbing: sessions, logbook, progress views | L |
-| — | Recipe import | Paste, then link import through the Pi server; not scheduled **[decision]** | M |
+| — | Recipe import | Paste, then link import through the Pi server; strategy agreed 2026-12-19, placement open **[decision]** | M |
 | 5 | M4 | Circadian engine | L |
 | 6 | M5 | Timeline and Today view | L |
 | 7 | M6 | Energy v1 | L |
@@ -99,8 +99,9 @@ dips, plate calculator, warm-up generator, body map. The rows marked
 | Exercise detail metric chips *(proposed)* | e1RM range, heaviest load, best set volume, session volume, total reps; best-load-per-rep-count table. Keep the range band. | SL |
 | PR tiers, per-row previous value, finish summary *(proposed)* | Banner for headline PRs only; quiet set records (medal on the row); a grey previous "load × reps" per set row, as in Hevy; finish summary with session RPE prompt. | SL |
 | Session RPE at finish *(proposed)* | Completes sRPE load (duration × RPE) for logged workouts. | BW |
-| From Ben Galper's programs *(proposed)* | % of a tested max in routine items (on system load for pull-ups and dips, showing the added or assisting load); time on / time off per rep; eccentric tempo; eccentric + concentric reps in one set; drop sets with a % drop; tutorial link per exercise. Needs list: `research/coaching/ben-galper-programs.md`. | BG |
-| Programs as multi-week blocks *(proposed)* | Weeks × days with week-specific prescriptions and "next session"; otherwise one routine per week-day. M3e or 1.1 strength planning **[decision]**. | BG |
+| From Ben Galper's programs (approved 2026-12-19) | % of a tested max in routine items (on system load for pull-ups and dips, showing the added or assisting load); time on / time off per rep; eccentric tempo; eccentric + concentric reps in one set; drop sets with a % drop; tutorial link per exercise. Needs list: `research/coaching/ben-galper-programs.md`. | BG |
+| Programs as multi-week blocks (approved 2026-12-19) | Weeks × days with week-specific prescriptions and "next session" on the Train tab. In M3e (D29 amended). | BG |
+| Forearm flexors and extensors (approved 2026-12-19) | `forearms` split in two for the body map and volume; `MuscleGroup` change with a migration. | BG |
 
 ## M3f — Climbing (D30, approved 2026-12-18)
 
@@ -267,6 +268,8 @@ Verify per `docs/evidence/README.md` before any level changes:
 | Study list | Cut to the relevant studies; the rest listed with the reason in `research/literature/excluded-studies.md` | `research/literature/` |
 | Sync (2026-12-19) | Own PocketBase server on the Pi over Tailscale; M3s before M3d | spec D28, `plans/2026-12-19-m3s-sync.md` |
 | Food log (2026-12-19) | Times and meals; complete unless marked; Czech names with optional English; snapshots; USDA starter set, NutriDatabáze local import, Open Food Facts barcode lookup with product facts; `zxing-wasm` approved | spec D32, `plans/2026-12-18-m3d.md` §11 |
+| Logger, from Ben Galper's programs (2026-12-19) | Multi-week programs in M3e; forearms split into flexors and extensors | spec D29 (amended) |
+| Recipe import strategy (2026-12-19) | Paste first, then links fetched by the Pi; Cook4Me only as manual-mode steps | `research/recipe-import.md` |
 
 ## Open decisions for Kuba
 
@@ -280,12 +283,12 @@ Grouped by when they are needed. The M3d questions were answered on
 3. Which calisthenics skills are you training (for progression chains, 1.1)?
 4. Climbing: which grade scales do your gyms use (Font, V, colour circuits)? Boulder only, or also rope?
 5. TopLogger has no export: bring your history in through a Strava export or a GDPR request to TopLogger, or start fresh? Do you climb on a Boulderama spray wall?
-6. Body map: split `forearms` into flexors and extensors for grip work, or keep one group (`research/coaching/ben-galper-programs.md`, need 11)?
-7. Multi-week programs (weeks × days, % of max changing each week): in M3e, or wait for 1.1 strength planning (same note, need 10)?
+6. *Decided 2026-12-19:* split `forearms` into flexors and extensors (D29 amended).
+7. *Decided 2026-12-19:* multi-week programs go in M3e (D29 amended).
 
 **Recipes and food history**
 
-8. Recipe import (`research/recipe-import.md`): its own milestone after M3d, or part of 1.2? Paste import first? Are Cook4Me manual-mode steps in recipes worth having?
+8. *Strategy agreed 2026-12-19* (paste first, then links through the Pi, Cook4Me as manual-mode steps; Kuba can create his own recipes in the Tefal app). Still open: its own milestone after M3d, or part of 1.2?
 9. Your Kalorické Tabulky diary: a GDPR data-portability request, then an import adapter (kept as a suggestion, 2026-12-19).
 
 **Before M5 and M6**

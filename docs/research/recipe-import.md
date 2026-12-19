@@ -1,8 +1,9 @@
 # Recipe import from a link, and the Tefal Cook4Me Connect
 
-Status: research note and proposal, 2026-12-19. Not scheduled; the
-milestone and its order are a decision for Kuba (roadmap, *Open
-decisions*). Builds on the M3d recipe model (ingredients in grams, cooked
+Status: research note and proposal, 2026-12-19. Kuba agreed with the
+strategy below on 2026-12-19 (paste first, then links through the Pi,
+Cook4Me as manual-mode steps). Its placement (own milestone after M3d, or
+part of 1.2) is still open (roadmap, *Open decisions*). Builds on the M3d recipe model (ingredients in grams, cooked
 yield weight) and the M3s server (D28).
 
 ## What Kuba asked
@@ -43,13 +44,11 @@ connection is needed only to download the app and sign in, not to use the
 connection. The cooker has six manual cooking modes, delayed start and
 keep-warm. Only one phone can be connected at a time.
 
-Not verified: Tefal's Australian pages describe a recipe-creation feature
-in the Cook4Me app (create the steps, then wait for an e-mail about its
-status, which suggests a review before publishing). Those pages and
-tefal.com could not be opened from this environment even after Kuba allowed
-them, so this rests on search-result snippets. Whether the newer My Tefal
-app controls the Connect model, or only the "Cook4me Touch", is also open;
-Kuba can see it in his app.
+**Own recipes:** Kuba confirmed on 2026-12-19 that he can create recipes
+inside the Tefal app for his cooker. Tefal's Australian pages (which could
+not be opened from this environment) describe the creation flow as ending
+with an e-mail about the recipe's status, which suggests a review before a
+recipe is published to the community; not checked.
 
 ## What a web page offers
 
