@@ -1,6 +1,6 @@
 # Personal Optimization Engine — Specification
 
-Status: draft 6 (2026-12-16): D27 (logger UX) and the M3c storage types (routines, workout draft, strength settings, supersets) added. Draft 5 (2026-12-13): D26 (evidence policy) and the strength data model (M3b) added. Draft 4 (2026-12-13): D25 (food logging in 1.0) added. Draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
+Status: draft 7 (2026-12-19): D28 (self-hosted sync) and milestone M3s added; D2 and D22 amended. Draft 6 (2026-12-16): D27 (logger UX) and the M3c storage types (routines, workout draft, strength settings, supersets) added. Draft 5 (2026-12-13): D26 (evidence policy) and the strength data model (M3b) added. Draft 4 (2026-12-13): D25 (food logging in 1.0) added. Draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
 (Claude, Gemini, Grok feedback), a Gemini caffeine/biohacking chat, and the
 owner's expanded scope (strength training and nutrition). Items marked
  are not yet confirmed by Kuba. Distilled from design
@@ -39,7 +39,7 @@ produce "consider reducing the deficit or training load", not "good".
 | ID | Decision | Why |
 | --- | --- | --- |
 | D1 | Working name *Personal Optimization Engine*; Circadian and TDEE are subsystems. | The project outgrew a circadian app. |
-| D2 | Single user, local-first PWA. No backend, accounts or cloud in 1.0. | No value for validating the maths; big cost. |
+| D2 | Single user, local-first PWA. No backend, accounts or cloud in 1.0. *Amended by D28 (2026-12-19): an optional self-hosted sync server of the owner's; no third-party backend or cloud.* | No value for validating the maths; big cost. |
 | D3 | Storage: Dexie (IndexedDB), not localStorage. | Hourly environment data later; indexed date queries; localStorage reserializes everything. Supersedes the localStorage plan from earlier discussions. |
 | D4 | Backup: JSON (full fidelity) and CSV export; call `navigator.storage.persist()` on start. Run installed to the home screen on iOS. | iOS Safari may evict script-writable storage of non-installed sites after 7 days without use. |
 | D5 | Engines are pure TS, independent of input source. Adapters map manual / CSV / Apple Health XML / (later) HealthKit to the same engine input types. | Wearables later without touching models. |
@@ -59,12 +59,13 @@ produce "consider reducing the deficit or training load", not "good".
 | D19 | Weekend calorie shift is removed (Trenda `weekendShift`); not ported, not in v1. In `calculateTargets` golden cases, only `shiftPercent: 0` cases are parity-tested; cases with a non-zero shift are ignored by the port. | Owner decision. |
 | D20 | Evening light input is categorical (`bright / dim / filtered`) plus optional minutes after sunset. No lux estimates. | Lux cannot be measured without a sensor; a guessed number is false precision. Owner uses filters and red light after ~22:00, which the category captures. |
 | D21 | DLMO v1 = estimate from habitual sleep onset (MCTQ, free days corrected), shown as a window centred about 2 h before onset and at least ±1.5 h wide, quality `estimated`, confidence `low` (lower still when work-day and free-day sleep differ a lot). A measured CBTmin overrides it. Offset and width set by the literature pass of 2026-12-16 (`docs/evidence/circadian.md`: sletten-2010, burgess-2005, cheng-2021). | No saliva data; sleep-timing is the available proxy. Melatonin onset sits about 2 h before sleep onset on average, but sleep timing predicts it much less well when sleep is work-constrained. |
-| D22 | Hosting: GitHub Pages (chosen by Kuba 2026-12-16), deployed from `main` by `.github/workflows/pages.yml` at `https://dewar57.github.io/Personal-Optimiser-App/`. Pages serves code only. Health data lives in the browser's IndexedDB (Dexie) on the owner's device and is never committed or uploaded. Repo must never contain real exports, backups or fixtures built from real data. | See §12. |
+| D22 | Hosting: GitHub Pages (chosen by Kuba 2026-12-16), deployed from `main` by `.github/workflows/pages.yml` at `https://dewar57.github.io/Personal-Optimiser-App/`. Pages serves code only. Health data lives in the browser's IndexedDB (Dexie) on the owner's device and is never committed or uploaded. Repo must never contain real exports, backups or fixtures built from real data. *Amended by D28 (2026-12-19): the data may also be synced to the owner's own server over Tailscale; never to GitHub or a third-party cloud.* | See §12. |
 | D23 | Hevy is a one-time history source, not a dependency: an optional adapter imports a Hevy CSV export (if the free app offers it; check in-app) into the same strength model. Import is idempotent (dedupe by date + exercise + set). No Hevy API, no Pro. | Keeps past training history without tying the app to Hevy. |
 | D24 | Meals and planner (1.2), building on the D25 food library: favourite foods and meals stored with per-serving kcal and protein/fat/carb/fibre; planner builds a 7-day plan meeting the energy target and protein range under constraints (meals per day, prep batch size, excluded foods), plus an aggregated grocery list. Targets come from the energy engine; plan shows the range, not one exact number. | Owner request. Food composition values are `assumed` unless taken from a label. |
 | D25 | Food logging is in 1.0 (owner request, 2026-12-13). MacroFactor-style: foods and amounts per day and meal, each food with kcal, protein, fat, carbs and fibre per serving or per 100 g; quick-add of kcal/macros; own foods and recipes. Logged totals feed `intakeKcal` (quality `estimated`; food values `assumed` unless taken from a label). Food database source, barcode scanning and offline use are decided in the M3d plan (§8). The ≤ 30 s core daily log stays; food logging is its own flow. MacroFactor, Hevy and RP Hypertrophy are product references for features and UX only: no code, data, text or branding is copied. | Owner wants a MacroFactor- and Hevy-like app in one, with evidence-graded recommendations tailored to him. Supersedes D10 and the logging limits of D15. |
 | D26 | Evidence policy (2026-12-13): `docs/evidence/README.md` defines the evidence levels (high, moderate, low, unknown) for rules and recommendation copy, separate from the confidence of personal estimates. Only primary research sets a level; books, Stronger by Science, MacroFactor, RP and similar are secondary and count as `low` unless traced to primary studies. Every citation is verified (PubMed, Crossref or arXiv) and its read depth recorded in a register per area (`docs/evidence/<area>.md`). Copyrighted books stay in the private library repo or the git-ignored `reference/books/`. | Owner wants recommendations backed by high-confidence research, tailored to him. |
 | D27 | Logger UX (2026-12-16, M3c): supersets are a grouping of adjacent workout entries (`supersetGroup`), in workouts and routines; set types stay warm-up / working / drop (a set to failure is a working set at RIR 0); assisted lifts log the assisting load (lower is progress), bodyweight lifts log reps only, bodyweight-plus lifts log the added load. Load stepper 2.5 kg by default, 1.25 kg smallest, with a keypad for any value. Rest: 2 min default, settable per exercise (e.g. longer for compounds) and per routine item; the routine item wins, then the exercise, then the default. The free Hevy app exports CSV, so the D23 importer is built in M3c. | Owner's answers to the M3c plan; Hevy-like logging with supersets. |
+| D28 | Self-hosted sync (2026-12-19, plan `docs/plans/2026-12-19-m3s-sync.md`): IndexedDB stays the primary store on every device; an optional sync server of the owner's (PocketBase on the home Raspberry Pi Zero 2 W, reachable only over Tailscale with `tailscale serve` HTTPS) relays changes and keeps a copy. Sync metadata lives in side tables (domain schemas unchanged); changes are captured by a Dexie middleware; record-level last-write-wins on a hybrid clock, losers kept in a conflict list, never dropped silently. The server stores records per account (one account in 1.0, sign-up off), in one generic collection; validation stays in the client's Zod models. Client uses plain `fetch` (no SDK). Server on microSD; nightly server backups copied off the Pi to the desktop and to an encrypted cloud bucket; JSON export stays (D4). Conflicts: record-level, with a conflict list. Auth token lifetime 30 days. iCloud rejected: no client on the owner's Linux machines, and a shared database file is unsafe. Hosted sync services rejected: health data on third-party servers (D2). | Two devices logging into two separate databases give two incomplete histories; the data is the product. The Pi is ample for one user (a few MB a year); its limits are reliability, handled by local-first and off-Pi backups. |
 
 ## 3. Scope for 1.0 (MVP)
 
@@ -115,7 +116,8 @@ produce "consider reducing the deficit or training load", not "good".
 
 ### Out of scope for 1.0
 
-Native HealthKit / Health Connect APIs, backend, sync, accounts, melatonin,
+Native HealthKit / Health Connect APIs, third-party backend or cloud sync, multi-user accounts
+(the self-hosted sync of D28 is in scope, milestone M3s), melatonin,
 supplement/nootropic recommendations, menstrual-cycle
 module, PVT, bedroom sensors, insight engine, N-of-1 experiment runner,
 notifications, strength program planning (1.1), cardio/VO2max (1.1).
@@ -320,6 +322,7 @@ in `docs/plans/`.
 | M3 | Daily log + Energy UI | Usable daily form (≤ 30 s), weight/trend/TDEE charts with data-quality markers |
 | M3b | Strength engine | Exercise/session/set Zod models and Dexie tables, 1RM and weekly-volume engine with unit tests |
 | M3c | Workout logger | Library, routines, session logger UI usable in the gym (≤ 3 taps per set, offline), previous-session prefill, rest timer; optional Hevy CSV import |
+| M3s | Self-hosted sync | Schema v4 sync tables and change capture; PocketBase server from `server/`; pull/push with conflicts; two-device convergence tests; Sync section on the Data screen; off-Pi backup and a written restore drill (D28) |
 | M3d | Food log | Food, recipe and food-log Zod models and Dexie tables; fast food entry (search, recent, quick-add); daily totals vs. targets; logged totals feed `intakeKcal`; food database source decided and loaded per plan (D25) |
 | M4 | Circadian engine | Solar times verified against a reference table for Prague in Jan/Jun; MSFsc test cases; DLMO window; caffeine model |
 | M5 | Timeline + Today view | 24h timeline, top-3 actions with evidence level |
@@ -328,6 +331,7 @@ in `docs/plans/`.
 
 ## 8. Open questions
 
+- Sync (D28): whether browsers allow the GitHub Pages origin to call the Tailscale host, or the app must be served from the Pi too (spike, M3s commit 1). The other M3s questions were answered on 2026-12-19 (plan §10).
 - DLMO offset constant and its uncertainty (D21): short literature pass before M4.
 - Food database (D25): USDA FoodData Central (public domain), Open Food Facts (ODbL, barcodes, good EU coverage), own foods only, or a mix; online lookup vs. bundled offline subset.
 - Barcode scanning (D25): check whether iOS Safari supports the browser `BarcodeDetector` API at M3d time; if not, scanning on iPhone needs a library (a new runtime dependency, rule 10) or manual entry.
@@ -362,7 +366,7 @@ in `docs/plans/`.
 
 - **GitHub Pages hosts static files only** (HTML, JS, CSS, manifest, service worker). It never receives what you type into the app.
 - **Data stays in IndexedDB** in the browser profile of each device. It is scoped to the site's origin, so it is not visible to GitHub, to other sites, or to Claude Code.
-- **No sync between devices.** Phone and desktop have separate databases. Use JSON export/import to move data (D4). On iOS, add the app to the home screen and call `navigator.storage.persist()`; keep regular JSON backups.
+- **Sync between devices (D28).** Each device keeps a full database; the owner's sync server (PocketBase on the home Pi, reachable only over Tailscale) relays changes and keeps a copy. Without the server, devices still work alone; JSON export/import (D4) moves data too. On iOS, add the app to the home screen and call `navigator.storage.persist()`; keep regular JSON backups.
 - **Pages sites are publicly reachable**, even when the repo is private on most plans. Do not rely on obscurity: the app must contain no personal data (no real baseline values, location or birth year in code or fixtures). Personal values live only in the database.
 - **Never commit** exports, backups, CSVs or fixtures generated from real logs. Add `*.csv`, `backup*.json` and `data/` to `.gitignore` (golden fixtures use synthetic data only).
 - Claude Code works on the repo (code); it does not see the app's database unless you paste or upload an export yourself.
