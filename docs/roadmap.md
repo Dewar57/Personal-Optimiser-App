@@ -14,7 +14,8 @@ test and lint.
 Where it came from: **SL** strength loggers, **BW** bodyweight and
 climbing, **NR** nutrition and recipes, **RS** recovery, sleep and health,
 **MF** MacroFactor, **SBS** Stronger by Science, **LIT** study triage, **BG**
-Ben Galper's programs.
+Ben Galper's programs, **HC** Hevy community posts and Hevy's Apple Watch app
+(`research/apps/hevy-community.md`).
 
 ## Where we are
 
@@ -31,6 +32,7 @@ rest timer and Hevy CSV import). Live on GitHub Pages.
 | 3 | M3e (D29) | Logger additions: holds, body weight as load, plate and warm-up calculators, body map | M |
 | 4 | M3f (D30) | Climbing: sessions, logbook, progress views | L |
 | — | Recipe import | Paste, then link import through the Pi server; strategy agreed 2026-12-19, placement open **[decision]** | M |
+| — | Body measurements and goals | Tape measurements per site; goals with a direction and a start value; time to goal as a date range; placement open **[decision]** | M |
 | 5 | M4 | Circadian engine | L |
 | 6 | M5 | Timeline and Today view | L |
 | 7 | M6 | Energy v1 | L |
@@ -54,6 +56,11 @@ conflict list; nightly backups off the Pi. Commit 1 is a spike on Kuba's
 iPhone and desktop browsers (can the Pages origin call the Tailscale host?),
 so it needs Kuba's devices. Takes Dexie schema v4, so M3d becomes v5 and
 its tables are synced.
+
+Done on 2026-12-19: the Pi setup guide (`server/README.md`, parts 1–5:
+Raspberry Pi OS, Tailscale, PocketBase as a service, `tailscale serve`) and
+the probe for the spike (Data → Sync server check). Next: Kuba sets up the
+Pi and runs the check on each browser (plan §12).
 
 ## M3d — Food log (after M3s; plan approved 2026-12-19, D32)
 
@@ -102,6 +109,10 @@ dips, plate calculator, warm-up generator, body map. The rows marked
 | From Ben Galper's programs (approved 2026-12-19) | % of a tested max in routine items (on system load for pull-ups and dips, showing the added or assisting load); time on / time off per rep; eccentric tempo; eccentric + concentric reps in one set; drop sets with a % drop; tutorial link per exercise. Needs list: `research/coaching/ben-galper-programs.md`. | BG |
 | Programs as multi-week blocks (approved 2026-12-19) | Weeks × days with week-specific prescriptions and "next session" on the Train tab. In M3e (D29 amended). | BG |
 | Forearm flexors and extensors (approved 2026-12-19) | `forearms` split in two for the body map and volume; `MuscleGroup` change with a migration. | BG |
+| Days since each routine *(proposed)* | "Last done 12 days ago" on each routine card, from the workouts' `routineId`; answers "what is next" in a rotation. | HC |
+| Warm-up rest *(proposed)* | A rest setting for warm-up sets (default: no automatic timer, or a short one), next to the D27 rest rules. | HC |
+| Logger details from Hevy's watch app *(proposed)* | Next set in the rest bar ("Next: Bench, set 2/4: 100 kg × 12"); "2/4 sets" and a done mark per exercise card; effort values with plain-words labels; at finish, a prompt for unticked sets (now dropped silently) and "update the routine with today's changes?". | HC |
+| Load convention per exercise *(proposed)* | `perImplement` / `total` / `perSide`, shown in the load field ("kg per dumbbell", "reps per side"), with a one-line how-to-log text per seeded exercise (content track). Proposed conventions in `research/apps/hevy-community.md` §4. | HC |
 
 ## M3f — Climbing (D30, approved 2026-12-18)
 
@@ -166,6 +177,7 @@ As in the spec, plus:
 - **Adherence-neutral targets:** neutral colours on both sides of the target, no payback for past weeks. MF
 - **Chart polish:** pale raw dots with a strong trend line, day / week / month toggle, fixed nutrient colours in `chartTheme.ts`, glossary links. MF
 - **Quick-actions "+"** (weight, food, workout, caffeine). MF
+- **Logging calendar:** a month view with one mark per kind of log on each day (food, workout, weight), as Kuba asked on 2026-12-19; facts, no streaks. MF, HC
 - **Sleep on the timeline,** stages (after import) behind an "estimated" label. RS
 
 ## M6 — Energy v1
@@ -250,7 +262,7 @@ Verify per `docs/evidence/README.md` before any level changes:
 - **Supplement advice:** D16.
 - **Social and third-party cloud:** social features, leaderboards, coaching, third-party accounts and cloud sync, AI photo logging, cloud AI chat (D2). Sync through Kuba's own server is planned (D28).
 - **Cooker control:** the Tefal Cook4Me Connect talks only to Tefal's app over Bluetooth, and iOS web apps have no Web Bluetooth; recipes can carry manual-mode steps instead (`research/recipe-import.md`).
-- **Native-only features:** watch apps, widgets, smart alarms, background notifications on iOS.
+- **Native-only features:** widgets, smart alarms, background notifications on iOS. A **watch app** is native-only too; Kuba would like one later. It would be a native watch app plus a small native iPhone companion that writes to the Pi server, built in Xcode on a Mac, with sync later rather than live (`research/apps/hevy-community.md` §4). Not before M3s works **[decision]**.
 - **Gym route sync:** no public TopLogger API; Kuba uses TopLogger on its own (D30).
 
 ## Decided (2026-12-18 and 2026-12-19)
@@ -309,3 +321,18 @@ Grouped by when they are needed. The M3d questions were answered on
 20. Baseline window for recovery: 28 days or 60 days?
 21. Which source writes your sleep to Apple Health?
 22. Monthly literature watch: manual or a script?
+
+**From the Hevy posts and Kuba's ideas (2026-12-19)**
+
+23. Body measurements and goals: which sites, and when (with M3e, its own
+    milestone, or 1.1)?
+24. Logging conventions (`research/apps/hevy-community.md` §4): agree with
+    the proposed ones, or change them?
+25. Watch app later: do you have a Mac that can run Xcode? (Needed to build
+    and install any native watch app.)
+26. One app or several? Recommendation: one app, with the option to hide
+    areas you do not use (reasons in `research/apps/hevy-community.md` §4).
+27. Google Takeout: which Google products are in it, and what do you want
+    from it (Google Fit or Fitbit history, location, other)? An import
+    would be a local adapter like the Apple Health one; no data goes into
+    the repo (D22).

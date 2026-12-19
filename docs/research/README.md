@@ -22,6 +22,7 @@ split into seven parts, then combined into the summaries below.
 | `literature/study-triage.md` | D | The 141 relevant studies of the 497 (A 38, B 103) by app area, design and relevance; abstracts read for 21 of the A list |
 | `literature/excluded-studies.md` | D | The other 356 studies with the reason they were excluded (not relevant, or out of scope by the spec) |
 | `recipe-import.md` | — | 2026-12-19: recipe import from a link or pasted text, Samsung Food and My Tefal for reference, what Cook4Me support can mean |
+| `apps/hevy-community.md` | — | 2026-12-19: five r/Hevy posts Kuba pasted (measurement goals, days since a routine, Liftmap, warm-up rest), Hevy's Apple Watch screens, and Kuba's ideas (watch app, one app or several, logging guide, calendar) |
 | `coaching/ben-galper-programs.md` | — | 2026-12-19: structure of Ben Galper's grip and pull-up programs (no tables copied) and what the logger needs to run them |
 | `feature-matrix.md` | E | One row per capability: who does it, our state, fit with the spec, where it goes |
 | `ui-patterns.md` | E | UI and interaction patterns worth adopting, and the honest variants of market scores |
@@ -31,7 +32,7 @@ split into seven parts, then combined into the summaries below.
 - **Sources.**
   - macrofactor.com, strongerbyscience.com, PubMed, Crossref and raw GitHub files were read directly.
   - In the first pass (2026-12-17) most app websites, the App Store, Reddit and Google could not be reached, so those apps were described from web-search results (store listings, help centres, reviews, press).
-  - On 2026-12-18 the official sites were allowed and a verification pass checked the claims the roadmap depends on against them. Corrections are marked in the files, for example: the Hevy deload rule is not on Hevy's own pages, Freeletics rates per exercise rather than per session, Boulderama is a spray-wall app, and TopLogger has no user export. Reddit was allowed on 2026-12-19 but has not been used yet.
+  - On 2026-12-18 the official sites were allowed and a verification pass checked the claims the roadmap depends on against them. Corrections are marked in the files, for example: the Hevy deload rule is not on Hevy's own pages, Freeletics rates per exercise rather than per session, Boulderama is a spray-wall app, and TopLogger has no user export. Reddit was allowed on 2026-12-19, but Reddit itself refuses this environment; Kuba pasted the posts instead (`apps/hevy-community.md`).
   - Store ratings and prices are as found on those dates. The WHOOP acquisition of Motra and the app's shutdown dates are confirmed on motra.com.
 - **No copying (D25).** Products are described in our own words; no text, screenshots, data or branding are copied.
 - **Evidence (D26).**

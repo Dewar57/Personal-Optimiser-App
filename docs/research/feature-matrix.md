@@ -34,6 +34,11 @@ the market version conflicts with AGENTS rules, we build the variant named;
 | PR noise band (~2 % day-to-day variation in near-max singles) | none (LIT: amdi-2026) | no | decision; new algorithmVersion | 1.1 |
 | Strength score, ranks, NSPI, strength standards | Caliber, Liftoff, JeFit, Boostcamp | no | honest variant: e1RM change vs own 8-week baseline | 1.1 |
 | Watch app, automatic rep counting | Hevy, Strong, SmartGym, Motra | no | no (PWA) | — |
+| Days since each routine was last done | Hevy (2026; requested on r/Hevy) | no | fits | M3e (proposed) |
+| Separate warm-up rest, or no automatic timer after warm-ups | requested on r/Hevy | one rest for all set types | fits | M3e (proposed) |
+| Next set shown in the rest bar; "2/4 sets" per exercise card | Hevy Apple Watch app | no | fits | M3e (proposed) |
+| Finish prompts: unticked sets, "update the routine?" | Hevy Apple Watch app | unticked sets dropped silently | fits | M3e (proposed) |
+| Load convention per exercise ("kg per dumbbell", "reps per side") with a how-to-log line | Kuba (2026-12-19) | no | fits | M3e (proposed), content track |
 | Social feed, leaderboards, coaching | Hevy, Liftoff, Caliber, JeFit | no | no (D2) | — |
 
 ## Nutrition and food
@@ -104,7 +109,8 @@ the market version conflicts with AGENTS rules, we build the variant named;
 | Day / week / month aggregation toggle on charts | MacroFactor, Hevy | no | fits | M5 |
 | Energy balance written out (intake − TDEE = difference) with expenditure band | MacroFactor | weekly table | fits (band = our range) | M5 |
 | Quick-actions "+" button | MacroFactor | no | fits | M5 |
-| Data-completeness calendar (logged / missing per day) | MacroFactor habit dot grids | no | fits (rule 3; not a streak) | M5 |
+| Data-completeness calendar (logged / missing per day) | MacroFactor habit dot grids, Hevy year in review; asked for by Kuba 2026-12-19 (food, workout, weight per day) | no | fits (rule 3; not a streak) | M5 |
+| Body measurement goals (per site, remaining, progress, time to goal) | requested on r/Hevy | waist only, no goals | honest variant: goal direction, start value, ETA as a date range (`assumed`), no overall % | **[decision]** |
 | Glossary for estimate terms | none (MacroFactor jargon complaint) | no | fits | M5 |
 | Monthly literature watch | SBS (internal process) | no | fits (tools/) | evidence track |
 | Notifications / reminders | all | no | no in 1.0 (out of scope) | — |
