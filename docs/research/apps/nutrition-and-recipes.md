@@ -39,8 +39,11 @@ treat them as indicative. Nothing here is legal advice.
    locally with attribution (ODbL). Open Food Facts has **22,358 products
    tagged for Czechia, about 76 % with nutrition facts marked complete**, but
    thin per-brand coverage and visible entry errors (section below). The
-   Czech national composition database (NutriDatabáze, ÚZEI) would be the
-   best generic source for Czech foods, but its licence is unknown.
+   Czech national composition database (NutriDatabáze, ÚZEI) is the best
+   generic source for Czech foods. Its terms (read 2026-12-19, section
+   below) allow a registered user to use the export file but not to pass it
+   on, so it can be imported on Kuba's own devices but not bundled in the
+   public app or the repo.
 3. **Kalorické Tabulky: no API and no export feature found, and a protected
    database.**
    Their terms give users only a personal, non-commercial licence to use the
@@ -534,7 +537,7 @@ Android package `cz.zdravapotravina.databaze_potravin`.
 | Own foods from labels | Whatever Kuba eats | Ours | Best | Quality `measured` (label values). EU labels show kJ and kcal per 100 g. Always available. |
 | USDA FoodData Central (Foundation, SR Legacy) | Generic raw and cooked foods, detailed nutrients | Public domain / CC0; USDA asks to be cited as the source | Weak: English names, US products | Good for a bundled offline subset of generic foods (meat, dairy, grains, vegetables) once we add Czech names ourselves. SR Legacy is frozen (2018); Foundation updated. |
 | Open Food Facts | Crowd-sourced branded products by barcode, many EU products | Database ODbL (attribution + share-alike), individual contents DbCL, product images CC BY-SA (terms of use, 2026-12-18). API (docs, Dec 2026): v3 current, v2 deprecated; **15 product reads/min and 10 searches/min per IP**, global anti-crawl limits answer HTTP 503; identify the app; more than a few hundred products → use the bulk export, not the API | Partial: 22,358 products tagged Czechia, ≈ 76 % with nutrition facts complete; thin per brand (details below) | Crowd data → quality `assumed` until checked against the label in hand. Online lookup by barcode only, then store a local copy with source, date and "© Open Food Facts contributors, ODbL" attribution and a link to the product page. Product responses carry `Access-Control-Allow-Origin: *`, so a static PWA can call it. If we ever publish a bundled OFF subset (e.g. in the GitHub Pages build), that subset must be ODbL. The lookup sends only the barcode, no personal data. |
-| NutriDatabáze.cz (Czech food composition database, ÚZEI) | Czech generic foods and dishes, EuroFIR-based, version 10.25 (2025) | Unknown; a 2013 project record mentions CSV and EuroFIR XML export | Best for generic Czech foods | Ask ÚZEI or read its terms before any use. |
+| NutriDatabáze.cz (Czech food composition database, ÚZEI) | 1,136 Czech generic foods and dishes, EuroFIR-based, version 11.26 (checked 2026-12-19) | Protected under the Czech Copyright Act; export file for registered users only (free registration); the user may not pass the file on to anyone, wholly or in part; any public use must cite the source (terms read 2026-12-19, section below) | Best for generic Czech foods; Czech and English names | Kuba downloads the export and imports it on his own devices; never bundled, committed or published. Quality `estimated`. |
 | Kalorické Tabulky | Their own database | Terms: personal, non-commercial use licence; uploaded user content licensed to Dine4Fit; plus the EU database right (below). No API or data licence offered | — | Not usable as a source. Do not scrape or bulk-copy. Kuba's own diary via a GDPR portability request. |
 | MyFitnessPal, FÉR potravina | Their own databases | Proprietary | — | Not usable. Do not scrape. Kuba's own MyFitnessPal diary only via its Premium CSV export or a privacy access request. |
 
@@ -575,13 +578,67 @@ can establish them (general background, not legal advice):
    - USDA FoodData Central (CC0) for generic foods;
    - Kuba's own diary history from Kalorické Tabulky through a GDPR
      data-portability request;
-   - NutriDatabáze, if ÚZEI's licence allows it.
+   - NutriDatabáze, imported by Kuba from his own registered download
+     (section below).
    Looking up one value in Kalorické Tabulky now and then and typing it into
    his own food is, in our non-lawyer reading, ordinary personal use; the app
    must never automate that or copy in bulk, and such foods would carry
    `source: 'own'`, quality `assumed` and a note saying where the value came
    from.
 
+
+### NutriDatabáze terms (answer to Kuba, 2026-12-19)
+
+Kuba opened the site to this research environment and asked what the terms allow.
+Read on www.nutridatabaze.cz on 2026-12-19 (pages "O databázi", "Data ke
+stažení", "Licenční podmínky a zpracování osobních údajů", "Dokumentace k
+databázi"); our summary, not legal advice:
+
+- **What it is.** Databáze složení potravin ČR, version 11.26, run by the
+  Centre for the Czech Food Composition Database at ÚZEI (a state body under
+  the Ministry of Agriculture), compiled to EuroFIR rules, one value per
+  food and nutrient, 1,136 foods. Every value carries a source code
+  (analysis, another table, a label, or "calculated by the database").
+- **The export file** ("základní balíček") is for registered users only;
+  registration is free. Columns listed on the download page: food code,
+  Czech name, English name, Latin name, edible-portion coefficient,
+  conversion factors for fatty acids and protein, energy (kJ/kcal, ENERC),
+  fat (FAT), saturated, monounsaturated, polyunsaturated and trans fatty
+  acids, carbohydrates total (CHOT) and available (CHO), fibre (FIBT),
+  sugars (SUGAR), protein (PROT), ash, sodium, salt, water. Values are per
+  100 g of the edible portion. The file format is shown only after login.
+- **Energy** is calculated with the EU factors per gram: carbohydrate
+  17 kJ / 4 kcal, protein 17 / 4, fat 37 / 9, alcohol 29 / 7, organic acids
+  13 / 3, fibre 8 / 2, polyols 10 / 2.4. That matches our `atwaterKcal`
+  check, so the check should pass on these foods.
+- **Licence terms, point by point:**
+  1. personal data of registered users (GDPR);
+  2. the database is protected under Act No. 121/2000 Coll. (Copyright Act);
+  3. values are indicative, since composition varies, and may change
+     between versions;
+  4. no liability;
+  5. **the user may not pass the data file on to a third party, wholly or
+     in part, for money or free;**
+  6. every time the data file is made available to the public, the source
+     must be cited as „Na základě dat z NutriDatabaze.cz, verze X.X, ÚZEI,
+     Praha" with a link to www.nutridatabaze.cz;
+  7. Czech law applies.
+- **What this means for us:**
+  - Kuba, as the registered user, may use the file in his own app.
+  - Putting the values in the repo or the GitHub Pages build would hand
+    part of the file to everyone who opens the site. Point 5 rules that out.
+  - So: **a local import.** Kuba downloads the file, and the app's Data
+    screen imports it into his IndexedDB. Sync copies it to his own server
+    (D28), which is his, not a third party. Each imported food shows the
+    citation above (point 6 binds only for public use, but provenance is
+    shown anyway).
+  - Test fixtures use made-up rows in the same column layout, never real
+    rows.
+  - Before the adapter is written, Kuba sends only the header row and the
+    file type, not the data. If the file is a spreadsheet, saving it as CSV
+    keeps us on PapaParse with no new dependency.
+- **Quality** of an imported food: `estimated` (a generic food from a
+  composition table, not the product in hand), source `ndb`.
 ### Open Food Facts: Czech coverage and API facts (checked 2026-12-18)
 
 Counts from the public search API (`countries_tags=en:czech-republic`,
@@ -711,7 +768,8 @@ open database and every app that uses it.
 3. **Hybrid data source**: label-typed own foods + bundled CC0 FDC generic
    subset with Czech names + optional OFF barcode lookup (v3, CORS-enabled,
    ≈ 76 % of 22k Czech products with nutrition filled) cached locally, with
-   a link to add missing products to OFF; ask about NutriDatabáze. Only
+   a link to add missing products to OFF; NutriDatabáze imported locally
+   from Kuba's own download. Only
    combination that is legal, offline-capable and covers Czech products.
 4. **Repeat last meal, copy meal, copy day, free quick-add**
    (MyFitnessPal): biggest time saver for a user who eats similar meals.
@@ -750,8 +808,8 @@ open database and every app that uses it.
 3. Do you want to contribute missing Czech products to Open Food Facts
    (needs a free OFF account)? Start with a link-out from the app, or later
    upload from inside the app with your own OFF login?
-4. May we ask ÚZEI about the licence of NutriDatabáze.cz (Czech national food
-   composition data)? It would be the best generic source for Czech foods.
+4. *Answered 2026-12-19:* Kuba pointed to the NutriDatabáze terms; they are
+   summarised in the section "NutriDatabáze terms" above.
 5. You said a barcode scanner would be good to have (chat, 2026-12-18).
    Approve `zxing-wasm` (MIT, ≈ 1 MiB wasm, lazy-loaded) as the runtime
    dependency for scanning on iPhone, or start with manual EAN entry only?
