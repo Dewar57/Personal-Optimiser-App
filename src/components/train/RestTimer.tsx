@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { playRestAlert } from './restAlert.ts';
 import { adjustRest, fmtClock, restRemainingSec, type Rest } from './restTimerModel.ts';
 
 interface Props {
@@ -9,7 +10,8 @@ interface Props {
 
 /**
  * In-app rest timer (no notifications in 1.0). At zero: a short vibration
- * where the browser supports it (not iOS Safari) and a visual flash.
+ * where the browser supports it, otherwise a short beep (iOS Safari has no
+ * vibration), and a visual flash. Runs only while the app is open.
  */
 export function RestTimer({ rest, now, onChange }: Props) {
   const [, setTick] = useState(0);
@@ -33,7 +35,7 @@ export function RestTimer({ rest, now, onChange }: Props) {
     previous.current = remaining;
     if (remaining === null || before === null) return undefined;
     if (before > 0 && remaining <= 0) {
-      if (typeof navigator.vibrate === 'function') navigator.vibrate([200, 100, 200]);
+      playRestAlert();
       setFlash(true);
       const id = window.setTimeout(() => {
         setFlash(false);

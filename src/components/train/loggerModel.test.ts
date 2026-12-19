@@ -18,6 +18,7 @@ import {
   setLoad,
   startDraft,
   stepLoad,
+  setReps,
   stepReps,
   supersetWithNext,
   toggleEffort,
@@ -104,6 +105,14 @@ describe('set edits', () => {
   it('reps ±1 within 0–100', () => {
     expect(stepReps(d, at, -1).entries[0]?.sets[1]?.reps).toBe(7);
     expect(stepReps(d, at, 1).entries[0]?.sets[1]?.reps).toBe(9);
+  });
+
+  it('the reps keypad takes a whole number from 0 to 100 and ignores anything else', () => {
+    expect(setReps(d, at, 15).entries[0]?.sets[1]?.reps).toBe(15);
+    expect(setReps(d, at, 0).entries[0]?.sets[1]?.reps).toBe(0);
+    expect(setReps(d, at, 7.5)).toBe(d);
+    expect(setReps(d, at, 101)).toBe(d);
+    expect(setReps(d, at, Number.NaN)).toBe(d);
   });
 
   it('effort chips toggle; RIR 0–5+, or RPE 6–10 in halves', () => {
