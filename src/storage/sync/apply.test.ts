@@ -5,6 +5,7 @@ import { createDayLogRepo } from '../repos/dayLogRepo.ts';
 import { createExerciseRepo } from '../repos/exerciseRepo.ts';
 import type { DayLog } from '../schema/dayLog.ts';
 import type { Exercise, Workout } from '../schema/strength.ts';
+import type { SyncedTable } from '../schema/sync.ts';
 import { SEED_EXERCISES, seedExercisesIfEmpty } from '../seed/exercises.ts';
 import { applyRemote, freeName, sortForApply, type RemoteRecord } from './apply.ts';
 import { compareStamps, observeStamp } from './clock.ts';
@@ -46,14 +47,28 @@ const workout = (id: string, exerciseId: string): Workout => ({
   schemaVersion: 1,
 });
 
-const remote = (table: string, key: string, data: unknown, updatedAt: number, deviceId = 'dev-remote'): RemoteRecord => ({
+const remote = (
+  table: string,
+  key: string,
+  data: unknown,
+  updatedAt: number,
+  deviceId = 'dev-remote',
+  base: RemoteRecord['base'] = null,
+): RemoteRecord => ({
   table,
   key,
   data,
   updatedAt,
   deviceId,
   deleted: data === null,
+  base,
 });
+
+/** The local version's stamp: a remote version edited on top of it carries it as base. */
+async function seen(db: PoeDb, table: SyncedTable, key: string): Promise<RemoteRecord['base']> {
+  const meta = await db.syncMeta.get([table, key]);
+  return meta === undefined ? null : { updatedAt: meta.updatedAt, deviceId: meta.deviceId };
+}
 
 describe('hybrid clock: remote stamps', () => {
   it('follows remote clocks and never goes back', () => {
@@ -100,7 +115,8 @@ describe('applyRemote', () => {
     const { db, ctx } = testDb();
     await createDayLogRepo(db).put(day('2026-12-19', 80));
     await db.outbox.clear();
-    await applyRemote(db, [remote('dayLogs', '2026-12-19', day('2026-12-19', 81), 5_000)], ctx);
+    const base = await seen(db, 'dayLogs', '2026-12-19');
+    await applyRemote(db, [remote('dayLogs', '2026-12-19', day('2026-12-19', 81), 5_000, 'dev-remote', base)], ctx);
     expect((await db.dayLogs.get('2026-12-19'))?.weightKg.value).toBe(81);
     expect(await db.syncConflicts.count()).toBe(0);
   });
@@ -190,6 +206,24 @@ describe('applyRemote', () => {
     ]);
   });
 
+  it('a synced version replaced by a writer who never saw it (pushes raced) is kept as a conflict', async () => {
+    const { db, ctx } = testDb(4_000);
+    await createDayLogRepo(db).put(day('2026-12-19', 80));
+    await db.outbox.clear(); // pushed
+    const older = { updatedAt: 3_000, deviceId: 'dev-remote' };
+    await applyRemote(db, [remote('dayLogs', '2026-12-19', day('2026-12-19', 81), 5_000, 'dev-remote', older)], ctx);
+    const [c] = await db.syncConflicts.toArray();
+    expect(c).toMatchObject({ local: day('2026-12-19', 80), remote: day('2026-12-19', 81), kept: 'remote', reason: 'concurrentEdit' });
+    // A writer who saw it, or a later version, overwrites it without a conflict.
+    await createDayLogRepo(db).put(day('2026-12-19', 82));
+    await db.outbox.clear();
+    const mine = await seen(db, 'dayLogs', '2026-12-19');
+    await applyRemote(db, [remote('dayLogs', '2026-12-19', day('2026-12-19', 83), 6_000, 'dev-remote', mine)], ctx);
+    await applyRemote(db, [remote('dayLogs', '2026-12-19', day('2026-12-19', 84), 7_000, 'dev-other', { updatedAt: 6_500, deviceId: 'x' })], ctx);
+    expect(await db.syncConflicts.count()).toBe(1);
+    expect((await db.dayLogs.get('2026-12-19'))?.weightKg.value).toBe(84);
+  });
+
   it('a pending local edit equal to the remote one is no conflict', async () => {
     const { db, ctx } = testDb(4_000);
     await createDayLogRepo(db).put(day('2026-12-19', 80));
@@ -204,7 +238,7 @@ describe('applyRemote', () => {
     const repo = createDayLogRepo(db);
     await repo.putMany([day('2026-12-18'), day('2026-12-19')]);
     await db.outbox.clear();
-    await applyRemote(db, [remote('dayLogs', '2026-12-18', null, 5_000)], ctx);
+    await applyRemote(db, [remote('dayLogs', '2026-12-18', null, 5_000, 'dev-remote', await seen(db, 'dayLogs', '2026-12-18'))], ctx);
     expect(await repo.get('2026-12-18')).toBeUndefined();
     expect((await db.syncMeta.get(['dayLogs', '2026-12-18']))?.deleted).toBe(true);
 
@@ -342,7 +376,8 @@ describe('applyRemote: exercises', () => {
     const { db, ctx } = testDb();
     await createExerciseRepo(db).put(exercise('a', 'Fly'));
     await db.outbox.clear();
-    await applyRemote(db, [remote('exercises', 'b', exercise('b', 'Fly'), 5_000), remote('exercises', 'a', exercise('a', 'Fly (old)'), 5_001)], ctx);
+    const renamed = remote('exercises', 'a', exercise('a', 'Fly (old)'), 5_001, 'dev-remote', await seen(db, 'exercises', 'a'));
+    await applyRemote(db, [remote('exercises', 'b', exercise('b', 'Fly'), 5_000), renamed], ctx);
     expect(await db.syncConflicts.count()).toBe(0);
     expect((await db.exercises.get('b'))?.name).toBe('Fly');
   });
@@ -364,7 +399,14 @@ describe('applyRemote: exercises', () => {
     await createExerciseRepo(db).put(exercise('e1', 'Fly'));
     await db.workouts.put(workout('w1', 'e1'));
     await db.outbox.clear();
-    await applyRemote(db, [remote('exercises', 'e1', null, 5_000), remote('workouts', 'w1', null, 5_000)], ctx);
+    await applyRemote(
+      db,
+      [
+        remote('exercises', 'e1', null, 5_000, 'dev-remote', await seen(db, 'exercises', 'e1')),
+        remote('workouts', 'w1', null, 5_000, 'dev-remote', await seen(db, 'workouts', 'w1')),
+      ],
+      ctx,
+    );
     expect(await db.exercises.get('e1')).toBeUndefined();
     expect(await db.syncConflicts.count()).toBe(0);
   });

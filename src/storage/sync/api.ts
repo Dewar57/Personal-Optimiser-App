@@ -15,6 +15,9 @@ export interface ServerRecord {
   updatedAt: number;
   deviceId: string;
   deleted: boolean;
+  /** The version this one was edited on; `baseDeviceId` '' when none (new record, first sync). */
+  baseUpdatedAt: number;
+  baseDeviceId: string;
   /** Server time of the last change, "YYYY-MM-DD HH:mm:ss.sssZ": the pull cursor. */
   updated: string;
 }

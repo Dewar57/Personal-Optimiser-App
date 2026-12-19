@@ -154,6 +154,22 @@ describe('syncNow', () => {
     expect(pb.log.filter((l) => l === 'POST /api/batch')).toHaveLength(1);
   });
 
+  it('a push names the version it was edited on', async () => {
+    const { db, clock } = setup();
+    const { deps, pb, userId } = server();
+    await createDayLogRepo(db).put(day('2026-12-19', 79));
+    await signIn(db, deps, login);
+    await syncNow(db, deps);
+    const first = pb.rowsOf(userId)[0];
+    expect([first?.baseUpdatedAt, first?.baseDeviceId]).toEqual([0, '']);
+    clock.now += 60_000;
+    await createDayLogRepo(db).put(day('2026-12-19', 78));
+    await syncNow(db, deps);
+    const second = pb.rowsOf(userId)[0];
+    expect([second?.baseUpdatedAt, second?.baseDeviceId]).toEqual([first?.updatedAt, 'dev-a']);
+    expect(second?.updatedAt).toBe(clock.now);
+  });
+
   it('pulls records another device pushed', async () => {
     const { db } = setup();
     const { deps, pb, userId } = server();

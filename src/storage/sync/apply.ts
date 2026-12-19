@@ -30,6 +30,8 @@ export interface RemoteRecord {
   updatedAt: number;
   deviceId: string;
   deleted: boolean;
+  /** The version the writer edited; null for a new record (or a first sync). */
+  base: Stamp | null;
 }
 
 export interface SkippedRecord {
@@ -64,6 +66,12 @@ function isPristineSeed(table: SyncedTable, record: unknown): boolean {
   const seed = SEED_EXERCISES.find((s) => s.id === id);
   return seed !== undefined && sameRecord(seed, record);
 }
+
+const sameStamp = (a: Stamp, b: Stamp): boolean => a.updatedAt === b.updatedAt && a.deviceId === b.deviceId;
+
+/** The writer of a version edited on `base` had seen `local` (or a later one). */
+const hadSeen = (base: Stamp | null, local: Stamp): boolean =>
+  base !== null && (sameStamp(base, local) || compareStamps(base, local) > 0);
 
 /** `Name (2)`, `Name (3)`, … the first one not taken. */
 export function freeName(name: string, taken: ReadonlySet<string>): string {
@@ -129,7 +137,7 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
       data: object | null;
       remote: RemoteRecord;
       local: object | null;
-      /** The local version holds unsent changes made without seeing this remote one. */
+      /** The local version was made without seeing this remote one, or this one without seeing it. */
       concurrent: boolean;
     }
 
@@ -170,7 +178,7 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
       const pending = outboxRow !== undefined || (meta === undefined && local !== null);
       // An unsent edit is concurrent with every remote version but the one it was made on.
       const base = outboxRow?.base ?? null;
-      const concurrent = pending && !(base !== null && base.updatedAt === remote.updatedAt && base.deviceId === remote.deviceId);
+      const concurrent = pending && !(base !== null && sameStamp(base, remote));
 
       if (localStamp === null) {
         await write(table, key, data, remote, null);
@@ -197,7 +205,10 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
         continue;
       }
       // Remote is newer, or both are pre-sync data (0): the server copy stays.
-      const winner: Winner = { table, key, data, remote, local, concurrent };
+      // A local version already on the server whose replacement was written
+      // without seeing it (two pushes raced) is kept as a conflict too.
+      const overwritten = !pending && meta !== undefined && !hadSeen(remote.base, meta);
+      const winner: Winner = { table, key, data, remote, local, concurrent: concurrent || overwritten };
       if (table === 'exercises' && data === null && local !== null) {
         // Decided after the page's workouts and routines are in (below).
         exerciseDeletes.push(winner);

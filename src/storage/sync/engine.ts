@@ -77,7 +77,10 @@ export function toRemote(row: ServerRecord): RemoteRecord | null {
     Number.isInteger(row.updatedAt) &&
     row.updatedAt >= 0 &&
     typeof row.deviceId === 'string' &&
-    typeof row.deleted === 'boolean';
+    typeof row.deleted === 'boolean' &&
+    Number.isInteger(row.baseUpdatedAt) &&
+    row.baseUpdatedAt >= 0 &&
+    typeof row.baseDeviceId === 'string';
   if (!ok) return null;
   return {
     table: row.tbl,
@@ -86,6 +89,7 @@ export function toRemote(row: ServerRecord): RemoteRecord | null {
     updatedAt: row.updatedAt,
     deviceId: row.deviceId,
     deleted: row.deleted,
+    base: row.baseDeviceId === '' ? null : { updatedAt: row.baseUpdatedAt, deviceId: row.baseDeviceId },
   };
 }
 
@@ -287,13 +291,15 @@ async function readItems(db: PoeDb, owner: string, rows: readonly OutboxItem[]):
     const out: { row: OutboxItem; meta: SyncMeta; data: object | null }[] = [];
     for (const row of rows) {
       const meta = await db.syncMeta.get([row.table, row.key]);
+      const queued = await db.outbox.get([row.table, row.key]);
+      if (queued === undefined) continue;
       if (meta === undefined) {
         // Nothing to send without meta; the row is left over.
         await db.outbox.delete([row.table, row.key]);
         continue;
       }
       const data = meta.deleted ? null : ((await syncedTable(db, row.table).get(row.key)) ?? null);
-      out.push({ row: { ...row, updatedAt: meta.updatedAt }, meta, data });
+      out.push({ row: { ...queued, updatedAt: meta.updatedAt }, meta, data });
     }
     return out;
   });
@@ -310,6 +316,8 @@ async function readItems(db: PoeDb, owner: string, rows: readonly OutboxItem[]):
         updatedAt: meta.updatedAt,
         deviceId: meta.deviceId,
         deleted: data === null,
+        baseUpdatedAt: row.base?.updatedAt ?? 0,
+        baseDeviceId: row.base?.deviceId ?? '',
       },
     });
   }

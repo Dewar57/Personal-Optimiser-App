@@ -23,6 +23,7 @@ const notFound = (): Answer => json(404, { status: 404, message: "The requested 
 const invalid = (field: string, code: string): Answer =>
   json(400, { status: 400, message: 'Failed to save record.', data: { [field]: { code, message: code } } });
 
+const UNSET = { baseUpdatedAt: 0, baseDeviceId: '' };
 const ID = /^[a-z0-9]{15}$/;
 const TBL = /^[A-Za-z]{1,32}$/;
 const KEY = /^[A-Za-z0-9_-]{1,64}$/;
@@ -65,8 +66,8 @@ export class FakePocketBase {
   }
 
   /** Stores a row as another device's accepted push would (bypasses the rules). */
-  putRow(row: Omit<ServerRecord, 'updated'>): ServerRecord {
-    const stored = { ...row, updated: this.tick() };
+  putRow(row: Omit<ServerRecord, 'updated' | 'baseUpdatedAt' | 'baseDeviceId'> & Partial<ServerRecord>): ServerRecord {
+    const stored: ServerRecord = { ...UNSET, ...row, updated: this.tick() };
     this.rows.set(row.id, stored);
     return stored;
   }
@@ -171,7 +172,8 @@ export class FakePocketBase {
     // createRule: signed in and owner = self.
     if (userId === null || body.owner !== userId) return json(400, { status: 400, message: 'Failed to create record.', data: {} });
     if (existing) return invalid('id', 'validation_not_unique');
-    const candidate = { ...body } as unknown as ServerRecord;
+    // Fields not sent get PocketBase's zero values.
+    const candidate = { ...UNSET, ...body } as unknown as ServerRecord;
     const problem = this.validate(candidate);
     if (problem) return problem;
     const stored = { ...candidate, updated: this.tick() };
@@ -186,6 +188,8 @@ export class FakePocketBase {
     if (!Number.isInteger(r.updatedAt) || r.updatedAt < 0) return invalid('updatedAt', 'validation_invalid_number');
     if (typeof r.deviceId !== 'string' || r.deviceId.length === 0 || r.deviceId.length > 64) return invalid('deviceId', 'validation_required');
     if (typeof r.deleted !== 'boolean') return invalid('deleted', 'validation_invalid_bool');
+    if (!Number.isInteger(r.baseUpdatedAt) || r.baseUpdatedAt < 0) return invalid('baseUpdatedAt', 'validation_invalid_number');
+    if (typeof r.baseDeviceId !== 'string' || r.baseDeviceId.length > 64) return invalid('baseDeviceId', 'validation_max_text_constraint');
     if (JSON.stringify(r.data ?? null).length > 1_048_576) return invalid('data', 'validation_json_size_limit');
     return null;
   }

@@ -11,6 +11,10 @@
 // stamped 0 (data from before sync) are a tie and the stored one stays. The
 // app's compareStamps (src/storage/sync/clock.ts) uses the same order.
 //
+// Each record also names the version it was edited on (base*; empty for a
+// new record or a first sync). A device that receives a version whose
+// writer never saw the device's own one keeps its own one as a conflict.
+//
 // Records are never deleted through the API: a deletion is an update to a
 // tombstone (`deleted`, data null), so every device learns about it.
 //
@@ -58,6 +62,9 @@ migrate(
         { name: "updatedAt", type: "number", onlyInt: true, min: 0 },
         { name: "deviceId", type: "text", required: true, min: 1, max: 64 },
         { name: "deleted", type: "bool" },
+        // The version this one was edited on; baseDeviceId empty: none.
+        { name: "baseUpdatedAt", type: "number", onlyInt: true, min: 0 },
+        { name: "baseDeviceId", type: "text", max: 64 },
         { name: "created", type: "autodate", onCreate: true, onUpdate: false },
         // Server time of the last change: the app's pull cursor.
         { name: "updated", type: "autodate", onCreate: true, onUpdate: true },
