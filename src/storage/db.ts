@@ -4,6 +4,7 @@ import type { DayLog } from './schema/dayLog.ts';
 import type { AnySettings } from './schema/settings.ts';
 import type { Exercise, Routine, Workout, WorkoutDraft } from './schema/strength.ts';
 import type { OutboxItem, SyncConflict, SyncedTable, SyncMeta, SyncState } from './schema/sync.ts';
+import { createCaptureMiddleware, type CaptureOptions } from './sync/capture.ts';
 
 export const DB_NAME = 'poe';
 
@@ -23,12 +24,14 @@ export class PoeDb extends Dexie {
   declare readonly syncConflicts: EntityTable<SyncConflict, 'id'>;
   declare readonly syncState: EntityTable<SyncState, 'id'>;
 
-  constructor(name: string = DB_NAME, steps: readonly SchemaStep[] = SCHEMA_STEPS) {
+  constructor(name: string = DB_NAME, steps: readonly SchemaStep[] = SCHEMA_STEPS, capture: CaptureOptions = {}) {
     super(name);
     for (const step of steps) {
       const version = this.version(step.version).stores(step.stores);
       if (step.upgrade) version.upgrade(step.upgrade);
     }
+    // Every write to a synced table records sync meta and an outbox row (D28).
+    this.use(createCaptureMiddleware(capture));
   }
 }
 

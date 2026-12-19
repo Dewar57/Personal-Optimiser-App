@@ -128,6 +128,8 @@ describe('migration: v1 → v2 (strength tables, M3b)', () => {
     expect(workouts.map((w) => [w.date, w.entries[0]?.exerciseId, w.entries[0]?.sets])).toEqual([
       ['2026-01-05', exercise?.id, [{ type: 'working', loadKg: 100, reps: 5, effort: { kind: 'rir', value: 2 } }]],
     ]);
+    // Upgrade writes are migrations, not edits: the first sync gives them meta.
+    expect(await db.syncMeta.count()).toBe(0);
   });
 });
 
