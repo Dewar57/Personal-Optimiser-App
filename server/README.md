@@ -43,9 +43,16 @@ tailscale status      # the Pi and your other devices
 free -h; df -h /      # memory and free space
 ```
 
-On `aarch64` with Tailscale working, skip to part 2, step 3. On `armv7l`,
-the 32-bit OS needs a reflash with the 64-bit one (part 1). If other things
-run on the Pi, tell me before you reflash it.
+On `aarch64` with Tailscale working, skip to part 2, step 2. On `armv7l`
+(32-bit), do not reflash a Pi that already does other jobs (for example
+wake-on-LAN for a desktop): send me the output first, and we pick a
+PocketBase build for it instead.
+
+Nothing in this guide changes what else runs on the Pi. PocketBase listens
+only on `127.0.0.1:8090`, and `tailscale serve` adds HTTPS on port 443 of
+the Pi's tailnet address. Renaming the Pi in Tailscale (part 2, step 2)
+changes its MagicDNS name, so anything that reaches the Pi by name (an SSH
+shortcut, a wake-on-LAN script on another device) needs the new name.
 
 ## 1. Flash Raspberry Pi OS Lite (64-bit)
 
