@@ -11,7 +11,9 @@ of improvising.
 ## Stack
 
 - Vite + React + TypeScript (strict), PWA
-- Dexie.js (IndexedDB) for storage; no backend, no accounts, no cloud
+- Dexie.js (IndexedDB) as the primary store on every device; optional
+  self-hosted sync to the owner's PocketBase server (D28); no third-party
+  backend or cloud
 - Zod for every persisted record and every import/export
 - Vitest for tests; PapaParse for CSV
 - Recharts for standard trend charts; hand-written SVG (or visx) for the 24h timeline
@@ -33,10 +35,12 @@ A task is done only when `typecheck`, `test` and `lint` all pass.
 src/engines/     pure TS math (energy, circadian, caffeine, load, strength); no React,
                  no DOM, no Dexie, no Date.now()
 src/storage/     Dexie schema, repositories, migrations, import/export
+src/storage/sync/ change capture, sync client (plain fetch), conflicts (D28)
 src/adapters/    convert sources (manual form, CSV, Apple Health XML) to engine inputs
 src/components/  React UI; renders engine output, never computes physiology
 src/types/       shared types, including Reading / Estimate
 fixtures/        golden data; never edit by hand
+server/          PocketBase migrations, hooks, deploy notes; not deployed by CI
 tools/           one-off scripts (fixture generation etc.)
 ```
 
@@ -68,7 +72,7 @@ tools/           one-off scripts (fixture generation etc.)
    adaptogen efficacy claims; "biological age" outputs. The minimum-fat
    constant (0.8 g/kg) is allowed as a nutritional constraint, labelled as such.
 8. **Scope.** Do not add anything listed under *Out of scope for 1.0* in
-   `docs/spec.md` (wearable APIs, backend, melatonin, supplement or
+   `docs/spec.md` (wearable APIs, third-party backend or cloud, melatonin, supplement or
    nootropic recommendations, cycle module)
    without an explicit request.
 9. **Storage changes** need a Dexie schema version bump and a migration test.
