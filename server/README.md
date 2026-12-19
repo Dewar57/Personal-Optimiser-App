@@ -212,8 +212,13 @@ no longer load. That confirms the server is not on the internet.
 **Admin screen:** `https://<pi-name>.<tailnet>.ts.net/_/`, sign in with the
 superuser account from part 3. Set these now:
 
-- **Settings → Application:** turn on the rate limiter (PocketBase docs:
-  "highly recommended").
+- **Settings → Application:** set the application name and set the
+  application URL to the server URL. Turn on the rate limiter (PocketBase
+  docs: "highly recommended") with its default rules, and the Batch Web API
+  (the sync client pushes in batches when it is on, plan §4). Leave
+  Superuser IPs and IP proxy headers off: every request reaches PocketBase
+  from `127.0.0.1` through `tailscale serve`, so neither would tell devices
+  apart.
 - **Settings → Backups:** automatic backups nightly (for example cron
   `0 3 * * *`), keep 14 (plan §7). Off-Pi copies come in part 6.
 - Mail (SMTP) is not needed: there is no sign-up and no password reset by
