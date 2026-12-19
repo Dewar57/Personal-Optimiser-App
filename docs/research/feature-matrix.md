@@ -16,14 +16,14 @@ the market version conflicts with AGENTS rules, we build the variant named;
 | --- | --- | --- | --- | --- |
 | Previous-session prefill, rest timer, supersets | all loggers | yes (M3c) | fits | done |
 | Per-set previous value shown next to the inputs | Hevy (PREVIOUS column) | one "Last" line per exercise | fits | M3e |
-| Plate calculator | Hevy, Strong (Pro), Boostcamp (limited) | no | approved (D28); fits | M3e |
-| Warm-up set generator | Hevy, Strong (Pro) | no | approved (D28); fits (convention) | M3e |
-| Body weight as load for pull-ups and dips | Hevy (manual), Hevy Dashboard | no (M3c gap) | approved (D28); fits; uses our weight trend | M3e |
-| Timed sets / holds, hold timer | Calisteniapp, Thenx, Fitify, Freeletics | no (M3c gap) | approved (D28); fits; schema bump | M3e |
+| Plate calculator | Hevy, Strong (Pro), Boostcamp (limited) | no | approved (D29); fits | M3e |
+| Warm-up set generator | Hevy, Strong (Pro) | no | approved (D29); fits (convention) | M3e |
+| Body weight as load for pull-ups and dips | Hevy (manual), Hevy Dashboard | no (M3c gap) | approved (D29); fits; uses our weight trend | M3e |
+| Timed sets / holds, hold timer | Calisteniapp, Thenx, Fitify, Freeletics | no (M3c gap) | approved (D29); fits; schema bump | M3e |
 | Exercise chart metric switcher + best-per-rep-count table | Hevy, Strong | e1RM chart only | fits | M3e |
 | PR tiers (headline PR banner vs quiet set records), finish summary | Hevy | single "record" tag | fits | M3e |
 | Session RPE at finish → sRPE load | Freeletics (per-exercise rating after a workout) | sRPE in daily log only | fits | M3e |
-| Muscle map shaded by weekly hard sets | Hevy, JeFit, Caliber, Motra, MacroFactor Workouts | volume table | approved (D28); honest variant (no "recovery %") | M3e |
+| Muscle map shaded by weekly hard sets | Hevy, JeFit, Caliber, Motra, MacroFactor Workouts | volume table | approved (D29); honest variant (no "recovery %") | M3e |
 | Monthly summary, sortable exercise list | Hevy Dashboard | no | fits | 1.1 |
 | Set modifiers (belt, straps, paused, bar type) | rare; SBS argues for it | no | decision | 1.1 |
 | Technique notes per exercise | SBS guides, Fitify, JeFit (media) | no | fits (own words, text only) | content track |
@@ -45,7 +45,7 @@ the market version conflicts with AGENTS rules, we build the variant named;
 | Diacritic-insensitive Czech search, offline | Kalorické Tabulky (online) | no | fits | M3d |
 | Repeat last meal, copy meal, copy day | MFP, MacroFactor | no | fits | M3d |
 | Timestamped entries (timeline) feeding meal times | MacroFactor | no | decision (timeline vs meal buckets) | M3d |
-| Barcode scan | MFP (Pro), MacroFactor, Kalorické Tabulky, FÉR | no | approved (D30); library decision (`zxing-wasm`, rule 10) | M3d |
+| Barcode scan | MFP (Pro), MacroFactor, Kalorické Tabulky, FÉR | no | approved (D31); library decision (`zxing-wasm`, rule 10) | M3d |
 | Generic food database | MFP, MacroFactor, Kalorické Tabulky (proprietary) | no | decision: own + USDA FDC subset + Open Food Facts lookup | M3d |
 | Recipes with cooked yield weight | MFP, My Tefal | no | fits | M3d |
 | Logging-speed acceptance test (tap budget) | MacroFactor (speed index) | M3c has a tap budget | fits | M3d |
@@ -91,8 +91,8 @@ the market version conflicts with AGENTS rules, we build the variant named;
 
 | Capability | Seen in | Ours | Fit | Where |
 | --- | --- | --- | --- | --- |
-| Climbing as a training type with duration × RPE | Redpoint (HealthKit workouts) | `other` type only | approved (D29) | M3f |
-| Climbing logbook (grades, sends, attempts, pyramid) | TopLogger, Redpoint | no | approved (D29) | M3f |
+| Climbing as a training type with duration × RPE | Redpoint (HealthKit workouts) | `other` type only | approved (D30) | M3f |
+| Climbing logbook (grades, sends, attempts, pyramid) | TopLogger, Redpoint | no | approved (D30) | M3f |
 | Gym route sync | TopLogger | no | no (no public API) | — |
 
 ## Cross-cutting

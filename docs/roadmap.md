@@ -1,7 +1,7 @@
 # Roadmap (proposal)
 
 Status: **proposal, 2026-12-17; owner decisions of 2026-12-18 recorded**
-(spec D28–D30, see *Decided* below). Built from the market and literature research in
+(spec D29–D31, see *Decided* below). Built from the market and literature research in
 `docs/research/` (plan: `docs/plans/2026-12-17-market-research.md`). It
 follows `docs/spec.md`. Milestones M3d–M7 and the 1.1+ list are the
 spec's; this file adds what the research suggests for each, and two new
@@ -26,8 +26,8 @@ rest timer and Hevy CSV import). Live on GitHub Pages.
 | Order | Milestone | Theme | Size |
 | --- | --- | --- | --- |
 | 1 | M3d | Food log | L |
-| 2 | M3e (D28) | Logger additions: holds, body weight as load, plate and warm-up calculators, body map | M |
-| 3 | M3f (D29) | Climbing: sessions, logbook, progress views | L |
+| 2 | M3e (D29) | Logger additions: holds, body weight as load, plate and warm-up calculators, body map | M |
+| 3 | M3f (D30) | Climbing: sessions, logbook, progress views | L |
 | 4 | M4 | Circadian engine | L |
 | 5 | M5 | Timeline and Today view | L |
 | 6 | M6 | Energy v1 | L |
@@ -60,13 +60,13 @@ Spec: D25, §7 M3d, open questions §8. Research inputs:
   - Optional online Open Food Facts lookup by barcode, cached locally with ODbL attribution (`assumed` until checked). Checked 2026-12-18: about 22,400 products tagged for Czechia, about 76 % with nutrition facts but thin per brand and with entry errors; barcode lookups work from the browser (CORS open, 15 reads/min); anonymous search is often refused, so lookup by barcode only. An "Add to Open Food Facts" link covers missing products.
   - Kalorické Tabulky, MyFitnessPal and FÉR databases: not used or scraped. User entries are licensed to the company and the compiled database is protected by the EU database right (see `research/apps/nutrition-and-recipes.md`). Kuba's own diary can come out through a GDPR data request.
   - NutriDatabáze (ÚZEI): licence unknown, ask first. NR
-- **Barcode** (wanted, D30; library **[decision]**)
+- **Barcode** (wanted, D31; library **[decision]**)
   - iOS Safari has no working `BarcodeDetector`.
   - Proposed: `zxing-wasm` (MIT, about 1 MiB), lazy-loaded and self-hosted for offline use, with manual EAN entry as the fallback.
   - It is a new runtime dependency (rule 10). NR
 - **Not in M3d:** AI photo logging (needs an outside service, D2); recipe import from a URL (CORS without a backend; 1.2 gets a paste-and-parse variant instead).
 
-## M3e — Logger additions (D28, approved 2026-12-18)
+## M3e — Logger additions (D29, approved 2026-12-18)
 
 Small, high-value items from the app review. Most are pure functions in
 `src/engines/strength/`. Timed sets and body weight as load close gaps
@@ -85,7 +85,7 @@ dips, plate calculator, warm-up generator, body map. The rows marked
 | PR tiers, per-row previous value, finish summary *(proposed)* | Banner for headline PRs only; quiet set records (medal on the row); a grey previous "load × reps" per set row, as in Hevy; finish summary with session RPE prompt. | SL |
 | Session RPE at finish *(proposed)* | Completes sRPE load (duration × RPE) for logged workouts. | BW |
 
-## M3f — Climbing (D29, approved 2026-12-18)
+## M3f — Climbing (D30, approved 2026-12-18)
 
 Climbing is Kuba's main sport. Design inputs from
 `research/apps/bodyweight-and-climbing.md` (TopLogger, Redpoint, Boulderama):
@@ -229,18 +229,18 @@ Verify per `docs/evidence/README.md` before any level changes:
 - **Supplement advice:** D16.
 - **Social and cloud:** social features, leaderboards, coaching, accounts, sync, AI photo logging, cloud AI chat (D2).
 - **Native-only features:** watch apps, widgets, smart alarms, background notifications on iOS.
-- **Gym route sync:** no public TopLogger API; Kuba uses TopLogger on its own (D29).
+- **Gym route sync:** no public TopLogger API; Kuba uses TopLogger on its own (D30).
 
 ## Decided (2026-12-18)
 
 | Topic | Decision | Recorded in |
 | --- | --- | --- |
-| Timed holds | Yes, in M3e | spec D28 |
-| Body weight as load for pull-ups and dips | Yes, from the trend weight | spec D28 |
-| Plate calculator, warm-up generator | Yes | spec D28 |
-| Body map | Yes, shaded by hard sets, no recovery colours | spec D28 |
-| Climbing | Yes: sessions, logbook and progress views; TopLogger stays separate | spec D29 |
-| Barcode scanning | Yes, in M3d; library settled in the M3d plan | spec D30 |
+| Timed holds | Yes, in M3e | spec D29 |
+| Body weight as load for pull-ups and dips | Yes, from the trend weight | spec D29 |
+| Plate calculator, warm-up generator | Yes | spec D29 |
+| Body map | Yes, shaded by hard sets, no recovery colours | spec D29 |
+| Climbing | Yes: sessions, logbook and progress views; TopLogger stays separate | spec D30 |
+| Barcode scanning | Yes, in M3d; library settled in the M3d plan | spec D31 |
 | Recovery view | Yes (already 1.1 item 2), as separate baseline-relative lines | spec §3 1.1 list |
 | App identities | Perform = running app with music tempo matched to BPM (discontinued); Balance = meditation app; BodyState, Livity, Motra, LifeApp, Boulderama per Kuba's links | `research/apps/*` |
 | Study list | Cut to the relevant studies; the rest listed with the reason in `research/literature/excluded-studies.md` | `research/literature/` |

@@ -825,9 +825,9 @@ of strength workouts.
 1. **Rep Up**: the Apple Watch rep counter (*Rep Up for Watch*) or the
    Android *RepUp* progression tracker? Best guess the watch app (low
    confidence).
-2. **Plate inventory** (plate calculator approved 2026-12-18, D28): bar weight(s) and plates at your gym (is 1.25 kg the
+2. **Plate inventory** (plate calculator approved 2026-12-18, D29): bar weight(s) and plates at your gym (is 1.25 kg the
    smallest, any 0.5 kg fractional plates?) for the plate calculator.
-3. **Warm-ups** (generator approved 2026-12-18, D28): do you have a
+3. **Warm-ups** (generator approved 2026-12-18, D29): do you have a
    preferred ramp (for example 40/60/80 % of the first working set)?
 4. **Apple Watch**: do you log or want to log from a watch? A PWA cannot; it
    would need a native app (currently out of scope).

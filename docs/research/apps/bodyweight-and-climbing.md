@@ -607,7 +607,7 @@ algorithm version.
 
 ## Open questions for Kuba
 
-Answered on 2026-12-18 (spec D28, D29): timed holds go into the logger
+Answered on 2026-12-18 (spec D29, D30): timed holds go into the logger
 (M3e); weighted pull-ups and dips use the trend weight as body weight
 (quality `estimated`); climbing is Kuba's main sport and gets its own
 module (M3f), with TopLogger used separately.
@@ -615,7 +615,7 @@ module (M3f), with TopLogger used separately.
 1. **Grades**: which grade scale do your gyms use (Font, V, French, UIAA,
    colour circuits)? Do you also climb outdoors or on boards (Kilter, Moon,
    a spray wall)? This decides the scales the climbing log must support.
-2. **Climbing log depth** (climbing features approved 2026-12-18, D29): is a per-session entry enough to start (duration,
+2. **Climbing log depth** (climbing features approved 2026-12-18, D30): is a per-session entry enough to start (duration,
    RPE, number of tops, hardest send, venue), or do you want every problem
    (grade, style, tries) from day one?
 3. **TopLogger history**: TopLogger has no export button. Do you want us to
