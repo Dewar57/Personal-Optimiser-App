@@ -31,3 +31,6 @@ reference/books/*
 # Playwright output
 test-results/
 playwright-report/
+
+# PocketBase data if run locally from server/
+server/pb_data/

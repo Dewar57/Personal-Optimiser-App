@@ -1,0 +1,37 @@
+# PocketBase for the app's sync (M3s, docs/plans/2026-12-19-m3s-sync.md §1, §6).
+# Install and start: see server/README.md, part 4.
+#
+# Listens on this machine only (127.0.0.1:8090); `tailscale serve` publishes it
+# to the tailnet over HTTPS. Nothing is reachable from the internet.
+#   --origins            the one web page that may call it (the app on GitHub Pages)
+#   --automigrate=false  collections change only through server/pb_migrations in the repo
+#   GOMEMLIMIT           the Pi Zero 2 W has 512 MB; PocketBase docs suggest a soft limit
+
+[Unit]
+Description=PocketBase (Personal Optimiser sync)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pocketbase
+Group=pocketbase
+WorkingDirectory=/opt/pocketbase
+ExecStart=/opt/pocketbase/pocketbase serve \
+    --http=127.0.0.1:8090 \
+    --origins=https://dewar57.github.io \
+    --dir=/opt/pocketbase/pb_data \
+    --migrationsDir=/opt/pocketbase/pb_migrations \
+    --hooksDir=/opt/pocketbase/pb_hooks \
+    --automigrate=false
+Environment=GOMEMLIMIT=256MiB
+LimitNOFILE=4096
+Restart=always
+RestartSec=5s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
