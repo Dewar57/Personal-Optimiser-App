@@ -23,6 +23,10 @@ export class PoeDb extends Dexie {
   declare readonly outbox: Table<OutboxItem, SyncKey>;
   declare readonly syncConflicts: EntityTable<SyncConflict, 'id'>;
   declare readonly syncState: EntityTable<SyncState, 'id'>;
+  /** Wall clock for sync stamps, ms (injected in tests). */
+  readonly nowMs: () => number;
+  /** Makes this device's id, once. */
+  readonly newDeviceId: () => string;
 
   constructor(name: string = DB_NAME, steps: readonly SchemaStep[] = SCHEMA_STEPS, capture: CaptureOptions = {}) {
     super(name);
@@ -30,8 +34,10 @@ export class PoeDb extends Dexie {
       const version = this.version(step.version).stores(step.stores);
       if (step.upgrade) version.upgrade(step.upgrade);
     }
+    this.nowMs = capture.nowMs ?? (() => Date.now());
+    this.newDeviceId = capture.newDeviceId ?? (() => crypto.randomUUID());
     // Every write to a synced table records sync meta and an outbox row (D28).
-    this.use(createCaptureMiddleware(capture));
+    this.use(createCaptureMiddleware({ nowMs: this.nowMs, newDeviceId: this.newDeviceId }));
   }
 }
 

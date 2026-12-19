@@ -1,0 +1,239 @@
+// Applying records pulled from the sync server (plan
+// `docs/plans/2026-12-19-m3s-sync.md` §4). Record-level last-write-wins on
+// the hybrid clock; the losing side of a conflict is kept in `syncConflicts`,
+// never dropped silently. One Dexie transaction per page, tables in reference
+// order, so a page is applied whole or not at all. Re-applying a page is a
+// no-op, so pulls may overlap.
+import type { PoeDb } from '../db.ts';
+import { exerciseNameKey } from '../repos/exerciseRepo.ts';
+import type { Exercise } from '../schema/strength.ts';
+import {
+  isSyncedTable,
+  SYNC_STATE_ID,
+  SYNCED_TABLES,
+  type SyncConflict,
+  type SyncedTable,
+  type SyncMeta,
+  type SyncState,
+} from '../schema/sync.ts';
+import { SEED_EXERCISES } from '../seed/exercises.ts';
+import { initialSyncState, markTransaction } from './capture.ts';
+import { compareStamps, nextStamp, observeStamp, type Stamp } from './clock.ts';
+import { checkRecord, sameRecord, syncedTable } from './records.ts';
+
+/** A record as the server holds it. `table` may be one this app does not know. */
+export interface RemoteRecord {
+  table: string;
+  key: string;
+  /** The record; null when deleted. */
+  data: unknown;
+  updatedAt: number;
+  deviceId: string;
+  deleted: boolean;
+}
+
+export interface SkippedRecord {
+  table: string;
+  key: string;
+  reason: string;
+}
+
+export interface ApplySummary {
+  /** Remote versions written here. */
+  applied: number;
+  /** Remote versions older than the local one (the local one is pushed). */
+  keptLocal: number;
+  /** Conflicts stored for the Data screen. */
+  conflicts: number;
+  /** Records this app cannot read (e.g. made by a newer app version). */
+  skipped: SkippedRecord[];
+}
+
+export interface ApplyContext {
+  /** New random id, for conflicts. */
+  newId: () => string;
+}
+
+const MAX_NAME_LENGTH = 80;
+const order = (table: string): number => (isSyncedTable(table) ? SYNCED_TABLES.indexOf(table) : SYNCED_TABLES.length);
+
+/** A seed exercise exactly as shipped: losing it loses nothing. */
+function isPristineSeed(table: SyncedTable, record: unknown): boolean {
+  if (table !== 'exercises' || record === null || typeof record !== 'object') return false;
+  const id = (record as { id?: unknown }).id;
+  const seed = SEED_EXERCISES.find((s) => s.id === id);
+  return seed !== undefined && sameRecord(seed, record);
+}
+
+/** `Name (2)`, `Name (3)`, … the first one not taken. */
+export function freeName(name: string, taken: ReadonlySet<string>): string {
+  for (let i = 2; ; i += 1) {
+    const suffix = ` (${String(i)})`;
+    const candidate = `${name.slice(0, MAX_NAME_LENGTH - suffix.length).trimEnd()}${suffix}`;
+    if (!taken.has(exerciseNameKey(candidate))) return candidate;
+  }
+}
+
+/** Records in table order (settings → exercises → routines → workouts → dayLogs), stable within a table. */
+export function sortForApply<T extends { table: string }>(records: readonly T[]): T[] {
+  return records
+    .map((r, i) => ({ r, i }))
+    .sort((a, b) => order(a.r.table) - order(b.r.table) || a.i - b.i)
+    .map(({ r }) => r);
+}
+
+export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], ctx: ApplyContext): Promise<ApplySummary> {
+  const sorted = sortForApply(records);
+  const tables = [
+    ...SYNCED_TABLES.map((t) => syncedTable(db, t)),
+    db.drafts,
+    db.syncMeta,
+    db.outbox,
+    db.syncState,
+    db.syncConflicts,
+  ];
+  return db.transaction('rw', tables, async (tx) => {
+    markTransaction(tx, 'sync');
+    const summary: ApplySummary = { applied: 0, keptLocal: 0, conflicts: 0, skipped: [] };
+    const state: SyncState = (await db.syncState.get(SYNC_STATE_ID)) ?? initialSyncState(db.newDeviceId());
+    let clock = state.clock;
+    const own = (): Stamp => {
+      clock = nextStamp(clock, db.nowMs());
+      return { updatedAt: clock, deviceId: state.deviceId };
+    };
+
+    const conflict = async (c: Omit<SyncConflict, 'id' | 'detectedAt' | 'resolvedAt'>) => {
+      await db.syncConflicts.put({ id: ctx.newId(), ...c, detectedAt: db.nowMs(), resolvedAt: null });
+      summary.conflicts += 1;
+    };
+
+    /** Writes a record (null deletes it) with its meta; clears the outbox row. */
+    const write = async (table: SyncedTable, key: string, data: object | null, stamp: Stamp, pending: boolean) => {
+      const store = syncedTable(db, table);
+      if (data === null) await store.delete(key);
+      else await store.put(data);
+      const meta: SyncMeta = { table, key, updatedAt: stamp.updatedAt, deviceId: stamp.deviceId, deleted: data === null };
+      await db.syncMeta.put(meta);
+      if (pending) await db.outbox.put({ table, key, updatedAt: stamp.updatedAt });
+      else await db.outbox.delete([table, key]);
+    };
+
+    interface Winner {
+      table: SyncedTable;
+      key: string;
+      data: object | null;
+      remote: RemoteRecord;
+      local: object | null;
+      /** The local version had changes not yet on the server. */
+      pending: boolean;
+    }
+
+    /** The remote version wins: write it; keep the local one if it held unsent changes. */
+    const accept = async ({ table, key, data, remote, local, pending }: Winner) => {
+      if (pending && !sameRecord(local, data) && !isPristineSeed(table, local)) {
+        await conflict({ table, key, local, remote: data, kept: 'remote', reason: 'concurrentEdit' });
+      }
+      await write(table, key, data, remote, false);
+      summary.applied += 1;
+    };
+
+    const exerciseDeletes: Winner[] = [];
+    const writtenExercises = new Set<string>();
+
+    for (const remote of sorted) {
+      clock = observeStamp(clock, remote.updatedAt);
+      const { table, key } = remote;
+      if (!isSyncedTable(table)) {
+        summary.skipped.push({ table, key, reason: 'unknown table (made by a newer app?)' });
+        continue;
+      }
+      let data: object | null = null;
+      if (!remote.deleted) {
+        const checked = checkRecord(table, key, remote.data);
+        if (!checked.ok) {
+          summary.skipped.push({ table, key, reason: checked.reason });
+          continue;
+        }
+        data = checked.value;
+      }
+      const meta = await db.syncMeta.get([table, key]);
+      const local = (await syncedTable(db, table).get(key)) ?? null;
+      const outboxRow = await db.outbox.get([table, key]);
+      // A record without meta predates sync here: stamp 0, not yet on the server.
+      const localStamp: Stamp | null = meta ?? (local === null ? null : { updatedAt: 0, deviceId: state.deviceId });
+      const pending = outboxRow !== undefined || (meta === undefined && local !== null);
+
+      if (localStamp === null) {
+        await write(table, key, data, remote, false);
+        summary.applied += 1;
+        if (table === 'exercises' && data !== null) writtenExercises.add(key);
+        continue;
+      }
+      const cmp = compareStamps(remote, localStamp);
+      if (cmp < 0) {
+        summary.keptLocal += 1;
+        continue;
+      }
+      if (cmp === 0 && remote.deviceId === localStamp.deviceId) {
+        // The same write, seen again (overlap window, or our own push). The
+        // server has exactly this version, so nothing is left to send.
+        if (outboxRow?.updatedAt === remote.updatedAt) await db.outbox.delete([table, key]);
+        continue;
+      }
+      // Remote is newer, or both are pre-sync data (0): the server copy stays.
+      const winner: Winner = { table, key, data, remote, local, pending };
+      if (table === 'exercises' && data === null && local !== null) {
+        // Decided after the page's workouts and routines are in (below).
+        exerciseDeletes.push(winner);
+        continue;
+      }
+      await accept(winner);
+      if (table === 'exercises' && data !== null) writtenExercises.add(key);
+    }
+
+    // An exercise deleted elsewhere but still used here is archived instead,
+    // so the rule "in use → archive only" holds across devices (plan §4).
+    for (const winner of exerciseDeletes) {
+      const { key } = winner;
+      const uses = (e: { exerciseId: string }) => e.exerciseId === key;
+      const used =
+        (await db.workouts.filter((w) => w.entries.some(uses)).count()) > 0 ||
+        (await db.routines.filter((r) => r.items.some(uses)).count()) > 0 ||
+        (await db.drafts.filter((d) => d.entries.some(uses)).count()) > 0;
+      if (!used) {
+        await accept(winner);
+        continue;
+      }
+      const local = winner.local as Exercise;
+      await write('exercises', key, { ...local, archived: true }, own(), true);
+      await conflict({ table: 'exercises', key, local, remote: null, kept: 'local', reason: 'referencedDelete' });
+    }
+
+    // Names stay unique: an incoming exercise whose name is taken here is
+    // renamed "Name (2)"; both are kept (plan §4). The rename is a local edit,
+    // so it reaches the server and the other devices.
+    if (writtenExercises.size > 0) {
+      const all = await db.exercises.toArray();
+      const taken = new Set(all.map((e) => exerciseNameKey(e.name)));
+      // Incoming ones in id order, so every device renames the same ones.
+      for (const id of [...writtenExercises].sort()) {
+        const incoming = all.find((e) => e.id === id);
+        if (incoming === undefined) continue;
+        const nameKey = exerciseNameKey(incoming.name);
+        const holder = all.find(
+          (e) => e.id !== id && exerciseNameKey(e.name) === nameKey && (!writtenExercises.has(e.id) || e.id < id),
+        );
+        if (holder === undefined) continue;
+        const received = { ...incoming };
+        const renamed: Exercise = { ...incoming, name: freeName(incoming.name, taken) };
+        taken.add(exerciseNameKey(renamed.name));
+        incoming.name = renamed.name;
+        await write('exercises', id, renamed, own(), true);
+        await conflict({ table: 'exercises', key: id, local: { ...holder }, remote: received, kept: 'local', reason: 'nameClash' });
+      }
+    }
+
+    await db.syncState.put({ ...state, clock });
+    return summary;
+  });
+}

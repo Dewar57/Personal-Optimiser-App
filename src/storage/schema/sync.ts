@@ -79,6 +79,11 @@ export const SyncStateSchema = z.strictObject({
   lastSyncAt: z.number().int().min(0).nullable(),
   /** Last problem, in plain words; null after a clean sync. */
   lastError: z.string().max(1000).nullable(),
+  /**
+   * Schema version of the app that skipped remote records it could not read
+   * (made by a newer app). Once this app is newer, it pulls everything again.
+   */
+  skippedAtSchema: z.number().int().min(1).nullable(),
   /** Highest updatedAt seen here or remotely (hybrid clock). */
   clock: z.number().int().min(0),
 });
