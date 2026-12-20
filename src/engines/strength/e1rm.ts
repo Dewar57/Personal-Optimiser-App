@@ -1,14 +1,18 @@
-// Estimated one-repetition maximum, `e1rm-v3` (M3b plan §2, review-fixes plan
-// §3–4; evidence register docs/evidence/strength.md). Pure: inputs in, Estimate out.
-// `evidence` comes from the exercise's validation class; `confidence` from the
-// set alone (reps to failure and RIR).
+// Estimated one-repetition maximum, `e1rm-v4` (M3b plan §2, review-fixes plan
+// §3–4 and §9 F3; evidence register docs/evidence/strength.md). Pure: inputs in,
+// Estimate out. `evidence` comes from the exercise's validation class and is
+// `low` beyond 10 reps to failure; `confidence` from the set alone (reps to
+// failure and RIR).
 import type { Confidence, Estimate, EvidenceLevel } from '../../types/quality.ts';
 import type { Effort, LoadType, SetType } from '../../types/strength.ts';
 import { rirFromEffort } from './effort.ts';
 
-export const E1RM_ALGORITHM_VERSION = 'e1rm-v3';
+export const E1RM_ALGORITHM_VERSION = 'e1rm-v4';
 
-/** Reps to failure up to which estimates can be moderate (reynolds-2006). */
+/**
+ * Reps to failure up to which evidence and confidence can be moderate
+ * (reynolds-2006: no more than 10 reps in linear equations).
+ */
 export const E1RM_MODERATE_MAX_RTF = 10;
 /** RIR up to which self-reports are trusted for moderate (halperin-2022). */
 export const E1RM_MODERATE_MAX_RIR = 4;
@@ -33,13 +37,30 @@ export type E1rmValidation = 'validated' | 'extended';
 export const e1rmValidation = (exerciseId: string, validatedIds: ReadonlySet<string>): E1rmValidation =>
   validatedIds.has(exerciseId) ? 'validated' : 'extended';
 
-/** Evidence level of the equations for each class (reynolds-2006 entry, feature-summary.md). */
+/**
+ * Evidence level of the equations for each class, up to E1RM_MODERATE_MAX_RTF
+ * reps to failure (reynolds-2006 entry, feature-summary.md).
+ */
 export const E1RM_VALIDATION_EVIDENCE: Record<E1rmValidation, EvidenceLevel> = { validated: 'moderate', extended: 'low' };
 
+/**
+ * Evidence of an estimate (e1rm-v4): the validation class up to
+ * E1RM_MODERATE_MAX_RTF reps to failure, `low` beyond, whatever the lift.
+ */
+export const e1rmEvidence = (validation: E1rmValidation, repsToFailure: number): EvidenceLevel =>
+  repsToFailure > E1RM_MODERATE_MAX_RTF ? 'low' : E1RM_VALIDATION_EVIDENCE[validation];
+
 const VALIDATION_TEXT: Record<E1rmValidation, string> = {
-  validated: 'Equations validated on bench and leg press; this is one of them (evidence moderate).',
-  extended: 'Equations validated on bench and leg press; this lift is an extension (evidence low).',
+  validated: 'Equations validated on bench and leg press; this is one of them',
+  extended: 'Equations validated on bench and leg press; this lift is an extension',
 };
+
+const evidenceText = (validation: E1rmValidation, repsToFailure: number): string =>
+  repsToFailure > E1RM_MODERATE_MAX_RTF
+    ? `${VALIDATION_TEXT[validation]}, but at more than ${E1RM_MODERATE_MAX_RTF} reps to failure ` +
+      `(reynolds-2006: no more than ${E1RM_MODERATE_MAX_RTF} reps in linear equations); ` +
+      `${E1RM_MODERATE_MAX_RTF + 1}–${E1RM_MAX_RTF} reps to failure are estimated with evidence low.`
+    : `${VALIDATION_TEXT[validation]} (evidence ${E1RM_VALIDATION_EVIDENCE[validation]}).`;
 
 export interface E1rmSetInput {
   type: SetType;
@@ -110,8 +131,9 @@ export function estimateE1rm(set: E1rmSetInput, loadType: LoadType, validation: 
     basis = `Lower bound: ${why}. Epley at ${fmt(rtf)} reps to failure.`;
   }
   // e1rm-v2 capped confidence by the validation class; since e1rm-v3 the
-  // class sets `evidence` and confidence reflects the set only.
-  basis = `${basis} ${VALIDATION_TEXT[validation]}`;
+  // class sets `evidence` and confidence reflects the set only. Since e1rm-v4
+  // evidence is also `low` beyond E1RM_MODERATE_MAX_RTF reps to failure.
+  basis = `${basis} ${evidenceText(validation, rtf)}`;
 
   return {
     estimate: {
@@ -119,7 +141,7 @@ export function estimateE1rm(set: E1rmSetInput, loadType: LoadType, validation: 
       range: [Math.min(...low), Math.max(...high)],
       rangeKind: 'sensitivity',
       quality: 'estimated',
-      evidence: E1RM_VALIDATION_EVIDENCE[validation],
+      evidence: e1rmEvidence(validation, rtf),
       confidence,
       algorithmVersion: E1RM_ALGORITHM_VERSION,
       basis,

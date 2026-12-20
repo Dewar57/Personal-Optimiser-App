@@ -58,7 +58,7 @@ describe('e1rmSeries', () => {
       ['c', 82.5, 8],
       ['d', 85, 6],
     ]);
-    expect(series[0]?.estimate.algorithmVersion).toBe('e1rm-v3');
+    expect(series[0]?.estimate.algorithmVersion).toBe('e1rm-v4');
     expect(series[0]?.estimate.range).toBeDefined();
     expect(series.map((p) => p.estimate.confidence)).toEqual(['moderate', 'moderate', 'moderate']);
   });

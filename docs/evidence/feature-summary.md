@@ -14,7 +14,7 @@ used only to find studies and are cited in the registers.
 | Rest timer | 2 min default; each exercise can set its own rest (for example longer on compound lifts) | low |
 | Frequency | No target; a way to fit volume in | moderate |
 | Tempo and ROM | No tempo default; full ROM default; long-length partials as a named variation | moderate; low (partials) |
-| Estimated 1RM | From sets ≤ 10 reps, shown as a range; only barbell bench press and leg press count as validated, every other lift is an extension. Since `e1rm-v3` the app shows this as the evidence level; the reps-to-failure and RIR rules set the confidence | moderate (bench and leg press); low (other lifts, own exercises); confidence low beyond 10 reps to failure |
+| Estimated 1RM | Shown as a range. Evidence (since `e1rm-v4`): lift class and ≤ 10 reps to failure; only barbell bench press and leg press count as validated, every other lift is an extension. Sets with 11–15 reps to failure are still estimated, with `low` evidence; none beyond 15. Confidence: RIR known and ≤ 4 (and, as before, ≤ 10 reps to failure) | moderate (bench and leg press, ≤ 10 reps to failure); low (beyond 10 reps to failure, other lifts, own exercises) |
 | Progression and deloads (1.1) | Double progression and deload suggestions are labelled heuristics | low |
 | Warm-up | Static holds < 60 s per muscle before lifting | moderate |
 | Breath-holding on heavy sets | Safety note for users with high blood pressure or heart disease | low (see also `injury-recovery.md`) |
