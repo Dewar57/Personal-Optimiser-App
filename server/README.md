@@ -244,7 +244,7 @@ These steps get their commands when the code exists:
   collection. Sign-up stays disabled. The app signs in with this account.
 - **Off-Pi backups:** `server/deploy/backup.sh` copies the newest backup to
   the desktop over Tailscale, and every night to an encrypted cloud bucket
-  with restic (commit 11, plan §7).
+  with restic (commit 9, plan §7).
 - **Restore drill:** fresh PocketBase, restore the zip, sign in from a fresh
   browser profile, check that the data appears. Written down here once
   done.
