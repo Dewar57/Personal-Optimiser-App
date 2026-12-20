@@ -150,6 +150,13 @@ column headed *Evidence*, and it shows `e.confidence`
   estimate carries. Spec §5: `alignment()` returns `EvidenceLevel`.
 - No storage change: estimates are not persisted or synced.
 
+Built note (commit 7, 2026-12-20): moving the validation rule out of
+`confidence` changes the confidence shown for extended lifts, so e1RM moves
+to `e1rm-v3` (rule 4) with the same values. Carbs keep `low` evidence: the
+register has no carbohydrate row, so commit 9 should check it. When the kcal
+target cuts protein or fat, those targets take the lower of the weight and
+TDEE confidence, since they then use both inputs.
+
 ## 5. What a range means (commit 8)
 
 A range today can mean very different things. The e1RM range shows how
@@ -242,7 +249,7 @@ it is merged.
 | 4 | CI: run Playwright (`npm run e2e`) in an `e2e` job (§2) | medium | ✅ 2026-12-20, PR #21 |
 | 5 | CI: run `npm run test:server` once the PocketBase SHA-256 values are pinned (§2) | medium | ✅ 2026-12-20, PR #23 |
 | 6 | `e1rm-v2`: confidence by validated or extended exercise (§3) | medium | ✅ 2026-12-20, PR #22 |
-| 7 | Separate `evidence` from `confidence` in `Estimate`; `nutrition-targets-v2` (§4) | high | |
+| 7 | Separate `evidence` from `confidence` in `Estimate`; `nutrition-targets-v2` (§4) | high | ✅ 2026-12-20 (also `e1rm-v3`, see §4 note) |
 | 8 | Add `rangeKind` to ranges (§5) | medium | |
 | 9 | Evidence audit: code against registers; findings into §9 (§6) | high | |
 | 10 | AGENTS.md: reviews check evidence against registers (§6, Q3) | Sonnet medium | |

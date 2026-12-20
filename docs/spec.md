@@ -52,7 +52,7 @@ produce "consider reducing the deficit or training load", not "good".
 | D12 | Wearable and sensor data are wanted, but in 1.1+, starting with Apple Health XML import rather than native HealthKit. | Native HealthKit needs an iOS wrapper; XML import needs nothing. |
 | D13 | Remove from copy: "0.8 g/kg fat for testosterone"; "diet break every 8–12 weeks" as a rule. Keep a minimum-fat *nutritional constraint* without the hormone claim. Protein shown as a range (default 1.6–2.0 g/kg) with confidence. | Evidence does not support the claims as stated. |
 | D14 | Strength module with an in-app workout logger. 1.0: exercise library (own exercises, muscle groups), routines, session logger (exercise → sets: load, reps, RPE or RIR; previous-session values prefilled; rest timer; fast entry for gym use), plus engine and views: estimated 1RM, weekly hard sets per muscle group, load progression, PR and stall detection. 1.1: planning (templates, double progression, deload suggestions flagged as low-evidence heuristics). | Owner's training is dialled in; Hevy's free tier limits routines and the API needs Pro, so the logger lives in the app. |
-| D15 | *Logging limits superseded by D25 (2026-12-13); targets stand.* Nutrition in 1.0 = targets only, ported from Trenda `calculateMacros` (kcal, protein range, fat floor), plus Trenda's coach-modal fibre (per 1000 kcal of target) and hydration (per kg bodyweight); shipped as `nutrition-targets-v1`. No gram-level logging (keeps D10). 1.1: optional daily protein total; meal-prep templates. | Resolves tension between "nutrition" scope and D10. |
+| D15 | *Logging limits superseded by D25 (2026-12-13); targets stand.* Nutrition in 1.0 = targets only, ported from Trenda `calculateMacros` (kcal, protein range, fat floor), plus Trenda's coach-modal fibre (per 1000 kcal of target) and hydration (per kg bodyweight); shipped as `nutrition-targets-v1` (now `nutrition-targets-v2`, §12). No gram-level logging (keeps D10). 1.1: optional daily protein total; meal-prep templates. | Resolves tension between "nutrition" scope and D10. |
 | D16 | No supplement or nootropic recommendations in app copy. A supplement log (name, dose, time) may come later, with no efficacy claims unless an evidence level and source are attached. | Source chat recommended Lion's Mane, Bacopa, Rhodiola, ginseng and mushroom blends with strong, uncited claims; see §10. |
 | D17 | Caffeine: show the 400 mg/day guideline for healthy adults as a reference line (evidence: high, general population); bedtime residual comes from the half-life model, not a fixed cutoff. Show withdrawal/dependence as a note only if the user stops logging caffeine after regular use. | From the caffeine chat; the guideline claim is standard, the rest of that chat is not used. |
 | D18 | Cardio: log Zone 2 sessions and (manual) VO2max in 1.1; no "biological age" outputs. | Owner names VO2max as the weak area; "biological age" is a score dressed up as physiology (AGENTS rule 6). |
@@ -146,7 +146,8 @@ notifications, strength program planning (1.1), cardio/VO2max (1.1).
 
 ```ts
 type DataQuality = 'measured' | 'estimated' | 'assumed';
-type Confidence = 'high' | 'moderate' | 'low' | 'unknown';
+type Confidence = 'high' | 'moderate' | 'low' | 'unknown';     // of a personal estimate
+type EvidenceLevel = 'high' | 'moderate' | 'low' | 'unknown';  // of a rule (D26, AGENTS rule 7)
 type Source = 'manual' | 'csv-import' | 'apple-health' | 'imputed' | 'missing' | 'default';
 
 // Missing data has no quality: if there is nothing, there is nothing to qualify.
@@ -158,7 +159,8 @@ interface Estimate<T> {
   value: T;
   range?: [T, T];
   quality: Exclude<DataQuality, 'measured'>;
-  confidence: Confidence;
+  evidence: EvidenceLevel; // the rule or method; a convention is `unknown`, and the basis says so
+  confidence: Confidence;  // this personal estimate only (rule-based targets: the input they use)
   algorithmVersion: string;
   basis: string;          // short human explanation, e.g. "21 logged days, 3 imputed"
 }
@@ -255,7 +257,7 @@ estimateEnergy(days: DayLog[], cfg: EnergyConfig): {
 solarTimes(date, lat, lon, timeZone) -> { sunrise, sunset, civilDawn, civilDusk, solarNoon }
 chronotype(mctq) -> Estimate<{ msfsc: string; socialJetlagH: number }>
 dlmoWindow(days, profile) -> Estimate<{ start: string; end: string }>
-alignment(day, dlmo) -> { item: string; status: 'ok'|'warn'|'bad'; evidence: Confidence; note: string }[]
+alignment(day, dlmo) -> { item: string; status: 'ok'|'warn'|'bad'; evidence: EvidenceLevel; note: string }[]
 ```
 
 DLMO is an estimate from sleep timing (and CBTmin if measured); it is always
@@ -386,5 +388,8 @@ in `docs/plans/`.
 | legacy-ewma-v0 | 2026-12-13 | No formula change. Additions computed from v0 outputs: weekly summary (calendar weeks Mon–Sun; logged days over calendar days elapsed; average TDEE and balance carry the lowest TDEE confidence of the week) and goal-preset labels, approx. kg/week = offset × 7 / `energyDensity` (Trenda's rule, returned as an `assumed`, low-confidence `Estimate`). |
 | e1rm-v1 | 2026-12-13 | New. Estimated 1RM from working sets of external-load exercises: Epley at reps to failure (reps + RIR; RPE → RIR as 10 − RPE from RPE 6.5 up). Range: Epley and Brzycki at ±1 rep to failure (halperin-2022), never below the reps done. Moderate up to 10 reps to failure and 4 RIR (reynolds-2006, halperin-2022), low up to 15, none beyond. RIR not logged (or RPE ≤ 6): low-confidence lower bound, range up to 3 reps more. Evidence: `docs/evidence/strength.md`. |
 | e1rm-v2 | 2026-12-20 | Confidence by exercise (review-fixes plan §3, Q1). The engine takes `validation: 'validated' \| 'extended'`; the class comes from `E1RM_VALIDATED_EXERCISE_IDS` (config, passed as an argument): `seed-barbell-bench-press` and `seed-leg-press` only (reynolds-2006). Every other exercise, incline and dumbbell bench and the owner's own exercises included, is `extended`: confidence at most `low`, and the basis says the lift is an extension. Validated lifts keep the `e1rm-v1` rules. Values, ranges and the set ranking within one exercise are unchanged; nothing stored changes (estimates are computed when shown). Evidence: `docs/evidence/strength.md`. |
+| nutrition-targets-v2 | 2026-12-20 | Same values as v1; `confidence` changes meaning (review-fixes plan §4, Q2). `evidence` now holds the rule's level (protein moderate, fat floor low, carbs low, fibre moderate, water low; `docs/evidence/feature-summary.md`). `confidence` is that of the input each target uses: carbs and fibre take the TDEE estimate's; protein, fat floor and water take the trend weight's, `moderate` with a weigh-in today or in the 6 days before (`recentWeighInDays: 7`, a convention stated in the basis), otherwise `low`. When the kcal target cuts protein or fat, they take the lower of the two. New inputs: `tdeeConfidence`, `lastWeighInDate`, `today`. |
+| e1rm-v3 | 2026-12-20 | Same values and ranges as v2. The validation class moves from `confidence` to the new `evidence` field (review-fixes plan §4): `moderate` for validated lifts, `low` for extended ones. `confidence` reflects the set only (reps to failure and RIR, the `e1rm-v1` rules), so an extended lift can now show moderate confidence with low evidence. The e1RM chart still draws points hollow when either is low. |
+| legacy-ewma-v0 | 2026-12-20 | No value change (rule 5). Every `Estimate` gains `evidence` (review-fixes plan §4): TDEE, weekly average TDEE and balance `moderate` (adaptive estimate from the weight trend; `feature-summary.md`); goal-preset kg/week `low` (7700 kcal/kg as a linear forecast; nutrition.md, hall-2011). |
 | strength-volume-v1 | 2026-12-13 | New. Weekly hard sets per muscle group, calendar weeks Mon–Sun: direct sets 1, indirect 0.5 (pelland-2026); warm-ups excluded; hard = RIR ≤ 4 (convention, adjustable); sets without usable effort counted apart. Counts, not estimates. |
 | stall-v1 | 2026-12-13 | New. Per exercise: progressing if a record (e1RM, load at a rep count, reps at a load) was beaten in the last 4 weeks; flat with ≥ 3 sessions and none; otherwise not enough data. Heuristic, evidence low. |

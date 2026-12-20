@@ -1,10 +1,12 @@
-// Estimated one-repetition maximum, `e1rm-v2` (M3b plan §2, review-fixes plan
-// §3; evidence register docs/evidence/strength.md). Pure: inputs in, Estimate out.
-import type { Confidence, Estimate } from '../../types/quality.ts';
+// Estimated one-repetition maximum, `e1rm-v3` (M3b plan §2, review-fixes plan
+// §3–4; evidence register docs/evidence/strength.md). Pure: inputs in, Estimate out.
+// `evidence` comes from the exercise's validation class; `confidence` from the
+// set alone (reps to failure and RIR).
+import type { Confidence, Estimate, EvidenceLevel } from '../../types/quality.ts';
 import type { Effort, LoadType, SetType } from '../../types/strength.ts';
 import { rirFromEffort } from './effort.ts';
 
-export const E1RM_ALGORITHM_VERSION = 'e1rm-v2';
+export const E1RM_ALGORITHM_VERSION = 'e1rm-v3';
 
 /** Reps to failure up to which estimates can be moderate (reynolds-2006). */
 export const E1RM_MODERATE_MAX_RTF = 10;
@@ -31,12 +33,12 @@ export type E1rmValidation = 'validated' | 'extended';
 export const e1rmValidation = (exerciseId: string, validatedIds: ReadonlySet<string>): E1rmValidation =>
   validatedIds.has(exerciseId) ? 'validated' : 'extended';
 
-/** Highest confidence an estimate can have for each class (reynolds-2006 entry). */
-export const E1RM_VALIDATION_CAP: Record<E1rmValidation, Confidence> = { validated: 'moderate', extended: 'low' };
+/** Evidence level of the equations for each class (reynolds-2006 entry, feature-summary.md). */
+export const E1RM_VALIDATION_EVIDENCE: Record<E1rmValidation, EvidenceLevel> = { validated: 'moderate', extended: 'low' };
 
 const VALIDATION_TEXT: Record<E1rmValidation, string> = {
-  validated: 'Equations validated on bench and leg press; this is one of them.',
-  extended: 'Equations validated on bench and leg press; this lift is an extension, so confidence is at most low.',
+  validated: 'Equations validated on bench and leg press; this is one of them (evidence moderate).',
+  extended: 'Equations validated on bench and leg press; this lift is an extension (evidence low).',
 };
 
 export interface E1rmSetInput {
@@ -64,7 +66,6 @@ const both = (loadKg: number, rtf: number): number[] => [epley(loadKg, rtf), brz
 const fmt = (n: number): string => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
 const RANK: Record<Confidence, number> = { unknown: 0, low: 1, moderate: 2, high: 3 };
-const lower = (a: Confidence, b: Confidence): Confidence => (RANK[a] <= RANK[b] ? a : b);
 
 export function estimateE1rm(set: E1rmSetInput, loadType: LoadType, validation: E1rmValidation): E1rmResult {
   if (set.type !== 'working') return { estimate: null, reason: 'warmupOrDrop' };
@@ -82,7 +83,7 @@ export function estimateE1rm(set: E1rmSetInput, loadType: LoadType, validation: 
   let low: number[];
   let high: number[];
   /** Confidence from the set alone: reps to failure and RIR. */
-  let setConfidence: Confidence;
+  let confidence: Confidence;
   let basis: string;
   if (known) {
     // Cannot have had fewer reps in reserve than none.
@@ -93,7 +94,7 @@ export function estimateE1rm(set: E1rmSetInput, loadType: LoadType, validation: 
     const reasons: string[] = [];
     if (rtf > E1RM_MODERATE_MAX_RTF) reasons.push(`more than ${E1RM_MODERATE_MAX_RTF} reps to failure`);
     if (rir > E1RM_MODERATE_MAX_RIR) reasons.push(`RIR above ${E1RM_MODERATE_MAX_RIR} is hard to judge`);
-    setConfidence = reasons.length === 0 ? 'moderate' : 'low';
+    confidence = reasons.length === 0 ? 'moderate' : 'low';
     basis =
       `Epley at ${fmt(rtf)} reps to failure (${set.reps} reps + ${fmt(rir)} RIR); ` +
       `range: Epley and Brzycki at ${fmt(lowRtf)}–${fmt(highRtf)} reps.` +
@@ -101,16 +102,15 @@ export function estimateE1rm(set: E1rmSetInput, loadType: LoadType, validation: 
   } else {
     low = both(set.loadKg, rtf);
     high = both(set.loadKg, rtf + E1RM_LOWER_BOUND_SPAN_REPS);
-    setConfidence = 'low';
+    confidence = 'low';
     const why =
       reading.kind === 'unknown'
         ? `${set.reps} reps, RIR not logged`
         : `${set.reps} reps at RPE ${fmt(10 - rir)} or less, so at least ${fmt(rir)} RIR`;
     basis = `Lower bound: ${why}. Epley at ${fmt(rtf)} reps to failure.`;
   }
-  // The validation rule caps confidence here (e1rm-v2); review-fixes plan
-  // commit 7 moves it into the separate `evidence` field.
-  const confidence = lower(setConfidence, E1RM_VALIDATION_CAP[validation]);
+  // e1rm-v2 capped confidence by the validation class; since e1rm-v3 the
+  // class sets `evidence` and confidence reflects the set only.
   basis = `${basis} ${VALIDATION_TEXT[validation]}`;
 
   return {
@@ -118,6 +118,7 @@ export function estimateE1rm(set: E1rmSetInput, loadType: LoadType, validation: 
       value,
       range: [Math.min(...low), Math.max(...high)],
       quality: 'estimated',
+      evidence: E1RM_VALIDATION_EVIDENCE[validation],
       confidence,
       algorithmVersion: E1RM_ALGORITHM_VERSION,
       basis,

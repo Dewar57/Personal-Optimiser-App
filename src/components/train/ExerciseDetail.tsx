@@ -52,7 +52,8 @@ export function ExerciseDetail({ exercise, workouts, today }: Props) {
               Best e1RM: <strong>{best.estimate.value.toFixed(1)} kg</strong>
               {best.estimate.range &&
                 ` (range ${best.estimate.range[0].toFixed(1)}–${best.estimate.range[1].toFixed(1)} kg)`}
-              {best.isLowerBound && ' · lower bound'} · confidence {best.estimate.confidence} · {best.date}{' '}
+              {best.isLowerBound && ' · lower bound'} · confidence {best.estimate.confidence} · evidence{' '}
+              {best.estimate.evidence} · {best.date}{' '}
               <span className="muted">({best.estimate.algorithmVersion})</span>
             </p>
           )}

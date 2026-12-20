@@ -1,6 +1,6 @@
 // Wraps legacy processEWMA output in Estimate<T> (AGENTS rule 2, spec §5.1).
-// Numbers are unchanged; only quality, confidence and basis are added.
-import type { Confidence, Estimate } from '../../../types/quality.ts';
+// Numbers are unchanged; only quality, evidence, confidence and basis are added.
+import type { Confidence, Estimate, EvidenceLevel } from '../../../types/quality.ts';
 import { LEGACY_ALGORITHM_VERSION, LEGACY_TDEE_LOOKBACK_RECORDS } from './config.ts';
 import { isLegacyIntakeMissing, processEwma } from './processEwma.ts';
 import type { LegacyConfig, LegacyLog } from './types.ts';
@@ -12,6 +12,13 @@ import type { LegacyConfig, LegacyLog } from './types.ts';
  * before). Never 'high' in v0. See docs/plans/2026-12-06-m0-m1.md §2a.
  */
 export const LEGACY_MODERATE_CONFIDENCE_MIN_RECORDS = 28;
+
+/**
+ * Evidence level of the method: an adaptive TDEE from the weight trend
+ * (docs/evidence/feature-summary.md, "TDEE and forecasts"). Added in the
+ * review-fixes plan, commit 7; no value changes.
+ */
+export const LEGACY_TDEE_EVIDENCE: EvidenceLevel = 'moderate';
 
 export interface LegacyEnergyPoint {
   date: string;
@@ -47,6 +54,7 @@ export function estimateEnergyLegacyV0(logs: readonly LegacyLog[], cfg: Readonly
         : {
             value: p.tdee,
             quality: 'estimated',
+            evidence: LEGACY_TDEE_EVIDENCE,
             confidence: legacyTdeeConfidence(recordCount),
             algorithmVersion: LEGACY_ALGORITHM_VERSION,
             basis:

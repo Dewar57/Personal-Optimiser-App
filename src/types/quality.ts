@@ -1,9 +1,18 @@
 // Data-quality model (spec §4, D6). Every input value carries its quality and
-// source; every estimate carries confidence and the algorithm that produced it.
+// source; every estimate carries the evidence level of its rule, the confidence
+// of the personal estimate, and the algorithm that produced it (D26).
 
 export type DataQuality = 'measured' | 'estimated' | 'assumed';
 
+/** Confidence in a personal estimate: how well this user's data pins the value down. */
 export type Confidence = 'high' | 'moderate' | 'low' | 'unknown';
+
+/**
+ * Evidence level of the rule or method behind an output (AGENTS rule 7,
+ * `docs/evidence/README.md`). Outputs that rest on a convention use
+ * `unknown` and say "convention" in the basis.
+ */
+export type EvidenceLevel = 'high' | 'moderate' | 'low' | 'unknown';
 
 export type Source = 'manual' | 'csv-import' | 'apple-health' | 'imputed' | 'missing' | 'default';
 
@@ -31,12 +40,17 @@ export function isPresent<T>(reading: Reading<T>): reading is PresentReading<T> 
 
 /**
  * An estimated or rule-derived output. Never a bare number (AGENTS rule 2).
- * For rule-based targets, `confidence` is the evidence level of the rule.
+ * `evidence` rates the rule or method; `confidence` rates only the personal
+ * estimate (for rule-based targets: the confidence of the input they use).
+ * The UI shows both where they differ (D26).
  */
 export interface Estimate<T> {
   value: T;
   range?: [T, T];
   quality: Exclude<DataQuality, 'measured'>;
+  /** Evidence level of the rule or method (docs/evidence/feature-summary.md). */
+  evidence: EvidenceLevel;
+  /** Confidence in this personal estimate. */
   confidence: Confidence;
   algorithmVersion: string;
   /** Short human explanation, e.g. "21 logged days, 3 imputed". */

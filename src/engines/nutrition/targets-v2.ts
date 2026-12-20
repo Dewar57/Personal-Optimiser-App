@@ -1,0 +1,217 @@
+// nutrition-targets-v2: daily nutrition targets with ranges, evidence levels
+// and confidence (spec D13, D15; review-fixes plan §4, Q2). Builds on the
+// legacy macro split (legacy-ewma-v0); fibre and water constants come from
+// Trenda's coach modal (reference/trenda/Trenda_final.html, updateCoachModalUI).
+//
+// For every target: `value` is the lower end (the minimum to aim for),
+// `range` the band, `quality: 'assumed'` (rule-based), `evidence` the
+// evidence level of the rule (AGENTS rule 7, docs/evidence/feature-summary.md)
+// and `confidence` the confidence of the input the target uses (Q2):
+// - from calories (carbs, fibre): the TDEE estimate's confidence;
+// - from body weight (protein, fat floor, water): the trend weight's,
+//   moderate with a weigh-in in the last `recentWeighInDays` days, else low.
+//   When the kcal target cuts protein or fat, they use both inputs and take
+//   the lower of the two.
+// Values are the same as nutrition-targets-v1.
+import type { Confidence, Estimate, EvidenceLevel } from '../../types/quality.ts';
+import { utcDays } from '../calendar.ts';
+import { calculateMacros } from '../energy/legacy-ewma-v0/calculateMacros.ts';
+import { LEGACY_DEFAULT_CONFIG } from '../energy/legacy-ewma-v0/config.ts';
+import type { LegacyConfig } from '../energy/legacy-ewma-v0/types.ts';
+
+export const NUTRITION_TARGETS_VERSION = 'nutrition-targets-v2';
+
+export interface NutritionTargetsConfig {
+  /** Spec D13 default 1.6–2.0 g/kg of trend weight. */
+  proteinGPerKgRange: readonly [number, number];
+  /** Trenda: 14 g per 1000 kcal of the day's target. */
+  fibreGPer1000Kcal: number;
+  /** Trenda: 0.035–0.045 L per kg body weight per day. */
+  waterLPerKgRange: readonly [number, number];
+  /**
+   * Trend weight counts as `moderate` confidence when the latest weigh-in is
+   * within this many calendar days, today included (convention, Q2).
+   */
+  recentWeighInDays: number;
+  /** Fat floors and the rest of the legacy macro config. */
+  macros: Readonly<LegacyConfig>;
+}
+
+export const NUTRITION_TARGETS_DEFAULT_CONFIG: Readonly<NutritionTargetsConfig> = Object.freeze({
+  proteinGPerKgRange: [1.6, 2.0] as const,
+  fibreGPer1000Kcal: 14,
+  waterLPerKgRange: [0.035, 0.045] as const,
+  recentWeighInDays: 7,
+  macros: LEGACY_DEFAULT_CONFIG,
+});
+
+export interface NutritionTargetsInput {
+  /** Trend weight, as in Trenda. */
+  weightKg: number;
+  targetKcal: number;
+  isBulking: boolean;
+  isTrainingDay: boolean;
+  /** Confidence of the TDEE estimate the kcal target comes from. */
+  tdeeConfidence: Confidence;
+  /** Day of the latest weigh-in behind the trend weight, YYYY-MM-DD. */
+  lastWeighInDate: string;
+  /** The day the targets are for, YYYY-MM-DD (engines never read the clock). */
+  today: string;
+}
+
+/**
+ * Evidence level of each rule (docs/evidence/feature-summary.md). Carbs are
+ * the remainder of the kcal target (D13); the register has no row for them,
+ * so they keep v1's `low`.
+ */
+export const NUTRITION_TARGETS_EVIDENCE: Readonly<Record<keyof NutritionTargets, EvidenceLevel>> = Object.freeze({
+  proteinG: 'moderate',
+  fatG: 'low',
+  carbsG: 'low',
+  fibreG: 'moderate',
+  waterL: 'low',
+});
+
+export interface NutritionTargets {
+  proteinG: Estimate<number>;
+  fatG: Estimate<number>;
+  carbsG: Estimate<number>;
+  fibreG: Estimate<number>;
+  waterL: Estimate<number>;
+}
+
+function assertPositiveFinite(name: string, value: number): void {
+  if (!Number.isFinite(value) || value <= 0) throw new RangeError(`${name} must be a positive number, got ${value}`);
+}
+
+function assertRange(name: string, [low, high]: readonly [number, number]): void {
+  assertPositiveFinite(`${name}[0]`, low);
+  assertPositiveFinite(`${name}[1]`, high);
+  if (low > high) throw new RangeError(`${name} must be ascending, got [${low}, ${high}]`);
+}
+
+const sorted = (a: number, b: number): [number, number] => (a <= b ? [a, b] : [b, a]);
+
+const RANK: Record<Confidence, number> = { unknown: 0, low: 1, moderate: 2, high: 3 };
+const lower = (a: Confidence, b: Confidence): Confidence => (RANK[a] <= RANK[b] ? a : b);
+
+function daysAgoText(days: number): string {
+  if (days === 0) return 'today';
+  if (days === 1) return 'yesterday';
+  return `${days} days ago`;
+}
+
+/**
+ * Confidence of the trend weight: `moderate` with a weigh-in in the last
+ * `recentDays` calendar days (today included), otherwise `low`. A convention
+ * (review-fixes plan Q2), stated in the basis.
+ */
+export function trendWeightConfidence(
+  lastWeighInDate: string,
+  today: string,
+  recentDays: number,
+): { confidence: Confidence; daysAgo: number; basis: string } {
+  const daysAgo = utcDays(today) - utcDays(lastWeighInDate);
+  if (!Number.isInteger(daysAgo) || daysAgo < 0) {
+    throw new RangeError(`lastWeighInDate must be a day on or before today, got ${lastWeighInDate} for ${today}`);
+  }
+  const confidence: Confidence = daysAgo < recentDays ? 'moderate' : 'low';
+  return {
+    confidence,
+    daysAgo,
+    basis: `trend weight based on a weigh-in ${daysAgoText(daysAgo)} (moderate within ${recentDays} days, a convention)`,
+  };
+}
+
+function target(
+  key: keyof NutritionTargets,
+  value: number,
+  range: [number, number] | undefined,
+  confidence: Confidence,
+  basis: string,
+): Estimate<number> {
+  return {
+    value,
+    ...(range ? { range } : {}),
+    quality: 'assumed',
+    evidence: NUTRITION_TARGETS_EVIDENCE[key],
+    confidence,
+    algorithmVersion: NUTRITION_TARGETS_VERSION,
+    basis,
+  };
+}
+
+export function calculateNutritionTargets(
+  input: NutritionTargetsInput,
+  cfg: Readonly<NutritionTargetsConfig>,
+): NutritionTargets {
+  const { weightKg, targetKcal, isBulking, isTrainingDay, tdeeConfidence } = input;
+  assertPositiveFinite('weightKg', weightKg);
+  assertPositiveFinite('targetKcal', targetKcal);
+  assertRange('proteinGPerKgRange', cfg.proteinGPerKgRange);
+  assertRange('waterLPerKgRange', cfg.waterLPerKgRange);
+  assertPositiveFinite('fibreGPer1000Kcal', cfg.fibreGPer1000Kcal);
+  if (!Number.isInteger(cfg.recentWeighInDays) || cfg.recentWeighInDays < 1) {
+    throw new RangeError(`recentWeighInDays must be a positive integer, got ${cfg.recentWeighInDays}`);
+  }
+
+  const weight = trendWeightConfidence(input.lastWeighInDate, input.today, cfg.recentWeighInDays);
+  const fromWeight = `Confidence: ${weight.basis}.`;
+  const fromKcal = `Confidence: the TDEE estimate's (${tdeeConfidence}).`;
+  const fromBoth = `Confidence: the lower of the TDEE estimate's (${tdeeConfidence}) and the trend weight's (${weight.basis}), since the kcal target cuts it.`;
+  const bothConfidence = lower(weight.confidence, tdeeConfidence);
+
+  const [proteinLowPerKg, proteinHighPerKg] = cfg.proteinGPerKgRange;
+  const low = calculateMacros(weightKg, targetKcal, isBulking, isTrainingDay, proteinLowPerKg, cfg.macros);
+  const high = calculateMacros(weightKg, targetKcal, isBulking, isTrainingDay, proteinHighPerKg, cfg.macros);
+  // Legacy split: when protein + fat exceed the target, carbs go to 0 and fat
+  // is cut first, then protein.
+  const squeezed = low.c === 0 || high.c === 0;
+  const proteinReduced =
+    low.p < Math.round(weightKg * proteinLowPerKg) || high.p < Math.round(weightKg * proteinHighPerKg);
+  const squeezeNote = squeezed ? '; kcal target too low for the full range, fat reduced toward its minimum' : '';
+
+  const dayType = `${isBulking ? 'bulk' : 'cut/maintain'}, ${isTrainingDay ? 'training' : 'rest'} day`;
+  const [waterLowPerKg, waterHighPerKg] = cfg.waterLPerKgRange;
+
+  return {
+    proteinG: target(
+      'proteinG',
+      low.p,
+      sorted(low.p, high.p),
+      proteinReduced ? bothConfidence : weight.confidence,
+      `${proteinLowPerKg}–${proteinHighPerKg} g/kg of trend weight (spec D13)` +
+        (proteinReduced ? '; reduced by the kcal target' : '') +
+        `. ${proteinReduced ? fromBoth : fromWeight}`,
+    ),
+    fatG: target(
+      'fatG',
+      low.f,
+      sorted(low.f, high.f),
+      squeezed ? bothConfidence : weight.confidence,
+      `fat floor for ${dayType}: a nutritional minimum, not a hormone target${squeezeNote}. ` +
+        (squeezed ? fromBoth : fromWeight),
+    ),
+    carbsG: target(
+      'carbsG',
+      low.c,
+      sorted(low.c, high.c),
+      tdeeConfidence,
+      `remaining kcal after protein and fat, at 4 kcal/g${squeezeNote}. ${fromKcal}`,
+    ),
+    fibreG: target(
+      'fibreG',
+      (targetKcal / 1000) * cfg.fibreGPer1000Kcal,
+      undefined,
+      tdeeConfidence,
+      `${cfg.fibreGPer1000Kcal} g per 1000 kcal of the day's target. ${fromKcal}`,
+    ),
+    waterL: target(
+      'waterL',
+      weightKg * waterLowPerKg,
+      [weightKg * waterLowPerKg, weightKg * waterHighPerKg],
+      weight.confidence,
+      `${waterLowPerKg * 1000}–${waterHighPerKg * 1000} ml per kg body weight per day (rule of thumb). ${fromWeight}`,
+    ),
+  };
+}

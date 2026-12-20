@@ -6,6 +6,7 @@ const est = (value: number, range?: [number, number]): Estimate<number> => ({
   value,
   ...(range ? { range } : {}),
   quality: 'assumed',
+  evidence: 'moderate',
   confidence: 'moderate',
   algorithmVersion: 'test',
   basis: 'test',

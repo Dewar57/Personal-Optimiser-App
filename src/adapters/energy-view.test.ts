@@ -40,6 +40,19 @@ describe('buildEnergyView', () => {
     expect(view.isBulking).toBe(false);
   });
 
+  it('passes the TDEE confidence and the latest weigh-in date to the targets', () => {
+    const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, lastDate);
+    expect(view.nutrition?.fibreG.confidence).toBe(view.current?.confidence);
+    expect(view.nutrition?.proteinG.confidence).toBe('moderate');
+    expect(view.nutrition?.proteinG.basis).toContain('weigh-in today');
+    // Ten days later with no new weigh-in: weight-based targets drop to low.
+    const later = new Date(Date.parse(`${lastDate}T00:00:00Z`) + 10 * 86_400_000).toISOString().slice(0, 10);
+    const stale = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, later);
+    expect(stale.nutrition?.proteinG.confidence).toBe('low');
+    expect(stale.nutrition?.proteinG.basis).toContain('weigh-in 10 days ago');
+    expect(stale.nutrition?.fibreG.confidence).toBe(stale.current?.confidence);
+  });
+
   it('ignores explicitly undefined overrides', () => {
     expect(mergedConfig({ ...DEFAULT_ENERGY_SETTINGS, legacyConfig: { alpha: undefined } }).config.alpha).toBe(0.1);
   });

@@ -1,6 +1,6 @@
 // Progress flag per exercise, `stall-v1` (M3b plan §2). A heuristic with low
 // evidence: "no new record lately" is not proof that progress stopped.
-import type { Confidence } from '../../types/quality.ts';
+import type { EvidenceLevel } from '../../types/quality.ts';
 import type { LoadType } from '../../types/strength.ts';
 import { addDays } from '../calendar.ts';
 import { exerciseRecords, type PrKind, type RecordWorkoutInput } from './records.ts';
@@ -19,7 +19,7 @@ export type ProgressStatus = 'progressing' | 'flat' | 'notEnoughData';
 export interface ProgressFlag {
   status: ProgressStatus;
   /** Evidence level of the rule itself. */
-  evidence: Confidence;
+  evidence: EvidenceLevel;
   algorithmVersion: string;
   /** First day of the window, YYYY-MM-DD; the window ends `today`. */
   windowStart: string;

@@ -20,7 +20,7 @@ const set = (loadKg: number, reps: number, effort: E1rmSetInput['effort'], type:
 const rir = (value: number) => ({ kind: 'rir' as const, value });
 const rpe = (value: number) => ({ kind: 'rpe' as const, value });
 
-// The v1 cases below run on a validated lift, where e1rm-v2 keeps v1's rules.
+// The v1 cases below run on a validated lift, where e1rm-v3 keeps v1's confidence rules.
 function ok(input: E1rmSetInput, validation: E1rmValidation = 'validated') {
   const r = estimateE1rm(input, 'external', validation);
   if (r.estimate === null) throw new Error(`skipped: ${r.reason}`);
@@ -45,7 +45,12 @@ describe('estimateE1rm', () => {
     expect(r.estimate.value).toBeCloseTo(123.3333, 4);
     expect(r.estimate.range?.[0]).toBeCloseTo(116.1290, 4);
     expect(r.estimate.range?.[1]).toBeCloseTo(126.6667, 4);
-    expect(r.estimate).toMatchObject({ quality: 'estimated', confidence: 'moderate', algorithmVersion: 'e1rm-v2' });
+    expect(r.estimate).toMatchObject({
+      quality: 'estimated',
+      evidence: 'moderate',
+      confidence: 'moderate',
+      algorithmVersion: 'e1rm-v3',
+    });
     expect(r.estimate.basis).toContain('5 reps + 2 RIR');
     expect(r.estimate.basis).toContain('validated on bench and leg press; this is one of them');
   });
@@ -126,7 +131,7 @@ describe('estimateE1rm', () => {
   });
 });
 
-describe('validation by exercise (e1rm-v2)', () => {
+describe('validation by exercise (e1rm-v3: evidence, not confidence)', () => {
   it('counts only seed bench press and leg press as validated (Q1, strict)', () => {
     expect([...E1RM_VALIDATED_EXERCISE_IDS].sort()).toEqual(['seed-barbell-bench-press', 'seed-leg-press']);
     expect(e1rmValidation('seed-barbell-bench-press', E1RM_VALIDATED_EXERCISE_IDS)).toBe('validated');
@@ -145,20 +150,28 @@ describe('validation by exercise (e1rm-v2)', () => {
     expect(e1rmValidation('seed-leg-press', new Set())).toBe('extended');
   });
 
-  it('the same set: moderate on a validated lift, low on an extended one, same value and range', () => {
+  it('the same set: evidence moderate on a validated lift, low on an extended one; same confidence, value and range', () => {
     const validated = ok(set(100, 5, rir(2)), 'validated');
     const extended = ok(set(100, 5, rir(2)), 'extended');
+    expect(validated.estimate.evidence).toBe('moderate');
+    expect(extended.estimate.evidence).toBe('low');
     expect(validated.estimate.confidence).toBe('moderate');
-    expect(extended.estimate.confidence).toBe('low');
+    expect(extended.estimate.confidence).toBe('moderate');
     expect(extended.estimate.value).toBe(validated.estimate.value);
     expect(extended.estimate.range).toEqual(validated.estimate.range);
     expect(extended.repsToFailure).toBe(validated.repsToFailure);
-    expect(extended.estimate.algorithmVersion).toBe('e1rm-v2');
-    expect(extended.estimate.basis).toContain('validated on bench and leg press; this lift is an extension');
+    expect(extended.estimate.algorithmVersion).toBe('e1rm-v3');
+    expect(extended.estimate.basis).toContain('validated on bench and leg press; this lift is an extension (evidence low)');
+  });
+
+  it('a user-made exercise gets low evidence', () => {
+    const own = ok(set(100, 5, rir(2)), e1rmValidation('3f2c9a1e-own-bench-press', E1RM_VALIDATED_EXERCISE_IDS));
+    expect(own.estimate.evidence).toBe('low');
   });
 
   it('extended lifts keep the set-level reasons and lower bounds', () => {
     const far = ok(set(100, 10, rir(1)), 'extended');
+    expect(far.estimate.evidence).toBe('low');
     expect(far.estimate.confidence).toBe('low');
     expect(far.estimate.basis).toContain('more than 10 reps to failure');
     expect(far.estimate.basis).toContain('this lift is an extension');
@@ -185,11 +198,12 @@ describe('bestE1rm', () => {
     expect(bestE1rm([], 'external', 'validated')).toBeNull();
   });
 
-  it('on an extended lift picks the same set, at low confidence', () => {
+  it('on an extended lift picks the same set, with low evidence', () => {
     const sets = [set(100, 5, null), set(100, 5, rir(2)), set(102.5, 5, rir(2))];
     const validated = bestE1rm(sets, 'external', 'validated');
     const extended = bestE1rm(sets, 'external', 'extended');
     expect(extended?.setIndex).toBe(validated?.setIndex);
-    expect(extended?.estimate.confidence).toBe('low');
+    expect(extended?.estimate.confidence).toBe(validated?.estimate.confidence);
+    expect(extended?.estimate.evidence).toBe('low');
   });
 });

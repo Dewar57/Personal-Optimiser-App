@@ -8,7 +8,7 @@ describe('approxWeeklyChangeKg', () => {
 
   it('is a low-confidence approximation, not a measurement', () => {
     const e = approxWeeklyChangeKg(-550, 7700);
-    expect(e).toMatchObject({ quality: 'assumed', confidence: 'low', algorithmVersion: 'legacy-ewma-v0' });
+    expect(e).toMatchObject({ quality: 'assumed', evidence: 'low', confidence: 'low', algorithmVersion: 'legacy-ewma-v0' });
     expect(e.basis).toMatch(/approximation/);
   });
 
