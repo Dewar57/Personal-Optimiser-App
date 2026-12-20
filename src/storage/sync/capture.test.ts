@@ -29,19 +29,23 @@ afterEach(async () => {
 });
 
 let n = 0;
-/** A fresh database whose clock reads T0, T0 + 1, … and whose device ids are counted. */
+/**
+ * A fresh database whose wall clock reads T0, T0 + 1, … (or `wall.at`, once
+ * set) and whose device ids are counted.
+ */
 function captureDb(steps = SCHEMA_STEPS) {
   let clock = T0;
   const made = { deviceIds: 0 };
+  const wall: { at: number | null } = { at: null };
   const db = new PoeDb(`poe-capture-${++n}`, steps, {
-    now: () => clock++,
+    now: () => wall.at ?? clock++,
     newDeviceId: () => {
       made.deviceIds += 1;
       return DEVICE;
     },
   });
   opened.push(db);
-  return { db, made };
+  return { db, made, wall };
 }
 
 const day = (date: string, weightKg = 80): DayLog => ({
@@ -114,11 +118,11 @@ describe('change capture: meta, outbox and device id', () => {
     expect(await db.syncMeta.toArray()).toEqual([
       { table: 'dayLogs', key: '2026-12-18', updatedAt: T0, deviceId: DEVICE, deleted: false },
     ]);
-    expect(await db.outbox.toArray()).toEqual([{ table: 'dayLogs', key: '2026-12-18', updatedAt: T0 }]);
+    expect(await db.outbox.toArray()).toEqual([{ table: 'dayLogs', key: '2026-12-18', updatedAt: T0, base: null }]);
     expect(made.deviceIds).toBe(1);
   });
 
-  it('creates the sync state lazily, once, with everything but the device id empty', async () => {
+  it('creates the sync state lazily, once, with everything but the device id and clock empty', async () => {
     const { db, made } = captureDb();
     expect(await db.syncState.count()).toBe(0);
     const repo = createDayLogRepo(db);
@@ -135,7 +139,7 @@ describe('change capture: meta, outbox and device id', () => {
         pullCursor: null,
         lastSyncAt: null,
         lastError: null,
-        clock: 0,
+        clock: T0 + 2,
       },
     ]);
   });
@@ -145,7 +149,7 @@ describe('change capture: meta, outbox and device id', () => {
     const repo = createDayLogRepo(db);
     await repo.put(day('2026-12-18'));
     await repo.put(day('2026-12-18', 79));
-    expect(await db.outbox.toArray()).toEqual([{ table: 'dayLogs', key: '2026-12-18', updatedAt: T0 + 1 }]);
+    expect(await db.outbox.toArray()).toEqual([{ table: 'dayLogs', key: '2026-12-18', updatedAt: T0 + 1, base: null }]);
     expect((await db.syncMeta.get(['dayLogs', '2026-12-18']))?.updatedAt).toBe(T0 + 1);
   });
 
@@ -159,7 +163,7 @@ describe('change capture: meta, outbox and device id', () => {
     expect(await db.syncMeta.toArray()).toEqual([
       { table: 'dayLogs', key: '2026-12-18', updatedAt: T0 + 1, deviceId: DEVICE, deleted: true },
     ]);
-    expect(await db.outbox.toArray()).toEqual([{ table: 'dayLogs', key: '2026-12-18', updatedAt: T0 + 1 }]);
+    expect(await db.outbox.toArray()).toEqual([{ table: 'dayLogs', key: '2026-12-18', updatedAt: T0 + 1, base: null }]);
   });
 
   it('captures nothing when the transaction aborts', async () => {
@@ -194,6 +198,75 @@ describe('change capture: meta, outbox and device id', () => {
     await createDayLogRepo(db).put(day('2026-12-18'));
     await expect.poll(() => counts).toEqual([0, 1]);
     subscription.unsubscribe();
+  });
+});
+
+describe('change capture: hybrid clock and outbox base (commit 5)', () => {
+  it('stores the clock in the sync state and stays monotonic when the wall clock steps back', async () => {
+    const { db, wall } = captureDb();
+    const repo = createDayLogRepo(db);
+    await repo.put(day('2026-12-18'));
+    wall.at = T0 - 3_600_000; // the device clock is set back an hour
+    await repo.put(day('2026-12-19'));
+    await repo.put(day('2026-12-20'));
+    expect((await db.syncMeta.toArray()).map((m) => [m.key, m.updatedAt])).toEqual([
+      ['2026-12-18', T0],
+      ['2026-12-19', T0 + 1],
+      ['2026-12-20', T0 + 2],
+    ]);
+    expect((await db.syncState.get('sync'))?.clock).toBe(T0 + 2);
+  });
+
+  it('stamps above a remote clock already seen, so a device that runs behind wins over it', async () => {
+    const { db, wall } = captureDb();
+    const remote = T0 + 10 * 60_000;
+    await createDayLogRepo(db).put(day('2026-12-17'));
+    await db.syncState.update('sync', { clock: remote }); // as apply leaves it after a pull
+    wall.at = T0 + 5;
+    await createDayLogRepo(db).put(day('2026-12-18'));
+    expect((await db.syncMeta.get(['dayLogs', '2026-12-18']))?.updatedAt).toBe(remote + 1);
+  });
+
+  it('gives parallel writes of one transaction rising clocks and one device id', async () => {
+    const { db, made, wall } = captureDb();
+    wall.at = T0; // a frozen wall clock: only the hybrid clock separates the writes
+    await db.transaction('rw', [db.dayLogs, db.exercises], async () => {
+      await Promise.all([db.dayLogs.put(day('2026-12-18')), db.exercises.put(exercise('a', 'A')), db.dayLogs.put(day('2026-12-19'))]);
+    });
+    const stamps = (await db.syncMeta.toArray()).map((m) => m.updatedAt).sort((x, y) => x - y);
+    expect(new Set(stamps).size).toBe(3);
+    expect(stamps[0]).toBe(T0);
+    expect((await db.syncState.get('sync'))?.clock).toBe(stamps[2]);
+    expect(made.deviceIds).toBe(1);
+  });
+
+  it('records the server version a change replaced, and keeps it through later edits', async () => {
+    const { db } = captureDb();
+    const repo = createDayLogRepo(db);
+    await repo.put(day('2026-12-18'));
+    expect((await db.outbox.get(['dayLogs', '2026-12-18']))?.base).toBeNull();
+    // As if pushed: the row leaves the outbox, the meta stays (the server's version).
+    await db.outbox.clear();
+    await repo.put(day('2026-12-18', 79));
+    await repo.put(day('2026-12-18', 78));
+    await repo.delete('2026-12-18');
+    expect(await db.outbox.toArray()).toEqual([
+      { table: 'dayLogs', key: '2026-12-18', updatedAt: T0 + 3, base: { updatedAt: T0, deviceId: DEVICE } },
+    ]);
+  });
+
+  it('reads an outbox row captured before commit 5, without a base, as base null', async () => {
+    const { db } = captureDb();
+    const repo = createDayLogRepo(db);
+    await repo.put(day('2026-12-18'));
+    await db.outbox.put({ table: 'dayLogs', key: '2026-12-18', updatedAt: T0 });
+    await repo.put(day('2026-12-18', 79));
+    expect(await db.outbox.get(['dayLogs', '2026-12-18'])).toEqual({
+      table: 'dayLogs',
+      key: '2026-12-18',
+      updatedAt: T0 + 1,
+      base: null,
+    });
   });
 });
 
@@ -328,10 +401,20 @@ describe('change capture: every write path (plan §8)', () => {
     expect(await captured(db)).toEqual({ 'dayLogs/2026-12-18': false });
   });
 
-  it('seeding the exercise library', async () => {
+  it('seeding the exercise library, at clock 0 (baseline data)', async () => {
     const { db } = captureDb();
+    await createDayLogRepo(db).put(day('2026-12-18'));
     await seedExercisesIfEmpty(db);
-    expect(await outboxKeys(db)).toEqual(SEED_EXERCISES.map((e) => `exercises/${e.id}`).sort());
+    expect(await outboxKeys(db)).toEqual(
+      ['dayLogs/2026-12-18', ...SEED_EXERCISES.map((e) => `exercises/${e.id}`)].sort(),
+    );
+    const seedMetas = (await db.syncMeta.toArray()).filter((m) => m.table === 'exercises');
+    expect(new Set(seedMetas.map((m) => m.updatedAt))).toEqual(new Set([0]));
+    expect(new Set(seedMetas.map((m) => m.deviceId))).toEqual(new Set([DEVICE]));
+    // The clock is not moved by baseline writes; the next real write is stamped as before.
+    expect((await db.syncState.get('sync'))?.clock).toBe(T0);
+    await createExerciseRepo(db).setArchived(SEED_EXERCISES[0]?.id ?? '', true);
+    expect((await db.outbox.get(['exercises', SEED_EXERCISES[0]?.id ?? '']))?.updatedAt).toBe(T0 + 1);
   });
 
   it('draft save and discard are not captured; draft finish captures the workout only', async () => {

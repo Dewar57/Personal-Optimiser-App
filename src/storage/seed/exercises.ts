@@ -4,6 +4,7 @@
 // volume, pelland-2026). Every mapping is editable in the app.
 import type { MuscleGroup, LoadType } from '../../types/strength.ts';
 import type { PoeDb } from '../db.ts';
+import { markBaselineTransaction } from '../sync/capture.ts';
 import { EXERCISE_SCHEMA_VERSION, ExerciseSchema, type Exercise } from '../schema/strength.ts';
 
 type Seed = [name: string, loadType: LoadType, direct: MuscleGroup[], indirect: MuscleGroup[]];
@@ -86,10 +87,12 @@ export const SEED_EXERCISES: readonly Exercise[] = SEEDS.map(([name, loadType, d
 /**
  * Adds the seed library when the exercise table is empty (first use).
  * Returns the number added. Once the owner has any exercise, it does nothing,
- * so deleted or edited seeds never come back.
+ * so deleted or edited seeds never come back. Seeds are written at sync clock
+ * 0 (baseline data): an edit of a seed on any device beats them (D28).
  */
 export async function seedExercisesIfEmpty(db: PoeDb): Promise<number> {
-  return db.transaction('rw', db.exercises, async () => {
+  return db.transaction('rw', db.exercises, async (tx) => {
+    markBaselineTransaction(tx);
     if ((await db.exercises.count()) > 0) return 0;
     await db.exercises.bulkAdd([...SEED_EXERCISES]);
     return SEED_EXERCISES.length;

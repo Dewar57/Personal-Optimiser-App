@@ -43,7 +43,9 @@ export {
 } from './strength.ts';
 export {
   CONFLICT_REASONS,
+  initialSyncState,
   OutboxItemSchema,
+  RemoteRecordSchema,
   SYNC_STATE_ID,
   SYNCED_TABLES,
   SyncConflictSchema,
@@ -51,9 +53,12 @@ export {
   SyncKeySchema,
   SyncMetaSchema,
   SyncStateSchema,
+  SyncVersionSchema,
   type OutboxItem,
+  type RemoteRecord,
   type SyncConflict,
   type SyncedTable,
   type SyncMeta,
   type SyncState,
+  type SyncVersion,
 } from './sync.ts';

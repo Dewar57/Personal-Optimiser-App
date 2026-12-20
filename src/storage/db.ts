@@ -29,6 +29,8 @@ export class PoeDb extends Dexie {
   declare readonly outbox: Table<OutboxItem, [SyncedTable, string]>;
   declare readonly syncConflicts: EntityTable<SyncConflict, 'id'>;
   declare readonly syncState: EntityTable<SyncState, 'id'>;
+  /** Wall clock and device id source of change capture; sync apply stamps its own local writes with them. */
+  readonly syncClock: ChangeCaptureOptions;
 
   constructor(
     name: string = DB_NAME,
@@ -36,7 +38,8 @@ export class PoeDb extends Dexie {
     capture: Partial<ChangeCaptureOptions> = {},
   ) {
     super(name);
-    this.use(createChangeCapture({ ...DEFAULT_CAPTURE, ...capture }));
+    this.syncClock = { ...DEFAULT_CAPTURE, ...capture };
+    this.use(createChangeCapture(this.syncClock));
     for (const step of steps) {
       const version = this.version(step.version).stores(step.stores);
       if (step.upgrade) version.upgrade(step.upgrade);

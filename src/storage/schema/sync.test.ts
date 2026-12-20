@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { OutboxItemSchema, SyncConflictSchema, SyncMetaSchema, SyncStateSchema, type SyncConflict, type SyncMeta, type SyncState } from './sync.ts';
+import {
+  initialSyncState,
+  OutboxItemSchema,
+  RemoteRecordSchema,
+  SyncConflictSchema,
+  SyncMetaSchema,
+  SyncStateSchema,
+  type SyncConflict,
+  type SyncMeta,
+  type SyncState,
+} from './sync.ts';
 
 const deviceId = '7f1c2a9e-4b3d-4c5e-8f60-1a2b3c4d5e6f';
 
@@ -55,6 +65,37 @@ describe('OutboxItemSchema', () => {
     expect(OutboxItemSchema.safeParse({ table: 'settings', key: 'energy' }).success).toBe(false);
     expect(OutboxItemSchema.safeParse({ table: 'settings', key: 'energy', updatedAt: 3, deviceId }).success).toBe(false);
   });
+
+  it('carries the server version the change replaced, null, or none (rows captured before commit 5)', () => {
+    const row = { table: 'settings', key: 'energy', updatedAt: 3 };
+    expect(OutboxItemSchema.safeParse({ ...row, base: { updatedAt: 2, deviceId } }).success).toBe(true);
+    expect(OutboxItemSchema.safeParse({ ...row, base: null }).success).toBe(true);
+    expect(OutboxItemSchema.safeParse({ ...row, base: { updatedAt: 2 } }).success).toBe(false);
+    expect(OutboxItemSchema.safeParse({ ...row, base: { updatedAt: 2, deviceId: 'phone' } }).success).toBe(false);
+  });
+});
+
+describe('RemoteRecordSchema', () => {
+  const remote = { table: 'dayLogs', key: '2026-12-18', data: { date: '2026-12-18' }, updatedAt: 5, deviceId, deleted: false };
+
+  it('accepts any table name, so a newer app version’s table can be reported', () => {
+    expect(RemoteRecordSchema.safeParse(remote).success).toBe(true);
+    expect(RemoteRecordSchema.safeParse({ ...remote, table: 'foodLogs' }).success).toBe(true);
+    expect(RemoteRecordSchema.safeParse({ ...remote, data: null, deleted: true }).success).toBe(true);
+  });
+
+  it('rejects a bad envelope', () => {
+    for (const bad of [
+      { ...remote, table: '' },
+      { ...remote, key: 'a b' },
+      { ...remote, updatedAt: -1 },
+      { ...remote, deviceId: 'phone' },
+      { ...remote, deleted: 'no' },
+      { ...remote, updated: '2026-12-18 08:00:00Z' },
+    ]) {
+      expect(RemoteRecordSchema.safeParse(bad).success).toBe(false);
+    }
+  });
 });
 
 describe('SyncConflictSchema', () => {
@@ -92,5 +133,12 @@ describe('SyncStateSchema', () => {
     expect(SyncStateSchema.safeParse({ ...state, serverUrl: 'pi-home' }).success).toBe(false);
     expect(SyncStateSchema.safeParse({ ...state, password: 'secret' }).success).toBe(false);
     expect(SyncStateSchema.safeParse({ ...state, id: 'other' }).success).toBe(false);
+  });
+});
+
+describe('initialSyncState', () => {
+  it('is a valid state with only the device id set and clock 0', () => {
+    expect(initialSyncState(deviceId)).toEqual({ ...state, serverUrl: null });
+    expect(() => initialSyncState('phone')).toThrow();
   });
 });

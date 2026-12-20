@@ -4,9 +4,10 @@
 // transaction. Decisions (Kuba, 2026-12-20, commit 4):
 // - writes are captured always, signed in to sync or not, so nothing written
 //   while signed out is lost to sync;
-// - the device id is made lazily by the first captured write;
-// - updatedAt comes from an injected wall clock until the hybrid clock
-//   (commit 5) replaces `stamp` below.
+// - the device id is made lazily by the first captured write.
+// Commit 5 (Kuba, 2026-12-20): updatedAt is the hybrid clock, read and written
+// in the sync state row in the same transaction; each outbox row keeps the
+// server version its change replaced (`base`); seeding writes at clock 0.
 import type {
   DBCore,
   DBCoreMutateRequest,
@@ -17,6 +18,7 @@ import type {
   Transaction,
 } from 'dexie';
 import {
+  initialSyncState,
   OutboxItemSchema,
   SYNC_STATE_ID,
   SYNCED_TABLES,
@@ -25,12 +27,12 @@ import {
   type OutboxItem,
   type SyncedTable,
   type SyncMeta,
-  type SyncState,
 } from '../schema/sync.ts';
 import { parseOrThrow } from '../validation.ts';
+import { nextClock, outboxBase } from './clock.ts';
 
 export interface ChangeCaptureOptions {
-  /** Wall clock, ms. */
+  /** Wall clock, ms; the hybrid clock never goes below it. */
   now: () => number;
   /** A new device id (random UUID); called once per device. */
   newDeviceId: () => string;
@@ -53,6 +55,20 @@ export function markSyncEngineTransaction(tx: Transaction): void {
   syncEngineTransactions.add(tx.idbtrans);
 }
 
+/** Transactions whose writes are baseline data, the same on every device. */
+const baselineTransactions = new WeakSet<object>();
+
+/**
+ * Marks a transaction that writes baseline data, the same on every device
+ * (the seeded exercise library). Its writes are captured at clock 0, like
+ * records from before a device's first sync: any real edit on any device
+ * beats them, and two devices' copies merge without conflicts (plan §10,
+ * commit 5). Call it first thing inside the transaction's scope.
+ */
+export function markBaselineTransaction(tx: Transaction): void {
+  baselineTransactions.add(tx.idbtrans);
+}
+
 export function createChangeCapture(options: ChangeCaptureOptions): Middleware<DBCore> {
   return {
     stack: 'dbcore',
@@ -68,38 +84,40 @@ export function createChangeCapture(options: ChangeCaptureOptions): Middleware<D
       const outbox = down.table('outbox');
       const state = down.table('syncState');
       // Writes of one transaction may run in parallel (restore clears every table
-      // at once); they share one device id lookup, so a new device gets one id.
-      const deviceIds = new WeakMap<DBCoreTransaction, Promise<string>>();
+      // at once). Their side-table writes run one after another, so each reads
+      // the sync state the previous one wrote: one device id per device, and a
+      // strictly rising clock.
+      const queues = new WeakMap<DBCoreTransaction, Promise<unknown>>();
+      const serially = <T>(trans: DBCoreTransaction, step: () => Promise<T>): Promise<T> => {
+        const before = queues.get(trans);
+        const run = before === undefined ? step() : before.then(step);
+        queues.set(trans, run);
+        return run;
+      };
 
       // No async/await below: Dexie's lower layers read its zone (PSD), which
       // survives `.then` on Dexie's promises but not a native await here.
-      const deviceIdFor = (trans: DBCoreTransaction): Promise<string> => {
-        const cached = deviceIds.get(trans);
-        if (cached !== undefined) return cached;
-        const id = state.get({ trans, key: SYNC_STATE_ID }).then((stored: unknown) => {
-          if (stored !== undefined) return parseOrThrow(SyncStateSchema, stored, 'Sync state').deviceId;
-          const created: SyncState = parseOrThrow(
-            SyncStateSchema,
-            {
-              id: SYNC_STATE_ID,
-              serverUrl: null,
-              deviceId: options.newDeviceId(),
-              token: null,
-              pullCursor: null,
-              lastSyncAt: null,
-              lastError: null,
-              clock: 0,
-            },
-            'Sync state',
-          );
-          return mutateOrThrow(state, { type: 'put', trans, values: [created] }).then(() => created.deviceId);
-        });
-        deviceIds.set(trans, id);
-        return id;
-      };
 
-      /** The clock value of a local write. Commit 5: the hybrid clock. */
-      const stamp = (): number => options.now();
+      /** Device id and clock value of a local write; advances the stored clock. */
+      const stamp = (trans: DBCoreTransaction): Promise<{ deviceId: string; updatedAt: number }> =>
+        state.get({ trans, key: SYNC_STATE_ID }).then((stored: unknown) => {
+          const current =
+            stored === undefined
+              ? initialSyncState(options.newDeviceId())
+              : parseOrThrow(SyncStateSchema, stored, 'Sync state');
+          if (baselineTransactions.has(trans)) {
+            const result = { deviceId: current.deviceId, updatedAt: 0 };
+            return stored === undefined
+              ? mutateOrThrow(state, { type: 'put', trans, values: [current] }).then(() => result)
+              : result;
+          }
+          const updatedAt = nextClock(options.now(), current.clock);
+          return mutateOrThrow(state, {
+            type: 'put',
+            trans,
+            values: [parseOrThrow(SyncStateSchema, { ...current, clock: updatedAt }, 'Sync state')],
+          }).then(() => ({ deviceId: current.deviceId, updatedAt }));
+        });
 
       const record = (
         trans: DBCoreTransaction,
@@ -108,18 +126,27 @@ export function createChangeCapture(options: ChangeCaptureOptions): Middleware<D
         deleted: boolean,
       ): Promise<void> => {
         if (keys.length === 0) return Promise.resolve();
-        return deviceIdFor(trans).then((deviceId) => {
-          const updatedAt = stamp();
-          const metas: SyncMeta[] = [];
-          const items: OutboxItem[] = [];
-          for (const key of keys) {
-            metas.push(parseOrThrow(SyncMetaSchema, { table, key, updatedAt, deviceId, deleted }, `Sync meta ${table}`));
-            items.push(parseOrThrow(OutboxItemSchema, { table, key, updatedAt }, `Outbox ${table}`));
-          }
-          return mutateOrThrow(meta, { type: 'put', trans, values: metas }).then(() =>
-            mutateOrThrow(outbox, { type: 'put', trans, values: items }),
-          );
-        });
+        const ids = keys.map((key) => [table, key]);
+        return serially(trans, () =>
+          stamp(trans).then(({ deviceId, updatedAt }) =>
+            outbox.getMany({ trans, keys: ids }).then((rows: unknown[]) =>
+              meta.getMany({ trans, keys: ids }).then((metaRows: unknown[]) => {
+                const metas: SyncMeta[] = [];
+                const items: OutboxItem[] = [];
+                keys.forEach((key, i) => {
+                  const row = rows[i] === undefined ? undefined : parseOrThrow(OutboxItemSchema, rows[i], `Outbox ${table}`);
+                  const known = metaRows[i] === undefined ? undefined : parseOrThrow(SyncMetaSchema, metaRows[i], `Sync meta ${table}`);
+                  const base = outboxBase(row, known);
+                  metas.push(parseOrThrow(SyncMetaSchema, { table, key, updatedAt, deviceId, deleted }, `Sync meta ${table}`));
+                  items.push(parseOrThrow(OutboxItemSchema, { table, key, updatedAt, base }, `Outbox ${table}`));
+                });
+                return mutateOrThrow(meta, { type: 'put', trans, values: metas }).then(() =>
+                  mutateOrThrow(outbox, { type: 'put', trans, values: items }),
+                );
+              }),
+            ),
+          ),
+        );
       };
 
       return {

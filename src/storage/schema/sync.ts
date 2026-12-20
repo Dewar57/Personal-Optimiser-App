@@ -21,6 +21,16 @@ export const DeviceIdSchema = z.uuid();
 /** Hybrid clock value, ms; 0 marks a record that existed before its first sync. */
 export const ClockMsSchema = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 
+/**
+ * A write's place in the last-write-wins order: compared by `updatedAt`, then
+ * by `deviceId` (src/storage/sync/clock.ts).
+ */
+export const SyncVersionSchema = z.strictObject({
+  updatedAt: ClockMsSchema,
+  deviceId: DeviceIdSchema,
+});
+export type SyncVersion = z.infer<typeof SyncVersionSchema>;
+
 /** One row per synced record ever seen, keyed by [table+key]. */
 export const SyncMetaSchema = z.strictObject({
   table: SyncedTableSchema,
@@ -38,6 +48,14 @@ export const OutboxItemSchema = z.strictObject({
   table: SyncedTableSchema,
   key: SyncKeySchema,
   updatedAt: ClockMsSchema,
+  /**
+   * The server version this change replaced: the record's meta when the change
+   * began, kept through further local edits; null when the server had none.
+   * Apply uses it to tell a record it has already seen from a concurrent edit
+   * (plan §10, commit 5). Optional: rows captured before commit 5 have none,
+   * which means null, as nothing had synced yet.
+   */
+  base: SyncVersionSchema.nullable().optional(),
 });
 export type OutboxItem = z.infer<typeof OutboxItemSchema>;
 
@@ -59,6 +77,22 @@ export const SyncConflictSchema = z.strictObject({
 });
 export type SyncConflict = z.infer<typeof SyncConflictSchema>;
 
+/**
+ * A record as the server holds it (plan §3), mapped to client names by the
+ * sync client. `table` is any string, so a table of a newer app version can be
+ * reported and skipped; `data` is validated by the table's own schema on apply.
+ */
+export const RemoteRecordSchema = z.strictObject({
+  table: z.string().min(1).max(64),
+  key: SyncKeySchema,
+  /** The whole record; null (or ignored) when deleted. */
+  data: z.unknown(),
+  updatedAt: ClockMsSchema,
+  deviceId: DeviceIdSchema,
+  deleted: z.boolean(),
+});
+export type RemoteRecord = z.infer<typeof RemoteRecordSchema>;
+
 export const SYNC_STATE_ID = 'sync';
 
 /** Device-local sync settings and progress; one row, id 'sync'. */
@@ -76,3 +110,17 @@ export const SyncStateSchema = z.strictObject({
   clock: ClockMsSchema,
 });
 export type SyncState = z.infer<typeof SyncStateSchema>;
+
+/** The sync state of a device that has not synced: a new device id, clock 0, everything else empty. */
+export function initialSyncState(deviceId: string): SyncState {
+  return SyncStateSchema.parse({
+    id: SYNC_STATE_ID,
+    serverUrl: null,
+    deviceId,
+    token: null,
+    pullCursor: null,
+    lastSyncAt: null,
+    lastError: null,
+    clock: 0,
+  });
+}
