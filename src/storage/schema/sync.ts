@@ -1,78 +1,99 @@
-// Sync side tables (D28, plan 2026-12-19-m3s-sync §2). Sync metadata lives
-// here, not in the domain records, so the domain schemas, backups and engines
-// stay unchanged. None of these tables is synced or backed up.
+// Sync side tables (M3s, spec D28, plan `docs/plans/2026-12-19-m3s-sync.md`
+// §2). They hold metadata only: the domain records and their schemas do not
+// change. Device-local: never synced and never in a JSON backup.
 import { z } from 'zod';
 
-/** Tables whose records sync. Drafts are device-local (M3c Q5). */
-export const SYNCED_TABLES = ['dayLogs', 'settings', 'exercises', 'workouts', 'routines'] as const;
-export const SyncedTableSchema = z.enum(SYNCED_TABLES);
-export type SyncedTable = z.infer<typeof SyncedTableSchema>;
-
 /**
- * Primary key of a synced record: a day log's date, a settings id or a record
- * id. Record ids are lowercase, but settings ids are not ('hevyNames'), so
- * letters of either case are allowed.
+ * Tables whose records are synced, in apply order: a record's references
+ * (exercise ids in routines and workouts) resolve before the record itself.
+ * Not synced: `drafts` (device-local, M3c Q5) and the sync tables.
  */
-export const SyncKeySchema = z.string().regex(/^[A-Za-z0-9-]{1,64}$/, 'expected a record key');
+export const SYNCED_TABLES = ['settings', 'exercises', 'routines', 'workouts', 'dayLogs'] as const;
+export type SyncedTable = (typeof SYNCED_TABLES)[number];
 
-/** Random UUID, made once per device. */
-export const DeviceIdSchema = z.uuid();
+export const SyncedTableSchema = z.enum(SYNCED_TABLES);
+export const isSyncedTable = (name: string): name is SyncedTable => (SYNCED_TABLES as readonly string[]).includes(name);
 
-/** Hybrid clock value, ms; 0 marks a record that existed before its first sync. */
-export const ClockMsSchema = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
+/** A record's primary key: a date for day logs, an id for the rest. */
+const RecordKeySchema = z.string().min(1).max(64);
+/** Hybrid clock value, ms; 0 marks data that existed before sync (plan §4). */
+const UpdatedAtSchema = z.number().int().min(0);
+const DeviceIdSchema = z.string().min(1).max(64);
 
-/** One row per synced record ever seen, keyed by [table+key]. */
+/** One row per synced record ever seen, deleted ones included (tombstones). */
 export const SyncMetaSchema = z.strictObject({
   table: SyncedTableSchema,
-  key: SyncKeySchema,
-  updatedAt: ClockMsSchema,
-  /** Device of the winning write. */
+  key: RecordKeySchema,
+  updatedAt: UpdatedAtSchema,
+  /** Device of the write that produced this version. */
   deviceId: DeviceIdSchema,
-  /** Tombstone; kept forever (rows are tiny). */
   deleted: z.boolean(),
 });
 export type SyncMeta = z.infer<typeof SyncMetaSchema>;
 
-/** A local change not yet accepted by the server; one per record. */
+/** A version of a record: when (hybrid clock) and on which device it was written. */
+export const StampSchema = z.strictObject({ updatedAt: UpdatedAtSchema, deviceId: DeviceIdSchema });
+
+/** A local change the server has not accepted yet; at most one per record. */
 export const OutboxItemSchema = z.strictObject({
   table: SyncedTableSchema,
-  key: SyncKeySchema,
-  updatedAt: ClockMsSchema,
+  key: RecordKeySchema,
+  updatedAt: UpdatedAtSchema,
+  /**
+   * The version this change was made on: the record's stamp before the first
+   * unsent edit (null for a new record). A remote version other than this one
+   * is a concurrent edit, and whichever side loses becomes a conflict.
+   */
+  base: StampSchema.nullable(),
 });
 export type OutboxItem = z.infer<typeof OutboxItemSchema>;
 
 export const CONFLICT_REASONS = ['concurrentEdit', 'nameClash', 'referencedDelete'] as const;
+export type ConflictReason = (typeof CONFLICT_REASONS)[number];
 
 /**
- * The losing side of a conflict; nothing is dropped silently. `local` and
- * `remote` are the whole records, null when that side deleted it.
+ * The losing side of a conflict, kept so nothing is dropped silently.
+ * `local` and `remote` are whole records as they were; null means deleted.
  */
 export const SyncConflictSchema = z.strictObject({
-  id: z.uuid(),
+  id: z.string().min(1).max(64),
   table: SyncedTableSchema,
-  key: SyncKeySchema,
-  local: z.unknown(),
-  remote: z.unknown(),
-  /** ms; null while open. Null is not indexed, so list open conflicts with a filter. */
-  resolvedAt: ClockMsSchema.nullable(),
+  key: RecordKeySchema,
+  local: z.unknown().nullable(),
+  remote: z.unknown().nullable(),
+  /** Which side was applied: the other one is the copy kept here. */
+  kept: z.enum(['local', 'remote']),
   reason: z.enum(CONFLICT_REASONS),
+  detectedAt: z.number().int().min(0),
+  resolvedAt: z.number().int().min(0).nullable(),
 });
 export type SyncConflict = z.infer<typeof SyncConflictSchema>;
 
 export const SYNC_STATE_ID = 'sync';
 
-/** Device-local sync settings and progress; one row, id 'sync'. */
+/** Device-local sync settings and progress; one row. */
 export const SyncStateSchema = z.strictObject({
   id: z.literal(SYNC_STATE_ID),
-  serverUrl: z.url({ protocol: /^https?$/ }).nullable(),
+  /** Random UUID, made once per device. */
   deviceId: DeviceIdSchema,
+  serverUrl: z.string().max(300).nullable(),
+  /** The account signed in: its id owns the server records. */
+  userId: z.string().max(64).nullable(),
+  email: z.string().max(300).nullable(),
   /** PocketBase auth token; the password is never stored. */
-  token: z.string().min(1).nullable(),
-  /** Server `updated` of the last pulled record. */
-  pullCursor: z.string().min(1).nullable(),
-  lastSyncAt: ClockMsSchema.nullable(),
-  lastError: z.string().nullable(),
-  /** Highest updatedAt seen, for the hybrid clock. */
-  clock: ClockMsSchema,
+  token: z.string().max(4000).nullable(),
+  /** Server `updated` of the last pulled record; null before the first pull. */
+  pullCursor: z.string().max(40).nullable(),
+  /** Last successful sync, epoch ms. */
+  lastSyncAt: z.number().int().min(0).nullable(),
+  /** Last problem, in plain words; null after a clean sync. */
+  lastError: z.string().max(1000).nullable(),
+  /**
+   * Schema version of the app that skipped remote records it could not read
+   * (made by a newer app). Once this app is newer, it pulls everything again.
+   */
+  skippedAtSchema: z.number().int().min(1).nullable(),
+  /** Highest updatedAt seen here or remotely (hybrid clock). */
+  clock: z.number().int().min(0),
 });
 export type SyncState = z.infer<typeof SyncStateSchema>;

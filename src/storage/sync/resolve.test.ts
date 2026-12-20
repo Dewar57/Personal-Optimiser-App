@@ -1,0 +1,145 @@
+import { describe, expect, it } from 'vitest';
+import { PoeDb } from '../db.ts';
+import { SCHEMA_STEPS } from '../migrations.ts';
+import { createDayLogRepo } from '../repos/dayLogRepo.ts';
+import { createExerciseRepo } from '../repos/exerciseRepo.ts';
+import type { DayLog } from '../schema/dayLog.ts';
+import type { Exercise, Workout } from '../schema/strength.ts';
+import type { SyncConflict } from '../schema/sync.ts';
+import { applyRemote, type RemoteRecord } from './apply.ts';
+import { dismissConflict, keepVersion } from './resolve.ts';
+
+let n = 0;
+function testDb() {
+  const clock = { now: 4_000 };
+  const db = new PoeDb(`poe-resolve-${String(++n)}`, SCHEMA_STEPS, { nowMs: () => clock.now, newDeviceId: () => 'dev-local' });
+  let id = 0;
+  return { db, clock, ctx: { newId: () => `c${String(++id)}` } };
+}
+
+const day = (date: string, kg: number): DayLog => ({
+  date,
+  timeZone: 'Europe/Prague',
+  weightKg: { value: kg, quality: 'measured', source: 'manual' },
+  intakeKcal: { value: null, source: 'missing' },
+  isTrainingDay: false,
+  schemaVersion: 1,
+});
+
+const exercise = (id: string, name: string): Exercise => ({
+  id,
+  name,
+  loadType: 'external',
+  muscles: { direct: ['chest'], indirect: [] },
+  archived: false,
+  origin: 'user',
+  schemaVersion: 1,
+});
+
+const workout = (id: string, exerciseId: string): Workout => ({
+  id,
+  date: '2026-12-19',
+  timeZone: 'Europe/Prague',
+  source: 'manual',
+  entries: [{ exerciseId, supersetGroup: null, sets: [{ type: 'working', loadKg: 50, reps: 8, effort: null }] }],
+  schemaVersion: 1,
+});
+
+const remote = (table: string, key: string, data: unknown, updatedAt: number): RemoteRecord => ({
+  table,
+  key,
+  data,
+  updatedAt,
+  deviceId: 'dev-remote',
+  deleted: data === null,
+  base: null,
+});
+
+/** A pending local version that loses to a newer remote one. */
+async function lostDay(db: PoeDb, ctx: { newId: () => string }): Promise<SyncConflict> {
+  await createDayLogRepo(db).put(day('2026-12-19', 80));
+  await applyRemote(db, [remote('dayLogs', '2026-12-19', day('2026-12-19', 81), 9_000)], ctx);
+  const [c] = await db.syncConflicts.toArray();
+  if (c === undefined) throw new Error('no conflict');
+  return c;
+}
+
+describe('keepVersion', () => {
+  it('keeping the set-aside version writes it back as a new local edit, to be pushed', async () => {
+    const { db, ctx, clock } = testDb();
+    const c = await lostDay(db, ctx);
+    clock.now = 10_000;
+    expect(await keepVersion(db, c.id, 'local')).toEqual({ ok: true });
+    expect((await db.dayLogs.get('2026-12-19'))?.weightKg.value).toBe(80);
+    const meta = await db.syncMeta.get(['dayLogs', '2026-12-19']);
+    expect(meta).toMatchObject({ updatedAt: 10_000, deviceId: 'dev-local' });
+    // Made on top of the version it replaces, so no new conflict elsewhere.
+    expect(await db.outbox.toArray()).toEqual([
+      { table: 'dayLogs', key: '2026-12-19', updatedAt: 10_000, base: { updatedAt: 9_000, deviceId: 'dev-remote' } },
+    ]);
+    expect((await db.syncConflicts.get(c.id))?.resolvedAt).toBe(10_000);
+  });
+
+  it('keeping the version sync kept only closes the conflict', async () => {
+    const { db, ctx } = testDb();
+    const c = await lostDay(db, ctx);
+    const before = await db.syncMeta.toArray();
+    expect(await keepVersion(db, c.id, 'remote')).toEqual({ ok: true });
+    expect(await db.syncMeta.toArray()).toEqual(before);
+    expect(await db.outbox.count()).toBe(0);
+    expect((await db.syncConflicts.get(c.id))?.resolvedAt).not.toBeNull();
+  });
+
+  it('keeping a deletion deletes; an exercise in use is never deleted', async () => {
+    const { db, ctx } = testDb();
+    await createDayLogRepo(db).put(day('2026-12-19', 80));
+    await createDayLogRepo(db).delete('2026-12-19');
+    await applyRemote(db, [remote('dayLogs', '2026-12-19', day('2026-12-19', 81), 9_000)], ctx);
+    const [c] = await db.syncConflicts.toArray();
+    expect(c?.local).toBeNull();
+    expect(await keepVersion(db, c?.id ?? '', 'local')).toEqual({ ok: true });
+    expect(await db.dayLogs.get('2026-12-19')).toBeUndefined();
+
+    await createExerciseRepo(db).put(exercise('e1', 'Fly'));
+    await db.workouts.put(workout('w1', 'e1'));
+    await db.syncConflicts.put({
+      id: 'x',
+      table: 'exercises',
+      key: 'e1',
+      local: null,
+      remote: exercise('e1', 'Fly'),
+      kept: 'remote',
+      reason: 'concurrentEdit',
+      detectedAt: 1,
+      resolvedAt: null,
+    });
+    const refused = await keepVersion(db, 'x', 'local');
+    expect(refused.ok).toBe(false);
+    expect(await db.exercises.get('e1')).toBeDefined();
+    expect((await db.syncConflicts.get('x'))?.resolvedAt).toBeNull();
+  });
+
+  it('refuses a version whose name is now taken, or whose exercises are gone', async () => {
+    const { db } = testDb();
+    await createExerciseRepo(db).put(exercise('e1', 'Fly'));
+    await createExerciseRepo(db).put(exercise('e2', 'Press'));
+    const base = { kept: 'remote', reason: 'concurrentEdit', detectedAt: 1, resolvedAt: null } as const;
+    await db.syncConflicts.bulkPut([
+      { id: 'a', table: 'exercises', key: 'e2', local: exercise('e2', 'fly'), remote: exercise('e2', 'Press'), ...base },
+      { id: 'b', table: 'workouts', key: 'w1', local: workout('w1', 'gone'), remote: null, ...base },
+    ]);
+    expect(await keepVersion(db, 'a', 'local')).toEqual({ ok: false, message: 'Another exercise is already called "Fly". Rename one of them first.' });
+    expect(await keepVersion(db, 'b', 'local')).toEqual({ ok: false, message: 'This version uses exercises no longer here (gone).' });
+    expect(await db.workouts.count()).toBe(0);
+  });
+});
+
+describe('dismissConflict', () => {
+  it('closes it and changes no data', async () => {
+    const { db, ctx } = testDb();
+    const c = await lostDay(db, ctx);
+    await dismissConflict(db, c.id);
+    expect((await db.syncConflicts.get(c.id))?.resolvedAt).not.toBeNull();
+    expect((await db.dayLogs.get('2026-12-19'))?.weightKg.value).toBe(81);
+  });
+});

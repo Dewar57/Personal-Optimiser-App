@@ -1,12 +1,8 @@
-// Change capture for sync (D28, plan 2026-12-19-m3s-sync §2): a Dexie DBCore
-// middleware, so no write path can forget it. Every write to a synced table
-// also writes the record's sync meta and an outbox row, in the same
-// transaction. Decisions (Kuba, 2026-12-20, commit 4):
-// - writes are captured always, signed in to sync or not, so nothing written
-//   while signed out is lost to sync;
-// - the device id is made lazily by the first captured write;
-// - updatedAt comes from an injected wall clock until the hybrid clock
-//   (commit 5) replaces `stamp` below.
+// Change capture for sync (plan `docs/plans/2026-12-19-m3s-sync.md` §2): a
+// Dexie DBCore middleware, so no write path can forget it (repositories,
+// imports, backup restore, seeding, update() and modify()). Every write to a
+// synced table also writes the record's sync meta and an outbox row, in the
+// same transaction: if the write rolls back, so do they.
 import type {
   DBCore,
   DBCoreMutateRequest,
@@ -16,161 +12,164 @@ import type {
   Middleware,
   Transaction,
 } from 'dexie';
-import {
-  OutboxItemSchema,
-  SYNC_STATE_ID,
-  SYNCED_TABLES,
-  SyncMetaSchema,
-  SyncStateSchema,
-  type OutboxItem,
-  type SyncedTable,
-  type SyncMeta,
-  type SyncState,
-} from '../schema/sync.ts';
-import { parseOrThrow } from '../validation.ts';
+import { isSyncedTable, SYNC_STATE_ID, type OutboxItem, type SyncedTable, type SyncMeta, type SyncState } from '../schema/sync.ts';
+import { nextStamp } from './clock.ts';
 
-export interface ChangeCaptureOptions {
-  /** Wall clock, ms. */
-  now: () => number;
-  /** A new device id (random UUID); called once per device. */
-  newDeviceId: () => string;
-}
-
-/** Tables a captured write also writes; added to every read-write transaction on a synced table. */
-const SIDE_TABLES = ['syncMeta', 'outbox', 'syncState'] as const;
-
-export const isSyncedTable = (name: string): name is SyncedTable => (SYNCED_TABLES as readonly string[]).includes(name);
-
-/** Transactions of the sync engine, keyed by their IndexedDB transaction; their writes are not captured. */
-const syncEngineTransactions = new WeakSet<object>();
+/** Stores every capturing transaction needs besides the synced table. */
+const SIDE_STORES = ['syncMeta', 'outbox', 'syncState'] as const;
 
 /**
- * Marks a transaction as the sync engine's own, so writes that apply remote
- * changes are not captured and pushed back (no echo). Call it first thing
- * inside the transaction's scope.
+ * Who is writing. `local`: the owner's edit (the default). `seed`: built-in
+ * defaults (the seeded exercise library), stamped 0 so any real edit on any
+ * device beats them. `sync`: the sync engine applying remote data, which
+ * writes its own meta and must not echo it back to the server.
  */
-export function markSyncEngineTransaction(tx: Transaction): void {
-  syncEngineTransactions.add(tx.idbtrans);
+export type WriteOrigin = 'local' | 'seed' | 'sync';
+
+const ORIGIN = Symbol('poe.writeOrigin');
+type Marked = { [ORIGIN]?: WriteOrigin };
+
+/** Marks a Dexie transaction's writes as seeding or sync-engine writes. */
+export function markTransaction(tx: Transaction, origin: Exclude<WriteOrigin, 'local'>): void {
+  (tx.idbtrans as unknown as Marked)[ORIGIN] = origin;
 }
 
-export function createChangeCapture(options: ChangeCaptureOptions): Middleware<DBCore> {
+function originOf(trans: DBCoreTransaction): WriteOrigin {
+  return (trans as Marked)[ORIGIN] ?? 'local';
+}
+
+/** Schema upgrades are migrations, not edits: the first sync gives their records meta. */
+function isUpgrade(trans: DBCoreTransaction): boolean {
+  return (trans as Partial<IDBTransaction>).mode === 'versionchange';
+}
+
+export interface CaptureOptions {
+  /** Wall clock, ms. */
+  nowMs?: () => number;
+  /** New device id, used once per device. */
+  newDeviceId?: () => string;
+}
+
+/** A fresh sync state for a device that has none yet. */
+export function initialSyncState(deviceId: string): SyncState {
   return {
-    stack: 'dbcore',
-    name: 'SyncChangeCapture',
-    // Above Dexie's own middlewares (levels -1 to 2), so the side-table writes
-    // pass through its observability layer and live queries see them.
-    level: 10,
-    create: (down) => {
-      const names = new Set(down.schema.tables.map((t) => t.name));
-      // An older schema (migration tests seed one) has no sync tables: nothing to capture.
-      if (!SIDE_TABLES.every((t) => names.has(t))) return {};
-      const meta = down.table('syncMeta');
-      const outbox = down.table('outbox');
-      const state = down.table('syncState');
-      // Writes of one transaction may run in parallel (restore clears every table
-      // at once); they share one device id lookup, so a new device gets one id.
-      const deviceIds = new WeakMap<DBCoreTransaction, Promise<string>>();
-
-      // No async/await below: Dexie's lower layers read its zone (PSD), which
-      // survives `.then` on Dexie's promises but not a native await here.
-      const deviceIdFor = (trans: DBCoreTransaction): Promise<string> => {
-        const cached = deviceIds.get(trans);
-        if (cached !== undefined) return cached;
-        const id = state.get({ trans, key: SYNC_STATE_ID }).then((stored: unknown) => {
-          if (stored !== undefined) return parseOrThrow(SyncStateSchema, stored, 'Sync state').deviceId;
-          const created: SyncState = parseOrThrow(
-            SyncStateSchema,
-            {
-              id: SYNC_STATE_ID,
-              serverUrl: null,
-              deviceId: options.newDeviceId(),
-              token: null,
-              pullCursor: null,
-              lastSyncAt: null,
-              lastError: null,
-              clock: 0,
-            },
-            'Sync state',
-          );
-          return mutateOrThrow(state, { type: 'put', trans, values: [created] }).then(() => created.deviceId);
-        });
-        deviceIds.set(trans, id);
-        return id;
-      };
-
-      /** The clock value of a local write. Commit 5: the hybrid clock. */
-      const stamp = (): number => options.now();
-
-      const record = (
-        trans: DBCoreTransaction,
-        table: SyncedTable,
-        keys: readonly unknown[],
-        deleted: boolean,
-      ): Promise<void> => {
-        if (keys.length === 0) return Promise.resolve();
-        return deviceIdFor(trans).then((deviceId) => {
-          const updatedAt = stamp();
-          const metas: SyncMeta[] = [];
-          const items: OutboxItem[] = [];
-          for (const key of keys) {
-            metas.push(parseOrThrow(SyncMetaSchema, { table, key, updatedAt, deviceId, deleted }, `Sync meta ${table}`));
-            items.push(parseOrThrow(OutboxItemSchema, { table, key, updatedAt }, `Outbox ${table}`));
-          }
-          return mutateOrThrow(meta, { type: 'put', trans, values: metas }).then(() =>
-            mutateOrThrow(outbox, { type: 'put', trans, values: items }),
-          );
-        });
-      };
-
-      return {
-        transaction: (stores, mode, txOptions) =>
-          down.transaction(
-            mode === 'readwrite' && stores.some(isSyncedTable) ? [...new Set([...stores, ...SIDE_TABLES])] : stores,
-            mode,
-            txOptions,
-          ),
-        table: (name) => {
-          const table = down.table(name);
-          if (!isSyncedTable(name)) return table;
-          const mutate = (req: DBCoreMutateRequest): Promise<DBCoreMutateResponse> => {
-            if (!isCaptured(req.trans)) return table.mutate(req);
-            const trans = req.trans;
-            const then = (res: DBCoreMutateResponse, keys: readonly unknown[], deleted: boolean) =>
-              record(trans, name, keys, deleted).then(() => res);
-            if (req.type === 'delete') {
-              // Only records that existed get a tombstone; a delete of nothing leaves none.
-              return table.getMany({ trans, keys: req.keys }).then((before) =>
-                table.mutate(req).then((res) =>
-                  then(res, req.keys.filter((_, i) => before[i] !== undefined && !(i in res.failures)), true),
-                ),
-              );
-            }
-            if (req.type === 'deleteRange') {
-              // clear() and range deletes: read the keys before they go.
-              return table
-                .query({ trans, values: false, query: { index: table.schema.primaryKey, range: req.range } })
-                .then(({ result: keys }) => table.mutate(req).then((res) => then(res, keys, true)));
-            }
-            return table
-              .mutate(req)
-              .then((res) => then(res, (res.results ?? []).filter((_, i) => !(i in res.failures)), false));
-          };
-          return { ...table, mutate } satisfies DBCoreTable;
-        },
-      };
-
-      function isCaptured(trans: DBCoreTransaction): boolean {
-        // Schema upgrades run in the versionchange transaction: migrated data
-        // gets its meta on the first sync (updatedAt 0), not here.
-        if ((trans as Partial<IDBTransaction>).mode === 'versionchange') return false;
-        return !syncEngineTransactions.has(trans);
-      }
-    },
+    id: SYNC_STATE_ID,
+    deviceId,
+    serverUrl: null,
+    userId: null,
+    email: null,
+    token: null,
+    pullCursor: null,
+    lastSyncAt: null,
+    lastError: null,
+    skippedAtSchema: null,
+    clock: 0,
   };
 }
 
-function mutateOrThrow(table: DBCoreTable, req: DBCoreMutateRequest): Promise<void> {
-  return table.mutate(req).then((res) => {
-    if (res.numFailures > 0) throw Object.values(res.failures)[0] ?? new Error(`Write to ${table.name} failed`);
-  });
+interface Change {
+  key: string;
+  deleted: boolean;
+}
+
+/** Synced tables have string keys (dates and ids). */
+const stringKeys = (keys: readonly unknown[]): string[] => keys.filter((k) => typeof k === 'string');
+
+export function createCaptureMiddleware({
+  nowMs = () => Date.now(),
+  newDeviceId = () => crypto.randomUUID(),
+}: CaptureOptions = {}): Middleware<DBCore> {
+  return {
+    stack: 'dbcore',
+    name: 'SyncCapture',
+    // Above Dexie's own middlewares, so the meta and outbox writes go through
+    // them too and live queries of the outbox update.
+    level: 10,
+    create(down) {
+      const names = new Set(down.schema.tables.map((t) => t.name));
+      // A database opened at a schema older than v4 (migration tests) has no side tables.
+      if (!SIDE_STORES.every((s) => names.has(s))) return down;
+
+      async function record(trans: DBCoreTransaction, table: SyncedTable, origin: WriteOrigin, changes: Change[]) {
+        const stateTable = down.table('syncState');
+        const metaTable = down.table('syncMeta');
+        const outboxTable = down.table('outbox');
+        const stored = (await stateTable.get({ trans, key: SYNC_STATE_ID })) as SyncState | undefined;
+        const state = stored ?? initialSyncState(newDeviceId());
+        const stamp = nextStamp(state.clock, nowMs());
+        const keys = changes.map((c) => [table, c.key]);
+        const known = (await metaTable.getMany({ trans, keys })) as (SyncMeta | undefined)[];
+        const queued = (await outboxTable.getMany({ trans, keys })) as (OutboxItem | undefined)[];
+        const metas: SyncMeta[] = changes.map((c, i) => ({
+          table,
+          key: c.key,
+          // A seed is stamped 0 only the first time this device sees the key.
+          updatedAt: origin === 'seed' && known[i] === undefined ? 0 : stamp,
+          deviceId: state.deviceId,
+          deleted: c.deleted,
+        }));
+        const usedStamp = metas.some((m) => m.updatedAt === stamp);
+        const outbox: OutboxItem[] = metas.map(({ key, updatedAt }, i) => {
+          // The first unsent edit records the version it was made on; later ones keep it.
+          const before = known[i];
+          const base = queued[i] ? (queued[i].base ?? null) : before ? { updatedAt: before.updatedAt, deviceId: before.deviceId } : null;
+          return { table, key, updatedAt, base };
+        });
+        await metaTable.mutate({ trans, type: 'put', values: metas });
+        await outboxTable.mutate({ trans, type: 'put', values: outbox });
+        if (usedStamp || stored === undefined) {
+          await stateTable.mutate({ trans, type: 'put', values: [{ ...state, clock: usedStamp ? stamp : state.clock }] });
+        }
+      }
+
+      async function capture(name: SyncedTable, table: DBCoreTable, req: DBCoreMutateRequest): Promise<DBCoreMutateResponse> {
+        const { trans } = req;
+        const origin = originOf(trans);
+        if (origin === 'sync' || isUpgrade(trans)) return table.mutate(req);
+
+        // Deletes: only keys that exist become tombstones.
+        let deletedKeys: unknown[] = [];
+        if (req.type === 'deleteRange') {
+          const found = await table.query({ trans, values: false, query: { index: table.schema.primaryKey, range: req.range } });
+          deletedKeys = found.result;
+        } else if (req.type === 'delete') {
+          const found = await table.getMany({ trans, keys: req.keys });
+          deletedKeys = req.keys.filter((_, i) => found[i] !== undefined);
+        }
+
+        const res = await table.mutate(req);
+
+        let changes: Change[];
+        if (req.type === 'add' || req.type === 'put') {
+          const extract = table.schema.primaryKey.extractKey;
+          const keys: unknown[] = res.results ?? req.keys ?? req.values.map((v): unknown => extract?.(v));
+          const stored = keys.filter((_, i) => !(i in res.failures));
+          changes = stringKeys(stored).map((key) => ({ key, deleted: false }));
+        } else if (req.type === 'delete') {
+          const failed = new Set(Object.keys(res.failures).map((i): unknown => req.keys[Number(i)]));
+          changes = stringKeys(deletedKeys.filter((k) => !failed.has(k))).map((key) => ({ key, deleted: true }));
+        } else {
+          changes = res.numFailures > 0 ? [] : stringKeys(deletedKeys).map((key) => ({ key, deleted: true }));
+        }
+        if (changes.length > 0) await record(trans, name, origin, changes);
+        return res;
+      }
+
+      return {
+        ...down,
+        transaction(stores, mode, options) {
+          const writesSynced = mode === 'readwrite' && stores.some(isSyncedTable);
+          return down.transaction(writesSynced ? [...new Set([...stores, ...SIDE_STORES])] : stores, mode, options);
+        },
+        table(name) {
+          const table = down.table(name);
+          if (!isSyncedTable(name)) return table;
+          return {
+            ...table,
+            mutate: (req) => capture(name, table, req),
+          };
+        },
+      };
+    },
+  };
 }

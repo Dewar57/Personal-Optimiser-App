@@ -23,10 +23,12 @@ Done: M0–M3c (energy engine at legacy parity, storage and imports, daily log
 and Energy UI, strength engine, workout logger with routines, supersets,
 rest timer and Hevy CSV import). Live on GitHub Pages.
 
-In progress (2026-12-20): M3s. Commits 1–4 done (spike passed, app stays on
-GitHub Pages; spec draft 7; sync tables in Dexie schema v4; change-capture
-middleware). Next: commit 5, the hybrid clock and record apply. The
-commit table in `docs/plans/2026-12-19-m3s-sync.md` §9 is the source of truth.
+In review (2026-12-20): M3s, all commits in PR #14 (sync client, conflicts,
+Sync section, backup script and restore drill, demo note
+`docs/plans/2026-12-20-m3s-demo.md`). Before using it with real data: run
+the server and Playwright sync tests against PocketBase 0.43.3, then the
+restore drill (demo note, *Not checked yet*). The commit table in
+`docs/plans/2026-12-19-m3s-sync.md` §9 is the source of truth.
 
 ## Overview
 

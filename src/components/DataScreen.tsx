@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Backup } from './data-management/Backup.tsx';
 import { CsvImport } from './data-management/CsvImport.tsx';
 import { HevyImport } from './data-management/HevyImport.tsx';
-import { ServerCheck } from './data-management/ServerCheck.tsx';
 import { Status } from './data-management/Status.tsx';
+import { SyncSection } from './data-management/SyncSection.tsx';
 
-/** Import, export and backup (M2). Unstyled by design (decision C6). */
+/** Import, export, backup (M2) and sync (M3s). Unstyled by design (decision C6). */
 export function DataScreen() {
   const [version, setVersion] = useState(0);
   const changed = () => {
@@ -17,7 +17,7 @@ export function DataScreen() {
       <CsvImport onChanged={changed} />
       <HevyImport onChanged={changed} />
       <Backup onChanged={changed} />
-      <ServerCheck />
+      <SyncSection />
     </>
   );
 }

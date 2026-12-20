@@ -48,7 +48,6 @@ export {
   SYNCED_TABLES,
   SyncConflictSchema,
   SyncedTableSchema,
-  SyncKeySchema,
   SyncMetaSchema,
   SyncStateSchema,
   type OutboxItem,

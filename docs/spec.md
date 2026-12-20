@@ -1,6 +1,6 @@
 # Personal Optimization Engine — Specification
 
-Status: draft 8 (2026-12-19): D29–D31 (owner decisions after the app and literature research in `docs/research/`: logger additions, climbing module, barcode scanning; numbered D28–D30 on the research branch before the sync decision took D28) and proposed milestones M3e and M3f added; D32 (M3d food log answers) added, §8 food questions closed; D29 amended (multi-week programs, forearm split). Draft 7 (2026-12-19): D28 (self-hosted sync) and milestone M3s added; D2 and D22 amended. Draft 6 (2026-12-16): D27 (logger UX) and the M3c storage types (routines, workout draft, strength settings, supersets) added. Draft 5 (2026-12-13): D26 (evidence policy) and the strength data model (M3b) added. Draft 4 (2026-12-13): D25 (food logging in 1.0) added. Draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
+Status: draft 8 (2026-12-19): D29–D31 (owner decisions after the app and literature research in `docs/research/`: logger additions, climbing module, barcode scanning; numbered D28–D30 on the research branch before the sync decision took D28) and proposed milestones M3e and M3f added; D32 (M3d food log answers) added, §8 food questions closed; D29 amended (multi-week programs, forearm split); §8 sync question closed with the M3s spike result (2026-12-20). Draft 7 (2026-12-19): D28 (self-hosted sync) and milestone M3s added; D2 and D22 amended. Draft 6 (2026-12-16): D27 (logger UX) and the M3c storage types (routines, workout draft, strength settings, supersets) added. Draft 5 (2026-12-13): D26 (evidence policy) and the strength data model (M3b) added. Draft 4 (2026-12-13): D25 (food logging in 1.0) added. Draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
 (Claude, Gemini, Grok feedback), a Gemini caffeine/biohacking chat, and the
 owner's expanded scope (strength training and nutrition). Items marked
  are not yet confirmed by Kuba. Distilled from design
@@ -337,8 +337,8 @@ in `docs/plans/`.
 
 ## 8. Open questions
 
-- Sync (D28): whether browsers allow the GitHub Pages origin to call the Tailscale host, or the app must be served from the Pi too (spike, M3s commit 1). The other M3s questions were answered on 2026-12-19 (plan §10).
 - DLMO offset constant and its uncertainty (D21): short literature pass before M4.
+- *Closed 2026-12-19:* sync from the Pages origin (D28): the spike passed on iOS and iPadOS (WebKit) and Firefox on Linux, so the app stays on GitHub Pages and calls the Pi cross origin (plan §12); desktop Chrome is untested. The other M3s questions were answered the same day (plan §10).
 - *Closed 2026-12-19:* food database (D25): a mix, see D32.
 - *Closed 2026-12-19:* barcode scanning (D25, D31): iOS Safari has no usable `BarcodeDetector` (checked 2026-12-17); `zxing-wasm`, self-hosted for offline use, approved (D32).
 

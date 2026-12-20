@@ -4,19 +4,14 @@ import type { DayLog } from './schema/dayLog.ts';
 import type { AnySettings } from './schema/settings.ts';
 import type { Exercise, Routine, Workout, WorkoutDraft } from './schema/strength.ts';
 import type { OutboxItem, SyncConflict, SyncedTable, SyncMeta, SyncState } from './schema/sync.ts';
-import { createChangeCapture, type ChangeCaptureOptions } from './sync/capture.ts';
+import { createCaptureMiddleware, type CaptureOptions } from './sync/capture.ts';
 
 export const DB_NAME = 'poe';
 
-const DEFAULT_CAPTURE: ChangeCaptureOptions = {
-  now: () => Date.now(),
-  newDeviceId: () => crypto.randomUUID(),
-};
+/** Primary key of `syncMeta` and `outbox`. */
+export type SyncKey = [table: SyncedTable, key: string];
 
-/**
- * The app database. IndexedDB is the primary store on every device (D22);
- * writes to synced tables are captured for the optional sync server (D28).
- */
+/** The app database. Data lives in this browser's IndexedDB (D22), optionally synced (D28). */
 export class PoeDb extends Dexie {
   declare readonly dayLogs: EntityTable<DayLog, 'date'>;
   declare readonly settings: EntityTable<AnySettings, 'id'>;
@@ -24,23 +19,25 @@ export class PoeDb extends Dexie {
   declare readonly workouts: EntityTable<Workout, 'id'>;
   declare readonly routines: EntityTable<Routine, 'id'>;
   declare readonly drafts: EntityTable<WorkoutDraft, 'id'>;
-  // Sync side tables (D28); keyed [table+key] where per record.
-  declare readonly syncMeta: Table<SyncMeta, [SyncedTable, string]>;
-  declare readonly outbox: Table<OutboxItem, [SyncedTable, string]>;
+  declare readonly syncMeta: Table<SyncMeta, SyncKey>;
+  declare readonly outbox: Table<OutboxItem, SyncKey>;
   declare readonly syncConflicts: EntityTable<SyncConflict, 'id'>;
   declare readonly syncState: EntityTable<SyncState, 'id'>;
+  /** Wall clock for sync stamps, ms (injected in tests). */
+  readonly nowMs: () => number;
+  /** Makes this device's id, once. */
+  readonly newDeviceId: () => string;
 
-  constructor(
-    name: string = DB_NAME,
-    steps: readonly SchemaStep[] = SCHEMA_STEPS,
-    capture: Partial<ChangeCaptureOptions> = {},
-  ) {
+  constructor(name: string = DB_NAME, steps: readonly SchemaStep[] = SCHEMA_STEPS, capture: CaptureOptions = {}) {
     super(name);
-    this.use(createChangeCapture({ ...DEFAULT_CAPTURE, ...capture }));
     for (const step of steps) {
       const version = this.version(step.version).stores(step.stores);
       if (step.upgrade) version.upgrade(step.upgrade);
     }
+    this.nowMs = capture.nowMs ?? (() => Date.now());
+    this.newDeviceId = capture.newDeviceId ?? (() => crypto.randomUUID());
+    // Every write to a synced table records sync meta and an outbox row (D28).
+    this.use(createCaptureMiddleware({ nowMs: this.nowMs, newDeviceId: this.newDeviceId }));
   }
 }
 

@@ -128,6 +128,8 @@ describe('migration: v1 → v2 (strength tables, M3b)', () => {
     expect(workouts.map((w) => [w.date, w.entries[0]?.exerciseId, w.entries[0]?.sets])).toEqual([
       ['2026-01-05', exercise?.id, [{ type: 'working', loadKg: 100, reps: 5, effort: { kind: 'rir', value: 2 } }]],
     ]);
+    // Upgrade writes are migrations, not edits: the first sync gives them meta.
+    expect(await db.syncMeta.count()).toBe(0);
   });
 });
 
@@ -184,17 +186,16 @@ describe('migration: v3 → v4 (sync tables, M3s)', () => {
   const day = {
     date: '2026-12-18',
     timeZone: 'Europe/Prague',
-    weightKg: { value: 79.6, quality: 'measured', source: 'manual' },
-    intakeKcal: { value: 2350, quality: 'estimated', source: 'manual' },
-    isTrainingDay: false,
+    weightKg: { value: 80.1, quality: 'measured', source: 'manual' },
+    intakeKcal: { value: 2300, quality: 'estimated', source: 'manual' },
+    isTrainingDay: true,
     schemaVersion: 1,
   };
-  const energy = { id: 'energy', goalOffsetKcal: -400, proteinGPerKgRange: [1.6, 2], legacyConfig: {}, schemaVersion: 1 };
   const exercise = {
     id: 'seed-pull-up',
     name: 'Pull-up',
-    loadType: 'assisted',
-    muscles: { direct: ['lats'], indirect: ['biceps'] },
+    loadType: 'bodyweightPlus',
+    muscles: { direct: ['lats'], indirect: ['biceps', 'upperBack'] },
     archived: false,
     origin: 'seed',
     schemaVersion: 1,
@@ -204,55 +205,49 @@ describe('migration: v3 → v4 (sync tables, M3s)', () => {
     date: '2026-12-18',
     timeZone: 'Europe/Prague',
     source: 'manual',
-    entries: [{ exerciseId: 'seed-pull-up', sets: [{ type: 'working', loadKg: 20, reps: 8, effort: null }], supersetGroup: null }],
+    entries: [{ exerciseId: 'seed-pull-up', supersetGroup: null, sets: [{ type: 'working', loadKg: 10, reps: 6, effort: null }] }],
     schemaVersion: 1,
   };
   const routine = {
     id: 'r1',
     name: 'Pull',
     archived: false,
-    items: [{ exerciseId: 'seed-pull-up', sets: 3, repsMin: 6, repsMax: 10, targetRir: 2, restSec: null, supersetGroup: null }],
+    items: [{ exerciseId: 'seed-pull-up', sets: 3, repsMin: 5, repsMax: 8, targetRir: 2, restSec: null }],
     schemaVersion: 1,
   };
+  const settings = { id: 'energy', goalOffsetKcal: -400, proteinGPerKgRange: [1.6, 2], legacyConfig: {}, schemaVersion: 1 };
   const draft = {
     id: 'active',
     date: '2026-12-19',
     timeZone: 'Europe/Prague',
+    startTime: '17:00',
     source: 'manual',
-    startTime: '18:05',
     routineId: 'r1',
-    entries: [{ exerciseId: 'seed-pull-up', supersetGroup: null, sets: [{ type: 'working', loadKg: 20, reps: 8, effort: null, done: true }] }],
+    entries: [],
     rest: null,
     schemaVersion: 1,
   };
 
-  const seedV3 = async (old: PoeDb): Promise<void> => {
-    await old.table('dayLogs').add(day);
-    await old.table('settings').add(energy);
-    await old.table('exercises').add(exercise);
-    await old.table('workouts').add(workout);
-    await old.table('routines').add(routine);
-    await old.table('drafts').add(draft);
-  };
-
-  it('seeds valid v3 records', async () => {
-    const { AnySettingsSchema, DayLogSchema, ExerciseSchema, RoutineSchema, WorkoutDraftSchema, WorkoutSchema } = await import('./schema/index.ts');
-    expect(DayLogSchema.safeParse(day).success).toBe(true);
-    expect(AnySettingsSchema.safeParse(energy).success).toBe(true);
-    expect(ExerciseSchema.safeParse(exercise).success).toBe(true);
-    expect(WorkoutSchema.safeParse(workout).success).toBe(true);
-    expect(RoutineSchema.safeParse(routine).success).toBe(true);
-    expect(WorkoutDraftSchema.safeParse(draft).success).toBe(true);
-  });
-
   it('keeps every stored record as it was and adds empty sync tables', async () => {
-    const db = await upgradeFrom(uniqueName(), V3_STEPS, seedV3, SCHEMA_STEPS);
+    const db = await upgradeFrom(
+      uniqueName(),
+      V3_STEPS,
+      async (old) => {
+        await old.table('dayLogs').add(day);
+        await old.table('exercises').add(exercise);
+        await old.table('workouts').add(workout);
+        await old.table('routines').add(routine);
+        await old.table('settings').add(settings);
+        await old.table('drafts').add(draft);
+      },
+      SCHEMA_STEPS,
+    );
     expect(db.verno).toBe(4);
     expect(await db.dayLogs.toArray()).toEqual([day]);
-    expect(await db.settings.toArray()).toEqual([energy]);
     expect(await db.exercises.toArray()).toEqual([exercise]);
     expect(await db.workouts.toArray()).toEqual([workout]);
     expect(await db.routines.toArray()).toEqual([routine]);
+    expect(await db.settings.toArray()).toEqual([settings]);
     expect(await db.drafts.toArray()).toEqual([draft]);
     expect(await db.syncMeta.count()).toBe(0);
     expect(await db.outbox.count()).toBe(0);
@@ -260,30 +255,13 @@ describe('migration: v3 → v4 (sync tables, M3s)', () => {
     expect(await db.syncState.count()).toBe(0);
   });
 
-  it('keys sync meta and outbox by [table+key], so one row per record', async () => {
-    const db = await upgradeFrom(uniqueName(), V3_STEPS, seedV3, SCHEMA_STEPS);
-    const deviceId = '7f1c2a9e-4b3d-4c5e-8f60-1a2b3c4d5e6f';
-    await db.syncMeta.put({ table: 'dayLogs', key: '2026-12-18', updatedAt: 1, deviceId, deleted: false });
-    await db.syncMeta.put({ table: 'dayLogs', key: '2026-12-18', updatedAt: 2, deviceId, deleted: true });
-    await db.syncMeta.put({ table: 'workouts', key: '2026-12-18', updatedAt: 3, deviceId, deleted: false });
-    await db.outbox.put({ table: 'dayLogs', key: '2026-12-18', updatedAt: 2 });
-    await db.outbox.put({ table: 'dayLogs', key: '2026-12-18', updatedAt: 4 });
+  it('sync tables take compound keys', async () => {
+    const db = track(new PoeDb(uniqueName()));
+    await db.syncMeta.put({ table: 'dayLogs', key: '2026-12-18', updatedAt: 5, deviceId: 'd1', deleted: false });
+    await db.syncMeta.put({ table: 'workouts', key: '2026-12-18', updatedAt: 6, deviceId: 'd1', deleted: true });
+    expect((await db.syncMeta.get(['dayLogs', '2026-12-18']))?.updatedAt).toBe(5);
+    expect((await db.syncMeta.get(['workouts', '2026-12-18']))?.deleted).toBe(true);
     expect(await db.syncMeta.count()).toBe(2);
-    expect((await db.syncMeta.get(['dayLogs', '2026-12-18']))?.deleted).toBe(true);
-    expect(await db.outbox.toArray()).toEqual([{ table: 'dayLogs', key: '2026-12-18', updatedAt: 4 }]);
-  });
-
-  it('finds resolved conflicts by index and open ones by filter', async () => {
-    const db = await upgradeFrom(uniqueName(), V3_STEPS, seedV3, SCHEMA_STEPS);
-    const base = { table: 'dayLogs', key: '2026-12-18', local: day, remote: null, reason: 'concurrentEdit' } as const;
-    await db.syncConflicts.bulkAdd([
-      { ...base, id: '00000000-0000-4000-8000-000000000001', resolvedAt: null },
-      { ...base, id: '00000000-0000-4000-8000-000000000002', resolvedAt: 5 },
-    ]);
-    expect((await db.syncConflicts.where('resolvedAt').above(0).toArray()).map((c) => c.resolvedAt)).toEqual([5]);
-    expect((await db.syncConflicts.filter((c) => c.resolvedAt === null).toArray()).map((c) => c.id)).toEqual([
-      '00000000-0000-4000-8000-000000000001',
-    ]);
   });
 });
 

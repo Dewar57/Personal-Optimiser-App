@@ -54,18 +54,18 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
   {
     version: 4,
     stores: {
-      // Sync side tables (M3s, D28); the domain tables are unchanged.
-      // One row per synced record ever seen, with its clock and tombstone.
+      // Sync side tables (M3s, D28). Device-local; domain tables unchanged.
+      // One meta row per synced record ever seen, tombstones included.
       syncMeta: '[table+key]',
-      // Local changes the server has not accepted yet; one row per record.
+      // Local changes the server has not accepted yet, one per record.
       outbox: '[table+key]',
-      // Losing sides of conflicts; open ones have resolvedAt null, which
-      // IndexedDB does not index.
+      // Losing sides of conflicts, for the Data screen.
       syncConflicts: 'id, resolvedAt',
-      // Device-local sync settings; one row, id 'sync'.
+      // One row, id 'sync': server, token, cursor, device id, clock.
       syncState: 'id',
     },
-    // No data changes: existing records get sync metadata on the first sync.
+    // No data changes: meta for records stored before sync is written by the
+    // first sync (updatedAt 0, plan §4).
   },
 ];
 
