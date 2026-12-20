@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { freshDb } from '../../test/db.ts';
-import type { Exercise, Workout } from '../schema/strength.ts';
+import { exportBackup, parseBackup } from '../backup.ts';
+import type { Exercise, Routine, Workout, WorkoutDraft } from '../schema/strength.ts';
 import { ValidationError } from '../validation.ts';
+import { createDraftRepo } from './draftRepo.ts';
 import { createExerciseRepo } from './exerciseRepo.ts';
+import { createRoutineRepo } from './routineRepo.ts';
 import { createWorkoutRepo } from './workoutRepo.ts';
 
 const exercise = (id: string, name: string): Exercise => ({
@@ -22,6 +25,26 @@ const workout = (id: string, date: string, exerciseId: string, startTime?: strin
   ...(startTime === undefined ? {} : { startTime }),
   source: 'manual',
   entries: [{ exerciseId, sets: [{ type: 'working', loadKg: 80, reps: 8, effort: { kind: 'rir', value: 2 } }] }],
+  schemaVersion: 1,
+});
+
+const routine = (id: string, exerciseId: string): Routine => ({
+  id,
+  name: `Routine ${id}`,
+  archived: false,
+  items: [{ exerciseId, sets: 3, repsMin: 8, repsMax: 12, targetRir: 2, restSec: null }],
+  schemaVersion: 1,
+});
+
+const draftWith = (exerciseId: string): WorkoutDraft => ({
+  id: 'active',
+  date: '2026-12-20',
+  timeZone: 'Europe/Prague',
+  startTime: '17:00',
+  source: 'manual',
+  routineId: null,
+  entries: [{ exerciseId, sets: [{ type: 'working', loadKg: 40, reps: 10, effort: null, done: false }] }],
+  rest: null,
   schemaVersion: 1,
 });
 
@@ -70,6 +93,29 @@ describe('exerciseRepo', () => {
     await expect(repo.delete('a')).rejects.toThrow(/used by 1 workout; archive it instead/);
     await repo.delete('b');
     expect((await repo.all()).map((e) => e.id)).toEqual(['a']);
+  });
+
+  it('refuses to delete an exercise a routine or the workout in progress uses', async () => {
+    const db = freshDb();
+    const repo = createExerciseRepo(db);
+    await repo.put(exercise('a', 'Dip'));
+    await repo.put(exercise('b', 'Fly'));
+    await repo.put(exercise('c', 'Row'));
+    await createRoutineRepo(db).put(routine('r1', 'a'));
+    await createRoutineRepo(db).put(routine('r2', 'a'));
+    await createDraftRepo(db).save(draftWith('b'));
+    await expect(repo.delete('a')).rejects.toThrow(/used by 2 routines; archive it instead/);
+    await expect(repo.delete('b')).rejects.toThrow(/used by the workout in progress; archive it instead/);
+    await createWorkoutRepo(db).put(workout('w1', '2026-12-14', 'a'));
+    await createDraftRepo(db).save(draftWith('a'));
+    await expect(repo.delete('a')).rejects.toThrow(
+      /used by 1 workout, 2 routines and the workout in progress; archive it instead/,
+    );
+    await repo.delete('c');
+    await repo.delete('b'); // the draft now uses a only
+    expect((await repo.all()).map((e) => e.id)).toEqual(['a']);
+    // The backup stays importable: every routine still names an exercise that exists.
+    expect(parseBackup(await exportBackup(db, new Date('2026-12-20T12:00:00Z'))).tables.routines).toHaveLength(2);
   });
 });
 
