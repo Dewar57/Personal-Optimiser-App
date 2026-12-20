@@ -93,3 +93,12 @@ tools/           one-off scripts (fixture generation etc.)
 - Plans go into `docs/plans/<yyyy-mm-dd>-<topic>.md` before large changes.
 - Reviews compare the diff against `docs/spec.md` and these rules, and list
   findings; the reviewer does not rewrite the code.
+- `docs/research/` and `docs/evidence/` are reference material (about
+  700 KB): read only the file the task or the plan names, never the whole
+  folder.
+- When asked to build commit N of a plan, build only that commit. When
+  typecheck, test and lint pass, write the date (and the PR number once
+  known) in the plan's commit table. If the commit finishes a milestone or
+  changes what comes next, update *Where we are* in `docs/roadmap.md`.
+- How Kuba runs sessions (models, effort, prompts): `docs/working-with-claude.md`.
+  Agents do not need to read it to build a commit.
