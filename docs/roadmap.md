@@ -202,6 +202,7 @@ with v0 (rule 5).
 6. **Symmetric energy density:** if 7700 kcal/kg is revisited, use the same value for gain and loss; it stays `assumed`.
 7. **Goal ETA as a date range,** labelled `assumed`; weekly check-in **[decision: weekly vs daily target updates]**.
 8. **Wearable workout calories** (later Apple Health) never feed TDEE as `measured`; smartwatch calories during lifting disagree with lab measurement (yun-2026). LIT
+9. **Weigh-ins outside the morning routine** (Kuba, 2026-12-20): wake times vary (6:00 to 11:00), and some days only a later weigh-in is possible. The rule stays "morning, after toilet" (spec §3): a state, not a clock time. Until this is built, a day without a morning weigh-in is left empty rather than logged later. Proposal: an optional per-day mark "not a morning weigh-in" (a `Reading` source or a flag); the trend then skips or down-weights that weight. Weight would be the backtest harness's (item 1) test of the effect. A new `algorithmVersion` (rule 4). **[decision]**
 
 ## M7 — Live use
 
@@ -341,3 +342,9 @@ Grouped by when they are needed. The M3d questions were answered on
     possible after M3s. When, and whether, is still open.
 26. *Decided 2026-12-19:* one app.
 27. *Decided 2026-12-19:* Google Takeout is not relevant; not used.
+
+**From Kuba (2026-12-20)**
+
+28. Weigh-ins at irregular times (M6 item 9): add a per-day "not a morning
+    weigh-in" mark, and should the trend skip such weights or down-weight
+    them? Built with M6, or earlier as a logging field only?
