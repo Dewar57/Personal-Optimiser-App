@@ -1,6 +1,6 @@
 # Plan: fixes from the external review (2026-12-20)
 
-Status: draft 2026-12-20, waiting for Kuba's answers in §8. Base: `main`
+Status: **approved 2026-12-20** (Kuba's answers in §8). Base: `main`
 after M3s (PRs #14 and #15 merged).
 
 Source: a ChatGPT review of the repository, pasted into a Claude session
@@ -82,7 +82,7 @@ same gap: its e1RM row says only "moderate".
 - Which exercises count as validated is a config constant in the engine,
   keyed by seed id and passed as an argument (rule 1):
   `E1RM_VALIDATED_EXERCISE_IDS`, default `seed-barbell-bench-press` and
-  `seed-leg-press` (Q1). Every other exercise is `extended`, including
+  `seed-leg-press` (Q1, strict). Every other exercise is `extended`, including
   ones Kuba creates himself. Hevy imports mapped to a seed id get that
   seed's class.
 - Validated: same rules as `e1rm-v1`. Extended: confidence is at most
@@ -128,9 +128,17 @@ column headed *Evidence*, and it shows `e.confidence`
   here; confidence then reflects reps to failure and RIR only); protein
   `moderate`, fibre `moderate`, water `low`, fat floor `low`, and so on.
 - Confidence of rule-based targets (Q2): the confidence of the input
-  they are computed from. All current targets come from the legacy
-  series (TDEE and trend weight), so they take the TDEE estimate's
-  confidence.
+  each target actually uses.
+  - From calories (kcal target, carbs, fibre): the TDEE estimate's
+    confidence.
+  - From body weight (protein, fat floor, water): the trend weight's
+    confidence, `moderate` when there is a weigh-in in the last 7 days,
+    otherwise `low`. The 7-day rule is a convention and the basis says
+    so ("based on a weigh-in 2 days ago"). The day to count from is
+    passed in as an argument (rule 1).
+  - Not the TDEE confidence for everything: a protein target is
+    1.6–2.0 × trend weight, and half a kilo of weight error barely moves
+    it, so calling it `low` until 28 records would mislead.
 - Because the meaning of `confidence` on targets changes, the targets
   move to `nutrition-targets-v2`, with the same values. Add changelog
   entries for it and a note that `legacy-ewma-v0` gained `evidence`
@@ -170,11 +178,13 @@ the registers. The e1RM bug is that kind of drift. Two steps:
   and constants with `feature-summary.md` and the area register. Also
   list sources the code relies on that are not yet read or verified
   (`lesuer-1997` not read; `epley-1985` not verifiable; the unread items
-  in `circadian.md` and `nutrition.md`). Write the findings into §9 of
+  in `circadian.md` and `nutrition.md`). Read the `lesuer-1997` abstract
+  in this commit, so Q1 can be reopened for back squat if it supports
+  it (a level change then gets its own commit). Write the findings into §9 of
   this plan. Each fix gets its own new row in the commit table; nothing
   is fixed in the audit commit itself. Read only the register files the
   audit names (AGENTS: never the whole `docs/research/` folder).
-- **Commit 10: a standing review rule (Q3).** One line in AGENTS.md
+- **Commit 10: a standing review rule (Q3, approved).** One line in AGENTS.md
   under *Working with multiple AI tools*: reviews also check every
   evidence level, confidence rule and constant in the diff against its
   register entry, and list mismatches as findings.
@@ -183,7 +193,7 @@ the registers. The e1RM bug is that kind of drift. Two steps:
 
 | Review suggestion | Why not now |
 | --- | --- |
-| Food days default to *open* and need a tap to become complete | Kuba's M3d answer (Q3) keeps "complete unless marked". Past days stay editable through the date switcher, and the TDEE is recomputed from all day logs every time the Energy screen is built (`src/adapters/energy-view.ts`; nothing stored). A dinner added the next day corrects the estimate. Only the current day is open; see Q4. |
+| Food days default to *open* and need a tap to become complete | Kuba's M3d answer (Q3) keeps "complete unless marked". Past days stay editable through the date switcher, and the TDEE is recomputed from all day logs every time the Energy screen is built (`src/adapters/energy-view.ts`; nothing stored). A dinner added the next day corrects the estimate. The current day is handled by Q4. |
 | Label values as a quality separate from `measured` | The M3d plan already says "declared values; EU tolerances apply", and `source: 'label'` records the origin. Not worth a fourth quality level. |
 | Field-level merge in sync | M3s chose record-level last-write-wins on purpose (plan Q2), and the losing side is kept, not dropped. Revisit if conflicts show up in daily use. |
 | Encrypted backups, server hardening | Already in M3s: backups encrypted with restic, Tailscale only, sign-up off, rules tested. The README wording was the real gap (commit 2). |
@@ -193,22 +203,26 @@ the registers. The e1RM bug is that kind of drift. Two steps:
 | Licence | Only needed if the code is meant for reuse by others. |
 | Repository layout the review described (`src/repositories/`, `src/db/`, `src/screens/`) | Those folders do not exist; the layout in AGENTS.md is correct. Nothing to change. |
 
-## 8. Questions for Kuba
+## 8. Questions and Kuba's answers (2026-12-20)
 
 - **Q1 Validated lifts for e1RM.** reynolds-2006 tested bench and leg
   press. Proposal: only `seed-barbell-bench-press` and `seed-leg-press`
   count as validated. Incline and dumbbell bench press are `extended`.
-  Back squat and deadlift stay `extended` until `lesuer-1997` is read.
-- **Q2 Confidence of targets.** Proposal: targets take the confidence of
-  the estimate they are computed from (today the TDEE estimate), while
-  `evidence` carries the rule's level.
-- **Q3 Review rule.** Add the line from commit 10 to AGENTS.md?
-- **Q4 Today's food log (amends the M3d plan, §4).** A day counts as
-  complete as soon as it has food entries, so the TDEE shown at lunch
-  already counts a half-logged today as a low intake. Proposal: the
-  current local day does not count until it is over or marked complete.
-  If yes, the change goes into the M3d plan (as part of
-  `food-intake-v1`), not into this plan.
+  Back squat and deadlift stay `extended` until `lesuer-1997` is read
+  (commit 9). Kuba's own exercises cannot be marked validated (no
+  self-grading). **Answer: yes (strict).**
+- **Q2 Confidence of targets.** Options: (a) every target takes the TDEE
+  confidence; (b) each target takes the confidence of the input it uses
+  (calories → TDEE; body weight → weigh-in in the last 7 days);
+  (c) targets show evidence only. **Answer: (b)**, as written in §4.
+- **Q3 Review rule.** Add the line from commit 10 to AGENTS.md.
+  **Answer: yes.**
+- **Q4 Today's food log.** A day counted as complete as soon as it had
+  food entries, so the TDEE shown at lunch counted a half-logged today as
+  a low intake. Proposal: the current local day does not count until it
+  is over or marked complete. **Answer: yes.** Written into the M3d plan
+  (§4 rule 5, §11 Q11, tests in §9) on 2026-12-20, as part of
+  `food-intake-v1`; nothing to build here.
 
 ## 9. Audit findings
 
