@@ -32,9 +32,10 @@ Done (2026-12-20): M3s, self-hosted sync (PRs #14 and #15; demo note
   the notebook and the nightly restic copy to Backblaze B2 run; the restore
   drill passed (`server/README.md` parts 6–8).
 - Sync runs with real data on the iPhone, iPad and notebook.
-- Still open: the PocketBase zip SHA-256 values are not pinned in
-  `server/test/pocketbase.ts` (the server tests need `POCKETBASE_BIN`
-  until then); desktop Chrome is untested; iOS syncs only while the app is
+- The PocketBase zip SHA-256 values are pinned in
+  `server/test/pocketbase.ts`, and CI runs the server tests
+  (`.github/workflows/server.yml`).
+- Still open: desktop Chrome is untested; iOS syncs only while the app is
   open and Tailscale is connected.
 
 Next (2026-12-20): the review fixes, `docs/plans/2026-12-20-review-fixes.md`.
