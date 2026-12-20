@@ -237,7 +237,7 @@ it is merged.
 | # | Commit | Effort | Done |
 | --- | --- | --- | --- |
 | 1 | Add this plan | — | ✅ 2026-12-20, PR #16 |
-| 2 | Docs: README privacy wording, deploy comment, roadmap *Where we are*, M5 and M6 notes (§1) | Sonnet medium | |
+| 2 | Docs: README privacy wording, deploy comment, roadmap *Where we are*, M5 and M6 notes (§1) | Sonnet medium | ✅ 2026-12-20, PR #21 |
 | 3 | CI: move actions to the Node 24 majors, pinned to SHAs (§2) | medium | |
 | 4 | CI: run Playwright (`npm run e2e`) in an `e2e` job (§2) | medium | |
 | 5 | CI: run `npm run test:server` once the PocketBase SHA-256 values are pinned (§2) | medium | blocked |

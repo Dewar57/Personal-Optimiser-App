@@ -1,7 +1,7 @@
 name: Deploy to GitHub Pages
 
 # Builds main and publishes the static app (spec D22, §11). The site holds
-# code only: health data stays in each device's IndexedDB.
+# code only, never health data.
 on:
   push:
     branches: [main]
