@@ -241,7 +241,7 @@ it is merged.
 | 3 | CI: move actions to the Node 24 majors, pinned to SHAs (§2) | medium | |
 | 4 | CI: run Playwright (`npm run e2e`) in an `e2e` job (§2) | medium | |
 | 5 | CI: run `npm run test:server` once the PocketBase SHA-256 values are pinned (§2) | medium | blocked |
-| 6 | `e1rm-v2`: confidence by validated or extended exercise (§3) | medium | |
+| 6 | `e1rm-v2`: confidence by validated or extended exercise (§3) | medium | ✅ 2026-12-20 |
 | 7 | Separate `evidence` from `confidence` in `Estimate`; `nutrition-targets-v2` (§4) | high | |
 | 8 | Add `rangeKind` to ranges (§5) | medium | |
 | 9 | Evidence audit: code against registers; findings into §9 (§6) | high | |
