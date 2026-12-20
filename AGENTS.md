@@ -96,6 +96,9 @@ tools/           one-off scripts (fixture generation etc.)
 - Plans go into `docs/plans/<yyyy-mm-dd>-<topic>.md` before large changes.
 - Reviews compare the diff against `docs/spec.md` and these rules, and list
   findings; the reviewer does not rewrite the code.
+- Reviews also check every evidence level, confidence rule and constant in
+  the diff against its register entry (`docs/evidence/feature-summary.md`
+  and the area register it cites), and list mismatches as findings.
 - `docs/research/` and `docs/evidence/` are reference material (about
   700 KB): read only the file the task or the plan names, never the whole
   folder.
