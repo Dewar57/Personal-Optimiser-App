@@ -117,6 +117,7 @@ export function estimateE1rm(set: E1rmSetInput, loadType: LoadType, validation: 
     estimate: {
       value,
       range: [Math.min(...low), Math.max(...high)],
+      rangeKind: 'sensitivity',
       quality: 'estimated',
       evidence: E1RM_VALIDATION_EVIDENCE[validation],
       confidence,

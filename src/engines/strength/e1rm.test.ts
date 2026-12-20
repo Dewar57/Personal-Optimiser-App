@@ -45,6 +45,7 @@ describe('estimateE1rm', () => {
     expect(r.estimate.value).toBeCloseTo(123.3333, 4);
     expect(r.estimate.range?.[0]).toBeCloseTo(116.1290, 4);
     expect(r.estimate.range?.[1]).toBeCloseTo(126.6667, 4);
+    expect(r.estimate.rangeKind).toBe('sensitivity');
     expect(r.estimate).toMatchObject({
       quality: 'estimated',
       evidence: 'moderate',

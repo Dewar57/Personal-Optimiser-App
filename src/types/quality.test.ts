@@ -6,6 +6,7 @@ import {
   type Estimate,
   type EvidenceLevel,
   type MissingReading,
+  type RangeKind,
   type Reading,
 } from './quality.ts';
 
@@ -31,5 +32,17 @@ describe('Estimate', () => {
     // @ts-expect-error evidence is required
     const missingEvidence: Estimate<number> = { value: 1, quality: 'assumed', confidence: 'low', algorithmVersion: 'x', basis: '' };
     expect(missingEvidence.value).toBe(1);
+  });
+
+  it('a range always carries its kind, and a kind needs a range', () => {
+    const base = { value: 1, quality: 'estimated', evidence: 'low', confidence: 'low', algorithmVersion: 'x', basis: '' } as const;
+    const withKind: Estimate<number> = { ...base, range: [0, 2], rangeKind: 'sensitivity' };
+    const without: Estimate<number> = base;
+    // @ts-expect-error rangeKind is required when range is set
+    const rangeOnly: Estimate<number> = { ...base, range: [0, 2] };
+    // @ts-expect-error rangeKind without a range
+    const kindOnly: Estimate<number> = { ...base, rangeKind: 'target' };
+    expect([withKind, without, rangeOnly, kindOnly].map((e) => e.value)).toEqual([1, 1, 1, 1]);
+    expectTypeOf<RangeKind>().toEqualTypeOf<'sensitivity' | 'target' | 'prediction'>();
   });
 });

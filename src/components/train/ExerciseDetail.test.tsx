@@ -70,7 +70,7 @@ describe('ExerciseDetail', () => {
     render(<ExerciseDetail exercise={bench} workouts={workouts} today="2026-12-16" />);
     expect(screen.getByText('Progressing')).toBeTruthy();
     expect(screen.getByText(/Evidence: low; stall-v1/)).toBeTruthy();
-    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/range .* kg.*confidence moderate · evidence moderate.*e1rm-v3/);
+    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/\d–[\d.]+ kg, range from equation and assumption choices\).*confidence moderate · evidence moderate.*e1rm-v3/);
     const table = screen.getByText('Show as table').closest('details');
     const cells = table ? within(table).getAllByRole('cell').map((c) => c.textContent) : [];
     expect(cells).toContain('≥ 102.0');
