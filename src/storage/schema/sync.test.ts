@@ -29,6 +29,7 @@ const state: SyncState = {
 describe('SyncMetaSchema', () => {
   it('accepts a record and a tombstone, including the pre-sync clock 0', () => {
     expect(SyncMetaSchema.safeParse(meta).success).toBe(true);
+    expect(SyncMetaSchema.safeParse({ ...meta, table: 'settings', key: 'hevyNames' }).success).toBe(true);
     expect(SyncMetaSchema.safeParse({ ...meta, updatedAt: 0, deleted: true }).success).toBe(true);
   });
 
