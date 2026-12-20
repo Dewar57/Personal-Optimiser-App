@@ -205,9 +205,23 @@ LeSuer DA, McCormick JH, Mayhew JL, Wasserstein RL, Arnold MD. The Accuracy
 of Prediction Equations for Estimating 1-RM Performance in the Bench Press,
 Squat, and Deadlift. *J Strength Cond Res.* 1997;11(4):211-213.
 doi:10.1519/00124278-199711000-00001.
-- Not in PubMed; citation verified on Crossref. Secondary sources report that
-  the equations underestimated deadlift 1RM. **Not yet read**; no level until
-  read (abstract or the library copy).
+- Not in PubMed; citation verified on Crossref. Crossref has no abstract; the
+  abstract text was read via OpenAlex and checked against the publisher's
+  abstract page (Ovid) on 2026-12-20.
+- Type: validation study, 67 untrained college students (40 men, 27 women)
+  in weight-training classes, after four practice sessions; 7 equations
+  predicting 1RM from reps to fatigue on bench press, squat and deadlift.
+- Found: predicted and achieved 1RM correlated highly on all three lifts
+  (r > 0.95), but the mean difference was significantly different from zero
+  for all but 2 equations on bench press and all but 1 on squat, and every
+  equation underestimated the deadlift. The abstract does not name the
+  equations, say which ones were accurate, or give the rep range.
+- Supports: deadlift e1RM stays an extension and is likely biased low. It
+  does not support counting back squat as validated: one study, untrained
+  students (population mismatch), and the abstract does not show that Epley
+  or Brzycki was the accurate squat equation (review-fixes plan §9, Q1).
+- Level: not set yet (no level changes in review-fixes commit 9; see that
+  plan's §9). Read: abstract.
 
 ### epley-1985, brzycki-1993
 - Brzycki M. Strength Testing—Predicting a One-Rep Max from Reps-to-Fatigue.
