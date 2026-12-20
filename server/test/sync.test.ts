@@ -76,7 +76,10 @@ describe('two devices on the real server', () => {
     expect(await contents(desktop.db)).toEqual(await contents(phone.db));
     expect((await phone.db.dayLogs.get('2026-12-18'))?.caffeine).toHaveLength(1);
     const conflicts = [...(await phone.db.syncConflicts.toArray()), ...(await desktop.db.syncConflicts.toArray())];
-    expect(conflicts.map((c) => [c.key, c.kept, (c.local as DayLog | null)?.weightKg.value])).toEqual([['2026-12-18', 'remote', 79]]);
+    // The later write (desktop) wins everywhere; the phone's weight is kept once, as a conflict. Which
+    // device stores it depends on the sync order (here the desktop, whose winning edit sees it on pull).
+    const lost = conflicts.map((c) => [c.key, ((c.kept === 'local' ? c.remote : c.local) as DayLog | null)?.weightKg.value]);
+    expect(lost).toEqual([['2026-12-18', 79]]);
     expect(await phone.db.outbox.count()).toBe(0);
     expect(await desktop.db.outbox.count()).toBe(0);
   });
