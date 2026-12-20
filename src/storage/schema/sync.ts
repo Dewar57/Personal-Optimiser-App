@@ -2,7 +2,6 @@
 // here, not in the domain records, so the domain schemas, backups and engines
 // stay unchanged. None of these tables is synced or backed up.
 import { z } from 'zod';
-import { RecordIdSchema } from './strength.ts';
 
 /** Tables whose records sync. Drafts are device-local (M3c Q5). */
 export const SYNCED_TABLES = ['dayLogs', 'settings', 'exercises', 'workouts', 'routines'] as const;
@@ -11,9 +10,10 @@ export type SyncedTable = z.infer<typeof SyncedTableSchema>;
 
 /**
  * Primary key of a synced record: a day log's date, a settings id or a record
- * id. All of them fit the lowercase record id pattern.
+ * id. Record ids are lowercase, but settings ids are not ('hevyNames'), so
+ * letters of either case are allowed.
  */
-export const SyncKeySchema = RecordIdSchema;
+export const SyncKeySchema = z.string().regex(/^[A-Za-z0-9-]{1,64}$/, 'expected a record key');
 
 /** Random UUID, made once per device. */
 export const DeviceIdSchema = z.uuid();
