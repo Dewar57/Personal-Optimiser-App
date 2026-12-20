@@ -133,7 +133,7 @@ The commit tables in the M3s plan (§9) and the M3d plan (§10) have an
 
 | Plan | high or xhigh | medium |
 | --- | --- | --- |
-| M3s | 3, 4, 5 (xhigh), 7, 8, 10 | 6, 9, 11, 12; 13 on Sonnet |
+| M3s | 3, 4, 5 (xhigh), 7, 8, 11 | 6, 9, 10, 12; 13 on Sonnet |
 | M3d | 1–5 (models, schema v5, sync, food engine, `food-intake-v1`) | 6–15 |
 
 New plans should get the same column when they are written.
@@ -170,11 +170,11 @@ bug can copy a bad edit or a deletion to every device.
 
 1. **Export JSON before every update that changes the schema** (Data → *Download JSON
    backup*), until M3s convergence (commit 8) is proven and the restore
-   drill (commit 11) has been run once. Keep the file out of the repo (D22).
-2. **Back up before real data reaches the Pi.** Commit 9 (Sync section) is
-   the first point where real data goes to the server. Consider building
-   commit 11 (backup script and restore drill) before commit 9.
-   **[decision]**
+   drill (commit 9) has been run once. Keep the file out of the repo (D22).
+2. **Back up before real data reaches the Pi.** The Sync section (M3s
+   commit 10) is the first point where real data goes to the server, so
+   the backup script and restore drill come first, as commit 9 (decided
+   2026-12-20). Run the drill before you turn sync on with real data.
 3. **Make CI block merges.** Checked 2026-12-20: `main` has no branch
    protection, and the one ruleset (*Delete&ForcepushReqs*) is disabled.
    The repo is public, so rules are free. On GitHub: Settings → Rules →
