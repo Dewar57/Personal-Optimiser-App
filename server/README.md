@@ -380,9 +380,12 @@ command="/usr/bin/rrsync -wo /home/<desktop-user>/poe-backups",restrict ssh-ed25
 ```
 
 `rrsync -wo` lets the key only write into `~/poe-backups`; `restrict`
-allows no shell and no forwarding. Then on the Pi, set
-`DESKTOP_TARGET=<desktop-user>@<desktop-name>:./` in
-`/etc/poe-backup/backup.env` (`sudo nano /etc/poe-backup/backup.env`), and
+allows no shell and no forwarding. Then on the Pi, open
+`/etc/poe-backup/backup.env` (`sudo nano /etc/poe-backup/backup.env`), remove
+the `#` before `DESKTOP_TARGET` and set it to
+`<desktop-user>@<desktop-name>:./`, with the desktop's Tailscale name
+(`tailscale status` lists it). Leave the cloud lines commented out until
+step 3: a line with an unreplaced `<placeholder>` stops every run. Then
 try it:
 
 ```bash
@@ -407,7 +410,8 @@ Save four things in your password manager now: the repository address
 (`s3:https://<endpoint>/<bucket>/poe`), the access key id, its secret and
 the restic password. Without the password nobody can read the cloud
 copies, you included; with these four you can restore without the Pi
-(part 8). Put the same values in `/etc/poe-backup/backup.env`, then create
+(part 8). Put the same values in `/etc/poe-backup/backup.env` and remove
+the `#` before those four lines, then create
 the repository and make the first copy:
 
 ```bash
