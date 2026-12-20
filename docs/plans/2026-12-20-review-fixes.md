@@ -413,7 +413,7 @@ it is merged.
 | 6 | `e1rm-v2`: confidence by validated or extended exercise (§3) | medium | ✅ 2026-12-20, PR #22 |
 | 7 | Separate `evidence` from `confidence` in `Estimate`; `nutrition-targets-v2` (§4) | high | ✅ 2026-12-20, PR #24 (also `e1rm-v3`, see §4 note) |
 | 8 | Add `rangeKind` to ranges (§5) | medium | |
-| 9 | Evidence audit: code against registers; findings into §9 (§6) | high | ✅ 2026-12-20 |
+| 9 | Evidence audit: code against registers; findings into §9 (§6) | high | ✅ 2026-12-20, PR #26 |
 | 10 | AGENTS.md: reviews check evidence against registers (§6, Q3) | Sonnet medium | |
 | 11 | Goal presets: no bare kg/week forecast; kcal/day labels or kg with basis and evidence (§9 F1) | medium | |
 | 12 | `e1rm-v4`: evidence `low` beyond 10 reps to failure; align feature-summary and strength rows (§9 F2) | medium | |
