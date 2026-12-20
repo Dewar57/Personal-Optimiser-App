@@ -1,0 +1,13 @@
+# Hourly: copy new backups to the desktop when it is awake (README part 7).
+
+[Unit]
+Description=Copy PocketBase backups to the desktop, hourly
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=5min
+Persistent=true
+Unit=poe-backup@desktop.service
+
+[Install]
+WantedBy=timers.target

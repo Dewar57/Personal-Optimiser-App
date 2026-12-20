@@ -1,0 +1,23 @@
+# One off-Pi copy of PocketBase's backups: poe-backup@desktop or poe-backup@cloud
+# (server/deploy/backup.sh; README part 7). Started by the two timers.
+
+[Unit]
+Description=Off-Pi copy of PocketBase backups (%i)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/poe-backup %i
+# restic is a Go program: keep it small next to PocketBase and AdGuard Home.
+Environment=GOMEMLIMIT=64MiB
+Environment=RESTIC_CACHE_DIR=/var/cache/poe-backup
+Nice=10
+IOSchedulingClass=idle
+ProtectSystem=strict
+ReadOnlyPaths=/opt/pocketbase
+StateDirectory=poe-backup
+CacheDirectory=poe-backup
+PrivateTmp=true
+ProtectHome=true
+NoNewPrivileges=true
