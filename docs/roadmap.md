@@ -23,8 +23,9 @@ Done: M0–M3c (energy engine at legacy parity, storage and imports, daily log
 and Energy UI, strength engine, workout logger with routines, supersets,
 rest timer and Hevy CSV import). Live on GitHub Pages.
 
-In progress (2026-12-20): M3s. Commits 1–2 done (spike passed, app stays on
-GitHub Pages; spec draft 7). Next: commit 3, sync tables (schema v4). The
+In progress (2026-12-20): M3s. Commits 1–3 done (spike passed, app stays on
+GitHub Pages; spec draft 7; sync tables in Dexie schema v4). Next: commit 4,
+the change-capture middleware. The
 commit table in `docs/plans/2026-12-19-m3s-sync.md` §9 is the source of truth.
 
 ## Overview
@@ -65,7 +66,7 @@ Done on 2026-12-19: the Pi setup guide (`server/README.md`, parts 1–5:
 Raspberry Pi OS, Tailscale, PocketBase as a service, `tailscale serve`) and
 the probe for the spike (Data → Sync server check). The spike passed on
 Kuba's devices the same day (plan §12), so the app stays on GitHub Pages.
-Next: commit 3.
+Commit 3 (sync tables, schema v4) done on 2026-12-20. Next: commit 4.
 
 ## M3d — Food log (after M3s; plan approved 2026-12-19, D32)
 
