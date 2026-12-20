@@ -1,0 +1,123 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it } from 'vitest';
+import { createSync } from '../../app/sync.ts';
+import { SyncMark } from '../../app/SyncMark.tsx';
+import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
+import type { DayLog } from '../../storage/schema/dayLog.ts';
+import { OFFLINE_TEXT, SIGN_IN_AGAIN_TEXT } from '../../storage/sync/engine.ts';
+import { freshDb } from '../../test/db.ts';
+import { FakePocketBase } from '../../test/fakePocketBase.ts';
+import { SyncSection } from './SyncSection.tsx';
+
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
+
+const day = (date: string): DayLog => ({
+  date,
+  timeZone: 'Europe/Prague',
+  weightKg: { value: 80, quality: 'measured', source: 'manual' },
+  intakeKcal: { value: null, source: 'missing' },
+  isTrainingDay: false,
+  schemaVersion: 1,
+});
+
+async function setup() {
+  const db = freshDb();
+  const pb = new FakePocketBase();
+  pb.addUser('kuba@example.com', 'correct horse');
+  const scheduler = createSync(db, { fetchFn: pb.fetch, sleep: () => Promise.resolve() });
+  await createDayLogRepo(db).putMany([day('2026-12-18'), day('2026-12-19')]);
+  const user = userEvent.setup();
+  render(
+    <>
+      <p>
+        Data
+        <SyncMark db={db} scheduler={scheduler} />
+      </p>
+      <SyncSection db={db} scheduler={scheduler} fetchFn={pb.fetch} />
+    </>,
+  );
+  return { db, pb, user };
+}
+
+async function signInAs(user: ReturnType<typeof userEvent.setup>, password: string) {
+  await screen.findByRole('button', { name: 'Sign in' });
+  await user.clear(screen.getByLabelText('Server address'));
+  await user.type(screen.getByLabelText('Server address'), 'pi.example.ts.net');
+  await user.clear(screen.getByLabelText('Email'));
+  await user.type(screen.getByLabelText('Email'), 'kuba@example.com');
+  await user.type(screen.getByLabelText('Password'), password);
+  await user.click(screen.getByRole('button', { name: 'Sign in' }));
+}
+
+describe('SyncSection', () => {
+  it('signs in, runs the first sync and shows the state; the tab mark follows', async () => {
+    const { db, pb, user } = await setup();
+    expect(screen.queryByText(/synced|pending/)).toBeNull();
+    await signInAs(user, 'correct horse');
+    expect(await screen.findByText('Synced: received 0 changes, sent 2 changes.')).toBeTruthy();
+    expect(screen.getByText('Signed in as kuba@example.com to https://pi.example.ts.net.')).toBeTruthy();
+    expect(screen.getByText('Changes waiting to be sent: 0')).toBeTruthy();
+    expect(screen.getByText('Conflicts to look at: 0')).toBeTruthy();
+    expect(await screen.findByText(/Last sync: \d{4}-\d\d-\d\d \d\d:\d\d/)).toBeTruthy();
+    expect(await screen.findByText('· synced')).toBeTruthy();
+    expect(pb.log).toContain('POST /api/batch');
+    // The password is not kept anywhere.
+    expect(JSON.stringify(await db.syncState.toArray())).not.toContain('correct horse');
+
+    await createDayLogRepo(db).put(day('2026-12-20'));
+    expect(await screen.findByText('· 1 pending')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Sync now' }));
+    expect(await screen.findByText('Synced: received 0 changes, sent 1 change.')).toBeTruthy();
+    expect(await screen.findByText('· synced')).toBeTruthy();
+  });
+
+  it('a wrong password says so and stores nothing', async () => {
+    const { db, user } = await setup();
+    await signInAs(user, 'wrong');
+    expect(await screen.findByText('Wrong email or password')).toBeTruthy();
+    const state = await db.syncState.get('sync');
+    expect([state?.serverUrl, state?.userId, state?.token]).toEqual([null, null, null]);
+  });
+
+  it('offline: plain words, changes stay queued', async () => {
+    const { pb, user } = await setup();
+    await signInAs(user, 'correct horse');
+    await screen.findByText(/Synced:/);
+    pb.online = false;
+    await user.click(screen.getByRole('button', { name: 'Sync now' }));
+    expect(await screen.findByText(`Last error: ${OFFLINE_TEXT}`)).toBeTruthy();
+    expect(await screen.findByText('· offline')).toBeTruthy();
+  });
+
+  it('an expired sign-in asks for the password again, with the address and email kept', async () => {
+    const { pb, user } = await setup();
+    await signInAs(user, 'correct horse');
+    await screen.findByText(/Synced:/);
+    pb.expireTokens();
+    await user.click(screen.getByRole('button', { name: 'Sync now' }));
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', SIGN_IN_AGAIN_TEXT);
+    expect(screen.getByLabelText<HTMLInputElement>('Server address').value).toBe('https://pi.example.ts.net');
+    expect(screen.getByLabelText<HTMLInputElement>('Email').value).toBe('kuba@example.com');
+    expect(await screen.findByText('· sign in again')).toBeTruthy();
+    await user.type(screen.getByLabelText('Password'), 'correct horse');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByText(/Synced:/)).toBeTruthy();
+  });
+
+  it('warns when the last successful sync is more than 7 days old; sign out keeps the data', async () => {
+    const { db, user } = await setup();
+    await signInAs(user, 'correct horse');
+    await screen.findByText(/Synced:/);
+    await db.syncState.update('sync', { lastSyncAt: Date.now() - 9 * 86_400_000 });
+    expect(await screen.findByText(/No successful sync for more than 7 days/)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByText('Signed out. The data stays on this device; sync is paused.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
+    expect(await db.dayLogs.count()).toBe(2);
+  });
+});

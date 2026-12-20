@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { SyncMark } from './app/SyncMark.tsx';
 import { Tabs } from './app/Tabs.tsx';
 import { useHashRoute } from './app/useHashRoute.ts';
 import { LogScreen } from './components/log/LogScreen.tsx';
@@ -15,7 +16,7 @@ export function App() {
   return (
     <main style={{ maxWidth: '48rem', margin: '0 auto', padding: '1rem', fontFamily: 'system-ui, sans-serif' }}>
       <h1>Personal Optimization Engine</h1>
-      <Tabs current={route} />
+      <Tabs current={route} marks={{ data: <SyncMark /> }} />
       {route === 'log' && <LogScreen />}
       {route === 'train' && (
         <Suspense fallback={<p>Loading…</p>}>

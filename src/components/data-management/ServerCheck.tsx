@@ -43,9 +43,9 @@ interface Props {
 }
 
 /**
- * M3s spike (plan Q1): checks whether this browser can reach the sync
- * server. Sends only PocketBase's health check; stores only the address,
- * on this device.
+ * Checks whether this browser can reach the sync server (the M3s spike, plan
+ * Q1; kept for diagnosing). Sends only PocketBase's health check; stores
+ * only the address, on this device.
  */
 export function ServerCheck({ fetchFn = (...args) => fetch(...args), timeoutMs }: Props) {
   const [input, setInput] = useState(readSavedUrl);
@@ -74,15 +74,14 @@ export function ServerCheck({ fetchFn = (...args) => fetch(...args), timeoutMs }
 
   const described = result === null ? null : describeProbe(result);
   return (
-    <section>
-      <h2>Sync server check</h2>
+    <div>
       <p>
-        Sync is not built yet (M3s). This checks whether this browser can reach your server. It sends only a health
-        check; the address is kept on this device.
+        Checks whether this browser can reach your server, for when sync does not work. It sends only a health check;
+        the address is kept on this device.
       </p>
       <form noValidate onSubmit={(e) => void onSubmit(e)}>
         <label>
-          Server address{' '}
+          Address to check{' '}
           <input
             type="url"
             inputMode="url"
@@ -117,6 +116,6 @@ export function ServerCheck({ fetchFn = (...args) => fetch(...args), timeoutMs }
           </ul>
         </div>
       )}
-    </section>
+    </div>
   );
 }
