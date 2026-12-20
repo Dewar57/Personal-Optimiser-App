@@ -132,7 +132,7 @@ function target(
 ): Estimate<number> {
   return {
     value,
-    ...(range ? { range } : {}),
+    ...(range ? { range, rangeKind: 'target' as const } : {}),
     quality: 'assumed',
     evidence: NUTRITION_TARGETS_EVIDENCE[key],
     confidence,

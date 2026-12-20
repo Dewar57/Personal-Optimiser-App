@@ -68,6 +68,16 @@ describe('TargetsCard', () => {
     expect(screen.queryByRole('note')).toBeNull();
   });
 
+  it('says next to each shown range that it is a recommended band', () => {
+    render(<TargetsCard {...props} />);
+    const target = (name: string) =>
+      within(screen.getByRole('row', { name: new RegExp(name) })).getAllByRole('cell')[0]?.textContent;
+    expect(target('Protein')).toMatch(/^\d+–\d+ grecommended band, not an uncertainty$/);
+    expect(target('Water')).toMatch(/^[\d.]+–[\d.]+ Lrecommended band, not an uncertainty$/);
+    // Fibre has no range, so no phrase.
+    expect(target('Fibre')).toMatch(/^\d+ g$/);
+  });
+
   it('words the calorie floor warning and the unset training flag', () => {
     render(
       <TargetsCard

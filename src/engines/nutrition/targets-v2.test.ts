@@ -24,7 +24,7 @@ describe('calculateNutritionTargets (nutrition-targets-v2)', () => {
     const t = calculateNutritionTargets(base, cfg);
     // 1.6 g/kg: p 128, f 64 (0.8 g/kg training day), c (2100 − 512 − 576) / 4 = 253
     // 2.0 g/kg: p 160, f 64, c (2100 − 640 − 576) / 4 = 221
-    expect(t.proteinG).toMatchObject({ value: 128, range: [128, 160], evidence: 'moderate' });
+    expect(t.proteinG).toMatchObject({ value: 128, range: [128, 160], rangeKind: 'target', evidence: 'moderate' });
     expect(t.fatG).toMatchObject({ value: 64, range: [64, 64], evidence: 'low' });
     expect(t.carbsG).toMatchObject({ value: 253, range: [221, 253], evidence: 'low' });
   });
@@ -70,6 +70,7 @@ describe('calculateNutritionTargets (nutrition-targets-v2)', () => {
     const t = calculateNutritionTargets(base, cfg);
     expect(t.fibreG.value).toBeCloseTo(29.4, 10);
     expect(t.fibreG.range).toBeUndefined();
+    expect(t.fibreG.rangeKind).toBeUndefined();
     expect(t.fibreG.evidence).toBe('moderate');
     // Trenda displayed Math.round((targetCals / 1000) * 14).
     expect(Math.round(t.fibreG.value)).toBe(29);

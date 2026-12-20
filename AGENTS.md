@@ -51,8 +51,9 @@ tools/           one-off scripts (fixture generation etc.)
 2. **No bare physiological numbers.** Anything estimated is an
    `Estimate<T>` carrying `quality`, `evidence` (level of the rule),
    `confidence` (of the personal estimate only), `algorithmVersion` and,
-   where meaningful, a `range`. The UI shows the range and confidence, and
-   the evidence where it differs.
+   where meaningful, a `range` with its `rangeKind`. The UI shows the
+   range, what kind of range it is, and the confidence, and the evidence
+   where it differs.
 3. **Data quality is explicit.** Every input value carries
    `quality: 'measured' | 'estimated' | 'assumed'` and a `source`.
    Missing data stays `null` with `source: 'missing'`; it is never silently
