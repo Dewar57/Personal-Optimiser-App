@@ -452,12 +452,16 @@ read -rsp 'Access key secret: ' AWS_SECRET_ACCESS_KEY; echo; export AWS_SECRET_A
 read -rsp 'restic password: ' RESTIC_PASSWORD; echo; export RESTIC_PASSWORD
 restic snapshots
 restic restore latest --target ~/poe-drill/cloud
-find ~/poe-drill/cloud -name '*.zip' | sort | tail -n 1
+NEWEST="$(find ~/poe-drill/cloud -name '*.zip' -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2-)"
+echo "$NEWEST"
+ls -lt ~/poe-backups | head -3
 ```
 
-The last line is the newest backup in the cloud. Compare its name with the
-newest in `~/poe-backups` (the desktop copy); both should be from last
-night.
+Paste the `read` lines one at a time and answer each before pasting the
+next: pasted together, the following lines can be taken as the answers.
+`echo "$NEWEST"` is the newest backup in the cloud, by file time (names do
+not sort by date: nightly ones start with `@auto_`). The top line of
+`ls -lt` is the newest desktop copy; both should be the same backup.
 
 **2. Start a fresh PocketBase from it**, the pinned version for the
 desktop (`linux_amd64`), on a port of its own:
@@ -467,13 +471,24 @@ PB_VERSION=0.43.3
 cd ~/poe-drill
 curl -fLO "https://ganigeorgiev.com/meta/pocketbase/pocketbase/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_amd64.zip"
 unzip -o "pocketbase_${PB_VERSION}_linux_amd64.zip" pocketbase
-mkdir pb_data && unzip -q "$(find ~/poe-drill/cloud -name '*.zip' | sort | tail -n 1)" -d pb_data
+mkdir pb_data && unzip -q "$NEWEST" -d pb_data
+ls pb_data   # auxiliary.db  data.db  types.d.ts
 ./pocketbase serve --http=127.0.0.1:8091 --dir=pb_data --automigrate=false
 ```
 
-A backup zip holds the whole `pb_data` folder (records, accounts,
-settings, the applied migrations), so nothing else is needed. Leave this
+A backup zip holds the contents of `pb_data` (records, accounts,
+settings, the applied migrations), unpacked straight into it (checked on a
+real backup, 2026-12-20), so nothing else is needed. Leave this
 terminal open.
+
+Before any real data is on the server (the first drill), make test data
+first: a separate account (users → New record, e.g. `drill@example.com`),
+sign in with it from a private window against the live server, log one
+unmistakable day and a workout, then Settings → Backups → **Initialize new
+backup**, wait 10 minutes and run `sudo poe-backup desktop` and
+`sudo poe-backup cloud` on the Pi. Sign in to the drill server below with
+that account, and delete its records and the account on the live server
+afterwards.
 
 **3. Sign in from a fresh browser profile.** Open a private window (it
 starts with no app data and forgets it when closed), go to the app, Data →
@@ -491,7 +506,7 @@ backup.
 
 | Date | Backup used | Found | Notes |
 | --- | --- | --- | --- |
-| | | | |
+| 2026-12-20 | `pb_backup_personal_optimiser_20261220163043.zip`, from B2 (restic snapshot `9f09890a`); the same file was the newest desktop copy | test account's day (99.9 kg) and workout; 0 conflicts | First drill, test data only (no real data on the server yet). Firefox private window on the desktop, PocketBase 0.43.3 on port 8091. Zip contents unpack straight into `pb_data`. |
 
 **For real, after the Pi's card failed:** new card, parts 1–5 with the same
 Tailscale machine name (so the address stays the same). Before starting the
