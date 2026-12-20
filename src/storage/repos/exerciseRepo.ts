@@ -1,5 +1,5 @@
 import type { PoeDb } from '../db.ts';
-import { ExerciseSchema, type Exercise } from '../schema/strength.ts';
+import { DRAFT_ID, ExerciseSchema, type Exercise } from '../schema/strength.ts';
 import { parseOrThrow, ValidationError } from '../validation.ts';
 
 export interface ExerciseRepo {
@@ -9,7 +9,7 @@ export interface ExerciseRepo {
   /** Validates, checks the name is unique (case-insensitive), inserts or replaces. */
   put(exercise: Exercise): Promise<void>;
   setArchived(id: string, archived: boolean): Promise<void>;
-  /** Deletes an exercise no workout uses; a used one can only be archived. */
+  /** Deletes an exercise no workout, routine or workout in progress uses; a used one can only be archived. */
   delete(id: string): Promise<void>;
 }
 
@@ -36,15 +36,30 @@ export function createExerciseRepo(db: PoeDb): ExerciseRepo {
       if (updated === 0) throw new ValidationError('Exercise', [{ path: 'id', message: `no exercise ${id}` }]);
     },
     delete: async (id) => {
-      await db.transaction('rw', db.exercises, db.workouts, async () => {
-        const uses = await db.workouts.filter((w) => w.entries.some((e) => e.exerciseId === id)).count();
-        if (uses > 0) {
+      await db.transaction('rw', [db.exercises, db.workouts, db.routines, db.drafts], async () => {
+        const uses = (list: readonly { exerciseId: string }[]) => list.some((e) => e.exerciseId === id);
+        const workouts = await db.workouts.filter((w) => uses(w.entries)).count();
+        const routines = await db.routines.filter((r) => uses(r.items)).count();
+        const draft = await db.drafts.get(DRAFT_ID);
+        const users = [
+          ...(workouts > 0 ? [`${workouts} workout${workouts === 1 ? '' : 's'}`] : []),
+          ...(routines > 0 ? [`${routines} routine${routines === 1 ? '' : 's'}`] : []),
+          ...(draft !== undefined && uses(draft.entries) ? ['the workout in progress'] : []),
+        ];
+        if (users.length > 0) {
+          // A routine or draft naming a missing exercise would make the JSON
+          // backup fail to import and the draft impossible to finish.
           throw new ValidationError('Exercise', [
-            { path: 'id', message: `used by ${uses} workout${uses === 1 ? '' : 's'}; archive it instead` },
+            { path: 'id', message: `used by ${listOf(users)}; archive it instead` },
           ]);
         }
         await db.exercises.delete(id);
       });
     },
   };
+}
+
+/** "a", "a and b", "a, b and c". */
+function listOf(items: readonly string[]): string {
+  return items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1) ?? ''}`;
 }
