@@ -4,7 +4,7 @@ Sources for nutrition targets (`nutrition-targets-v1`, D13, D15), the energy
 engine, goal presets, the food log and planner (D24, D25), and the caffeine
 and supplement rules (D16, D17). Levels follow `README.md`. Citations were
 verified on 2026-12-16 against PubMed or Crossref, and the sources for the
-adaptive TDEE estimate (dejonge-2007 to hall-2008) on 2026-12-20. "Read"
+adaptive TDEE estimate (dejonge-2007 to seale-1997) on 2026-12-20. "Read"
 says how far each one was read; unless stated, the abstract.
 
 ## Summary: what the app does with it
@@ -18,7 +18,7 @@ says how far each one was read; unless stated, the abstract.
 | Meals per day | No meal-count rule; user preference | moderate | schoenfeld-2015-meals |
 | Time-restricted eating | Not offered or recommended | low | lowe-2020, moro-2016 |
 | Weight forecasts | No linear forecast from a deficit; 7700 kcal/kg stays `assumed`, used only for short-term trend → TDEE | moderate | hall-2011 |
-| Adaptive TDEE estimate | TDEE = trend intake minus the trend-weight change over 7 records × 7700 kcal/kg (`legacy-ewma-v0`); confidence `low` below 28 records. No study validates this method. Intake-balance studies (doubly labelled water plus body composition) and a weight-only model support the energy-balance identity for groups, but miss individuals by hundreds of kcal/day; self-logged intake is mostly under-reported and varies widely; 7700 kcal/kg overstates the energy per kg lost in people with less body fat. Daily weights over more than 28 days are needed for a 95 % CI under 300 kcal/day, which backs the 28-record confidence rule; the 7-record lookback is shorter | low | dejonge-2007, heymsfield-2017, sanghvi-2015, hall-chow-2011, burrows-2019, lichtman-1992, hall-2008 |
+| Adaptive TDEE estimate | TDEE = trend intake minus the trend-weight change over 7 records × 7700 kcal/kg (`legacy-ewma-v0`); confidence `low` below 28 records. No study validates this method. The closest test, recorded intake plus measured change in energy stores over 28 days in 21 adults, came out 6–14 % below doubly labelled water, too inconsistent for the authors to judge absolute expenditure. Intake-balance studies (doubly labelled water plus body composition) and a weight-only model support the energy-balance identity for groups, but miss individuals by hundreds of kcal/day; self-logged intake is mostly under-reported (diet records about 22 % below measured intake) and varies widely; 7700 kcal/kg overstates the energy per kg lost in people with less body fat. Daily weights over more than 28 days are needed for a 95 % CI under 300 kcal/day, which backs the 28-record confidence rule; the 7-record lookback is shorter | low | dejonge-2007, heymsfield-2017, sanghvi-2015, hall-chow-2011, burrows-2019, lichtman-1992, hall-2008, warwick-1996, seale-1997 |
 | Metabolic adaptation | Expect TDEE to drift down in a deficit; the adaptive estimate tracks it | low | trexler-2014 |
 | Starting estimate | If an equation seeds TDEE before weight data exist: Mifflin–St Jeor, shown with a ±10 % band | moderate | frankenfield-2005 |
 | Goal-rate presets | Cut about 0.5–1 % body weight per week (default nearer 0.7 %); bulk about 0.25–0.5 % per week | low | garthe-2011, helms-2014-jissn, iraki-2019, slater-2019 |
@@ -168,6 +168,20 @@ says how far each one was read; unless stated, the abstract.
 - Found: The energy per kg lost rises with initial body fat. The 3500 kcal/lb rule (≈ 7700 kcal/kg) roughly fits obese people with more than 30 kg of fat and overstates the deficit per kg for people with less fat.
 - Supports: 7700 kcal/kg stays `assumed`; in a lean user it overstates the kcal behind a trend-weight change, so the TDEE correction is too large.
 - Level: low (model). Read: abstract.
+
+### warwick-1996
+- Warwick PM, Baines J. Energy expenditure in free-living smokers and nonsmokers: comparison between factorial, intake-balance, and doubly labeled water measures. *Am J Clin Nutr* 1996;63(1):15-21. doi:10.1093/ajcn/63.1.15. PMID 8604664.
+- Type: Method comparison, 21 free-living adults (11 smokers, 10 non-smokers).
+- Found: Expenditure from recorded dietary intake plus the change in energy stores over 28 days (intake balance) was below doubly labelled water (8–12 days) by 13.8 ± 12.6 % in smokers (significant) and 6.2 ± 16.0 % in non-smokers (not significant). The authors say the discrepancies preclude conclusions about absolute expenditure.
+- Supports: the closest published test of the app's method (recorded intake plus stores change); it ran low and varied widely between people. Energy stores were measured, not taken from a scale trend.
+- Level: low (small study, method agreement inconsistent). Read: abstract.
+
+### seale-1997
+- Seale JL, Rumpler WV. Comparison of energy expenditure measurements by diet records, energy intake balance, doubly labeled water and room calorimetry. *Eur J Clin Nutr* 1997;51(12):856-63. doi:10.1038/sj.ejcn.1600498. PMID 9426361.
+- Type: Cross-sectional method comparison, adults (sample size not given in the abstract).
+- Found: Seven-day self-reported diet records gave intake 22 % below metabolizable intake balance and 23 % below doubly labelled water. Intake balance from metabolizable energy intake (not the diet records) matched doubly labelled water (0.3 % apart).
+- Supports: the energy-balance identity holds when intake is not self-reported; self-recorded intake is too low by about a fifth, so a TDEE built on it runs low by the same amount.
+- Level: low for the app's method (the balance arm did not use self-logged intake). Read: abstract.
 
 ### trexler-2014
 - Trexler ET, Smith-Ryan AE, Norton LE. Metabolic adaptation to weight loss: implications for the athlete. *J Int Soc Sports Nutr* 2014;11(1):7. doi:10.1186/1550-2783-11-7. PMID 24571926.
