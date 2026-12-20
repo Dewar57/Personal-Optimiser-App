@@ -56,7 +56,7 @@ describe('estimateEnergyLegacyV0', () => {
     );
     const tdees = series.flatMap((p) => (p.tdee ? [p.tdee] : []));
     expect(tdees.length).toBeGreaterThan(0);
-    expect(new Set(tdees.map((t) => t.evidence))).toEqual(new Set(['moderate']));
+    expect(new Set(tdees.map((t) => t.evidence))).toEqual(new Set(['low']));
     expect(tdees[0]?.confidence).toBe('low');
   });
 

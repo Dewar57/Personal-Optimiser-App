@@ -28,7 +28,7 @@ used only to find studies and are cited in the registers.
 | Protein safety | No upper warning for healthy users; kidney-disease note | moderate |
 | Meals and timing | User's meals per day; no timing rule; no per-meal cap | moderate |
 | Time-restricted eating | Not offered | low |
-| TDEE and forecasts | Adaptive estimate from the weight trend; no linear forecast; 7700 kcal/kg stays `assumed` | moderate |
+| TDEE and forecasts | Adaptive estimate from logged intake and the weight trend: no study validates the method, and logged intake and 7700 kcal/kg add error; no linear forecast; 7700 kcal/kg stays `assumed` | low (TDEE estimate); moderate (no linear forecast) |
 | Starting estimate | Mifflin–St Jeor ± 10 % before weight data exist | moderate |
 | Goal rates | Cut about 0.5–1 %/wk (default near 0.7); bulk 0.25–0.5 %/wk | low |
 | Fat floor | Nutritional constraint, no hormone claim | low |

@@ -28,7 +28,7 @@ const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, today);
 describe('TdeeHeadline', () => {
   it('shows the estimate with confidence, evidence and basis, and says there is no range', () => {
     render(<TdeeHeadline tdee={view.current} records={view.series.length} />);
-    expect(screen.getByText(/confidence moderate · evidence moderate/)).toBeTruthy();
+    expect(screen.getByText(/confidence moderate · evidence low/)).toBeTruthy();
     expect(screen.getByText(/56 records/)).toBeTruthy();
     expect(screen.getByText(/point estimate/)).toBeTruthy();
   });
