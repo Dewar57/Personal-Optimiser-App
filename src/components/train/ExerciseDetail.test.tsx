@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { e1rmSeries } from '../../engines/strength/index.ts';
+import { E1RM_VALIDATED_EXERCISE_IDS, e1rmSeries } from '../../engines/strength/index.ts';
 import { DEFAULT_STRENGTH_SETTINGS } from '../../storage/schema/settings.ts';
 import type { Exercise, Workout } from '../../storage/schema/strength.ts';
 import { ExerciseDetail } from './ExerciseDetail.tsx';
@@ -11,15 +11,17 @@ import { VolumeTable } from './VolumeTable.tsx';
 afterEach(cleanup);
 
 const bench: Exercise = {
-  id: 'bench',
-  name: 'Bench press',
+  id: 'seed-barbell-bench-press',
+  name: 'Barbell bench press',
   loadType: 'external',
   muscles: { direct: ['chest'], indirect: ['triceps'] },
   archived: false,
-  origin: 'user',
+  origin: 'seed',
   schemaVersion: 1,
 };
-const dip: Exercise = { ...bench, id: 'dip', name: 'Assisted dip', loadType: 'assisted' };
+const dip: Exercise = { ...bench, id: 'dip', name: 'Assisted dip', loadType: 'assisted', origin: 'user' };
+/** A bench press the owner made: same name, not a seed id, so extended (review-fixes Q1). */
+const ownBench: Exercise = { ...bench, id: 'own-bench', origin: 'user' };
 
 const w = (id: string, date: string, exerciseId: string, sets: [number, number, number | null][]): Workout => ({
   id,
@@ -41,16 +43,16 @@ const w = (id: string, date: string, exerciseId: string, sets: [number, number, 
 });
 
 const workouts = [
-  w('a', '2026-12-01', 'bench', [[80, 8, 2], [80, 8, 1]]),
-  w('b', '2026-12-08', 'bench', [[85, 6, null]]),
-  w('c', '2026-12-15', 'bench', [[82.5, 8, 2]]),
+  w('a', '2026-12-01', bench.id, [[80, 8, 2], [80, 8, 1]]),
+  w('b', '2026-12-08', bench.id, [[85, 6, null]]),
+  w('c', '2026-12-15', bench.id, [[82.5, 8, 2]]),
   w('d', '2026-12-15', 'dip', [[30, 8, 2]]),
   w('e', '2026-12-16', 'dip', [[25, 8, 2]]),
 ];
 
 describe('e1RM rows', () => {
   it('one row per session with range and set, lower bounds kept', () => {
-    const rows = e1rmRows(e1rmSeries(workouts, 'bench', 'external'));
+    const rows = e1rmRows(e1rmSeries(workouts, bench.id, 'external', E1RM_VALIDATED_EXERCISE_IDS));
     expect(rows.map((r) => [r.date, r.isLowerBound, r.setText])).toEqual([
       ['2026-12-01', false, '80 kg × 8 @ RIR 2'],
       ['2026-12-08', true, '85 kg × 6 @ no effort logged'],
@@ -68,10 +70,21 @@ describe('ExerciseDetail', () => {
     render(<ExerciseDetail exercise={bench} workouts={workouts} today="2026-12-16" />);
     expect(screen.getByText('Progressing')).toBeTruthy();
     expect(screen.getByText(/Evidence: low; stall-v1/)).toBeTruthy();
-    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/range .* kg.*confidence moderate.*e1rm-v1/);
+    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/range .* kg.*confidence moderate.*e1rm-v2/);
     const table = screen.getByText('Show as table').closest('details');
     const cells = table ? within(table).getAllByRole('cell').map((c) => c.textContent) : [];
     expect(cells).toContain('≥ 102.0');
+    expect(cells).toContain('moderate');
+  });
+
+  it('a lift the equations were not validated on shows low confidence, same values', () => {
+    const own = workouts.map((x) => ({ ...x, entries: x.entries.map((e) => ({ ...e, exerciseId: e.exerciseId === bench.id ? ownBench.id : e.exerciseId })) }));
+    render(<ExerciseDetail exercise={ownBench} workouts={own} today="2026-12-16" />);
+    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/confidence low.*e1rm-v2/);
+    const table = screen.getByText('Show as table').closest('details');
+    const cells = table ? within(table).getAllByRole('cell').map((c) => c.textContent) : [];
+    expect(cells).toContain('≥ 102.0');
+    expect(cells).not.toContain('moderate');
   });
 
   it('assisted: no e1RM; records rank less assistance first', () => {

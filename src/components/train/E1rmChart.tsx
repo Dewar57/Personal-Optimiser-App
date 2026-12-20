@@ -20,7 +20,7 @@ function E1rmDot({ cx, cy, payload }: DotProps) {
   );
 }
 
-/** Best e1RM per session with its range band (e1rm-v1). Default export for lazy loading. */
+/** Best e1RM per session with its range band (e1RM engine). Default export for lazy loading. */
 export default function E1rmChart({ rows }: { rows: E1rmRow[] }) {
   const lowerBounds = rows.filter((r) => r.isLowerBound).length;
   return (

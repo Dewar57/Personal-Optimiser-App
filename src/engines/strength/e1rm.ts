@@ -1,10 +1,10 @@
-// Estimated one-repetition maximum, `e1rm-v1` (M3b plan §2; evidence register
-// docs/evidence/strength.md). Pure: inputs in, Estimate out.
+// Estimated one-repetition maximum, `e1rm-v2` (M3b plan §2, review-fixes plan
+// §3; evidence register docs/evidence/strength.md). Pure: inputs in, Estimate out.
 import type { Confidence, Estimate } from '../../types/quality.ts';
 import type { Effort, LoadType, SetType } from '../../types/strength.ts';
 import { rirFromEffort } from './effort.ts';
 
-export const E1RM_ALGORITHM_VERSION = 'e1rm-v1';
+export const E1RM_ALGORITHM_VERSION = 'e1rm-v2';
 
 /** Reps to failure up to which estimates can be moderate (reynolds-2006). */
 export const E1RM_MODERATE_MAX_RTF = 10;
@@ -16,6 +16,28 @@ export const E1RM_MAX_RTF = 15;
 export const E1RM_RIR_ERROR_REPS = 1;
 /** Range span above a lower bound when RIR is not known, in reps (convention). */
 export const E1RM_LOWER_BOUND_SPAN_REPS = 3;
+
+/**
+ * Exercises the equations were validated on (reynolds-2006: bench and leg
+ * press), by seed id. Strict (review-fixes plan Q1): incline and dumbbell
+ * bench are not included, and exercises the owner creates never are.
+ */
+export const E1RM_VALIDATED_EXERCISE_IDS: ReadonlySet<string> = new Set(['seed-barbell-bench-press', 'seed-leg-press']);
+
+/** Whether the e1RM equations were validated on the exercise or are extended to it. */
+export type E1rmValidation = 'validated' | 'extended';
+
+/** The validation class of an exercise; `validatedIds` is config (E1RM_VALIDATED_EXERCISE_IDS). */
+export const e1rmValidation = (exerciseId: string, validatedIds: ReadonlySet<string>): E1rmValidation =>
+  validatedIds.has(exerciseId) ? 'validated' : 'extended';
+
+/** Highest confidence an estimate can have for each class (reynolds-2006 entry). */
+export const E1RM_VALIDATION_CAP: Record<E1rmValidation, Confidence> = { validated: 'moderate', extended: 'low' };
+
+const VALIDATION_TEXT: Record<E1rmValidation, string> = {
+  validated: 'Equations validated on bench and leg press; this is one of them.',
+  extended: 'Equations validated on bench and leg press; this lift is an extension, so confidence is at most low.',
+};
 
 export interface E1rmSetInput {
   type: SetType;
@@ -41,9 +63,10 @@ export const brzycki = (loadKg: number, repsToFailure: number): number =>
 const both = (loadKg: number, rtf: number): number[] => [epley(loadKg, rtf), brzycki(loadKg, rtf)];
 const fmt = (n: number): string => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
-const CAVEAT = 'Equations validated on bench and leg press only.';
+const RANK: Record<Confidence, number> = { unknown: 0, low: 1, moderate: 2, high: 3 };
+const lower = (a: Confidence, b: Confidence): Confidence => (RANK[a] <= RANK[b] ? a : b);
 
-export function estimateE1rm(set: E1rmSetInput, loadType: LoadType): E1rmResult {
+export function estimateE1rm(set: E1rmSetInput, loadType: LoadType, validation: E1rmValidation): E1rmResult {
   if (set.type !== 'working') return { estimate: null, reason: 'warmupOrDrop' };
   if (loadType !== 'external') return { estimate: null, reason: 'loadType' };
   if (set.reps < 1) return { estimate: null, reason: 'noReps' };
@@ -58,7 +81,8 @@ export function estimateE1rm(set: E1rmSetInput, loadType: LoadType): E1rmResult 
   const value = epley(set.loadKg, rtf);
   let low: number[];
   let high: number[];
-  let confidence: Confidence;
+  /** Confidence from the set alone: reps to failure and RIR. */
+  let setConfidence: Confidence;
   let basis: string;
   if (known) {
     // Cannot have had fewer reps in reserve than none.
@@ -69,22 +93,25 @@ export function estimateE1rm(set: E1rmSetInput, loadType: LoadType): E1rmResult 
     const reasons: string[] = [];
     if (rtf > E1RM_MODERATE_MAX_RTF) reasons.push(`more than ${E1RM_MODERATE_MAX_RTF} reps to failure`);
     if (rir > E1RM_MODERATE_MAX_RIR) reasons.push(`RIR above ${E1RM_MODERATE_MAX_RIR} is hard to judge`);
-    confidence = reasons.length === 0 ? 'moderate' : 'low';
+    setConfidence = reasons.length === 0 ? 'moderate' : 'low';
     basis =
       `Epley at ${fmt(rtf)} reps to failure (${set.reps} reps + ${fmt(rir)} RIR); ` +
-      `range: Epley and Brzycki at ${fmt(lowRtf)}–${fmt(highRtf)} reps. ` +
-      (reasons.length > 0 ? `Low: ${reasons.join('; ')}. ` : '') +
-      CAVEAT;
+      `range: Epley and Brzycki at ${fmt(lowRtf)}–${fmt(highRtf)} reps.` +
+      (reasons.length > 0 ? ` Low: ${reasons.join('; ')}.` : '');
   } else {
     low = both(set.loadKg, rtf);
     high = both(set.loadKg, rtf + E1RM_LOWER_BOUND_SPAN_REPS);
-    confidence = 'low';
+    setConfidence = 'low';
     const why =
       reading.kind === 'unknown'
         ? `${set.reps} reps, RIR not logged`
         : `${set.reps} reps at RPE ${fmt(10 - rir)} or less, so at least ${fmt(rir)} RIR`;
-    basis = `Lower bound: ${why}. Epley at ${fmt(rtf)} reps to failure. ${CAVEAT}`;
+    basis = `Lower bound: ${why}. Epley at ${fmt(rtf)} reps to failure.`;
   }
+  // The validation rule caps confidence here (e1rm-v2); review-fixes plan
+  // commit 7 moves it into the separate `evidence` field.
+  const confidence = lower(setConfidence, E1RM_VALIDATION_CAP[validation]);
+  basis = `${basis} ${VALIDATION_TEXT[validation]}`;
 
   return {
     estimate: {
@@ -100,8 +127,6 @@ export function estimateE1rm(set: E1rmSetInput, loadType: LoadType): E1rmResult 
   };
 }
 
-const RANK: Record<Confidence, number> = { unknown: 0, low: 1, moderate: 2, high: 3 };
-
 /** Orders estimates: higher confidence first, then higher value. */
 export function compareE1rm(a: Estimate<number>, b: Estimate<number>): number {
   return RANK[b.confidence] - RANK[a.confidence] || b.value - a.value;
@@ -111,10 +136,11 @@ export function compareE1rm(a: Estimate<number>, b: Estimate<number>): number {
 export function bestE1rm(
   sets: readonly E1rmSetInput[],
   loadType: LoadType,
+  validation: E1rmValidation,
 ): { setIndex: number; estimate: Estimate<number>; isLowerBound: boolean } | null {
   let best: { setIndex: number; estimate: Estimate<number>; isLowerBound: boolean } | null = null;
   sets.forEach((set, setIndex) => {
-    const r = estimateE1rm(set, loadType);
+    const r = estimateE1rm(set, loadType, validation);
     if (r.estimate === null) return;
     if (best === null || compareE1rm(r.estimate, best.estimate) < 0) {
       best = { setIndex, estimate: r.estimate, isLowerBound: r.isLowerBound };

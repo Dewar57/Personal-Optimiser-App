@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { E1RM_VALIDATED_EXERCISE_IDS } from '../../engines/strength/e1rm.ts';
 import { freshDb } from '../../test/db.ts';
 import { MUSCLE_GROUPS } from '../../types/strength.ts';
 import { createExerciseRepo } from '../repos/exerciseRepo.ts';
@@ -14,6 +15,11 @@ describe('seed exercise library', () => {
   it('trains every muscle group directly at least once', () => {
     const direct = new Set(SEED_EXERCISES.flatMap((e) => e.muscles.direct));
     expect(MUSCLE_GROUPS.filter((m) => !direct.has(m))).toEqual([]);
+  });
+
+  it('has every exercise the e1RM equations count as validated (e1rm-v2)', () => {
+    const ids = new Set(SEED_EXERCISES.map((e) => e.id));
+    expect([...E1RM_VALIDATED_EXERCISE_IDS].filter((id) => !ids.has(id))).toEqual([]);
   });
 
   it('derives stable ids from names', () => {

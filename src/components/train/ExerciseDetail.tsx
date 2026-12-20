@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { e1rmSeries, exerciseRecords, progressFlag } from '../../engines/strength/index.ts';
+import { E1RM_VALIDATED_EXERCISE_IDS, e1rmSeries, exerciseRecords, progressFlag } from '../../engines/strength/index.ts';
 import type { Exercise, Workout } from '../../storage/schema/strength.ts';
 import { e1rmRows } from './exerciseData.ts';
 import { LOAD_TYPE_LABELS, loadText, MUSCLE_LABELS } from './labels.ts';
@@ -25,9 +25,9 @@ export function ExerciseDetail({ exercise, workouts, today }: Props) {
   }
   const { id, loadType } = exercise;
   const used = workouts.filter((w) => w.entries.some((e) => e.exerciseId === id));
-  const rows = e1rmRows(e1rmSeries(used, id, loadType));
-  const records = exerciseRecords(used, id, loadType);
-  const flag = progressFlag(used, id, loadType, today);
+  const rows = e1rmRows(e1rmSeries(used, id, loadType, E1RM_VALIDATED_EXERCISE_IDS));
+  const records = exerciseRecords(used, id, loadType, E1RM_VALIDATED_EXERCISE_IDS);
+  const flag = progressFlag(used, id, loadType, today, E1RM_VALIDATED_EXERCISE_IDS);
   const best = records.bestE1rm;
 
   return (

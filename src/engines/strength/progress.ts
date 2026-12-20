@@ -33,12 +33,16 @@ const KIND_TEXT: Record<PrKind, string> = { e1rm: 'e1RM', loadAtReps: 'load at r
  * Progressing: a record was beaten in the last `windowWeeks` (e1RM, load at
  * a rep count, or reps at a load). Flat: at least `minSessions` sessions in
  * the window and no record beaten. Otherwise not enough data.
+ * `validatedIds` is the e1RM validation config (E1RM_VALIDATED_EXERCISE_IDS);
+ * it does not change which records count, since all sets of one exercise
+ * share one class.
  */
 export function progressFlag(
   workouts: readonly RecordWorkoutInput[],
   exerciseId: string,
   loadType: LoadType,
   today: string,
+  validatedIds: ReadonlySet<string>,
   config: ProgressConfig = DEFAULT_PROGRESS_CONFIG,
 ): ProgressFlag {
   const windowStart = addDays(today, -7 * config.windowWeeks + 1);
@@ -46,7 +50,7 @@ export function progressFlag(
   const sessionsInWindow = past.filter(
     (w) => w.date >= windowStart && w.entries.some((e) => e.exerciseId === exerciseId && e.sets.some((s) => s.type !== 'warmup')),
   ).length;
-  const recent = exerciseRecords(past, exerciseId, loadType).events.filter((e) => e.date >= windowStart);
+  const recent = exerciseRecords(past, exerciseId, loadType, validatedIds).events.filter((e) => e.date >= windowStart);
   const window = `${sessionsInWindow} session${sessionsInWindow === 1 ? '' : 's'} in ${config.windowWeeks} weeks`;
 
   let status: ProgressStatus;

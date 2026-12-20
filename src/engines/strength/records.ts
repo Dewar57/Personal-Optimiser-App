@@ -2,7 +2,7 @@
 // was logged, so no evidence level applies; e1RM records carry their Estimate.
 import type { Confidence, Estimate } from '../../types/quality.ts';
 import type { LoadType } from '../../types/strength.ts';
-import { bestE1rm, type E1rmSetInput } from './e1rm.ts';
+import { bestE1rm, e1rmValidation, type E1rmSetInput } from './e1rm.ts';
 
 export interface RecordWorkoutInput {
   id: string;
@@ -50,11 +50,14 @@ const RANK: Record<Confidence, number> = { unknown: 0, low: 1, moderate: 2, high
 const chronological = (a: RecordWorkoutInput, b: RecordWorkoutInput): number =>
   a.date.localeCompare(b.date) || (a.startTime ?? '').localeCompare(b.startTime ?? '');
 
+/** `validatedIds` is the e1RM validation config (E1RM_VALIDATED_EXERCISE_IDS). */
 export function exerciseRecords(
   workouts: readonly RecordWorkoutInput[],
   exerciseId: string,
   loadType: LoadType,
+  validatedIds: ReadonlySet<string>,
 ): ExerciseRecords {
+  const validation = e1rmValidation(exerciseId, validatedIds);
   /** True when load `a` beats load `b` for this load type. */
   const betterLoad = (a: number, b: number): boolean => (loadType === 'assisted' ? a < b : a > b);
   const loadAtReps = new Map<number, LoggedRecord>();
@@ -94,7 +97,7 @@ export function exerciseRecords(
       if (before === undefined || s.reps > before.reps) repsAtLoad.set(loadKg, at(s));
     }
 
-    const top = bestE1rm(sets, loadType);
+    const top = bestE1rm(sets, loadType, validation);
     if (top !== null) {
       const s = sets[top.setIndex] as E1rmSetInput;
       const rankNew = RANK[top.estimate.confidence];
