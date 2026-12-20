@@ -42,7 +42,9 @@ Next (2026-12-20): the review fixes, `docs/plans/2026-12-20-review-fixes.md`.
 Commits 2–5 (docs and CI) come before M3d; commits 6–9 (e1RM confidence
 by exercise, evidence separate from confidence, range kinds, evidence
 audit) come before M4. Commit 5 (server tests in CI) waits for the SHA-256
-pin. Then M3d (`docs/plans/2026-12-18-m3d.md`).
+pin. Then M3d (`docs/plans/2026-12-18-m3d.md`). The evidence audit
+(commit 9, 2026-12-20) found twelve mismatches (plan §9) and added fix
+commits 11–22; proposed to land before M4 like commits 6–9 (Kuba to confirm).
 
 ## Overview
 
