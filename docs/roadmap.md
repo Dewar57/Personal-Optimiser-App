@@ -23,6 +23,13 @@ Done: M0–M3c (energy engine at legacy parity, storage and imports, daily log
 and Energy UI, strength engine, workout logger with routines, supersets,
 rest timer and Hevy CSV import). Live on GitHub Pages.
 
+In review (2026-12-20): M3s, all commits in PR #14 (sync client, conflicts,
+Sync section, backup script and restore drill, demo note
+`docs/plans/2026-12-20-m3s-demo.md`). Before using it with real data: run
+the server and Playwright sync tests against PocketBase 0.43.3, then the
+restore drill (demo note, *Not checked yet*). The commit table in
+`docs/plans/2026-12-19-m3s-sync.md` §9 is the source of truth.
+
 ## Overview
 
 | Order | Milestone | Theme | Size |
@@ -59,8 +66,9 @@ its tables are synced.
 
 Done on 2026-12-19: the Pi setup guide (`server/README.md`, parts 1–5:
 Raspberry Pi OS, Tailscale, PocketBase as a service, `tailscale serve`) and
-the probe for the spike (Data → Sync server check). Next: Kuba sets up the
-Pi and runs the check on each browser (plan §12).
+the probe for the spike (Data → Sync server check). The spike passed on
+Kuba's devices the same day (plan §12), so the app stays on GitHub Pages.
+Commit 3 (sync tables, schema v4) done on 2026-12-20. Next: commit 4.
 
 ## M3d — Food log (after M3s; plan approved 2026-12-19, D32)
 

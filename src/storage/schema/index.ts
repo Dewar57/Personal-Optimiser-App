@@ -41,3 +41,18 @@ export {
   type WorkoutDraft,
   type WorkoutEntry,
 } from './strength.ts';
+export {
+  CONFLICT_REASONS,
+  OutboxItemSchema,
+  SYNC_STATE_ID,
+  SYNCED_TABLES,
+  SyncConflictSchema,
+  SyncedTableSchema,
+  SyncMetaSchema,
+  SyncStateSchema,
+  type OutboxItem,
+  type SyncConflict,
+  type SyncedTable,
+  type SyncMeta,
+  type SyncState,
+} from './sync.ts';
