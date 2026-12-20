@@ -1,0 +1,60 @@
+import { expect, test, type Page } from '@playwright/test';
+import { createUser, ensurePocketBase, PB_VERSION, startPocketBase, type RunningPocketBase } from '../server/test/pocketbase.ts';
+
+// M3s plan §8: sign in against the pinned PocketBase (server/pb_migrations),
+// log a day offline, go online, sync; a second browser context sees it.
+// Downloads PocketBase on first use (server/test/pocketbase.ts).
+
+const EMAIL = 'kuba@example.com';
+const PASSWORD = 'correct horse battery';
+let pb: RunningPocketBase | undefined;
+
+test.beforeAll(async () => {
+  try {
+    await ensurePocketBase();
+  } catch (error) {
+    test.skip(true, `PocketBase ${PB_VERSION} not available (download blocked?): ${String(error)}`);
+  }
+  pb = await startPocketBase({ origins: 'http://localhost:4173', settings: { batch: { enabled: true, maxRequests: 50 } } });
+  await createUser(pb, EMAIL, PASSWORD);
+});
+
+test.afterAll(async () => {
+  await pb?.stop();
+});
+
+async function signIn(page: Page) {
+  if (pb === undefined) throw new Error('PocketBase did not start');
+  await page.goto('/#/data');
+  await page.getByLabel('Server address').fill(pb.url);
+  await page.getByLabel('Email').fill(EMAIL);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByText(/^Synced:/)).toBeVisible();
+  await expect(page.getByText('· synced')).toBeVisible();
+}
+
+test('a day logged offline reaches a second device after sync', async ({ page, context, browser }) => {
+  await signIn(page);
+
+  await context.setOffline(true);
+  await page.goto('/#/log');
+  await page.getByLabel(/Weight/).fill('80.4');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText(/^Saved \d{4}-\d\d-\d\d/)).toBeVisible();
+  // The sync 5 s after the write fails offline; the change stays queued.
+  await expect(page.getByText('· offline')).toBeVisible({ timeout: 15_000 });
+
+  await context.setOffline(false);
+  await page.goto('/#/data');
+  await page.getByRole('button', { name: 'Sync now' }).click();
+  await expect(page.getByText('Synced: received 0 changes, sent 1 change.')).toBeVisible();
+  await expect(page.getByText('· synced')).toBeVisible();
+
+  const second = await browser.newContext();
+  const other = await second.newPage();
+  await signIn(other);
+  await other.goto('/#/log');
+  await expect(other.getByLabel(/Weight/)).toHaveValue('80.4');
+  await second.close();
+});

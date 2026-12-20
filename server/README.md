@@ -504,8 +504,17 @@ what changed after the backup.
 1. Read the changelog for every version between the pinned one and the new
    one (link on pocketbase.io/docs). Look for breaking changes to rules,
    migrations and the API.
-2. In the admin screen, **Settings → Backups → Initialize new backup**.
-3. Then on the Pi, with the new version number in the first line:
+2. On the desktop, in the repo: set `PB_VERSION` and the four zip SHA-256
+   values in `server/test/pocketbase.ts` to the new version, then run the
+   server tests against it (they download it once; see below). Upgrade the
+   Pi only when they pass.
+
+```bash
+npm run test:server
+```
+
+3. In the admin screen, **Settings → Backups → Initialize new backup**.
+4. Then on the Pi, with the new version number in the first line:
 
 ```bash
 PB_VERSION=0.43.4   # example: the version you upgrade to
@@ -517,7 +526,16 @@ sudo systemctl start pocketbase
 curl -s http://127.0.0.1:8090/api/health
 ```
 
-4. Update the pinned version at the top of part 3 in this file.
+5. Update the pinned version at the top of part 3 in this file.
+
+The server tests (`server/test/`) start a throwaway PocketBase on
+127.0.0.1 with this repo's migrations and check the rules: sign-up off,
+each account sees only its own records, older updates refused, batches
+all-or-nothing; then two app databases sync through it. `npm run e2e` also
+signs in through the real Sync section against it. Both need the pinned
+zip's SHA-256 in `server/test/pocketbase.ts`, or `POCKETBASE_BIN` set to a
+binary of the pinned version you already checked; without either, the
+Playwright sync test is skipped.
 
 ## 10. Moving to another machine
 
