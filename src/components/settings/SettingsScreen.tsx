@@ -12,10 +12,25 @@ import { buildSettings, CONFIG_FIELDS, formFromSettings, isCustom, resetOverride
 
 const fieldStyle = { display: 'block', margin: '0.5rem 0' } as const;
 
-function goalLabel(offsetKcal: number, energyDensity: number): string {
-  if (offsetKcal === 0) return 'Maintain (0 kcal/day)';
-  const kg = Math.abs(approxWeeklyChangeKg(offsetKcal, energyDensity).value);
-  return `${offsetKcal < 0 ? 'Lose' : 'Gain'} ≈ ${kg.toFixed(2)} kg/week (${fmtSigned(offsetKcal)} kcal/day)`;
+/** Preset label in kcal/day, the value the target uses (review-fixes plan §9 F1). */
+function goalLabel(offsetKcal: number): string {
+  if (offsetKcal === 0) return 'Maintain: 0 kcal/day';
+  return `${offsetKcal < 0 ? 'Lose' : 'Gain'}: ${fmtSigned(offsetKcal)} kcal/day`;
+}
+
+/**
+ * Secondary note for the chosen goal: the kg/week figure with its basis and evidence (and
+ * confidence where it differs), never a bare number.
+ */
+function GoalWeightNote({ offsetKcal, energyDensity }: { offsetKcal: number; energyDensity: number }) {
+  if (offsetKcal === 0) return null;
+  const e = approxWeeklyChangeKg(offsetKcal, energyDensity);
+  return (
+    <p className="muted">
+      ≈ {Math.abs(e.value).toFixed(2)} kg/week {e.value < 0 ? 'loss' : 'gain'} at {e.basis}. Evidence {e.evidence}
+      {e.confidence === e.evidence ? '' : ` · confidence ${e.confidence}`}. The trend chart is the better guide.
+    </p>
+  );
 }
 
 interface EditorProps {
@@ -80,15 +95,12 @@ function Editor({ settings, onSave }: EditorProps) {
         >
           {goals.map((g) => (
             <option key={g} value={g}>
-              {goalLabel(g, energyDensity)}
+              {goalLabel(g)}
             </option>
           ))}
         </select>
       </label>
-      <p className="muted">
-        The kg per week figures assume {energyDensity} kcal per kg of body weight. That is an approximation: real
-        change also depends on water, glycogen and adaptation, so the trend chart is the better guide.
-      </p>
+      <GoalWeightNote offsetKcal={form.goalOffsetKcal} energyDensity={energyDensity} />
 
       <h3>Protein</h3>
       <fieldset style={{ border: 'none', padding: 0 }}>

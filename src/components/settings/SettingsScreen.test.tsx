@@ -19,17 +19,34 @@ async function setup(stored = DEFAULT_ENERGY_SETTINGS) {
 }
 
 describe('SettingsScreen', () => {
-  it('labels goal presets with approximate kg per week and saves the choice', async () => {
+  it('labels goal presets in kcal/day and saves the choice', async () => {
     const { repo, user } = await setup();
     const select = screen.getByRole('combobox', { name: /Daily target relative to TDEE/ });
-    expect(screen.getByRole('option', { name: 'Lose ≈ 0.50 kg/week (−550 kcal/day)' })).toBeTruthy();
-    expect(screen.getByRole('option', { name: 'Gain ≈ 0.25 kg/week (+275 kcal/day)' })).toBeTruthy();
-    expect(screen.getByText(/assume 7700 kcal per kg of body weight. That is an approximation/)).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Maintain: 0 kcal/day' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Lose: −550 kcal/day' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Gain: +275 kcal/day' })).toBeTruthy();
+    expect(screen.queryByRole('option', { name: /kg\/week/ })).toBeNull();
 
     await user.selectOptions(select, '-275');
     await user.click(screen.getByRole('button', { name: 'Save settings' }));
     await screen.findByText('Settings saved.');
     expect((await repo.getEnergy()).goalOffsetKcal).toBe(-275);
+  });
+
+  it('notes the kg/week figure for the chosen goal with its basis and evidence', async () => {
+    const { user } = await setup({ ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -550 });
+    const note = screen.getByText(/kg\/week/).textContent;
+    expect(note).toMatch(/≈ 0\.50 kg\/week loss at 7700 kcal\/kg, an approximation/);
+    expect(note).toMatch(/not a forecast: water, glycogen and adaptation change it/);
+    expect(note).toMatch(/Evidence low/);
+    // Confidence is shown only where it differs from the evidence; for this Estimate both are low.
+    expect(note).not.toMatch(/confidence/);
+
+    await user.selectOptions(screen.getByRole('combobox', { name: /Daily target relative to TDEE/ }), '275');
+    expect(screen.getByText(/kg\/week/).textContent).toMatch(/≈ 0\.25 kg\/week gain/);
+
+    await user.selectOptions(screen.getByRole('combobox', { name: /Daily target relative to TDEE/ }), '0');
+    expect(screen.queryByText(/kg\/week/)).toBeNull();
   });
 
   it('shows a goal that is not a preset', async () => {
