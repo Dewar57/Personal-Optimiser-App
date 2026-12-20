@@ -250,7 +250,7 @@ it is merged.
 | 5 | CI: run `npm run test:server` once the PocketBase SHA-256 values are pinned (§2) | medium | ✅ 2026-12-20, PR #23 |
 | 6 | `e1rm-v2`: confidence by validated or extended exercise (§3) | medium | ✅ 2026-12-20, PR #22 |
 | 7 | Separate `evidence` from `confidence` in `Estimate`; `nutrition-targets-v2` (§4) | high | ✅ 2026-12-20, PR #24 (also `e1rm-v3`, see §4 note) |
-| 8 | Add `rangeKind` to ranges (§5) | medium | ✅ 2026-12-20, PR #TBD |
+| 8 | Add `rangeKind` to ranges (§5) | medium | ✅ 2026-12-20, PR #25 |
 | 9 | Evidence audit: code against registers; findings into §9 (§6) | high | |
 | 10 | AGENTS.md: reviews check evidence against registers (§6, Q3) | Sonnet medium | |
 
