@@ -30,10 +30,12 @@ die() {
 BACKUP_DIR="${BACKUP_DIR:-/opt/pocketbase/pb_data/backups}"
 MIN_AGE_MIN="${MIN_AGE_MIN:-10}"
 
-# Names of finished backups, oldest first.
+# Names of finished backups, oldest first, by file time: PocketBase names
+# nightly backups @auto_pb_backup_… and manual ones pb_backup_…, so the
+# names do not sort by date.
 finished_backups() {
   [ -d "$BACKUP_DIR" ] || die "no backup folder $BACKUP_DIR (are PocketBase's nightly backups on?)"
-  find "$BACKUP_DIR" -maxdepth 1 -type f -name '*.zip' -mmin +"$MIN_AGE_MIN" -printf '%f\n' | sort |
+  find "$BACKUP_DIR" -maxdepth 1 -type f -name '*.zip' -mmin +"$MIN_AGE_MIN" -printf '%T@ %f\n' | sort -n | cut -d ' ' -f 2- |
     while IFS= read -r name; do
       if unzip -tqq "$BACKUP_DIR/$name" >/dev/null 2>&1; then
         echo "$name"
