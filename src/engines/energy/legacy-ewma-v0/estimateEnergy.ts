@@ -14,11 +14,15 @@ import type { LegacyConfig, LegacyLog } from './types.ts';
 export const LEGACY_MODERATE_CONFIDENCE_MIN_RECORDS = 28;
 
 /**
- * Evidence level of the method: an adaptive TDEE from the weight trend
- * (docs/evidence/feature-summary.md, "TDEE and forecasts"). Added in the
- * review-fixes plan, commit 7; no value changes.
+ * Evidence level of the method: TDEE from self-logged intake plus the
+ * trend-weight change (docs/evidence/nutrition.md, "Adaptive TDEE estimate";
+ * feature-summary.md, "TDEE and forecasts"). 'low': no study validates this
+ * method. The sources support the energy-balance identity, and show that
+ * logged intake and the 7700 kcal/kg constant add error. Added in the
+ * review-fixes plan, commit 7; lowered from 'moderate' in commit 12 (§9 F2).
+ * Metadata only; no value changes.
  */
-export const LEGACY_TDEE_EVIDENCE: EvidenceLevel = 'moderate';
+export const LEGACY_TDEE_EVIDENCE: EvidenceLevel = 'low';
 
 export interface LegacyEnergyPoint {
   date: string;

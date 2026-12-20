@@ -5,7 +5,7 @@ import { weeklySummary, weekStartOf, type WeeklyInputDay } from './weekly.ts';
 const tdee = (
   value: number,
   confidence: Estimate<number>['confidence'] = 'low',
-  evidence: Estimate<number>['evidence'] = 'moderate',
+  evidence: Estimate<number>['evidence'] = 'low',
 ): Estimate<number> => ({
   value,
   quality: 'estimated',
@@ -89,8 +89,8 @@ describe('weeklySummary', () => {
       ],
       '2026-12-13',
     );
-    expect(w?.avgTdee).toMatchObject({ value: 2400, confidence: 'low', algorithmVersion: 'legacy-ewma-v0' });
-    expect(w?.balance).toMatchObject({ value: -300, evidence: 'moderate', confidence: 'low', quality: 'estimated' });
+    expect(w?.avgTdee).toMatchObject({ value: 2400, evidence: 'low', confidence: 'low', algorithmVersion: 'legacy-ewma-v0' });
+    expect(w?.balance).toMatchObject({ value: -300, evidence: 'low', confidence: 'low', quality: 'estimated' });
   });
 
   it('has no balance without intake or TDEE', () => {

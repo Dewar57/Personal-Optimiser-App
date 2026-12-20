@@ -3,8 +3,9 @@
 Sources for nutrition targets (`nutrition-targets-v1`, D13, D15), the energy
 engine, goal presets, the food log and planner (D24, D25), and the caffeine
 and supplement rules (D16, D17). Levels follow `README.md`. Citations were
-verified on 2026-12-16 against PubMed or Crossref. "Read" says how far each
-one was read; unless stated, the abstract.
+verified on 2026-12-16 against PubMed or Crossref, and the sources for the
+adaptive TDEE estimate (dejonge-2007 to hall-2008) on 2026-12-20. "Read"
+says how far each one was read; unless stated, the abstract.
 
 ## Summary: what the app does with it
 
@@ -17,6 +18,7 @@ one was read; unless stated, the abstract.
 | Meals per day | No meal-count rule; user preference | moderate | schoenfeld-2015-meals |
 | Time-restricted eating | Not offered or recommended | low | lowe-2020, moro-2016 |
 | Weight forecasts | No linear forecast from a deficit; 7700 kcal/kg stays `assumed`, used only for short-term trend → TDEE | moderate | hall-2011 |
+| Adaptive TDEE estimate | TDEE = trend intake minus the trend-weight change over 7 records × 7700 kcal/kg (`legacy-ewma-v0`); confidence `low` below 28 records. No study validates this method. Intake-balance studies (doubly labelled water plus body composition) and a weight-only model support the energy-balance identity for groups, but miss individuals by hundreds of kcal/day; self-logged intake is mostly under-reported and varies widely; 7700 kcal/kg overstates the energy per kg lost in people with less body fat. Daily weights over more than 28 days are needed for a 95 % CI under 300 kcal/day, which backs the 28-record confidence rule; the 7-record lookback is shorter | low | dejonge-2007, heymsfield-2017, sanghvi-2015, hall-chow-2011, burrows-2019, lichtman-1992, hall-2008 |
 | Metabolic adaptation | Expect TDEE to drift down in a deficit; the adaptive estimate tracks it | low | trexler-2014 |
 | Starting estimate | If an equation seeds TDEE before weight data exist: Mifflin–St Jeor, shown with a ±10 % band | moderate | frankenfield-2005 |
 | Goal-rate presets | Cut about 0.5–1 % body weight per week (default nearer 0.7 %); bulk about 0.25–0.5 % per week | low | garthe-2011, helms-2014-jissn, iraki-2019, slater-2019 |
@@ -117,6 +119,55 @@ one was read; unless stated, the abstract.
 - Found: Body weight responds slowly to a change in energy intake (half-time about one year); people with more body fat lose more for the same deficit; static per-kilogram rules misjudge long-term change.
 - Supports: no linear weight forecasts from a deficit; 7700 kcal/kg stays an `assumed` constant only for turning short-term trend changes into a TDEE estimate (spec §6, issue 4). Lead: Nippard J, Barakat C, *The Ultimate Guide to Body Recomposition*, p64.
 - Level: moderate. Read: abstract.
+
+### dejonge-2007
+- de Jonge L, DeLany JP, Nguyen T, et al. Validation study of energy expenditure and intake during calorie restriction using doubly labeled water and changes in body composition. *Am J Clin Nutr* 2007;85(1):73-9. doi:10.1093/ajcn/85.1.73. PMID 17209180.
+- Type: Validation study, 10 adults in 30 % calorie restriction; 7 days in a respiratory chamber.
+- Found: Energy expenditure by doubly labelled water matched the chamber (1.3 ± 8.9 %). Intake calculated as expenditure plus the change in energy stores (fat and fat-free mass) was 8.7 ± 36.7 % above the intake actually given: close for the group, too variable for individuals.
+- Supports: the energy-balance identity behind the adaptive TDEE (intake = expenditure + change in stores), at group level; individual estimates over a week are imprecise even with reference methods.
+- Level: low for the app's method (small study; reference methods, not logged intake and scale weight). Read: abstract.
+
+### heymsfield-2017
+- Heymsfield SB, Peterson CM, Thomas DM, et al. Establishing energy requirements for body weight maintenance: validation of an intake-balance method. *BMC Res Notes* 2017;10(1):220. doi:10.1186/s13104-017-2546-4. PMID 28651559.
+- Type: Inpatient validation study, 6 non-obese adults, 10-day weight-stable period on a constant measured intake.
+- Found: Measured intake during weight stability matched doubly labelled water expenditure for the group (2390 ± 543 vs 2373 ± 713 kcal/day; ratio 1.03 ± 0.15, range 0.87–1.27).
+- Supports: at stable weight, intake estimates maintenance energy for a group; individual ratios spread by up to about a quarter.
+- Level: low (six people, controlled inpatient intake, group outcome). Read: abstract.
+
+### sanghvi-2015
+- Sanghvi A, Redman LM, Martin CK, Ravussin E, Hall KD. Validation of an inexpensive and accurate mathematical method to measure long-term changes in free-living energy intake. *Am J Clin Nutr* 2015;102(2):353-8. doi:10.3945/ajcn.115.111070. PMID 26040640.
+- Type: Validation study, 140 adults over 2 years of calorie restriction (CALERIE).
+- Found: A model of human metabolism fed only demographics and repeated body weights gave mean changes in intake within 40 kcal/day of the doubly labelled water and DXA method; for individuals the root mean square deviation was 215 kcal/day.
+- Supports: weight data can track intake change for groups; individual error stays around 200 kcal/day. The app does not use this model, so it does not validate the app's method.
+- Level: low for the app's method (indirect: a different model, outcome is change in intake). Read: abstract.
+
+### hall-chow-2011
+- Hall KD, Chow CC. Estimating changes in free-living energy intake and its confidence interval. *Am J Clin Nutr* 2011;94(1):66-74. doi:10.3945/ajcn.111.014399. PMID 21562087.
+- Type: Energy-balance model, tested on inpatient feeding data and simulated free-living subjects.
+- Found: The method predicted intake changes in controlled inpatient studies. With realistic water and intake fluctuations, daily weights over more than 28 days were needed for a 95 % CI of the intake change under 300 kcal/day.
+- Supports: the 28-record rule for `moderate` TDEE confidence (`estimateEnergy.ts`); the 7-record lookback that each TDEE value uses is much shorter than that.
+- Level: low (model and simulation; the 28-day figure is for change in intake, not TDEE). Read: abstract.
+
+### burrows-2019
+- Burrows TL, Ho YY, Rollo ME, Collins CE. Validity of Dietary Assessment Methods When Compared to the Method of Doubly Labeled Water: A Systematic Review in Adults. *Front Endocrinol (Lausanne)* 2019;10:850. doi:10.3389/fendo.2019.00850. PMID 31920966.
+- Type: Systematic review, 59 studies, 6,298 free-living adults, self-reported intake against doubly labelled water.
+- Found: Most studies, including 16 with technology-based methods, found significant under-reporting of intake; over-reporting was rare; the degree of under-reporting varied widely within the same method.
+- Supports: logged intake adds error to the adaptive TDEE (under-reported intake gives a TDEE that is too low).
+- Level: moderate (that self-report misses intake); it lowers, not raises, the level of the TDEE method. Read: abstract.
+
+### lichtman-1992
+- Lichtman SW, Pisarska K, Berman ER, et al. Discrepancy between self-reported and actual caloric intake and exercise in obese subjects. *N Engl J Med* 1992;327(27):1893-8. doi:10.1056/NEJM199212313272701. PMID 1454084.
+- Type: Clinical study, 10 obese adults with self-reported "diet resistance" (14 days) and 80 controls.
+- Found: Energy expenditure was normal; intake was under-reported by 47 ± 16 % and activity over-reported by 51 ± 75 %.
+- Supports: logged intake can be far below actual intake.
+- Level: low (single small study, population mismatch). Read: abstract.
+
+### hall-2008
+- Hall KD. What is the required energy deficit per unit weight loss? *Int J Obes (Lond)* 2008;32(3):573-6. doi:10.1038/sj.ijo.0803720. PMID 17848938.
+- Type: Mathematical model (modified Forbes equation), checked against published weight-loss data.
+- Found: The energy per kg lost rises with initial body fat. The 3500 kcal/lb rule (≈ 7700 kcal/kg) roughly fits obese people with more than 30 kg of fat and overstates the deficit per kg for people with less fat.
+- Supports: 7700 kcal/kg stays `assumed`; in a lean user it overstates the kcal behind a trend-weight change, so the TDEE correction is too large.
+- Level: low (model). Read: abstract.
 
 ### trexler-2014
 - Trexler ET, Smith-Ryan AE, Norton LE. Metabolic adaptation to weight loss: implications for the athlete. *J Int Soc Sports Nutr* 2014;11(1):7. doi:10.1186/1550-2783-11-7. PMID 24571926.
