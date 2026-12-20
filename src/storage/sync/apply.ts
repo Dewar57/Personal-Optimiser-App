@@ -175,9 +175,11 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
       const outboxRow = await db.outbox.get([table, key]);
       // A record without meta predates sync here: stamp 0, not yet on the server.
       const localStamp: Stamp | null = meta ?? (local === null ? null : { updatedAt: 0, deviceId: state.deviceId });
-      const pending = outboxRow !== undefined || (meta === undefined && local !== null);
-      // An unsent edit is concurrent with every remote version but the one it was made on.
       const base = outboxRow?.base ?? null;
+      // A row queued again after a server restore (base = its own stamp) is no edit.
+      const resend = base !== null && meta !== undefined && sameStamp(base, meta);
+      const pending = (outboxRow !== undefined && !resend) || (meta === undefined && local !== null);
+      // An unsent edit is concurrent with every remote version but the one it was made on.
       const concurrent = pending && !(base !== null && sameStamp(base, remote));
 
       if (localStamp === null) {

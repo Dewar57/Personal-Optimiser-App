@@ -9,6 +9,7 @@ import {
   OFFLINE_TEXT,
   overlapStart,
   prepareAccount,
+  resendAll,
   readSyncState,
   SIGN_IN_AGAIN_TEXT,
   signIn,
@@ -372,5 +373,25 @@ describe('syncNow', () => {
     await db.outbox.clear();
     expect(await prepareAccount(db)).toBe(1);
     expect((await db.outbox.toArray()).map((o) => o.key)).toEqual(['2026-12-19']);
+  });
+
+  it('resendAll queues every record on its own stamp, keeps waiting changes and pulls everything', async () => {
+    const { db } = setup();
+    const { deps } = server();
+    const repo = createDayLogRepo(db);
+    await repo.putMany([day('2026-12-18'), day('2026-12-19')]);
+    await signIn(db, deps, login);
+    await syncNow(db, deps);
+    await syncNow(db, deps);
+    expect((await readSyncState(db))?.pullCursor).not.toBeNull();
+    await repo.put(day('2026-12-19', 77));
+    const waiting = await db.outbox.toArray();
+    expect(await resendAll(db)).toBe(2);
+    const meta18 = await db.syncMeta.get(['dayLogs', '2026-12-18']);
+    expect(await db.outbox.toArray()).toEqual([
+      { table: 'dayLogs', key: '2026-12-18', updatedAt: meta18?.updatedAt, base: { updatedAt: meta18?.updatedAt, deviceId: 'dev-a' } },
+      ...waiting,
+    ]);
+    expect((await readSyncState(db))?.pullCursor).toBeNull();
   });
 });

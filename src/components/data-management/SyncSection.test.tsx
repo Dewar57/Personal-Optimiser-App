@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createSync } from '../../app/sync.ts';
@@ -74,6 +74,19 @@ describe('SyncSection', () => {
     await user.click(screen.getByRole('button', { name: 'Sync now' }));
     expect(await screen.findByText('Synced: received 0 changes, sent 1 change.')).toBeTruthy();
     expect(await screen.findByText('· synced')).toBeTruthy();
+  });
+
+  it('after a server restore, "Send everything again" puts the records back', async () => {
+    const { pb, user } = await setup();
+    await signInAs(user, 'correct horse');
+    await screen.findByText(/Synced:/);
+    pb.restore([]);
+    await user.click(screen.getByText('After restoring the server from a backup'));
+    await user.click(screen.getByRole('button', { name: 'Send everything again' }));
+    await waitFor(() => {
+      expect(pb.backup()).toHaveLength(2);
+    });
+    expect(await screen.findByText('Synced: received 0 changes, sent 2 changes.')).toBeTruthy();
   });
 
   it('a wrong password says so and stores nothing', async () => {

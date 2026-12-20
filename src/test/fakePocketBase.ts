@@ -65,6 +65,17 @@ export class FakePocketBase {
     return [...this.rows.values()].filter((r) => r.owner === owner).sort((a, b) => a.updated.localeCompare(b.updated) || a.id.localeCompare(b.id));
   }
 
+  /** A copy of every row, as a server backup holds them. */
+  backup(): ServerRecord[] {
+    return [...this.rows.values()].map((r) => ({ ...r }));
+  }
+
+  /** Replaces every row with a backup's (server time goes on). */
+  restore(rows: readonly ServerRecord[]): void {
+    this.rows.clear();
+    for (const r of rows) this.rows.set(r.id, { ...r });
+  }
+
   /** Stores a row as another device's accepted push would (bypasses the rules). */
   putRow(row: Omit<ServerRecord, 'updated' | 'baseUpdatedAt' | 'baseDeviceId'> & Partial<ServerRecord>): ServerRecord {
     const stored: ServerRecord = { ...UNSET, ...row, updated: this.tick() };

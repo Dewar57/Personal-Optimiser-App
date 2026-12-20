@@ -16,7 +16,7 @@ import { DEFAULT_ENERGY_SETTINGS } from '../schema/settings.ts';
 import type { Exercise, Workout } from '../schema/strength.ts';
 import { SYNCED_TABLES, type SyncConflict } from '../schema/sync.ts';
 import { seedExercisesIfEmpty } from '../seed/exercises.ts';
-import { signIn, syncNow, type SyncDeps, type SyncOutcome } from './engine.ts';
+import { resendAll, signIn, syncNow, type SyncDeps, type SyncOutcome } from './engine.ts';
 import { syncedTable } from './records.ts';
 
 const EMAIL = 'kuba@example.com';
@@ -412,4 +412,38 @@ describe('two devices converge', () => {
       });
     });
   }
+});
+
+describe('after the server is restored from a backup', () => {
+  it('"send everything again" on each device brings the server up to date, without conflicts', async () => {
+    const w = world();
+    const { a, b, pb } = w;
+    const login = { serverUrl: pb.baseUrl, email: EMAIL, password: PASSWORD };
+    await createDayLogRepo(a.db).put(day('2026-12-18', weighed(80)));
+    await signIn(a.db, a.deps, login);
+    await signIn(b.db, b.deps, login);
+    await settle(w);
+    const nightly = pb.backup();
+    // After the backup: an edit on A, a new day on B, a delete on A; both devices see them.
+    at(a, 1 * MINUTE);
+    await createDayLogRepo(a.db).put(day('2026-12-18', weighed(79)));
+    at(b, 2 * MINUTE);
+    await createDayLogRepo(b.db).put(day('2026-12-19', weighed(81)));
+    await settle(w);
+    at(a, 3 * MINUTE);
+    await createDayLogRepo(a.db).delete('2026-12-19');
+    await sync(a);
+    // The card fails; the server comes back from last night's backup.
+    pb.restore(nightly);
+    await settle(w);
+    expect(pb.rowsOf(w.userId).map((r) => r.key)).toEqual(['2026-12-18']);
+    expect(pb.rowsOf(w.userId)[0]?.data).toEqual(day('2026-12-18', weighed(80)));
+
+    await resendAll(a.db);
+    await resendAll(b.db);
+    await settle(w);
+    await expectConverged(w);
+    expect((await a.db.dayLogs.toArray()).map((d) => [d.date, d.weightKg.value])).toEqual([['2026-12-18', 79]]);
+    expect(await allConflicts(w)).toEqual([]);
+  });
 });

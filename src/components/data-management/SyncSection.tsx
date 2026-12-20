@@ -2,7 +2,7 @@ import { useState, type SyntheticEvent } from 'react';
 import { getAppSync } from '../../app/sync.ts';
 import { useSyncView } from '../../hooks/useSync.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
-import { signIn, signOut, SIGN_IN_AGAIN_TEXT } from '../../storage/sync/engine.ts';
+import { resendAll, signIn, signOut, SIGN_IN_AGAIN_TEXT } from '../../storage/sync/engine.ts';
 import type { SyncScheduler } from '../../storage/sync/scheduler.ts';
 import { outcomeText, STALE_AFTER_DAYS } from '../../storage/sync/status.ts';
 import { ConflictList } from './ConflictList.tsx';
@@ -73,6 +73,11 @@ export function SyncSection({ db = getDb(), scheduler = getAppSync(), fetchFn = 
     setMessage(outcomeText(await scheduler.request()));
   }
 
+  async function onResend() {
+    setMessage(`${plural(await resendAll(db), 'record')} queued to send again.`);
+    setMessage(outcomeText(await scheduler.request()));
+  }
+
   async function onSignOut() {
     await signOut(db);
     setMessage('Signed out. The data stays on this device; sync is paused.');
@@ -107,6 +112,16 @@ export function SyncSection({ db = getDb(), scheduler = getAppSync(), fetchFn = 
           <button type="button" onClick={() => void onSignOut()}>
             Sign out
           </button>
+          <details>
+            <summary>After restoring the server from a backup</summary>
+            <p>
+              A restored server lacks what changed after its backup. Press this once on every device that syncs: each
+              sends all its records again, and the newest version of each record wins as usual.
+            </p>
+            <button type="button" disabled={running} onClick={() => void onResend()}>
+              Send everything again
+            </button>
+          </details>
         </>
       ) : (
         <form noValidate onSubmit={(e) => void onSignIn(e)}>

@@ -224,6 +224,18 @@ describe('applyRemote', () => {
     expect((await db.dayLogs.get('2026-12-19'))?.weightKg.value).toBe(84);
   });
 
+  it('a row queued again after a server restore is no edit: newer versions replace it without a conflict', async () => {
+    const { db, ctx } = testDb(4_000);
+    await createDayLogRepo(db).put(day('2026-12-19', 80));
+    const mine = await seen(db, 'dayLogs', '2026-12-19');
+    if (mine === null) throw new Error('no meta');
+    await db.outbox.put({ table: 'dayLogs', key: '2026-12-19', updatedAt: mine.updatedAt, base: mine });
+    await applyRemote(db, [remote('dayLogs', '2026-12-19', day('2026-12-19', 81), 9_000, 'dev-remote', mine)], ctx);
+    expect(await db.syncConflicts.count()).toBe(0);
+    expect(await db.outbox.count()).toBe(0);
+    expect((await db.dayLogs.get('2026-12-19'))?.weightKg.value).toBe(81);
+  });
+
   it('a pending local edit equal to the remote one is no conflict', async () => {
     const { db, ctx } = testDb(4_000);
     await createDayLogRepo(db).put(day('2026-12-19', 80));

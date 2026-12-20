@@ -99,7 +99,23 @@ export function toRemote(row: ServerRecord): RemoteRecord | null {
  * plan §4), and every record with meta, tombstones included, gets an outbox
  * row. Returns the number queued.
  */
-export async function prepareAccount(db: PoeDb): Promise<number> {
+export function prepareAccount(db: PoeDb): Promise<number> {
+  return queueAll(db, 'fresh');
+}
+
+/**
+ * After the server was restored from a backup, it lacks what changed since:
+ * sends every record again and pulls everything. A re-sent version is no
+ * new edit, so it carries its own stamp as base (no conflicts on the other
+ * devices), and changes still waiting keep theirs.
+ */
+export async function resendAll(db: PoeDb): Promise<number> {
+  const queued = await queueAll(db, 'resend');
+  await updateState(db, { pullCursor: null });
+  return queued;
+}
+
+async function queueAll(db: PoeDb, mode: 'fresh' | 'resend'): Promise<number> {
   const tables = [...SYNCED_TABLES.map((t) => syncedTable(db, t)), db.syncMeta, db.outbox, db.syncState];
   return db.transaction('rw', tables, async (tx) => {
     markTransaction(tx, 'sync');
@@ -114,8 +130,14 @@ export async function prepareAccount(db: PoeDb): Promise<number> {
       await db.syncMeta.bulkPut(missing);
     }
     const all = await db.syncMeta.toArray();
-    // Nothing from this server has been seen yet: every queued change is on no base.
-    await db.outbox.bulkPut(all.map(({ table, key, updatedAt }) => ({ table, key, updatedAt, base: null })));
+    if (mode === 'fresh') {
+      // Nothing from this server has been seen yet: every queued change is on no base.
+      await db.outbox.bulkPut(all.map(({ table, key, updatedAt }) => ({ table, key, updatedAt, base: null })));
+      return all.length;
+    }
+    const queued = await db.outbox.bulkGet(all.map(({ table, key }) => [table, key] as [typeof table, string]));
+    const resend = all.filter((_, i) => queued[i] === undefined);
+    await db.outbox.bulkPut(resend.map(({ table, key, updatedAt, deviceId }) => ({ table, key, updatedAt, base: { updatedAt, deviceId } })));
     return all.length;
   });
 }
