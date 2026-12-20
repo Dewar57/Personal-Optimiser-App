@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Estimate } from '../../types/quality.ts';
-import { fmtInt, fmtSigned, fmtTarget } from './format.ts';
+import { fmtInt, fmtSigned, fmtTarget, showsRange } from './format.ts';
 
 const est = (value: number, range?: [number, number]): Estimate<number> => ({
   value,
-  ...(range ? { range } : {}),
+  ...(range ? { range, rangeKind: 'target' as const } : {}),
   quality: 'assumed',
   evidence: 'moderate',
   confidence: 'moderate',
@@ -30,5 +30,6 @@ describe('format', () => {
     expect(fmtTarget(est(2.83, [2.83, 3.64]), 'L', 1)).toBe('2.8–3.6 L');
     expect(fmtTarget(est(70, [70, 70]), 'g')).toBe('70 g');
     expect(fmtTarget(est(31.5), 'g')).toBe('32 g');
+    expect([est(130, [130, 162]), est(70, [70, 70]), est(31.5)].map((e) => showsRange(e))).toEqual([true, false, false]);
   });
 });

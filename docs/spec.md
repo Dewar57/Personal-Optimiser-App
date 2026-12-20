@@ -155,9 +155,14 @@ type Reading<T> =
   | { value: T; quality: DataQuality; source: Exclude<Source, 'missing'> }
   | { value: null; source: 'missing' };
 
+// What a range means: equation/assumption sensitivity, a recommended band, or a
+// statistical prediction interval (reserved until a method supports it, M6 at the earliest).
+type RangeKind = 'sensitivity' | 'target' | 'prediction';
+
 interface Estimate<T> {
   value: T;
   range?: [T, T];
+  rangeKind?: RangeKind;  // required whenever `range` is set (enforced in src/types/quality.ts)
   quality: Exclude<DataQuality, 'measured'>;
   evidence: EvidenceLevel; // the rule or method; a convention is `unknown`, and the basis says so
   confidence: Confidence;  // this personal estimate only (rule-based targets: the input they use)

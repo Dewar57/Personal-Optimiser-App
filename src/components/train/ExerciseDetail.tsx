@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { E1RM_VALIDATED_EXERCISE_IDS, e1rmSeries, exerciseRecords, progressFlag } from '../../engines/strength/index.ts';
 import type { Exercise, Workout } from '../../storage/schema/strength.ts';
+import { RANGE_KIND_TEXT } from '../rangeKind.ts';
 import { e1rmRows } from './exerciseData.ts';
 import { LOAD_TYPE_LABELS, loadText, MUSCLE_LABELS } from './labels.ts';
 
@@ -51,7 +52,7 @@ export function ExerciseDetail({ exercise, workouts, today }: Props) {
             <p>
               Best e1RM: <strong>{best.estimate.value.toFixed(1)} kg</strong>
               {best.estimate.range &&
-                ` (range ${best.estimate.range[0].toFixed(1)}–${best.estimate.range[1].toFixed(1)} kg)`}
+                ` (${best.estimate.range[0].toFixed(1)}–${best.estimate.range[1].toFixed(1)} kg, ${RANGE_KIND_TEXT[best.estimate.rangeKind]})`}
               {best.isLowerBound && ' · lower bound'} · confidence {best.estimate.confidence} · evidence{' '}
               {best.estimate.evidence} · {best.date}{' '}
               <span className="muted">({best.estimate.algorithmVersion})</span>

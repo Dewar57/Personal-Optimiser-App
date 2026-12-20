@@ -39,14 +39,27 @@ export function isPresent<T>(reading: Reading<T>): reading is PresentReading<T> 
 }
 
 /**
+ * What a range means (review-fixes plan §5):
+ * - `sensitivity`: how far the answer moves under other equations or assumptions (e1RM);
+ * - `target`: a recommended band, not an uncertainty (nutrition targets);
+ * - `prediction`: a statistical prediction interval. Reserved: used only when a
+ *   statistical method supports it (M6 at the earliest), named in the basis.
+ */
+export type RangeKind = 'sensitivity' | 'target' | 'prediction';
+
+/** A range always says what it means; without one, neither field is set. */
+export type EstimateRange<T> = { range: [T, T]; rangeKind: RangeKind } | { range?: never; rangeKind?: never };
+
+/**
  * An estimated or rule-derived output. Never a bare number (AGENTS rule 2).
  * `evidence` rates the rule or method; `confidence` rates only the personal
  * estimate (for rule-based targets: the confidence of the input they use).
  * The UI shows both where they differ (D26).
  */
-export interface Estimate<T> {
+export type Estimate<T> = EstimateFields<T> & EstimateRange<T>;
+
+interface EstimateFields<T> {
   value: T;
-  range?: [T, T];
   quality: Exclude<DataQuality, 'measured'>;
   /** Evidence level of the rule or method (docs/evidence/feature-summary.md). */
   evidence: EvidenceLevel;

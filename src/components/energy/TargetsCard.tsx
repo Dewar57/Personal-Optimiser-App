@@ -1,7 +1,8 @@
 import type { LegacyTargets } from '../../engines/energy/legacy-ewma-v0/calculateTargets.ts';
 import type { NutritionTargets } from '../../engines/nutrition/targets-v2.ts';
 import type { Estimate } from '../../types/quality.ts';
-import { fmtInt, fmtSigned, fmtTarget } from './format.ts';
+import { RANGE_KIND_TEXT } from '../rangeKind.ts';
+import { fmtInt, fmtSigned, fmtTarget, showsRange } from './format.ts';
 
 interface Props {
   tdee: Estimate<number> | null;
@@ -11,7 +12,7 @@ interface Props {
   todayIsTrainingDay: boolean | null;
 }
 
-function Row({ label, value, e }: { label: string; value: string; e: Estimate<number> }) {
+function Row({ label, unit, digits = 0, e }: { label: string; unit: string; digits?: number; e: Estimate<number> }) {
   return (
     <tr>
       <th scope="row" style={{ whiteSpace: 'normal', textAlign: 'left', verticalAlign: 'top' }}>
@@ -20,7 +21,14 @@ function Row({ label, value, e }: { label: string; value: string; e: Estimate<nu
           {e.basis}
         </span>
       </th>
-      <td style={{ verticalAlign: 'top' }}>{value}</td>
+      <td style={{ verticalAlign: 'top' }}>
+        {fmtTarget(e, unit, digits)}
+        {e.rangeKind && showsRange(e, digits) && (
+          <span className="muted" style={{ display: 'block', fontSize: '0.85rem' }}>
+            {RANGE_KIND_TEXT[e.rangeKind]}
+          </span>
+        )}
+      </td>
       <td style={{ verticalAlign: 'top' }}>{e.evidence}</td>
       <td style={{ verticalAlign: 'top' }}>{e.confidence}</td>
     </tr>
@@ -67,11 +75,11 @@ export function TargetsCard({ tdee, target, nutrition, goalOffsetKcal, todayIsTr
             </tr>
           </thead>
           <tbody>
-            <Row label="Protein" value={fmtTarget(nutrition.proteinG, 'g')} e={nutrition.proteinG} />
-            <Row label="Fat" value={fmtTarget(nutrition.fatG, 'g')} e={nutrition.fatG} />
-            <Row label="Carbohydrate" value={fmtTarget(nutrition.carbsG, 'g')} e={nutrition.carbsG} />
-            <Row label="Fibre" value={fmtTarget(nutrition.fibreG, 'g')} e={nutrition.fibreG} />
-            <Row label="Water" value={fmtTarget(nutrition.waterL, 'L', 1)} e={nutrition.waterL} />
+            <Row label="Protein" unit="g" e={nutrition.proteinG} />
+            <Row label="Fat" unit="g" e={nutrition.fatG} />
+            <Row label="Carbohydrate" unit="g" e={nutrition.carbsG} />
+            <Row label="Fibre" unit="g" e={nutrition.fibreG} />
+            <Row label="Water" unit="L" digits={1} e={nutrition.waterL} />
           </tbody>
         </table>
       )}
