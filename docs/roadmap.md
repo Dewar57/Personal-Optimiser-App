@@ -23,12 +23,26 @@ Done: M0–M3c (energy engine at legacy parity, storage and imports, daily log
 and Energy UI, strength engine, workout logger with routines, supersets,
 rest timer and Hevy CSV import). Live on GitHub Pages.
 
-In review (2026-12-20): M3s, all commits in PR #14 (sync client, conflicts,
-Sync section, backup script and restore drill, demo note
-`docs/plans/2026-12-20-m3s-demo.md`). Before using it with real data: run
-the server and Playwright sync tests against PocketBase 0.43.3, then the
-restore drill (demo note, *Not checked yet*). The commit table in
-`docs/plans/2026-12-19-m3s-sync.md` §9 is the source of truth.
+Done (2026-12-20): M3s, self-hosted sync (PRs #14 and #15; demo note
+`docs/plans/2026-12-20-m3s-demo.md`):
+
+- `npm run test:server` (11 tests) and `npm run e2e` (3 tests, including
+  the sync test) passed against PocketBase 0.43.3 on the desktop.
+- The migration is applied on the Pi; nightly backups, the hourly copy to
+  the notebook and the nightly restic copy to Backblaze B2 run; the restore
+  drill passed (`server/README.md` parts 6–8).
+- Sync runs with real data on the iPhone, iPad and notebook.
+- The PocketBase zip SHA-256 values are pinned in
+  `server/test/pocketbase.ts`, and CI runs the server tests
+  (`.github/workflows/server.yml`).
+- Still open: desktop Chrome is untested; iOS syncs only while the app is
+  open and Tailscale is connected.
+
+Next (2026-12-20): the review fixes, `docs/plans/2026-12-20-review-fixes.md`.
+Commits 2–5 (docs and CI) come before M3d; commits 6–9 (e1RM confidence
+by exercise, evidence separate from confidence, range kinds, evidence
+audit) come before M4. Commit 5 (server tests in CI) waits for the SHA-256
+pin. Then M3d (`docs/plans/2026-12-18-m3d.md`).
 
 ## Overview
 
@@ -54,7 +68,7 @@ Order set by Kuba: M3s first (sync plan `docs/plans/2026-12-19-m3s-sync.md`,
 2026-12-19). The order of M3e and M3f after them is still open
 **[decision]**.
 
-## M3s — Self-hosted sync (D28, next)
+## M3s — Self-hosted sync (D28, done 2026-12-20)
 
 Kuba's plan (2026-12-19): IndexedDB stays primary on every device; a
 PocketBase server on his Raspberry Pi, reachable only over Tailscale,
@@ -68,7 +82,9 @@ Done on 2026-12-19: the Pi setup guide (`server/README.md`, parts 1–5:
 Raspberry Pi OS, Tailscale, PocketBase as a service, `tailscale serve`) and
 the probe for the spike (Data → Sync server check). The spike passed on
 Kuba's devices the same day (plan §12), so the app stays on GitHub Pages.
-Commit 3 (sync tables, schema v4) done on 2026-12-20. Next: commit 4.
+All commits merged on 2026-12-20 (PRs #11, #12, #14 and #15); the Pi,
+backups and restore drill are set up and sync runs with real data (see
+*Where we are*).
 
 ## M3d — Food log (after M3s; plan approved 2026-12-19, D32)
 
@@ -178,6 +194,12 @@ As in the spec. Research inputs:
 
 As in the spec, plus:
 
+- **Recommendation fields to weigh when M5 is planned** (from the external
+  review, 2026-12-20; ideas for the M5 plan, not decisions): why it matters
+  today, evidence level, personal confidence, the data it rests on, effort
+  for the user, expiry, and how conflicting goals are handled (for example
+  a deficit against recovery from a hard week).
+
 - **Morning summary card:** last night's sleep vs the 7 h line, timing vs usual, caffeine residual at bedtime, and (after 1.1 import) HRV and sleeping HR vs baseline. Facts only, each with quality and confidence. RS
 - **Sleep ledger:** nightly sleep minus a stated need, value `assumed`. **[decision: 7 h line, own mean, or set by Kuba]** RS
 - **"Why" panel and evidence badge** on every top-3 action: key point, level, sources, what is unknown. SBS
@@ -203,6 +225,7 @@ with v0 (rule 5).
 7. **Goal ETA as a date range,** labelled `assumed`; weekly check-in **[decision: weekly vs daily target updates]**.
 8. **Wearable workout calories** (later Apple Health) never feed TDEE as `measured`; smartwatch calories during lifting disagree with lab measurement (yun-2026). LIT
 9. **Weigh-ins outside the morning routine** (Kuba, 2026-12-20): wake times vary (6:00 to 11:00), and some days only a later weigh-in is possible. The rule stays "morning, after toilet" (spec §3): a state, not a clock time. Until this is built, a day without a morning weigh-in is left empty rather than logged later. Proposal: an optional per-day mark "not a morning weigh-in" (a `Reading` source or a flag); the trend then skips or down-weights that weight. Weight would be the backtest harness's (item 1) test of the effect. A new `algorithmVersion` (rule 4). **[decision]**
+10. **Data sufficiency for `ewma-v1`** (from the external review, 2026-12-20): show what the estimate rests on: days recorded, days with complete intake, imputed days, weight coverage. Confidence comes from those numbers, not from a record count alone. `legacy-ewma-v0` and its 28-record rule stay as they are (rule 5).
 
 ## M7 — Live use
 
