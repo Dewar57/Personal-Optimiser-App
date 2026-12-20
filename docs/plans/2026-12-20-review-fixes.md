@@ -479,7 +479,7 @@ it is merged.
 | 9 | Evidence audit: code against registers; findings into §9 (§6) | high | ✅ 2026-12-20, PR #26 |
 | 10 | AGENTS.md: reviews check evidence against registers (§6, Q3) | Sonnet medium | ✅ 2026-12-20, PR #27 |
 | 11 | Goal presets: no bare kg/week forecast; kcal/day labels or kg with basis and evidence (§9 F1) | medium | |
-| 12 | TDEE evidence: find a validating source or lower to `low`, with a register row (§9 F2) | medium | ✅ 2026-12-20 (lowered to `low`) |
+| 12 | TDEE evidence: find a validating source or lower to `low`, with a register row (§9 F2) | medium | ✅ 2026-12-20, PR #28 (lowered to `low`) |
 | 13 | `e1rm-v4`: evidence `low` beyond 10 reps to failure; align feature-summary and strength rows (§9 F3) | medium | |
 | 14 | Daily kcal target as an `Estimate` with TDEE evidence and confidence (§9 F4) | medium | |
 | 15 | strength.md: set the lesuer-1997 level; optional deadlift note in the e1RM basis (§9 F5) | Sonnet medium | |
