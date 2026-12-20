@@ -9,11 +9,15 @@ describe('approxWeeklyChangeKg', () => {
   it('is a low-confidence approximation, not a measurement', () => {
     const e = approxWeeklyChangeKg(-550, 7700);
     expect(e).toMatchObject({ quality: 'assumed', evidence: 'low', confidence: 'low', algorithmVersion: 'legacy-ewma-v0' });
-    expect(e.basis).toMatch(/approximation/);
+    expect(e.basis).toMatch(/7700 kcal\/kg, an approximation/);
+    expect(e.basis).toMatch(/not a forecast/);
+    expect(e.basis).toMatch(/water, glycogen and adaptation/);
   });
 
   it('follows a custom energy density', () => {
-    expect(approxWeeklyChangeKg(-500, 7000).value).toBe(-0.5);
+    const e = approxWeeklyChangeKg(-500, 7000);
+    expect(e.value).toBe(-0.5);
+    expect(e.basis).toMatch(/7000 kcal\/kg/);
   });
 
   it('rejects a non-positive density', () => {
