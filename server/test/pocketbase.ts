@@ -19,15 +19,16 @@ const run = promisify(execFile);
 export const PB_VERSION = '0.43.3';
 
 /**
- * SHA-256 of the release zips, taken when the version was pinned. Empty: not
- * pinned yet (the download host was unreachable when these tests were
- * written); fill in from a checked download before relying on it.
+ * SHA-256 of the release zips, pinned on 2026-12-20 from downloads that
+ * matched the checksums.txt published with the v0.43.3 release. Releases
+ * are no longer on GitHub since v0.40.6 (server/README.md part 3); the
+ * release and its checksums.txt are on the host pocketbase.io links to.
  */
 const ZIP_SHA256: Record<string, string> = {
-  linux_amd64: '',
-  linux_arm64: '',
-  darwin_amd64: '',
-  darwin_arm64: '',
+  linux_amd64: '9e34bd66faa6fbb972d17964f980a47947c1f1e8175edaecc9ad02845f07f607',
+  linux_arm64: '003b7f6a7046bd6643df71cb9f467e452b64c0a57294ba84f71966e409a7e366',
+  darwin_amd64: 'e18ed6c8e8335feb5a0808fb0624e3e31cf7f11300832247f68247dd4c3ee9c8',
+  darwin_arm64: 'e8adbd86a6cbd5893dab691979d7dd1884746b25a12666c90703f9fc3398271d',
 };
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');

@@ -240,7 +240,7 @@ it is merged.
 | 2 | Docs: README privacy wording, deploy comment, roadmap *Where we are*, M5 and M6 notes (§1) | Sonnet medium | ✅ 2026-12-20, PR #21 |
 | 3 | CI: move actions to the Node 24 majors, pinned to SHAs (§2) | medium | ✅ 2026-12-20, PR #21 |
 | 4 | CI: run Playwright (`npm run e2e`) in an `e2e` job (§2) | medium | ✅ 2026-12-20, PR #21 |
-| 5 | CI: run `npm run test:server` once the PocketBase SHA-256 values are pinned (§2) | medium | blocked |
+| 5 | CI: run `npm run test:server` once the PocketBase SHA-256 values are pinned (§2) | medium | ✅ 2026-12-20, PR #23 |
 | 6 | `e1rm-v2`: confidence by validated or extended exercise (§3) | medium | |
 | 7 | Separate `evidence` from `confidence` in `Estimate`; `nutrition-targets-v2` (§4) | high | |
 | 8 | Add `rangeKind` to ranges (§5) | medium | |
