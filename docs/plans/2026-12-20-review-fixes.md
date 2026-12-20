@@ -252,7 +252,7 @@ it is merged.
 | 7 | Separate `evidence` from `confidence` in `Estimate`; `nutrition-targets-v2` (§4) | high | ✅ 2026-12-20, PR #24 (also `e1rm-v3`, see §4 note) |
 | 8 | Add `rangeKind` to ranges (§5) | medium | ✅ 2026-12-20, PR #25 |
 | 9 | Evidence audit: code against registers; findings into §9 (§6) | high | |
-| 10 | AGENTS.md: reviews check evidence against registers (§6, Q3) | Sonnet medium | |
+| 10 | AGENTS.md: reviews check evidence against registers (§6, Q3) | Sonnet medium | ✅ 2026-12-20, PR #27 |
 
 ## 11. Risks
 
