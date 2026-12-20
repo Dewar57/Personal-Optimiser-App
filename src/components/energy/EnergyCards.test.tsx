@@ -26,9 +26,9 @@ const today = logs.at(-1)?.date ?? '';
 const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, today);
 
 describe('TdeeHeadline', () => {
-  it('shows the estimate with confidence and basis, and says there is no range', () => {
+  it('shows the estimate with confidence, evidence and basis, and says there is no range', () => {
     render(<TdeeHeadline tdee={view.current} records={view.series.length} />);
-    expect(screen.getByText(/confidence: moderate/)).toBeTruthy();
+    expect(screen.getByText(/confidence moderate · evidence moderate/)).toBeTruthy();
     expect(screen.getByText(/56 records/)).toBeTruthy();
     expect(screen.getByText(/point estimate/)).toBeTruthy();
   });
@@ -48,12 +48,22 @@ describe('TargetsCard', () => {
     todayIsTrainingDay: true,
   };
 
-  it('lists every target with its evidence level', () => {
+  it('lists every target with its evidence level and confidence', () => {
     render(<TargetsCard {...props} />);
-    for (const name of ['Protein', 'Fat', 'Carbohydrate', 'Fibre', 'Water']) {
-      const row = screen.getByRole('row', { name: new RegExp(name) });
-      expect(within(row).getAllByRole('cell')[1]?.textContent).toMatch(/^(high|moderate|low|unknown)$/);
-    }
+    const levels = (name: string) => {
+      const cells = within(screen.getByRole('row', { name: new RegExp(name) })).getAllByRole('cell');
+      return [cells[1]?.textContent, cells[2]?.textContent];
+    };
+    // Evidence from the register; confidence: weight-based from the latest
+    // weigh-in (today, so moderate), calorie-based from the TDEE (moderate here).
+    expect(levels('Protein')).toEqual(['moderate', 'moderate']);
+    expect(levels('Fat')).toEqual(['low', 'moderate']);
+    expect(levels('Carbohydrate')).toEqual(['low', view.current?.confidence]);
+    expect(levels('Fibre')).toEqual(['moderate', view.current?.confidence]);
+    expect(levels('Water')).toEqual(['low', 'moderate']);
+    expect(screen.getByRole('columnheader', { name: 'Evidence' })).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: 'Confidence' })).toBeTruthy();
+    expect(screen.getByText(/TDEE [\d,]+ kcal \(confidence moderate\)/)).toBeTruthy();
     expect(screen.getByText(/goal offset of \u2212550 kcal/)).toBeTruthy();
     expect(screen.queryByRole('note')).toBeNull();
   });

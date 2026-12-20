@@ -2,7 +2,7 @@
 // renderWeeklyAverages with calendar weeks (Mon–Sun, D-Q4) and adherence over
 // calendar days (spec §6.5). Arithmetic only; no formula of legacy-ewma-v0
 // changes. `today` is an argument: engines never read the clock.
-import type { Confidence, Estimate } from '../../types/quality.ts';
+import type { Confidence, Estimate, EvidenceLevel } from '../../types/quality.ts';
 import { fromUtcDays, utcDays, weekStartOf } from '../calendar.ts';
 import { LEGACY_ALGORITHM_VERSION } from './legacy-ewma-v0/config.ts';
 
@@ -38,16 +38,14 @@ export interface WeekSummary {
   balance: Estimate<number> | null;
 }
 
-const CONFIDENCE_ORDER: Confidence[] = ['unknown', 'low', 'moderate', 'high'];
+const LEVEL_ORDER: Confidence[] = ['unknown', 'low', 'moderate', 'high'];
 
 const mean = (values: number[]): number | null =>
   values.length === 0 ? null : values.reduce((a, b) => a + b, 0) / values.length;
 
-function lowest(confidences: Confidence[]): Confidence {
-  return confidences.reduce<Confidence>(
-    (low, c) => (CONFIDENCE_ORDER.indexOf(c) < CONFIDENCE_ORDER.indexOf(low) ? c : low),
-    'high',
-  );
+/** Lowest of a list of confidence or evidence levels (both use the same four). */
+function lowest<L extends Confidence | EvidenceLevel>(levels: L[]): L {
+  return levels.reduce<L>((low, c) => (LEVEL_ORDER.indexOf(c) < LEVEL_ORDER.indexOf(low) ? c : low), 'high' as L);
 }
 
 export function weeklySummary(days: readonly WeeklyInputDay[], today: string): WeekSummary[] {
@@ -72,6 +70,7 @@ export function weeklySummary(days: readonly WeeklyInputDay[], today: string): W
     const avgIntakeKcal = mean(intakeOf(intakes));
     const tdeeMean = mean(tdees.map((t) => t.value));
     const confidence = lowest(tdees.map((t) => t.confidence));
+    const evidence = lowest(tdees.map((t) => t.evidence));
 
     const avgTdee: Estimate<number> | null =
       tdeeMean === null
@@ -79,6 +78,7 @@ export function weeklySummary(days: readonly WeeklyInputDay[], today: string): W
         : {
             value: tdeeMean,
             quality: 'estimated',
+            evidence,
             confidence,
             algorithmVersion: LEGACY_ALGORITHM_VERSION,
             basis: `mean of ${tdees.length} daily TDEE estimates`,
@@ -89,6 +89,7 @@ export function weeklySummary(days: readonly WeeklyInputDay[], today: string): W
         : {
             value: avgIntakeKcal - avgTdee.value,
             quality: 'estimated',
+            evidence,
             confidence,
             algorithmVersion: LEGACY_ALGORITHM_VERSION,
             basis: `average of ${intakes.length} logged intakes − mean of ${tdees.length} daily TDEE estimates`,

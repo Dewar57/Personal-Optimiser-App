@@ -1,5 +1,5 @@
 import type { LegacyTargets } from '../../engines/energy/legacy-ewma-v0/calculateTargets.ts';
-import type { NutritionTargets } from '../../engines/nutrition/targets-v1.ts';
+import type { NutritionTargets } from '../../engines/nutrition/targets-v2.ts';
 import type { Estimate } from '../../types/quality.ts';
 import { fmtInt, fmtSigned, fmtTarget } from './format.ts';
 
@@ -21,6 +21,7 @@ function Row({ label, value, e }: { label: string; value: string; e: Estimate<nu
         </span>
       </th>
       <td style={{ verticalAlign: 'top' }}>{value}</td>
+      <td style={{ verticalAlign: 'top' }}>{e.evidence}</td>
       <td style={{ verticalAlign: 'top' }}>{e.confidence}</td>
     </tr>
   );
@@ -41,7 +42,8 @@ export function TargetsCard({ tdee, target, nutrition, goalOffsetKcal, todayIsTr
       <p style={{ margin: '0.25rem 0' }}>
         <strong>{fmtInt(target.targetKcal)} kcal</strong>{' '}
         <span className="muted">
-          from TDEE {fmtInt(tdee.value)} kcal and a goal offset of {fmtSigned(goalOffsetKcal)} kcal
+          from TDEE {fmtInt(tdee.value)} kcal (confidence {tdee.confidence}) and a goal offset of{' '}
+          {fmtSigned(goalOffsetKcal)} kcal
         </span>
       </p>
       {target.warning && (
@@ -61,6 +63,7 @@ export function TargetsCard({ tdee, target, nutrition, goalOffsetKcal, todayIsTr
               <th scope="col">Nutrient and basis</th>
               <th scope="col">Target</th>
               <th scope="col">Evidence</th>
+              <th scope="col">Confidence</th>
             </tr>
           </thead>
           <tbody>
@@ -71,6 +74,12 @@ export function TargetsCard({ tdee, target, nutrition, goalOffsetKcal, todayIsTr
             <Row label="Water" value={fmtTarget(nutrition.waterL, 'L', 1)} e={nutrition.waterL} />
           </tbody>
         </table>
+      )}
+      {nutrition && (
+        <p className="muted" style={{ fontSize: '0.85rem' }}>
+          Evidence rates the rule behind each target. Confidence rates the input it uses: the TDEE for calorie-based
+          targets, your recent weigh-ins for weight-based ones.
+        </p>
       )}
     </section>
   );

@@ -49,8 +49,10 @@ tools/           one-off scripts (fixture generation etc.)
 1. **Engines are pure functions.** Inputs in, outputs out. Current time and
    config are passed as arguments. Every engine function has unit tests.
 2. **No bare physiological numbers.** Anything estimated is an
-   `Estimate<T>` carrying `quality`, `confidence`, `algorithmVersion` and,
-   where meaningful, a `range`. The UI shows the range and confidence.
+   `Estimate<T>` carrying `quality`, `evidence` (level of the rule),
+   `confidence` (of the personal estimate only), `algorithmVersion` and,
+   where meaningful, a `range`. The UI shows the range and confidence, and
+   the evidence where it differs.
 3. **Data quality is explicit.** Every input value carries
    `quality: 'measured' | 'estimated' | 'assumed'` and a `source`.
    Missing data stays `null` with `source: 'missing'`; it is never silently

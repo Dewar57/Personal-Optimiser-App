@@ -9,10 +9,14 @@ interface DotProps {
   payload?: E1rmRow;
 }
 
-/** ≥ 8 px markers with a 2 px surface ring; low confidence drawn hollow. */
+/**
+ * ≥ 8 px markers with a 2 px surface ring; drawn hollow when confidence or
+ * evidence is low (extended lifts stay hollow, as in e1rm-v2).
+ */
 function E1rmDot({ cx, cy, payload }: DotProps) {
   if (cx === undefined || cy === undefined || payload === undefined) return null;
-  const hollow = payload.confidence === 'low' || payload.confidence === 'unknown';
+  const weak = (level: string) => level === 'low' || level === 'unknown';
+  const hollow = weak(payload.confidence) || weak(payload.evidence);
   return hollow ? (
     <circle cx={cx} cy={cy} r={4.5} fill="var(--surface-1)" stroke="var(--series-1)" strokeWidth={2} />
   ) : (
@@ -32,7 +36,7 @@ export default function E1rmChart({ rows }: { rows: E1rmRow[] }) {
         items={[
           { label: 'e1RM', key: { kind: 'line', stroke: 'var(--series-1)' } },
           { label: 'Range', key: { kind: 'band', fill: 'var(--series-1)' } },
-          { label: 'Low confidence', key: { kind: 'hollow-dot', stroke: 'var(--series-1)' } },
+          { label: 'Low confidence or evidence', key: { kind: 'hollow-dot', stroke: 'var(--series-1)' } },
         ]}
       />
       <div style={{ width: '100%', height: 260 }}>

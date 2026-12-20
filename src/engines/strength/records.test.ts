@@ -46,7 +46,7 @@ describe('exerciseRecords', () => {
       ['c', 'loadAtReps', 102.5, 6],
       ['c', 'e1rm', 102.5, 6],
     ]);
-    expect(r.events[1]?.e1rm?.algorithmVersion).toBe('e1rm-v2');
+    expect(r.events[1]?.e1rm?.algorithmVersion).toBe('e1rm-v3');
     expect(r.bestE1rm?.workoutId).toBe('c');
   });
 
@@ -105,7 +105,7 @@ describe('exerciseRecords', () => {
 
   it('the validation class comes from the config passed in, not from the name', () => {
     const sets = [w('a', '2026-12-01', [[100, 5]], 'squat')];
-    expect(exerciseRecords(sets, 'squat', 'external', VALIDATED).bestE1rm?.estimate.confidence).toBe('low');
-    expect(exerciseRecords(sets, 'squat', 'external', new Set(['squat'])).bestE1rm?.estimate.confidence).toBe('moderate');
+    expect(exerciseRecords(sets, 'squat', 'external', VALIDATED).bestE1rm?.estimate.evidence).toBe('low');
+    expect(exerciseRecords(sets, 'squat', 'external', new Set(['squat'])).bestE1rm?.estimate.evidence).toBe('moderate');
   });
 });

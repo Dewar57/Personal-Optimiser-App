@@ -70,21 +70,21 @@ describe('ExerciseDetail', () => {
     render(<ExerciseDetail exercise={bench} workouts={workouts} today="2026-12-16" />);
     expect(screen.getByText('Progressing')).toBeTruthy();
     expect(screen.getByText(/Evidence: low; stall-v1/)).toBeTruthy();
-    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/range .* kg.*confidence moderate.*e1rm-v2/);
+    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/range .* kg.*confidence moderate · evidence moderate.*e1rm-v3/);
     const table = screen.getByText('Show as table').closest('details');
     const cells = table ? within(table).getAllByRole('cell').map((c) => c.textContent) : [];
     expect(cells).toContain('≥ 102.0');
     expect(cells).toContain('moderate');
   });
 
-  it('a lift the equations were not validated on shows low confidence, same values', () => {
+  it('a lift the equations were not validated on shows low evidence, same values and confidence', () => {
     const own = workouts.map((x) => ({ ...x, entries: x.entries.map((e) => ({ ...e, exerciseId: e.exerciseId === bench.id ? ownBench.id : e.exerciseId })) }));
     render(<ExerciseDetail exercise={ownBench} workouts={own} today="2026-12-16" />);
-    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/confidence low.*e1rm-v2/);
+    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/confidence moderate · evidence low.*e1rm-v3/);
     const table = screen.getByText('Show as table').closest('details');
     const cells = table ? within(table).getAllByRole('cell').map((c) => c.textContent) : [];
     expect(cells).toContain('≥ 102.0');
-    expect(cells).not.toContain('moderate');
+    expect(cells).toContain('moderate');
   });
 
   it('assisted: no e1RM; records rank less assistance first', () => {

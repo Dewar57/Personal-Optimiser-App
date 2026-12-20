@@ -58,18 +58,20 @@ describe('e1rmSeries', () => {
       ['c', 82.5, 8],
       ['d', 85, 6],
     ]);
-    expect(series[0]?.estimate.algorithmVersion).toBe('e1rm-v2');
+    expect(series[0]?.estimate.algorithmVersion).toBe('e1rm-v3');
     expect(series[0]?.estimate.range).toBeDefined();
     expect(series.map((p) => p.estimate.confidence)).toEqual(['moderate', 'moderate', 'moderate']);
   });
 
-  it('an extended exercise gets the same values at low confidence', () => {
+  it('an extended exercise gets the same values and confidence, with low evidence', () => {
     const extended = e1rmSeries(history, 'bench', 'external', new Set());
     const validated = e1rmSeries(history, 'bench', 'external', VALIDATED);
     expect(extended.map((p) => [p.workoutId, p.estimate.value, p.estimate.range])).toEqual(
       validated.map((p) => [p.workoutId, p.estimate.value, p.estimate.range]),
     );
-    expect(extended.map((p) => p.estimate.confidence)).toEqual(['low', 'low', 'low']);
+    expect(extended.map((p) => p.estimate.confidence)).toEqual(validated.map((p) => p.estimate.confidence));
+    expect(extended.map((p) => p.estimate.evidence)).toEqual(['low', 'low', 'low']);
+    expect(validated.map((p) => p.estimate.evidence)).toEqual(['moderate', 'moderate', 'moderate']);
   });
 
   it('marks lower bounds when RIR was not logged', () => {

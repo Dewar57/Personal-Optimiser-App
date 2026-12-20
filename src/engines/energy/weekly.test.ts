@@ -2,9 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { Estimate } from '../../types/quality.ts';
 import { weeklySummary, weekStartOf, type WeeklyInputDay } from './weekly.ts';
 
-const tdee = (value: number, confidence: Estimate<number>['confidence'] = 'low'): Estimate<number> => ({
+const tdee = (
+  value: number,
+  confidence: Estimate<number>['confidence'] = 'low',
+  evidence: Estimate<number>['evidence'] = 'moderate',
+): Estimate<number> => ({
   value,
   quality: 'estimated',
+  evidence,
   confidence,
   algorithmVersion: 'legacy-ewma-v0',
   basis: 'test',
@@ -85,7 +90,7 @@ describe('weeklySummary', () => {
       '2026-12-13',
     );
     expect(w?.avgTdee).toMatchObject({ value: 2400, confidence: 'low', algorithmVersion: 'legacy-ewma-v0' });
-    expect(w?.balance).toMatchObject({ value: -300, confidence: 'low', quality: 'estimated' });
+    expect(w?.balance).toMatchObject({ value: -300, evidence: 'moderate', confidence: 'low', quality: 'estimated' });
   });
 
   it('has no balance without intake or TDEE', () => {

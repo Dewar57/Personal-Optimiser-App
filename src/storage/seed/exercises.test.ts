@@ -17,7 +17,7 @@ describe('seed exercise library', () => {
     expect(MUSCLE_GROUPS.filter((m) => !direct.has(m))).toEqual([]);
   });
 
-  it('has every exercise the e1RM equations count as validated (e1rm-v2)', () => {
+  it('has every exercise the e1RM equations count as validated (e1rm-v3)', () => {
     const ids = new Set(SEED_EXERCISES.map((e) => e.id));
     expect([...E1RM_VALIDATED_EXERCISE_IDS].filter((id) => !ids.has(id))).toEqual([]);
   });

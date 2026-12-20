@@ -9,7 +9,7 @@ interface Props {
   records: number;
 }
 
-/** Current TDEE with its confidence and basis. legacy-ewma-v0 has no range, so no band (D-Q1). */
+/** Current TDEE with its confidence, evidence and basis. legacy-ewma-v0 has no range, so no band (D-Q1). */
 export function TdeeHeadline({ tdee, records }: Props) {
   if (!tdee) {
     return (
@@ -26,7 +26,9 @@ export function TdeeHeadline({ tdee, records }: Props) {
       <h3 id="tdee-h">Estimated TDEE</h3>
       <p style={{ margin: '0.25rem 0' }}>
         <span style={{ fontSize: '2.5rem', fontWeight: 600 }}>{fmtInt(tdee.value)}</span> kcal/day{' '}
-        <span>· confidence: {tdee.confidence}</span>
+        <span>
+          · confidence {tdee.confidence} · evidence {tdee.evidence}
+        </span>
       </p>
       <p className="muted" style={{ margin: 0 }}>
         {tdee.basis}. No uncertainty range is computed by {tdee.algorithmVersion}; treat it as a point estimate.

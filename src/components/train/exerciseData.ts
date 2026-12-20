@@ -1,6 +1,6 @@
 // Rows for the exercise detail chart and table, from engine output only.
 import type { E1rmPoint } from '../../engines/strength/index.ts';
-import type { Confidence } from '../../types/quality.ts';
+import type { Confidence, EvidenceLevel } from '../../types/quality.ts';
 
 export interface E1rmRow {
   date: string;
@@ -8,6 +8,8 @@ export interface E1rmRow {
   /** [low, high] of the estimate's range. */
   bandKg: [number, number];
   confidence: Confidence;
+  /** Evidence level of the equations for this exercise (validated or extended). */
+  evidence: EvidenceLevel;
   isLowerBound: boolean;
   /** The set it came from, e.g. "100 kg × 5 @ RIR 2". */
   setText: string;
@@ -24,6 +26,7 @@ export function e1rmRows(points: readonly E1rmPoint[]): E1rmRow[] {
       e1rmKg: r1(p.estimate.value),
       bandKg: [r1(range[0]), r1(range[1])],
       confidence: p.estimate.confidence,
+      evidence: p.estimate.evidence,
       isLowerBound: p.isLowerBound,
       setText: `${String(p.set.loadKg)} kg × ${String(p.set.reps)} @ ${effort}`,
     };

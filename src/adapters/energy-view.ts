@@ -1,5 +1,5 @@
 // Builds everything the Energy screen shows, so components only render.
-// DayLogs + settings → legacy-ewma-v0 → targets → nutrition-targets-v1,
+// DayLogs + settings → legacy-ewma-v0 → targets → nutrition-targets-v2,
 // plus the weekly table and data coverage.
 import { calculateTargets, type LegacyTargets } from '../engines/energy/legacy-ewma-v0/calculateTargets.ts';
 import { LEGACY_DEFAULT_CONFIG } from '../engines/energy/legacy-ewma-v0/config.ts';
@@ -10,7 +10,7 @@ import {
   calculateNutritionTargets,
   NUTRITION_TARGETS_DEFAULT_CONFIG,
   type NutritionTargets,
-} from '../engines/nutrition/targets-v1.ts';
+} from '../engines/nutrition/targets-v2.ts';
 import { coverage, type Coverage } from '../engines/quality/coverage.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
 import type { EnergySettings } from '../storage/schema/settings.ts';
@@ -63,15 +63,25 @@ export function buildEnergyView(logs: readonly DayLog[], settings: EnergySetting
   const series = energy.series.map((p) => ({ ...p, tdee: withCustomNote(p.tdee, custom) }));
   const current = withCustomNote(energy.current, custom);
   const latestTrendWeightKg = series.at(-1)?.trendWeightKg ?? null;
+  // Every legacy log has a weigh-in, so the last one dates the trend weight.
+  const lastWeighInDate = legacyLogs.at(-1)?.date ?? null;
 
   const target = calculateTargets(current?.value ?? null, settings.goalOffsetKcal, config.calFloor);
   const todayLog = logs.find((l) => l.date === today);
   const todayIsTrainingDay = todayLog?.isTrainingDay ?? null;
   const isBulking = settings.goalOffsetKcal > 0;
   const nutrition =
-    target && latestTrendWeightKg !== null
+    target && current && latestTrendWeightKg !== null && lastWeighInDate !== null
       ? calculateNutritionTargets(
-          { weightKg: latestTrendWeightKg, targetKcal: target.targetKcal, isBulking, isTrainingDay: todayIsTrainingDay ?? false },
+          {
+            weightKg: latestTrendWeightKg,
+            targetKcal: target.targetKcal,
+            isBulking,
+            isTrainingDay: todayIsTrainingDay ?? false,
+            tdeeConfidence: current.confidence,
+            lastWeighInDate,
+            today,
+          },
           { ...NUTRITION_TARGETS_DEFAULT_CONFIG, proteinGPerKgRange: settings.proteinGPerKgRange, macros: config },
         )
       : null;

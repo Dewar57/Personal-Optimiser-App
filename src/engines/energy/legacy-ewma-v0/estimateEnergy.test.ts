@@ -49,6 +49,17 @@ describe('estimateEnergyLegacyV0', () => {
     expect(series[27]?.tdee?.confidence).toBe('moderate');
   });
 
+  it('states the evidence level of the method apart from confidence', () => {
+    const { series } = estimateEnergyLegacyV0(
+      golden.processEWMA['deficit_half_kg_week']?.input ?? [],
+      LEGACY_DEFAULT_CONFIG,
+    );
+    const tdees = series.flatMap((p) => (p.tdee ? [p.tdee] : []));
+    expect(tdees.length).toBeGreaterThan(0);
+    expect(new Set(tdees.map((t) => t.evidence))).toEqual(new Set(['moderate']));
+    expect(tdees[0]?.confidence).toBe('low');
+  });
+
   it('marks imputed intakes and counts them in the basis', () => {
     const { series } = estimateEnergyLegacyV0(
       golden.processEWMA['missing_calorie_run']?.input ?? [],
