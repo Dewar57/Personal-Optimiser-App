@@ -4,10 +4,19 @@ import type { DayLog } from './schema/dayLog.ts';
 import type { AnySettings } from './schema/settings.ts';
 import type { Exercise, Routine, Workout, WorkoutDraft } from './schema/strength.ts';
 import type { OutboxItem, SyncConflict, SyncedTable, SyncMeta, SyncState } from './schema/sync.ts';
+import { createChangeCapture, type ChangeCaptureOptions } from './sync/capture.ts';
 
 export const DB_NAME = 'poe';
 
-/** The app database. Data lives only in this browser's IndexedDB (D22). */
+const DEFAULT_CAPTURE: ChangeCaptureOptions = {
+  now: () => Date.now(),
+  newDeviceId: () => crypto.randomUUID(),
+};
+
+/**
+ * The app database. IndexedDB is the primary store on every device (D22);
+ * writes to synced tables are captured for the optional sync server (D28).
+ */
 export class PoeDb extends Dexie {
   declare readonly dayLogs: EntityTable<DayLog, 'date'>;
   declare readonly settings: EntityTable<AnySettings, 'id'>;
@@ -21,8 +30,13 @@ export class PoeDb extends Dexie {
   declare readonly syncConflicts: EntityTable<SyncConflict, 'id'>;
   declare readonly syncState: EntityTable<SyncState, 'id'>;
 
-  constructor(name: string = DB_NAME, steps: readonly SchemaStep[] = SCHEMA_STEPS) {
+  constructor(
+    name: string = DB_NAME,
+    steps: readonly SchemaStep[] = SCHEMA_STEPS,
+    capture: Partial<ChangeCaptureOptions> = {},
+  ) {
     super(name);
+    this.use(createChangeCapture({ ...DEFAULT_CAPTURE, ...capture }));
     for (const step of steps) {
       const version = this.version(step.version).stores(step.stores);
       if (step.upgrade) version.upgrade(step.upgrade);
