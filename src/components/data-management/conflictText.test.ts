@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import type { SyncConflict } from '../../storage/schema/sync.ts';
+import { conflictDiff, conflictExplanation, conflictTitle } from './conflictText.ts';
+
+const conflict = (patch: Partial<SyncConflict>): SyncConflict => ({
+  id: 'c1',
+  table: 'dayLogs',
+  key: '2026-12-19',
+  local: null,
+  remote: null,
+  kept: 'remote',
+  reason: 'concurrentEdit',
+  detectedAt: 0,
+  resolvedAt: null,
+  ...patch,
+});
+
+describe('conflictDiff', () => {
+  it('lists only the fields that differ, readings as their values', () => {
+    const local = { date: 'd', weightKg: { value: 80, quality: 'measured', source: 'manual' }, intakeKcal: { value: null, source: 'missing' }, schemaVersion: 1 };
+    const remote = { date: 'd', weightKg: { value: null, source: 'missing' }, intakeKcal: { value: null, source: 'missing' }, caffeine: [{ time: '08:30', mg: 120 }], schemaVersion: 1 };
+    expect(conflictDiff(local, remote)).toEqual([
+      { field: 'weightKg', local: '80', remote: '—' },
+      { field: 'caffeine', local: '—', remote: '[{"time":"08:30","mg":120}]' },
+    ]);
+  });
+
+  it('a deleted side, and long values cut short', () => {
+    expect(conflictDiff(null, { a: 1 })).toEqual([{ field: 'record', local: 'deleted', remote: 'present' }]);
+    const [d] = conflictDiff({ entries: [] }, { entries: Array.from({ length: 50 }, (_, i) => i) });
+    expect(d?.remote).toHaveLength(120);
+    expect(d?.remote.endsWith('…')).toBe(true);
+  });
+});
+
+describe('conflictTitle and explanation', () => {
+  it('names the record in plain words', () => {
+    expect(conflictTitle(conflict({}))).toBe('Day 2026-12-19');
+    expect(conflictTitle(conflict({ table: 'exercises', key: 'e1', remote: { name: 'Fly' } }))).toBe('Exercise "Fly"');
+    expect(conflictTitle(conflict({ table: 'workouts', key: 'w1', local: { date: '2026-12-18' } }))).toBe('Workout on 2026-12-18');
+    expect(conflictTitle(conflict({ table: 'settings', key: 'energy' }))).toBe('Energy settings');
+    expect(conflictExplanation(conflict({ local: { a: 1 } }))).toMatch(/^Deleted on one device/);
+    expect(conflictExplanation(conflict({ reason: 'nameClash' }))).toMatch(/Both are kept/);
+  });
+});

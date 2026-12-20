@@ -5,6 +5,8 @@ import { getDb, type PoeDb } from '../../storage/db.ts';
 import { signIn, signOut, SIGN_IN_AGAIN_TEXT } from '../../storage/sync/engine.ts';
 import type { SyncScheduler } from '../../storage/sync/scheduler.ts';
 import { outcomeText, STALE_AFTER_DAYS } from '../../storage/sync/status.ts';
+import { ConflictList } from './ConflictList.tsx';
+import { localTime } from './localTime.ts';
 import { ServerCheck } from './ServerCheck.tsx';
 
 /** The address the M3s spike's server check saved, to prefill the form. */
@@ -16,14 +18,6 @@ function checkedUrl(): string {
   } catch {
     return '';
   }
-}
-
-const pad = (n: number) => String(n).padStart(2, '0');
-
-/** Local date and time, "YYYY-MM-DD HH:mm". */
-function localTime(ms: number): string {
-  const d = new Date(ms);
-  return `${String(d.getFullYear())}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 const plural = (n: number, word: string) => `${String(n)} ${word}${n === 1 ? '' : 's'}`;
@@ -172,6 +166,7 @@ export function SyncSection({ db = getDb(), scheduler = getAppSync(), fetchFn = 
         </form>
       )}
       {message !== null && <p role="status">{message}</p>}
+      <ConflictList db={db} />
       <details>
         <summary>Connection check</summary>
         <ServerCheck fetchFn={fetchFn} />
