@@ -10,6 +10,7 @@ import {
   kcalFromKj,
   nutrientsForAmount,
   recipeNutrients,
+  scaleNutrients,
   type EntryInput,
   type FoodInput,
   type RecipeFoodInput,
@@ -29,6 +30,18 @@ function ok(r: RecipeResult): Extract<RecipeResult, { quality: unknown }> {
   if (r.nutrients === null) throw new Error(`skipped: ${r.reason}`);
   return r;
 }
+
+describe('scaleNutrients', () => {
+  it('scales a snapshot to another amount, keeping unknown and absent values', () => {
+    expect(scaleNutrients(milkEntry.nutrients, 100, 250)).toEqual({ kcal: 47, proteinG: 3.4, fatG: 1.5, carbsG: 4.9, fibreG: null });
+    expect(scaleNutrients(energyDrinkEntry.nutrients, 500, 250)).toMatchObject({ kcal: 225, caffeineMg: 150, alcoholG: 0 });
+  });
+
+  it('gives exactly the same numbers for the same amount', () => {
+    const n = { kcal: 0.1 + 0.2, proteinG: 1 / 3, fatG: 0, carbsG: null, fibreG: 0.7 };
+    expect(scaleNutrients(n, 43, 43)).toEqual(n);
+  });
+});
 
 describe('nutrientsForAmount', () => {
   it('scales per-100 g values to the amount', () => {

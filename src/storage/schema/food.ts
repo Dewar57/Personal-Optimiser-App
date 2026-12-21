@@ -102,8 +102,11 @@ export type Nutrients = z.infer<typeof NutrientsSchema>;
 
 // ---- Food ----------------------------------------------------------------------
 
+/** Largest amount of one entry, serving or ingredient, g or ml (a typo guard). */
+export const MAX_AMOUNT = 5000;
+
 /** An amount in grams or millilitres. */
-const amount = boundedNumber(0, 5000, 'g or ml').refine((v) => v > 0, 'must be more than 0');
+const amount = boundedNumber(0, MAX_AMOUNT, 'g or ml').refine((v) => v > 0, 'must be more than 0');
 
 export const ServingSchema = z.strictObject({
   label: z.string().trim().min(1).max(40),

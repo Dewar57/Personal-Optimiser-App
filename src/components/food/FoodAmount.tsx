@@ -1,0 +1,100 @@
+import { useState } from 'react';
+import { useFood } from '../../hooks/useStore.ts';
+import type { PoeDb } from '../../storage/db.ts';
+import type { FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
+import { AmountPicker } from './AmountPicker.tsx';
+import {
+  isFoodAmountEntry,
+  lastEntryOf,
+  loggedAmountForm,
+  loggedAmountItem,
+  newAmountForm,
+  newAmountItem,
+  type FoodAmountEntry,
+} from './amountModel.ts';
+import { fmtAmount } from './format.ts';
+
+interface Shared {
+  db: PoeDb;
+  entries: readonly FoodEntry[];
+  settings: FoodSettings;
+  onDone: () => void;
+}
+
+function NotFound({ what }: { what: string }) {
+  return (
+    <p>
+      {what} not found. <a href="#/food">Back to the day</a>
+    </p>
+  );
+}
+
+const DB_ERROR = <p role="alert">Could not read the database.</p>;
+
+interface NewProps extends Shared {
+  foodId: string;
+  /** The day the entry is logged on, and its time zone. */
+  date: string;
+  timeZone: string;
+  /** The current clock time; null on a past day (Q39). */
+  time: string | null;
+  newId: () => string;
+}
+
+/** `#/food/amount/<foodId>`: a new entry of a food. Give it a `key` of the food id. */
+export function NewFoodEntry({ db, foodId, date, timeZone, time, newId, entries, settings, onDone }: NewProps) {
+  const food = useFood(foodId, db);
+  // One id per visit, so a double tap on Save logs one entry.
+  const [id] = useState(newId);
+  if (food.status === 'error') return DB_ERROR;
+  if (food.status === 'loading') return <p>Loading…</p>;
+  if (food.value === null) return <NotFound what="Food" />;
+
+  const item = newAmountItem(food.value, { id, date, timeZone });
+  const last = lastEntryOf(entries, foodId, item.base.unit);
+  return (
+    <AmountPicker
+      db={db}
+      item={item}
+      food={food.value}
+      initial={newAmountForm(item, last, time)}
+      settings={settings}
+      note={last && `Last time: ${fmtAmount(last.amount)} ${last.unit} on ${last.date}`}
+      isLogged={false}
+      onDone={onDone}
+    />
+  );
+}
+
+function LoggedEntry({ db, entry, settings, onDone }: Omit<Shared, 'entries'> & { entry: FoodAmountEntry }) {
+  const food = useFood(entry.foodId, db);
+  if (food.status === 'error') return DB_ERROR;
+  if (food.status === 'loading') return <p>Loading…</p>;
+
+  const item = loggedAmountItem(entry, food.value);
+  let note: string | null = null;
+  if (food.value === null) note = 'This food is no longer in the library. The entry keeps the values it was logged with.';
+  else if (food.value.revision !== entry.foodRevision) {
+    note = 'This food was changed since. The entry keeps the values it was logged with.';
+  }
+  return (
+    <AmountPicker
+      db={db}
+      item={item}
+      food={food.value}
+      initial={loggedAmountForm(item, entry)}
+      settings={settings}
+      note={note}
+      isLogged
+      onDone={onDone}
+    />
+  );
+}
+
+/** `#/food/entry/<entryId>`: a logged entry, to change or delete (Q35). Give it a `key` of the entry id. */
+export function EditFoodEntry({ entryId, entries, ...rest }: Shared & { entryId: string }) {
+  const entry = entries.find((e) => e.id === entryId);
+  // A quick add gets its own form in commit 8 (Q35).
+  if (entry === undefined || !isFoodAmountEntry(entry)) return <NotFound what="Entry" />;
+  return <LoggedEntry entry={entry} {...rest} />;
+}
