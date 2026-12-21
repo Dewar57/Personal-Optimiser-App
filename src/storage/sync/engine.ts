@@ -1,6 +1,7 @@
 // The sync client (plan `docs/plans/2026-12-19-m3s-sync.md` §4): sign in,
 // then on each sync refresh the token, pull (and apply) what changed on the
-// server, and push the outbox. Local logging never waits for it: every step
+// server, compute the recipes again from the foods now here (M3d Q57), and
+// push the outbox. Local logging never waits for it: every step
 // works on IndexedDB first, and a failed sync leaves the outbox for the next.
 import type { PoeDb } from '../db.ts';
 import { DB_SCHEMA_VERSION } from '../migrations.ts';
@@ -23,6 +24,7 @@ import {
 } from './api.ts';
 import { applyRemote, sortForApply, type RemoteRecord } from './apply.ts';
 import { initialSyncState, markTransaction } from './capture.ts';
+import { recomputeRecipes } from './recipes.ts';
 import { syncedTable } from './records.ts';
 
 export interface SyncDeps {
@@ -204,7 +206,7 @@ function describeError(error: unknown): string {
 
 const running = new WeakMap<PoeDb, Promise<SyncOutcome>>();
 
-/** One sync: refresh token, pull, push. Only one runs at a time per database. */
+/** One sync: refresh token, pull, recompute recipes, push. Only one runs at a time per database. */
 export function syncNow(db: PoeDb, deps: SyncDeps): Promise<SyncOutcome> {
   const current = running.get(db);
   if (current) return current;
@@ -226,8 +228,11 @@ async function syncOnce(db: PoeDb, deps: SyncDeps): Promise<SyncOutcome> {
     await updateState(db, { token: session.token, email: session.email || state.email });
 
     const pulled = await pull(db, opts, state, deps.pageSize ?? PAGE_SIZE, newId);
+    // With records it could not read, this app may hold outdated foods: it leaves
+    // the recipes to the newer app, or the two would correct each other forever.
+    const recipeProblems = pulled.isComplete ? await recomputeRecipes(db) : [];
     const pushed = await push(db, opts, state.userId, deps.batchSize ?? BATCH_SIZE, newId);
-    const problems = [...pulled.problems, ...pushed.problems];
+    const problems = [...pulled.problems, ...recipeProblems, ...pushed.problems];
     await updateState(db, { lastSyncAt: db.nowMs(), lastError: problems.length > 0 ? problems.join(' ') : null });
     return {
       status: 'ok',
@@ -251,10 +256,12 @@ interface PullTotals {
   applied: number;
   conflicts: number;
   problems: string[];
+  /** This app has read every record; false until an update when it skipped some, now or in an earlier sync. */
+  isComplete: boolean;
 }
 
 async function pull(db: PoeDb, opts: ApiOptions, state: SyncState, pageSize: number, newId: () => string): Promise<PullTotals> {
-  const totals: PullTotals = { applied: 0, conflicts: 0, problems: [] };
+  const totals: PullTotals = { applied: 0, conflicts: 0, problems: [], isComplete: true };
   let cursor = state.pullCursor;
   let skippedAtSchema = state.skippedAtSchema;
   // An older app skipped records it could not read; this one may: pull all again.
@@ -287,6 +294,7 @@ async function pull(db: PoeDb, opts: ApiOptions, state: SyncState, pageSize: num
     if (rows.length < pageSize) break;
     from = { kind: 'after', updated: last.updated, id: last.id };
   }
+  totals.isComplete = skippedAtSchema === null;
   if (skipped > 0) {
     totals.problems.push(
       `${String(skipped)} record${skipped === 1 ? '' : 's'} from the server could not be read and ${skipped === 1 ? 'was' : 'were'} skipped (made by a newer app version? Update the app on every device).`,

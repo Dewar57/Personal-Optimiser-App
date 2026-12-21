@@ -61,6 +61,31 @@ export function isRawTotalComputed(recipe: Recipe, foods: readonly RecipeFoodInp
   return values.ok && values.fields.recipe.rawTotalG !== null;
 }
 
+/** The recipe's foods that are in the library. */
+const ingredientFoods = async (db: PoeDb, recipe: Recipe): Promise<Food[]> =>
+  (await db.foods.bulkGet(recipe.ingredients.map((i) => i.foodId))).filter((f) => f !== undefined);
+
+/** Follow from the recipe's foods, or only tell its versions apart. */
+const COMPUTED_FIELDS: readonly string[] = ['nutrients', 'quality', 'revision', 'updatedAt'];
+
+/** What the owner entered in a recipe. A raw total that its foods give is left out (Q59). */
+async function enteredPart(db: PoeDb, food: Food, recipe: Recipe): Promise<unknown> {
+  const isComputed = isRawTotalComputed(recipe, await ingredientFoods(db, recipe));
+  return {
+    ...Object.fromEntries(Object.entries(food).filter(([key]) => !COMPUTED_FIELDS.includes(key))),
+    recipe: isComputed ? { ...recipe, rawTotalG: null } : recipe,
+  };
+}
+
+/**
+ * Whether two versions of a recipe differ at most in what is computed from its
+ * foods, so that dropping either one loses nothing that the owner entered (Q57).
+ */
+export async function differOnlyInValues(db: PoeDb, a: Food, b: Food): Promise<boolean> {
+  if (a.recipe === undefined || b.recipe === undefined) return false;
+  return sameRecord(await enteredPart(db, a, a.recipe), await enteredPart(db, b, b.recipe));
+}
+
 export const usesFood = (recipe: Food, foodId: string): boolean =>
   recipe.recipe?.ingredients.some((i) => i.foodId === foodId) ?? false;
 
@@ -90,9 +115,8 @@ export async function recomputeRecipe(
   { changed, aboveRevision = 0 }: RecomputeOptions = {},
 ): Promise<Recomputed> {
   if (stored.recipe === undefined) return { ok: true, food: stored };
-  const inLibrary = await db.foods.bulkGet(stored.recipe.ingredients.map((i) => i.foodId));
   // `changed` last: it stands in for its stored version.
-  const foods = [...inLibrary.filter((f) => f !== undefined), ...(changed === undefined ? [] : [changed])];
+  const foods = [...(await ingredientFoods(db, stored.recipe)), ...(changed === undefined ? [] : [changed])];
   const values = recipeValues(stored.recipe, foods);
   if (!values.ok) return { ok: true, food: stored };
   const next: Food = { ...stored, ...values.fields };

@@ -10,10 +10,11 @@ import { PoeDb } from '../db.ts';
 import { SCHEMA_STEPS } from '../migrations.ts';
 import { createDayLogRepo } from '../repos/dayLogRepo.ts';
 import { createExerciseRepo } from '../repos/exerciseRepo.ts';
+import { createFoodRepo, type FoodContent } from '../repos/foodRepo.ts';
 import { createSettingsRepo } from '../repos/settingsRepo.ts';
 import { createWorkoutRepo } from '../repos/workoutRepo.ts';
 import type { DayLog } from '../schema/dayLog.ts';
-import { DEFAULT_FOOD_SETTINGS, type Food } from '../schema/food.ts';
+import { DEFAULT_FOOD_SETTINGS, type Food, type Recipe } from '../schema/food.ts';
 import { DEFAULT_ENERGY_SETTINGS } from '../schema/settings.ts';
 import type { Exercise, Workout } from '../schema/strength.ts';
 import { SYNCED_TABLES, type SyncConflict } from '../schema/sync.ts';
@@ -196,6 +197,38 @@ async function seedFood(db: PoeDb): Promise<void> {
     markTransaction(tx, 'seed');
     await db.foods.add(fdcOats);
   });
+}
+
+/** A drink without a density, so its weight in a recipe is not known. */
+const juice: Food = { ...labelMilk, id: 'juice-1', name: 'Džus', barcode: undefined, densityGPerMl: null, densityQuality: undefined };
+
+/** Changes a food as the food editor does, which recomputes the recipes here. */
+async function editFood(d: Device, id: string, change: Partial<FoodContent>): Promise<void> {
+  const food = await d.db.foods.get(id);
+  if (food === undefined) throw new Error(`no food ${id}`);
+  const { kind, name, barcode, basis, nutrients, densityGPerMl, densityQuality, servings, source, quality, sourceRef } = food;
+  const content = { id, kind, name, barcode, basis, nutrients, densityGPerMl, densityQuality, servings, source, quality, sourceRef, ...change };
+  await createFoodRepo(d.db).save(content, { basedOn: food.revision, updateEntries: false });
+}
+
+const milkKcal = (kcal: number): Partial<FoodContent> => ({ nutrients: { ...labelMilk.nutrients, kcal } });
+const oatsKcal = (kcal: number): Partial<FoodContent> => ({ nutrients: { ...fdcOats.nutrients, kcal } });
+
+/** Saves the porridge (80 g oats, 250 ml milk, 360 g cooked) as the recipe editor does. */
+async function savePorridge(d: Device, { name = 'Ovesná kaše', ...recipe }: { name?: string } & Partial<Recipe> = {}): Promise<void> {
+  const basedOn = (await d.db.foods.get(porridge.id)) ?? null;
+  const ingredients = porridge.recipe?.ingredients ?? [];
+  await createFoodRepo(d.db).saveRecipe(
+    { id: porridge.id, name, servings: [], recipe: { ingredients, rawTotalG: null, cookedYieldG: 360, ...recipe } },
+    { basedOn, updateEntries: false, densities: new Map() },
+  );
+}
+
+const porridgeKcal = (oats: number, milk: number, cookedG = 360): number => (oats * 0.8 + milk * 2.5) / (cookedG / 100);
+
+/** Both devices hold the porridge with these kcal per 100 g. */
+async function expectPorridge({ a, b }: World, kcal: number): Promise<void> {
+  for (const { db } of [a, b]) expect((await db.foods.get(porridge.id))?.nutrients.kcal).toBeCloseTo(kcal, 5);
 }
 
 // ---- scenarios ------------------------------------------------------------
@@ -393,6 +426,112 @@ const SCENARIOS: Scenario[] = [
     },
   },
   {
+    name: 'a recipe made on one device, after a food of it was corrected on the other (Q57)',
+    shared: async ({ a }) => {
+      await a.db.foods.bulkAdd([fdcOats, labelMilk]);
+    },
+    edits: async ({ a, b }) => {
+      at(a, 1 * MINUTE);
+      await editFood(a, labelMilk.id, milkKcal(60));
+      at(b, 2 * MINUTE);
+      await savePorridge(b);
+    },
+    check: async (w, conflicts) => {
+      expect(conflicts).toEqual([]);
+      await expectPorridge(w, porridgeKcal(379, 60));
+    },
+  },
+  {
+    name: 'a recipe made on one device, before a food of it was corrected on the other (Q57)',
+    shared: async ({ a }) => {
+      await a.db.foods.bulkAdd([fdcOats, labelMilk]);
+    },
+    edits: async ({ a, b }) => {
+      at(b, 1 * MINUTE);
+      await savePorridge(b);
+      at(a, 2 * MINUTE);
+      await editFood(a, labelMilk.id, milkKcal(60));
+    },
+    check: async (w, conflicts) => {
+      expect(conflicts).toEqual([]);
+      await expectPorridge(w, porridgeKcal(379, 60));
+    },
+  },
+  {
+    name: 'two foods of one recipe corrected on two devices (Q57)',
+    shared: async (w) => {
+      await w.a.db.foods.bulkAdd([fdcOats, labelMilk]);
+      await savePorridge(w.a);
+    },
+    edits: async ({ a, b }) => {
+      at(a, 1 * MINUTE);
+      await editFood(a, labelMilk.id, milkKcal(60));
+      at(b, 2 * MINUTE);
+      await editFood(b, fdcOats.id, oatsKcal(350));
+    },
+    check: async (w, conflicts) => {
+      // Nobody edited the recipe, so its two versions are no conflict.
+      expect(conflicts).toEqual([]);
+      await expectPorridge(w, porridgeKcal(350, 60));
+    },
+  },
+  {
+    name: 'a density typed on one device, another food of the recipe corrected on the other (Q57, Q59)',
+    shared: async ({ a }) => {
+      await a.db.foods.bulkAdd([fdcOats, juice]);
+      const ingredients = [{ foodId: fdcOats.id, amount: 80, unit: 'g' as const }, { foodId: juice.id, amount: 250, unit: 'ml' as const }];
+      await savePorridge(a, { ingredients, rawTotalG: 340 });
+    },
+    edits: async ({ a, b }) => {
+      at(a, 1 * MINUTE);
+      await editFood(a, juice.id, { densityGPerMl: 1.04, densityQuality: 'measured' });
+      at(b, 2 * MINUTE);
+      await editFood(b, fdcOats.id, oatsKcal(350));
+    },
+    check: async (w, conflicts) => {
+      expect(conflicts).toEqual([]);
+      await expectPorridge(w, porridgeKcal(350, 47));
+      expect((await w.a.db.foods.get(porridge.id))?.recipe?.rawTotalG).toBe(340);
+    },
+  },
+  {
+    name: 'the same food of a recipe corrected on both devices',
+    shared: async (w) => {
+      await w.a.db.foods.bulkAdd([fdcOats, labelMilk]);
+      await savePorridge(w.a);
+    },
+    edits: async ({ a, b }) => {
+      at(a, 1 * MINUTE);
+      await editFood(a, labelMilk.id, milkKcal(60));
+      at(b, 2 * MINUTE);
+      await editFood(b, labelMilk.id, milkKcal(50));
+    },
+    check: async (w, conflicts) => {
+      // One conflict, about the milk; the recipe follows the version kept.
+      expect(conflicts.map((c) => [c.key, c.reason])).toEqual([[labelMilk.id, 'concurrentEdit']]);
+      await expectPorridge(w, porridgeKcal(379, 50));
+    },
+  },
+  {
+    name: 'a recipe edited on one device, a food of it corrected on the other',
+    shared: async (w) => {
+      await w.a.db.foods.bulkAdd([fdcOats, labelMilk]);
+      await savePorridge(w.a);
+    },
+    edits: async ({ a, b }) => {
+      at(a, 1 * MINUTE);
+      await editFood(a, labelMilk.id, milkKcal(60));
+      at(b, 2 * MINUTE);
+      await savePorridge(b, { name: 'Kaše', cookedYieldG: 400 });
+    },
+    check: async (w, conflicts) => {
+      // The recipe was edited for real, so the other version is still kept.
+      expect(conflicts.map((c) => [c.key, (sides(c).lost as Food | null)?.name])).toEqual([[porridge.id, 'Ovesná kaše']]);
+      expect((await w.a.db.foods.get(porridge.id))?.name).toBe('Kaše');
+      await expectPorridge(w, porridgeKcal(379, 60, 400));
+    },
+  },
+  {
     name: 'a starter food seeded on both devices, edited on one (first sync)',
     beforeSignIn: true,
     edits: async ({ a, b }) => {
@@ -493,6 +632,86 @@ describe('two devices converge', () => {
       });
     });
   }
+});
+
+describe('recipes recomputed after a pull (Q57)', () => {
+  /** Both devices signed in, with the oats and the milk. */
+  async function shared(): Promise<World> {
+    const w = world();
+    const login = { serverUrl: w.pb.baseUrl, email: EMAIL, password: PASSWORD };
+    await w.a.db.foods.bulkAdd([fdcOats, labelMilk]);
+    await signIn(w.a.db, w.a.deps, login);
+    await signIn(w.b.db, w.b.deps, login);
+    await settle(w);
+    return w;
+  }
+
+  it('sends the recomputed recipe once, and then nothing more', async () => {
+    const w = await shared();
+    const { a, b } = w;
+    at(a, 1 * MINUTE);
+    await editFood(a, labelMilk.id, milkKcal(60));
+    at(b, 2 * MINUTE);
+    await savePorridge(b);
+    // B sends the recipe with the old milk; A corrects it and sends it back.
+    expect(await sync(b)).toMatchObject({ pushed: 1 });
+    expect(await sync(a)).toMatchObject({ pulled: 1, pushed: 2, conflicts: 0 });
+    expect(await sync(b)).toMatchObject({ pulled: 2, pushed: 0, conflicts: 0 });
+    await expectConverged(w);
+    const before = [await snapshot(a.db), w.pb.rowsOf(w.userId)];
+    for (let hour = 1; hour <= 5; hour += 1) {
+      for (const d of [a, b]) {
+        at(d, hour * 60 * MINUTE);
+        expect(await sync(d)).toMatchObject({ pulled: 0, pushed: 0, conflicts: 0 });
+      }
+    }
+    expect([await snapshot(a.db), w.pb.rowsOf(w.userId)]).toEqual(before);
+  });
+
+  it('an edit of the recipe wins over an earlier version recomputed later on the other device', async () => {
+    const w = await shared();
+    const { a, b } = w;
+    at(a, 1 * MINUTE);
+    await editFood(a, labelMilk.id, milkKcal(60));
+    at(b, 2 * MINUTE);
+    await savePorridge(b);
+    await sync(b);
+    at(b, 3 * MINUTE);
+    await savePorridge(b, { name: 'Kaše', cookedYieldG: 400 });
+    // Only now does A see the first version, and correct it.
+    at(a, 10 * MINUTE);
+    await sync(a);
+    await settle(w);
+    await expectConverged(w);
+    expect(await a.db.foods.get(porridge.id)).toMatchObject({ name: 'Kaše', recipe: { cookedYieldG: 400 } });
+    await expectPorridge(w, porridgeKcal(379, 60, 400));
+  });
+
+  it('a sync cut off between two pages is made up for by the next one', async () => {
+    const w = await shared();
+    const { a, b } = w;
+    at(b, 1 * MINUTE);
+    await savePorridge(b);
+    at(a, 2 * MINUTE);
+    await editFood(a, labelMilk.id, milkKcal(60));
+    await createDayLogRepo(a.db).put(day('2026-12-19', weighed(80)));
+    await sync(a);
+    b.deps.pageSize = 1;
+    // The connection goes once the milk is here.
+    const cutOff = (): void => {
+      b.net.offline = true;
+      b.db.foods.hook('updating').unsubscribe(cutOff);
+    };
+    b.db.foods.hook('updating', cutOff);
+    expect((await syncNow(b.db, b.deps)).status).toBe('offline');
+    expect((await b.db.foods.get(labelMilk.id))?.nutrients.kcal).toBe(60);
+    expect((await b.db.foods.get(porridge.id))?.nutrients.kcal).toBeCloseTo(porridgeKcal(379, 47), 5);
+    b.net.offline = false;
+    await settle(w);
+    await expectConverged(w);
+    await expectPorridge(w, porridgeKcal(379, 60));
+    expect(await allConflicts(w)).toEqual([]);
+  });
 });
 
 describe('after the server is restored from a backup', () => {

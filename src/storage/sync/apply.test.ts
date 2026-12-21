@@ -515,6 +515,67 @@ describe('applyRemote: foods', () => {
     expect((await db.syncConflicts.toArray()).map((c) => [c.key, c.reason])).toEqual([[labelMilk.id, 'referencedDelete']]);
   });
 
+  describe('two versions of a recipe (M3d Q57)', () => {
+    /** The same recipe, computed on another device from other foods. */
+    const recomputed: Food = {
+      ...porridge,
+      nutrients: { ...porridge.nutrients, kcal: 130, saltG: 1 },
+      quality: 'assumed',
+      recipe: { ingredients: porridge.recipe?.ingredients ?? [], rawTotalG: 340, cookedYieldG: 360 },
+      revision: 4,
+      updatedAt: '2026-12-21T13:00:00.000Z',
+    };
+    const renamed: Food = { ...recomputed, name: 'Kaše' };
+
+    it('that differ only in computed values are no conflict, whichever wins', async () => {
+      for (const [stamp, kept] of [[900, porridge], [5_000, recomputed]] as const) {
+        const { db, ctx } = testDb();
+        await db.foods.bulkAdd([fdcOats, labelMilk, porridge]);
+        const summary = await applyRemote(db, [remote('foods', porridge.id, recomputed, stamp)], ctx);
+        expect(summary.conflicts).toBe(0);
+        expect(await db.foods.get(porridge.id)).toEqual(kept);
+      }
+    });
+
+    it('the one that loses here counts as seen, so the other device does not list it either', async () => {
+      const { db, ctx } = testDb();
+      await db.foods.bulkAdd([fdcOats, labelMilk, porridge]);
+      await applyRemote(db, [remote('foods', porridge.id, recomputed, 900)], ctx);
+      expect((await db.outbox.get(['foods', porridge.id]))?.base).toEqual({ updatedAt: 900, deviceId: 'dev-remote' });
+    });
+
+    it('that differ in what the owner entered are a conflict', async () => {
+      const g = { ...porridge.recipe, ingredients: [{ foodId: fdcOats.id, amount: 90, unit: 'g' as const }], rawTotalG: 340 };
+      const others: Food[] = [renamed, { ...recomputed, favourite: true }, { ...recomputed, recipe: g }, { ...recomputed, note: 'Od babičky' }];
+      for (const other of others) {
+        const { db, ctx } = testDb();
+        await db.foods.bulkAdd([fdcOats, labelMilk, porridge]);
+        expect((await applyRemote(db, [remote('foods', porridge.id, other, 5_000)], ctx)).conflicts).toBe(1);
+      }
+    });
+
+    it('a weighed raw total is one the owner entered, unless the foods give it', async () => {
+      const unweighable: Food = { ...labelMilk, densityGPerMl: null, densityQuality: undefined };
+      const { db, ctx } = testDb();
+      await db.foods.bulkAdd([fdcOats, unweighable, porridge]);
+      expect((await applyRemote(db, [remote('foods', porridge.id, recomputed, 5_000)], ctx)).conflicts).toBe(1);
+
+      // The density comes in the same page, after the recipe.
+      const t = testDb();
+      await t.db.foods.bulkAdd([fdcOats, unweighable, porridge]);
+      const base = await seen(t.db, 'foods', labelMilk.id);
+      const page = [remote('foods', porridge.id, recomputed, 5_000), remote('foods', labelMilk.id, labelMilk, 5_000, 'dev-remote', base)];
+      await t.db.outbox.delete(['foods', labelMilk.id]);
+      expect((await applyRemote(t.db, page, t.ctx)).conflicts).toBe(0);
+    });
+
+    it('a recipe deleted on one side is still a conflict', async () => {
+      const { db, ctx } = testDb();
+      await db.foods.bulkAdd([fdcOats, labelMilk, porridge]);
+      expect((await applyRemote(db, [remote('foods', porridge.id, null, 5_000)], ctx)).conflicts).toBe(1);
+    });
+  });
+
   it('two foods with the same barcode and name are both kept, unchanged (Q22)', async () => {
     const { db, ctx } = testDb();
     await db.foods.add(labelMilk);
