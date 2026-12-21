@@ -1,7 +1,16 @@
 // Maps stored DayLogs to legacy-ewma-v0 engine input (spec D5: adapters, not
 // engines, know about storage shapes).
 import type { LegacyLog } from '../engines/energy/legacy-ewma-v0/types.ts';
-import type { DayLog } from '../storage/schema/dayLog.ts';
+import type { Reading } from '../types/quality.ts';
+
+/** What the energy view reads of a day: a stored DayLog, or one whose intake comes from the food log. */
+export interface EnergyDay {
+  date: string;
+  weightKg: Reading<number>;
+  waistCm?: Reading<number> | undefined;
+  intakeKcal: Reading<number>;
+  isTrainingDay: boolean | null;
+}
 
 export interface LegacyInput {
   logs: LegacyLog[];
@@ -13,7 +22,7 @@ export interface LegacyInput {
  * Note: a logged 0 kcal is passed as 0, which legacy-ewma-v0 treats as missing
  * (spec §6.7). That is the v0 behaviour being reproduced, not an adapter choice.
  */
-export function toLegacyLogs(days: readonly DayLog[]): LegacyInput {
+export function toLegacyLogs(days: readonly EnergyDay[]): LegacyInput {
   const logs: LegacyLog[] = [];
   const skippedDates: string[] = [];
   for (const day of days) {

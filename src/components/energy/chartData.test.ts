@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildEnergyView } from '../../adapters/energy-view.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { DEFAULT_ENERGY_SETTINGS } from '../../storage/schema/settings.ts';
+import { NO_FOOD } from '../../test/foodFixtures.ts';
 import { loadGolden } from '../../test/golden.ts';
 import { MISSING } from '../../types/quality.ts';
 import {
@@ -30,7 +31,7 @@ const logs: DayLog[] = input
   }));
 const first = logs[0]?.date ?? '';
 const today = logs.at(-1)?.date ?? '';
-const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, today);
+const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, today, NO_FOOD);
 
 describe('chart data', () => {
   it('has one row per calendar day, with gaps where nothing was logged', () => {

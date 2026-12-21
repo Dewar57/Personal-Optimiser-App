@@ -6,7 +6,8 @@ import { createDayLogRepo } from '../storage/repos/dayLogRepo.ts';
 import { createSettingsRepo } from '../storage/repos/settingsRepo.ts';
 import { DEFAULT_ENERGY_SETTINGS } from '../storage/schema/settings.ts';
 import { freshDb } from '../test/db.ts';
-import { useDayLogs, useEnergySettings } from './useStore.ts';
+import { incompleteDay, milkEntry, quickAdd } from '../test/foodFixtures.ts';
+import { useDayLogs, useEnergySettings, useFoodLog } from './useStore.ts';
 
 afterEach(cleanup);
 
@@ -21,7 +22,31 @@ function Probe({ db }: { db: PoeDb }) {
   );
 }
 
+function FoodProbe({ db }: { db: PoeDb }) {
+  const food = useFoodLog(db);
+  if (food.status !== 'ready') return <p data-testid="food">{food.status}</p>;
+  const { entries, days } = food.value;
+  return (
+    <p data-testid="food">
+      {entries.map((e) => e.date).join(',')}|{days.map((d) => `${d.date} ${d.status}`).join(',')}
+    </p>
+  );
+}
+
 describe('live store hooks', () => {
+  it('follow the food log, entries and marked days', async () => {
+    const db = freshDb();
+    render(<FoodProbe db={db} />);
+    await waitFor(() => {
+      expect(screen.getByTestId('food').textContent).toBe('|');
+    });
+    await db.foodEntries.bulkPut([milkEntry, { ...quickAdd, date: '2026-12-18' }]);
+    await db.foodDays.put(incompleteDay);
+    await waitFor(() => {
+      expect(screen.getByTestId('food').textContent).toBe('2026-12-18,2026-12-20|2026-12-19 incomplete');
+    });
+  });
+
   it('render stored data and follow writes', async () => {
     const db = freshDb();
     render(<Probe db={db} />);

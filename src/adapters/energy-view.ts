@@ -1,11 +1,12 @@
 // Builds everything the Energy screen shows, so components only render.
-// DayLogs + settings → legacy-ewma-v0 → targets → nutrition-targets-v6,
-// plus the weekly table and data coverage.
+// DayLogs + food log → food-intake-v1 → legacy-ewma-v0 → targets →
+// nutrition-targets-v6, plus the weekly table and data coverage.
 import { calculateTargets, type CalFloorWarning } from '../engines/energy/legacy-ewma-v0/calculateTargets.ts';
 import { LEGACY_ALGORITHM_VERSION, LEGACY_DEFAULT_CONFIG } from '../engines/energy/legacy-ewma-v0/config.ts';
 import { estimateEnergyLegacyV0, type LegacyEnergyPoint } from '../engines/energy/legacy-ewma-v0/estimateEnergy.ts';
 import type { LegacyConfig } from '../engines/energy/legacy-ewma-v0/types.ts';
 import { weeklySummary, type WeekSummary } from '../engines/energy/weekly.ts';
+import { foodIntake } from '../engines/nutrition/foodIntake.ts';
 import {
   calculateNutritionTargets,
   NUTRITION_TARGETS_DEFAULT_CONFIG,
@@ -13,9 +14,10 @@ import {
 } from '../engines/nutrition/targets-v6.ts';
 import { coverage, type Coverage } from '../engines/quality/coverage.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
+import type { FoodDay, FoodEntry } from '../storage/schema/food.ts';
 import type { EnergySettings } from '../storage/schema/settings.ts';
-import type { Estimate } from '../types/quality.ts';
-import { toLegacyLogs } from './legacy-energy.ts';
+import { MISSING, type Estimate } from '../types/quality.ts';
+import { toLegacyLogs, type EnergyDay } from './legacy-energy.ts';
 
 /**
  * Daily kcal target as an Estimate (rule 2; review-fixes plan §9 F4). The
@@ -25,6 +27,12 @@ export interface KcalTarget {
   kcal: Estimate<number>;
   /** Structured floor warning from the legacy port; the UI words it. */
   warning: CalFloorWarning | null;
+}
+
+/** The stored food log: entries of any day, and the days marked complete or incomplete. */
+export interface FoodLog {
+  entries: readonly FoodEntry[];
+  days: readonly FoodDay[];
 }
 
 export interface EnergyView {
@@ -98,10 +106,48 @@ export function kcalTargetEstimate(
 const withCustomNote = (e: Estimate<number> | null, custom: boolean): Estimate<number> | null =>
   e && custom ? { ...e, basis: `${e.basis}; custom config` } : e;
 
-export function buildEnergyView(logs: readonly DayLog[], settings: EnergySettings, today: string): EnergyView {
+/**
+ * The days the energy view works on, ascending by date: every logged day with
+ * its intake chosen by `food-intake-v1`. A day with food entries but no day
+ * log is a day without a weight.
+ */
+export function energyDays(logs: readonly DayLog[], food: FoodLog, today: string): EnergyDay[] {
+  const entriesByDate = new Map<string, FoodEntry[]>();
+  for (const entry of food.entries) {
+    const sameDay = entriesByDate.get(entry.date);
+    if (sameDay) sameDay.push(entry);
+    else entriesByDate.set(entry.date, [entry]);
+  }
+  const statusByDate = new Map(food.days.map((d) => [d.date, d.status]));
+  const byDate = new Map<string, EnergyDay>(logs.map((l) => [l.date, l]));
+  for (const date of entriesByDate.keys()) {
+    if (!byDate.has(date)) byDate.set(date, { date, weightKg: MISSING, intakeKcal: MISSING, isTrainingDay: null });
+  }
+  return [...byDate.values()]
+    .map((day) => ({
+      ...day,
+      intakeKcal: foodIntake({
+        date: day.date,
+        today,
+        manualKcal: day.intakeKcal,
+        entries: entriesByDate.get(day.date) ?? [],
+        status: statusByDate.get(day.date) ?? null,
+      }),
+    }))
+    .sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+
+/** `today` is the current local date where the user is; the current day's food does not count yet (Q11). */
+export function buildEnergyView(
+  logs: readonly DayLog[],
+  settings: EnergySettings,
+  today: string,
+  food: FoodLog,
+): EnergyView {
+  const days = energyDays(logs, food, today);
   const { config, customKeys } = mergedConfig(settings);
   const custom = customKeys.length > 0;
-  const { logs: legacyLogs, skippedDates } = toLegacyLogs(logs.filter((l) => l.date <= today));
+  const { logs: legacyLogs, skippedDates } = toLegacyLogs(days.filter((l) => l.date <= today));
   const energy = estimateEnergyLegacyV0(legacyLogs, config);
   const series = energy.series.map((p) => ({ ...p, tdee: withCustomNote(p.tdee, custom) }));
   const current = withCustomNote(energy.current, custom);
@@ -115,7 +161,7 @@ export function buildEnergyView(logs: readonly DayLog[], settings: EnergySetting
       ? kcalTargetEstimate(legacyTarget.targetKcal, legacyTarget.warning, current, settings.goalOffsetKcal)
       : null;
   const target = kcalTarget && { ...kcalTarget, kcal: withCustomNote(kcalTarget.kcal, custom) ?? kcalTarget.kcal };
-  const todayLog = logs.find((l) => l.date === today);
+  const todayLog = days.find((l) => l.date === today);
   const todayIsTrainingDay = todayLog?.isTrainingDay ?? null;
   const isBulking = settings.goalOffsetKcal > 0;
   const nutrition =
@@ -136,7 +182,7 @@ export function buildEnergyView(logs: readonly DayLog[], settings: EnergySetting
 
   const tdeeByDate = new Map(series.map((p) => [p.date, p.tdee]));
   const weeks = weeklySummary(
-    logs.map((l) => ({
+    days.map((l) => ({
       date: l.date,
       weightKg: l.weightKg.value,
       intakeKcal: l.intakeKcal.value,
@@ -146,7 +192,7 @@ export function buildEnergyView(logs: readonly DayLog[], settings: EnergySetting
     today,
   );
 
-  const cov = coverage(logs, today);
+  const cov = coverage(days, today);
   const imputedIntakeDaysInWindow = series.filter((p) => p.intakeImputed && p.date >= cov.from && p.date <= cov.to).length;
 
   return {

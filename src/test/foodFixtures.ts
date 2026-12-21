@@ -141,3 +141,6 @@ export const energyDrinkEntry: FoodEntry = {
 };
 
 export const incompleteDay: FoodDay = { date: '2026-12-19', status: 'incomplete', schemaVersion: 1 };
+
+/** An empty food log: the energy view then uses the day logs' own intake. */
+export const NO_FOOD: { entries: FoodEntry[]; days: FoodDay[] } = { entries: [], days: [] };

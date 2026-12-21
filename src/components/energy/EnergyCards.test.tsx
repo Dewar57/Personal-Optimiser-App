@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { buildEnergyView } from '../../adapters/energy-view.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { DEFAULT_ENERGY_SETTINGS } from '../../storage/schema/settings.ts';
+import { NO_FOOD } from '../../test/foodFixtures.ts';
 import { loadGolden } from '../../test/golden.ts';
 import { MISSING } from '../../types/quality.ts';
 import { QualityPanel } from './QualityPanel.tsx';
@@ -23,7 +24,7 @@ const logs: DayLog[] = scenario.map((r) => ({
   schemaVersion: 1,
 }));
 const today = logs.at(-1)?.date ?? '';
-const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, today);
+const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, today, NO_FOOD);
 
 describe('TdeeHeadline', () => {
   it('shows the estimate with confidence, evidence and basis, and says there is no range', () => {
@@ -84,7 +85,7 @@ describe('TargetsCard', () => {
   });
 
   it('words the calorie floor warning and the unset training flag', () => {
-    const floorTarget = buildEnergyView(logs, { ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -1500 }, today).target;
+    const floorTarget = buildEnergyView(logs, { ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -1500 }, today, NO_FOOD).target;
     render(
       <TargetsCard
         {...props}
@@ -145,6 +146,7 @@ describe('QualityPanel', () => {
       [...logs, { ...logs[0], date: '2099-01-01', weightKg: MISSING } as DayLog],
       { ...DEFAULT_ENERGY_SETTINGS, legacyConfig: { calFloor: 1600 } },
       '2099-01-01',
+      NO_FOOD,
     );
     render(<QualityPanel view={custom} />);
     expect(screen.getByText('Custom energy settings')).toBeTruthy();
@@ -153,7 +155,7 @@ describe('QualityPanel', () => {
   });
 
   it('says why confidence is low', () => {
-    const early = buildEnergyView(logs.slice(0, 10), DEFAULT_ENERGY_SETTINGS, logs[9]?.date ?? '');
+    const early = buildEnergyView(logs.slice(0, 10), DEFAULT_ENERGY_SETTINGS, logs[9]?.date ?? '', NO_FOOD);
     render(<QualityPanel view={early} />);
     expect(screen.getByText(/low: 10 records, under the 28 needed for moderate/)).toBeTruthy();
   });
