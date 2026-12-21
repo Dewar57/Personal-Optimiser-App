@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { freshDb } from '../test/db.ts';
-import { fdcOats, incompleteDay, labelMilk, milkEntry, porridge, quickAdd } from '../test/foodFixtures.ts';
+import { energyDrink, energyDrinkEntry, fdcOats, incompleteDay, labelMilk, milkEntry, porridge, quickAdd } from '../test/foodFixtures.ts';
 import { backupFileName, exportBackup, parseBackup, restoreBackup, summarizeBackup } from './backup.ts';
 import { DB_SCHEMA_VERSION } from './migrations.ts';
 import { createDayLogRepo } from './repos/dayLogRepo.ts';
@@ -103,6 +103,28 @@ describe('JSON backup', () => {
   it('writes backup version 4 with the current schema version', async () => {
     const backup = parseBackup(await exportBackup(await seeded(), NOW));
     expect([backup.backupVersion, backup.dbSchemaVersion]).toEqual([4, DB_SCHEMA_VERSION]);
+  });
+
+  it('keeps caffeine and alcohol of foods and entries (D33)', async () => {
+    const db = await seeded();
+    await db.foods.add(energyDrink);
+    await db.foodEntries.add(energyDrinkEntry);
+    const target = freshDb();
+    await restoreBackup(target, parseBackup(await exportBackup(db, NOW)));
+    expect(await target.foods.get(energyDrink.id)).toEqual(energyDrink);
+    expect(await target.foodEntries.get(energyDrinkEntry.id)).toEqual(energyDrinkEntry);
+    // Records without the fields stay without them.
+    expect(await target.foods.get(labelMilk.id)).toEqual(labelMilk);
+  });
+
+  it('reads a version 4 file from schema 5, before caffeine and alcohol', async () => {
+    const text = (await exportBackup(await seeded(), NOW)).replace(`"dbSchemaVersion": ${DB_SCHEMA_VERSION}`, '"dbSchemaVersion": 5');
+    const backup = parseBackup(text);
+    expect(backup.dbSchemaVersion).toBe(5);
+    const target = freshDb();
+    await restoreBackup(target, backup);
+    expect(await target.foods.orderBy('id').toArray()).toEqual([fdcOats, labelMilk, porridge]);
+    expect(await target.foodEntries.orderBy('id').toArray()).toEqual([milkEntry, quickAdd]);
   });
 
   it('includes seeded fdc-… foods (M3d Q17)', async () => {
@@ -317,7 +339,7 @@ describe('JSON backup: rejected input leaves the DB untouched', () => {
 
   it('truncated JSON', () => rejects((t) => t.slice(0, 100), /not valid JSON/));
   it('wrong format tag', () => rejects((t) => t.replace('"poe-backup"', '"trenda"'), /format/));
-  it('backup from a newer app', () => rejects((t) => t.replace(`"dbSchemaVersion": ${DB_SCHEMA_VERSION}`, '"dbSchemaVersion": 7'), /newer app/));
+  it('backup from a newer app', () => rejects((t) => t.replace(`"dbSchemaVersion": ${DB_SCHEMA_VERSION}`, `"dbSchemaVersion": ${DB_SCHEMA_VERSION + 1}`), /newer app/));
   it('an invalid record', () => rejects((t) => t.replace('80.1', '801'), /dayLogs\.0\.weightKg\.value/));
   it('a quality on a missing reading', () =>
     rejects((t) => t.replace('"value": null,\n', '"value": null,\n"quality": "assumed",\n'), /intakeKcal/));

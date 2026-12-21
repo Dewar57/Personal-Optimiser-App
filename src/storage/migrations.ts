@@ -81,6 +81,15 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
     // No data changes: new tables only, and food settings are a new document
     // in `settings`.
   },
+  {
+    version: 6,
+    // No table or index changes. Foods and food entries may carry `caffeineMg`
+    // and `alcoholG` (M3d commit 2a, D33); the bump marks backups that an older
+    // app cannot read.
+    stores: {},
+    // No data changes: both fields are optional, and on stored records they
+    // stay absent (not known), never filled with 0 (AGENTS rule 3).
+  },
 ];
 
 export const DB_SCHEMA_VERSION = SCHEMA_STEPS.at(-1)?.version ?? 0;

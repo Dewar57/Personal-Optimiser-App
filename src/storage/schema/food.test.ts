@@ -153,6 +153,45 @@ describe('NutrientsSchema', () => {
   });
 });
 
+describe('caffeine and alcohol (D33)', () => {
+  const base = { kcal: 45, proteinG: 0, fatG: 0, carbsG: 11, fibreG: null };
+  const entryBase = { kcal: 112.5, proteinG: 0, fatG: 0, carbsG: 27.5, fibreG: null };
+  const withNutrients = (nutrients: object) => FoodEntrySchema.safeParse({ ...entry, nutrients: { ...entryBase, ...nutrients } });
+
+  it('are optional per 100, and null, 0 and absent stay as given', () => {
+    for (const n of [base, { ...base, caffeineMg: 30, alcoholG: 0 }, { ...base, caffeineMg: null, alcoholG: null }]) {
+      expect(NutrientsSchema.parse(n)).toEqual(n);
+    }
+  });
+
+  it('are bounded per 100', () => {
+    expect(NutrientsSchema.safeParse({ ...base, caffeineMg: 10_000, alcoholG: 100 }).success).toBe(true);
+    expect(paths(NutrientsSchema.safeParse({ ...base, caffeineMg: 10_001 }))).toEqual(['caffeineMg']);
+    expect(paths(NutrientsSchema.safeParse({ ...base, caffeineMg: -1 }))).toEqual(['caffeineMg']);
+    expect(paths(NutrientsSchema.safeParse({ ...base, alcoholG: 100.1 }))).toEqual(['alcoholG']);
+    expect(paths(NutrientsSchema.safeParse({ ...base, alcoholG: -0.1 }))).toEqual(['alcoholG']);
+  });
+
+  it('counts alcohol, not caffeine, in the 100 g mass check', () => {
+    const nutrients = { kcal: 600, proteinG: 5, fatG: 30, carbsG: 50, fibreG: 5 };
+    expect(FoodSchema.safeParse({ ...labelFood, nutrients: { ...nutrients, alcoholG: 10, caffeineMg: 500 } }).success).toBe(true);
+    expect(paths(FoodSchema.safeParse({ ...labelFood, nutrients: { ...nutrients, alcoholG: 15 } }))).toEqual(['nutrients']);
+  });
+
+  it('are optional in an entry snapshot, a quick add included', () => {
+    for (const n of [{}, { caffeineMg: 75, alcoholG: 0 }, { caffeineMg: null, alcoholG: null }]) {
+      expect(withNutrients(n).data?.nutrients).toEqual({ ...entryBase, ...n });
+    }
+    expect(FoodEntrySchema.safeParse({ ...quickAdd, nutrients: { ...quickAdd.nutrients, alcoholG: 20 } }).success).toBe(true);
+  });
+
+  it('are bounded in an entry snapshot', () => {
+    expect(withNutrients({ caffeineMg: 1000, alcoholG: 1000 }).success).toBe(true);
+    expect(paths(withNutrients({ caffeineMg: 1001 }))).toEqual(['nutrients.caffeineMg']);
+    expect(paths(withNutrients({ alcoholG: -1 }))).toEqual(['nutrients.alcoholG']);
+  });
+});
+
 describe('FoodSchema', () => {
   it('accepts a label food and a recipe', () => {
     expect(FoodSchema.parse(labelFood)).toEqual(labelFood);

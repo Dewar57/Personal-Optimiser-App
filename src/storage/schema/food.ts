@@ -95,9 +95,13 @@ export const ROUNDING_SLACK_G = 1;
 /** Grams per 100 g or 100 ml; `null` means not known (rule 3). */
 const per100 = boundedNumber(0, 100, 'g per 100').nullable();
 
+/** Caffeine, mg per 100 g or 100 ml. The cap (10 % by weight) is a typo guard above dry instant coffee, not a cited figure. */
+const caffeinePer100 = boundedNumber(0, 10_000, 'mg per 100').nullable();
+
 /**
  * Nutrients per 100 g, or per 100 ml for a `100ml` food. Only kcal is
- * required; a missing macro stays `null` (Q12). Optional fields may be absent.
+ * required; a missing macro stays `null` (Q12). Optional fields may be absent,
+ * which means not known, like `null`; 0 is a stated zero.
  */
 export const NutrientsSchema = z
   .strictObject({
@@ -109,6 +113,9 @@ export const NutrientsSchema = z
     sugarsG: per100.optional(),
     saturatedFatG: per100.optional(),
     saltG: per100.optional(),
+    /** Caffeine and ethanol, so drinks can feed the caffeine model and the day's alcohol (D33). */
+    caffeineMg: caffeinePer100.optional(),
+    alcoholG: per100.optional(),
   })
   .superRefine((n, ctx) => {
     if (n.sugarsG != null && n.carbsG !== null && n.sugarsG > n.carbsG + ROUNDING_SLACK_G) {
@@ -223,9 +230,9 @@ export const FoodSchema = z
     if (f.basis === '100g' && f.densityGPerMl != null) issue('density is only for foods per 100 ml', 'densityGPerMl');
 
     const n = f.nutrients;
-    const sumG = [n.proteinG, n.fatG, n.carbsG, n.fibreG].reduce<number>((s, v) => s + (v ?? 0), 0);
+    const sumG = [n.proteinG, n.fatG, n.carbsG, n.fibreG, n.alcoholG].reduce<number>((s, v) => s + (v ?? 0), 0);
     if (f.basis === '100g' && sumG > 100 + 2 * ROUNDING_SLACK_G) {
-      issue('protein, fat, carbohydrate and fibre exceed 100 g per 100 g', 'nutrients');
+      issue('protein, fat, carbohydrate, fibre and alcohol exceed 100 g per 100 g', 'nutrients');
     }
 
     const ref = f.sourceRef;
@@ -248,13 +255,19 @@ export const MealIdSchema = z.string().regex(/^[a-z0-9-]{1,32}$/, 'expected a lo
 
 const entryG = boundedNumber(0, 1000, 'g').nullable();
 
-/** Nutrient snapshot of an entry, for its amount (not per 100). */
+/**
+ * Nutrient snapshot of an entry, for its amount (not per 100). Caffeine and
+ * alcohol are copied when the food has them (D33); absent or `null` = not known.
+ */
 export const EntryNutrientsSchema = z.strictObject({
   kcal: boundedNumber(0, 10000, 'kcal'),
   proteinG: entryG,
   fatG: entryG,
   carbsG: entryG,
   fibreG: entryG,
+  /** Same upper bound as a caffeine dose in the daily log. */
+  caffeineMg: boundedNumber(0, 1000, 'mg').nullable().optional(),
+  alcoholG: entryG.optional(),
 });
 
 export const FoodEntrySchema = z

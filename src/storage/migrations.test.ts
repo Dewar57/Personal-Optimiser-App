@@ -2,8 +2,8 @@ import { Dexie } from 'dexie';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PoeDb } from './db.ts';
 import { DB_SCHEMA_VERSION, SCHEMA_STEPS, type SchemaStep } from './migrations.ts';
-import { DEFAULT_FOOD_SETTINGS } from './schema/food.ts';
-import { fdcOats, incompleteDay, labelMilk, milkEntry, quickAdd } from '../test/foodFixtures.ts';
+import { DEFAULT_FOOD_SETTINGS, FoodEntrySchema, FoodSchema } from './schema/food.ts';
+import { energyDrink, energyDrinkEntry, fdcOats, incompleteDay, labelMilk, milkEntry, porridge, quickAdd } from '../test/foodFixtures.ts';
 
 const opened: Dexie[] = [];
 const track = <T extends Dexie>(db: T): T => {
@@ -45,7 +45,7 @@ describe('schema history', () => {
     SCHEMA_STEPS.forEach((s, i) => {
       if (i > 0) expect(s.version).toBeGreaterThan(SCHEMA_STEPS[i - 1]?.version ?? 0);
     });
-    expect(DB_SCHEMA_VERSION).toBe(5);
+    expect(DB_SCHEMA_VERSION).toBe(6);
   });
 });
 
@@ -55,7 +55,7 @@ describe('migration: empty → current', () => {
   it('creates every table with its key', async () => {
     const db = track(new PoeDb(uniqueName()));
     await db.open();
-    expect(db.verno).toBe(5);
+    expect(db.verno).toBe(6);
     expect(db.tables.map((t) => t.name).sort()).toEqual([
       'dayLogs',
       'drafts',
@@ -376,7 +376,7 @@ describe('migration: v4 → v5 (food tables, M3d)', () => {
 
   it('keeps every stored record, sync side tables included, and adds empty food tables', async () => {
     const db = await upgraded();
-    expect(db.verno).toBe(5);
+    expect(db.verno).toBe(DB_SCHEMA_VERSION);
     expect(await db.dayLogs.toArray()).toEqual([day]);
     expect(await db.exercises.toArray()).toEqual([exercise]);
     expect(await db.workouts.toArray()).toEqual([workout]);
@@ -406,6 +406,68 @@ describe('migration: v4 → v5 (food tables, M3d)', () => {
     expect(await db.foodEntries.where('foodId').equals(labelMilk.id).primaryKeys()).toEqual([milkEntry.id]);
     expect(await db.foodDays.get('2026-12-19')).toEqual(incompleteDay);
     expect(await db.settings.get('food')).toEqual(DEFAULT_FOOD_SETTINGS);
+  });
+});
+
+const V5_STEPS = SCHEMA_STEPS.filter((s) => s.version <= 5);
+
+describe('migration: v5 → v6 (caffeine and alcohol per food, M3d commit 2a, D33)', () => {
+  const day = {
+    date: '2026-12-20',
+    timeZone: 'Europe/Prague',
+    weightKg: { value: 80.1, quality: 'measured', source: 'manual' },
+    intakeKcal: { value: 2300, quality: 'estimated', source: 'manual' },
+    isTrainingDay: false,
+    caffeine: [{ time: '07:30', mg: 95 }],
+    flags: { alcoholUnits: 1 },
+    schemaVersion: 1,
+  };
+  const foods = [fdcOats, labelMilk, porridge];
+  const entries = [milkEntry, quickAdd];
+
+  const upgraded = () =>
+    upgradeFrom(
+      uniqueName(),
+      V5_STEPS,
+      async (old) => {
+        await old.table('dayLogs').add(day);
+        await old.table('foods').bulkAdd(foods);
+        await old.table('foodEntries').bulkAdd(entries);
+        await old.table('foodDays').add(incompleteDay);
+        await old.table('settings').add(DEFAULT_FOOD_SETTINGS);
+      },
+      SCHEMA_STEPS,
+    );
+
+  it('keeps every stored record as it was', async () => {
+    const db = await upgraded();
+    expect(db.verno).toBe(DB_SCHEMA_VERSION);
+    expect(await db.dayLogs.toArray()).toEqual([day]);
+    expect(await db.foods.orderBy('id').toArray()).toEqual(foods);
+    expect(await db.foodEntries.orderBy('id').toArray()).toEqual(entries);
+    expect(await db.foodDays.toArray()).toEqual([incompleteDay]);
+    expect(await db.settings.toArray()).toEqual([DEFAULT_FOOD_SETTINGS]);
+  });
+
+  it('leaves caffeine and alcohol absent on old records, not 0, and they still validate', async () => {
+    const db = await upgraded();
+    const [storedFoods, storedEntries] = [await db.foods.toArray(), await db.foodEntries.toArray()];
+    for (const { nutrients } of [...storedFoods, ...storedEntries]) {
+      expect('caffeineMg' in nutrients).toBe(false);
+      expect('alcoholG' in nutrients).toBe(false);
+    }
+    for (const food of storedFoods) expect(FoodSchema.safeParse(food).success).toBe(true);
+    for (const entry of storedEntries) expect(FoodEntrySchema.safeParse(entry).success).toBe(true);
+  });
+
+  it('keeps the food indexes and stores the new fields', async () => {
+    const db = await upgraded();
+    await db.foods.add(energyDrink);
+    await db.foodEntries.add(energyDrinkEntry);
+    expect(await db.foods.get(energyDrink.id)).toEqual(energyDrink);
+    expect(await db.foodEntries.where('foodId').equals(energyDrink.id).toArray()).toEqual([energyDrinkEntry]);
+    expect(await db.foods.where('barcode').equals('4006381333931').primaryKeys()).toEqual([labelMilk.id]);
+    expect(await db.foodEntries.where('date').equals('2026-12-20').count()).toBe(3);
   });
 });
 
