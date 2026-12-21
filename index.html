@@ -42,6 +42,8 @@
       th:first-child, td:first-child { text-align: left; }
       .muted { color: var(--text-secondary); }
       .food button, .food input { min-height: 44px; min-width: 40px; font-size: 1rem; }
+      .food .chip { padding: 0 0.75rem; }
+      .food .chip[aria-pressed='true'] { background: var(--series-1); color: #fff; border-color: var(--series-1); }
       /* Train tab: gym use with wet or gloved hands needs large targets (M3c risks). */
       .train button, .train select { min-height: 44px; min-width: 40px; font-size: 1rem; }
       .train .chip { min-width: 34px; padding: 0 4px; }

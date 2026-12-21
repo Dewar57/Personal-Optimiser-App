@@ -52,3 +52,8 @@ export function useHashRoute(): Route {
 export function navigate(hash: string): void {
   window.location.hash = hash;
 }
+
+/** Goes to a hash route in place of the current one, so Back does not return to a form that was just saved. */
+export function navigateReplacing(hash: string): void {
+  window.location.replace(hash);
+}

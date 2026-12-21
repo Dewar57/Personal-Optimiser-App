@@ -4,11 +4,12 @@ import { createDraftRepo } from '../storage/repos/draftRepo.ts';
 import { createExerciseRepo } from '../storage/repos/exerciseRepo.ts';
 import { createFoodDayRepo } from '../storage/repos/foodDayRepo.ts';
 import { createFoodEntryRepo } from '../storage/repos/foodEntryRepo.ts';
+import { createFoodRepo } from '../storage/repos/foodRepo.ts';
 import { createRoutineRepo } from '../storage/repos/routineRepo.ts';
 import { createSettingsRepo } from '../storage/repos/settingsRepo.ts';
 import { createWorkoutRepo } from '../storage/repos/workoutRepo.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
-import type { FoodDay, FoodEntry, FoodSettings } from '../storage/schema/food.ts';
+import type { Food, FoodDay, FoodEntry, FoodSettings } from '../storage/schema/food.ts';
 import type { EnergySettings, StrengthSettings } from '../storage/schema/settings.ts';
 import type { Exercise, Routine, Workout, WorkoutDraft } from '../storage/schema/strength.ts';
 import { useLiveQuery, type LiveResult } from './useLiveQuery.ts';
@@ -24,6 +25,11 @@ export function useFoodLog(db: PoeDb = getDb()): LiveResult<{ entries: FoodEntry
     const [entries, days] = await Promise.all([createFoodEntryRepo(db).all(), createFoodDayRepo(db).all()]);
     return { entries, days };
   }, `foodLog:${db.name}`);
+}
+
+/** One food or recipe, or null when it is not in the library. */
+export function useFood(id: string, db: PoeDb = getDb()): LiveResult<Food | null> {
+  return useLiveQuery(async () => (await createFoodRepo(db).get(id)) ?? null, `food:${db.name}:${id}`);
 }
 
 /** Stored food settings (or defaults), kept live. */

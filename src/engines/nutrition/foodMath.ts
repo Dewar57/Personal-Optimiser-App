@@ -54,17 +54,14 @@ function convertAmount(food: FoodInput, amount: number, from: AmountUnit, to: Am
 }
 
 /**
- * Nutrients of `amount` of a food; `null` when the amount cannot be turned
- * into the food's own unit (grams of a drink without a density, or millilitres
- * of a food per 100 g). Values are per edible part, so the amount is too.
+ * Nutrients known for `per` (in some unit) scaled to `amount` (in the same
+ * unit). An unchanged amount gives the same numbers, without rounding noise.
  */
-export function nutrientsForAmount(food: FoodInput, amount: number, unit: AmountUnit): AmountNutrients | null {
-  const own = convertAmount(food, amount, unit, BASIS_UNIT[food.basis]);
-  if (own === null) return null;
-  const n = food.nutrients;
-  const scale = (per100: number | null): number | null => (per100 === null ? null : (per100 * own) / 100);
+export function scaleNutrients(n: EntryInput['nutrients'], amount: number, per: number): AmountNutrients {
+  const one = (v: number): number => (amount === per ? v : (v * amount) / per);
+  const scale = (v: number | null): number | null => (v === null ? null : one(v));
   return {
-    kcal: (n.kcal * own) / 100,
+    kcal: one(n.kcal),
     proteinG: scale(n.proteinG),
     fatG: scale(n.fatG),
     carbsG: scale(n.carbsG),
@@ -73,6 +70,16 @@ export function nutrientsForAmount(food: FoodInput, amount: number, unit: Amount
     ...(n.caffeineMg === undefined ? {} : { caffeineMg: scale(n.caffeineMg) }),
     ...(n.alcoholG === undefined ? {} : { alcoholG: scale(n.alcoholG) }),
   };
+}
+
+/**
+ * Nutrients of `amount` of a food; `null` when the amount cannot be turned
+ * into the food's own unit (grams of a drink without a density, or millilitres
+ * of a food per 100 g). Values are per edible part, so the amount is too.
+ */
+export function nutrientsForAmount(food: FoodInput, amount: number, unit: AmountUnit): AmountNutrients | null {
+  const own = convertAmount(food, amount, unit, BASIS_UNIT[food.basis]);
+  return own === null ? null : scaleNutrients(food.nutrients, own, 100);
 }
 
 // ---- Recipes -------------------------------------------------------------------
