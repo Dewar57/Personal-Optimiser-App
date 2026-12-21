@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { freshDb } from '../../test/db.ts';
 import type { DayLog } from '../schema/dayLog.ts';
+import { DEFAULT_FOOD_SETTINGS } from '../schema/food.ts';
 import { DEFAULT_ENERGY_SETTINGS } from '../schema/settings.ts';
 import { ValidationError } from '../validation.ts';
 import { createDayLogRepo } from './dayLogRepo.ts';
@@ -71,5 +72,29 @@ describe('settingsRepo', () => {
   it('rejects invalid settings', async () => {
     const repo = createSettingsRepo(freshDb());
     await expect(repo.saveEnergy({ ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: 5000 })).rejects.toThrow(ValidationError);
+  });
+});
+
+describe('settingsRepo: food (M3d)', () => {
+  it('returns the defaults until saved, then the saved settings', async () => {
+    const repo = createSettingsRepo(freshDb());
+    expect(await repo.getFood()).toEqual(DEFAULT_FOOD_SETTINGS);
+    const meals = DEFAULT_FOOD_SETTINGS.meals.map((m) => (m.id === 'snacks' ? { ...m, name: 'Svačiny' } : m));
+    await repo.saveFood({ ...DEFAULT_FOOD_SETTINGS, meals, defaultMealId: 'lunch' });
+    const stored = await repo.getFood();
+    expect(stored.defaultMealId).toBe('lunch');
+    expect(stored.meals.map((m) => m.name)).toEqual(['Breakfast', 'Lunch', 'Dinner', 'Svačiny']);
+  });
+
+  it('does not hand out the shared defaults object', async () => {
+    const repo = createSettingsRepo(freshDb());
+    (await repo.getFood()).meals.pop();
+    expect(DEFAULT_FOOD_SETTINGS.meals).toHaveLength(4);
+  });
+
+  it('rejects invalid food settings and keeps the stored ones', async () => {
+    const repo = createSettingsRepo(freshDb());
+    await expect(repo.saveFood({ ...DEFAULT_FOOD_SETTINGS, defaultMealId: 'brunch' })).rejects.toThrow(ValidationError);
+    expect(await repo.getFood()).toEqual(DEFAULT_FOOD_SETTINGS);
   });
 });

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { FoodSettingsSchema } from './food.ts';
 import { boundedNumber } from './primitives.ts';
 
 export const SETTINGS_SCHEMA_VERSION = 1;
@@ -84,5 +85,5 @@ export const HevyNamesSchema = z.strictObject({
 export type HevyNames = z.infer<typeof HevyNamesSchema>;
 
 /** Any settings document; the `settings` table holds one of each id. */
-export const AnySettingsSchema = z.union([EnergySettingsSchema, StrengthSettingsSchema, HevyNamesSchema]);
+export const AnySettingsSchema = z.union([EnergySettingsSchema, StrengthSettingsSchema, HevyNamesSchema, FoodSettingsSchema]);
 export type AnySettings = z.infer<typeof AnySettingsSchema>;

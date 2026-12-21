@@ -1,4 +1,5 @@
 import type { PoeDb } from '../db.ts';
+import { DEFAULT_FOOD_SETTINGS, FoodSettingsSchema, type FoodSettings } from '../schema/food.ts';
 import {
   DEFAULT_ENERGY_SETTINGS,
   DEFAULT_STRENGTH_SETTINGS,
@@ -16,6 +17,9 @@ export interface SettingsRepo {
   /** Stored strength settings, or the defaults if none are stored. */
   getStrength(): Promise<StrengthSettings>;
   saveStrength(settings: StrengthSettings): Promise<void>;
+  /** Stored food settings (meals, M3d), or the defaults if none are stored. */
+  getFood(): Promise<FoodSettings>;
+  saveFood(settings: FoodSettings): Promise<void>;
 }
 
 export function createSettingsRepo(db: PoeDb): SettingsRepo {
@@ -37,6 +41,15 @@ export function createSettingsRepo(db: PoeDb): SettingsRepo {
     },
     saveStrength: async (settings) => {
       await db.settings.put(parseOrThrow(StrengthSettingsSchema, settings, 'Strength settings'));
+    },
+    getFood: async () => {
+      const stored = await db.settings.get('food');
+      return stored === undefined
+        ? structuredClone(DEFAULT_FOOD_SETTINGS)
+        : parseOrThrow(FoodSettingsSchema, stored, 'Stored food settings');
+    },
+    saveFood: async (settings) => {
+      await db.settings.put(parseOrThrow(FoodSettingsSchema, settings, 'Food settings'));
     },
   };
 }

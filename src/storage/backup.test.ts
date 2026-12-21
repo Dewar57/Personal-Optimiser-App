@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { freshDb } from '../test/db.ts';
-import { backupFileName, exportBackup, parseBackup, restoreBackup } from './backup.ts';
+import { fdcOats, incompleteDay, labelMilk, milkEntry, porridge, quickAdd } from '../test/foodFixtures.ts';
+import { backupFileName, exportBackup, parseBackup, restoreBackup, summarizeBackup } from './backup.ts';
 import { DB_SCHEMA_VERSION } from './migrations.ts';
 import { createDayLogRepo } from './repos/dayLogRepo.ts';
 import { createExerciseRepo } from './repos/exerciseRepo.ts';
@@ -10,6 +11,7 @@ import { createSettingsRepo } from './repos/settingsRepo.ts';
 import { createWorkoutRepo } from './repos/workoutRepo.ts';
 import type { Exercise, Routine, Workout } from './schema/strength.ts';
 import type { DayLog } from './schema/dayLog.ts';
+import { DEFAULT_FOOD_SETTINGS } from './schema/food.ts';
 import { DEFAULT_ENERGY_SETTINGS, DEFAULT_STRENGTH_SETTINGS } from './schema/settings.ts';
 import { ValidationError } from './validation.ts';
 
@@ -73,6 +75,11 @@ async function seeded() {
   await createRoutineRepo(db).put(routine);
   await createSettingsRepo(db).saveEnergy({ ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -400, legacyConfig: { calFloor: 1600 } });
   await createSettingsRepo(db).saveStrength({ ...DEFAULT_STRENGTH_SETTINGS, loadStepKg: 1.25 });
+  await createSettingsRepo(db).saveFood({ ...DEFAULT_FOOD_SETTINGS, defaultMealId: 'lunch' });
+  // Food repos come in a later commit (plan §10); write the tables directly.
+  await db.foods.bulkPut([fdcOats, labelMilk, porridge]);
+  await db.foodEntries.bulkPut([milkEntry, quickAdd]);
+  await db.foodDays.put(incompleteDay);
   return db;
 }
 
@@ -87,11 +94,32 @@ describe('JSON backup', () => {
     expect(await createWorkoutRepo(target).all()).toEqual([workout]);
     expect(await createRoutineRepo(target).all()).toEqual([routine]);
     expect((await createSettingsRepo(target).getStrength()).loadStepKg).toBe(1.25);
+    expect((await createSettingsRepo(target).getFood()).defaultMealId).toBe('lunch');
+    expect(await target.foods.orderBy('id').toArray()).toEqual([fdcOats, labelMilk, porridge]);
+    expect(await target.foodEntries.orderBy('id').toArray()).toEqual([milkEntry, quickAdd]);
+    expect(await target.foodDays.toArray()).toEqual([incompleteDay]);
   });
 
-  it('writes backup version 3 with the current schema version', async () => {
+  it('writes backup version 4 with the current schema version', async () => {
     const backup = parseBackup(await exportBackup(await seeded(), NOW));
-    expect([backup.backupVersion, backup.dbSchemaVersion]).toEqual([3, DB_SCHEMA_VERSION]);
+    expect([backup.backupVersion, backup.dbSchemaVersion]).toEqual([4, DB_SCHEMA_VERSION]);
+  });
+
+  it('includes seeded fdc-… foods (M3d Q17)', async () => {
+    const backup = parseBackup(await exportBackup(await seeded(), NOW));
+    expect(backup.tables.foods.map((f) => f.id)).toContain('fdc-173904');
+  });
+
+  it('summarizes what it holds', async () => {
+    const backup = parseBackup(await exportBackup(await seeded(), NOW));
+    expect(summarizeBackup(backup)).toEqual({
+      days: 2,
+      workouts: 1,
+      foods: 3,
+      foodEntries: 2,
+      entriesWithMissingFood: 0,
+      recipesWithMissingFood: 0,
+    });
   });
 
   it('leaves the workout in progress out, and restore discards it', async () => {
@@ -126,7 +154,7 @@ describe('JSON backup', () => {
     expect((await createDayLogRepo(target).all()).map((d) => d.date)).toEqual(['2026-01-05', '2026-01-06']);
   });
 
-  it('restore replaces strength tables too', async () => {
+  it('restore replaces strength and food tables too', async () => {
     const empty = freshDb();
     const emptyText = await exportBackup(empty, NOW);
     const target = await seeded();
@@ -134,6 +162,10 @@ describe('JSON backup', () => {
     expect(await createExerciseRepo(target).all()).toEqual([]);
     expect(await createWorkoutRepo(target).all()).toEqual([]);
     expect(await createRoutineRepo(target).all()).toEqual([]);
+    expect(await target.foods.count()).toBe(0);
+    expect(await target.foodEntries.count()).toBe(0);
+    expect(await target.foodDays.count()).toBe(0);
+    expect(await createSettingsRepo(target).getFood()).toEqual(DEFAULT_FOOD_SETTINGS);
   });
 
   it('names files backup-YYYY-MM-DD.json', () => {
@@ -151,9 +183,10 @@ describe('JSON backup: version 1 files (before M3b)', () => {
       tables: { dayLogs, settings: [DEFAULT_ENERGY_SETTINGS] },
     });
 
-  it('restores, with empty strength tables', async () => {
+  it('restores, with empty strength and food tables', async () => {
     const backup = parseBackup(v1(days));
-    expect(backup.backupVersion).toBe(3);
+    expect(backup.backupVersion).toBe(4);
+    expect([backup.tables.foods, backup.tables.foodEntries, backup.tables.foodDays]).toEqual([[], [], []]);
     expect(backup.tables.dayLogs).toEqual(days);
     const target = await seeded();
     await restoreBackup(target, backup);
@@ -188,8 +221,9 @@ describe('JSON backup: version 2 files (M3b)', () => {
 
   it('restores, with no routines and default strength settings', async () => {
     const backup = parseBackup(v2);
-    expect(backup.backupVersion).toBe(3);
+    expect(backup.backupVersion).toBe(4);
     expect(backup.tables.routines).toEqual([]);
+    expect([backup.tables.foods, backup.tables.foodEntries, backup.tables.foodDays]).toEqual([[], [], []]);
     const target = await seeded();
     await restoreBackup(target, backup);
     expect(await createWorkoutRepo(target).all()).toEqual([workout]);
@@ -200,6 +234,74 @@ describe('JSON backup: version 2 files (M3b)', () => {
   it('rejects strength settings, which version 2 did not have', () => {
     const bad = v2.replace('"settings":[', `"settings":[${JSON.stringify(DEFAULT_STRENGTH_SETTINGS)},`);
     expect(() => parseBackup(bad)).toThrow(ValidationError);
+  });
+});
+
+describe('JSON backup: version 3 files (M3c, M3s)', () => {
+  const v3 = (dbSchemaVersion: number, settings: unknown[] = [DEFAULT_ENERGY_SETTINGS, DEFAULT_STRENGTH_SETTINGS]) =>
+    JSON.stringify({
+      format: 'poe-backup',
+      backupVersion: 3,
+      dbSchemaVersion,
+      exportedAt: '2026-12-20T10:00:00.000Z',
+      tables: { dayLogs: days, settings, exercises: [bench], workouts: [workout], routines: [routine] },
+    });
+
+  it.each([3, 4])('restores a file from schema %i, with empty food tables and default food settings', async (dbVersion) => {
+    const backup = parseBackup(v3(dbVersion));
+    expect([backup.backupVersion, backup.dbSchemaVersion]).toEqual([4, DB_SCHEMA_VERSION]);
+    expect(backup.exportedAt).toBe('2026-12-20T10:00:00.000Z');
+    const target = await seeded();
+    await restoreBackup(target, backup);
+    expect(await createRoutineRepo(target).all()).toEqual([routine]);
+    expect(await createWorkoutRepo(target).all()).toEqual([workout]);
+    expect(await target.foods.count()).toBe(0);
+    expect(await target.foodEntries.count()).toBe(0);
+    expect(await target.foodDays.count()).toBe(0);
+    expect(await createSettingsRepo(target).getFood()).toEqual(DEFAULT_FOOD_SETTINGS);
+  });
+
+  it('rejects food settings, which version 3 did not have', () => {
+    expect(() => parseBackup(v3(4, [DEFAULT_ENERGY_SETTINGS, DEFAULT_FOOD_SETTINGS]))).toThrow(ValidationError);
+  });
+
+  it('rejects food tables, which version 3 did not have', () => {
+    const withFood = v3(4).replace('"routines":[', '"foods":[],"routines":[');
+    expect(() => parseBackup(withFood)).toThrow(/foods/);
+  });
+
+  it('rejects a version 3 file that claims schema 5', () => {
+    expect(() => parseBackup(v3(5))).toThrow(/dbSchemaVersion/);
+  });
+});
+
+describe('JSON backup: references to a food not in the backup', () => {
+  const backupWithout = async (...foodIds: string[]) => {
+    const backup = parseBackup(await exportBackup(await seeded(), NOW));
+    const text = JSON.stringify({ ...backup, tables: { ...backup.tables, foods: backup.tables.foods.filter((f) => !foodIds.includes(f.id)) } });
+    return parseBackup(text);
+  };
+
+  it('imports an entry whose food is missing, with its snapshot, and counts it (M3d Q16)', async () => {
+    const backup = await backupWithout(labelMilk.id, porridge.id);
+    expect(summarizeBackup(backup)).toMatchObject({ foods: 1, foodEntries: 2, entriesWithMissingFood: 1 });
+    const target = freshDb();
+    await restoreBackup(target, backup);
+    expect(await target.foodEntries.get(milkEntry.id)).toEqual(milkEntry);
+    expect(await target.foods.get(labelMilk.id)).toBeUndefined();
+  });
+
+  it('does not count a quick add, which has no food', async () => {
+    const backup = await backupWithout(labelMilk.id, porridge.id, fdcOats.id);
+    expect(summarizeBackup(backup).entriesWithMissingFood).toBe(1);
+  });
+
+  it('imports a recipe whose ingredient is missing, with its nutrients, and counts it (M3d Q20)', async () => {
+    const backup = await backupWithout(fdcOats.id);
+    expect(summarizeBackup(backup)).toMatchObject({ foods: 2, recipesWithMissingFood: 1, entriesWithMissingFood: 0 });
+    const target = freshDb();
+    await restoreBackup(target, backup);
+    expect(await target.foods.get(porridge.id)).toEqual(porridge);
   });
 });
 
@@ -220,7 +322,7 @@ describe('JSON backup: rejected input leaves the DB untouched', () => {
   it('a quality on a missing reading', () =>
     rejects((t) => t.replace('"value": null,\n', '"value": null,\n"quality": "assumed",\n'), /intakeKcal/));
   it('duplicate dates', () => rejects((t) => t.replace('"2026-01-06"', '"2026-01-05"'), /duplicate dates/));
-  it('a newer backup version', () => rejects((t) => t.replace('"backupVersion": 3', '"backupVersion": 4'), /newer app/));
+  it('a newer backup version', () => rejects((t) => t.replace('"backupVersion": 4', '"backupVersion": 5'), /newer app/));
   it('a routine with an unknown exercise', () =>
     rejects((t) => {
       const key = '"exerciseId": "seed-barbell-bench-press"';
@@ -232,6 +334,15 @@ describe('JSON backup: rejected input leaves the DB untouched', () => {
   it('a workout with an unknown exercise', () =>
     rejects((t) => t.replace('"exerciseId": "seed-barbell-bench-press"', '"exerciseId": "seed-gone"'), /unknown exercise seed-gone/));
   it('an invalid set', () => rejects((t) => t.replace('"reps": 8', '"reps": -8'), /workouts\.0\.entries\.0\.sets\.0\.reps/));
+  it('an invalid food', () => rejects((t) => t.replace('"kcal": 379', '"kcal": 3790'), /foods\.0\.nutrients\.kcal/));
+  it('an invalid food entry', () => rejects((t) => t.replace('"meal": "breakfast"', '"meal": "Breakfast"'), /foodEntries\.0\.meal/));
+  it('a duplicate food id', () =>
+    rejects((t) => t.replace('"foods": [', `"foods": [${JSON.stringify({ ...fdcOats, name: 'Jiné vločky' })},`), /duplicate food id fdc-173904/));
+  it('a duplicate food entry id', () =>
+    rejects((t) => t.replace('"foodEntries": [', `"foodEntries": [${JSON.stringify(quickAdd)},`), /duplicate food entry id entry-quick/));
+  it('duplicate food days', () =>
+    rejects((t) => t.replace('"foodDays": [', `"foodDays": [${JSON.stringify({ ...incompleteDay, status: 'complete' })},`), /duplicate dates in foodDays/));
+  it('invalid food settings', () => rejects((t) => t.replace('"defaultMealId": "lunch"', '"defaultMealId": "brunch"'), /defaultMealId/));
   it('a duplicate exercise name', () =>
     rejects((t) => t.replace('"exercises": [', `"exercises": [${JSON.stringify({ ...bench, id: 'x' })},`), /duplicate exercise name/));
 

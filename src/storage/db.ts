@@ -1,6 +1,7 @@
 import { Dexie, type EntityTable, type Table } from 'dexie';
 import { SCHEMA_STEPS, type SchemaStep } from './migrations.ts';
 import type { DayLog } from './schema/dayLog.ts';
+import type { Food, FoodDay, FoodEntry } from './schema/food.ts';
 import type { AnySettings } from './schema/settings.ts';
 import type { Exercise, Routine, Workout, WorkoutDraft } from './schema/strength.ts';
 import type { OutboxItem, SyncConflict, SyncedTable, SyncMeta, SyncState } from './schema/sync.ts';
@@ -19,6 +20,9 @@ export class PoeDb extends Dexie {
   declare readonly workouts: EntityTable<Workout, 'id'>;
   declare readonly routines: EntityTable<Routine, 'id'>;
   declare readonly drafts: EntityTable<WorkoutDraft, 'id'>;
+  declare readonly foods: EntityTable<Food, 'id'>;
+  declare readonly foodEntries: EntityTable<FoodEntry, 'id'>;
+  declare readonly foodDays: EntityTable<FoodDay, 'date'>;
   declare readonly syncMeta: Table<SyncMeta, SyncKey>;
   declare readonly outbox: Table<OutboxItem, SyncKey>;
   declare readonly syncConflicts: EntityTable<SyncConflict, 'id'>;

@@ -1,6 +1,6 @@
 # Personal Optimization Engine — Specification
 
-Status: draft 8 (2026-12-19): D29–D31 (owner decisions after the app and literature research in `docs/research/`: logger additions, climbing module, barcode scanning; numbered D28–D30 on the research branch before the sync decision took D28) and proposed milestones M3e and M3f added; D32 (M3d food log answers) added, §8 food questions closed; D29 amended (multi-week programs, forearm split); §8 sync question closed with the M3s spike result (2026-12-20). Draft 7 (2026-12-19): D28 (self-hosted sync) and milestone M3s added; D2 and D22 amended. Draft 6 (2026-12-16): D27 (logger UX) and the M3c storage types (routines, workout draft, strength settings, supersets) added. Draft 5 (2026-12-13): D26 (evidence policy) and the strength data model (M3b) added. Draft 4 (2026-12-13): D25 (food logging in 1.0) added. Draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
+Status: draft 8 (2026-12-19; amended 2026-12-21: §4 food-log data model and a D32 note, M3d Q12–Q15): D29–D31 (owner decisions after the app and literature research in `docs/research/`: logger additions, climbing module, barcode scanning; numbered D28–D30 on the research branch before the sync decision took D28) and proposed milestones M3e and M3f added; D32 (M3d food log answers) added, §8 food questions closed; D29 amended (multi-week programs, forearm split); §8 sync question closed with the M3s spike result (2026-12-20). Draft 7 (2026-12-19): D28 (self-hosted sync) and milestone M3s added; D2 and D22 amended. Draft 6 (2026-12-16): D27 (logger UX) and the M3c storage types (routines, workout draft, strength settings, supersets) added. Draft 5 (2026-12-13): D26 (evidence policy) and the strength data model (M3b) added. Draft 4 (2026-12-13): D25 (food logging in 1.0) added. Draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
 (Claude, Gemini, Grok feedback), a Gemini caffeine/biohacking chat, and the
 owner's expanded scope (strength training and nutrition). Items marked
  are not yet confirmed by Kuba. Distilled from design
@@ -69,7 +69,7 @@ produce "consider reducing the deficit or training load", not "good".
 | D29 | Logger additions (owner, 2026-12-18): timed sets (holds: exercise metric `reps` or `time`, `durationSec` per set, hold timer, longest-hold records); body weight as the load for bodyweight, bodyweight-plus and assisted lifts, taken from the day's trend weight (quality `estimated`), so pull-ups and dips get volume and e1RM; plate calculator (bar and plate inventory in settings); warm-up set generator (percentage ramp to the first working set, labelled a convention); body map shaded by weekly hard sets (direct 1, indirect 0.5), no recovery percentages. Proposed milestone M3e. *Amended 2026-12-19 (owner):* multi-week programs (weeks × days with week-specific prescriptions: % of a tested max, computed on system load for bodyweight lifts; time on / time off per rep; eccentric tempo; eccentric plus concentric reps in one set; drop sets with a % drop) are in M3e, from the needs list in `docs/research/coaching/ben-galper-programs.md`; the muscle group `forearms` is split into `forearmFlexors` and `forearmExtensors` (a `MuscleGroup` change with a Dexie migration, rule 9). | From the app review (`docs/research/apps/strength-loggers.md`, `bodyweight-and-climbing.md`); the first two close gaps listed in the M3c demo. |
 | D30 | Climbing module (owner, 2026-12-18): climbing is the owner's main sport. Climbing sessions count as training (duration × session RPE, existing sRPE load); a logbook of climbs with the grade in its own scale plus an ordinal index for charts, style (boulder / lead / top rope), attempts and send; views such as a grade pyramid and best sends over time. No gym-route sync: the owner uses TopLogger on its own. TopLogger has no user export or public API (checked 2026-12-18); history could come through a Strava export or a GDPR request, decided after seeing a real file. A climbing literature pass (finger strength, hangboard, injury, training load) comes before the plan; grades and charts are conventions, not physiology. Proposed milestone M3f. | Owner request after the app review (`docs/research/apps/bodyweight-and-climbing.md`). |
 | D31 | Barcode scanning is in M3d (owner, 2026-12-18). The decoder library and its dependency approval (rule 10) are settled in the M3d plan; manual EAN entry stays as the fallback. | iOS Safari has no usable `BarcodeDetector` (`docs/research/apps/nutrition-and-recipes.md`). |
-| D32 | Food log (owner's answers to the M3d plan, 2026-12-19, `docs/plans/2026-12-18-m3d.md` §11): every food entry has a time and a meal, the day is grouped by meal; food data = foods typed from labels, own estimates, a bundled USDA FoodData Central starter set (CC0) with Czech names, Open Food Facts barcode lookup (only the barcode leaves the device; ingredients, allergens and traces shown as facts, no scores), and a local import of the NutriDatabáze export that the owner downloads as a registered user (its terms forbid passing the file on, so it is never bundled, committed or published; each food cites the source); a day with entries counts as complete unless the owner marks it incomplete, and an incomplete day's intake is missing; Czech food names with an optional English name, both searched; entries keep a nutrient snapshot, and fixing a food changes past entries only on explicit choice; `zxing-wasm` approved as a runtime dependency for barcode decoding (rule 10). M3d is built after M3s, so its tables are synced (D28). A Kalorické Tabulky diary import stays a suggestion (GDPR request first). | Owner's answers; NutriDatabáze terms read 2026-12-19 (`docs/research/apps/nutrition-and-recipes.md`). |
+| D32 | Food log (owner's answers to the M3d plan, 2026-12-19, `docs/plans/2026-12-18-m3d.md` §11): every food entry has a time and a meal, the day is grouped by meal; food data = foods typed from labels, own estimates, a bundled USDA FoodData Central starter set (CC0) with Czech names, Open Food Facts barcode lookup (only the barcode leaves the device; ingredients, allergens and traces shown as facts, no scores), and a local import of the NutriDatabáze export that the owner downloads as a registered user (its terms forbid passing the file on, so it is never bundled, committed or published; each food cites the source); a day with entries counts as complete unless the owner marks it incomplete, and an incomplete day's intake is missing; Czech food names with an optional English name, both searched; entries keep a nutrient snapshot, and fixing a food changes past entries only on explicit choice; `zxing-wasm` approved as a runtime dependency for barcode decoding (rule 10). M3d is built after M3s, so its tables are synced (D28). A Kalorické Tabulky diary import stays a suggestion (GDPR request first). *Data model answers (2026-12-21, plan §11 Q12–Q15, recorded in §4): protein, fat and carbohydrate may be missing (`null`) like fibre, kcal is required; a recipe has source `recipe` and its quality is the weakest ingredient, at most `estimated`; a food is per 100 g or per 100 ml, and amounts carry their unit (`g` or `ml`); a quick add has no food, amount or portion and is always `assumed`.* | Owner's answers; NutriDatabáze terms read 2026-12-19 (`docs/research/apps/nutrition-and-recipes.md`). |
 
 ## 3. Scope for 1.0 (MVP)
 
@@ -237,6 +237,69 @@ interface StrengthSettings {           // in `settings`, id 'strength'
   loadStepKg: 1.25 | 2.5 | 5; defaultRestSec: number;
 }
 ```
+
+The food log (M3d, D32) adds Dexie schema v5: tables `foods`, `foodEntries`
+and `foodDays`, and a settings document `food`. Zod models in
+`src/storage/schema/food.ts`; owner's answers Q12–Q15 in
+`docs/plans/2026-12-18-m3d.md` §11. Backup version 4 holds them, every food
+included (seeded `fdc-…` ones too); versions 1–3 still import.
+
+```ts
+type FoodSource = 'label'|'own'|'fdc'|'ndb'|'off'|'recipe';  // 'recipe': computed from ingredients (Q13)
+type AmountUnit = 'g'|'ml';                                   // Q14
+
+interface Nutrients {                  // per 100 g, or per 100 ml for a '100ml' food (Q14)
+  kcal: number;                        // required
+  proteinG: number|null; fatG: number|null; carbsG: number|null; fibreG: number|null;  // missing = null (Q12)
+  sugarsG?: number|null; saturatedFatG?: number|null; saltG?: number|null;
+}
+
+interface Food {                       // a food or a recipe
+  id: string;                          // UUID, or fdc-… / ndb-… for seeded and imported foods
+  kind: 'food'|'recipe';
+  name: string; nameEn?: string;       // Czech name, optional English name, both searched
+  brand?: string; barcode?: string;    // EAN-8, UPC-A or EAN-13, check digit valid
+  basis: '100g'|'100ml';               // a recipe is '100g' of the cooked dish
+  nutrients: Nutrients;
+  densityGPerMl?: number|null;         // '100ml' foods used by weight
+  servings: { label: string; amount: number; unit: AmountUnit }[];  // unit = the basis unit
+  source: FoodSource; quality: DataQuality;  // quality allowed by the source (conventions, `nutrition.md`)
+  sourceRef?: { fdcId?: number; ndbCode?: string; ndbVersion?: string; offCode?: string; retrievedOn?: string };
+  ediblePortion?: number|null;         // 0–1, NutriDatabáze
+  facts?: { ingredientsText: string|null; allergens: string[]; traces: string[]; source: 'off'; retrievedOn: string };
+  recipe?: { ingredients: { foodId: string; amount: number; unit: AmountUnit }[]; rawTotalG: number; cookedYieldG?: number };
+  favourite: boolean; archived: boolean;
+  revision: number;                    // bumped on every edit; entries keep the one they copied
+  createdAt: string; updatedAt: string; schemaVersion: number;
+}
+
+interface FoodEntry {                  // one logged item; a nutrient snapshot, never recomputed silently
+  id: string; date: string; timeZone: string; time: string|null;
+  meal: string;                        // meal id from the food settings
+  foodId: string|null;                 // null for a quick add
+  name: string;                        // snapshot
+  amount: number|null; unit: AmountUnit|null;
+  portion: 'weighed'|'serving'|'guess'|null;  // null, with food and amount, for a quick add (Q15)
+  nutrients: { kcal: number; proteinG: number|null; fatG: number|null; carbsG: number|null; fibreG: number|null };
+  quality: DataQuality;                // at most the source's and the portion's cap; a quick add is 'assumed'
+  source: FoodSource|'quick-add';
+  foodRevision?: number;               // required unless quick add
+  schemaVersion: number;
+}
+
+interface FoodDay {                    // a row exists only once a day is marked (Q3)
+  date: string; status: 'complete'|'incomplete'; schemaVersion: number;
+}
+
+interface FoodSettings {               // in `settings`, id 'food'
+  meals: { id: string; name: string; window: { start: string; end: string }|null }[];  // Breakfast, Lunch, Dinner, Snacks
+  defaultMealId: string;               // used when the clock is in no window
+}
+```
+
+A backup entry whose food is not in the backup imports with its snapshot,
+and a recipe whose ingredient is missing imports with its nutrients; the
+import summary counts both (M3d Q16, Q20).
 
 ## 5. Engine contracts
 
