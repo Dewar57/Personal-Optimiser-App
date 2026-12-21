@@ -486,7 +486,7 @@ it is merged.
 | 16 | Fat basis, Settings labels and register: 0.8 g/kg minimum vs day-type conventions (§9 F6); ships as `nutrition-targets-v3`, with a Settings note for values below 0.8 g/kg (Kuba, 2026-12-21) | Sonnet medium ✅ 2026-12-21, PR #34 |
 | 17 | Protein basis copy per the 2026-12-16 owner decision (§9 F7); ships as `nutrition-targets-v4` (basis text only, like v3) | Sonnet medium | ✅ 2026-12-21, PR #35 |
 | 18 | `nutrition-targets-v5` (v3 is commit 16, v4 is commit 17): carbs evidence `unknown` (convention) and a register row (§9 F8) | medium | ✅ 2026-12-21, PR #36 |
-| 19 | nutrition.md: conventions block for legacy constants; floor copy; header to v2 (§9 F9) | Sonnet medium | |
+| 19 | nutrition.md: conventions block for legacy constants; floor copy; header to v5 (§9 F9) | Sonnet medium | ✅ 2026-12-21, PR #37 (no version bump; spec changelog note; Kuba's decision) |
 | 20 | Label e1RM and volume conventions (RIR ≤ 4, Epley point value, hard-set threshold, drop sets) (§9 F10) | Sonnet medium | |
 | 21 | Evidence next to confidence in the e1RM, weekly and intake tables (§9 F11); also show the e1RM basis under "Best e1RM" (Kuba, 2026-12-21) | Sonnet medium | |
 | 22 | halperin-2022 entry: copy the M3b reasoning for the ±1 rep range (§9 F12) | Sonnet medium | |
