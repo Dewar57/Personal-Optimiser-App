@@ -8,7 +8,7 @@ import { createRoutineRepo } from '../storage/repos/routineRepo.ts';
 import { createSettingsRepo } from '../storage/repos/settingsRepo.ts';
 import { createWorkoutRepo } from '../storage/repos/workoutRepo.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
-import type { FoodDay, FoodEntry } from '../storage/schema/food.ts';
+import type { FoodDay, FoodEntry, FoodSettings } from '../storage/schema/food.ts';
 import type { EnergySettings, StrengthSettings } from '../storage/schema/settings.ts';
 import type { Exercise, Routine, Workout, WorkoutDraft } from '../storage/schema/strength.ts';
 import { useLiveQuery, type LiveResult } from './useLiveQuery.ts';
@@ -24,6 +24,11 @@ export function useFoodLog(db: PoeDb = getDb()): LiveResult<{ entries: FoodEntry
     const [entries, days] = await Promise.all([createFoodEntryRepo(db).all(), createFoodDayRepo(db).all()]);
     return { entries, days };
   }, `foodLog:${db.name}`);
+}
+
+/** Stored food settings (or defaults), kept live. */
+export function useFoodSettings(db: PoeDb = getDb()): LiveResult<FoodSettings> {
+  return useLiveQuery(() => createSettingsRepo(db).getFood(), `foodSettings:${db.name}`);
 }
 
 /** Stored energy settings (or defaults), kept live. */

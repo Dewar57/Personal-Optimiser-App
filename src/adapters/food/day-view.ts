@@ -1,0 +1,114 @@
+// Builds everything the food day view shows, so components only render (M3d
+// plan §1 `#/food` and §4). Totals come from the nutrition engine, the intake
+// rules from food-intake-v1 and the targets from the energy view: nothing new
+// is computed here.
+import { foodIntake } from '../../engines/nutrition/foodIntake.ts';
+import { dayTotals, type DayTotals } from '../../engines/nutrition/foodMath.ts';
+import type { NutritionTargets } from '../../engines/nutrition/targets-v6.ts';
+import type { DayLog } from '../../storage/schema/dayLog.ts';
+import type { FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
+import type { EnergySettings } from '../../storage/schema/settings.ts';
+import { isPresent, MISSING, type Estimate, type Reading } from '../../types/quality.ts';
+import { buildEnergyView, type FoodLog } from '../energy-view.ts';
+
+/**
+ * What the day's food does for the TDEE, by food-intake-v1:
+ * - `counts`: the food total is the day's intake;
+ * - `fromTomorrow`: today, not marked complete, so not yet (rule 5);
+ * - `incomplete`: marked incomplete, so the intake is missing (rule 2);
+ * - `dayLog`: no food logged, the day log's own kcal count (rule 3);
+ * - `nothing`: no intake at all.
+ */
+export type FoodDayCount = 'counts' | 'fromTomorrow' | 'incomplete' | 'dayLog' | 'nothing';
+
+export interface FoodMealGroup {
+  id: string;
+  name: string;
+  /** By time, entries without a time last. */
+  entries: FoodEntry[];
+}
+
+export interface FoodDayTargets {
+  kcal: Estimate<number>;
+  nutrition: NutritionTargets | null;
+  /** Null: the day is not marked as training or rest, so the rest-day fat value is used. */
+  isTrainingDay: boolean | null;
+}
+
+export interface FoodDayView {
+  date: string;
+  isToday: boolean;
+  totals: DayTotals;
+  /** Meals with entries, in the order of the food settings. */
+  meals: FoodMealGroup[];
+  count: FoodDayCount;
+  /** The intake food-intake-v1 gives the energy engine for this day. */
+  intakeKcal: Reading<number>;
+  /** The energy engine leaves out days without a weight. */
+  hasWeight: boolean;
+  /** Null until there is a TDEE estimate. */
+  targets: FoodDayTargets | null;
+}
+
+/** Order within a meal: time, then name, then id, so it is stable. */
+const sortKey = (e: FoodEntry): string => `${e.time ?? '99:99'} ${e.name} ${e.id}`;
+
+function groupByMeal(entries: readonly FoodEntry[], settings: FoodSettings): FoodMealGroup[] {
+  const sorted = [...entries].sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : 1));
+  const known = settings.meals.map(({ id, name }) => ({ id, name }));
+  // A meal removed from the settings still shows, by its id, after the others.
+  const removed = [...new Set(sorted.map((e) => e.meal))]
+    .filter((id) => !known.some((m) => m.id === id))
+    .sort()
+    .map((id) => ({ id, name: id }));
+  return [...known, ...removed]
+    .map((meal) => ({ ...meal, entries: sorted.filter((e) => e.meal === meal.id) }))
+    .filter((meal) => meal.entries.length > 0);
+}
+
+export interface FoodDayInput {
+  /** The day shown, on or before `today`. */
+  date: string;
+  /** The current local date where the user is. */
+  today: string;
+  logs: readonly DayLog[];
+  food: FoodLog;
+  foodSettings: FoodSettings;
+  energySettings: EnergySettings;
+}
+
+export function buildFoodDayView({ date, today, logs, food, foodSettings, energySettings }: FoodDayInput): FoodDayView {
+  const entries = food.entries.filter((e) => e.date === date);
+  const status = food.days.find((d) => d.date === date)?.status ?? null;
+  const log = logs.find((l) => l.date === date);
+  const intakeKcal = foodIntake({ date, today, manualKcal: log?.intakeKcal ?? MISSING, entries, status });
+
+  let count: FoodDayCount;
+  if (status === 'incomplete') count = 'incomplete';
+  else if (entries.length === 0) count = isPresent(intakeKcal) ? 'dayLog' : 'nothing';
+  else count = isPresent(intakeKcal) ? 'counts' : 'fromTomorrow';
+
+  // The targets as the Energy screen gave them on that day: nothing logged
+  // later is used. The settings are the current ones; past ones are not kept.
+  const energy = buildEnergyView(
+    logs.filter((l) => l.date <= date),
+    energySettings,
+    date,
+    { entries: food.entries.filter((e) => e.date <= date), days: food.days },
+  );
+
+  return {
+    date,
+    isToday: date === today,
+    totals: dayTotals(entries),
+    meals: groupByMeal(entries, foodSettings),
+    count,
+    intakeKcal,
+    hasWeight: log !== undefined && isPresent(log.weightKg),
+    targets: energy.target && {
+      kcal: energy.target.kcal,
+      nutrition: energy.nutrition,
+      isTrainingDay: energy.todayIsTrainingDay,
+    },
+  };
+}

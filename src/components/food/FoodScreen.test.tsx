@@ -1,0 +1,119 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it } from 'vitest';
+import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
+import type { FoodEntry } from '../../storage/schema/food.ts';
+import { freshDb } from '../../test/db.ts';
+import { milkEntry, quickAdd } from '../../test/foodFixtures.ts';
+import { loadGolden } from '../../test/golden.ts';
+import { MISSING } from '../../types/quality.ts';
+import { FoodScreen } from './FoodScreen.tsx';
+
+afterEach(cleanup);
+
+const TZ = 'Europe/Prague';
+const TODAY = '2026-12-20';
+const NOW = new Date('2026-12-20T12:00:00Z');
+
+async function setup(entries: FoodEntry[] = [], db = freshDb(), now = NOW) {
+  await db.foodEntries.bulkPut(entries);
+  const user = userEvent.setup();
+  render(<FoodScreen db={db} now={now} timeZone={TZ} />);
+  await screen.findByRole('heading', { name: 'Totals' });
+  return { db, user };
+}
+
+/** Logged, target, notes. */
+const cells = (nutrient: string) =>
+  within(screen.getByRole('rowgroup', { name: nutrient }))
+    .getAllByRole('cell')
+    .map((c) => c.textContent);
+
+describe('FoodScreen', () => {
+  it('shows each entry under its meal with time, amount, kcal, protein and quality', async () => {
+    await setup([milkEntry, quickAdd, { ...quickAdd, id: 'q2', name: 'Beer', nutrients: { ...quickAdd.nutrients, proteinG: null } }]);
+    const breakfast = within(screen.getByRole('region', { name: 'Breakfast' })).getByRole('listitem');
+    expect(breakfast.textContent).toBe('07:45Mléko polotučné250 ml · 118 kcal · 9 g protein · estimated');
+    const snacks = within(screen.getByRole('region', { name: 'Snacks' })).getAllByRole('listitem');
+    expect(snacks.map((s) => s.textContent)).toEqual([
+      'no timeBeer250 kcal · protein not known · assumed',
+      'no timeQuick add250 kcal · 10 g protein · assumed',
+    ]);
+    expect(screen.queryByRole('region', { name: 'Lunch' })).toBeNull();
+  });
+
+  it('shows a total as a lower bound when an entry lacks the nutrient, and never as zero', async () => {
+    await setup([milkEntry, quickAdd]);
+    expect(cells('Energy')[0]).toBe('368 kcal');
+    expect(cells('Fat')).toEqual(['≥ 4 g', '–', 'Logged: not known for 1 of 2 entries']);
+    expect(cells('Fibre')).toEqual(['not known', '–']);
+    expect(screen.getByText(/Logged totals are assumed/)).toBeTruthy();
+    expect(screen.getByText(/Targets appear once there is a TDEE estimate/)).toBeTruthy();
+  });
+
+  it('today counts from tomorrow until marked complete, and the mark can be removed', async () => {
+    const { db, user } = await setup([milkEntry]);
+    const status = screen.getByRole('status');
+    expect(status.textContent).toBe('Counts for TDEE from tomorrow');
+    await user.click(screen.getByRole('button', { name: 'Mark complete' }));
+    await user.click(await screen.findByRole('button', { name: 'Not complete yet' }));
+    await screen.findByRole('button', { name: 'Mark complete' });
+    expect(await db.foodDays.count()).toBe(0);
+  });
+
+  it('a past day counts until marked incomplete with one tap', async () => {
+    const { db, user } = await setup([{ ...milkEntry, date: '2026-12-19' }]);
+    expect(screen.getByRole('status').textContent).toBe('No food logged yet');
+    await user.click(screen.getByRole('button', { name: 'Previous day' }));
+    expect(screen.getByRole('status').textContent).toBe('Counts for TDEE');
+    expect(screen.getByText(/No weight logged on this day/)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Mark incomplete' }));
+    await screen.findByText(/Incomplete day: its intake is left out/);
+    expect(await db.foodDays.toArray()).toEqual([{ date: '2026-12-19', status: 'incomplete', schemaVersion: 1 }]);
+    await user.click(screen.getByRole('button', { name: 'Mark complete' }));
+    await screen.findByRole('button', { name: 'Mark incomplete' });
+  });
+
+  it('does not go past today', async () => {
+    await setup();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next day' }).disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2026-12-25' } });
+    expect(screen.getByLabelText<HTMLInputElement>('Date').value).toBe(TODAY);
+  });
+
+  it('shows each target with its range kind, confidence and evidence', async () => {
+    const db = freshDb();
+    const scenario = loadGolden().processEWMA['deficit_half_kg_week']?.input ?? [];
+    await createDayLogRepo(db).putMany(
+      scenario.map((r) => ({
+        date: r.date,
+        timeZone: TZ,
+        weightKg: { value: r.wt, quality: 'measured', source: 'manual' },
+        intakeKcal: r.cal ? { value: r.cal, quality: 'estimated', source: 'manual' } : MISSING,
+        isTrainingDay: true,
+        schemaVersion: 1,
+      })),
+    );
+    const { user } = await setup([], db, new Date(`${scenario.at(-1)?.date ?? ''}T12:00:00Z`));
+    expect(cells('Energy')).toEqual([
+      '–',
+      expect.stringMatching(/^[\d,]+ kcal$/),
+      'Target: confidence moderate · evidence low',
+    ]);
+    expect(cells('Protein')).toEqual([
+      '–',
+      expect.stringMatching(/^\d+–\d+ g$/),
+      'Target: recommended band, not an uncertainty · confidence moderate · evidence moderate',
+    ]);
+    // Fibre has no range, so no range phrase.
+    expect(cells('Fibre')).toEqual([
+      '–',
+      expect.stringMatching(/^\d+ g$/),
+      'Target: confidence moderate · evidence moderate',
+    ]);
+    expect(screen.getByRole('status').textContent).toMatch(/The [\d,]+ kcal in the day log count for TDEE/);
+    await user.click(screen.getByRole('button', { name: 'Previous day' }));
+    expect(screen.getByText(/from what was logged up to then and your current settings/)).toBeTruthy();
+  });
+});

@@ -1,7 +1,14 @@
 import type { ReactNode } from 'react';
 import { hrefFor, ROUTES, type Route } from './useHashRoute.ts';
 
-const LABELS: Record<Route, string> = { log: 'Log', train: 'Train', energy: 'Energy', settings: 'Settings', data: 'Data' };
+const LABELS: Record<Route, string> = {
+  log: 'Log',
+  food: 'Food',
+  train: 'Train',
+  energy: 'Energy',
+  settings: 'Settings',
+  data: 'Data',
+};
 
 /** `marks`: shown after a tab's label (the sync state after Data). */
 export function Tabs({ current, marks = {} }: { current: Route; marks?: Partial<Record<Route, ReactNode>> }) {

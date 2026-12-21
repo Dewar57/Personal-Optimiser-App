@@ -9,6 +9,7 @@ import { SettingsScreen } from './components/settings/SettingsScreen.tsx';
 // The Train tab (M3c) is loaded on first visit too, to keep the start-up bundle small.
 const TrainScreen = lazy(() => import('./components/train/TrainScreen.tsx').then((m) => ({ default: m.TrainScreen })));
 const DataScreen = lazy(() => import('./components/DataScreen.tsx').then((m) => ({ default: m.DataScreen })));
+const FoodScreen = lazy(() => import('./components/food/FoodScreen.tsx').then((m) => ({ default: m.FoodScreen })));
 const EnergyScreen = lazy(() => import('./components/energy/EnergyScreen.tsx').then((m) => ({ default: m.EnergyScreen })));
 
 export function App() {
@@ -18,6 +19,11 @@ export function App() {
       <h1>Personal Optimization Engine</h1>
       <Tabs current={route} marks={{ data: <SyncMark /> }} />
       {route === 'log' && <LogScreen />}
+      {route === 'food' && (
+        <Suspense fallback={<p>Loading…</p>}>
+          <FoodScreen />
+        </Suspense>
+      )}
       {route === 'train' && (
         <Suspense fallback={<p>Loading…</p>}>
           <TrainScreen />
