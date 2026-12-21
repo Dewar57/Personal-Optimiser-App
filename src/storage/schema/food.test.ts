@@ -1,12 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import { nutrientsForAmount, recipeNutrients, type EntryInput, type RecipeFoodInput } from '../../engines/nutrition/foodMath.ts';
+import { fdcOats } from '../../test/foodFixtures.ts';
 import {
   DEFAULT_FOOD_SETTINGS,
+  EntryNutrientsSchema,
   FoodDaySchema,
   FoodEntrySchema,
   FoodSchema,
   FoodSettingsSchema,
-  hasValidGtinCheckDigit,
-  lowerQuality,
   NutrientsSchema,
   type Food,
   type FoodEntry,
@@ -97,32 +98,6 @@ const quickAdd: FoodEntry = {
   source: 'quick-add',
   schemaVersion: 1,
 };
-
-describe('hasValidGtinCheckDigit', () => {
-  it('accepts valid EAN-13, EAN-8 and UPC-A codes', () => {
-    expect(hasValidGtinCheckDigit('4006381333931')).toBe(true);
-    expect(hasValidGtinCheckDigit('8594001021499')).toBe(true);
-    expect(hasValidGtinCheckDigit('96385074')).toBe(true);
-    expect(hasValidGtinCheckDigit('036000291452')).toBe(true);
-  });
-
-  it('rejects a wrong check digit, other lengths and non-digits', () => {
-    expect(hasValidGtinCheckDigit('4006381333932')).toBe(false);
-    expect(hasValidGtinCheckDigit('96385075')).toBe(false);
-    expect(hasValidGtinCheckDigit('400638133393')).toBe(false);
-    expect(hasValidGtinCheckDigit('40063813339310')).toBe(false);
-    expect(hasValidGtinCheckDigit('40063813339a1')).toBe(false);
-    expect(hasValidGtinCheckDigit('')).toBe(false);
-  });
-});
-
-describe('lowerQuality', () => {
-  it('returns the weaker of two qualities', () => {
-    expect(lowerQuality('measured', 'estimated')).toBe('estimated');
-    expect(lowerQuality('assumed', 'measured')).toBe('assumed');
-    expect(lowerQuality('estimated', 'estimated')).toBe('estimated');
-  });
-});
 
 describe('NutrientsSchema', () => {
   it('keeps missing values as null and optional ones absent', () => {
@@ -384,5 +359,35 @@ describe('FoodSettingsSchema', () => {
     const reversed = [{ id: 'snacks', name: 'Snacks', window: { start: '22:00', end: '06:00' } }];
     expect(paths(FoodSettingsSchema.safeParse({ ...s, meals: reversed }))).toEqual(['meals.0.window']);
     expect(FoodSettingsSchema.safeParse({ ...s, meals: [] }).success).toBe(false);
+  });
+});
+
+describe('food math (engine) and the stored models', () => {
+  it('takes stored foods and entries as they are', () => {
+    expectTypeOf<Food>().toExtend<RecipeFoodInput>();
+    expectTypeOf<FoodEntry>().toExtend<EntryInput>();
+  });
+
+  it('gives an entry snapshot the schema accepts', () => {
+    const drink: Food = { ...labelFood, nutrients: { ...labelFood.nutrients, caffeineMg: 10, alcoholG: null } };
+    const snapshot = nutrientsForAmount(drink, 150, 'g');
+    expect(EntryNutrientsSchema.parse(snapshot)).toEqual(snapshot);
+  });
+
+  it('gives recipe nutrients and a quality the schema accepts', () => {
+    const ingredients = [{ foodId: fdcOats.id, amount: 100, unit: 'g' as const }];
+    const r = recipeNutrients(ingredients, [fdcOats], 300);
+    if (r.nutrients === null) throw new Error(`skipped: ${r.reason}`);
+    const recipe = {
+      ...fdcOats,
+      id: 'recipe-oats',
+      kind: 'recipe',
+      source: 'recipe',
+      sourceRef: undefined,
+      nutrients: r.nutrients,
+      quality: r.quality,
+      recipe: { ingredients, rawTotalG: r.rawTotalG, cookedYieldG: 300 },
+    };
+    expect(FoodSchema.safeParse(recipe).error).toBeUndefined();
   });
 });

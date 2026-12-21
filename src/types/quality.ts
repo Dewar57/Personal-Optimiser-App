@@ -4,6 +4,12 @@
 
 export type DataQuality = 'measured' | 'estimated' | 'assumed';
 
+/** Order of the qualities, weakest first. */
+export const QUALITY_RANK: Readonly<Record<DataQuality, number>> = { assumed: 0, estimated: 1, measured: 2 };
+
+/** The lower of two qualities. */
+export const lowerQuality = (a: DataQuality, b: DataQuality): DataQuality => (QUALITY_RANK[a] <= QUALITY_RANK[b] ? a : b);
+
 /** Confidence in a personal estimate: how well this user's data pins the value down. */
 export type Confidence = 'high' | 'moderate' | 'low' | 'unknown';
 
@@ -14,7 +20,8 @@ export type Confidence = 'high' | 'moderate' | 'low' | 'unknown';
  */
 export type EvidenceLevel = 'high' | 'moderate' | 'low' | 'unknown';
 
-export type Source = 'manual' | 'csv-import' | 'apple-health' | 'imputed' | 'missing' | 'default';
+/** `food-log`: summed from food entries when shown, never stored as a reading (M3d plan §4). */
+export type Source = 'manual' | 'csv-import' | 'apple-health' | 'food-log' | 'imputed' | 'missing' | 'default';
 
 /** A value that is present: it always has a quality and a real source. */
 export interface PresentReading<T> {

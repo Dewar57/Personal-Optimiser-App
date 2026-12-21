@@ -109,10 +109,12 @@ export function suggestTrainingDay(logs: readonly DayLog[], date: string): boole
   return logs.find((l) => l.date === weekAgo)?.isTrainingDay ?? null;
 }
 
-type ReadingInput = Reading<number> | 'invalid';
+/** A reading a day log can store: food-log totals are computed, never stored. */
+type StoredReading = DayLog['intakeKcal'];
+type ReadingInput = StoredReading | 'invalid';
 
 /** An unchanged value keeps its original reading (and source); a changed one is manual. */
-function toReading(raw: string, existing: Reading<number> | undefined, quality: DataQuality): ReadingInput {
+function toReading(raw: string, existing: StoredReading | undefined, quality: DataQuality): ReadingInput {
   const parsed = parseDecimal(raw);
   if (parsed === 'invalid') return 'invalid';
   if (parsed === null) return MISSING;
