@@ -57,7 +57,7 @@ describe('TargetsCard', () => {
     // weigh-in (today, so moderate), calorie-based from the TDEE (moderate here).
     expect(levels('Protein')).toEqual(['moderate', 'moderate']);
     expect(levels('Fat')).toEqual(['low', 'moderate']);
-    expect(levels('Carbohydrate')).toEqual(['low', view.current?.confidence]);
+    expect(levels('Carbohydrate')).toEqual(['unknown', view.current?.confidence]);
     expect(levels('Fibre')).toEqual(['moderate', view.current?.confidence]);
     expect(levels('Water')).toEqual(['low', 'moderate']);
     expect(screen.getByRole('columnheader', { name: 'Evidence' })).toBeTruthy();
