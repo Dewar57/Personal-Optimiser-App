@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { Food } from '../../storage/schema/food.ts';
-import { energyDrink, fdcOats, labelMilk, milkEntry } from '../../test/foodFixtures.ts';
+import { energyDrink, fdcOats, labelMilk, milkEntry, porridge } from '../../test/foodFixtures.ts';
 import {
   buildFood,
+  convertedAlcoholG,
   convertedKcal,
   entriesToUpdate,
   foodForm,
   issueText,
   kcalWarning,
   newFoodForm,
+  recipesToUpdate,
   sourceChoices,
   type FoodForm,
 } from './foodEditorModel.ts';
@@ -63,6 +65,26 @@ describe('buildFood', () => {
     expect(built(kj).nutrients.kcal).toBe(240);
     expect(convertedKcal(form())).toBeNull();
     expect(convertedKcal(form({ energy: 'x', energyUnit: 'kJ' }))).toBeNull();
+  });
+
+  it('converts % vol of a drink with the engine, to two decimals (Q51)', () => {
+    const beer = form({ basis: '100ml', alcoholUnit: 'vol' }, { alcoholG: '5,1' });
+    expect(convertedAlcoholG(beer)).toBe(4.02);
+    expect(built(beer).nutrients.alcoholG).toBe(4.02);
+    expect(convertedAlcoholG({ ...beer, alcoholUnit: 'g' })).toBeNull();
+    expect(built({ ...beer, alcoholUnit: 'g' }).nutrients.alcoholG).toBe(5.1);
+    expect(errorsOf(form({ basis: '100ml', alcoholUnit: 'vol' }, { alcoholG: '101' }))).toEqual(['Alcohol: enter % vol from 0 to 100.']);
+    expect(errorsOf({ ...beer, basis: '100g' })).toEqual(['Alcohol: % vol is only for a drink per 100 ml; enter grams.']);
+  });
+
+  it('takes the density of a drink, and keeps an empty one not known (Q27)', () => {
+    const milk = foodForm(labelMilk);
+    expect(milk.density).toBe('1.03');
+    expect(built({ ...milk, density: '1,04' }, labelMilk).densityGPerMl).toBe(1.04);
+    expect(built({ ...milk, density: '' }, labelMilk)).not.toHaveProperty('densityGPerMl');
+    const unknown: Food = { ...labelMilk, densityGPerMl: null };
+    expect(built(foodForm(unknown), unknown).densityGPerMl).toBeNull();
+    expect(errorsOf({ ...milk, density: 'x' }, labelMilk)).toEqual(['Density: enter a number.']);
   });
 
   it('says everything that is missing or not a number', () => {
@@ -138,8 +160,17 @@ describe('kcalWarning', () => {
 describe('entriesToUpdate', () => {
   it('counts the entries of the food, and those in a unit it cannot give (Q14)', () => {
     const entries = [milkEntry, { ...milkEntry, id: 'b' }, { ...milkEntry, id: 'c', foodId: energyDrink.id }];
-    expect(entriesToUpdate(entries, labelMilk, '100ml')).toEqual({ updatable: 2, other: 0 });
-    expect(entriesToUpdate(entries, labelMilk, '100g')).toEqual({ updatable: 0, other: 2 });
+    expect(entriesToUpdate(entries, labelMilk)).toEqual({ updatable: 2, other: 0 });
+    expect(entriesToUpdate(entries, { ...labelMilk, basis: '100g' })).toEqual({ updatable: 0, other: 2 });
+  });
+});
+
+describe('recipesToUpdate', () => {
+  it('counts the recipes a food is in, and names those it leaves without values (Q49)', () => {
+    const foods = [fdcOats, labelMilk, porridge];
+    expect(recipesToUpdate(foods, labelMilk)).toEqual({ updatable: 1, kept: [] });
+    expect(recipesToUpdate(foods, { ...labelMilk, basis: '100g' })).toEqual({ updatable: 0, kept: ['Ovesná kaše'] });
+    expect(recipesToUpdate(foods, energyDrink)).toEqual({ updatable: 0, kept: [] });
   });
 });
 

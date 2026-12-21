@@ -28,13 +28,12 @@ function FoodRow({ food, onFavourite, onArchive }: RowProps) {
   return (
     <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.4rem 0', borderBottom: '1px solid var(--grid)' }}>
       <span style={{ flex: '1 1 0', minWidth: 0, overflowWrap: 'anywhere' }}>
-        {food.kind === 'food' ? (
-          <a href={`#/food/edit/${food.id}`} style={{ display: 'inline-block', padding: '0.6rem 0', color: 'inherit' }}>
-            {food.name}
-          </a>
-        ) : (
-          food.name
-        )}
+        <a
+          href={`#/food/${food.kind === 'recipe' ? 'recipe' : 'edit'}/${food.id}`}
+          style={{ display: 'inline-block', padding: '0.6rem 0', color: 'inherit' }}
+        >
+          {food.name}
+        </a>
         <span className="muted" style={{ display: 'block', fontSize: '0.85rem' }}>
           {details.join(' · ')}
         </span>
@@ -108,6 +107,14 @@ export function FoodLibrary({ db, entries, today, query, onQuery }: Props) {
           }}
         >
           New food
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            navigate('#/food/recipe/new');
+          }}
+        >
+          New recipe
         </button>
         <label style={{ display: 'inline-flex', alignItems: 'center', minHeight: '44px', gap: '0.25rem' }}>
           <input

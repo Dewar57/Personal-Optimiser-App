@@ -1,12 +1,14 @@
 // The food editor's form and the food it makes (M3d plan §1 `#/food/edit`;
-// Q5, Q28, Q43, Q45 and Q46 in §11). The kcal check and the kJ conversion are
-// the nutrition engine's; the food schema has the bounds.
+// Q5, Q27, Q28, Q43, Q45, Q46, Q49 and Q51 in §11). The kcal check and the
+// conversions from kJ and % vol are the nutrition engine's; the food schema has the bounds.
 import {
+  alcoholGFromPercentVol,
   checkLabelKcal,
   kcalFromKj,
   nutrientsForAmount,
   type NullableNutrient,
 } from '../../engines/nutrition/foodMath.ts';
+import { recipeValues, usesFood } from '../../storage/recipeUpdate.ts';
 import type { FoodContent } from '../../storage/repos/foodRepo.ts';
 import {
   FOOD_SOURCE_QUALITY,
@@ -14,10 +16,11 @@ import {
   type FoodEntry,
   type FoodSource,
   type Nutrients,
+  type Serving,
 } from '../../storage/schema/food.ts';
 import type { ValidationIssue } from '../../storage/validation.ts';
 import { sameRecord } from '../../storage/sync/records.ts';
-import { BASIS_UNIT, type NutrientBasis } from '../../types/food.ts';
+import { BASIS_UNIT, type AmountUnit, type NutrientBasis } from '../../types/food.ts';
 import { fmtInt } from '../energy/format.ts';
 import { parseDecimal } from '../log/parseNumber.ts';
 import { FOOD_SOURCE_LABELS } from './format.ts';
@@ -62,6 +65,10 @@ export interface FoodForm {
   energyUnit: 'kcal' | 'kJ';
   /** '' means not known. */
   nutrients: Record<NullableNutrient, string>;
+  /** `vol`: the alcohol is typed as % vol, for a drink per 100 ml (Q51). */
+  alcoholUnit: 'g' | 'vol';
+  /** g/ml of a drink, for recipes; '' means not known (Q27). */
+  density: string;
   servings: ServingRow[];
   /** Null until picked: the app does not guess where values come from (rule 3). */
   source: FoodSource | null;
@@ -88,6 +95,8 @@ export function newFoodForm(name: string): FoodForm {
       caffeineMg: '',
       alcoholG: '',
     },
+    alcoholUnit: 'g',
+    density: '',
     servings: [],
     source: null,
     note: '',
@@ -119,6 +128,8 @@ export function foodForm(food: Food): FoodForm {
       caffeineMg: text(n.caffeineMg),
       alcoholG: text(n.alcoholG),
     },
+    alcoholUnit: 'g',
+    density: text(food.densityGPerMl),
     servings: food.servings.map((s) => ({ label: s.label, amount: String(s.amount) })),
     source: food.source,
     note: food.note ?? '',
@@ -144,6 +155,28 @@ export function convertedKcal(form: FoodForm): number | null {
   return kcal === 'invalid' ? null : kcal;
 }
 
+/**
+ * Alcohol in g per 100 ml; % vol are converted and kept to two decimals, finer
+ * than any label. A share above 100, or of a food per 100 g, is not valid.
+ */
+function parseAlcohol(form: FoodForm): number | null | 'invalid' {
+  const value = parseDecimal(form.nutrients.alcoholG);
+  if (typeof value !== 'number' || form.alcoholUnit === 'g') return value;
+  return form.basis === '100ml' && value <= 100 ? Number(alcoholGFromPercentVol(value).toFixed(2)) : 'invalid';
+}
+
+/** The grams a % vol value makes, to show next to it; null when there is none to show. */
+export function convertedAlcoholG(form: FoodForm): number | null {
+  const grams = form.alcoholUnit === 'vol' ? parseAlcohol(form) : null;
+  return grams === 'invalid' ? null : grams;
+}
+
+/** The density typed for a drink; null when there is none. */
+export function densityOf(form: FoodForm): number | null {
+  const value = form.basis === '100ml' ? parseDecimal(form.density) : null;
+  return typeof value === 'number' && value > 0 ? value : null;
+}
+
 type Parsed = { nutrients: Nutrients; errors: [] } | { nutrients: null; errors: string[] };
 
 function parseNutrients(form: FoodForm, base: Food | null): Parsed {
@@ -152,9 +185,16 @@ function parseNutrients(form: FoodForm, base: Food | null): Parsed {
   if (kcal === 'invalid') errors.push('Energy: enter a number.');
   if (kcal === null) errors.push('Energy: enter the kcal or kJ.');
   const read = (key: NullableNutrient, label: string): number | null => {
-    const value = parseDecimal(form.nutrients[key]);
+    const value = key === 'alcoholG' ? parseAlcohol(form) : parseDecimal(form.nutrients[key]);
     if (value !== 'invalid') return value;
-    errors.push(`${label}: enter a number.`);
+    const isVol = key === 'alcoholG' && form.alcoholUnit === 'vol';
+    errors.push(
+      !isVol
+        ? `${label}: enter a number.`
+        : form.basis === '100ml'
+          ? `${label}: enter % vol from 0 to 100.`
+          : `${label}: % vol is only for a drink per 100 ml; enter grams.`,
+    );
     return null;
   };
   const [proteinG, fatG, carbsG, fibreG] = MAIN_NUTRIENTS.map((f) => read(f.key, f.label));
@@ -199,6 +239,20 @@ export function kcalWarning(form: FoodForm): string | null {
   return `${sum} ${capitalized(missing.join(' and '))} ${missing.length === 1 ? 'is' : 'are'} not entered, which may explain the difference; otherwise check for a typo.`;
 }
 
+/** The servings as entered, for a food or a recipe; what is missing goes to `errors`. */
+export function parseServings(rows: readonly ServingRow[], unit: AmountUnit, errors: string[]): Serving[] {
+  return rows
+    .map((s) => ({ label: s.label.trim(), amount: s.amount.trim() }))
+    // An empty row was added and not used.
+    .filter((s) => s.label !== '' || s.amount !== '')
+    .flatMap(({ label, amount: typed }) => {
+      const amount = parseDecimal(typed);
+      if (label === '') errors.push(`Serving of ${typed} ${unit}: enter a name.`);
+      if (typeof amount !== 'number') errors.push(`Serving ${label}: enter the ${unit}.`);
+      return label === '' || typeof amount !== 'number' ? [] : [{ label, amount, unit }];
+    });
+}
+
 export type FoodResult = { ok: true; content: FoodContent } | { ok: false; errors: string[] };
 
 /** The food as entered; bounds are checked when it is saved. `base` is the stored food being edited. */
@@ -210,17 +264,9 @@ export function buildFood(id: string, form: FoodForm, base: Food | null): FoodRe
   const { nutrients, errors: nutrientErrors } = parseNutrients(form, base);
   errors.push(...nutrientErrors);
 
-  const unit = BASIS_UNIT[form.basis];
-  const servings = form.servings
-    .map((s) => ({ label: s.label.trim(), amount: s.amount.trim() }))
-    // An empty row was added and not used.
-    .filter((s) => s.label !== '' || s.amount !== '')
-    .flatMap(({ label, amount: typed }) => {
-      const amount = parseDecimal(typed);
-      if (label === '') errors.push(`Serving of ${typed} ${unit}: enter a name.`);
-      if (typeof amount !== 'number') errors.push(`Serving ${label}: enter the ${unit}.`);
-      return label === '' || typeof amount !== 'number' ? [] : [{ label, amount, unit }];
-    });
+  const servings = parseServings(form.servings, BASIS_UNIT[form.basis], errors);
+  const density = form.basis === '100ml' ? parseDecimal(form.density) : null;
+  if (density === 'invalid') errors.push('Density: enter a number.');
 
   const { source } = form;
   if (source === null) {
@@ -253,8 +299,11 @@ export function buildFood(id: string, form: FoodForm, base: Food | null): FoodRe
       source,
       // Each of the two sources to pick has one quality (plan §5).
       quality: base !== null && source === base.source ? base.quality : (FOOD_SOURCE_QUALITY[source][0] ?? 'assumed'),
-      // Not in the editor, so kept. A density is only for foods per 100 ml.
-      ...(base?.densityGPerMl !== undefined && form.basis === '100ml' && { densityGPerMl: base.densityGPerMl }),
+      // Only for foods per 100 ml. Absent and null both mean not known; a stored food keeps the one it has.
+      ...(typeof density === 'number'
+        ? { densityGPerMl: density }
+        : base?.densityGPerMl === null && form.basis === '100ml' && { densityGPerMl: null }),
+      // Not in the editor, so kept.
       ...(base?.sourceRef && { sourceRef: base.sourceRef }),
       ...(base?.ediblePortion !== undefined && { ediblePortion: base.ediblePortion }),
       ...(base?.facts && { facts: base.facts }),
@@ -262,17 +311,22 @@ export function buildFood(id: string, form: FoodForm, base: Food | null): FoodRe
   };
 }
 
-/** Logged entries of a food that "also update" can change, and those it cannot (Q6, Q14). */
-export function entriesToUpdate(
-  entries: readonly FoodEntry[],
-  food: Food,
-  basis: NutrientBasis,
-): { updatable: number; other: number } {
+/** Logged entries of a food (as edited) that "also update" can change, and those it cannot (Q6, Q14). */
+export function entriesToUpdate(entries: readonly FoodEntry[], food: Food): { updatable: number; other: number } {
   const logged = entries.filter((e) => e.foodId === food.id);
   const updatable = logged.filter(
-    ({ amount, unit }) => amount !== null && unit !== null && nutrientsForAmount({ ...food, basis }, amount, unit) !== null,
+    ({ amount, unit }) => amount !== null && unit !== null && nutrientsForAmount(food, amount, unit) !== null,
   ).length;
   return { updatable, other: logged.length - updatable };
+}
+
+/** Recipes that saving a food (as edited) recomputes, and the names of those it cannot (Q49). */
+export function recipesToUpdate(foods: readonly Food[], food: Food): { updatable: number; kept: string[] } {
+  // `food` last: it stands in for its stored version.
+  const library = [...foods, food];
+  const users = foods.filter((f) => usesFood(f, food.id));
+  const kept = users.filter((f) => f.recipe !== undefined && !recipeValues(f.recipe, library).ok);
+  return { updatable: users.length - kept.length, kept: kept.map((f) => f.name) };
 }
 
 const FIELD_LABELS: Readonly<Record<string, string>> = {
@@ -282,6 +336,10 @@ const FIELD_LABELS: Readonly<Record<string, string>> = {
   barcode: 'Barcode',
   note: 'Note',
   servings: 'Servings',
+  densityGPerMl: 'Density',
+  'recipe.ingredients': 'Ingredients',
+  'recipe.rawTotalG': 'Raw total weight',
+  'recipe.cookedYieldG': 'Cooked weight',
   nutrients: 'Nutrients',
   'nutrients.kcal': 'Energy',
   ...Object.fromEntries(ALL_NUTRIENTS.map((f) => [`nutrients.${f.key}`, f.label])),

@@ -43,8 +43,7 @@ describe('food library', () => {
     });
     expect(rows()[0]?.textContent).toContain('47 kcal per 100 ml · label, measured');
     expect(rows()[2]?.textContent).toContain('USDA FoodData Central, estimated');
-    // The recipe editor comes with commit 9b.
-    expect(screen.queryByRole('link', { name: 'Ovesná kaše' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Ovesná kaše' }).getAttribute('href')).toBe('#/food/recipe/recipe-porridge');
   });
 
   it('searches, marks a favourite, archives and shows archived foods', async () => {
@@ -143,6 +142,41 @@ describe('food editor', () => {
     await user.click(button('Save'));
     await library();
     expect(await db.foodEntries.get(milkEntry.id)).toMatchObject({ amount: 250, nutrients: { kcal: 125 }, foodRevision: 3 });
+  });
+
+  it('says that recipes are recomputed, and does it (Q49)', async () => {
+    const { db, user } = await setup();
+    await user.click(button('Library'));
+    await library();
+    await user.click(await screen.findByRole('link', { name: 'Mléko polotučné' }));
+    const energy = await field('Energy');
+    expect(screen.getByText(/^Saving also recomputes 1 recipe\. Entries already logged from it keep their values\.$/)).toBeTruthy();
+    await user.click(button('per 100 g'));
+    expect(screen.getByText(/^Cannot be recomputed and will keep its values: Ovesná kaše\./)).toBeTruthy();
+    await user.click(button('per 100 ml'));
+    await user.clear(energy);
+    await user.type(energy, '60');
+    await user.click(button('Save'));
+    await library();
+    expect((await db.foods.get(porridge.id))?.nutrients.kcal).toBeCloseTo((379 * 0.8 + 60 * 2.5) / 3.6, 5);
+  });
+
+  it('takes alcohol in % vol for a drink (Q51)', async () => {
+    const { db, user } = await setup();
+    await user.click(button('Library'));
+    await library();
+    await user.click(button('New food'));
+    await user.type(await field('Name'), 'Pivo');
+    expect(screen.queryByRole('group', { name: 'Unit of alcohol' })).toBeNull();
+    await user.click(button('per 100 ml'));
+    await user.type(await field('Energy'), '43');
+    await user.type(await field('Alcohol'), '5');
+    await user.click(button('% vol'));
+    expect(screen.getByText('= 3.95 g')).toBeTruthy();
+    await user.click(button('Label'));
+    await user.click(button('Save'));
+    await library();
+    expect((await db.foods.get('new-1'))?.nutrients.alcoholG).toBe(3.95);
   });
 
   it('deletes an unused food after a second tap, and says why a used one stays', async () => {
