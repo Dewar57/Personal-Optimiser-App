@@ -13,6 +13,7 @@ import {
   type FoodAmountEntry,
 } from './amountModel.ts';
 import { fmtAmount } from './format.ts';
+import { EditQuickAdd } from './QuickAdd.tsx';
 
 interface Shared {
   db: PoeDb;
@@ -38,11 +39,13 @@ interface NewProps extends Shared {
   timeZone: string;
   /** The current clock time; null on a past day (Q39). */
   time: string | null;
+  /** The meal picked on the add screen, if any (Q40). */
+  meal: string | null;
   newId: () => string;
 }
 
 /** `#/food/amount/<foodId>`: a new entry of a food. Give it a `key` of the food id. */
-export function NewFoodEntry({ db, foodId, date, timeZone, time, newId, entries, settings, onDone }: NewProps) {
+export function NewFoodEntry({ db, foodId, date, timeZone, time, meal, newId, entries, settings, onDone }: NewProps) {
   const food = useFood(foodId, db);
   // One id per visit, so a double tap on Save logs one entry.
   const [id] = useState(newId);
@@ -57,7 +60,7 @@ export function NewFoodEntry({ db, foodId, date, timeZone, time, newId, entries,
       db={db}
       item={item}
       food={food.value}
-      initial={newAmountForm(item, last, time)}
+      initial={newAmountForm(item, last, time, meal)}
       settings={settings}
       note={last && `Last time: ${fmtAmount(last.amount)} ${last.unit} on ${last.date}`}
       isLogged={false}
@@ -94,7 +97,6 @@ function LoggedEntry({ db, entry, settings, onDone }: Omit<Shared, 'entries'> & 
 /** `#/food/entry/<entryId>`: a logged entry, to change or delete (Q35). Give it a `key` of the entry id. */
 export function EditFoodEntry({ entryId, entries, ...rest }: Shared & { entryId: string }) {
   const entry = entries.find((e) => e.id === entryId);
-  // A quick add gets its own form in commit 8 (Q35).
-  if (entry === undefined || !isFoodAmountEntry(entry)) return <NotFound what="Entry" />;
-  return <LoggedEntry entry={entry} {...rest} />;
+  if (entry === undefined) return <NotFound what="Entry" />;
+  return isFoodAmountEntry(entry) ? <LoggedEntry entry={entry} {...rest} /> : <EditQuickAdd entry={entry} {...rest} />;
 }

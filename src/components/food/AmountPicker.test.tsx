@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { freshDb } from '../../test/db.ts';
-import { fdcOats, labelMilk, milkEntry, quickAdd } from '../../test/foodFixtures.ts';
+import { fdcOats, labelMilk, milkEntry } from '../../test/foodFixtures.ts';
 import { FoodScreen } from './FoodScreen.tsx';
 
 const TZ = 'Europe/Prague';
@@ -185,15 +185,5 @@ describe('amount picker, logged entry (Q35)', () => {
     await user.click(button('Save'));
     await dayView();
     expect(await db.foodEntries.toArray()).toMatchObject([{ amount: 125, nutrients: { kcal: 58.75 }, foodRevision: 2 }]);
-  });
-
-  it('a quick add does not open yet, from the day view or by its address', async () => {
-    await setup('#/food', { entries: [quickAdd] });
-    const snacks = within(await screen.findByRole('region', { name: 'Snacks' }));
-    expect(snacks.queryByRole('link')).toBeNull();
-    act(() => {
-      goTo('#/food/entry/entry-quick');
-    });
-    expect(await screen.findByText(/Entry not found/)).toBeTruthy();
   });
 });
