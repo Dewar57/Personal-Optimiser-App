@@ -22,6 +22,7 @@ split into seven parts, then combined into the summaries below.
 | `literature/study-triage.md` | D | The 141 relevant studies of the 497 (A 38, B 103) by app area, design and relevance; abstracts read for 21 of the A list |
 | `literature/excluded-studies.md` | D | The other 356 studies with the reason they were excluded (not relevant, or out of scope by the spec) |
 | `recipe-import.md` | — | 2026-12-19: recipe import from a link or pasted text, Samsung Food and My Tefal for reference, what Cook4Me support can mean |
+| `apps/autosleep.md` | — | 2026-12-21: AutoSleep's metrics and features from its help pages, Apple Watch sleep literature (leads), the CSV export format, AutoSleep CSV against the Apple Health export, and how to get the history in |
 | `apps/hevy-community.md` | — | 2026-12-19: five r/Hevy posts Kuba pasted (measurement goals, days since a routine, Liftmap, warm-up rest), Hevy's Apple Watch screens, and Kuba's ideas (watch app, one app or several, logging guide, calendar) |
 | `coaching/ben-galper-programs.md` | — | 2026-12-19: structure of Ben Galper's grip and pull-up programs (no tables copied) and what the logger needs to run them |
 | `feature-matrix.md` | E | One row per capability: who does it, our state, fit with the spec, where it goes |
