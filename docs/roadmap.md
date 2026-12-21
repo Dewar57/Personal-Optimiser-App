@@ -1,7 +1,9 @@
 # Roadmap (proposal)
 
 Status: **proposal, 2026-12-17; owner decisions of 2026-12-18 and
-2026-12-19 recorded** (spec D28–D32, see *Decided* below). Built from the market and literature research in
+2026-12-19 recorded** (spec D28–D32, see *Decided* below); owner feedback of
+2026-12-21 recorded (spec D33 and D34, new milestones **M3g**, **M3h**
+and **M3r**). Built from the market and literature research in
 `docs/research/` (plan: `docs/plans/2026-12-17-market-research.md`). It
 follows `docs/spec.md`. Milestones M3d–M7 and the 1.1+ list are the
 spec's; this file adds what the research suggests for each, and two new
@@ -57,7 +59,16 @@ Done (2026-12-21): the review fixes, `docs/plans/2026-12-20-review-fixes.md`
   each, and the unread or unverified sources in its §9 (evidence track).
 
 Next: M3d, the food log (`docs/plans/2026-12-18-m3d.md`, approved
-2026-12-19).
+2026-12-19), with an extra commit 2a (caffeine and alcohol per food, D33)
+before commit 3.
+
+Feedback from daily use (2026-12-21, `docs/plans/2026-12-21-owner-feedback.md`,
+spec D33): the Log tab keeps only what Kuba measures himself; training,
+sleep, caffeine and intake move to their own sources; body measurements, a
+supplement log and the Trenda import removal go into a new milestone M3g
+after M3d. Then M3h imports the sleep and Apple Health history before
+M4 (D34; analysis in `docs/research/apps/autosleep.md`), and running gets
+its own milestone M3r after climbing.
 
 ## Overview
 
@@ -65,22 +76,26 @@ Next: M3d, the food log (`docs/plans/2026-12-18-m3d.md`, approved
 | --- | --- | --- | --- |
 | 1 | M3s (D28) | Self-hosted sync on Kuba's Pi | L |
 | 2 | M3d (D32) | Food log | L |
-| 3 | M3e (D29) | Logger additions: holds, body weight as load, plate and warm-up calculators, body map | M |
-| 4 | M3f (D30) | Climbing: sessions, logbook, progress views | L |
+| 3 | M3g (D33) | Log refit: Shortcuts spike for sleep and weight, derived training day, body measurements, drinks, supplement log, Trenda import removed | M |
+| 4 | M3h (D34) | History import: AutoSleep CSV, then the Apple Health export as daily aggregates | M |
+| 5 | M3e (D29) | Logger additions: holds, body weight as load, plate and warm-up calculators, body map | M |
+| 6 | M3f (D30) | Climbing: sessions, logbook, progress views | L |
+| 7 | M3r (D34) | Running: literature pass, runs from Apple Health, pace and distance trends, VO2max and progression suggestions with evidence levels, drills | L |
 | — | Recipe import | Paste, then link import through the Pi server; strategy agreed 2026-12-19, placement open **[decision]** | M |
-| — | Body measurements and goals | Tape measurements per site; goals with a direction and a start value; time to goal as a date range; placement open **[decision]** | M |
-| 5 | M4 | Circadian engine | L |
-| 6 | M5 | Timeline and Today view | L |
-| 7 | M6 | Energy v1 | L |
-| 8 | M7 | Live use (3–4 weeks) | — |
-| 9 | 1.1 | Strength planning and analytics, Apple Health import, recovery view, … | XL |
-| 10 | 1.2 | Meal planner and grocery list | L |
+| — | Body measurements and goals | Tape measurements per site go into M3g (D33); goals with a direction and a start value and time to goal as a date range: placement open **[decision]** | M |
+| 8 | M4 | Circadian engine | L |
+| 9 | M5 | Timeline and Today view | L |
+| 10 | M6 | Energy v1 | L |
+| 11 | M7 | Live use (3–4 weeks) | — |
+| 12 | 1.1 | Strength planning and analytics, Apple Health import, recovery view, … | XL |
+| 13 | 1.2 | Meal planner and grocery list | L |
 | Parallel | Evidence track | Register updates from SBS, MF and the study triage | ongoing |
 | Parallel | Content track | Exercise technique notes, glossary | ongoing |
 
 Order set by Kuba: M3s first (sync plan `docs/plans/2026-12-19-m3s-sync.md`,
 "before M3d"), then M3d (plan `docs/plans/2026-12-18-m3d.md`, approved
-2026-12-19). The order of M3e and M3f after them is still open
+2026-12-19), then M3g (D33, 2026-12-21) and M3h (D34), with M3r after M3f. The
+order of M3e and M3f is still open
 **[decision]**.
 
 ## M3s — Self-hosted sync (D28, done 2026-12-20)
@@ -131,6 +146,52 @@ Spec: D25, D31, D32, §7 M3d. Kuba's answers are in the plan's §11. Research in
   - After a scan: ingredients, allergens and traces from Open Food Facts as facts, no scores.
 - **Not in M3d:** AI photo logging (needs an outside service, D2); recipe import (proposal in `research/recipe-import.md`: paste first, then links fetched by the Pi server).
 
+## M3g — Log refit (D33, decided 2026-12-21)
+
+From Kuba's feedback after a few days of use; details and answers in
+`docs/plans/2026-12-21-owner-feedback.md` (§9 decisions, §10 commits). Its
+own plan comes first. In short:
+
+1. Shortcuts spike on Kuba's iPhone: sleep and weight from Apple Health
+   (AutoSleep, later a smart scale) posted to an inbox on the Pi, pulled and
+   validated by the app.
+2. Inbox import if the spike passes.
+3. Training day derived from Train, with a manual override for a planned
+   session; the Log tab's session fields go.
+4. Body measurements: waist, upper arm, forearm, thigh, calf, chest,
+   shoulders; how-to and frequency notes labelled as conventions.
+5. Alcohol from drinks in the food log, in grams, replacing units.
+6. Supplement log (D16: no efficacy claims).
+7. Sleep, caffeine and intake under a collapsed manual fallback until their
+   replacements work.
+8. Trenda import removed from the Data tab; the CSV export stays.
+
+The caffeine and alcohol fields per food are M3d commit 2a, while the food
+tables are still empty.
+
+## M3h — History import (D34, decided 2026-12-21)
+
+Analysis: `docs/research/apps/autosleep.md` (§6 CSV format, §7 the route).
+Its own plan comes first.
+
+1. **AutoSleep CSV import** (Kuba's five years): bedtime, wake, in bed,
+   asleep, awake, fell asleep in, sessions; sleep, waking and day BPM; both
+   HRV columns; SpO2, respiration, breathing disturbances; tags as notes.
+   The day is the wake date. Idempotent by wake date and source; synthetic
+   fixture only (D22).
+2. **Apple Health export**, read on the notebook or Mac: streaming unzip
+   and XML parse, kept as daily aggregates (steps, distance, resting and
+   walking HR, HRV per night, weight, VO2max, workouts with type, start,
+   duration, distance). No raw heart-rate samples. Sync carries it to the
+   phone. Parser dependency, if any, needs approval (rule 10).
+3. **One sleep source per night** (AutoSleep before Apple unless Kuba picks
+   otherwise), and dedupe of workouts against logged sessions.
+4. The M3g Shortcuts inbox then keeps it current day by day.
+
+Breathing disturbances are shown as a number, without AHI bands or apnea
+wording (D34). The evidence track verifies the Apple Watch sleep studies,
+Windred 2024 and Phillips 2017 before M4 and M5 use them.
+
 ## M3e — Logger additions (D29, approved 2026-12-18)
 
 Small, high-value items from the app review. Most are pure functions in
@@ -179,6 +240,14 @@ Climbing is Kuba's main sport. Design inputs from
    approximate and shown as such; charts are conventions, not physiology.
 5. **Hangboard and finger training** via the M3e timed sets (hang time +
    added or assisting load), so they share the hold model.
+3b. **Every venue** (D34, 2026-12-21): the logbook is kept everywhere,
+   TopLogger gyms included (one complete history in the app), and also for
+   other gyms, outdoor crags (crag, sector, route name, French or UIAA
+   grade) and top rope, lead and boulder.
+5b. **Activity sessions for other sports** (D33): swimming, running,
+   cycling and others as a Train session (sport, start, duration, session
+   RPE, optional distance), counted in sRPE load and the training-day
+   derivation, built next to climbing sessions.
 6. **TopLogger**: no sync; Kuba uses it on its own. TopLogger has no
    user export or public API (checked 2026-12-18). It does push sessions to
    Strava automatically, so history could come in through a Strava account
@@ -199,6 +268,26 @@ Climbing is Kuba's main sport. Design inputs from
    routines. Coaching practice, evidence `low` (D26). The note lists the
    questions they raise for the literature pass (grip-training transfer,
    isometric holds, eccentric overload, forearm and elbow injury).
+
+## M3r — Running (D34, decided 2026-12-21)
+
+Kuba's ideas (2026-12-21): a VO2max trainer, a running assistant that
+suggests how to improve pace and distance, and running drills. Widens 1.1
+item 9 (Zone 2 log, VO2max trend) into its own milestone after M3f.
+
+1. **Running literature pass first**, into a new register
+   `docs/evidence/running.md`: VO2max interval training, weekly distance and
+   pace progression (the "10 % rule" needs checking, not assuming), injury
+   risk, running economy and drills.
+2. **Runs** from the Apple Health workouts of M3h (distance, duration,
+   pace, heart rate; routes later), plus the M3f activity session for runs
+   without a watch.
+3. **Trends:** pace at a given heart rate, weekly distance, longest run,
+   Apple's VO2max labelled as Apple's estimate.
+4. **Suggestions** with their evidence level and the data they rest on, as
+   rule 7 and the M5 recommendation fields ask; no "optimal" claims.
+5. **Drills library** (content track): what each drill is for, in our own
+   words, with its evidence level.
 
 ## M4 — Circadian engine
 
@@ -265,7 +354,7 @@ The spec's list stays; the research adds detail and suggests this order.
    - PR noise band (~2 % day-to-day variation, amdi-2026) as `stall-v2`. LIT **[decision]**
    - Monthly summary; own-baseline strength trend in place of scores (the muscle map moved to M3e). SL
    - Set modifiers (belt, straps, paused, bar type). SBS **[decision]**
-1. **Apple Health XML import**
+1. **Apple Health XML import** (the history import moved to M3h, D34; what is left here: HRV RMSSD from beat timings, routes, anything M3h left out)
    - Streaming parse.
    - One sleep source per night.
    - HRV recorded during mindfulness sessions excluded.
@@ -279,7 +368,7 @@ The spec's list stays; the research adds detail and suggests this order.
 6. Subjective scales next to the objective lines (BodyState users asked for this). RS
 7. Hydration (unchanged).
 8. → merged into 0.
-9. Cardio: Zone 2 log, VO2max trend; Apple's VO2max labelled as an estimate. RS
+9. Cardio: Zone 2 log, VO2max trend; Apple's VO2max labelled as an estimate. RS Running moved to M3r (D34).
 
 ## 1.2 — Meals and planner (D24)
 
@@ -350,6 +439,8 @@ From the review-fixes plan §7; each comes back only when its condition is met:
 | Sync (2026-12-19) | Own PocketBase server on the Pi over Tailscale; M3s before M3d | spec D28, `plans/2026-12-19-m3s-sync.md` |
 | Food log (2026-12-19) | Times and meals; complete unless marked; Czech names with optional English; snapshots; USDA starter set, NutriDatabáze local import, Open Food Facts barcode lookup with product facts; `zxing-wasm` approved | spec D32, `plans/2026-12-18-m3d.md` §11 |
 | Logger, from Ben Galper's programs (2026-12-19) | Multi-week programs in M3e; forearms split into flexors and extensors | spec D29 (amended) |
+| Log refit (2026-12-21) | Log keeps self-measured values; training day derived from Train with an override; sleep and weight via a Shortcuts inbox (spike); caffeine and alcohol from foods; drinks, not units; measurement sites; supplement log; Trenda import removed; new milestone M3g | spec D33, `plans/2026-12-21-owner-feedback.md` |
+| History import and training areas (2026-12-21) | AutoSleep CSV and Apple Health history before M4 (M3h); AutoSleep values kept as listed; climbing logbook everywhere; running milestone M3r after M3f | spec D34, `research/apps/autosleep.md` |
 | Recipe import strategy (2026-12-19) | Paste first, then links fetched by the Pi; Cook4Me only as manual-mode steps | `research/recipe-import.md` |
 
 ## Open decisions for Kuba
@@ -359,10 +450,10 @@ Grouped by when they are needed. The M3d questions were answered on
 
 **Before M3e and M3f**
 
-1. Order of M3e and M3f after M3s and M3d.
+1. Order of M3e and M3f after M3s, M3d and M3g.
 2. Gym bar and plate set for the plate calculator; a warm-up scheme preference?
 3. Which calisthenics skills are you training (for progression chains, 1.1)?
-4. Climbing: which grade scales do your gyms use (Font, V, colour circuits)? Boulder only, or also rope?
+4. Climbing: which grade scales do your gyms and crags use (Font, V, French, UIAA, colour circuits)? *Answered 2026-12-21 (D34): rope too (top rope), outdoor as well, logbook in every venue.*
 5. TopLogger has no export: bring your history in through a Strava export or a GDPR request to TopLogger, or start fresh? Do you climb on a Boulderama spray wall?
 6. *Decided 2026-12-19:* split `forearms` into flexors and extensors (D29 amended).
 7. *Decided 2026-12-19:* multi-week programs go in M3e (D29 amended).
@@ -398,8 +489,9 @@ Grouped by when they are needed. The M3d questions were answered on
 
 **From the Hevy posts and Kuba's ideas (2026-12-19)**
 
-23. Body measurements and goals: which sites, and when (with M3e, its own
-    milestone, or 1.1)?
+23. *Answered 2026-12-21 (D33):* sites are waist, upper arm, forearm,
+    thigh, calf, chest and shoulders, in M3g. Still open: where goals per
+    site go.
 24. *Decided 2026-12-19:* logging conventions as proposed, with the bar
     included for barbells (`research/apps/hevy-community.md` §4). Still
     open: plate-loaded machines (recommended: plates only).
