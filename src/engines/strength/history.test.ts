@@ -4,6 +4,7 @@ import { e1rmSeries, previousSets, type HistoryWorkoutInput } from './history.ts
 
 /** Config under test: 'bench' counts as validated. */
 const VALIDATED: ReadonlySet<string> = new Set(['bench']);
+const DEADLIFT: ReadonlySet<string> = new Set(['deadlift']);
 
 type S = [loadKg: number, reps: number, effort?: Effort, type?: SetType];
 const rir = (value: number): Effort => ({ kind: 'rir', value });
@@ -52,20 +53,20 @@ describe('previousSets', () => {
 
 describe('e1rmSeries', () => {
   it('gives the best estimate per workout in time order, skipping warm-ups', () => {
-    const series = e1rmSeries([...history].reverse(), 'bench', 'external', VALIDATED);
+    const series = e1rmSeries([...history].reverse(), 'bench', 'external', VALIDATED, DEADLIFT);
     expect(series.map((p) => [p.workoutId, p.set.loadKg, p.set.reps])).toEqual([
       ['a', 80, 8],
       ['c', 82.5, 8],
       ['d', 85, 6],
     ]);
-    expect(series[0]?.estimate.algorithmVersion).toBe('e1rm-v4');
+    expect(series[0]?.estimate.algorithmVersion).toBe('e1rm-v5');
     expect(series[0]?.estimate.range).toBeDefined();
     expect(series.map((p) => p.estimate.confidence)).toEqual(['moderate', 'moderate', 'moderate']);
   });
 
   it('an extended exercise gets the same values and confidence, with low evidence', () => {
-    const extended = e1rmSeries(history, 'bench', 'external', new Set());
-    const validated = e1rmSeries(history, 'bench', 'external', VALIDATED);
+    const extended = e1rmSeries(history, 'bench', 'external', new Set(), DEADLIFT);
+    const validated = e1rmSeries(history, 'bench', 'external', VALIDATED, DEADLIFT);
     expect(extended.map((p) => [p.workoutId, p.estimate.value, p.estimate.range])).toEqual(
       validated.map((p) => [p.workoutId, p.estimate.value, p.estimate.range]),
     );
@@ -74,14 +75,20 @@ describe('e1rmSeries', () => {
     expect(validated.map((p) => p.estimate.evidence)).toEqual(['moderate', 'moderate', 'moderate']);
   });
 
+  it('adds the deadlift note only for the configured ids', () => {
+    const dl = [w('x', '2026-12-01', [['deadlift', [[140, 5, rir(2)]]]])];
+    expect(e1rmSeries(dl, 'deadlift', 'external', VALIDATED, DEADLIFT)[0]?.estimate.basis).toContain('underestimate deadlift 1RM');
+    expect(e1rmSeries(dl, 'deadlift', 'external', VALIDATED, new Set())[0]?.estimate.basis).not.toContain('deadlift');
+  });
+
   it('marks lower bounds when RIR was not logged', () => {
-    const [point] = e1rmSeries([w('x', '2026-12-01', [['bench', [[100, 5, null]]]])], 'bench', 'external', VALIDATED);
+    const [point] = e1rmSeries([w('x', '2026-12-01', [['bench', [[100, 5, null]]]])], 'bench', 'external', VALIDATED, DEADLIFT);
     expect(point?.isLowerBound).toBe(true);
     expect(point?.estimate.confidence).toBe('low');
   });
 
   it('is empty for bodyweight and assisted exercises', () => {
-    expect(e1rmSeries(history, 'bench', 'assisted', VALIDATED)).toEqual([]);
-    expect(e1rmSeries(history, 'bench', 'bodyweight', VALIDATED)).toEqual([]);
+    expect(e1rmSeries(history, 'bench', 'assisted', VALIDATED, DEADLIFT)).toEqual([]);
+    expect(e1rmSeries(history, 'bench', 'bodyweight', VALIDATED, DEADLIFT)).toEqual([]);
   });
 });

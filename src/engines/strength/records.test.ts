@@ -4,6 +4,7 @@ import { exerciseRecords, type RecordWorkoutInput } from './records.ts';
 
 /** Config under test: 'bench' counts as validated, 'squat' and the rest are extended. */
 const VALIDATED: ReadonlySet<string> = new Set(['bench']);
+const DEADLIFT: ReadonlySet<string> = new Set(['deadlift']);
 
 type S = [loadKg: number, reps: number, effort?: Effort, type?: SetType];
 const rir = (value: number): Effort => ({ kind: 'rir', value });
@@ -15,7 +16,7 @@ const w = (id: string, date: string, sets: S[], exerciseId = 'bench'): RecordWor
 
 describe('exerciseRecords', () => {
   it('a first session sets records without events', () => {
-    const r = exerciseRecords([w('a', '2026-12-01', [[100, 5], [105, 5], [100, 6]])], 'bench', 'external', VALIDATED);
+    const r = exerciseRecords([w('a', '2026-12-01', [[100, 5], [105, 5], [100, 6]])], 'bench', 'external', VALIDATED, DEADLIFT);
     expect(r.events).toEqual([]);
     expect(r.loadAtReps.map((x) => [x.reps, x.loadKg])).toEqual([
       [5, 105],
@@ -38,6 +39,7 @@ describe('exerciseRecords', () => {
       'bench',
       'external',
       VALIDATED,
+      DEADLIFT,
     );
     // 'a' had no 6-rep set, so 100 × 6 in 'b' is a reps-at-load record, not a load-at-reps one.
     expect(r.events.map((e) => [e.workoutId, e.kind, e.loadKg, e.reps])).toEqual([
@@ -46,7 +48,7 @@ describe('exerciseRecords', () => {
       ['c', 'loadAtReps', 102.5, 6],
       ['c', 'e1rm', 102.5, 6],
     ]);
-    expect(r.events[1]?.e1rm?.algorithmVersion).toBe('e1rm-v4');
+    expect(r.events[1]?.e1rm?.algorithmVersion).toBe('e1rm-v5');
     expect(r.bestE1rm?.workoutId).toBe('c');
   });
 
@@ -56,6 +58,7 @@ describe('exerciseRecords', () => {
       'bench',
       'external',
       VALIDATED,
+      DEADLIFT,
     );
     expect(r.events).toEqual([]);
     expect(r.loadAtReps).toHaveLength(1);
@@ -71,6 +74,7 @@ describe('exerciseRecords', () => {
       'bench',
       'external',
       VALIDATED,
+      DEADLIFT,
     );
     expect(r.events.filter((e) => e.kind === 'e1rm')).toEqual([]);
     expect(r.bestE1rm?.workoutId).toBe('b');
@@ -83,6 +87,7 @@ describe('exerciseRecords', () => {
       'pull',
       'assisted',
       VALIDATED,
+      DEADLIFT,
     );
     expect(assisted.events.map((e) => [e.kind, e.loadKg])).toEqual([['loadAtReps', 25]]);
     expect(assisted.bestE1rm).toBeNull();
@@ -92,6 +97,7 @@ describe('exerciseRecords', () => {
       'push',
       'bodyweight',
       VALIDATED,
+      DEADLIFT,
     );
     expect(bodyweight.events.map((e) => [e.kind, e.reps])).toEqual([['repsAtLoad', 18]]);
     expect(bodyweight.loadAtReps).toEqual([]);
@@ -100,12 +106,12 @@ describe('exerciseRecords', () => {
   it('orders same-day workouts by start time', () => {
     const am = { ...w('am', '2026-12-01', [[100, 5]]), startTime: '07:00' };
     const pm = { ...w('pm', '2026-12-01', [[100, 7]]), startTime: '18:00' };
-    expect(exerciseRecords([pm, am], 'bench', 'external', VALIDATED).events.map((e) => e.workoutId)).toContain('pm');
+    expect(exerciseRecords([pm, am], 'bench', 'external', VALIDATED, DEADLIFT).events.map((e) => e.workoutId)).toContain('pm');
   });
 
   it('the validation class comes from the config passed in, not from the name', () => {
     const sets = [w('a', '2026-12-01', [[100, 5]], 'squat')];
-    expect(exerciseRecords(sets, 'squat', 'external', VALIDATED).bestE1rm?.estimate.evidence).toBe('low');
-    expect(exerciseRecords(sets, 'squat', 'external', new Set(['squat'])).bestE1rm?.estimate.evidence).toBe('moderate');
+    expect(exerciseRecords(sets, 'squat', 'external', VALIDATED, DEADLIFT).bestE1rm?.estimate.evidence).toBe('low');
+    expect(exerciseRecords(sets, 'squat', 'external', new Set(['squat']), DEADLIFT).bestE1rm?.estimate.evidence).toBe('moderate');
   });
 });

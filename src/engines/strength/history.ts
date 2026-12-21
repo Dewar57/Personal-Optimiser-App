@@ -3,7 +3,7 @@
 // the e1RM engine (`E1RM_ALGORITHM_VERSION`), so no algorithm version here.
 import type { Estimate } from '../../types/quality.ts';
 import type { LoadType } from '../../types/strength.ts';
-import { bestE1rm, e1rmValidation, type E1rmSetInput } from './e1rm.ts';
+import { bestE1rm, e1rmDeadliftNote, e1rmValidation, type E1rmSetInput } from './e1rm.ts';
 
 export interface HistoryWorkoutInput {
   id: string;
@@ -63,20 +63,23 @@ export interface E1rmPoint {
 /**
  * Best e1RM per workout (highest confidence, then highest value), in date
  * order. Workouts with no estimable set are left out; bodyweight and assisted
- * exercises give an empty series (M3b Q5). `validatedIds` is the e1RM
- * validation config (E1RM_VALIDATED_EXERCISE_IDS).
+ * exercises give an empty series (M3b Q5). `validatedIds` and
+ * `deadliftIds` are the e1RM config (E1RM_VALIDATED_EXERCISE_IDS,
+ * E1RM_DEADLIFT_EXERCISE_IDS).
  */
 export function e1rmSeries(
   workouts: readonly HistoryWorkoutInput[],
   exerciseId: string,
   loadType: LoadType,
   validatedIds: ReadonlySet<string>,
+  deadliftIds: ReadonlySet<string>,
 ): E1rmPoint[] {
   const validation = e1rmValidation(exerciseId, validatedIds);
+  const deadliftNote = e1rmDeadliftNote(exerciseId, deadliftIds);
   const points: (E1rmPoint & Moment)[] = [];
   for (const w of workouts) {
     const sets = w.entries.filter((e) => e.exerciseId === exerciseId).flatMap((e) => e.sets);
-    const best = bestE1rm(sets, loadType, validation);
+    const best = bestE1rm(sets, loadType, validation, deadliftNote);
     const set = best === null ? undefined : sets[best.setIndex];
     if (best === null || set === undefined) continue;
     points.push({
