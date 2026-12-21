@@ -46,7 +46,7 @@ describe('exerciseRecords', () => {
       ['c', 'loadAtReps', 102.5, 6],
       ['c', 'e1rm', 102.5, 6],
     ]);
-    expect(r.events[1]?.e1rm?.algorithmVersion).toBe('e1rm-v3');
+    expect(r.events[1]?.e1rm?.algorithmVersion).toBe('e1rm-v4');
     expect(r.bestE1rm?.workoutId).toBe('c');
   });
 

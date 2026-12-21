@@ -20,7 +20,7 @@ const set = (loadKg: number, reps: number, effort: E1rmSetInput['effort'], type:
 const rir = (value: number) => ({ kind: 'rir' as const, value });
 const rpe = (value: number) => ({ kind: 'rpe' as const, value });
 
-// The v1 cases below run on a validated lift, where e1rm-v3 keeps v1's confidence rules.
+// The v1 cases below run on a validated lift, where e1rm-v4 keeps v1's confidence rules.
 function ok(input: E1rmSetInput, validation: E1rmValidation = 'validated') {
   const r = estimateE1rm(input, 'external', validation);
   if (r.estimate === null) throw new Error(`skipped: ${r.reason}`);
@@ -50,7 +50,7 @@ describe('estimateE1rm', () => {
       quality: 'estimated',
       evidence: 'moderate',
       confidence: 'moderate',
-      algorithmVersion: 'e1rm-v3',
+      algorithmVersion: 'e1rm-v4',
     });
     expect(r.estimate.basis).toContain('5 reps + 2 RIR');
     expect(r.estimate.basis).toContain('validated on bench and leg press; this is one of them');
@@ -161,7 +161,7 @@ describe('validation by exercise (e1rm-v3: evidence, not confidence)', () => {
     expect(extended.estimate.value).toBe(validated.estimate.value);
     expect(extended.estimate.range).toEqual(validated.estimate.range);
     expect(extended.repsToFailure).toBe(validated.repsToFailure);
-    expect(extended.estimate.algorithmVersion).toBe('e1rm-v3');
+    expect(extended.estimate.algorithmVersion).toBe('e1rm-v4');
     expect(extended.estimate.basis).toContain('validated on bench and leg press; this lift is an extension (evidence low)');
   });
 
@@ -180,6 +180,43 @@ describe('validation by exercise (e1rm-v3: evidence, not confidence)', () => {
     expect(bound.isLowerBound).toBe(true);
     expect(bound.estimate.confidence).toBe('low');
     expect(bound.estimate.basis).toContain('RIR not logged');
+  });
+});
+
+describe('evidence beyond 10 reps to failure (e1rm-v4)', () => {
+  it('a bench press set at 12 reps to failure has low evidence, same value, range and confidence as before', () => {
+    const r = ok(set(80, 12, rir(0)), e1rmValidation('seed-barbell-bench-press', E1RM_VALIDATED_EXERCISE_IDS));
+    expect(r.repsToFailure).toBe(12);
+    expect(r.estimate.evidence).toBe('low');
+    expect(r.estimate.confidence).toBe('low');
+    expect(r.estimate.value).toBeCloseTo(epley(80, 12), 10);
+    expect(r.estimate.range?.[0]).toBeCloseTo(Math.min(epley(80, 12), brzycki(80, 12)), 10);
+    expect(r.estimate.range?.[1]).toBeCloseTo(Math.max(epley(80, 13), brzycki(80, 13)), 10);
+    expect(r.estimate.algorithmVersion).toBe('e1rm-v4');
+    expect(r.estimate.basis).toContain('this is one of them, but at more than 10 reps to failure');
+    expect(r.estimate.basis).toContain('reynolds-2006: no more than 10 reps in linear equations');
+    expect(r.estimate.basis).toContain('11–15 reps to failure are estimated with evidence low');
+  });
+
+  it('keeps the lift class up to 10 reps to failure and is low from 11 to 15, whatever the lift', () => {
+    for (const validation of ['validated', 'extended'] as const) {
+      expect(ok(set(100, 8, rir(2)), validation).estimate.evidence).toBe(validation === 'validated' ? 'moderate' : 'low');
+      expect(ok(set(100, 9, rir(2)), validation).estimate.evidence).toBe('low');
+      expect(ok(set(50, 15, rir(0)), validation).estimate.evidence).toBe('low');
+    }
+    expect(ok(set(100, 10, rir(0))).estimate.basis).toContain('this is one of them (evidence moderate)');
+  });
+
+  it('applies to lower bounds too: 12 reps without RIR', () => {
+    const r = ok(set(60, 12, null));
+    expect(r.isLowerBound).toBe(true);
+    expect(r.estimate.evidence).toBe('low');
+    expect(r.estimate.basis).toContain('11–15 reps to failure are estimated with evidence low');
+  });
+
+  it('confidence keeps its own rules: RIR known and at most 4, and at most 10 reps to failure', () => {
+    expect(ok(set(100, 6, rir(4))).estimate.confidence).toBe('moderate');
+    expect(ok(set(100, 11, rir(0))).estimate.confidence).toBe('low');
   });
 });
 
