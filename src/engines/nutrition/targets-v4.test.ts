@@ -6,7 +6,7 @@ import {
   NUTRITION_TARGETS_DEFAULT_CONFIG,
   trendWeightConfidence,
   type NutritionTargetsInput,
-} from './targets-v3.ts';
+} from './targets-v4.ts';
 
 const cfg = NUTRITION_TARGETS_DEFAULT_CONFIG;
 const base: NutritionTargetsInput = {
@@ -19,7 +19,7 @@ const base: NutritionTargetsInput = {
   today: '2026-12-20',
 };
 
-describe('calculateNutritionTargets (nutrition-targets-v3)', () => {
+describe('calculateNutritionTargets (nutrition-targets-v4)', () => {
   it('computes protein, fat and carb ranges from the legacy split at 1.6 and 2.0 g/kg', () => {
     const t = calculateNutritionTargets(base, cfg);
     // 1.6 g/kg: p 128, f 64 (0.8 g/kg training day), c (2100 − 512 − 576) / 4 = 253
@@ -88,7 +88,7 @@ describe('calculateNutritionTargets (nutrition-targets-v3)', () => {
     const t = calculateNutritionTargets(base, cfg);
     for (const estimate of [t.proteinG, t.fatG, t.carbsG, t.fibreG, t.waterL]) {
       expect(estimate.quality).toBe('assumed');
-      expect(estimate.algorithmVersion).toBe('nutrition-targets-v3');
+      expect(estimate.algorithmVersion).toBe('nutrition-targets-v4');
       expect(estimate.basis.length).toBeGreaterThan(0);
     }
   });
@@ -110,6 +110,14 @@ describe('calculateNutritionTargets (nutrition-targets-v3)', () => {
     }
   });
 
+  it('protein basis carries the owner-decision wording; values unchanged', () => {
+    const t = calculateNutritionTargets(base, cfg);
+    expect(t.proteinG.basis).toContain(
+      '1.6 g/kg is where the average benefit levelled off, imprecisely; the range allows for individual variation',
+    );
+    expect(t.proteinG.evidence).toBe('moderate');
+  });
+
   it('never makes hormone claims in its basis text (AGENTS rule 7)', () => {
     const t = calculateNutritionTargets(base, cfg);
     expect(t.fatG.basis).not.toMatch(/testosterone/i);
@@ -124,7 +132,7 @@ describe('calculateNutritionTargets (nutrition-targets-v3)', () => {
   });
 });
 
-describe('evidence and confidence of targets (nutrition-targets-v3, Q2)', () => {
+describe('evidence and confidence of targets (nutrition-targets-v4, Q2)', () => {
   const all = (t: ReturnType<typeof calculateNutritionTargets>) => [t.proteinG, t.fatG, t.carbsG, t.fibreG, t.waterL];
 
   it('evidence comes from the rule, whatever the inputs', () => {

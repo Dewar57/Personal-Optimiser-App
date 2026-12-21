@@ -1,4 +1,4 @@
-// nutrition-targets-v3: daily nutrition targets with ranges, evidence levels
+// nutrition-targets-v4: daily nutrition targets with ranges, evidence levels
 // and confidence (spec D13, D15; review-fixes plan §4, Q2). Builds on the
 // legacy macro split (legacy-ewma-v0); fibre and water constants come from
 // Trenda's coach modal (reference/trenda/Trenda_final.html, updateCoachModalUI).
@@ -15,13 +15,16 @@
 // Values are the same as nutrition-targets-v1. v3 changes the fat basis text
 // only (review-fixes plan §9 F6): 0.8 g/kg is the minimum (a nutritional
 // constraint); the day-type value is a Trenda default (a convention).
+// v4 changes the protein basis text only (review-fixes plan §9 F7): the owner
+// decision of 2026-12-16, "1.6 g/kg is where the average benefit levelled off,
+// imprecisely; the range allows for individual variation".
 import type { Confidence, Estimate, EvidenceLevel } from '../../types/quality.ts';
 import { utcDays } from '../calendar.ts';
 import { calculateMacros } from '../energy/legacy-ewma-v0/calculateMacros.ts';
 import { LEGACY_DEFAULT_CONFIG } from '../energy/legacy-ewma-v0/config.ts';
 import type { LegacyConfig } from '../energy/legacy-ewma-v0/types.ts';
 
-export const NUTRITION_TARGETS_VERSION = 'nutrition-targets-v3';
+export const NUTRITION_TARGETS_VERSION = 'nutrition-targets-v4';
 
 export interface NutritionTargetsConfig {
   /** Spec D13 default 1.6–2.0 g/kg of trend weight. */
@@ -189,7 +192,8 @@ export function calculateNutritionTargets(
       low.p,
       sorted(low.p, high.p),
       proteinReduced ? bothConfidence : weight.confidence,
-      `${proteinLowPerKg}–${proteinHighPerKg} g/kg of trend weight (spec D13)` +
+      `${proteinLowPerKg}–${proteinHighPerKg} g/kg of trend weight (spec D13). ` +
+        '1.6 g/kg is where the average benefit levelled off, imprecisely; the range allows for individual variation' +
         (proteinReduced ? '; reduced by the kcal target' : '') +
         `. ${proteinReduced ? fromBoth : fromWeight}`,
     ),
