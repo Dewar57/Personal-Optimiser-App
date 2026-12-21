@@ -45,7 +45,7 @@ describe('schema history', () => {
     SCHEMA_STEPS.forEach((s, i) => {
       if (i > 0) expect(s.version).toBeGreaterThan(SCHEMA_STEPS[i - 1]?.version ?? 0);
     });
-    expect(DB_SCHEMA_VERSION).toBe(6);
+    expect(DB_SCHEMA_VERSION).toBe(7);
   });
 });
 
@@ -55,7 +55,7 @@ describe('migration: empty → current', () => {
   it('creates every table with its key', async () => {
     const db = track(new PoeDb(uniqueName()));
     await db.open();
-    expect(db.verno).toBe(6);
+    expect(db.verno).toBe(7);
     expect(db.tables.map((t) => t.name).sort()).toEqual([
       'dayLogs',
       'drafts',
@@ -468,6 +468,71 @@ describe('migration: v5 → v6 (caffeine and alcohol per food, M3d commit 2a, D3
     expect(await db.foodEntries.where('foodId').equals(energyDrink.id).toArray()).toEqual([energyDrinkEntry]);
     expect(await db.foods.where('barcode').equals('4006381333931').primaryKeys()).toEqual([labelMilk.id]);
     expect(await db.foodEntries.where('date').equals('2026-12-20').count()).toBe(3);
+  });
+});
+
+const V6_STEPS = SCHEMA_STEPS.filter((s) => s.version <= 6);
+
+describe('migration: v6 → v7 (food tables join sync, M3d commit 3, D28)', () => {
+  const syncState = {
+    id: 'sync',
+    deviceId: 'd1',
+    serverUrl: 'https://sync.example.test',
+    userId: 'u1',
+    email: null,
+    token: null,
+    pullCursor: '2026-12-20 10:00:00.000Z',
+    lastSyncAt: 1_766_000_000_000,
+    lastError: null,
+    skippedAtSchema: 6,
+    clock: 1_766_000_000_100,
+  };
+  const dayMeta = { table: 'dayLogs', key: '2026-12-20', updatedAt: 1_766_000_000_100, deviceId: 'd1', deleted: false };
+  const foods = [energyDrink, fdcOats, labelMilk, porridge];
+  const entries = [energyDrinkEntry, milkEntry, quickAdd];
+
+  /** Schema 6 as its app left it: food records without sync meta. */
+  const upgraded = (state: object | null) =>
+    upgradeFrom(
+      uniqueName(),
+      V6_STEPS,
+      async (old) => {
+        await old.table('foods').bulkAdd(foods);
+        await old.table('foodEntries').bulkAdd(entries);
+        await old.table('foodDays').add(incompleteDay);
+        for (const table of ['syncMeta', 'outbox', 'syncState']) await old.table(table).clear();
+        await old.table('syncMeta').add(dayMeta);
+        if (state !== null) await old.table('syncState').add(state);
+      },
+      SCHEMA_STEPS,
+    );
+
+  it('keeps every record and the sync progress, and queues the food records stamped 0', async () => {
+    const db = await upgraded(syncState);
+    expect(db.verno).toBe(DB_SCHEMA_VERSION);
+    expect(await db.foods.orderBy('id').toArray()).toEqual(foods);
+    expect(await db.foodEntries.orderBy('id').toArray()).toEqual(entries);
+    expect(await db.foodDays.toArray()).toEqual([incompleteDay]);
+    expect(await db.syncState.toArray()).toEqual([syncState]);
+    const outbox = await db.outbox.toArray();
+    expect(outbox.map((o) => `${o.table}/${o.key}`)).toEqual([
+      `foodDays/${incompleteDay.date}`,
+      ...entries.map((e) => `foodEntries/${e.id}`),
+      ...foods.map((f) => `foods/${f.id}`),
+    ]);
+    expect(outbox.every((o) => o.updatedAt === 0 && o.base === null)).toBe(true);
+    const metas = await db.syncMeta.toArray();
+    expect(metas).toHaveLength(outbox.length + 1);
+    expect(metas).toContainEqual(dayMeta);
+    expect(metas).toContainEqual({ table: 'foods', key: labelMilk.id, updatedAt: 0, deviceId: 'd1', deleted: false });
+  });
+
+  it('a device never set up for sync gets no meta: its first sign-in queues everything', async () => {
+    const db = await upgraded(null);
+    expect(await db.foods.count()).toBe(foods.length);
+    expect(await db.syncMeta.toArray()).toEqual([dayMeta]);
+    expect(await db.outbox.count()).toBe(0);
+    expect(await db.syncState.count()).toBe(0);
   });
 });
 

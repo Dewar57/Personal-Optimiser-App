@@ -17,6 +17,7 @@ import type { DayLog } from '../schema/dayLog.ts';
 import { DEFAULT_ENERGY_SETTINGS } from '../schema/settings.ts';
 import type { Exercise, Workout, WorkoutDraft } from '../schema/strength.ts';
 import { SEED_EXERCISES, seedExercisesIfEmpty } from '../seed/exercises.ts';
+import { fdcOats, incompleteDay, labelMilk, milkEntry, quickAdd } from '../../test/foodFixtures.ts';
 import { markTransaction } from './capture.ts';
 import { nextStamp } from './clock.ts';
 
@@ -159,6 +160,33 @@ describe('change capture', () => {
     expect((await db.syncMeta.toArray()).map((m) => `${m.table}/${m.key}`)).toEqual(['exercises/e1', 'routines/r1', 'settings/energy']);
   });
 
+  it('captures foods, food entries and food days, food days by their date', async () => {
+    const { db, clock } = testDb();
+    await db.foods.add(labelMilk);
+    await db.foodEntries.bulkAdd([milkEntry, quickAdd]);
+    await db.foodDays.put(incompleteDay);
+    clock.now = 2_000;
+    await db.foods.update(labelMilk.id, { favourite: false });
+    await db.foodEntries.where('date').equals(milkEntry.date).delete();
+    await db.foodDays.delete(incompleteDay.date);
+    expect(await metaOf(db)).toEqual([
+      'foodDays/2026-12-19@2002 deleted',
+      'foodEntries/entry-milk@2001 deleted',
+      'foodEntries/entry-quick@2001 deleted',
+      'foods/milk-1@2000',
+    ]);
+    expect(await db.outbox.count()).toBe(4);
+  });
+
+  it('foods written as seeds are stamped 0', async () => {
+    const { db } = testDb();
+    await db.transaction('rw', db.foods, async (tx) => {
+      markTransaction(tx, 'seed');
+      await db.foods.add(fdcOats);
+    });
+    expect(await metaOf(db)).toEqual(['foods/fdc-173904@0']);
+  });
+
   it('drafts are device-local: saving one writes no meta; finishing captures the workout only', async () => {
     const { db } = testDb();
     await createExerciseRepo(db).put(exercise('e1', 'Fly'));
@@ -279,18 +307,24 @@ describe('change capture: imports and restore', () => {
     const { db, clock } = testDb();
     await createExerciseRepo(db).put(exercise('e1', 'Fly'));
     await createWorkoutRepo(db).put(workout('w1', 'e1'));
+    await db.foods.add(labelMilk);
+    await db.foodEntries.add(milkEntry);
     const backup = await createBackup(db, new Date('2026-12-19T12:00:00Z'));
     clock.now = 2_000;
     await createWorkoutRepo(db).put(workout('w2', 'e1'));
+    await db.foodEntries.add(quickAdd);
     clock.now = 3_000;
     await restoreBackup(db, backup);
     const metas = await db.syncMeta.toArray();
     expect(metas.map((m) => [m.table, m.key, m.deleted])).toEqual([
       ['exercises', 'e1', false],
+      ['foodEntries', 'entry-milk', false],
+      ['foodEntries', 'entry-quick', true],
+      ['foods', 'milk-1', false],
       ['workouts', 'w1', false],
       ['workouts', 'w2', true],
     ]);
     expect(metas.every((m) => m.updatedAt >= 3_000)).toBe(true);
-    expect(await db.outbox.count()).toBe(3);
+    expect(await db.outbox.count()).toBe(6);
   });
 });

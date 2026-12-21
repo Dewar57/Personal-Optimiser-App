@@ -6,6 +6,7 @@
 // no-op, so pulls may overlap.
 import type { PoeDb } from '../db.ts';
 import { exerciseNameKey } from '../repos/exerciseRepo.ts';
+import type { Food } from '../schema/food.ts';
 import type { Exercise } from '../schema/strength.ts';
 import {
   isSyncedTable,
@@ -59,10 +60,20 @@ export interface ApplyContext {
 const MAX_NAME_LENGTH = 80;
 const order = (table: string): number => (isSyncedTable(table) ? SYNCED_TABLES.indexOf(table) : SYNCED_TABLES.length);
 
-/** A seed exercise exactly as shipped: losing it loses nothing. */
-function isPristineSeed(table: SyncedTable, record: unknown): boolean {
-  if (table !== 'exercises' || record === null || typeof record !== 'object') return false;
+/** Fixed ids of seeded and imported foods, the same on every device (M3d plan §2). */
+const FIXED_FOOD_ID = /^(fdc|ndb)-/;
+
+/**
+ * A seed exactly as shipped: losing it loses nothing. Exercises are compared
+ * with the seed library. A food with a fixed id is as shipped while its stamp
+ * is 0: no app version could edit foods before their changes were captured,
+ * so every edit has a real stamp.
+ */
+function isPristineSeed(table: SyncedTable, record: unknown, updatedAt: number): boolean {
+  if (record === null || typeof record !== 'object') return false;
   const id = (record as { id?: unknown }).id;
+  if (table === 'foods') return updatedAt === 0 && typeof id === 'string' && FIXED_FOOD_ID.test(id);
+  if (table !== 'exercises') return false;
   const seed = SEED_EXERCISES.find((s) => s.id === id);
   return seed !== undefined && sameRecord(seed, record);
 }
@@ -82,7 +93,7 @@ export function freeName(name: string, taken: ReadonlySet<string>): string {
   }
 }
 
-/** Records in table order (settings → exercises → routines → workouts → dayLogs), stable within a table. */
+/** Records in table order (`SYNCED_TABLES`, unknown tables last), stable within a table. */
 export function sortForApply<T extends { table: string }>(records: readonly T[]): T[] {
   return records
     .map((r, i) => ({ r, i }))
@@ -137,20 +148,33 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
       data: object | null;
       remote: RemoteRecord;
       local: object | null;
+      /** Stamp of the local version. */
+      localUpdatedAt: number;
       /** The local version was made without seeing this remote one, or this one without seeing it. */
       concurrent: boolean;
     }
 
     /** The remote version wins: write it; keep the local one if it held concurrent changes. */
-    const accept = async ({ table, key, data, remote, local, concurrent }: Winner) => {
-      if (concurrent && !sameRecord(local, data) && !isPristineSeed(table, local)) {
+    const accept = async ({ table, key, data, remote, local, localUpdatedAt, concurrent }: Winner) => {
+      if (concurrent && !sameRecord(local, data) && !isPristineSeed(table, local, localUpdatedAt)) {
         await conflict({ table, key, local, remote: data, kept: 'remote', reason: 'concurrentEdit' });
       }
       await write(table, key, data, remote, null);
       summary.applied += 1;
     };
 
+    /**
+     * A record deleted elsewhere but still used here is archived instead, so
+     * the rule "in use → archive only" holds across devices (M3s plan §4,
+     * M3d plan §2). The archiving is a local edit, to push.
+     */
+    const archiveInstead = async ({ table, key, local, remote }: Winner) => {
+      await write(table, key, { ...(local as Exercise | Food), archived: true }, own(), { base: stampOf(remote) });
+      await conflict({ table, key, local, remote: null, kept: 'local', reason: 'referencedDelete' });
+    };
+
     const exerciseDeletes: Winner[] = [];
+    const foodDeletes: Winner[] = [];
     /** Exercises written from remote in this page, with their remote stamps. */
     const writtenExercises = new Map<string, Stamp>();
 
@@ -193,7 +217,7 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
         // The local edit is newer and will be pushed. If it was made without
         // seeing this version, that version loses: keep it as a conflict.
         summary.keptLocal += 1;
-        if (concurrent && !sameRecord(local, data) && !isPristineSeed(table, data)) {
+        if (concurrent && !sameRecord(local, data) && !isPristineSeed(table, data, remote.updatedAt)) {
           await conflict({ table, key, local, remote: data, kept: 'local', reason: 'concurrentEdit' });
           // Seen now: pulling the same version again is no new conflict.
           if (outboxRow !== undefined) await db.outbox.put({ ...outboxRow, base: stampOf(remote) });
@@ -210,18 +234,24 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
       // A local version already on the server whose replacement was written
       // without seeing it (two pushes raced) is kept as a conflict too.
       const overwritten = !pending && meta !== undefined && !hadSeen(remote.base, meta);
-      const winner: Winner = { table, key, data, remote, local, concurrent: concurrent || overwritten };
-      if (table === 'exercises' && data === null && local !== null) {
-        // Decided after the page's workouts and routines are in (below).
-        exerciseDeletes.push(winner);
+      const winner: Winner = {
+        table,
+        key,
+        data,
+        remote,
+        local,
+        localUpdatedAt: localStamp.updatedAt,
+        concurrent: concurrent || overwritten,
+      };
+      if ((table === 'exercises' || table === 'foods') && data === null && local !== null) {
+        // Decided after the records that may use it are in (below).
+        (table === 'exercises' ? exerciseDeletes : foodDeletes).push(winner);
         continue;
       }
       await accept(winner);
       if (table === 'exercises' && data !== null) writtenExercises.set(key, stampOf(remote));
     }
 
-    // An exercise deleted elsewhere but still used here is archived instead,
-    // so the rule "in use → archive only" holds across devices (plan §4).
     for (const winner of exerciseDeletes) {
       const { key } = winner;
       const uses = (e: { exerciseId: string }) => e.exerciseId === key;
@@ -229,13 +259,33 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
         (await db.workouts.filter((w) => w.entries.some(uses)).count()) > 0 ||
         (await db.routines.filter((r) => r.items.some(uses)).count()) > 0 ||
         (await db.drafts.filter((d) => d.entries.some(uses)).count()) > 0;
-      if (!used) {
-        await accept(winner);
-        continue;
+      await (used ? archiveInstead(winner) : accept(winner));
+    }
+
+    // Foods are used by entries and by recipes. A recipe deleted in this page
+    // frees its ingredients, so go on until no more can be deleted.
+    if (foodDeletes.length > 0) {
+      const logged = new Set<string>();
+      for (const { key } of foodDeletes) {
+        if ((await db.foodEntries.where('foodId').equals(key).count()) > 0) logged.add(key);
       }
-      const local = winner.local as Exercise;
-      await write('exercises', key, { ...local, archived: true }, own(), { base: stampOf(winner.remote) });
-      await conflict({ table: 'exercises', key, local, remote: null, kept: 'local', reason: 'referencedDelete' });
+      const ingredients = new Map<string, string[]>();
+      await db.foods.each((f) => {
+        if (f.recipe !== undefined) ingredients.set(f.id, f.recipe.ingredients.map((i) => i.foodId));
+      });
+      let waiting = foodDeletes;
+      for (;;) {
+        const inRecipes = new Set([...ingredients.values()].flat());
+        const isUsed = ({ key }: Winner) => logged.has(key) || inRecipes.has(key);
+        const unused = waiting.filter((w) => !isUsed(w));
+        if (unused.length === 0) break;
+        for (const winner of unused) {
+          await accept(winner);
+          ingredients.delete(winner.key);
+        }
+        waiting = waiting.filter(isUsed);
+      }
+      for (const winner of waiting) await archiveInstead(winner);
     }
 
     // Names stay unique: an incoming exercise whose name is taken here is

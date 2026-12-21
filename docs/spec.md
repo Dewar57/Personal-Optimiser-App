@@ -251,7 +251,9 @@ and `foodDays`, and a settings document `food`. Zod models in
 included (seeded `fdc-…` ones too); versions 1–3 still import. Schema v6
 (D33) adds optional `caffeineMg` and `alcoholG` to foods and entries, with no
 data step and no backup format change; absent or `null` means not known, 0 is
-a stated zero.
+a stated zero. Schema v7 marks the food tables joining sync (D28), with no
+table change; a food that entries or recipes use is archived when another
+device deletes it.
 
 ```ts
 type FoodSource = 'label'|'own'|'fdc'|'ndb'|'off'|'recipe';  // 'recipe': computed from ingredients (Q13)

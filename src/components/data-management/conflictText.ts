@@ -60,6 +60,12 @@ export function conflictTitle(c: SyncConflict): string {
       return `Routine "${nameOf(c)}"`;
     case 'workouts':
       return `Workout on ${dateOf(c)}`;
+    case 'foods':
+      return `Food "${nameOf(c)}"`;
+    case 'foodEntries':
+      return `Food entry "${nameOf(c)}" on ${dateOf(c)}`;
+    case 'foodDays':
+      return `Food log status of ${c.key}`;
     case 'settings':
       return `${c.key[0]?.toUpperCase() ?? ''}${c.key.slice(1)} settings`;
   }
@@ -75,6 +81,8 @@ export function conflictExplanation(c: SyncConflict): string {
     case 'nameClash':
       return 'Two devices each added an exercise with this name. Both are kept: the one from the other device got "(2)" after its name. Rename or archive one in Train → Library.';
     case 'referencedDelete':
-      return 'Deleted on another device, but workouts or routines here use it, so it was archived instead.';
+      return c.table === 'foods'
+        ? 'Deleted on another device, but log entries or recipes here use it, so it was archived instead.'
+        : 'Deleted on another device, but workouts or routines here use it, so it was archived instead.';
   }
 }

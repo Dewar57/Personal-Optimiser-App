@@ -4,6 +4,7 @@
 // other's pull and push. Afterwards both hold the same records and stamps
 // as the server, and the losing versions are in the conflict lists.
 import { describe, expect, it } from 'vitest';
+import { fdcOats, incompleteDay, labelMilk, milkEntry, porridge, quickAdd } from '../../test/foodFixtures.ts';
 import { FakePocketBase } from '../../test/fakePocketBase.ts';
 import { PoeDb } from '../db.ts';
 import { SCHEMA_STEPS } from '../migrations.ts';
@@ -12,10 +13,12 @@ import { createExerciseRepo } from '../repos/exerciseRepo.ts';
 import { createSettingsRepo } from '../repos/settingsRepo.ts';
 import { createWorkoutRepo } from '../repos/workoutRepo.ts';
 import type { DayLog } from '../schema/dayLog.ts';
+import { DEFAULT_FOOD_SETTINGS, type Food } from '../schema/food.ts';
 import { DEFAULT_ENERGY_SETTINGS } from '../schema/settings.ts';
 import type { Exercise, Workout } from '../schema/strength.ts';
 import { SYNCED_TABLES, type SyncConflict } from '../schema/sync.ts';
 import { seedExercisesIfEmpty } from '../seed/exercises.ts';
+import { markTransaction } from './capture.ts';
 import { resendAll, signIn, syncNow, type SyncDeps, type SyncOutcome } from './engine.ts';
 import { syncedTable } from './records.ts';
 
@@ -187,6 +190,14 @@ const workout = (id: string, exerciseId: string): Workout => ({
   schemaVersion: 1,
 });
 
+/** Seeds a starter food as M3d commit 11 will: the same on every device, stamped 0. */
+async function seedFood(db: PoeDb): Promise<void> {
+  await db.transaction('rw', db.foods, async (tx) => {
+    markTransaction(tx, 'seed');
+    await db.foods.add(fdcOats);
+  });
+}
+
 // ---- scenarios ------------------------------------------------------------
 
 interface Scenario {
@@ -324,6 +335,76 @@ const SCENARIOS: Scenario[] = [
       expect((await a.db.exercises.get('x-press'))?.archived).toBe(true);
       expect(await a.db.workouts.get('b-w1')).toBeDefined();
       expect(conflicts.map((c) => [c.reason, c.kept])).toEqual([['referencedDelete', 'local']]);
+    },
+  },
+  {
+    name: 'foods, entries, a day status and food settings on different devices',
+    shared: async ({ a }) => {
+      await a.db.foods.add(labelMilk);
+    },
+    edits: async ({ a, b }) => {
+      at(a, 1 * MINUTE);
+      await a.db.foods.add(porridge);
+      await a.db.foodEntries.add(milkEntry);
+      await a.db.settings.put(DEFAULT_FOOD_SETTINGS);
+      at(b, 2 * MINUTE);
+      await b.db.foodEntries.add(quickAdd);
+      await b.db.foodDays.put(incompleteDay);
+    },
+    check: async ({ a }, conflicts) => {
+      expect(conflicts).toEqual([]);
+      expect(await a.db.foods.orderBy('id').toArray()).toEqual([labelMilk, porridge]);
+      expect(await a.db.foodEntries.orderBy('id').toArray()).toEqual([milkEntry, quickAdd]);
+      expect(await a.db.foodDays.toArray()).toEqual([incompleteDay]);
+      expect(await a.db.settings.get('food')).toEqual(DEFAULT_FOOD_SETTINGS);
+    },
+  },
+  {
+    name: 'a food deleted on one device and logged on the other',
+    shared: async ({ a }) => {
+      await a.db.foods.add(labelMilk);
+    },
+    edits: async ({ a, b }) => {
+      at(a, 1 * MINUTE);
+      await a.db.foods.delete(labelMilk.id);
+      at(b, 2 * MINUTE);
+      await b.db.foodEntries.add(milkEntry);
+    },
+    check: async ({ a }, conflicts) => {
+      expect(await a.db.foods.get(labelMilk.id)).toEqual({ ...labelMilk, archived: true });
+      expect(await a.db.foodEntries.toArray()).toEqual([milkEntry]);
+      expect(conflicts.map((c) => [c.table, c.reason, c.kept])).toEqual([['foods', 'referencedDelete', 'local']]);
+    },
+  },
+  {
+    name: 'the same barcode added on both devices (Q22)',
+    edits: async ({ a, b }) => {
+      at(a, 1 * MINUTE);
+      await a.db.foods.add(labelMilk);
+      await a.db.foodEntries.add(milkEntry);
+      at(b, 2 * MINUTE);
+      await b.db.foods.add({ ...labelMilk, id: 'milk-2' });
+      await b.db.foodEntries.add({ ...milkEntry, id: 'entry-milk-2', foodId: 'milk-2' });
+    },
+    check: async ({ a }, conflicts) => {
+      expect(conflicts).toEqual([]);
+      expect(await a.db.foods.where('barcode').equals(labelMilk.barcode ?? '').primaryKeys()).toEqual(['milk-1', 'milk-2']);
+      expect((await a.db.foodEntries.orderBy('id').toArray()).map((e) => e.foodId)).toEqual(['milk-1', 'milk-2']);
+    },
+  },
+  {
+    name: 'a starter food seeded on both devices, edited on one (first sync)',
+    beforeSignIn: true,
+    edits: async ({ a, b }) => {
+      at(a, 1 * MINUTE);
+      await seedFood(a.db);
+      at(b, 2 * MINUTE);
+      await seedFood(b.db);
+      await b.db.foods.update(fdcOats.id, { favourite: true });
+    },
+    check: async ({ a }, conflicts) => {
+      expect(conflicts).toEqual([]);
+      expect(await a.db.foods.toArray()).toEqual([{ ...fdcOats, favourite: true } satisfies Food]);
     },
   },
   {

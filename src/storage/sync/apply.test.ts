@@ -3,11 +3,14 @@ import { PoeDb } from '../db.ts';
 import { SCHEMA_STEPS } from '../migrations.ts';
 import { createDayLogRepo } from '../repos/dayLogRepo.ts';
 import { createExerciseRepo } from '../repos/exerciseRepo.ts';
+import { fdcOats, incompleteDay, labelMilk, milkEntry, porridge, quickAdd } from '../../test/foodFixtures.ts';
 import type { DayLog } from '../schema/dayLog.ts';
+import type { Food } from '../schema/food.ts';
 import type { Exercise, Workout } from '../schema/strength.ts';
 import type { SyncedTable } from '../schema/sync.ts';
 import { SEED_EXERCISES, seedExercisesIfEmpty } from '../seed/exercises.ts';
 import { applyRemote, freeName, sortForApply, type RemoteRecord } from './apply.ts';
+import { markTransaction } from './capture.ts';
 import { compareStamps, observeStamp } from './clock.ts';
 
 let n = 0;
@@ -269,18 +272,20 @@ describe('applyRemote', () => {
         remote('dayLogs', '2026-12-18', { ...day('2026-12-18'), schemaVersion: 2, mood: 3 }, 5_000),
         remote('dayLogs', '2026-12-19', day('2026-12-20'), 5_000),
         remote('foods', 'f1', { id: 'f1' }, 5_000),
+        remote('climbs', 'c1', { id: 'c1' }, 5_000),
         remote('dayLogs', '2026-12-21', day('2026-12-21'), 5_000),
       ],
       ctx,
     );
     expect(summary.applied).toBe(1);
-    expect(summary.skipped.map((s) => `${s.table}/${s.key}`)).toEqual(['dayLogs/2026-12-18', 'dayLogs/2026-12-19', 'foods/f1']);
+    expect(summary.skipped.map((s) => `${s.table}/${s.key}`)).toEqual(['dayLogs/2026-12-18', 'dayLogs/2026-12-19', 'foods/f1', 'climbs/c1']);
     expect(summary.skipped[1]?.reason).toBe('key does not match the record');
+    expect(summary.skipped[3]?.reason).toMatch(/^unknown table/);
     expect((await db.dayLogs.toArray()).map((d) => d.date)).toEqual(['2026-12-21']);
   });
 
   it('applies a page in table order, stable within a table', () => {
-    const page = ['dayLogs:1', 'workouts:1', 'exercises:1', 'settings:1', 'routines:1', 'exercises:2', 'foods:1'].map((s) => {
+    const page = ['climbs:1', 'foodDays:1', 'foodEntries:1', 'foods:1', 'dayLogs:1', 'workouts:1', 'exercises:1', 'settings:1', 'routines:1', 'exercises:2'].map((s) => {
       const [table = '', key = ''] = s.split(':');
       return { table, key };
     });
@@ -292,6 +297,9 @@ describe('applyRemote', () => {
       'workouts:1',
       'dayLogs:1',
       'foods:1',
+      'foodEntries:1',
+      'foodDays:1',
+      'climbs:1',
     ]);
   });
 
@@ -421,6 +429,147 @@ describe('applyRemote: exercises', () => {
     );
     expect(await db.exercises.get('e1')).toBeUndefined();
     expect(await db.syncConflicts.count()).toBe(0);
+  });
+});
+
+describe('applyRemote: foods', () => {
+  /** Stores records as already synced: no outbox rows. */
+  async function synced(db: PoeDb, write: () => Promise<unknown>) {
+    await write();
+    await db.outbox.clear();
+  }
+  const deleted = async (db: PoeDb, table: SyncedTable, key: string) => remote(table, key, null, 5_000, 'dev-remote', await seen(db, table, key));
+
+  it('a food, its entries and the day status pulled in one page apply in order, whatever the page order', async () => {
+    const { db, ctx } = testDb();
+    const order: string[] = [];
+    for (const table of [db.foods, db.foodEntries, db.foodDays]) {
+      table.hook('creating', () => {
+        order.push(table.name);
+      });
+    }
+    const page = [
+      remote('foodDays', incompleteDay.date, incompleteDay, 5_000),
+      remote('foodEntries', milkEntry.id, milkEntry, 5_001),
+      remote('foodEntries', quickAdd.id, quickAdd, 5_002),
+      remote('foods', labelMilk.id, labelMilk, 5_003),
+    ];
+    expect(await applyRemote(db, page, ctx)).toEqual({ applied: 4, keptLocal: 0, conflicts: 0, skipped: [] });
+    expect(order).toEqual(['foods', 'foodEntries', 'foodEntries', 'foodDays']);
+    expect(await db.foods.toArray()).toEqual([labelMilk]);
+    expect(await db.foodEntries.orderBy('id').toArray()).toEqual([milkEntry, quickAdd]);
+    expect(await db.foodDays.toArray()).toEqual([incompleteDay]);
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('a food day whose key is not its date is skipped', async () => {
+    const { db, ctx } = testDb();
+    const { skipped } = await applyRemote(db, [remote('foodDays', '2026-12-18', incompleteDay, 5_000)], ctx);
+    expect(skipped).toEqual([{ table: 'foodDays', key: '2026-12-18', reason: 'key does not match the record' }]);
+  });
+
+  it('a deleted food with entries here is archived instead, and pushed', async () => {
+    const { db, ctx } = testDb();
+    await synced(db, async () => {
+      await db.foods.add(labelMilk);
+      await db.foodEntries.add(milkEntry);
+    });
+    await applyRemote(db, [await deleted(db, 'foods', labelMilk.id)], ctx);
+    expect(await db.foods.get(labelMilk.id)).toEqual({ ...labelMilk, archived: true });
+    expect(await db.outbox.toArray()).toEqual([
+      { table: 'foods', key: labelMilk.id, updatedAt: 5_001, base: { updatedAt: 5_000, deviceId: 'dev-remote' } },
+    ]);
+    const [c] = await db.syncConflicts.toArray();
+    expect(c).toMatchObject({ table: 'foods', reason: 'referencedDelete', kept: 'local', local: labelMilk, remote: null });
+  });
+
+  it('a deleted food used only as a recipe ingredient is archived too', async () => {
+    const { db, ctx } = testDb();
+    await synced(db, () => db.foods.bulkAdd([fdcOats, labelMilk, porridge]));
+    await applyRemote(db, [await deleted(db, 'foods', fdcOats.id)], ctx);
+    expect((await db.foods.get(fdcOats.id))?.archived).toBe(true);
+  });
+
+  it('a food deleted together with its last entry is deleted', async () => {
+    const { db, ctx } = testDb();
+    await synced(db, async () => {
+      await db.foods.add(labelMilk);
+      await db.foodEntries.add(milkEntry);
+    });
+    await applyRemote(db, [await deleted(db, 'foods', labelMilk.id), await deleted(db, 'foodEntries', milkEntry.id)], ctx);
+    expect(await db.foods.count()).toBe(0);
+    expect(await db.syncConflicts.count()).toBe(0);
+  });
+
+  it('a recipe deleted with its ingredients: all go, except an ingredient still logged', async () => {
+    const { db, ctx } = testDb();
+    await synced(db, async () => {
+      await db.foods.bulkAdd([fdcOats, labelMilk, porridge]);
+      await db.foodEntries.add(milkEntry);
+    });
+    // Ingredients come first in the page, before the recipe that uses them.
+    const page = [];
+    for (const id of [fdcOats.id, labelMilk.id, porridge.id]) page.push(await deleted(db, 'foods', id));
+    await applyRemote(db, page, ctx);
+    expect(await db.foods.toArray()).toEqual([{ ...labelMilk, archived: true }]);
+    expect((await db.syncConflicts.toArray()).map((c) => [c.key, c.reason])).toEqual([[labelMilk.id, 'referencedDelete']]);
+  });
+
+  it('two foods with the same barcode and name are both kept, unchanged (Q22)', async () => {
+    const { db, ctx } = testDb();
+    await db.foods.add(labelMilk);
+    const theirs: Food = { ...labelMilk, id: 'milk-2' };
+    const summary = await applyRemote(db, [remote('foods', theirs.id, theirs, 5_000)], ctx);
+    expect(summary.conflicts).toBe(0);
+    expect(await db.foods.orderBy('id').toArray()).toEqual([labelMilk, theirs]);
+  });
+});
+
+describe('applyRemote: seeded foods', () => {
+  async function seeded() {
+    const t = testDb();
+    await t.db.transaction('rw', t.db.foods, async (tx) => {
+      markTransaction(tx, 'seed');
+      await t.db.foods.add(fdcOats);
+    });
+    return t;
+  }
+  const favourite: Food = { ...fdcOats, favourite: true };
+
+  it('the same seed from another device merges without a conflict', async () => {
+    const { db, ctx } = await seeded();
+    expect((await applyRemote(db, [remote('foods', fdcOats.id, fdcOats, 0)], ctx)).conflicts).toBe(0);
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('a seed losing to an edited one is no conflict, on either side', async () => {
+    const a = await seeded();
+    await applyRemote(a.db, [remote('foods', fdcOats.id, favourite, 5_000)], a.ctx);
+    expect(await a.db.foods.get(fdcOats.id)).toEqual(favourite);
+    expect(await a.db.syncConflicts.count()).toBe(0);
+
+    const b = await seeded();
+    await b.db.foods.put(favourite);
+    await applyRemote(b.db, [remote('foods', fdcOats.id, fdcOats, 0)], b.ctx);
+    expect(await b.db.foods.get(fdcOats.id)).toEqual(favourite);
+    expect(await b.db.syncConflicts.count()).toBe(0);
+    expect(await b.db.outbox.count()).toBe(1);
+  });
+
+  it('two different edits of a seeded food are a conflict', async () => {
+    const { db, ctx } = await seeded();
+    await db.foods.put(favourite);
+    await applyRemote(db, [remote('foods', fdcOats.id, { ...fdcOats, archived: true }, 5_000)], ctx);
+    expect((await db.syncConflicts.toArray()).map((c) => [c.reason, c.local])).toEqual([['concurrentEdit', favourite]]);
+  });
+
+  it("the owner's own food stamped 0 (from before sync) is not a seed: the version not used is kept", async () => {
+    const { db, ctx } = testDb();
+    await db.foods.add(labelMilk);
+    await db.syncMeta.put({ table: 'foods', key: labelMilk.id, updatedAt: 0, deviceId: 'dev-local', deleted: false });
+    await db.outbox.put({ table: 'foods', key: labelMilk.id, updatedAt: 0, base: null });
+    await applyRemote(db, [remote('foods', labelMilk.id, { ...labelMilk, favourite: false }, 0)], ctx);
+    expect(await db.syncConflicts.count()).toBe(1);
   });
 });
 

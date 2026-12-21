@@ -39,6 +39,11 @@ describe('conflictTitle and explanation', () => {
     expect(conflictTitle(conflict({ table: 'exercises', key: 'e1', remote: { name: 'Fly' } }))).toBe('Exercise "Fly"');
     expect(conflictTitle(conflict({ table: 'workouts', key: 'w1', local: { date: '2026-12-18' } }))).toBe('Workout on 2026-12-18');
     expect(conflictTitle(conflict({ table: 'settings', key: 'energy' }))).toBe('Energy settings');
+    expect(conflictTitle(conflict({ table: 'foods', key: 'f1', local: { name: 'Mléko' } }))).toBe('Food "Mléko"');
+    expect(conflictTitle(conflict({ table: 'foodEntries', key: 'x', remote: { name: 'Mléko', date: '2026-12-20' } }))).toBe('Food entry "Mléko" on 2026-12-20');
+    expect(conflictTitle(conflict({ table: 'foodDays' }))).toBe('Food log status of 2026-12-19');
+    expect(conflictExplanation(conflict({ table: 'foods', reason: 'referencedDelete' }))).toMatch(/log entries or recipes here use it/);
+    expect(conflictExplanation(conflict({ table: 'exercises', reason: 'referencedDelete' }))).toMatch(/workouts or routines here use it/);
     expect(conflictExplanation(conflict({ local: { a: 1 } }))).toMatch(/^Deleted on one device/);
     expect(conflictExplanation(conflict({ reason: 'nameClash' }))).toMatch(/Both are kept/);
   });

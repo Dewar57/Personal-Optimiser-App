@@ -4,6 +4,7 @@ import { PoeDb } from '../db.ts';
 import { DB_SCHEMA_VERSION, SCHEMA_STEPS } from '../migrations.ts';
 import { createDayLogRepo } from '../repos/dayLogRepo.ts';
 import type { DayLog } from '../schema/dayLog.ts';
+import { labelMilk } from '../../test/foodFixtures.ts';
 import { pullFilter, recordId } from './api.ts';
 import {
   OFFLINE_TEXT,
@@ -353,6 +354,31 @@ describe('syncNow', () => {
     const list = pb.log.find((l) => l.startsWith('GET /api/collections/records/records'));
     expect(list).toBeDefined();
     expect((await readSyncState(db))?.skippedAtSchema).toBe(DB_SCHEMA_VERSION);
+  });
+
+  it('pulls the food records an app from before food sync (schema 6) skipped', async () => {
+    const { db } = setup();
+    const { deps, pb, userId } = server();
+    pb.putRow({
+      id: await recordId(userId, 'foods', labelMilk.id),
+      owner: userId,
+      tbl: 'foods',
+      key: labelMilk.id,
+      data: labelMilk,
+      updatedAt: 5,
+      deviceId: 'dev-b',
+      deleted: false,
+    });
+    await signIn(db, deps, login);
+    await syncNow(db, deps);
+    // As schema 6 left it: the cursor is past the food, which was not stored.
+    await db.foods.clear();
+    await db.syncMeta.clear();
+    await db.outbox.clear();
+    await db.syncState.update('sync', { skippedAtSchema: 6 });
+    expect(await syncNow(db, deps)).toMatchObject({ status: 'ok', pulled: 1, problems: [] });
+    expect(await db.foods.toArray()).toEqual([labelMilk]);
+    expect((await readSyncState(db))?.skippedAtSchema).toBeNull();
   });
 
   it('runs one sync at a time', async () => {
