@@ -112,6 +112,11 @@ describe('WeeklyTable', () => {
     expect(newest).toBeDefined();
     if (!newest) return;
     expect(within(rows[0] as HTMLElement).getByRole('rowheader').textContent).toBe(newest.weekStart);
+    expect(screen.getAllByRole('columnheader', { name: 'TDEE evidence' }).length).toBeGreaterThan(0);
+    if (newest.avgTdee) {
+      const cells = within(rows[0] as HTMLElement).getAllByRole('cell').map((c) => c.textContent);
+      expect(cells).toContain(newest.avgTdee.evidence);
+    }
     expect(rows[0]?.textContent).toContain(
       `${newest.weightDays}/${newest.daysElapsed} · ${newest.intakeDays}/${newest.daysElapsed}`,
     );

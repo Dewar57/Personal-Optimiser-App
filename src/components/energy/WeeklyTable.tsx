@@ -20,6 +20,7 @@ function WeekRow({ w }: { w: WeekSummary }) {
       <td>{kcal(w.avgTdee?.value ?? null)}</td>
       <td>{w.balance === null ? DASH : fmtSigned(w.balance.value)}</td>
       <td>{w.avgTdee?.confidence ?? DASH}</td>
+      <td>{w.avgTdee?.evidence ?? DASH}</td>
       <td>
         {w.weightDays}/{w.daysElapsed} · {w.intakeDays}/{w.daysElapsed}
       </td>
@@ -40,6 +41,7 @@ function WeekTable({ weeks, label }: { weeks: WeekSummary[]; label: string }) {
             <th scope="col">Avg TDEE (kcal)</th>
             <th scope="col">Balance (kcal/day)</th>
             <th scope="col">TDEE confidence</th>
+            <th scope="col">TDEE evidence</th>
             <th scope="col">Days logged, weight · intake</th>
           </tr>
         </thead>
