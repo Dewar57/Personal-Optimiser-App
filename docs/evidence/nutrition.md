@@ -32,7 +32,7 @@ says how far each one was read; unless stated, the abstract.
 | Glycaemic index | No GI rule in the food log or planner | low | ludwig-1999, reynolds-2019 |
 | Hormone claims | No "anabolic hormone" claims in copy | low | morton-2016-hormones |
 | Food log: label values (M3d) | Values typed from a package label count as `measured` (convention). EU label tolerances apply to them: for carbohydrate, protein and fibre ±2 g per 100 g below 10 g, ±20 % from 10 to 40 g, ±8 g above 40 g; for fat ±1.5 g, ±20 %, ±8 g at the same bands; the guidance gives no tolerance for energy (kcal), so the app states none | unknown (convention: `measured`); low (how close a label is to the food) | ec-2012-tolerances |
-| Food log: Atwater kcal check (M3d) | The editor warns when the label kcal differs by more than 15 % from 4 × protein + 4 × carbohydrate + 9 × fat + 2 × fibre (kcal per g, the factors of Reg. (EU) 1169/2011 Annex XIV). The 15 % is a convention; the warning never changes the label value | unknown (convention) | Reg. 1169/2011 Annex XIV (not read, see Verified but not read) |
+| Food log: Atwater kcal check (M3d) | The editor warns when the label kcal differs by more than 15 % from 4 × protein + 4 × carbohydrate + 9 × fat + 2 × fibre (kcal per g, the factors of Reg. (EU) 1169/2011 Annex XIV). The 15 % is a convention; the warning never changes the label value | unknown (convention) | reg-1169-2011-annex-xiv |
 | Food log: quality of an entry and of a day (M3d) | Food quality by source (label `measured`; USDA FDC and NutriDatabáze `estimated`; own estimate, quick add and an unchecked Open Food Facts product `assumed`; a product ticked "checked against the label" `measured`). Entry quality is the lower of the food and the portion (`weighed` keeps it, `serving` caps at `estimated`, `guess` caps at `assumed`). The day total is capped at `estimated` (M2 Q3) | unknown (convention) | none (convention) |
 | Food log: day rules `food-intake-v1` (M3d) | A day with food entries counts as complete unless marked incomplete (Q3). An incomplete day and the current day (until it is over or marked complete, Q11) have intake missing, never a partial total. With both a manual value and food entries, the food total wins. Logged food stays an input (a `Reading`): it adds no evidence or confidence, and the TDEE keeps its own level (row *Adaptive TDEE estimate*) | unknown (convention) | none (convention); the TDEE row cites burrows-2019, seale-1997 for under-reported self-logged intake |
 
@@ -57,12 +57,12 @@ kept unchanged for golden parity. Values are in
 
 The food-log rules in the summary rows above are app choices, not findings
 of a study, so each is labelled a convention (level `unknown`, `README.md`).
-Only the label tolerances have a source (ec-2012-tolerances). Plan:
+Only the label tolerances and the Atwater factors have a source (ec-2012-tolerances, reg-1169-2011-annex-xiv). Plan:
 `docs/plans/2026-12-18-m3d.md` (§3, §4, §5).
 
 | Constant or rule | Value | Status |
 | --- | --- | --- |
-| Atwater factors (`atwaterKcal`) | 4 protein, 4 carbohydrate, 9 fat, 2 fibre, kcal per g | The factors of Reg. (EU) 1169/2011 Annex XIV, as the plan states them; the annex was not read here. Used only as a typo check, never to replace a label value. |
+| Atwater factors (`atwaterKcal`) | 4 protein, 4 carbohydrate, 9 fat, 2 fibre, kcal per g | The factors of Reg. (EU) 1169/2011 Annex XIV (read, reg-1169-2011-annex-xiv); polyols, alcohol and organic acids are left out. Used only as a typo check, never to replace a label value. |
 | Atwater check threshold | 15 % difference from the label kcal | App convention. |
 | Quality by food source | label `measured`; FDC and NutriDatabáze `estimated`; own, quick add and unchecked Open Food Facts `assumed` | App convention (plan §5). |
 | Quality by portion | `weighed` keeps the food's quality; `serving` caps at `estimated`; `guess` caps at `assumed` | App convention (plan §5). |
@@ -341,8 +341,14 @@ Only the label tolerances have a source (ec-2012-tolerances). Plan:
 - Supports: the note that a typed label value is `measured` but not exact: the editor and the food screens may say "EU label tolerances apply" and give the bands above for macros per 100 g. The word `measured` itself is a quality convention (rule 3), not a finding.
 - Level: low (a regulatory tolerance, not evidence that labels are accurate; no survey of label error was read). Read: full text (all 15 pages, text extracted and read; tables checked against the extracted text, not against page images).
 
+### reg-1169-2011-annex-xiv
+- Regulation (EU) No 1169/2011 of the European Parliament and of the Council of 25 October 2011 on the provision of food information to consumers, *OJ* L 304, 22.11.2011, p. 18, Annex XIV (conversion factors for the calculation of energy). Read in the consolidated text of 1 April 2025 (EUR-Lex CELEX 02011R1169-20250401), supplied by Kuba on 2026-12-21; the file states it is a documentation tool with no legal effect, and the Official Journal text is authentic.
+- Type: EU regulation (legal text).
+- Found: the energy value to be declared is calculated with these factors: carbohydrate (except polyols) 17 kJ/g – 4 kcal/g; polyols 10 kJ/g – 2.4 kcal/g; protein 17 kJ/g – 4 kcal/g; fat 37 kJ/g – 9 kcal/g; salatrims 25 – 6; alcohol (ethanol) 29 – 7; organic acid 13 – 3; fibre 8 kJ/g – 2 kcal/g; erythritol 0.
+- Supports: `atwaterKcal` factors 4 protein, 4 carbohydrate, 9 fat, 2 fibre. Limit: the app's four-term sum leaves out polyols, alcohol, organic acids and salatrims, so the check can differ from a label for products that contain them (sugar-free sweets, drinks with alcohol); the editor should word the warning as a possible typo, not as an error.
+- Level: unknown (the factors are a legal convention for declaring energy, not evidence about physiology). Read: Annex XIV in full (the annex page and Article 31, which refers to it).
+
 ### Verified but not read
-- Regulation (EU) No 1169/2011 of the European Parliament and of the Council of 25 October 2011 on the provision of food information to consumers, *OJ* L 304, 22.11.2011, p. 18, Annex XIV (conversion factors for energy). Cited by the plan and by the guidance above (the guidance cites the regulation and its OJ reference). Annex XIV itself was not read in this session: EUR-Lex returned an empty response to the fetch (HTTP 202, no content). The factors 4, 4, 9, 2 kcal/g are taken from the plan and stay a convention until the annex is read.
 - Hall KD, Chow CC. Why is the 3500 kcal per pound weight loss rule wrong? *Int J Obes (Lond)* 2013;37(12):1614. doi:10.1038/ijo.2013.112. PMID 23774459. A letter with no abstract.
 
 ### Secondary sources (not graded on their own)
