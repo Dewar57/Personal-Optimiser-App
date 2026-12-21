@@ -1,0 +1,152 @@
+import { describe, expect, it } from 'vitest';
+import type { Food } from '../../storage/schema/food.ts';
+import { energyDrink, fdcOats, labelMilk, milkEntry } from '../../test/foodFixtures.ts';
+import {
+  buildFood,
+  convertedKcal,
+  entriesToUpdate,
+  foodForm,
+  issueText,
+  kcalWarning,
+  newFoodForm,
+  sourceChoices,
+  type FoodForm,
+} from './foodEditorModel.ts';
+
+const form = (change: Partial<Omit<FoodForm, 'nutrients'>> = {}, nutrients: Partial<FoodForm['nutrients']> = {}): FoodForm => {
+  const empty = newFoodForm('Chléb');
+  return { ...empty, energy: '240', source: 'label', ...change, nutrients: { ...empty.nutrients, ...nutrients } };
+};
+const built = (f: FoodForm, base: Food | null = null) => {
+  const result = buildFood(base?.id ?? 'new-1', f, base);
+  if (!result.ok) throw new Error(result.errors.join(' '));
+  return result.content;
+};
+const errorsOf = (f: FoodForm, base: Food | null = null) => {
+  const result = buildFood(base?.id ?? 'new-1', f, base);
+  return result.ok ? [] : result.errors;
+};
+
+describe('buildFood', () => {
+  it('makes a food from a label: empty nutrients are not known, empty optional fields absent', () => {
+    expect(built(form({ brand: ' Penam ', barcode: '4006381 333931' }, { proteinG: '8,5', carbsG: '48' }))).toEqual({
+      id: 'new-1',
+      kind: 'food',
+      name: 'Chléb',
+      brand: 'Penam',
+      barcode: '4006381333931',
+      basis: '100g',
+      nutrients: { kcal: 240, proteinG: 8.5, fatG: null, carbsG: 48, fibreG: null },
+      servings: [],
+      source: 'label',
+      quality: 'measured',
+    });
+  });
+
+  it('makes a drink with caffeine, a stated zero of alcohol, servings and a note (Q43, Q45)', () => {
+    const drink = form(
+      { basis: '100ml', source: 'own', note: 'Odhad', servings: [{ label: '1 plechovka', amount: '250' }, { label: '', amount: ' ' }] },
+      { caffeineMg: '32', alcoholG: '0' },
+    );
+    expect(built(drink)).toMatchObject({
+      basis: '100ml',
+      nutrients: { caffeineMg: 32, alcoholG: 0 },
+      servings: [{ label: '1 plechovka', amount: 250, unit: 'ml' }],
+      quality: 'assumed',
+      note: 'Odhad',
+    });
+  });
+
+  it('converts kJ with the engine, to one decimal', () => {
+    const kj = form({ energy: '1004', energyUnit: 'kJ' });
+    expect(convertedKcal(kj)).toBe(240);
+    expect(built(kj).nutrients.kcal).toBe(240);
+    expect(convertedKcal(form())).toBeNull();
+    expect(convertedKcal(form({ energy: 'x', energyUnit: 'kJ' }))).toBeNull();
+  });
+
+  it('says everything that is missing or not a number', () => {
+    expect(errorsOf(form({ name: ' ', energy: '', source: null, servings: [{ label: 'krajíc', amount: '' }, { label: '', amount: '5' }] }, { fatG: '1..2' }))).toEqual([
+      'Name: enter a name.',
+      'Energy: enter the kcal or kJ.',
+      'Fat: enter a number.',
+      'Serving krajíc: enter the g.',
+      'Serving of 5 g: enter a name.',
+      'Source: pick where the values come from.',
+    ]);
+  });
+
+  it('gives back an unchanged food, with the fields the editor does not show', () => {
+    const stored: Food = {
+      ...labelMilk,
+      nutrients: { ...labelMilk.nutrients, sugarsG: null },
+      ediblePortion: 0.9,
+      facts: { ingredientsText: 'mléko', allergens: [], traces: [], source: 'off', retrievedOn: '2026-12-20' },
+    };
+    const { favourite, archived, revision, createdAt, updatedAt, schemaVersion } = stored;
+    const kept = { favourite, archived, revision, createdAt, updatedAt, schemaVersion };
+    expect({ ...built(foodForm(stored), stored), ...kept }).toEqual(stored);
+  });
+
+  it('drops the density of a drink that becomes a food per 100 g', () => {
+    expect(built({ ...foodForm(labelMilk), basis: '100g' }, labelMilk)).not.toHaveProperty('densityGPerMl');
+  });
+
+  it('asks for a new source when the values of a database food change (Q46)', () => {
+    const changed = { ...foodForm(fdcOats), energy: '370' };
+    expect(sourceChoices(fdcOats)).toEqual(['fdc', 'label', 'own']);
+    expect(sourceChoices(labelMilk)).toEqual(['label', 'own']);
+    expect(errorsOf(changed, fdcOats)).toEqual([
+      'Source: these are no longer the values of USDA FoodData Central. Pick label or own estimate.',
+    ]);
+    expect(errorsOf({ ...foodForm(fdcOats), basis: '100ml' }, fdcOats)).toHaveLength(1);
+    expect(built({ ...changed, source: 'label' }, fdcOats)).toMatchObject({ source: 'label', quality: 'measured' });
+    expect(built({ ...foodForm(fdcOats), name: 'Vločky' }, fdcOats)).toMatchObject({ name: 'Vločky', source: 'fdc', quality: 'estimated' });
+  });
+});
+
+describe('kcalWarning', () => {
+  it('is quiet for a fitting label, an unfinished form and a missing macro with a low sum (Q24)', () => {
+    expect(kcalWarning(form({}, { proteinG: '8', fatG: '1', carbsG: '48', fibreG: '4' }))).toBeNull();
+    expect(kcalWarning(form({ energy: '' }, { proteinG: '80' }))).toBeNull();
+    expect(kcalWarning(form({}, { proteinG: '8' }))).toBeNull();
+  });
+
+  it('names a possible typo, and fibre that is not entered when the sum is too low (Q28)', () => {
+    expect(kcalWarning(form({ energy: '420' }, { proteinG: '8', fatG: '1', carbsG: '48', fibreG: '4' }))).toBe(
+      'The values entered add up to about 241 kcal, not 420. Check for a typo.',
+    );
+    expect(kcalWarning(form({ energy: '420' }, { proteinG: '8', fatG: '1', carbsG: '48' }))).toBe(
+      'The values entered add up to about 233 kcal, not 420. Fibre is not entered, which may explain the difference; otherwise check for a typo.',
+    );
+  });
+
+  it('does not blame missing fibre for a sum that is too high', () => {
+    expect(kcalWarning(form({ energy: '100' }, { proteinG: '8', fatG: '1', carbsG: '48' }))).toBe(
+      'The values entered add up to about 233 kcal, not 100. Check for a typo.',
+    );
+    expect(kcalWarning(form({ energy: '100' }, { carbsG: '48' }))).toMatch(/^The values entered alone add up to about 192 kcal/);
+  });
+
+  it('names alcohol that is not entered in a drink (Q23)', () => {
+    const beer = form({ basis: '100ml', energy: '43' }, { proteinG: '0.5', fatG: '0', carbsG: '3.5' });
+    expect(kcalWarning(beer)).toContain('Fibre and alcohol are not entered');
+    expect(kcalWarning({ ...beer, nutrients: { ...beer.nutrients, alcoholG: '3.9' } })).toBeNull();
+  });
+});
+
+describe('entriesToUpdate', () => {
+  it('counts the entries of the food, and those in a unit it cannot give (Q14)', () => {
+    const entries = [milkEntry, { ...milkEntry, id: 'b' }, { ...milkEntry, id: 'c', foodId: energyDrink.id }];
+    expect(entriesToUpdate(entries, labelMilk, '100ml')).toEqual({ updatable: 2, other: 0 });
+    expect(entriesToUpdate(entries, labelMilk, '100g')).toEqual({ updatable: 0, other: 2 });
+  });
+});
+
+describe('issueText', () => {
+  it('names the field', () => {
+    expect(issueText({ path: 'nutrients.sugarsG', message: 'sugars exceed carbohydrate' })).toBe('Sugars: sugars exceed carbohydrate.');
+    expect(issueText({ path: 'servings.1.amount', message: 'must be more than 0' })).toBe('Serving 2: must be more than 0.');
+    expect(issueText({ path: '', message: 'used by 1 recipe' })).toBe('Used by 1 recipe.');
+  });
+});

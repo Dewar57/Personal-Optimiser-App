@@ -9,7 +9,7 @@ import { BASIS_UNIT } from '../../types/food.ts';
 import { fmtInt } from '../energy/format.ts';
 import { mealForTime } from './amountModel.ts';
 import { MealChips } from './EntryFields.tsx';
-import { row } from './format.ts';
+import { NO_MEAL, row } from './format.ts';
 
 /** Most search results shown at once, so a one-letter query stays fast on a phone. */
 const MAX_RESULTS = 30;
@@ -134,13 +134,23 @@ export function AddFood({ db, entries, settings, date, today, time, picked }: Pr
             {results.length > MAX_RESULTS &&
               `Showing ${String(MAX_RESULTS)} of ${fmtInt(results.length)}. Type more to narrow it down.`}
           </p>
+          <p>
+            <button
+              type="button"
+              onClick={() => {
+                navigate(`#/food/edit/new/${picked ?? NO_MEAL}/${encodeURIComponent(query.trim())}`);
+              }}
+            >
+              New food “{query.trim()}”
+            </button>
+          </p>
         </section>
       ) : (
         <>
           <FoodSection title="Recent" foods={lists.recent} meal={picked} />
           <FoodSection title="Favourites" foods={lists.favourites} meal={picked} />
           <FoodSection title="My recipes" foods={lists.recipes} meal={picked} />
-          {foods.length === 0 && <p className="muted">No foods in the library yet. Quick add works without one.</p>}
+          {foods.length === 0 && <p className="muted">No foods in the library yet. Type a name to add one; quick add works without a food.</p>}
         </>
       )}
       <p>

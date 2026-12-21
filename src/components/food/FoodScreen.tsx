@@ -10,6 +10,8 @@ import { localDate, localTime } from '../log/parseNumber.ts';
 import { AddFood } from './AddFood.tsx';
 import { DayStatus } from './DayStatus.tsx';
 import { EditFoodEntry, NewFoodEntry } from './FoodAmount.tsx';
+import { EditFood, NewFood } from './FoodEditor.tsx';
+import { FoodLibrary } from './FoodLibrary.tsx';
 import { FoodTotals } from './FoodTotals.tsx';
 import { row } from './format.ts';
 import { MealList } from './MealList.tsx';
@@ -24,12 +26,13 @@ interface Props {
 
 const randomId = () => crypto.randomUUID();
 
-/** The Food tab (M3d plan §1): the day view, the add screen, the amount picker and the quick add; the other views come with their commits. */
+/** The Food tab (M3d plan §1): the day view, the add screen, the amount picker, the quick add, the library and the food editor; the other views come with their commits. */
 export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTimeZone(), newId = randomId }: Props) {
   const today = localDate(now, timeZone);
-  const [view = '', id, mealId] = useHashSubPath().split('/');
+  const [view = '', id, mealId, ...rest] = useHashSubPath().split('/');
   // Null follows the current day, also past midnight.
   const [picked, setPicked] = useState<string | null>(null);
+  const [libraryQuery, setLibraryQuery] = useState('');
   const logs = useDayLogs(db);
   const food = useFoodLog(db);
   const foodSettings = useFoodSettings(db);
@@ -118,6 +121,44 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
       </section>
     );
   }
+  if (view === 'library') {
+    return (
+      <section className="food">
+        <h2>Food</h2>
+        <FoodLibrary db={db} entries={food.value.entries} today={today} query={libraryQuery} onQuery={setLibraryQuery} />
+      </section>
+    );
+  }
+  if (view === 'edit' && id !== undefined) {
+    const toLibrary = () => {
+      navigateReplacing('#/food/library');
+    };
+    const library = { href: '#/food/library', label: 'Back to the library' };
+    // From the add screen the address has a meal and the typed name, which can
+    // hold a "/"; saving goes on to the amount picker (Q44).
+    const fromAdd = mealId !== undefined;
+    const meal = mealFrom(mealId);
+    const mealPath = meal === null ? '' : `/${meal}`;
+    return (
+      <section className="food">
+        <h2>Food</h2>
+        {id === 'new' ? (
+          <NewFood
+            db={db}
+            name={rest.join('/')}
+            newId={newId}
+            back={fromAdd ? { href: `#/food/add${mealPath}`, label: 'Back to Add food' } : library}
+            onDone={(foodId) => {
+              if (fromAdd) navigateReplacing(`#/food/amount/${foodId}${mealPath}`);
+              else toLibrary();
+            }}
+          />
+        ) : (
+          <EditFood key={id} db={db} id={id} entries={food.value.entries} back={library} onDone={toLibrary} />
+        )}
+      </section>
+    );
+  }
 
   const day = buildFoodDayView({
     date,
@@ -158,6 +199,14 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
           }}
         >
           Quick add
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            navigate('#/food/library');
+          }}
+        >
+          Library
         </button>
       </p>
       <DayStatus view={day} onMark={(status) => createFoodDayRepo(db).setStatus(date, status)} />

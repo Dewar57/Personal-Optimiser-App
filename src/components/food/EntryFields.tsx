@@ -75,10 +75,14 @@ interface FormEndProps {
   errors: readonly string[];
   /** Deletes a logged entry; null for a new one, which shows no Delete. */
   onDelete: (() => void) | null;
+  /** The way back; the day view when left out. */
+  back?: { href: string; label: string };
 }
 
+const DAY_VIEW = { href: '#/food', label: 'Back to the day' };
+
 /** Errors, Save, Delete (asks once more) and the way back. */
-export function FormEnd({ errors, onDelete }: FormEndProps) {
+export function FormEnd({ errors, onDelete, back = DAY_VIEW }: FormEndProps) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <>
@@ -102,7 +106,7 @@ export function FormEnd({ errors, onDelete }: FormEndProps) {
             {confirmDelete ? 'Confirm delete' : 'Delete'}
           </button>
         )}
-        <a href="#/food">Back to the day</a>
+        <a href={back.href}>{back.label}</a>
       </p>
     </>
   );
