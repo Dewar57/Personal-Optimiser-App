@@ -53,7 +53,6 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
         tdee={view.current}
         target={view.target}
         nutrition={view.nutrition}
-        goalOffsetKcal={view.goalOffsetKcal}
         todayIsTrainingDay={view.todayIsTrainingDay}
       />
       <h3>Trends</h3>

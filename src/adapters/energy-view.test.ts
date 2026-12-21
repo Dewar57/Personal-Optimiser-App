@@ -32,7 +32,18 @@ describe('buildEnergyView', () => {
   it('derives today’s targets from the current TDEE and trend weight', () => {
     const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, lastDate);
     const tdee = view.current?.value ?? 0;
-    expect(view.target).toEqual({ targetKcal: Math.round(tdee - 550), warning: null });
+    expect(view.target).toEqual({
+      kcal: {
+        value: Math.round(tdee - 550),
+        quality: 'estimated',
+        evidence: view.current?.evidence,
+        confidence: view.current?.confidence,
+        algorithmVersion: 'legacy-ewma-v0',
+        basis: `from the TDEE estimate (${Math.round(tdee).toLocaleString('en')} kcal) and a goal offset of −550 kcal; evidence and confidence are the TDEE's`,
+      },
+      warning: null,
+    });
+    expect(view.target?.kcal.range).toBeUndefined();
     expect(view.nutrition?.proteinG.range).toEqual([
       Math.round((view.latestTrendWeightKg ?? 0) * 1.6),
       Math.round((view.latestTrendWeightKg ?? 0) * 2.0),
@@ -63,6 +74,7 @@ describe('buildEnergyView', () => {
     const view = buildEnergyView(logs, settings, lastDate);
     expect(view.config.alpha).toBe(0.2);
     expect(view.current?.basis).toMatch(/custom config$/);
+    expect(view.target?.kcal.basis).toMatch(/custom config$/);
     expect(view.current?.value).not.toBe(buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, lastDate).current?.value);
   });
 
@@ -94,6 +106,12 @@ describe('buildEnergyView', () => {
     const withGap = [...logs, { ...logs[0], date: '2027-01-01', weightKg: MISSING } as DayLog];
     const view = buildEnergyView(withGap, settings, '2027-01-01');
     expect(view.target?.warning).toEqual({ code: 'cal-floor-applied', floorKcal: 1500 });
+    // The floor is an app convention: evidence unknown, confidence the TDEE's.
+    expect(view.target?.kcal.value).toBe(1500);
+    expect(view.target?.kcal.evidence).toBe('unknown');
+    expect(view.target?.kcal.confidence).toBe(view.current?.confidence);
+    expect(view.target?.kcal.basis).toMatch(/goal offset of −1,500 kcal, raised to the 1,500 kcal app floor/);
+    expect(view.target?.kcal.basis).toMatch(/app convention, not evidence/);
     expect(view.skippedNoWeight).toEqual(['2027-01-01']);
   });
 

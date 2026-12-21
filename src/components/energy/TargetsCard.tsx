@@ -1,14 +1,13 @@
-import type { LegacyTargets } from '../../engines/energy/legacy-ewma-v0/calculateTargets.ts';
+import type { KcalTarget } from '../../adapters/energy-view.ts';
 import type { NutritionTargets } from '../../engines/nutrition/targets-v2.ts';
 import type { Estimate } from '../../types/quality.ts';
 import { RANGE_KIND_TEXT } from '../rangeKind.ts';
-import { fmtInt, fmtSigned, fmtTarget, showsRange } from './format.ts';
+import { fmtInt, fmtTarget, showsRange } from './format.ts';
 
 interface Props {
   tdee: Estimate<number> | null;
-  target: LegacyTargets | null;
+  target: KcalTarget | null;
   nutrition: NutritionTargets | null;
-  goalOffsetKcal: number;
   todayIsTrainingDay: boolean | null;
 }
 
@@ -35,7 +34,7 @@ function Row({ label, unit, digits = 0, e }: { label: string; unit: string; digi
   );
 }
 
-export function TargetsCard({ tdee, target, nutrition, goalOffsetKcal, todayIsTrainingDay }: Props) {
+export function TargetsCard({ tdee, target, nutrition, todayIsTrainingDay }: Props) {
   if (!tdee || !target) {
     return (
       <section aria-labelledby="targets-h">
@@ -48,11 +47,14 @@ export function TargetsCard({ tdee, target, nutrition, goalOffsetKcal, todayIsTr
     <section aria-labelledby="targets-h">
       <h3 id="targets-h">Today's targets</h3>
       <p style={{ margin: '0.25rem 0' }}>
-        <strong>{fmtInt(target.targetKcal)} kcal</strong>{' '}
-        <span className="muted">
-          from TDEE {fmtInt(tdee.value)} kcal (confidence {tdee.confidence}) and a goal offset of{' '}
-          {fmtSigned(goalOffsetKcal)} kcal
+        <strong>{fmtInt(target.kcal.value)} kcal</strong>{' '}
+        <span>
+          · confidence {target.kcal.confidence} · evidence {target.kcal.evidence}
         </span>
+      </p>
+      <p className="muted" style={{ margin: '0.25rem 0' }}>
+        {target.kcal.basis}. No uncertainty range is computed by {target.kcal.algorithmVersion}; treat it as a point
+        estimate.
       </p>
       {target.warning && (
         <p role="note">
