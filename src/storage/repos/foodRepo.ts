@@ -1,7 +1,9 @@
+import type { Transaction } from 'dexie';
 import type { PoeDb } from '../db.ts';
 import { refreshEntry } from '../foodEntryUpdate.ts';
 import { isRawTotalComputed, recipesAfterChange, recipeValues, updatedAtFor, usesFood } from '../recipeUpdate.ts';
 import { FOOD_SCHEMA_VERSION, FoodEntrySchema, FoodSchema, type DrinkDensity, type Food, type Recipe } from '../schema/food.ts';
+import { writeAs } from '../sync/capture.ts';
 import { sameRecord } from '../sync/records.ts';
 import { parseOrThrow, toIssues, ValidationError } from '../validation.ts';
 
@@ -42,7 +44,8 @@ export interface FoodRepo {
    * entries can tell that they were logged with older values; saving without a
    * change does not. Fails when the food was changed or deleted since
    * `basedOn` (sync can do that while the editor is open). Recipes that use the
-   * food are recomputed (Q49); entries logged from them stay. All or nothing.
+   * food are recomputed (Q49), which is no edit of them: one made on another
+   * device wins (Q62). Entries logged from them stay. All or nothing.
    */
   save(content: FoodContent, options: SaveFoodOptions): Promise<Food>;
   /**
@@ -84,8 +87,13 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
     });
   };
 
-  /** `save` inside a transaction. `exceptRecipe` is not recomputed: it is being saved itself. */
-  const store = async (content: FoodContent, { basedOn, updateEntries }: SaveFoodOptions, exceptRecipe?: string): Promise<Food> => {
+  /** `save` inside the transaction `tx`. `exceptRecipe` is not recomputed: it is being saved itself. */
+  const store = async (
+    tx: Transaction,
+    content: FoodContent,
+    { basedOn, updateEntries }: SaveFoodOptions,
+    exceptRecipe?: string,
+  ): Promise<Food> => {
     const what = `Food ${content.name}`;
     const stored = await db.foods.get(content.id);
     let food = stored;
@@ -110,7 +118,8 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
       );
       const recipes = await recipesAfterChange(db, food, exceptRecipe);
       if (recipes.problem !== null) throw refusal(what, recipes.problem);
-      await db.foods.bulkPut([food, ...recipes.changed]);
+      await db.foods.put(food);
+      await writeAs(tx, 'recompute', () => db.foods.bulkPut(recipes.changed));
     }
     if (updateEntries) {
       const current = food;
@@ -133,9 +142,9 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
     all: () => db.foods.toArray(),
     get: (id) => db.foods.get(id),
     // An async scope: Dexie keeps the transaction through nested awaits only in one.
-    save: (content, options) => db.transaction('rw', db.foods, db.foodEntries, async () => await store(content, options)),
+    save: (content, options) => db.transaction('rw', db.foods, db.foodEntries, async (tx) => await store(tx, content, options)),
     saveRecipe: (content, { basedOn, updateEntries, densities }) =>
-      db.transaction('rw', db.foods, db.foodEntries, async () => {
+      db.transaction('rw', db.foods, db.foodEntries, async (tx) => {
         const what = `Recipe ${content.name}`;
         const stored = await db.foods.get(content.id);
         const versions = [content, ...(stored ? [stored] : []), ...(basedOn ? [basedOn] : [])];
@@ -153,7 +162,7 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
           // One that sync brought in meanwhile stays.
           if (drink?.basis !== '100ml' || drink.densityGPerMl != null) continue;
           const withDensity = { ...contentOf(drink), ...density };
-          await store(withDensity, { basedOn: drink.revision, updateEntries: false }, content.id);
+          await store(tx, withDensity, { basedOn: drink.revision, updateEntries: false }, content.id);
         }
 
         const foods = (await db.foods.bulkGet(content.recipe.ingredients.map((i) => i.foodId))).filter((f) => f !== undefined);
@@ -165,6 +174,7 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
           throw refusal(what, `its nutrients cannot be computed (${[reason, ...foodIds].join(' ')})`);
         }
         return store(
+          tx,
           { ...content, kind: 'recipe', basis: '100g', source: 'recipe', ...values.fields },
           { basedOn: stored?.revision ?? null, updateEntries },
         );

@@ -173,14 +173,18 @@ describe('keepVersion: a food used by a recipe (M3d Q49)', () => {
   const conflict = { table: 'foods', key: labelMilk.id, kept: 'remote', reason: 'concurrentEdit', detectedAt: 1, resolvedAt: null } as const;
 
   it('recomputes the recipe from the version kept', async () => {
-    const { db } = testDb();
+    const { db, clock } = testDb();
     await db.foods.bulkAdd([fdcOats, labelMilk, porridge]);
+    clock.now = 9_000;
     const local = { ...labelMilk, nutrients: { ...labelMilk.nutrients, kcal: 60 } };
     await db.syncConflicts.put({ id: 'a', local, remote: labelMilk, ...conflict });
     expect(await keepVersion(db, 'a', 'local')).toEqual({ ok: true });
     const recipe = await db.foods.get(porridge.id);
     expect(recipe?.revision).toBe(2);
     expect(recipe?.nutrients.kcal).toBeCloseTo((379 * 0.8 + 60 * 2.5) / 3.6, 5);
+    // The milk is the owner's choice; the recipe only follows it (Q62).
+    expect((await db.syncMeta.get(['foods', labelMilk.id]))?.updatedAt).toBe(9_000);
+    expect((await db.syncMeta.get(['foods', porridge.id]))?.updatedAt).toBe(4_001);
   });
 
   it('refuses a version that the recipe cannot take, writing nothing', async () => {
@@ -214,8 +218,9 @@ describe('keepVersion: a recipe', () => {
   });
 
   it('recomputes the version in use too, and leaves one that is up to date alone', async () => {
-    const { db } = testDb();
+    const { db, clock } = testDb();
     await db.foods.bulkAdd([fdcOats, milk, porridge]);
+    clock.now = 9_000;
     await db.syncConflicts.bulkPut([
       { id: 'a', local, remote: porridge, ...conflict },
       { id: 'b', local, remote: null, ...conflict },
@@ -224,6 +229,8 @@ describe('keepVersion: a recipe', () => {
     const kept = await db.foods.get(porridge.id);
     expect(kept?.revision).toBe(2);
     expect(kept?.nutrients.kcal).toBeCloseTo(kcal(60, 360), 5);
+    // Only its values changed, so that is no edit (Q62).
+    expect((await db.syncMeta.get(['foods', porridge.id]))?.updatedAt).toBe(4_001);
 
     await db.syncConflicts.update('b', { remote: kept });
     expect(await keepVersion(db, 'b', 'remote')).toEqual({ ok: true });

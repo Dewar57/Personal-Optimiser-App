@@ -204,6 +204,21 @@ describe('foodRepo', () => {
     expect((await repo.get(porridge.id))?.revision).toBe(2);
   });
 
+  it('stamps a recomputed recipe just after the version it corrects, and the food with the current time (Q62)', async () => {
+    const { db, repo } = await seeded();
+    const stamp = async (id: string) => (await db.syncMeta.get(['foods', id]))?.updatedAt;
+    await db.syncMeta.toCollection().modify({ updatedAt: 5_000 });
+    await repo.save(milk({ nutrients: richer }), { basedOn: 2, updateEntries: false });
+    expect(await stamp(porridge.id)).toBe(5_001);
+    expect(await stamp(labelMilk.id)).toBeGreaterThanOrEqual(NOW);
+    // Saving the recipe itself is the owner's edit.
+    const opened = await repo.get(porridge.id);
+    if (opened?.recipe === undefined) throw new Error('no porridge');
+    const { id, servings, recipe } = opened;
+    await repo.saveRecipe({ id, name: 'Kaše', servings, recipe }, { basedOn: opened, updateEntries: false, densities: new Map() });
+    expect(await stamp(porridge.id)).toBeGreaterThan(NOW);
+  });
+
   it('keeps a recipe that cannot be recomputed, and refuses values it cannot take', async () => {
     const { db, repo } = await seeded();
     // Milk per 100 g: its millilitres in the recipe mean nothing any more.

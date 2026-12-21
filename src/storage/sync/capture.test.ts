@@ -18,7 +18,7 @@ import { DEFAULT_ENERGY_SETTINGS } from '../schema/settings.ts';
 import type { Exercise, Workout, WorkoutDraft } from '../schema/strength.ts';
 import { SEED_EXERCISES, seedExercisesIfEmpty } from '../seed/exercises.ts';
 import { fdcOats, incompleteDay, labelMilk, milkEntry, quickAdd } from '../../test/foodFixtures.ts';
-import { markTransaction } from './capture.ts';
+import { markTransaction, writeAs } from './capture.ts';
 import { nextStamp } from './clock.ts';
 
 let n = 0;
@@ -242,6 +242,32 @@ describe('change capture', () => {
     });
     expect(await db.syncMeta.count()).toBe(0);
     expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('writes marked as recomputed are stamped just after the version they correct, the others as usual (M3d Q62)', async () => {
+    const { db, clock } = testDb();
+    await db.foods.bulkAdd([fdcOats, labelMilk]);
+    await db.outbox.clear();
+    clock.now = 9_000;
+    await db.transaction('rw', db.foods, async (tx) => {
+      await writeAs(tx, 'recompute', () => db.foods.put({ ...fdcOats, revision: 2 }));
+      await db.foods.put({ ...labelMilk, revision: 3 });
+    });
+    expect(await outboxOf(db)).toEqual([`foods/${fdcOats.id}@1001`, `foods/${labelMilk.id}@9000`]);
+    expect((await db.outbox.get(['foods', fdcOats.id]))?.base).toEqual({ updatedAt: 1_000, deviceId: 'device-a' });
+    // The clock does not go back.
+    expect((await db.syncState.toArray()).map((s) => s.clock)).toEqual([9_000]);
+  });
+
+  it('the mark ends with the write, also when it fails', async () => {
+    const { db, clock } = testDb();
+    await db.foods.add(fdcOats);
+    clock.now = 9_000;
+    await db.transaction('rw', db.foods, async (tx) => {
+      await expect(writeAs(tx, 'recompute', () => Promise.reject(new Error('no')))).rejects.toThrow('no');
+      await db.foods.put({ ...fdcOats, revision: 2 });
+    });
+    expect(await outboxOf(db)).toEqual([`foods/${fdcOats.id}@9000`]);
   });
 
   it('a write that rolls back leaves no meta', async () => {
