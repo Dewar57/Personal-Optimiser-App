@@ -132,7 +132,7 @@ function Editor({ settings, onSave }: EditorProps) {
         {error('proteinGPerKgRange.0')}
         {error('proteinGPerKgRange.1')}
         {error('proteinGPerKgRange')}
-        <p className="muted">Default 1.6–2.0 g/kg (spec D13; evidence: moderate).</p>
+        <p className="muted">Default 1.6–2.0 g/kg (spec D13; evidence: moderate). 1.6 g/kg is where the average benefit levelled off, imprecisely; the range allows for individual variation.</p>
       </fieldset>
 
       <details open={anyCustom}>
