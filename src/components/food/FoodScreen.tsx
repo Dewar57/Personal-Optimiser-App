@@ -8,6 +8,7 @@ import { DateSwitcher } from '../DateSwitcher.tsx';
 import { deviceTimeZone } from '../download.ts';
 import { localDate, localTime } from '../log/parseNumber.ts';
 import { AddFood } from './AddFood.tsx';
+import { CopyEntries } from './CopyEntries.tsx';
 import { DayStatus } from './DayStatus.tsx';
 import { EditFoodEntry, NewFoodEntry } from './FoodAmount.tsx';
 import { EditFood, NewFood } from './FoodEditor.tsx';
@@ -28,7 +29,7 @@ interface Props {
 
 const randomId = () => crypto.randomUUID();
 
-/** The Food tab (M3d plan §1): the day view, the add screen, the amount picker, the quick add, the library and the food and recipe editors; the other views come with their commits. */
+/** The Food tab (M3d plan §1): the day view, the add screen, the amount picker, the quick add, the copy screen, the library and the food and recipe editors; the other views come with their commits. */
 export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTimeZone(), newId = randomId }: Props) {
   const today = localDate(now, timeZone);
   const [view = '', id, mealId, ...rest] = useHashSubPath().split('/');
@@ -97,6 +98,14 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
           meal={mealFrom(id)}
           newId={newId}
         />
+      </section>
+    );
+  }
+  if (view === 'copy') {
+    return (
+      <section className="food">
+        <h2>Food</h2>
+        <CopyEntries key={date} date={date} today={today} timeZone={timeZone} newId={newId} {...shared} />
       </section>
     );
   }
@@ -249,6 +258,14 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
           }}
         >
           Quick add
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            navigate('#/food/copy');
+          }}
+        >
+          Copy from another day
         </button>
         <button
           type="button"

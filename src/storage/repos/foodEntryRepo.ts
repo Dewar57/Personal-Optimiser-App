@@ -1,4 +1,5 @@
 import type { PoeDb } from '../db.ts';
+import { copyEntry } from '../foodEntryUpdate.ts';
 import { FoodEntrySchema, type FoodEntry } from '../schema/food.ts';
 import { parseOrThrow, ValidationError } from '../validation.ts';
 
@@ -11,6 +12,12 @@ export interface FoodEntryRepo {
    * food (Q16) and stays editable.
    */
   put(entry: FoodEntry): Promise<void>;
+  /**
+   * Copies entries to another day as new ones, with their foods' current
+   * values (`copyEntry`); all of them or none. An entry whose food is gone is
+   * copied too (Q55).
+   */
+  copy(entries: readonly FoodEntry[], to: Pick<FoodEntry, 'date' | 'timeZone'>, newId: () => string): Promise<void>;
   delete(id: string): Promise<void>;
 }
 
@@ -29,6 +36,17 @@ export function createFoodEntryRepo(db: PoeDb): FoodEntryRepo {
           }
         }
         await db.foodEntries.put(valid);
+      });
+    },
+    copy: async (entries, { date, timeZone }, newId) => {
+      await db.transaction('rw', db.foods, db.foodEntries, async () => {
+        const foodIds = [...new Set(entries.flatMap((e) => (e.foodId === null ? [] : [e.foodId])))];
+        const foods = new Map((await db.foods.bulkGet(foodIds)).flatMap((f) => (f === undefined ? [] : [[f.id, f]])));
+        const copies = entries.map((e) => {
+          const food = e.foodId === null ? undefined : foods.get(e.foodId);
+          return parseOrThrow(FoodEntrySchema, copyEntry(e, food, { id: newId(), date, timeZone }), `Food entry ${e.name}`);
+        });
+        await db.foodEntries.bulkAdd(copies);
       });
     },
     delete: (id) => db.foodEntries.delete(id),

@@ -1,6 +1,7 @@
-// "Also update past entries" (M3d plan §2, Q6): logged entries taken over from
-// a food again after it was changed. The amount, portion, time and meal stay
-// as logged; the name, nutrients, quality and source come from the food.
+// Logged entries taken over from their food again: "also update past entries"
+// after a food was changed (M3d plan §2, Q6), and entries copied to another day
+// (§7, Q55). The amount, portion, time and meal stay as logged; the name,
+// nutrients, quality and source come from the food.
 import { amountQuality, nutrientsForAmount } from '../engines/nutrition/foodMath.ts';
 import { lowerQuality } from '../types/quality.ts';
 import { PORTION_QUALITY_CAP, type Food, type FoodEntry } from './schema/food.ts';
@@ -23,4 +24,15 @@ export function refreshEntry(entry: FoodEntry, food: Food): FoodEntry | null {
     source: food.source,
     foodRevision: food.revision,
   };
+}
+
+/**
+ * A logged entry as a new one on another day (plan §7), with the food's
+ * current values (Q55). The logged values stay when the food is gone
+ * (`food` undefined), when it no longer gives the entry's unit (Q65), and for
+ * a quick add, which has no food.
+ */
+export function copyEntry(entry: FoodEntry, food: Food | undefined, to: Pick<FoodEntry, 'id' | 'date' | 'timeZone'>): FoodEntry {
+  const { id, date, timeZone } = to;
+  return { ...((food && refreshEntry(entry, food)) ?? entry), id, date, timeZone };
 }
