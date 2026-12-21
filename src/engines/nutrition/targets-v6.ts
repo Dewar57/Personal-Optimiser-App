@@ -1,4 +1,4 @@
-// nutrition-targets-v5: daily nutrition targets with ranges, evidence levels
+// nutrition-targets-v6: daily nutrition targets with ranges, evidence levels
 // and confidence (spec D13, D15; review-fixes plan §4, Q2). Builds on the
 // legacy macro split (legacy-ewma-v0); fibre and water constants come from
 // Trenda's coach modal (reference/trenda/Trenda_final.html, updateCoachModalUI).
@@ -21,13 +21,16 @@
 // v5 sets the carbs evidence to `unknown` and the basis to "remainder of the
 // kcal target (convention)" (review-fixes plan §9 F8): carbs are arithmetic,
 // not a studied rule; the EFSA carbohydrate range is not used (nutrition.md).
+// v6 changes the fibre and water basis text only (review-fixes plan §9 F14):
+// the EFSA references (fibre 25 g/day; total water 2.5 L/day men, 2.0 L/day
+// women, counting water in food) are named next to the rules.
 import type { Confidence, Estimate, EvidenceLevel } from '../../types/quality.ts';
 import { utcDays } from '../calendar.ts';
 import { calculateMacros } from '../energy/legacy-ewma-v0/calculateMacros.ts';
 import { LEGACY_DEFAULT_CONFIG } from '../energy/legacy-ewma-v0/config.ts';
 import type { LegacyConfig } from '../energy/legacy-ewma-v0/types.ts';
 
-export const NUTRITION_TARGETS_VERSION = 'nutrition-targets-v5';
+export const NUTRITION_TARGETS_VERSION = 'nutrition-targets-v6';
 
 export interface NutritionTargetsConfig {
   /** Spec D13 default 1.6–2.0 g/kg of trend weight. */
@@ -220,14 +223,14 @@ export function calculateNutritionTargets(
       (targetKcal / 1000) * cfg.fibreGPer1000Kcal,
       undefined,
       tdeeConfidence,
-      `${cfg.fibreGPer1000Kcal} g per 1000 kcal of the day's target. ${fromKcal}`,
+      `${cfg.fibreGPer1000Kcal} g per 1000 kcal of the day's target. EFSA's adequate intake for adults is 25 g/day (a reference, not this target). ${fromKcal}`,
     ),
     waterL: target(
       'waterL',
       weightKg * waterLowPerKg,
       [weightKg * waterLowPerKg, weightKg * waterHighPerKg],
       weight.confidence,
-      `${waterLowPerKg * 1000}–${waterHighPerKg * 1000} ml per kg body weight per day (rule of thumb). ${fromWeight}`,
+      `${waterLowPerKg * 1000}–${waterHighPerKg * 1000} ml per kg body weight per day (rule of thumb). EFSA reference for total water: 2.5 L/day for men, 2.0 L/day for women, counting water in food, so it does not compare one-to-one with drinks. ${fromWeight}`,
     ),
   };
 }

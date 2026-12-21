@@ -1,6 +1,6 @@
 # Evidence register: nutrition
 
-Sources for nutrition targets (`nutrition-targets-v5`, D13, D15), the energy
+Sources for nutrition targets (`nutrition-targets-v6`, D13, D15), the energy
 engine, goal presets, the food log and planner (D24, D25), and the caffeine
 and supplement rules (D16, D17). Levels follow `README.md`. Citations were
 verified on 2026-12-16 against PubMed or Crossref, and the sources for the
