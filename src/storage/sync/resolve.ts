@@ -3,7 +3,8 @@
 // aside writes that version back as a new local edit (captured, so it is
 // stamped newer and reaches the other devices), under the same rules as any
 // edit: valid record, unique exercise names, exercises that exist, and an
-// exercise in use is never deleted.
+// exercise or food in use is never deleted. A food entry or recipe whose food
+// is gone can be kept: it holds its own nutrients (M3d Q16, Q20).
 import type { PoeDb } from '../db.ts';
 import { exerciseNameKey } from '../repos/exerciseRepo.ts';
 import type { Exercise, Routine, Workout } from '../schema/strength.ts';
@@ -44,6 +45,13 @@ async function exerciseUsed(db: PoeDb, id: string): Promise<boolean> {
   );
 }
 
+async function foodUsed(db: PoeDb, id: string): Promise<boolean> {
+  return (
+    (await db.foodEntries.where('foodId').equals(id).count()) > 0 ||
+    (await db.foods.filter((f) => f.recipe?.ingredients.some((i) => i.foodId === id) === true).count()) > 0
+  );
+}
+
 async function missingExercises(db: PoeDb, ids: readonly string[]): Promise<string[]> {
   const unique = [...new Set(ids)];
   const found = await db.exercises.bulkGet(unique);
@@ -56,6 +64,9 @@ async function writeBack(db: PoeDb, { table, key }: SyncConflict, chosen: unknow
   if (chosen === null) {
     if (table === 'exercises' && (await exerciseUsed(db, key))) {
       return 'This exercise is used by workouts or routines here, so it cannot be deleted. Archive it instead.';
+    }
+    if (table === 'foods' && (await foodUsed(db, key))) {
+      return 'This food is used by log entries or recipes here, so it cannot be deleted. Archive it instead.';
     }
     await store.delete(key);
     return null;

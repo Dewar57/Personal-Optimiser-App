@@ -10,6 +10,7 @@ import { SYNCED_TABLES } from '../../src/storage/schema/sync.ts';
 import { seedExercisesIfEmpty } from '../../src/storage/seed/exercises.ts';
 import { signIn, syncNow, type SyncDeps } from '../../src/storage/sync/engine.ts';
 import { syncedTable } from '../../src/storage/sync/records.ts';
+import { incompleteDay, labelMilk, milkEntry } from '../../src/test/foodFixtures.ts';
 import { createUser, startPocketBase, stopAll, type RunningPocketBase } from './pocketbase.ts';
 
 const day = (date: string, kg: number, patch: Partial<DayLog> = {}): DayLog => ({
@@ -59,6 +60,7 @@ describe('two devices on the real server', () => {
     const login = { serverUrl: pb.url, email: 'kuba@example.com', password: 'correct horse battery' };
     for (const d of [phone, desktop]) await seedExercisesIfEmpty(d.db);
     await createDayLogRepo(phone.db).putMany([day('2026-12-17', 80), day('2026-12-18', 80)]);
+    await phone.db.foods.add(labelMilk);
     expect(await signIn(phone.db, deps, login)).toMatchObject({ ok: true });
     expect(await syncNow(phone.db, deps)).toMatchObject({ status: 'ok', problems: [] });
     expect(await signIn(desktop.db, deps, login)).toMatchObject({ ok: true });
@@ -70,11 +72,15 @@ describe('two devices on the real server', () => {
     desktop.clock.now = t0 + 120_000;
     await createDayLogRepo(desktop.db).put(day('2026-12-18', 80, { caffeine: [{ time: '08:30', mg: 120 }] }));
     await createDayLogRepo(desktop.db).put(day('2026-12-19', 81));
+    await desktop.db.foodEntries.add(milkEntry);
+    await desktop.db.foodDays.put(incompleteDay);
     for (let round = 0; round < 2; round += 1) {
       for (const d of [phone, desktop]) expect(await syncNow(d.db, deps)).toMatchObject({ status: 'ok', problems: [] });
     }
     expect(await contents(desktop.db)).toEqual(await contents(phone.db));
     expect((await phone.db.dayLogs.get('2026-12-18'))?.caffeine).toHaveLength(1);
+    expect(await phone.db.foodEntries.toArray()).toEqual([milkEntry]);
+    expect(await phone.db.foodDays.toArray()).toEqual([incompleteDay]);
     const conflicts = [...(await phone.db.syncConflicts.toArray()), ...(await desktop.db.syncConflicts.toArray())];
     // The later write (desktop) wins everywhere; the phone's weight is kept once, as a conflict. Which
     // device stores it depends on the sync order (here the desktop, whose winning edit sees it on pull).

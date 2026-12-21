@@ -3,6 +3,7 @@ import { PoeDb } from '../db.ts';
 import { SCHEMA_STEPS } from '../migrations.ts';
 import { createDayLogRepo } from '../repos/dayLogRepo.ts';
 import { createExerciseRepo } from '../repos/exerciseRepo.ts';
+import { fdcOats, labelMilk, milkEntry, porridge } from '../../test/foodFixtures.ts';
 import type { DayLog } from '../schema/dayLog.ts';
 import type { Exercise, Workout } from '../schema/strength.ts';
 import type { SyncConflict } from '../schema/sync.ts';
@@ -131,6 +132,40 @@ describe('keepVersion', () => {
     expect(await keepVersion(db, 'a', 'local')).toEqual({ ok: false, message: 'Another exercise is already called "Fly". Rename one of them first.' });
     expect(await keepVersion(db, 'b', 'local')).toEqual({ ok: false, message: 'This version uses exercises no longer here (gone).' });
     expect(await db.workouts.count()).toBe(0);
+  });
+});
+
+describe('keepVersion: foods', () => {
+  const base = { kept: 'remote', reason: 'concurrentEdit', detectedAt: 1, resolvedAt: null } as const;
+
+  it('a food used by entries or recipes is never deleted; an unused one is', async () => {
+    const { db } = testDb();
+    await db.foods.bulkAdd([fdcOats, labelMilk, porridge]);
+    await db.foodEntries.add(milkEntry);
+    await db.syncConflicts.bulkPut([
+      { id: 'entry', table: 'foods', key: labelMilk.id, local: null, remote: labelMilk, ...base },
+      { id: 'recipe', table: 'foods', key: fdcOats.id, local: null, remote: fdcOats, ...base },
+      { id: 'unused', table: 'foods', key: porridge.id, local: null, remote: porridge, ...base },
+    ]);
+    const refused = { ok: false, message: 'This food is used by log entries or recipes here, so it cannot be deleted. Archive it instead.' };
+    expect(await keepVersion(db, 'entry', 'local')).toEqual(refused);
+    expect(await keepVersion(db, 'recipe', 'local')).toEqual(refused);
+    expect(await keepVersion(db, 'unused', 'local')).toEqual({ ok: true });
+    expect(await db.foods.orderBy('id').primaryKeys()).toEqual([fdcOats.id, labelMilk.id]);
+    // With the recipe gone, its ingredient is free.
+    expect(await keepVersion(db, 'recipe', 'local')).toEqual({ ok: true });
+  });
+
+  it('an entry or recipe whose food is gone can be kept: it has its own nutrients (Q16, Q20)', async () => {
+    const { db } = testDb();
+    await db.syncConflicts.bulkPut([
+      { id: 'a', table: 'foodEntries', key: milkEntry.id, local: milkEntry, remote: null, ...base },
+      { id: 'b', table: 'foods', key: porridge.id, local: porridge, remote: null, ...base },
+    ]);
+    expect(await keepVersion(db, 'a', 'local')).toEqual({ ok: true });
+    expect(await keepVersion(db, 'b', 'local')).toEqual({ ok: true });
+    expect(await db.foodEntries.toArray()).toEqual([milkEntry]);
+    expect(await db.foods.toArray()).toEqual([porridge]);
   });
 });
 

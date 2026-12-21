@@ -4,6 +4,7 @@ import type { Table } from 'dexie';
 import type { z } from 'zod';
 import type { PoeDb } from '../db.ts';
 import { DayLogSchema } from '../schema/dayLog.ts';
+import { FoodDaySchema, FoodEntrySchema, FoodSchema } from '../schema/food.ts';
 import { AnySettingsSchema } from '../schema/settings.ts';
 import { ExerciseSchema, RoutineSchema, WorkoutSchema } from '../schema/strength.ts';
 import type { SyncedTable } from '../schema/sync.ts';
@@ -15,16 +16,22 @@ const SCHEMAS: Record<SyncedTable, z.ZodType> = {
   routines: RoutineSchema,
   workouts: WorkoutSchema,
   dayLogs: DayLogSchema,
+  foods: FoodSchema,
+  foodEntries: FoodEntrySchema,
+  foodDays: FoodDaySchema,
 };
+
+/** Tables keyed by their date; the rest are keyed by id. */
+const DATE_KEYED: ReadonlySet<SyncedTable> = new Set(['dayLogs', 'foodDays']);
 
 /** A synced table, typed loosely: the engine handles records of every table alike. */
 export function syncedTable(db: PoeDb, table: SyncedTable): Table<object, string> {
   return db.table<object, string>(table);
 }
 
-/** The primary key of a record: the date of a day log, the id of the rest. */
+/** The primary key of a record: the date of a day log or food day, the id of the rest. */
 export function recordKey(table: SyncedTable, record: object): string | null {
-  const value = (record as Record<string, unknown>)[table === 'dayLogs' ? 'date' : 'id'];
+  const value = (record as Record<string, unknown>)[DATE_KEYED.has(table) ? 'date' : 'id'];
   return typeof value === 'string' ? value : null;
 }
 

@@ -3,6 +3,7 @@
 import type { Transaction } from 'dexie';
 import { splitLegacyStrength } from './legacyStrength.ts';
 import type { DayLogV1 } from './schema/dayLog.ts';
+import { SYNC_STATE_ID, type OutboxItem, type SyncedTable, type SyncMeta, type SyncState } from './schema/sync.ts';
 
 export interface SchemaStep {
   version: number;
@@ -89,6 +90,28 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
     stores: {},
     // No data changes: both fields are optional, and on stored records they
     // stay absent (not known), never filled with 0 (AGENTS rule 3).
+  },
+  {
+    version: 7,
+    // No table or index changes. The food tables join sync (M3d commit 3, D28).
+    // An app at schema 6 skips food records it pulls and notes its version in
+    // `skippedAtSchema`; the bump makes it pull them again after the update.
+    stores: {},
+    upgrade: async (tx) => {
+      // Food records stored before (only a restored backup could) were not
+      // captured. On a device already set up for sync they would never be
+      // sent, so queue them like other data from before sync: stamp 0.
+      const state = (await tx.table('syncState').get(SYNC_STATE_ID)) as SyncState | undefined;
+      if (state === undefined) return;
+      const tables: SyncedTable[] = ['foods', 'foodEntries', 'foodDays'];
+      for (const table of tables) {
+        const keys = (await tx.table(table).toCollection().primaryKeys()) as string[];
+        const metas = keys.map((key): SyncMeta => ({ table, key, updatedAt: 0, deviceId: state.deviceId, deleted: false }));
+        const outbox = keys.map((key): OutboxItem => ({ table, key, updatedAt: 0, base: null }));
+        await tx.table('syncMeta').bulkPut(metas);
+        await tx.table('outbox').bulkPut(outbox);
+      }
+    },
   },
 ];
 
