@@ -1,4 +1,4 @@
-// nutrition-targets-v2: daily nutrition targets with ranges, evidence levels
+// nutrition-targets-v3: daily nutrition targets with ranges, evidence levels
 // and confidence (spec D13, D15; review-fixes plan §4, Q2). Builds on the
 // legacy macro split (legacy-ewma-v0); fibre and water constants come from
 // Trenda's coach modal (reference/trenda/Trenda_final.html, updateCoachModalUI).
@@ -12,14 +12,16 @@
 //   moderate with a weigh-in in the last `recentWeighInDays` days, else low.
 //   When the kcal target cuts protein or fat, they use both inputs and take
 //   the lower of the two.
-// Values are the same as nutrition-targets-v1.
+// Values are the same as nutrition-targets-v1. v3 changes the fat basis text
+// only (review-fixes plan §9 F6): 0.8 g/kg is the minimum (a nutritional
+// constraint); the day-type value is a Trenda default (a convention).
 import type { Confidence, Estimate, EvidenceLevel } from '../../types/quality.ts';
 import { utcDays } from '../calendar.ts';
 import { calculateMacros } from '../energy/legacy-ewma-v0/calculateMacros.ts';
 import { LEGACY_DEFAULT_CONFIG } from '../energy/legacy-ewma-v0/config.ts';
 import type { LegacyConfig } from '../energy/legacy-ewma-v0/types.ts';
 
-export const NUTRITION_TARGETS_VERSION = 'nutrition-targets-v2';
+export const NUTRITION_TARGETS_VERSION = 'nutrition-targets-v3';
 
 export interface NutritionTargetsConfig {
   /** Spec D13 default 1.6–2.0 g/kg of trend weight. */
@@ -171,6 +173,13 @@ export function calculateNutritionTargets(
     low.p < Math.round(weightKg * proteinLowPerKg) || high.p < Math.round(weightKg * proteinHighPerKg);
   const squeezeNote = squeezed ? '; kcal target too low for the full range, fat reduced toward its minimum' : '';
 
+  const fatPerKgUsed = isBulking
+    ? isTrainingDay
+      ? cfg.macros.bulkTrainFatPerKg
+      : cfg.macros.bulkFatPerKg
+    : isTrainingDay
+      ? cfg.macros.minFatPerKg
+      : cfg.macros.baseFatPerKg;
   const dayType = `${isBulking ? 'bulk' : 'cut/maintain'}, ${isTrainingDay ? 'training' : 'rest'} day`;
   const [waterLowPerKg, waterHighPerKg] = cfg.waterLPerKgRange;
 
@@ -189,7 +198,7 @@ export function calculateNutritionTargets(
       low.f,
       sorted(low.f, high.f),
       squeezed ? bothConfidence : weight.confidence,
-      `fat floor for ${dayType}: a nutritional minimum, not a hormone target${squeezeNote}. ` +
+      `fat for ${dayType}: 0.8 g/kg minimum (nutritional constraint); ${fatPerKgUsed} g/kg on this day type is a Trenda default (convention)${squeezeNote}. ` +
         (squeezed ? fromBoth : fromWeight),
     ),
     carbsG: target(

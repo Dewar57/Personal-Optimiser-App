@@ -95,7 +95,7 @@ describe('TargetsCard', () => {
     expect(screen.getByText(/Raised to the 1,500 kcal minimum/)).toBeTruthy();
     expect(screen.getByText(/confidence moderate · evidence unknown/)).toBeTruthy();
     expect(screen.getByText(/the floor is an app convention/)).toBeTruthy();
-    expect(screen.getByText(/rest-day fat minimum is used/)).toBeTruthy();
+    expect(screen.getByText(/rest-day fat value is used/)).toBeTruthy();
   });
 
   it('waits for a TDEE', () => {

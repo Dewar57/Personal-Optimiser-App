@@ -6,7 +6,7 @@ import {
   NUTRITION_TARGETS_DEFAULT_CONFIG,
   trendWeightConfidence,
   type NutritionTargetsInput,
-} from './targets-v2.ts';
+} from './targets-v3.ts';
 
 const cfg = NUTRITION_TARGETS_DEFAULT_CONFIG;
 const base: NutritionTargetsInput = {
@@ -19,7 +19,7 @@ const base: NutritionTargetsInput = {
   today: '2026-12-20',
 };
 
-describe('calculateNutritionTargets (nutrition-targets-v2)', () => {
+describe('calculateNutritionTargets (nutrition-targets-v3)', () => {
   it('computes protein, fat and carb ranges from the legacy split at 1.6 and 2.0 g/kg', () => {
     const t = calculateNutritionTargets(base, cfg);
     // 1.6 g/kg: p 128, f 64 (0.8 g/kg training day), c (2100 − 512 − 576) / 4 = 253
@@ -88,8 +88,25 @@ describe('calculateNutritionTargets (nutrition-targets-v2)', () => {
     const t = calculateNutritionTargets(base, cfg);
     for (const estimate of [t.proteinG, t.fatG, t.carbsG, t.fibreG, t.waterL]) {
       expect(estimate.quality).toBe('assumed');
-      expect(estimate.algorithmVersion).toBe('nutrition-targets-v2');
+      expect(estimate.algorithmVersion).toBe('nutrition-targets-v3');
       expect(estimate.basis.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('fat basis separates the 0.8 g/kg minimum from the day-type convention, values unchanged', () => {
+    const cases: [boolean, boolean, number, number][] = [
+      [false, true, 0.8, 64],
+      [false, false, 1, 80],
+      [true, true, 1, 80],
+      [true, false, 1.2, 96],
+    ];
+    for (const [isBulking, isTrainingDay, perKg, grams] of cases) {
+      const t = calculateNutritionTargets({ ...base, isBulking, isTrainingDay, targetKcal: 4000 }, cfg);
+      expect(t.fatG.value).toBe(grams);
+      expect(t.fatG.basis).toContain(
+        `0.8 g/kg minimum (nutritional constraint); ${perKg} g/kg on this day type is a Trenda default (convention)`,
+      );
+      expect(t.fatG.basis).toContain(`${isBulking ? 'bulk' : 'cut/maintain'}, ${isTrainingDay ? 'training' : 'rest'} day`);
     }
   });
 
@@ -107,7 +124,7 @@ describe('calculateNutritionTargets (nutrition-targets-v2)', () => {
   });
 });
 
-describe('evidence and confidence of targets (nutrition-targets-v2, Q2)', () => {
+describe('evidence and confidence of targets (nutrition-targets-v3, Q2)', () => {
   const all = (t: ReturnType<typeof calculateNutritionTargets>) => [t.proteinG, t.fatG, t.carbsG, t.fibreG, t.waterL];
 
   it('evidence comes from the rule, whatever the inputs', () => {

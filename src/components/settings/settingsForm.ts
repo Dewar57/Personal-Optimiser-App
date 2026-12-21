@@ -17,11 +17,28 @@ export const CONFIG_FIELDS: readonly { key: ConfigKey; label: string; unit: stri
   { key: 'energyDensity', label: 'Energy per kg of weight change', unit: 'kcal/kg', help: 'An approximation; 7700 is the common rule of thumb.' },
   { key: 'baselineCals', label: 'Fallback intake', unit: 'kcal', help: 'Used to fill in intake when no earlier intake exists.' },
   { key: 'calFloor', label: 'Calorie target minimum', unit: 'kcal', help: 'The daily target is never set below this.' },
-  { key: 'baseFatPerKg', label: 'Fat minimum, cut or maintain, rest day', unit: 'g/kg', help: 'Nutritional minimum, not a hormone target.' },
-  { key: 'minFatPerKg', label: 'Fat minimum, cut or maintain, training day', unit: 'g/kg', help: 'Nutritional minimum, not a hormone target.' },
-  { key: 'bulkFatPerKg', label: 'Fat minimum, bulk, rest day', unit: 'g/kg', help: 'Nutritional minimum, not a hormone target.' },
-  { key: 'bulkTrainFatPerKg', label: 'Fat minimum, bulk, training day', unit: 'g/kg', help: 'Nutritional minimum, not a hormone target.' },
+  { key: 'baseFatPerKg', label: 'Fat, cut or maintain, rest day', unit: 'g/kg', help: 'Trenda default (convention). The 0.8 g/kg minimum is a nutritional constraint, not a hormone target.' },
+  { key: 'minFatPerKg', label: 'Fat, cut or maintain, training day', unit: 'g/kg', help: 'Trenda default (convention). The 0.8 g/kg minimum is a nutritional constraint, not a hormone target.' },
+  { key: 'bulkFatPerKg', label: 'Fat, bulk, rest day', unit: 'g/kg', help: 'Trenda default (convention). The 0.8 g/kg minimum is a nutritional constraint, not a hormone target.' },
+  { key: 'bulkTrainFatPerKg', label: 'Fat, bulk, training day', unit: 'g/kg', help: 'Trenda default (convention). The 0.8 g/kg minimum is a nutritional constraint, not a hormone target.' },
 ];
+
+/** Nutritional minimum for fat (AGENTS rule 7), a constraint; the day-type values are conventions. */
+export const FAT_MINIMUM_G_PER_KG = 0.8;
+
+const FAT_KEYS: readonly ConfigKey[] = ['baseFatPerKg', 'minFatPerKg', 'bulkFatPerKg', 'bulkTrainFatPerKg'];
+
+/**
+ * Fat fields whose value (the entered override, else the default) is below the
+ * 0.8 g/kg nutritional minimum. A note only: nothing is clamped or rejected.
+ */
+export function fatKeysBelowMinimum(form: SettingsForm): ConfigKey[] {
+  return FAT_KEYS.filter((key) => {
+    const v = parseDecimal(form.overrides[key]);
+    const effective = typeof v === 'number' ? v : v === null ? LEGACY_DEFAULT_CONFIG[key] : undefined;
+    return effective !== undefined && effective < FAT_MINIMUM_G_PER_KG;
+  });
+}
 
 export interface SettingsForm {
   goalOffsetKcal: number;

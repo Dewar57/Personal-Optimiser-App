@@ -8,7 +8,7 @@ import { createSettingsRepo } from '../../storage/repos/settingsRepo.ts';
 import type { EnergySettings } from '../../storage/schema/settings.ts';
 import { fmtSigned } from '../energy/format.ts';
 import { StrengthSettingsForm } from './StrengthSettingsForm.tsx';
-import { buildSettings, CONFIG_FIELDS, formFromSettings, isCustom, resetOverrides, type SettingsForm } from './settingsForm.ts';
+import { buildSettings, CONFIG_FIELDS, fatKeysBelowMinimum, FAT_MINIMUM_G_PER_KG, formFromSettings, isCustom, resetOverrides, type SettingsForm } from './settingsForm.ts';
 
 const fieldStyle = { display: 'block', margin: '0.5rem 0' } as const;
 
@@ -163,6 +163,12 @@ function Editor({ settings, onSave }: EditorProps) {
             <span className="muted" style={{ display: 'block', fontSize: '0.9rem' }}>
               {f.help}
             </span>
+            {fatKeysBelowMinimum(form).includes(f.key) && (
+              <span role="note" style={{ display: 'block', fontSize: '0.9rem' }}>
+                Below the {FAT_MINIMUM_G_PER_KG} g/kg nutritional minimum. Nothing is changed; the value is used as
+                entered.
+              </span>
+            )}
             {error(`legacyConfig.${f.key}`)}
           </label>
         ))}
