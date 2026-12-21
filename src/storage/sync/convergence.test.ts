@@ -5,8 +5,10 @@
 // as the server, and the losing versions are in the conflict lists.
 import { describe, expect, it } from 'vitest';
 import { fdcOats, incompleteDay, labelMilk, milkEntry, porridge, quickAdd } from '../../test/foodFixtures.ts';
+import { ndbFood } from '../../test/nutriDatabazeFixture.ts';
 import { FakePocketBase } from '../../test/fakePocketBase.ts';
 import { PoeDb } from '../db.ts';
+import { applyNdbImport } from '../nutriDatabazeImport.ts';
 import { SCHEMA_STEPS } from '../migrations.ts';
 import { createDayLogRepo } from '../repos/dayLogRepo.ts';
 import { createExerciseRepo } from '../repos/exerciseRepo.ts';
@@ -635,6 +637,40 @@ const SCENARIOS: Scenario[] = [
     check: async ({ a }, conflicts) => {
       expect(conflicts).toEqual([]);
       expect(await a.db.foods.toArray()).toEqual([{ ...fdcOats, favourite: true } satisfies Food]);
+    },
+  },
+  {
+    name: 'the same NutriDatabáze export imported on both devices (first sync)',
+    beforeSignIn: true,
+    edits: async ({ a, b }) => {
+      at(a, 1 * MINUTE);
+      await applyNdbImport(a.db, [ndbFood('901'), ndbFood('902')], '1.0');
+      at(b, 2 * MINUTE);
+      await applyNdbImport(b.db, [ndbFood('901'), ndbFood('902')], '1.0');
+    },
+    check: async ({ a }, conflicts) => {
+      expect(conflicts).toEqual([]);
+      expect(await a.db.foods.count()).toBe(2);
+    },
+  },
+  {
+    name: 'a newer NutriDatabáze export on one device, a food made a label food on the other (Q46)',
+    shared: async ({ a }) => {
+      await applyNdbImport(a.db, [ndbFood('901'), ndbFood('902')], '1.0');
+    },
+    edits: async ({ a, b }) => {
+      at(b, 1 * MINUTE);
+      await editFood(b, 'ndb-901', { source: 'label', quality: 'measured' });
+      // Later, yet the edit wins: an import is no edit of the owner's.
+      at(a, 2 * MINUTE);
+      await applyNdbImport(a.db, [ndbFood('901', { kcal: 150 }), ndbFood('902', { kcal: 150 })], '2.0');
+    },
+    check: async ({ a }, conflicts) => {
+      expect((await a.db.foods.toArray()).map((f) => [f.id, f.source, f.nutrients.kcal])).toEqual([
+        ['ndb-901', 'label', 100],
+        ['ndb-902', 'ndb', 150],
+      ]);
+      expect(conflicts.map((c) => [c.key, (sides(c).lost as Food).nutrients.kcal])).toEqual([['ndb-901', 150]]);
     },
   },
   {

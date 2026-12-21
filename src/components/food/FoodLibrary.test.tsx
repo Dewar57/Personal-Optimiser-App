@@ -2,9 +2,11 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { toFood } from '../../adapters/food/nutriDatabaze.ts';
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { freshDb } from '../../test/db.ts';
 import { fdcOats, labelMilk, milkEntry, porridge } from '../../test/foodFixtures.ts';
+import { ndbFood } from '../../test/nutriDatabazeFixture.ts';
 import { FoodScreen } from './FoodScreen.tsx';
 
 const TZ = 'Europe/Prague';
@@ -78,6 +80,17 @@ describe('food library', () => {
 });
 
 describe('food editor', () => {
+  it('cites NutriDatabáze with its version and link while the values are its own', async () => {
+    const { user } = await setup({ foods: [toFood(ndbFood('901'), '1.0', fdcOats.createdAt)], entries: [] });
+    await user.click(button('Library'));
+    await user.click(await screen.findByRole('link', { name: 'Potravina 901' }));
+    const link = await screen.findByRole('link', { name: 'NutriDatabaze.cz' });
+    expect(link.getAttribute('href')).toBe('https://www.nutridatabaze.cz');
+    expect(link.parentElement?.textContent).toBe('Na základě dat z NutriDatabaze.cz, verze 1.0, ÚZEI, Praha');
+    await user.click(button('Label'));
+    expect(screen.queryByRole('link', { name: 'NutriDatabaze.cz' })).toBeNull();
+  });
+
   it('adds a food from the library, and keeps the search after it', async () => {
     const { db, user } = await setup();
     await user.click(button('Library'));

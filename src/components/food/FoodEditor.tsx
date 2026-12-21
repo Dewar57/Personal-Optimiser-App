@@ -27,6 +27,7 @@ import {
   type FoodForm,
 } from './foodEditorModel.ts';
 import { FOOD_SOURCE_LABELS, fmtAmount } from './format.ts';
+import { NdbCitation } from './NdbCitation.tsx';
 
 interface EditorProps {
   db: PoeDb;
@@ -237,6 +238,9 @@ function EditorForm({ db, id, food, name, entries, foods, back, onDone }: Editor
             change({ source });
           }}
         />
+        {form.source === 'ndb' && base?.sourceRef?.ndbVersion !== undefined && (
+          <NdbCitation version={base.sourceRef.ndbVersion} />
+        )}
         {form.source === 'label' && (
           <p className="muted">Typed from the package: saved as measured. EU label tolerances apply.</p>
         )}

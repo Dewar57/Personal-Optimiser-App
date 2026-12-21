@@ -26,6 +26,7 @@ const SIDE_STORES = ['syncMeta', 'outbox', 'syncState'] as const;
  * a recipe computed again because a food changed (M3d Q57, Q62), queued like an
  * edit but stamped just after the version it corrects, not with the current
  * time: it is not the owner's edit, so one made on another device still wins.
+ * The same goes for the new values of a database food imported again (M3d §5).
  */
 export type WriteOrigin = 'local' | 'seed' | 'sync' | 'recompute';
 
