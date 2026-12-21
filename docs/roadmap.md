@@ -3,7 +3,8 @@
 Status: **proposal, 2026-12-17; owner decisions of 2026-12-18 and
 2026-12-19 recorded** (spec D28–D32, see *Decided* below); owner feedback of
 2026-12-21 recorded (spec D33 and D34, new milestones **M3g**, **M3h**
-and **M3r**). Built from the market and literature research in
+and **M3r**); gap review of 2026-12-21 recorded (spec D35, new milestone
+**M3p**, plan `docs/plans/2026-12-21-gap-ideas.md`). Built from the market and literature research in
 `docs/research/` (plan: `docs/plans/2026-12-17-market-research.md`). It
 follows `docs/spec.md`. Milestones M3d–M7 and the 1.1+ list are the
 spec's; this file adds what the research suggests for each, and two new
@@ -70,32 +71,41 @@ after M3d. Then M3h imports the sleep and Apple Health history before
 M4 (D34; analysis in `docs/research/apps/autosleep.md`), and running gets
 its own milestone M3r after climbing.
 
+Gap review (2026-12-21, spec D35): notifications through Web Push get their
+own milestone M3p right after M3g; the other gap items are added to the
+milestones below; a local model is spiked after M3d.
+
 ## Overview
 
 | Order | Milestone | Theme | Size |
 | --- | --- | --- | --- |
 | 1 | M3s (D28) | Self-hosted sync on Kuba's Pi | L |
 | 2 | M3d (D32) | Food log | L |
-| 3 | M3g (D33) | Log refit: Shortcuts spike for sleep and weight, derived training day, body measurements, drinks, supplement log, Trenda import removed | M |
-| 4 | M3h (D34) | History import: AutoSleep CSV, then the Apple Health export as daily aggregates | M |
-| 5 | M3e (D29) | Logger additions: holds, body weight as load, plate and warm-up calculators, body map | M |
-| 6 | M3f (D30) | Climbing: sessions, logbook, progress views | L |
-| 7 | M3r (D34) | Running: literature pass, runs from Apple Health, pace and distance trends, VO2max and progression suggestions with evidence levels, drills | L |
+| 3 | M3g (D33) | Log refit: Shortcuts spike, derived training day, body measurements, drinks, supplement log, timeline notes, Trenda import removed | L |
+| 4 | M3p (D35) | Notifications: Web Push from the Pi to the iPhone and the watch | M |
+| 5 | M3h (D34) | History import: AutoSleep CSV, then the Apple Health export as daily aggregates | M |
+| 6 | M3e (D29) | Logger additions: holds, body weight as load, plate and warm-up calculators, body map | M |
+| 7 | M3f (D30) | Climbing: sessions, logbook, progress views, pain log, benchmark tests | L |
+| 8 | M3r (D34) | Running: literature pass, runs from Apple Health, pace and distance trends, VO2max and progression suggestions with evidence levels, drills | L |
+| 9 | M4 | Circadian engine | L |
+| 10 | M5 | Timeline and Today view, weekly review | L |
+| 11 | M6 | Energy v1 | L |
+| 12 | M7 | Live use (3–4 weeks) | — |
+| 13 | 1.1 | Strength planning and analytics, Apple Health import, recovery view, … | XL |
+| 14 | 1.2 | Meal planner and grocery list | L |
+| Spike | Local model (D35) | Food text to entries on Kuba's desktop, after M3d | S |
 | — | Recipe import | Paste, then link import through the Pi server; strategy agreed 2026-12-19, placement open **[decision]** | M |
 | — | Body measurements and goals | Tape measurements per site go into M3g (D33); goals with a direction and a start value and time to goal as a date range: placement open **[decision]** | M |
-| 8 | M4 | Circadian engine | L |
-| 9 | M5 | Timeline and Today view | L |
-| 10 | M6 | Energy v1 | L |
-| 11 | M7 | Live use (3–4 weeks) | — |
-| 12 | 1.1 | Strength planning and analytics, Apple Health import, recovery view, … | XL |
-| 13 | 1.2 | Meal planner and grocery list | L |
+| — | Occasional measurements | Lab values, blood pressure, VO2max test (D35); own small commit group after M3h | M |
+| — | Analysis export | One table per day with a data dictionary (D35); any time | S |
+| — | Native iPhone and watch app | Deferred 2026-12-21: no paid Apple account, and a rebuild every 7 days is not workable; route kept in the gap-ideas plan §N | L–XL |
 | Parallel | Evidence track | Register updates from SBS, MF and the study triage | ongoing |
 | Parallel | Content track | Exercise technique notes, glossary | ongoing |
 
 Order set by Kuba: M3s first (sync plan `docs/plans/2026-12-19-m3s-sync.md`,
 "before M3d"), then M3d (plan `docs/plans/2026-12-18-m3d.md`, approved
-2026-12-19), then M3g (D33, 2026-12-21) and M3h (D34), with M3r after M3f. The
-order of M3e and M3f is still open
+2026-12-19), then M3g (D33, 2026-12-21), M3p (D35) and M3h (D34), with M3r after
+M3f. The order of M3e and M3f is still open
 **[decision]**.
 
 ## M3s — Self-hosted sync (D28, done 2026-12-20)
@@ -165,9 +175,38 @@ own plan comes first. In short:
 7. Sleep, caffeine and intake under a collapsed manual fallback until their
    replacements work.
 8. Trenda import removed from the Data tab; the CSV export stays.
+9. Timeline notes (D35): an `Annotation` record, a point or a range, shown on
+   every time chart; some come by themselves (supplement start, goal-mode
+   change, program block, runs of sick or travel flags). Storage change
+   (rule 9), synced.
+
+The item 1 spike also checks Time in Daylight, workouts, and a quick-log
+shortcut started from the watch (gap-ideas plan §W). With item 9 and these
+checks the milestone is about L; its plan keeps the notes as their own commit
+group or moves them to M3h.
 
 The caffeine and alcohol fields per food are M3d commit 2a, while the food
 tables are still empty.
+
+## M3p — Notifications (D35, decided 2026-12-21)
+
+Right after M3g, with its own plan first (gap-ideas plan §2 and §W.2). Web
+Push to the app on the Home Screen (iOS 16.4 or later); notifications also
+reach the paired watch. Every use is off by default and switched on one by
+one.
+
+1. First: sync and backup failures (failed nightly backup, failed inbox
+   import, conflicts waiting) and measurement reminders from M3g's frequency
+   notes.
+2. Later: the morning summary (M5) and caffeine left at bedtime (M4, with the
+   model's range).
+3. Retest reminders for the M3f benchmark tests were not named; the plan asks.
+4. Not a rest timer: push delivery has no timing guarantee.
+
+The sender runs on the Pi. It needs payload encryption (RFC 8291) and VAPID
+signing, which PocketBase's JavaScript hooks may not provide, so a Go build
+or a small separate service is likely; the plan picks one, and a library
+needs approval (rule 10).
 
 ## M3h — History import (D34, decided 2026-12-21)
 
@@ -187,6 +226,14 @@ Its own plan comes first.
 3. **One sleep source per night** (AutoSleep before Apple unless Kuba picks
    otherwise), and dedupe of workouts against logged sessions.
 4. The M3g Shortcuts inbox then keeps it current day by day.
+5. **Time in Daylight** (D35), kept as minutes before solar noon, noon to
+   sunset and after sunset; a low value is a floor, since a covered watch
+   misses light. History starts in September 2023 at the earliest.
+6. **Sleeping wrist temperature** (D35), only against Kuba's own baseline.
+7. **Workouts from Apple's Workout app** (D35) matched to Train and activity
+   sessions; the watch's start and end give the `measured` duration for sRPE
+   load, so nothing is counted twice. Active calories never feed TDEE as
+   `measured`.
 
 Breathing disturbances are shown as a number, without AHI bands or apnea
 wording (D34). The evidence track verifies the Apple Watch sleep studies,
@@ -269,6 +316,14 @@ Climbing is Kuba's main sport. Design inputs from
    questions they raise for the literature pass (grip-training transfer,
    isometric holds, eccentric overload, forearm and elbow injury).
 
+10. **Pain log** (D35, gap-ideas plan §3), after the literature pass adds the
+    pulley and elbow sources; register warning-sign copy, no diagnosis and no
+    return dates.
+11. **Benchmark tests** (D35, §5): Kuba's own protocols with a retest
+    interval, run as sessions; results against the first one and relative to
+    trend body weight (`estimated`).
+12. **Climbing shoes** (D35, §9): sessions per pair and a resole date.
+
 ## M3r — Running (D34, decided 2026-12-21)
 
 Kuba's ideas (2026-12-21): a VO2max trainer, a running assistant that
@@ -288,6 +343,8 @@ item 9 (Zone 2 log, VO2max trend) into its own milestone after M3f.
    rule 7 and the M5 recommendation fields ask; no "optimal" claims.
 5. **Drills library** (content track): what each drill is for, in our own
    words, with its evidence level.
+6. **Gear and tests** (D35): kilometres per pair of running shoes (any wear
+   limit labelled a convention); a lab VO2max test next to Apple's estimate.
 
 ## M4 — Circadian engine
 
@@ -298,6 +355,9 @@ As in the spec. Research inputs:
 - Meal times come from timestamped food entries if M3d adopts them. MF
 - The SBS journal list has no sleep or chronobiology journals; the monthly literature query B in `research/literature/journals.md` covers them. LIT
 - Make sunrise and sunset nullable in the `solarTimes` type (polar day and night), even though they do not occur at Kuba's latitude, and test daylight-saving days (review-fixes plan §7).
+- Trip mode, engine side (D35): a new location entry when the phone's time
+  zone changes; light-timing suggestions only after the evidence track adds
+  them.
 
 ## M5 — Timeline and Today view
 
@@ -318,6 +378,13 @@ As in the spec, plus:
 - **Quick-actions "+"** (weight, food, workout, caffeine). MF
 - **Logging calendar:** a month view with one mark per kind of log on each day (food, workout, weight), as Kuba asked on 2026-12-19; facts, no streaks (agreed). MF, HC
 - **Sleep on the timeline,** stages (after import) behind an "estimated" label. RS
+- **Weekly review across all areas** (D35, gap-ideas plan §10): one row per
+  area with its data coverage, the top-3 actions, a note; no overall score.
+- **Dieting while training hard** (D35, §6): a descriptive flag inside
+  "conflicting goals", after the evidence track; no energy availability number.
+- **Trip mode on the timeline** (D35, §14): body clock against local time.
+- **Protein per meal** (D35, §13): a fact in the day view after M3d, with the
+  register's evidence level, no per-meal target.
 
 ## M6 — Energy v1
 
@@ -389,6 +456,11 @@ Verify per `docs/evidence/README.md` before any level changes:
   - Protein update: Tagawa 2020, Nunes 2022, Refalo 2025. SBS now puts the point of maximal gains nearer 2.0 g/kg, the top of our default range. **[decision after reading]**
   - Diet breaks: Poon 2025. SBS
   - The 29 studies MacroFactor cites. MF
+- **Gap review (D35):**
+  - Low energy availability in men who train (triage rows 374 and 36, plus a
+    search).
+  - Test-retest reliability of finger-strength tests (with the climbing pass).
+  - Light timing for time-zone changes.
 - **Injury register:** afonso-2026 (stretching does not prevent injuries). LIT
 - **Sources the code relies on that are unread or unverified** (review-fixes plan §9; no level changes until read):
   - epley-1985: the citation could not be verified. Used for the e1RM point value (a convention since `e1rm-v6`) and range.
@@ -418,9 +490,16 @@ From the review-fixes plan §7; each comes back only when its condition is met:
 - **Scores:** readiness, recovery, strain and energy scores; strength scores, ranks and population standards. Rule 6; the honest variants are listed in `research/ui-patterns.md`.
 - **Biological age:** D18.
 - **Supplement advice:** D16.
-- **Social and third-party cloud:** social features, leaderboards, coaching, third-party accounts and cloud sync, AI photo logging, cloud AI chat (D2). Sync through Kuba's own server is planned (D28).
+- **Social and third-party cloud:** social features, leaderboards, coaching, third-party accounts and cloud sync, AI photo logging, cloud AI chat (D2). Sync through Kuba's own server is planned (D28). A local model on Kuba's own desktop over Tailscale is not third-party cloud (D35; spike after M3d).
 - **Cooker control:** the Tefal Cook4Me Connect talks only to Tefal's app over Bluetooth, and iOS web apps have no Web Bluetooth; recipes can carry manual-mode steps instead (`research/recipe-import.md`).
-- **Native-only features:** widgets, smart alarms, background notifications on iOS. A **watch app** is native-only too; Kuba would like one later. It would be a native watch app plus a small native iPhone companion that writes to the Pi server, built in Xcode on a Mac, with sync later rather than live (`research/apps/hevy-community.md` §4). Not before M3s works **[decision]**.
+- **Native-only features:** a logging app on the watch, a rest timer that
+  buzzes on time, Live Activities, widgets, background sync and direct
+  HealthKit reads need a native iPhone app. That needs the paid Apple
+  Developer Program or signing again every 7 days; deferred (2026-12-21),
+  route kept in `docs/plans/2026-12-21-gap-ideas.md` §N. The watch is used
+  through Apple's Workout app, Apple Health and Shortcuts instead (§W).
+  Notifications do not need a native app: Home Screen web apps support Web
+  Push since iOS 16.4 (M3p).
 - **Gym route sync:** no public TopLogger API; Kuba uses TopLogger on its own (D30).
 
 ## Decided (2026-12-18 and 2026-12-19)
@@ -442,6 +521,7 @@ From the review-fixes plan §7; each comes back only when its condition is met:
 | Log refit (2026-12-21) | Log keeps self-measured values; training day derived from Train with an override; sleep and weight via a Shortcuts inbox (spike); caffeine and alcohol from foods; drinks, not units; measurement sites; supplement log; Trenda import removed; new milestone M3g | spec D33, `plans/2026-12-21-owner-feedback.md` |
 | History import and training areas (2026-12-21) | AutoSleep CSV and Apple Health history before M4 (M3h); AutoSleep values kept as listed; climbing logbook everywhere; running milestone M3r after M3f | spec D34, `research/apps/autosleep.md` |
 | Recipe import strategy (2026-12-19) | Paste first, then links fetched by the Pi; Cook4Me only as manual-mode steps | `research/recipe-import.md` |
+| Gap review (2026-12-21) | Web Push as M3p (failures and measurement reminders first, each use off by default); gap items §1–§14 adopted; local model spike after M3d; native app deferred | spec D35, `plans/2026-12-21-gap-ideas.md` |
 
 ## Open decisions for Kuba
 
@@ -496,7 +576,7 @@ Grouped by when they are needed. The M3d questions were answered on
     included for barbells (`research/apps/hevy-community.md` §4). Still
     open: plate-loaded machines (recommended: plates only).
 25. *Answered 2026-12-19:* Kuba has a Mac, so a native watch app is
-    possible after M3s. When, and whether, is still open.
+    possible after M3s. *Deferred 2026-12-21* (D35): see 29.
 26. *Decided 2026-12-19:* one app.
 27. *Decided 2026-12-19:* Google Takeout is not relevant; not used.
 
@@ -505,3 +585,28 @@ Grouped by when they are needed. The M3d questions were answered on
 28. Weigh-ins at irregular times (M6 item 9): add a per-day "not a morning
     weigh-in" mark, and should the trend skip such weights or down-weight
     them? Built with M6, or earlier as a logging field only?
+
+**From the gap review (2026-12-21, `docs/plans/2026-12-21-gap-ideas.md`)**
+
+29. Ask VUT whether it has an Apple Developer team under the education fee
+    waiver (the only free route to a native app without weekly re-signing)?
+    *Not now (2026-12-21).* Kuba does not want a yearly fee. The paid program
+    is 99 USD a year with no one-time option, and TestFlight builds expire
+    after 90 days; Kuba would reconsider only a one-time cost.
+30. *Decided 2026-12-21:* Web Push, as M3p (D35).
+31. *Decided 2026-12-21:* timeline notes in M3g, with the automatic
+    categories as proposed (D35).
+32. *Decided 2026-12-21:* pain log in M3f, body areas as proposed (D35).
+33. Benchmark tests: which tests, and how often? (Before M3f.)
+34. *Decided 2026-12-21:* occasional measurements are their own small commit
+    group after M3h, not part of M3g (D35).
+35. *Decided 2026-12-21:* spike food-text parsing on the desktop after M3d.
+36. Analysis export (adopted, D35): which columns? Proposed: weight trend,
+    intake, protein, sRPE load, sleep, daylight minutes, caffeine at bedtime,
+    pain, flags, annotation categories.
+37. Sharing with friends: when? (Then accounts on the Pi and an app lock.)
+38. *Decided 2026-12-21:* the Action button menu has a favourite drink with
+    its time, "supplement taken" and "climbing session started".
+39. *Decided 2026-12-21:* use a climbing type in Apple's Workout app if it
+    offers one, otherwise *Other*; the M3g spike checks which.
+
