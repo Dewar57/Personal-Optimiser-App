@@ -101,6 +101,10 @@ All commits merged on 2026-12-20 (PRs #11, #12, #14 and #15); the Pi,
 backups and restore drill are set up and sync runs with real data (see
 *Where we are*).
 
+Deferred: field-level merge. Record-level last-write-wins was chosen on
+purpose (sync plan Q2), and the losing side is kept, not dropped. Revisit if
+conflicts show up in daily use (review-fixes plan §7).
+
 ## M3d — Food log (after M3s; plan approved 2026-12-19, D32)
 
 Spec: D25, D31, D32, §7 M3d. Kuba's answers are in the plan's §11. Research inputs:
@@ -204,6 +208,7 @@ As in the spec. Research inputs:
 - Caffeine before evening exercise and sleep (al-sowayan-2026) to the D17 register entry. LIT
 - Meal times come from timestamped food entries if M3d adopts them. MF
 - The SBS journal list has no sleep or chronobiology journals; the monthly literature query B in `research/literature/journals.md` covers them. LIT
+- Make sunrise and sunset nullable in the `solarTimes` type (polar day and night), even though they do not occur at Kuba's latitude, and test daylight-saving days (review-fixes plan §7).
 
 ## M5 — Timeline and Today view
 
@@ -266,6 +271,7 @@ The spec's list stays; the research adds detail and suggests this order.
    - HRV recorded during mindfulness sessions excluded.
    - Workouts deduped against logged sessions.
    - Rename `hrvMs` to `hrvSdnnMs` while no real data is stored **[decision]**. RS
+   - Change history: when a value was recorded (`recordedAt`) versus when it was imported (`importedAt`); it matters once imports from other sources arrive (review-fixes plan §7).
 2. **Recovery view** (confirmed by Kuba 2026-12-18): HRV (SDNN) and sleeping HR as 7-day mean vs 28-day baseline band, nights-out-of-range count, sample count; "usual range" calendar with a note when two or more metrics are out of range; training load alongside. No composite score. RS
 3. N-of-1 experiments (unchanged).
 4. Environment time series (unchanged).
@@ -295,12 +301,28 @@ Verify per `docs/evidence/README.md` before any level changes:
   - Diet breaks: Poon 2025. SBS
   - The 29 studies MacroFactor cites. MF
 - **Injury register:** afonso-2026 (stretching does not prevent injuries). LIT
+- **Sources the code relies on that are unread or unverified** (review-fixes plan §9; no level changes until read):
+  - epley-1985: the citation could not be verified. Used for the e1RM point value (a convention since `e1rm-v6`) and range.
+  - brzycki-1993: citation verified, not read. Used for the e1RM range.
+  - reynolds-2006: abstract only, so it is not known whether Epley and Brzycki were among the equations tested. Behind the `moderate` e1RM evidence for bench and leg press.
+  - A source that validates trend-based TDEE estimation: none found. The TDEE evidence is `low` until one is read.
+  - hall-chow-2013: a letter with no abstract. Nothing in the code relies on it directly; 7700 kcal/kg rests on hall-2011.
+  - watson-2015: the one-page consensus statement itself is not read. For the M4 sleep reference line.
+  - grzegorzewski-2021: the figures with the pooled half-life values are not read. For the M4 caffeine default (5 h, stays `unknown`).
+  - nuckols-2025: title and summary only. Nothing in the code.
 - **Monthly literature watch:** three saved PubMed queries (in `research/literature/journals.md`), run by hand or as a `tools/` script **[decision]**.
 
 ## Content track (parallel)
 
 - Short technique notes per main lift in our own words (what is individual vs what to avoid), with no injury-risk numbers. SBS **[decision]**
 - Glossary of estimate terms.
+
+## Deferred, no milestone
+
+From the review-fixes plan §7; each comes back only when its condition is met:
+
+- **Property-based tests:** would need a new dependency (fast-check), so Kuba approves it first (rule 10). Ask when an engine would clearly benefit.
+- **Licence:** only needed if the code is meant for reuse by others.
 
 ## Not planned (conflicts or impossible)
 
@@ -362,6 +384,11 @@ Grouped by when they are needed. The M3d questions were answered on
 14. Protein default after reading the new studies.
 15. Fat floor: keep 0.8 g/kg or consider SBS's height-based minimum?
 16. Bulk rate: keep up to 0.5 %/week, or cap at 0.25 %?
+    - Related (review-fixes plan §9 F1, open since 2026-12-20): offer the
+      goal presets as % of body weight per week instead of fixed kcal
+      offsets? The register gives a cut of 0.5–1 %/week (default near
+      0.7 %) and a bulk of 0.25–0.5 %/week (`nutrition.md`, goal-rate
+      presets, `low`); at 80 kg the −1100 kcal preset is about 1.25 %/week.
 17. PR noise band (stall-v2)?
 18. Set modifiers: do you use a belt or straps?
 19. Rename `hrvMs` to `hrvSdnnMs` (field exists in storage; needs a migration)?
