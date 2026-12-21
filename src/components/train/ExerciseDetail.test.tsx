@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { E1RM_VALIDATED_EXERCISE_IDS, e1rmSeries } from '../../engines/strength/index.ts';
+import { E1RM_DEADLIFT_EXERCISE_IDS, E1RM_VALIDATED_EXERCISE_IDS, e1rmSeries } from '../../engines/strength/index.ts';
 import { DEFAULT_STRENGTH_SETTINGS } from '../../storage/schema/settings.ts';
 import type { Exercise, Workout } from '../../storage/schema/strength.ts';
 import { ExerciseDetail } from './ExerciseDetail.tsx';
@@ -52,7 +52,7 @@ const workouts = [
 
 describe('e1RM rows', () => {
   it('one row per session with range and set, lower bounds kept', () => {
-    const rows = e1rmRows(e1rmSeries(workouts, bench.id, 'external', E1RM_VALIDATED_EXERCISE_IDS));
+    const rows = e1rmRows(e1rmSeries(workouts, bench.id, 'external', E1RM_VALIDATED_EXERCISE_IDS, E1RM_DEADLIFT_EXERCISE_IDS));
     expect(rows.map((r) => [r.date, r.isLowerBound, r.setText])).toEqual([
       ['2026-12-01', false, '80 kg × 8 @ RIR 2'],
       ['2026-12-08', true, '85 kg × 6 @ no effort logged'],
@@ -70,7 +70,7 @@ describe('ExerciseDetail', () => {
     render(<ExerciseDetail exercise={bench} workouts={workouts} today="2026-12-16" />);
     expect(screen.getByText('Progressing')).toBeTruthy();
     expect(screen.getByText(/Evidence: low; stall-v1/)).toBeTruthy();
-    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/\d–[\d.]+ kg, range from equation and assumption choices\).*confidence moderate · evidence moderate.*e1rm-v4/);
+    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/\d–[\d.]+ kg, range from equation and assumption choices\).*confidence moderate · evidence moderate.*e1rm-v5/);
     const table = screen.getByText('Show as table').closest('details');
     const cells = table ? within(table).getAllByRole('cell').map((c) => c.textContent) : [];
     expect(cells).toContain('≥ 102.0');
@@ -80,7 +80,7 @@ describe('ExerciseDetail', () => {
   it('a lift the equations were not validated on shows low evidence, same values and confidence', () => {
     const own = workouts.map((x) => ({ ...x, entries: x.entries.map((e) => ({ ...e, exerciseId: e.exerciseId === bench.id ? ownBench.id : e.exerciseId })) }));
     render(<ExerciseDetail exercise={ownBench} workouts={own} today="2026-12-16" />);
-    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/confidence moderate · evidence low.*e1rm-v4/);
+    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/confidence moderate · evidence low.*e1rm-v5/);
     const table = screen.getByText('Show as table').closest('details');
     const cells = table ? within(table).getAllByRole('cell').map((c) => c.textContent) : [];
     expect(cells).toContain('≥ 102.0');

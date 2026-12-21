@@ -1,13 +1,13 @@
-// Estimated one-repetition maximum, `e1rm-v4` (M3b plan §2, review-fixes plan
-// §3–4 and §9 F3; evidence register docs/evidence/strength.md). Pure: inputs in,
-// Estimate out. `evidence` comes from the exercise's validation class and is
-// `low` beyond 10 reps to failure; `confidence` from the set alone (reps to
-// failure and RIR).
+// Estimated one-repetition maximum, `e1rm-v5` (M3b plan §2, review-fixes plan
+// §3–4 and §9 F3, F5; evidence register docs/evidence/strength.md). Pure:
+// inputs in, Estimate out. `evidence` comes from the exercise's validation
+// class and is `low` beyond 10 reps to failure; `confidence` from the set alone
+// (reps to failure and RIR).
 import type { Confidence, Estimate, EvidenceLevel } from '../../types/quality.ts';
 import type { Effort, LoadType, SetType } from '../../types/strength.ts';
 import { rirFromEffort } from './effort.ts';
 
-export const E1RM_ALGORITHM_VERSION = 'e1rm-v4';
+export const E1RM_ALGORITHM_VERSION = 'e1rm-v5';
 
 /**
  * Reps to failure up to which evidence and confidence can be moderate
@@ -29,6 +29,21 @@ export const E1RM_LOWER_BOUND_SPAN_REPS = 3;
  * bench are not included, and exercises the owner creates never are.
  */
 export const E1RM_VALIDATED_EXERCISE_IDS: ReadonlySet<string> = new Set(['seed-barbell-bench-press', 'seed-leg-press']);
+
+/**
+ * Exercises the extended basis says the equations tend to underestimate, by
+ * seed id (lesuer-1997: every equation underestimated the deadlift). The
+ * conventional deadlift only, the lift lesuer-1997 tested; Romanian and other
+ * variants are not included. Basis text only (e1rm-v5): value, range, evidence
+ * and confidence do not change.
+ */
+export const E1RM_DEADLIFT_EXERCISE_IDS: ReadonlySet<string> = new Set(['seed-conventional-deadlift']);
+
+/** Whether the basis carries the deadlift note; `deadliftIds` is config (E1RM_DEADLIFT_EXERCISE_IDS). */
+export const e1rmDeadliftNote = (exerciseId: string, deadliftIds: ReadonlySet<string>): boolean => deadliftIds.has(exerciseId);
+
+/** Sentence the extended basis adds for E1RM_DEADLIFT_EXERCISE_IDS (lesuer-1997). */
+export const E1RM_DEADLIFT_NOTE = 'Equations tend to underestimate deadlift 1RM (lesuer-1997).';
 
 /** Whether the e1RM equations were validated on the exercise or are extended to it. */
 export type E1rmValidation = 'validated' | 'extended';
@@ -55,7 +70,10 @@ const VALIDATION_TEXT: Record<E1rmValidation, string> = {
   extended: 'Equations validated on bench and leg press; this lift is an extension',
 };
 
-const evidenceText = (validation: E1rmValidation, repsToFailure: number): string =>
+const evidenceText = (validation: E1rmValidation, repsToFailure: number, deadliftNote: boolean): string =>
+  classText(validation, repsToFailure) + (validation === 'extended' && deadliftNote ? ` ${E1RM_DEADLIFT_NOTE}` : '');
+
+const classText = (validation: E1rmValidation, repsToFailure: number): string =>
   repsToFailure > E1RM_MODERATE_MAX_RTF
     ? `${VALIDATION_TEXT[validation]}, but at more than ${E1RM_MODERATE_MAX_RTF} reps to failure ` +
       `(reynolds-2006: no more than ${E1RM_MODERATE_MAX_RTF} reps in linear equations); ` +
@@ -88,7 +106,11 @@ const fmt = (n: number): string => (Number.isInteger(n) ? String(n) : n.toFixed(
 
 const RANK: Record<Confidence, number> = { unknown: 0, low: 1, moderate: 2, high: 3 };
 
-export function estimateE1rm(set: E1rmSetInput, loadType: LoadType, validation: E1rmValidation): E1rmResult {
+/**
+ * `deadliftNote` (from e1rmDeadliftNote) adds E1RM_DEADLIFT_NOTE to the basis
+ * of an extended lift; it changes nothing else.
+ */
+export function estimateE1rm(set: E1rmSetInput, loadType: LoadType, validation: E1rmValidation, deadliftNote = false): E1rmResult {
   if (set.type !== 'working') return { estimate: null, reason: 'warmupOrDrop' };
   if (loadType !== 'external') return { estimate: null, reason: 'loadType' };
   if (set.reps < 1) return { estimate: null, reason: 'noReps' };
@@ -133,7 +155,8 @@ export function estimateE1rm(set: E1rmSetInput, loadType: LoadType, validation: 
   // e1rm-v2 capped confidence by the validation class; since e1rm-v3 the
   // class sets `evidence` and confidence reflects the set only. Since e1rm-v4
   // evidence is also `low` beyond E1RM_MODERATE_MAX_RTF reps to failure.
-  basis = `${basis} ${evidenceText(validation, rtf)}`;
+  // e1rm-v5 adds the deadlift note to the basis only.
+  basis = `${basis} ${evidenceText(validation, rtf, deadliftNote)}`;
 
   return {
     estimate: {
@@ -161,10 +184,11 @@ export function bestE1rm(
   sets: readonly E1rmSetInput[],
   loadType: LoadType,
   validation: E1rmValidation,
+  deadliftNote = false,
 ): { setIndex: number; estimate: Estimate<number>; isLowerBound: boolean } | null {
   let best: { setIndex: number; estimate: Estimate<number>; isLowerBound: boolean } | null = null;
   sets.forEach((set, setIndex) => {
-    const r = estimateE1rm(set, loadType, validation);
+    const r = estimateE1rm(set, loadType, validation, deadliftNote);
     if (r.estimate === null) return;
     if (best === null || compareE1rm(r.estimate, best.estimate) < 0) {
       best = { setIndex, estimate: r.estimate, isLowerBound: r.isLowerBound };

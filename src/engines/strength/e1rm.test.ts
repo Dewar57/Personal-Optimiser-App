@@ -3,7 +3,10 @@ import type { Estimate } from '../../types/quality.ts';
 import {
   bestE1rm,
   brzycki,
+  E1RM_DEADLIFT_EXERCISE_IDS,
+  E1RM_DEADLIFT_NOTE,
   E1RM_VALIDATED_EXERCISE_IDS,
+  e1rmDeadliftNote,
   e1rmValidation,
   epley,
   estimateE1rm,
@@ -20,7 +23,7 @@ const set = (loadKg: number, reps: number, effort: E1rmSetInput['effort'], type:
 const rir = (value: number) => ({ kind: 'rir' as const, value });
 const rpe = (value: number) => ({ kind: 'rpe' as const, value });
 
-// The v1 cases below run on a validated lift, where e1rm-v4 keeps v1's confidence rules.
+// The v1 cases below run on a validated lift, where e1rm-v5 keeps v1's confidence rules.
 function ok(input: E1rmSetInput, validation: E1rmValidation = 'validated') {
   const r = estimateE1rm(input, 'external', validation);
   if (r.estimate === null) throw new Error(`skipped: ${r.reason}`);
@@ -50,7 +53,7 @@ describe('estimateE1rm', () => {
       quality: 'estimated',
       evidence: 'moderate',
       confidence: 'moderate',
-      algorithmVersion: 'e1rm-v4',
+      algorithmVersion: 'e1rm-v5',
     });
     expect(r.estimate.basis).toContain('5 reps + 2 RIR');
     expect(r.estimate.basis).toContain('validated on bench and leg press; this is one of them');
@@ -161,7 +164,7 @@ describe('validation by exercise (e1rm-v3: evidence, not confidence)', () => {
     expect(extended.estimate.value).toBe(validated.estimate.value);
     expect(extended.estimate.range).toEqual(validated.estimate.range);
     expect(extended.repsToFailure).toBe(validated.repsToFailure);
-    expect(extended.estimate.algorithmVersion).toBe('e1rm-v4');
+    expect(extended.estimate.algorithmVersion).toBe('e1rm-v5');
     expect(extended.estimate.basis).toContain('validated on bench and leg press; this lift is an extension (evidence low)');
   });
 
@@ -192,7 +195,7 @@ describe('evidence beyond 10 reps to failure (e1rm-v4)', () => {
     expect(r.estimate.value).toBeCloseTo(epley(80, 12), 10);
     expect(r.estimate.range?.[0]).toBeCloseTo(Math.min(epley(80, 12), brzycki(80, 12)), 10);
     expect(r.estimate.range?.[1]).toBeCloseTo(Math.max(epley(80, 13), brzycki(80, 13)), 10);
-    expect(r.estimate.algorithmVersion).toBe('e1rm-v4');
+    expect(r.estimate.algorithmVersion).toBe('e1rm-v5');
     expect(r.estimate.basis).toContain('this is one of them, but at more than 10 reps to failure');
     expect(r.estimate.basis).toContain('reynolds-2006: no more than 10 reps in linear equations');
     expect(r.estimate.basis).toContain('11–15 reps to failure are estimated with evidence low');
@@ -243,5 +246,54 @@ describe('bestE1rm', () => {
     expect(extended?.setIndex).toBe(validated?.setIndex);
     expect(extended?.estimate.confidence).toBe(validated?.estimate.confidence);
     expect(extended?.estimate.evidence).toBe('low');
+  });
+});
+
+describe('deadlift note in the extended basis (e1rm-v5, review-fixes F5)', () => {
+  const note = 'Equations tend to underestimate deadlift 1RM (lesuer-1997).';
+
+  it('configures the conventional deadlift only', () => {
+    expect([...E1RM_DEADLIFT_EXERCISE_IDS]).toEqual(['seed-conventional-deadlift']);
+    expect(e1rmDeadliftNote('seed-conventional-deadlift', E1RM_DEADLIFT_EXERCISE_IDS)).toBe(true);
+    for (const id of ['seed-romanian-deadlift', 'seed-barbell-back-squat', 'seed-barbell-bench-press', '3f2c9a1e-own-deadlift']) {
+      expect(e1rmDeadliftNote(id, E1RM_DEADLIFT_EXERCISE_IDS)).toBe(false);
+    }
+    expect(e1rmDeadliftNote('dl', new Set(['dl']))).toBe(true);
+    expect(E1RM_DEADLIFT_NOTE).toBe(note);
+  });
+
+  it('the conventional deadlift gets the sentence; value, range, evidence and confidence unchanged', () => {
+    const validation = e1rmValidation('seed-conventional-deadlift', E1RM_VALIDATED_EXERCISE_IDS);
+    expect(validation).toBe('extended');
+    const deadliftNote = e1rmDeadliftNote('seed-conventional-deadlift', E1RM_DEADLIFT_EXERCISE_IDS);
+    for (const input of [set(140, 5, rir(2)), set(100, 12, rir(0)), set(140, 5, null)]) {
+      const plain = ok(input, validation);
+      const dl = estimateE1rm(input, 'external', validation, deadliftNote);
+      if (dl.estimate === null) throw new Error('skipped');
+      expect(dl.estimate.basis).toBe(`${plain.estimate.basis} ${note}`);
+      expect(dl.estimate.basis.endsWith(note)).toBe(true);
+      expect({ ...dl.estimate, basis: '' }).toEqual({ ...plain.estimate, basis: '' });
+      expect(dl.repsToFailure).toBe(plain.repsToFailure);
+      expect(dl.isLowerBound).toBe(plain.isLowerBound);
+    }
+  });
+
+  it('the Romanian deadlift and other extended lifts do not get it', () => {
+    for (const id of ['seed-romanian-deadlift', 'seed-barbell-back-squat']) {
+      const r = estimateE1rm(set(140, 5, rir(2)), 'external', 'extended', e1rmDeadliftNote(id, E1RM_DEADLIFT_EXERCISE_IDS));
+      expect(r.estimate?.basis).not.toContain('deadlift');
+    }
+    expect(ok(set(140, 5, rir(2)), 'extended').estimate.basis).not.toContain('deadlift');
+  });
+
+  it('is added to the extended basis only', () => {
+    const r = estimateE1rm(set(140, 5, rir(2)), 'external', 'validated', true);
+    expect(r.estimate?.basis).not.toContain('deadlift');
+  });
+
+  it('bestE1rm passes the note through', () => {
+    const best = bestE1rm([set(140, 5, rir(2))], 'external', 'extended', true);
+    expect(best?.estimate.basis.endsWith(note)).toBe(true);
+    expect(bestE1rm([set(140, 5, rir(2))], 'external', 'extended')?.estimate.basis).not.toContain('deadlift');
   });
 });

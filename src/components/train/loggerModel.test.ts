@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { E1RM_VALIDATED_EXERCISE_IDS, type HistoryWorkoutInput } from '../../engines/strength/index.ts';
+import { E1RM_DEADLIFT_EXERCISE_IDS, E1RM_VALIDATED_EXERCISE_IDS, type HistoryWorkoutInput } from '../../engines/strength/index.ts';
 import { DEFAULT_STRENGTH_SETTINGS } from '../../storage/schema/settings.ts';
 import type { Routine, WorkoutDraft } from '../../storage/schema/strength.ts';
 import {
@@ -194,9 +194,9 @@ describe('records and summary', () => {
   it('names records beaten by done sets only', () => {
     let d = addExercise(start(), 'bench', history);
     d = stepReps(d, { entry: 0, set: 1 }, 1); // 80 × 9 beats 80 × 8
-    expect(draftRecords(d, history, new Map([['bench', 'external']]), E1RM_VALIDATED_EXERCISE_IDS).size).toBe(0);
+    expect(draftRecords(d, history, new Map([['bench', 'external']]), E1RM_VALIDATED_EXERCISE_IDS, E1RM_DEADLIFT_EXERCISE_IDS).size).toBe(0);
     d = completeSet(d, { entry: 0, set: 1 }, 0, 120).draft;
-    const events = draftRecords(d, history, new Map([['bench', 'external']]), E1RM_VALIDATED_EXERCISE_IDS).get('bench');
+    const events = draftRecords(d, history, new Map([['bench', 'external']]), E1RM_VALIDATED_EXERCISE_IDS, E1RM_DEADLIFT_EXERCISE_IDS).get('bench');
     expect(events?.some((e) => e.kind === 'repsAtLoad' && e.loadKg === 80 && e.reps === 9)).toBe(true);
   });
 

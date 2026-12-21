@@ -216,12 +216,15 @@ doi:10.1519/00124278-199711000-00001.
   for all but 2 equations on bench press and all but 1 on squat, and every
   equation underestimated the deadlift. The abstract does not name the
   equations, say which ones were accurate, or give the rep range.
-- Supports: deadlift e1RM stays an extension and is likely biased low. It
-  does not support counting back squat as validated: one study, untrained
-  students (population mismatch), and the abstract does not show that Epley
-  or Brzycki was the accurate squat equation (review-fixes plan §9, Q1).
-- Level: not set yet (no level changes in review-fixes commit 9; see that
-  plan's §9). Read: abstract.
+- Supports: deadlift e1RM stays an extension and is likely biased low; the
+  extended basis of the conventional deadlift (the lift tested; not Romanian
+  or other variants) says that equations tend to underestimate deadlift 1RM
+  (`e1rm-v5`). It does not support counting back squat as validated: 6 of
+  the 7 equations were biased on squat in an untrained population, and
+  reynolds-2006 validates bench and leg press only, so back squat stays
+  `extended` (review-fixes plan §9 F5, Q1).
+- Level: low (Kuba, 2026-12-21): one study, 67 untrained college students,
+  abstract only. Read: abstract.
 
 ### epley-1985, brzycki-1993
 - Brzycki M. Strength Testing—Predicting a One-Rep Max from Reps-to-Fatigue.
