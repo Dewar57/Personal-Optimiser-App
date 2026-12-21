@@ -2,10 +2,13 @@ import { getDb, type PoeDb } from '../storage/db.ts';
 import { createDayLogRepo } from '../storage/repos/dayLogRepo.ts';
 import { createDraftRepo } from '../storage/repos/draftRepo.ts';
 import { createExerciseRepo } from '../storage/repos/exerciseRepo.ts';
+import { createFoodDayRepo } from '../storage/repos/foodDayRepo.ts';
+import { createFoodEntryRepo } from '../storage/repos/foodEntryRepo.ts';
 import { createRoutineRepo } from '../storage/repos/routineRepo.ts';
 import { createSettingsRepo } from '../storage/repos/settingsRepo.ts';
 import { createWorkoutRepo } from '../storage/repos/workoutRepo.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
+import type { FoodDay, FoodEntry } from '../storage/schema/food.ts';
 import type { EnergySettings, StrengthSettings } from '../storage/schema/settings.ts';
 import type { Exercise, Routine, Workout, WorkoutDraft } from '../storage/schema/strength.ts';
 import { useLiveQuery, type LiveResult } from './useLiveQuery.ts';
@@ -13,6 +16,14 @@ import { useLiveQuery, type LiveResult } from './useLiveQuery.ts';
 /** All day logs, ascending by date, kept live. */
 export function useDayLogs(db: PoeDb = getDb()): LiveResult<DayLog[]> {
   return useLiveQuery(() => createDayLogRepo(db).all(), `dayLogs:${db.name}`);
+}
+
+/** All food entries and marked days, kept live. */
+export function useFoodLog(db: PoeDb = getDb()): LiveResult<{ entries: FoodEntry[]; days: FoodDay[] }> {
+  return useLiveQuery(async () => {
+    const [entries, days] = await Promise.all([createFoodEntryRepo(db).all(), createFoodDayRepo(db).all()]);
+    return { entries, days };
+  }, `foodLog:${db.name}`);
 }
 
 /** Stored energy settings (or defaults), kept live. */
