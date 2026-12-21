@@ -56,6 +56,8 @@ export function ExerciseDetail({ exercise, workouts, today }: Props) {
               {best.isLowerBound && ' · lower bound'} · confidence {best.estimate.confidence} · evidence{' '}
               {best.estimate.evidence} · {best.date}{' '}
               <span className="muted">({best.estimate.algorithmVersion})</span>
+              <br />
+              <span className="muted">Basis: {best.estimate.basis}</span>
             </p>
           )}
           {loadType !== 'external' && (
@@ -77,6 +79,7 @@ export function ExerciseDetail({ exercise, workouts, today }: Props) {
                         <th scope="col">e1RM (kg)</th>
                         <th scope="col">Range (kg)</th>
                         <th scope="col">Confidence</th>
+                        <th scope="col">Evidence</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -92,6 +95,7 @@ export function ExerciseDetail({ exercise, workouts, today }: Props) {
                             {r.bandKg[0].toFixed(1)}–{r.bandKg[1].toFixed(1)}
                           </td>
                           <td>{r.confidence}</td>
+                          <td>{r.evidence}</td>
                         </tr>
                       ))}
                     </tbody>

@@ -75,6 +75,8 @@ describe('ExerciseDetail', () => {
     const cells = table ? within(table).getAllByRole('cell').map((c) => c.textContent) : [];
     expect(cells).toContain('≥ 102.0');
     expect(cells).toContain('moderate');
+    expect(within(table as HTMLElement).getByRole('columnheader', { name: 'Evidence' })).toBeTruthy();
+    expect(screen.getByText(/Basis: .*Epley/)).toBeTruthy();
   });
 
   it('a lift the equations were not validated on shows low evidence, same values and confidence', () => {
@@ -85,6 +87,7 @@ describe('ExerciseDetail', () => {
     const cells = table ? within(table).getAllByRole('cell').map((c) => c.textContent) : [];
     expect(cells).toContain('≥ 102.0');
     expect(cells).toContain('moderate');
+    expect(cells).toContain('low');
   });
 
   it('assisted: no e1RM; records rank less assistance first', () => {

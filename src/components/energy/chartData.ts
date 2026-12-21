@@ -2,6 +2,7 @@
 // without data are gaps, never interpolated. Presentation only.
 import { fmtSigned } from './format.ts';
 import type { EnergyView } from '../../adapters/energy-view.ts';
+import type { EvidenceLevel } from '../../types/quality.ts';
 
 export interface WeightRow {
   date: string;
@@ -18,6 +19,8 @@ export interface IntakeRow {
   /** TDEE while confidence is low (dashed). Shares the boundary point with `tdeeModerate`. */
   tdeeLow: number | null;
   tdeeModerate: number | null;
+  /** Evidence level of that day's TDEE estimate, for the table; null when there is no TDEE. */
+  tdeeEvidence: EvidenceLevel | null;
 }
 
 const DAY_MS = 86_400_000;
@@ -53,6 +56,7 @@ export function intakeRows(view: EnergyView, from: string, to: string): IntakeRo
       imputedKcal: p?.intakeImputed ? p.effectiveIntakeKcal : null,
       tdeeLow: tdee && tdee.confidence !== 'moderate' && tdee.confidence !== 'high' ? tdee.value : null,
       tdeeModerate: tdee && (tdee.confidence === 'moderate' || tdee.confidence === 'high') ? tdee.value : null,
+      tdeeEvidence: tdee?.evidence ?? null,
     };
   });
   // Join the dashed and solid lines: the first moderate point also ends the low line.

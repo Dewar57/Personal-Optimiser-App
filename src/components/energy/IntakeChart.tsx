@@ -111,6 +111,7 @@ export function IntakeChart({ rows }: { rows: IntakeRow[] }) {
                 <th scope="col">Date</th>
                 <th scope="col">Intake (kcal)</th>
                 <th scope="col">TDEE (kcal, confidence)</th>
+                <th scope="col">TDEE evidence</th>
               </tr>
             </thead>
             <tbody>
@@ -119,6 +120,7 @@ export function IntakeChart({ rows }: { rows: IntakeRow[] }) {
                   <td>{r.date}</td>
                   <td>{intakeCell(r)}</td>
                   <td>{tdeeCell(r)}</td>
+                  <td>{r.tdeeEvidence ?? '–'}</td>
                 </tr>
               ))}
             </tbody>

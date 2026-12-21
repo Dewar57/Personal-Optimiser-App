@@ -51,6 +51,7 @@ describe('chart data', () => {
     expect(firstModerate).toBeGreaterThan(0);
     expect(rows[firstModerate]?.tdeeLow).toBe(rows[firstModerate]?.tdeeModerate);
     expect(rows.slice(firstModerate + 1).every((r) => r.tdeeLow === null)).toBe(true);
+    expect(rows.filter((r) => r.tdeeLow !== null || r.tdeeModerate !== null).every((r) => r.tdeeEvidence !== null)).toBe(true);
   });
 
   it('clamps the range start to the first log', () => {
@@ -74,6 +75,7 @@ describe('axis ticks', () => {
     imputedKcal: null,
     tdeeLow: null,
     tdeeModerate: tdee,
+    tdeeEvidence: tdee === null ? null : 'low',
   });
 
   it('puts weight ticks on whole kilograms around the data', () => {
