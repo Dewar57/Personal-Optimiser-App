@@ -491,7 +491,7 @@ it is merged.
 | 21 | Evidence next to confidence in the e1RM, weekly and intake tables (§9 F11); also show the e1RM basis under "Best e1RM" (Kuba, 2026-12-21) | Sonnet medium |✅ 2026-12-21, PR #39 (evidence column in all three tables; basis under Best e1RM; display only) |
 | 22 | halperin-2022 entry: copy the M3b reasoning for the ±1 rep range (§9 F12) | Sonnet medium |✅ 2026-12-21, PR #40 (docs only) |
 | 23 | Register rows for the stall flag `stall-v1` (§9 F13) | Sonnet medium |✅ 2026-12-21, PR #41 (docs only) |
-| 24 | Fibre and water basis: add the EFSA references (§9 F14) | Sonnet medium | |
+| 24 | Fibre and water basis: add the EFSA references (§9 F14) | Sonnet medium |✅ 2026-12-21, PR #42 (`nutrition-targets-v6`, basis text only) |
 
 ## 11. Risks
 
