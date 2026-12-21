@@ -16,7 +16,7 @@ export const CONFIG_FIELDS: readonly { key: ConfigKey; label: string; unit: stri
   },
   { key: 'energyDensity', label: 'Energy per kg of weight change', unit: 'kcal/kg', help: 'An approximation; 7700 is the common rule of thumb.' },
   { key: 'baselineCals', label: 'Fallback intake', unit: 'kcal', help: 'Used to fill in intake when no earlier intake exists.' },
-  { key: 'calFloor', label: 'Calorie target minimum', unit: 'kcal', help: 'The daily target is never set below this.' },
+  { key: 'calFloor', label: 'Calorie target app floor (convention)', unit: 'kcal', help: 'The daily target is never set below this. An app convention, not a safety threshold.' },
   { key: 'baseFatPerKg', label: 'Fat, cut or maintain, rest day', unit: 'g/kg', help: 'Trenda default (convention). The 0.8 g/kg minimum is a nutritional constraint, not a hormone target.' },
   { key: 'minFatPerKg', label: 'Fat, cut or maintain, training day', unit: 'g/kg', help: 'Trenda default (convention). The 0.8 g/kg minimum is a nutritional constraint, not a hormone target.' },
   { key: 'bulkFatPerKg', label: 'Fat, bulk, rest day', unit: 'g/kg', help: 'Trenda default (convention). The 0.8 g/kg minimum is a nutritional constraint, not a hormone target.' },

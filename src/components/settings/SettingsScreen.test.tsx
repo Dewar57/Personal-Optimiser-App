@@ -58,7 +58,7 @@ describe('SettingsScreen', () => {
     const { repo, user } = await setup();
     expect(screen.queryByText('· custom config')).toBeNull();
     await user.click(screen.getByText(/Advanced energy settings/));
-    await user.type(screen.getByRole('textbox', { name: /Calorie target minimum/ }), '1600');
+    await user.type(screen.getByRole('textbox', { name: /Calorie target app floor/ }), '1600');
     expect(screen.getByText(/· custom config/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Save settings' }));
     await waitFor(async () => {

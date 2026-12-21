@@ -1,6 +1,6 @@
 # Evidence register: nutrition
 
-Sources for nutrition targets (`nutrition-targets-v1`, D13, D15), the energy
+Sources for nutrition targets (`nutrition-targets-v5`, D13, D15), the energy
 engine, goal presets, the food log and planner (D24, D25), and the caffeine
 and supplement rules (D16, D17). Levels follow `README.md`. Citations were
 verified on 2026-12-16 against PubMed or Crossref, and the sources for the
@@ -31,6 +31,23 @@ says how far each one was read; unless stated, the abstract.
 | Caffeine and sleep (D17, circadian) | About 100 mg taken close to bedtime can lengthen sleep latency and shorten sleep in some adults; supports showing bedtime residual from the half-life model. Using 100 mg as a residual threshold would be an extrapolation (EFSA describes a dose taken near bedtime, not a residual) | moderate (dose near bedtime); low (as a residual threshold) | efsa-2015-caffeine |
 | Glycaemic index | No GI rule in the food log or planner | low | ludwig-1999, reynolds-2019 |
 | Hormone claims | No "anabolic hormone" claims in copy | low | morton-2016-hormones |
+
+## Conventions: legacy energy constants
+
+These constants come from Trenda's `MathEngine` (`legacy-ewma-v0`, rule 5) or
+are app choices. None is a finding of a study, so none carries an evidence
+level; each is labelled a convention (`README.md`, level `unknown`). They are
+kept unchanged for golden parity. Values are in
+`src/engines/energy/legacy-ewma-v0/config.ts`.
+
+| Constant | Value | Status |
+| --- | --- | --- |
+| `calFloor` (daily kcal floor) | 1500 kcal | Trenda convention. The app calls it an "app floor (convention)", not a safety threshold or a minimum intake. |
+| `baselineCals` (starting intake before data) | 2500 kcal | Trenda convention. |
+| `alpha` (trend-weight smoothing) | 0.1 | Trenda convention. |
+| Outlier threshold and its smoothing | 1.5 % of trend weight, with alpha 0.02 | Trenda convention (the 0.02 is hard-coded in Trenda). |
+| TDEE lookback | 7 records (not days) | Trenda convention. The TDEE-estimate row above covers the method's evidence. |
+| Moderate TDEE confidence from 28 records | 28 records | App rule: an internal check on synthetic golden scenarios, not on real people. It sets confidence only, never evidence. |
 
 ## Sources
 
