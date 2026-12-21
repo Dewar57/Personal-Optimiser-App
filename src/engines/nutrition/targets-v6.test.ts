@@ -6,7 +6,7 @@ import {
   NUTRITION_TARGETS_DEFAULT_CONFIG,
   trendWeightConfidence,
   type NutritionTargetsInput,
-} from './targets-v5.ts';
+} from './targets-v6.ts';
 
 const cfg = NUTRITION_TARGETS_DEFAULT_CONFIG;
 const base: NutritionTargetsInput = {
@@ -19,7 +19,7 @@ const base: NutritionTargetsInput = {
   today: '2026-12-20',
 };
 
-describe('calculateNutritionTargets (nutrition-targets-v5)', () => {
+describe('calculateNutritionTargets (nutrition-targets-v6)', () => {
   it('computes protein, fat and carb ranges from the legacy split at 1.6 and 2.0 g/kg', () => {
     const t = calculateNutritionTargets(base, cfg);
     // 1.6 g/kg: p 128, f 64 (0.8 g/kg training day), c (2100 − 512 − 576) / 4 = 253
@@ -74,6 +74,8 @@ describe('calculateNutritionTargets (nutrition-targets-v5)', () => {
     expect(t.fibreG.evidence).toBe('moderate');
     // Trenda displayed Math.round((targetCals / 1000) * 14).
     expect(Math.round(t.fibreG.value)).toBe(29);
+    expect(t.fibreG.basis).toContain('EFSA');
+    expect(t.fibreG.basis).toContain('25 g/day');
   });
 
   it('uses Trenda water: 35–45 ml per kg', () => {
@@ -81,6 +83,7 @@ describe('calculateNutritionTargets (nutrition-targets-v5)', () => {
     expect(t.waterL.value).toBeCloseTo(2.8, 10);
     expect(t.waterL.range?.[0]).toBeCloseTo(2.8, 10);
     expect(t.waterL.range?.[1]).toBeCloseTo(3.6, 10);
+    expect(t.waterL.basis).toMatch(/2\.5 L\/day for men, 2\.0 L\/day for women, counting water in food/);
     expect(t.waterL.evidence).toBe('low');
   });
 
@@ -88,7 +91,7 @@ describe('calculateNutritionTargets (nutrition-targets-v5)', () => {
     const t = calculateNutritionTargets(base, cfg);
     for (const estimate of [t.proteinG, t.fatG, t.carbsG, t.fibreG, t.waterL]) {
       expect(estimate.quality).toBe('assumed');
-      expect(estimate.algorithmVersion).toBe('nutrition-targets-v5');
+      expect(estimate.algorithmVersion).toBe('nutrition-targets-v6');
       expect(estimate.basis.length).toBeGreaterThan(0);
     }
   });
@@ -132,7 +135,7 @@ describe('calculateNutritionTargets (nutrition-targets-v5)', () => {
   });
 });
 
-describe('evidence and confidence of targets (nutrition-targets-v5, Q2)', () => {
+describe('evidence and confidence of targets (nutrition-targets-v6, Q2)', () => {
   const all = (t: ReturnType<typeof calculateNutritionTargets>) => [t.proteinG, t.fatG, t.carbsG, t.fibreG, t.waterL];
 
   it('evidence comes from the rule, whatever the inputs', () => {

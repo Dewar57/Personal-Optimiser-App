@@ -1,5 +1,5 @@
 import type { KcalTarget } from '../../adapters/energy-view.ts';
-import type { NutritionTargets } from '../../engines/nutrition/targets-v5.ts';
+import type { NutritionTargets } from '../../engines/nutrition/targets-v6.ts';
 import type { Estimate } from '../../types/quality.ts';
 import { RANGE_KIND_TEXT } from '../rangeKind.ts';
 import { fmtInt, fmtTarget, showsRange } from './format.ts';
