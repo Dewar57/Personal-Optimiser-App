@@ -5,6 +5,7 @@
 // order, so a page is applied whole or not at all. Re-applying a page is a
 // no-op, so pulls may overlap.
 import type { PoeDb } from '../db.ts';
+import { differOnlyInValues } from '../recipeUpdate.ts';
 import { exerciseNameKey } from '../repos/exerciseRepo.ts';
 import type { Food } from '../schema/food.ts';
 import type { Exercise } from '../schema/strength.ts';
@@ -58,7 +59,12 @@ export interface ApplyContext {
 }
 
 const MAX_NAME_LENGTH = 80;
-const order = (table: string): number => (isSyncedTable(table) ? SYNCED_TABLES.indexOf(table) : SYNCED_TABLES.length);
+/** Position in `SYNCED_TABLES`, unknown tables last; a recipe comes half a step after the foods it is made of. */
+function order({ table, data }: { table: string; data?: unknown }): number {
+  if (!isSyncedTable(table)) return SYNCED_TABLES.length;
+  const isRecipe = table === 'foods' && (data as { kind?: unknown } | null | undefined)?.kind === 'recipe';
+  return SYNCED_TABLES.indexOf(table) + (isRecipe ? 0.5 : 0);
+}
 
 /** Fixed ids of seeded and imported foods, the same on every device (M3d plan §2). */
 const FIXED_FOOD_ID = /^(fdc|ndb)-/;
@@ -93,11 +99,11 @@ export function freeName(name: string, taken: ReadonlySet<string>): string {
   }
 }
 
-/** Records in table order (`SYNCED_TABLES`, unknown tables last), stable within a table. */
-export function sortForApply<T extends { table: string }>(records: readonly T[]): T[] {
+/** Records in table order (`SYNCED_TABLES`, unknown tables last), foods before recipes, else stable within a table. */
+export function sortForApply<T extends { table: string; data?: unknown }>(records: readonly T[]): T[] {
   return records
     .map((r, i) => ({ r, i }))
-    .sort((a, b) => order(a.r.table) - order(b.r.table) || a.i - b.i)
+    .sort((a, b) => order(a.r) - order(b.r) || a.i - b.i)
     .map(({ r }) => r);
 }
 
@@ -124,6 +130,18 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
     const conflict = async (c: Omit<SyncConflict, 'id' | 'detectedAt' | 'resolvedAt'>) => {
       await db.syncConflicts.put({ id: ctx.newId(), ...c, detectedAt: db.nowMs(), resolvedAt: null });
       summary.conflicts += 1;
+    };
+
+    /**
+     * Whether `kept` replacing `lost` drops an edit, which then goes to the
+     * conflict list. Not one: a seed as shipped, and a recipe that differs only
+     * in the values computed from its foods, which are computed again after the
+     * pull (M3d Q57).
+     */
+    const dropsEdit = async (table: SyncedTable, lost: object | null, lostUpdatedAt: number, kept: object | null): Promise<boolean> => {
+      if (sameRecord(lost, kept) || isPristineSeed(table, lost, lostUpdatedAt)) return false;
+      if (table !== 'foods' || lost === null || kept === null) return true;
+      return !(await differOnlyInValues(db, lost as Food, kept as Food));
     };
 
     /**
@@ -156,7 +174,7 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
 
     /** The remote version wins: write it; keep the local one if it held concurrent changes. */
     const accept = async ({ table, key, data, remote, local, localUpdatedAt, concurrent }: Winner) => {
-      if (concurrent && !sameRecord(local, data) && !isPristineSeed(table, local, localUpdatedAt)) {
+      if (concurrent && (await dropsEdit(table, local, localUpdatedAt, data))) {
         await conflict({ table, key, local, remote: data, kept: 'remote', reason: 'concurrentEdit' });
       }
       await write(table, key, data, remote, null);
@@ -217,8 +235,10 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
         // The local edit is newer and will be pushed. If it was made without
         // seeing this version, that version loses: keep it as a conflict.
         summary.keptLocal += 1;
-        if (concurrent && !sameRecord(local, data) && !isPristineSeed(table, data, remote.updatedAt)) {
-          await conflict({ table, key, local, remote: data, kept: 'local', reason: 'concurrentEdit' });
+        if (concurrent) {
+          if (await dropsEdit(table, data, remote.updatedAt, local)) {
+            await conflict({ table, key, local, remote: data, kept: 'local', reason: 'concurrentEdit' });
+          }
           // Seen now: pulling the same version again is no new conflict.
           if (outboxRow !== undefined) await db.outbox.put({ ...outboxRow, base: stampOf(remote) });
         }

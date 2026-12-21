@@ -4,7 +4,7 @@ import { PoeDb } from '../db.ts';
 import { DB_SCHEMA_VERSION, SCHEMA_STEPS } from '../migrations.ts';
 import { createDayLogRepo } from '../repos/dayLogRepo.ts';
 import type { DayLog } from '../schema/dayLog.ts';
-import { labelMilk } from '../../test/foodFixtures.ts';
+import { fdcOats, labelMilk, porridge } from '../../test/foodFixtures.ts';
 import { pullFilter, recordId } from './api.ts';
 import {
   OFFLINE_TEXT,
@@ -379,6 +379,33 @@ describe('syncNow', () => {
     expect(await syncNow(db, deps)).toMatchObject({ status: 'ok', pulled: 1, problems: [] });
     expect(await db.foods.toArray()).toEqual([labelMilk]);
     expect((await readSyncState(db))?.skippedAtSchema).toBeNull();
+  });
+
+  it('leaves recipes alone while there are records it cannot read, and recomputes them after an app update (M3d Q57)', async () => {
+    const { db } = setup();
+    const { deps, pb, userId } = server();
+    await signIn(db, deps, login);
+    const put = async (data: { id: string }, updatedAt: number) => {
+      const id = await recordId(userId, 'foods', data.id);
+      pb.putRow({ id, owner: userId, tbl: 'foods', key: data.id, data, updatedAt, deviceId: 'dev-b', deleted: false });
+    };
+    await put(fdcOats, 1);
+    await put(labelMilk, 1);
+    await syncNow(db, deps);
+    // A newer app changed the milk in a way this one cannot read, and computed
+    // the porridge from it: its values do not fit the milk still here.
+    const newerMilk = { ...labelMilk, vitaminC: 3 };
+    await put(newerMilk, 2);
+    await put(porridge, 2);
+    for (let i = 0; i < 2; i += 1) {
+      expect(await syncNow(db, deps)).toMatchObject({ status: 'ok', pushed: 0 });
+      expect(await db.foods.bulkGet([labelMilk.id, porridge.id])).toEqual([labelMilk, porridge]);
+    }
+
+    await db.syncState.update('sync', { skippedAtSchema: DB_SCHEMA_VERSION - 1 });
+    await put(labelMilk, 3); // readable now
+    expect(await syncNow(db, deps)).toMatchObject({ status: 'ok', pushed: 1, problems: [] });
+    expect((await db.foods.get(porridge.id))?.nutrients.kcal).toBeCloseTo((379 * 0.8 + 47 * 2.5) / 3.6, 5);
   });
 
   it('runs one sync at a time', async () => {
