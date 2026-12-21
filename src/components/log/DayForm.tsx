@@ -1,7 +1,7 @@
 import { useState, type SyntheticEvent } from 'react';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
+import { FlagsSection } from './FlagsSection.tsx';
 import { buildDayLog, type CoreForm, type FieldErrors } from './formModel.ts';
-import { MoreSection } from './MoreSection.tsx';
 
 interface Props {
   initial: CoreForm;
@@ -11,13 +11,11 @@ interface Props {
   onDelete: () => Promise<void>;
   /** Reported to the parent: saving reloads this form, so it cannot keep the message. */
   onMessage: (message: string | null) => void;
-  /** Prefill for new caffeine doses, HH:mm. */
-  nowTime: string;
 }
 
 const fieldStyle = { display: 'block', margin: '0.5rem 0' } as const;
 
-export function DayForm({ initial, existing, timeZone, onSave, onDelete, onMessage, nowTime }: Props) {
+export function DayForm({ initial, existing, timeZone, onSave, onDelete, onMessage }: Props) {
   const [form, setForm] = useState<CoreForm>(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [showWaist, setShowWaist] = useState(initial.waist !== '');
@@ -67,20 +65,6 @@ export function DayForm({ initial, existing, timeZone, onSave, onDelete, onMessa
         />
         {error('weight')}
       </label>
-      <label style={fieldStyle}>
-        Intake (kcal){' '}
-        <input
-          name="intake"
-          inputMode="numeric"
-          autoComplete="off"
-          placeholder="leave empty if not logged"
-          value={form.intake}
-          onChange={(e) => {
-            set({ intake: e.target.value });
-          }}
-        />
-        {error('intake')}
-      </label>
       <fieldset style={{ border: 'none', padding: 0, margin: '0.5rem 0' }}>
         <legend>Training day</legend>
         {([true, false] as const).map((value) => (
@@ -122,13 +106,12 @@ export function DayForm({ initial, existing, timeZone, onSave, onDelete, onMessa
           + Waist
         </button>
       )}
-      <MoreSection
-        more={form.more}
-        onChange={(more) => {
-          set({ more });
+      <FlagsSection
+        flags={form.flags}
+        onChange={(flags) => {
+          set({ flags });
         }}
-        errors={errors}
-        nowTime={nowTime}
+        error={errors['flags.alcoholUnits']}
       />
       {error('date')}
       {error('form')}

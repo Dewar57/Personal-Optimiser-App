@@ -1,28 +1,12 @@
 // Pure model behind the daily log form: DayLog ⇄ form strings, merge, validate.
+// The form holds only what Kuba measures himself (D33). A stored intake, sleep,
+// training sessions or caffeine is kept as it is when a day is edited.
 import { DayLogSchema, type DayLog } from '../../storage/schema/dayLog.ts';
 import { MISSING, type DataQuality, type Reading } from '../../types/quality.ts';
 import { parseDecimal } from './parseNumber.ts';
 
-export type SessionType = 'strength' | 'cardio' | 'mixed' | 'other';
-
-export interface SessionRow {
-  durationMin: string;
-  type: SessionType;
-  rpe: string;
-}
-
-export interface CaffeineRow {
-  time: string;
-  mg: string;
-}
-
-/** Optional sections (decision D-Q2). Strings as typed; parsed on save. */
-export interface MoreForm {
-  sleepOnset: string;
-  sleepWake: string;
-  sleepQuality: '' | '1' | '2' | '3' | '4' | '5';
-  sessions: SessionRow[];
-  caffeine: CaffeineRow[];
+/** As typed; parsed on save. */
+export interface FlagsForm {
   sick: boolean;
   travel: boolean;
   alcoholUnits: string;
@@ -31,58 +15,21 @@ export interface MoreForm {
 export interface CoreForm {
   date: string;
   weight: string;
-  intake: string;
   waist: string;
   isTrainingDay: boolean | null;
-  more: MoreForm;
+  flags: FlagsForm;
 }
 
-/** Keys: 'date' | 'weight' | 'intake' | 'waist' | 'form', or a dotted path in `more` (e.g. 'caffeine.1.mg'). */
+/** Keys: 'date' | 'weight' | 'waist' | 'form', or a dotted path (e.g. 'flags.alcoholUnits'). */
 export type FieldErrors = Partial<Record<string, string>>;
 
-/** Approximate caffeine per serving; editable after picking. */
-export const CAFFEINE_PRESETS = [
-  { label: 'Espresso', mg: 63 },
-  { label: 'Coffee', mg: 95 },
-  { label: 'Energy drink', mg: 80 },
-] as const;
+export const EMPTY_FLAGS: FlagsForm = { sick: false, travel: false, alcoholUnits: '' };
 
-export const EMPTY_MORE: MoreForm = {
-  sleepOnset: '',
-  sleepWake: '',
-  sleepQuality: '',
-  sessions: [],
-  caffeine: [],
-  sick: false,
-  travel: false,
-  alcoholUnits: '',
-};
-
-export function moreFromLog(log: DayLog | undefined): MoreForm {
-  if (!log) return { ...EMPTY_MORE, sessions: [], caffeine: [] };
-  return {
-    sleepOnset: log.sleep?.onset ?? '',
-    sleepWake: log.sleep?.wake ?? '',
-    sleepQuality: log.sleep?.quality === undefined ? '' : (String(log.sleep.quality) as MoreForm['sleepQuality']),
-    sessions: (log.training ?? []).map((t) => ({ durationMin: String(t.durationMin), type: t.type, rpe: String(t.rpe) })),
-    caffeine: (log.caffeine ?? []).map((c) => ({ time: c.time, mg: String(c.mg) })),
-    sick: log.flags?.sick ?? false,
-    travel: log.flags?.travel ?? false,
-    alcoholUnits: log.flags?.alcoholUnits === undefined ? '' : String(log.flags.alcoholUnits),
-  };
-}
-
-export function hasMore(more: MoreForm): boolean {
-  return (
-    more.sleepOnset !== '' ||
-    more.sleepWake !== '' ||
-    more.sessions.length > 0 ||
-    more.caffeine.length > 0 ||
-    more.sick ||
-    more.travel ||
-    more.alcoholUnits !== ''
-  );
-}
+const flagsFromLog = (log: DayLog | undefined): FlagsForm => ({
+  sick: log?.flags?.sick ?? false,
+  travel: log?.flags?.travel ?? false,
+  alcoholUnits: log?.flags?.alcoholUnits === undefined ? '' : String(log.flags.alcoholUnits),
+});
 
 export type SaveResult =
   | { ok: true; log: DayLog; warnings: string[] }
@@ -94,10 +41,9 @@ export function formFromLog(date: string, log: DayLog | undefined, suggestedTrai
   return {
     date,
     weight: show(log?.weightKg),
-    intake: show(log?.intakeKcal),
     waist: show(log?.waistCm),
     isTrainingDay: log ? log.isTrainingDay : suggestedTraining,
-    more: moreFromLog(log),
+    flags: flagsFromLog(log),
   };
 }
 
@@ -110,7 +56,7 @@ export function suggestTrainingDay(logs: readonly DayLog[], date: string): boole
 }
 
 /** A reading a day log can store: food-log totals are computed, never stored. */
-type StoredReading = DayLog['intakeKcal'];
+type StoredReading = DayLog['weightKg'];
 type ReadingInput = StoredReading | 'invalid';
 
 /** An unchanged value keeps its original reading (and source); a changed one is manual. */
@@ -125,61 +71,22 @@ function toReading(raw: string, existing: StoredReading | undefined, quality: Da
 const PATH_TO_FIELD: Record<string, string> = {
   date: 'date',
   weightKg: 'weight',
-  intakeKcal: 'intake',
   waistCm: 'waist',
 };
 
-const isBlank = (s: string): boolean => s.trim() === '';
-
-/** Writes the optional sections onto the candidate; the form is authoritative for them. */
-function applyMore(candidate: DayLog, more: MoreForm, errors: FieldErrors): void {
-  const num = (raw: string, path: string): number | undefined => {
-    const n = parseDecimal(raw);
-    if (n === 'invalid') errors[path] = 'Enter a number';
-    return typeof n === 'number' ? n : undefined;
-  };
-
-  delete candidate.sleep;
-  if (!isBlank(more.sleepOnset) || !isBlank(more.sleepWake)) {
-    if (isBlank(more.sleepOnset) || isBlank(more.sleepWake)) {
-      errors['sleep'] = 'Enter both sleep onset and wake time, or neither';
-    } else {
-      candidate.sleep = {
-        onset: more.sleepOnset,
-        wake: more.sleepWake,
-        ...(more.sleepQuality === '' ? {} : { quality: Number(more.sleepQuality) as 1 | 2 | 3 | 4 | 5 }),
-      };
-    }
-  }
-
-  delete candidate.training;
-  const sessions = more.sessions
-    .map((row, i) => ({ row, i }))
-    .filter(({ row }) => !isBlank(row.durationMin) || !isBlank(row.rpe));
-  if (sessions.length > 0) {
-    candidate.training = sessions.map(({ row, i }) => ({
-      durationMin: num(row.durationMin, `training.${i}.durationMin`) ?? Number.NaN,
-      type: row.type,
-      rpe: num(row.rpe, `training.${i}.rpe`) ?? Number.NaN,
-    }));
-  }
-
-  delete candidate.caffeine;
-  const doses = more.caffeine.map((row, i) => ({ row, i })).filter(({ row }) => !isBlank(row.mg));
-  if (doses.length > 0) {
-    candidate.caffeine = doses.map(({ row, i }) => ({
-      time: row.time,
-      mg: num(row.mg, `caffeine.${i}.mg`) ?? Number.NaN,
-    }));
-  }
-
+/** Writes the flags onto the candidate; the form is authoritative for them. */
+function applyFlags(candidate: DayLog, flags: FlagsForm, errors: FieldErrors): void {
   delete candidate.flags;
-  const alcohol = isBlank(more.alcoholUnits) ? undefined : num(more.alcoholUnits, 'flags.alcoholUnits');
-  if (more.sick || more.travel || alcohol !== undefined) {
+  const alcoholUnits = parseDecimal(flags.alcoholUnits);
+  if (alcoholUnits === 'invalid') {
+    errors['flags.alcoholUnits'] = 'Enter a number';
+    return;
+  }
+  if (flags.sick || flags.travel || alcoholUnits !== null) {
     candidate.flags = {
-      ...(more.sick ? { sick: true } : {}),
-      ...(more.travel ? { travel: true } : {}),
-      ...(alcohol === undefined ? {} : { alcoholUnits: alcohol }),
+      ...(flags.sick ? { sick: true } : {}),
+      ...(flags.travel ? { travel: true } : {}),
+      ...(alcoholUnits === null ? {} : { alcoholUnits }),
     };
   }
 }
@@ -187,20 +94,18 @@ function applyMore(candidate: DayLog, more: MoreForm, errors: FieldErrors): void
 export function buildDayLog(form: CoreForm, existing: DayLog | undefined, timeZone: string): SaveResult {
   const errors: FieldErrors = {};
   const weightKg = toReading(form.weight, existing?.weightKg, 'measured');
-  const intakeKcal = toReading(form.intake, existing?.intakeKcal, 'estimated');
   const waistCm = toReading(form.waist, existing?.waistCm, 'measured');
   if (weightKg === 'invalid') errors.weight = 'Enter a number, e.g. 80.4';
-  if (intakeKcal === 'invalid') errors.intake = 'Enter a whole number of kcal, or leave empty';
   if (waistCm === 'invalid') errors.waist = 'Enter a number, e.g. 85.5';
-  if (weightKg === 'invalid' || intakeKcal === 'invalid' || waistCm === 'invalid') return { ok: false, errors };
+  if (weightKg === 'invalid' || waistCm === 'invalid') return { ok: false, errors };
 
   const base: DayLog = existing
     ? { ...existing }
     : { date: form.date, timeZone, weightKg: MISSING, intakeKcal: MISSING, isTrainingDay: null, schemaVersion: 1 };
-  const candidate: DayLog = { ...base, date: form.date, weightKg, intakeKcal, isTrainingDay: form.isTrainingDay };
+  const candidate: DayLog = { ...base, date: form.date, weightKg, isTrainingDay: form.isTrainingDay };
   if (waistCm.value === null) delete candidate.waistCm;
   else candidate.waistCm = waistCm;
-  applyMore(candidate, form.more, errors);
+  applyFlags(candidate, form.flags, errors);
   if (Object.keys(errors).length > 0) return { ok: false, errors };
 
   const parsed = DayLogSchema.safeParse(candidate);

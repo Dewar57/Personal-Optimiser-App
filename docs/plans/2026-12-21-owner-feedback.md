@@ -165,7 +165,7 @@ Q3, placement is M3g.
 | Question | Answer |
 | --- | --- |
 | Q1 Training day | Derived from Train: a day with a logged workout, climb or other session is a training day. A manual override stays for a planned session not yet logged, so today's targets can switch before training. |
-| Q2 When the fields go | Each field goes when its replacement works; until then sleep, caffeine and intake sit collapsed under "Manual fallback". The training session fields go in M3g (nothing reads them). |
+| Q2 When the fields go | Each field goes when its replacement works; until then sleep, caffeine and intake sit collapsed under "Manual fallback". The training session fields go in M3g (nothing reads them). **Changed 2026-12-21: intake, sleep, caffeine and training sessions leave the Log form now**, without a fallback; stored values stay (PR #56). |
 | Q3 Measurement sites | Upper arm and forearm, thigh and calf, chest and shoulders (left and right where it applies), plus the waist. Not hips or neck. |
 | Q4 Alcohol | Log drinks, not units (§8). |
 | Placement | Caffeine and alcohol per food as an extra M3d commit before its UI commits; the rest in a new milestone M3g after M3d; activity sessions with climbing in M3f. |
@@ -186,12 +186,11 @@ caffeine (as timed doses) and alcohol come with the food engine (commit 4).
 2. Inbox import, if the spike passes: sleep and weight readings with
    source and quality.
 3. Training day derived from Train, with the manual override (Q1);
-   training session fields removed from the Log form.
+   (The training session fields are already gone, Q2.)
 4. Body measurements: sites, how-to text, frequency notes, charts (§7).
 5. Alcohol from food-log drinks replaces the units field (§8).
 6. Supplement log (§6).
-7. Log tab trim: sleep, caffeine and intake under "Manual fallback" until
-   their replacements work (Q2).
+7. ~~Log tab trim~~: done early, without a manual fallback (Q2).
 8. Trenda import removed from the Data tab; CSV export renamed (§8).
 
 **M3f** gains the activity session for other sports (§5), next to climbing
