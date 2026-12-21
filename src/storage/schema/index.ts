@@ -1,4 +1,36 @@
 export { DAY_LOG_SCHEMA_VERSION, DayLogSchema, DayLogV1Schema, LegacyStrengthSchema, IntakeKcalSchema, WaistCmSchema, WeightKgSchema, type DayLog, type DayLogV1 } from './dayLog.ts';
+export {
+  AmountUnitSchema,
+  BarcodeSchema,
+  DEFAULT_FOOD_SETTINGS,
+  EntryNutrientsSchema,
+  FOOD_DAY_SCHEMA_VERSION,
+  FOOD_ENTRY_SCHEMA_VERSION,
+  FOOD_SCHEMA_VERSION,
+  FOOD_SETTINGS_SCHEMA_VERSION,
+  FOOD_SOURCE_QUALITY,
+  FOOD_SOURCES,
+  FoodDaySchema,
+  FoodEntrySchema,
+  FoodSchema,
+  FoodSettingsSchema,
+  FoodSourceSchema,
+  hasValidGtinCheckDigit,
+  lowerQuality,
+  MealIdSchema,
+  NutrientsSchema,
+  PORTION_QUALITY_CAP,
+  type AmountUnit,
+  type Food,
+  type FoodDay,
+  type FoodEntry,
+  type FoodSettings,
+  type FoodSource,
+  type NutrientBasis,
+  type Nutrients,
+  type Portion,
+  type Serving,
+} from './food.ts';
 export { IsoDateSchema, LocalTimeSchema, TimeZoneSchema } from './primitives.ts';
 export { DataQualitySchema, MissingReadingSchema, PresentSourceSchema, ReadingSchema } from './reading.ts';
 export {

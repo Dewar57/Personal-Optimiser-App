@@ -1,0 +1,381 @@
+// Food log models (M3d, spec D25 and D32, plan `docs/plans/2026-12-18-m3d.md`
+// §2 and §5; Kuba's answers Q12–Q15 in §11). Every number has bounds and a
+// unit; a missing nutrient stays `null` (AGENTS rule 3). Quality by source and
+// by portion are app conventions (`docs/evidence/nutrition.md`, Conventions:
+// food log).
+import { z } from 'zod';
+import type { DataQuality } from '../../types/quality.ts';
+import { boundedNumber, IsoDateSchema, LocalTimeSchema, TimeZoneSchema } from './primitives.ts';
+import { DataQualitySchema } from './reading.ts';
+import { RecordIdSchema } from './strength.ts';
+
+export const FOOD_SCHEMA_VERSION = 1;
+export const FOOD_ENTRY_SCHEMA_VERSION = 1;
+export const FOOD_DAY_SCHEMA_VERSION = 1;
+export const FOOD_SETTINGS_SCHEMA_VERSION = 1;
+
+/** Where a food's values come from (plan §5). `recipe`: computed from ingredients (Q13). */
+export const FOOD_SOURCES = ['label', 'own', 'fdc', 'ndb', 'off', 'recipe'] as const;
+export type FoodSource = (typeof FOOD_SOURCES)[number];
+export const FoodSourceSchema = z.enum(FOOD_SOURCES);
+
+/** Highest quality a food from each source can have (plan §5; conventions). */
+export const FOOD_SOURCE_QUALITY: Readonly<Record<FoodSource, readonly DataQuality[]>> = {
+  label: ['measured'],
+  own: ['assumed'],
+  fdc: ['estimated'],
+  ndb: ['estimated'],
+  /** `assumed` until ticked "checked against the label", then `measured`. */
+  off: ['assumed', 'measured'],
+  /** Computed: the weakest ingredient, capped at `estimated` (Q13). */
+  recipe: ['assumed', 'estimated'],
+};
+
+/** How the amount of an entry was known (plan §5). */
+export const PORTIONS = ['weighed', 'serving', 'guess'] as const;
+export type Portion = (typeof PORTIONS)[number];
+
+/** Quality cap of a portion: `weighed` keeps the food's quality (plan §5; convention). */
+export const PORTION_QUALITY_CAP: Readonly<Record<Portion, DataQuality>> = {
+  weighed: 'measured',
+  serving: 'estimated',
+  guess: 'assumed',
+};
+
+const QUALITY_RANK: Readonly<Record<DataQuality, number>> = { assumed: 0, estimated: 1, measured: 2 };
+
+/** The lower of two qualities. */
+export const lowerQuality = (a: DataQuality, b: DataQuality): DataQuality => (QUALITY_RANK[a] <= QUALITY_RANK[b] ? a : b);
+
+const atMost = (quality: DataQuality, cap: DataQuality): boolean => QUALITY_RANK[quality] <= QUALITY_RANK[cap];
+
+/** Highest quality per source, as one value. */
+const sourceCap = (source: FoodSource): DataQuality =>
+  FOOD_SOURCE_QUALITY[source].reduce((best, q) => (QUALITY_RANK[q] > QUALITY_RANK[best] ? q : best), 'assumed');
+
+// ---- Barcode -------------------------------------------------------------------
+
+/**
+ * GS1 check digit of an EAN-8, UPC-A (12 digits) or EAN-13 code: weights 3 and
+ * 1 alternate from the rightmost data digit. Validation only; lookups and the
+ * scanner come later (plan §3 `isValidEan`, commit 4).
+ */
+export function hasValidGtinCheckDigit(code: string): boolean {
+  if (!/^(\d{8}|\d{12}|\d{13})$/.test(code)) return false;
+  const digits = code.split('').map(Number); // digits only, checked above
+  const check = digits.pop();
+  let sum = 0;
+  digits.reverse().forEach((d, i) => {
+    sum += d * (i % 2 === 0 ? 3 : 1);
+  });
+  return (10 - (sum % 10)) % 10 === check;
+}
+
+export const BarcodeSchema = z
+  .string()
+  .regex(/^(\d{8}|\d{12}|\d{13})$/, { error: 'expected 8, 12 or 13 digits', abort: true })
+  .refine(hasValidGtinCheckDigit, 'check digit does not match');
+
+// ---- Nutrients -------------------------------------------------------------------
+
+/** What `nutrients` and serving amounts refer to (Q14). Recipes are per 100 g. */
+export const NUTRIENT_BASES = ['100g', '100ml'] as const;
+export type NutrientBasis = (typeof NUTRIENT_BASES)[number];
+
+/** Unit of an amount: grams or millilitres (Q14). */
+export const AMOUNT_UNITS = ['g', 'ml'] as const;
+export type AmountUnit = (typeof AMOUNT_UNITS)[number];
+export const AmountUnitSchema = z.enum(AMOUNT_UNITS);
+
+export const BASIS_UNIT: Readonly<Record<NutrientBasis, AmountUnit>> = { '100g': 'g', '100ml': 'ml' };
+
+/** Validation slack for label rounding: a subset (sugars, saturates) may exceed its total by this much. A convention, not a cited figure. */
+export const ROUNDING_SLACK_G = 1;
+
+/** Grams per 100 g or 100 ml; `null` means not known (rule 3). */
+const per100 = boundedNumber(0, 100, 'g per 100').nullable();
+
+/**
+ * Nutrients per 100 g, or per 100 ml for a `100ml` food. Only kcal is
+ * required; a missing macro stays `null` (Q12). Optional fields may be absent.
+ */
+export const NutrientsSchema = z
+  .strictObject({
+    kcal: boundedNumber(0, 900, 'kcal per 100'),
+    proteinG: per100,
+    fatG: per100,
+    carbsG: per100,
+    fibreG: per100,
+    sugarsG: per100.optional(),
+    saturatedFatG: per100.optional(),
+    saltG: per100.optional(),
+  })
+  .superRefine((n, ctx) => {
+    if (n.sugarsG != null && n.carbsG !== null && n.sugarsG > n.carbsG + ROUNDING_SLACK_G) {
+      ctx.addIssue({ code: 'custom', message: 'sugars exceed carbohydrate', path: ['sugarsG'] });
+    }
+    if (n.saturatedFatG != null && n.fatG !== null && n.saturatedFatG > n.fatG + ROUNDING_SLACK_G) {
+      ctx.addIssue({ code: 'custom', message: 'saturated fat exceeds fat', path: ['saturatedFatG'] });
+    }
+  });
+
+export type Nutrients = z.infer<typeof NutrientsSchema>;
+
+// ---- Food ----------------------------------------------------------------------
+
+/** An amount in grams or millilitres. */
+const amount = boundedNumber(0, 5000, 'g or ml').refine((v) => v > 0, 'must be more than 0');
+
+export const ServingSchema = z.strictObject({
+  label: z.string().trim().min(1).max(40),
+  /** In the food's unit (`BASIS_UNIT[basis]`). */
+  amount,
+  unit: AmountUnitSchema,
+});
+export type Serving = z.infer<typeof ServingSchema>;
+
+export const SourceRefSchema = z.strictObject({
+  fdcId: z.number().int().min(1).optional(),
+  ndbCode: z.string().trim().min(1).max(32).optional(),
+  ndbVersion: z.string().trim().min(1).max(32).optional(),
+  offCode: z.string().regex(/^\d{8,14}$/).optional(),
+  retrievedOn: IsoDateSchema.optional(),
+});
+
+/** Product facts from Open Food Facts, as listed there (Q10; plan §6). */
+export const FoodFactsSchema = z.strictObject({
+  ingredientsText: z.string().max(10000).nullable(),
+  allergens: z.array(z.string().min(1).max(100)).max(50),
+  traces: z.array(z.string().min(1).max(100)).max(50),
+  source: z.literal('off'),
+  retrievedOn: IsoDateSchema,
+});
+
+export const RecipeIngredientSchema = z.strictObject({
+  foodId: RecordIdSchema,
+  amount,
+  unit: AmountUnitSchema,
+});
+
+export const RecipeSchema = z.strictObject({
+  ingredients: z.array(RecipeIngredientSchema).min(1, 'a recipe needs an ingredient').max(100),
+  /** Raw weight of all ingredients, g. */
+  rawTotalG: boundedNumber(0, 50000, 'g').refine((v) => v > 0, 'must be more than 0'),
+  /** Weight of the cooked dish, g; absent means the raw total (plan §3). */
+  cookedYieldG: boundedNumber(0, 50000, 'g').refine((v) => v > 0, 'must be more than 0').optional(),
+});
+
+const nonEmpty = (max: number) => z.string().trim().min(1).max(max);
+
+export const FoodSchema = z
+  .strictObject({
+    id: RecordIdSchema,
+    kind: z.enum(['food', 'recipe']),
+    /** Czech name (Q5). */
+    name: nonEmpty(120),
+    /** Optional English name, searched too (Q5). */
+    nameEn: nonEmpty(120).optional(),
+    brand: nonEmpty(80).optional(),
+    barcode: BarcodeSchema.optional(),
+    basis: z.enum(NUTRIENT_BASES),
+    nutrients: NutrientsSchema,
+    /** g/ml, for a `100ml` food used by weight (e.g. in a recipe); `null` = not known (Q14). */
+    densityGPerMl: boundedNumber(0.3, 2.5, 'g/ml').nullable().optional(),
+    servings: z.array(ServingSchema).max(20),
+    source: FoodSourceSchema,
+    quality: DataQualitySchema,
+    sourceRef: SourceRefSchema.optional(),
+    /** 0–1, from NutriDatabáze; nutrient values are per edible part. */
+    ediblePortion: boundedNumber(0, 1, '').refine((v) => v > 0, 'must be more than 0').nullable().optional(),
+    facts: FoodFactsSchema.optional(),
+    recipe: RecipeSchema.optional(),
+    favourite: z.boolean(),
+    archived: z.boolean(),
+    /** Bumped on every edit; entries keep the revision they copied (Q6). */
+    revision: z.number().int().min(1),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
+    schemaVersion: z.literal(FOOD_SCHEMA_VERSION),
+  })
+  .superRefine((f, ctx) => {
+    const issue = (message: string, path: string): void => {
+      ctx.addIssue({ code: 'custom', message, path: [path] });
+    };
+
+    if (!FOOD_SOURCE_QUALITY[f.source].includes(f.quality)) {
+      issue(`a ${f.source} food cannot be ${f.quality}`, 'quality');
+    }
+
+    const isRecipe = f.kind === 'recipe';
+    if (isRecipe !== (f.source === 'recipe')) issue('a recipe, and only a recipe, has source recipe', 'source');
+    if (isRecipe !== (f.recipe !== undefined)) issue('a recipe, and only a recipe, has ingredients', 'recipe');
+    if (isRecipe) {
+      if (f.basis !== '100g') issue('a recipe is per 100 g of the cooked dish', 'basis');
+      if (f.barcode !== undefined) issue('a recipe has no barcode', 'barcode');
+      if (f.facts !== undefined) issue('a recipe has no product facts', 'facts');
+      if (f.recipe?.ingredients.some((i) => i.foodId === f.id)) issue('a recipe cannot contain itself', 'recipe');
+    }
+
+    const unit = BASIS_UNIT[f.basis];
+    if (f.servings.some((s) => s.unit !== unit)) issue(`servings must be in ${unit}`, 'servings');
+    const labels = f.servings.map((s) => s.label.toLocaleLowerCase('cs'));
+    if (new Set(labels).size !== labels.length) issue('serving listed twice', 'servings');
+    if (f.basis === '100g' && f.densityGPerMl != null) issue('density is only for foods per 100 ml', 'densityGPerMl');
+
+    const n = f.nutrients;
+    const sumG = [n.proteinG, n.fatG, n.carbsG, n.fibreG].reduce<number>((s, v) => s + (v ?? 0), 0);
+    if (f.basis === '100g' && sumG > 100 + 2 * ROUNDING_SLACK_G) {
+      issue('protein, fat, carbohydrate and fibre exceed 100 g per 100 g', 'nutrients');
+    }
+
+    const ref = f.sourceRef;
+    if (f.source === 'fdc' && ref?.fdcId === undefined) issue('an FDC food needs its FDC id', 'sourceRef');
+    if (f.source === 'ndb' && (ref?.ndbCode === undefined || ref.ndbVersion === undefined)) {
+      issue('a NutriDatabáze food needs its code and version', 'sourceRef');
+    }
+    if (f.source === 'off' && (ref?.offCode === undefined || ref.retrievedOn === undefined)) {
+      issue('an Open Food Facts food needs its code and retrieval date', 'sourceRef');
+    }
+    if (f.updatedAt < f.createdAt) issue('updated before it was created', 'updatedAt');
+  });
+
+export type Food = z.infer<typeof FoodSchema>;
+
+// ---- Food entry ----------------------------------------------------------------
+
+/** Meal ids name a meal in the food settings. */
+export const MealIdSchema = z.string().regex(/^[a-z0-9-]{1,32}$/, 'expected a lowercase meal id');
+
+const entryG = boundedNumber(0, 1000, 'g').nullable();
+
+/** Nutrient snapshot of an entry, for its amount (not per 100). */
+export const EntryNutrientsSchema = z.strictObject({
+  kcal: boundedNumber(0, 10000, 'kcal'),
+  proteinG: entryG,
+  fatG: entryG,
+  carbsG: entryG,
+  fibreG: entryG,
+});
+
+export const FoodEntrySchema = z
+  .strictObject({
+    id: RecordIdSchema,
+    date: IsoDateSchema,
+    /** The day's IANA time zone (AGENTS style; plan §4 rule 5). */
+    timeZone: TimeZoneSchema,
+    time: LocalTimeSchema.nullable(),
+    meal: MealIdSchema,
+    /** `null` for a quick add. */
+    foodId: RecordIdSchema.nullable(),
+    /** Snapshot of the food's name. */
+    name: nonEmpty(120),
+    /** `null` for a quick add (Q15). */
+    amount: amount.nullable(),
+    unit: AmountUnitSchema.nullable(),
+    portion: z.enum(PORTIONS).nullable(),
+    /** Snapshot, never recomputed silently (Q6). */
+    nutrients: EntryNutrientsSchema,
+    quality: DataQualitySchema,
+    source: z.union([FoodSourceSchema, z.literal('quick-add')]),
+    /** The food revision the snapshot was copied from; absent for a quick add. */
+    foodRevision: z.number().int().min(1).optional(),
+    schemaVersion: z.literal(FOOD_ENTRY_SCHEMA_VERSION),
+  })
+  .superRefine((e, ctx) => {
+    const issue = (message: string, path: string): void => {
+      ctx.addIssue({ code: 'custom', message, path: [path] });
+    };
+
+    if (e.source === 'quick-add') {
+      if (e.foodId !== null) issue('a quick add has no food', 'foodId');
+      if (e.amount !== null || e.unit !== null) issue('a quick add has no amount', 'amount');
+      if (e.portion !== null) issue('a quick add has no portion', 'portion');
+      if (e.foodRevision !== undefined) issue('a quick add has no food revision', 'foodRevision');
+      if (e.quality !== 'assumed') issue('a quick add is assumed', 'quality');
+      return;
+    }
+
+    if (e.foodId === null) issue('only a quick add has no food', 'foodId');
+    if (e.amount === null || e.unit === null) issue('an entry of a food needs an amount and unit', 'amount');
+    if (e.portion === null) issue('an entry of a food needs a portion', 'portion');
+    if (e.foodRevision === undefined) issue('an entry of a food needs the food revision', 'foodRevision');
+
+    // Entry quality = the lower of the food and the portion; the food's own
+    // quality is not here, so check the ceiling its source allows.
+    const cap = e.portion === null ? sourceCap(e.source) : lowerQuality(sourceCap(e.source), PORTION_QUALITY_CAP[e.portion]);
+    if (!atMost(e.quality, cap)) issue(`quality can be at most ${cap} for this source and portion`, 'quality');
+  });
+
+export type FoodEntry = z.infer<typeof FoodEntrySchema>;
+
+// ---- Food day ------------------------------------------------------------------
+
+/**
+ * Food-log status of a day (Q3, Q11). No row = complete, except the current
+ * day (plan §4 rule 5); a row exists only once the day is marked.
+ */
+export const FoodDaySchema = z.strictObject({
+  date: IsoDateSchema,
+  status: z.enum(['complete', 'incomplete']),
+  schemaVersion: z.literal(FOOD_DAY_SCHEMA_VERSION),
+});
+
+export type FoodDay = z.infer<typeof FoodDaySchema>;
+
+// ---- Food settings -------------------------------------------------------------
+
+const MealSchema = z
+  .strictObject({
+    id: MealIdSchema,
+    name: nonEmpty(40),
+    /** Clock window that preselects this meal (Q1); `null` = never preselected. */
+    window: z.strictObject({ start: LocalTimeSchema, end: LocalTimeSchema }).nullable(),
+  })
+  .refine((m) => m.window === null || m.window.start < m.window.end, {
+    error: 'window must end after it starts',
+    path: ['window'],
+  });
+
+/** Settings document `food` (plan §2): meals, their windows, the default meal. */
+export const FoodSettingsSchema = z
+  .strictObject({
+    id: z.literal('food'),
+    meals: z.array(MealSchema).min(1).max(8),
+    /** Used when the clock is in no window. */
+    defaultMealId: MealIdSchema,
+    schemaVersion: z.literal(FOOD_SETTINGS_SCHEMA_VERSION),
+  })
+  .superRefine((s, ctx) => {
+    const issue = (message: string, path: string): void => {
+      ctx.addIssue({ code: 'custom', message, path: [path] });
+    };
+    const ids = s.meals.map((m) => m.id);
+    const names = s.meals.map((m) => m.name.toLocaleLowerCase('en'));
+    if (new Set(ids).size !== ids.length) issue('meal id listed twice', 'meals');
+    if (new Set(names).size !== names.length) issue('meal name listed twice', 'meals');
+    if (!ids.includes(s.defaultMealId)) issue('default meal is not in the list', 'defaultMealId');
+    const windows = s.meals.flatMap((m) => (m.window === null ? [] : [m.window])).sort((a, b) => (a.start < b.start ? -1 : 1));
+    for (let i = 1; i < windows.length; i += 1) {
+      const prev = windows[i - 1];
+      const cur = windows[i];
+      if (prev !== undefined && cur !== undefined && cur.start < prev.end) {
+        issue('meal windows overlap', 'meals');
+        break;
+      }
+    }
+  });
+
+export type FoodSettings = z.infer<typeof FoodSettingsSchema>;
+
+/** Q1 default meals; windows are editable conveniences, not recommendations. */
+export const DEFAULT_FOOD_SETTINGS: FoodSettings = {
+  id: 'food',
+  meals: [
+    { id: 'breakfast', name: 'Breakfast', window: { start: '05:00', end: '10:30' } },
+    { id: 'lunch', name: 'Lunch', window: { start: '11:00', end: '14:30' } },
+    { id: 'dinner', name: 'Dinner', window: { start: '17:00', end: '21:30' } },
+    { id: 'snacks', name: 'Snacks', window: null },
+  ],
+  defaultMealId: 'snacks',
+  schemaVersion: FOOD_SETTINGS_SCHEMA_VERSION,
+};
