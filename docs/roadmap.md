@@ -96,7 +96,7 @@ milestones below; a local model is spiked after M3d.
 | Spike | Local model (D35) | Food text to entries on Kuba's desktop, after M3d | S |
 | — | Recipe import | Paste, then link import through the Pi server; strategy agreed 2026-12-19, placement open **[decision]** | M |
 | — | Body measurements and goals | Tape measurements per site go into M3g (D33); goals with a direction and a start value and time to goal as a date range: placement open **[decision]** | M |
-| — | Occasional measurements | Lab values, blood pressure, VO2max test (D35); in M3g or later **[decision]** | M |
+| — | Occasional measurements | Lab values, blood pressure, VO2max test (D35); own small commit group after M3h | M |
 | — | Analysis export | One table per day with a data dictionary (D35); any time | S |
 | — | Native iPhone and watch app | Deferred 2026-12-21: no paid Apple account, and a rebuild every 7 days is not workable; route kept in the gap-ideas plan §N | L–XL |
 | Parallel | Evidence track | Register updates from SBS, MF and the study triage | ongoing |
@@ -590,18 +590,23 @@ Grouped by when they are needed. The M3d questions were answered on
 
 29. Ask VUT whether it has an Apple Developer team under the education fee
     waiver (the only free route to a native app without weekly re-signing)?
+    *Not now (2026-12-21).* Kuba does not want a yearly fee. The paid program
+    is 99 USD a year with no one-time option, and TestFlight builds expire
+    after 90 days; Kuba would reconsider only a one-time cost.
 30. *Decided 2026-12-21:* Web Push, as M3p (D35).
 31. *Decided 2026-12-21:* timeline notes in M3g, with the automatic
     categories as proposed (D35).
 32. *Decided 2026-12-21:* pain log in M3f, body areas as proposed (D35).
 33. Benchmark tests: which tests, and how often? (Before M3f.)
-34. Occasional measurements (adopted, D35): in M3g or later?
+34. *Decided 2026-12-21:* occasional measurements are their own small commit
+    group after M3h, not part of M3g (D35).
 35. *Decided 2026-12-21:* spike food-text parsing on the desktop after M3d.
 36. Analysis export (adopted, D35): which columns? Proposed: weight trend,
     intake, protein, sRPE load, sleep, daylight minutes, caffeine at bedtime,
     pain, flags, annotation categories.
 37. Sharing with friends: when? (Then accounts on the Pi and an app lock.)
-38. Watch quick logs: which three or four go on the Action button menu?
-    (Before the M3g spike.)
-39. Which workout type to start in Apple's Workout app for climbing?
+38. *Decided 2026-12-21:* the Action button menu has a favourite drink with
+    its time, "supplement taken" and "climbing session started".
+39. *Decided 2026-12-21:* use a climbing type in Apple's Workout app if it
+    offers one, otherwise *Other*; the M3g spike checks which.
 
