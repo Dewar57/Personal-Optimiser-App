@@ -6,7 +6,7 @@ import {
   NUTRITION_TARGETS_DEFAULT_CONFIG,
   trendWeightConfidence,
   type NutritionTargetsInput,
-} from './targets-v4.ts';
+} from './targets-v5.ts';
 
 const cfg = NUTRITION_TARGETS_DEFAULT_CONFIG;
 const base: NutritionTargetsInput = {
@@ -19,14 +19,14 @@ const base: NutritionTargetsInput = {
   today: '2026-12-20',
 };
 
-describe('calculateNutritionTargets (nutrition-targets-v4)', () => {
+describe('calculateNutritionTargets (nutrition-targets-v5)', () => {
   it('computes protein, fat and carb ranges from the legacy split at 1.6 and 2.0 g/kg', () => {
     const t = calculateNutritionTargets(base, cfg);
     // 1.6 g/kg: p 128, f 64 (0.8 g/kg training day), c (2100 − 512 − 576) / 4 = 253
     // 2.0 g/kg: p 160, f 64, c (2100 − 640 − 576) / 4 = 221
     expect(t.proteinG).toMatchObject({ value: 128, range: [128, 160], rangeKind: 'target', evidence: 'moderate' });
     expect(t.fatG).toMatchObject({ value: 64, range: [64, 64], evidence: 'low' });
-    expect(t.carbsG).toMatchObject({ value: 253, range: [221, 253], evidence: 'low' });
+    expect(t.carbsG).toMatchObject({ value: 253, range: [221, 253], evidence: 'unknown' });
   });
 
   it('matches legacy calculateMacros at each end of the protein range', () => {
@@ -88,7 +88,7 @@ describe('calculateNutritionTargets (nutrition-targets-v4)', () => {
     const t = calculateNutritionTargets(base, cfg);
     for (const estimate of [t.proteinG, t.fatG, t.carbsG, t.fibreG, t.waterL]) {
       expect(estimate.quality).toBe('assumed');
-      expect(estimate.algorithmVersion).toBe('nutrition-targets-v4');
+      expect(estimate.algorithmVersion).toBe('nutrition-targets-v5');
       expect(estimate.basis.length).toBeGreaterThan(0);
     }
   });
@@ -132,14 +132,14 @@ describe('calculateNutritionTargets (nutrition-targets-v4)', () => {
   });
 });
 
-describe('evidence and confidence of targets (nutrition-targets-v4, Q2)', () => {
+describe('evidence and confidence of targets (nutrition-targets-v5, Q2)', () => {
   const all = (t: ReturnType<typeof calculateNutritionTargets>) => [t.proteinG, t.fatG, t.carbsG, t.fibreG, t.waterL];
 
   it('evidence comes from the rule, whatever the inputs', () => {
     for (const tdeeConfidence of ['low', 'moderate'] as const) {
       for (const lastWeighInDate of ['2026-12-20', '2026-11-01']) {
         const t = calculateNutritionTargets({ ...base, tdeeConfidence, lastWeighInDate }, cfg);
-        expect(all(t).map((e) => e.evidence)).toEqual(['moderate', 'low', 'low', 'moderate', 'low']);
+        expect(all(t).map((e) => e.evidence)).toEqual(['moderate', 'low', 'unknown', 'moderate', 'low']);
       }
     }
   });

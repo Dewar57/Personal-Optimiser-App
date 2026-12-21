@@ -32,6 +32,7 @@ used only to find studies and are cited in the registers.
 | Starting estimate | Mifflin–St Jeor ± 10 % before weight data exist | moderate |
 | Goal rates | Cut about 0.5–1 %/wk (default near 0.7); bulk 0.25–0.5 %/wk | low |
 | Fat floor | 0.8 g/kg minimum: nutritional constraint, no hormone claim. Day-type values (0.8, 1.0, 1.2 g/kg): Trenda defaults, conventions | low (0.8 g/kg minimum); unknown (day-type values, convention) |
+| Carbohydrate target | Remainder of the kcal target after protein and fat (D13); the EFSA carbohydrate range is not used | unknown (convention) |
 | Fibre | 14 g/1000 kcal; EFSA reference 25 g/day | moderate |
 | Water | 35–45 ml/kg target (convention); EFSA reference 2.5 L/day men, 2.0 L/day women, total water | low (target); moderate (reference) |
 | Glycaemic index | No rule | low |

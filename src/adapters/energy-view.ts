@@ -1,5 +1,5 @@
 // Builds everything the Energy screen shows, so components only render.
-// DayLogs + settings → legacy-ewma-v0 → targets → nutrition-targets-v4,
+// DayLogs + settings → legacy-ewma-v0 → targets → nutrition-targets-v5,
 // plus the weekly table and data coverage.
 import { calculateTargets, type CalFloorWarning } from '../engines/energy/legacy-ewma-v0/calculateTargets.ts';
 import { LEGACY_ALGORITHM_VERSION, LEGACY_DEFAULT_CONFIG } from '../engines/energy/legacy-ewma-v0/config.ts';
@@ -10,7 +10,7 @@ import {
   calculateNutritionTargets,
   NUTRITION_TARGETS_DEFAULT_CONFIG,
   type NutritionTargets,
-} from '../engines/nutrition/targets-v4.ts';
+} from '../engines/nutrition/targets-v5.ts';
 import { coverage, type Coverage } from '../engines/quality/coverage.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
 import type { EnergySettings } from '../storage/schema/settings.ts';
