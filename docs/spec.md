@@ -246,7 +246,10 @@ The food log (M3d, D32) adds Dexie schema v5: tables `foods`, `foodEntries`
 and `foodDays`, and a settings document `food`. Zod models in
 `src/storage/schema/food.ts`; owner's answers Q12–Q15 in
 `docs/plans/2026-12-18-m3d.md` §11. Backup version 4 holds them, every food
-included (seeded `fdc-…` ones too); versions 1–3 still import.
+included (seeded `fdc-…` ones too); versions 1–3 still import. Schema v6
+(D33) adds optional `caffeineMg` and `alcoholG` to foods and entries, with no
+data step and no backup format change; absent or `null` means not known, 0 is
+a stated zero.
 
 ```ts
 type FoodSource = 'label'|'own'|'fdc'|'ndb'|'off'|'recipe';  // 'recipe': computed from ingredients (Q13)
@@ -256,6 +259,7 @@ interface Nutrients {                  // per 100 g, or per 100 ml for a '100ml'
   kcal: number;                        // required
   proteinG: number|null; fatG: number|null; carbsG: number|null; fibreG: number|null;  // missing = null (Q12)
   sugarsG?: number|null; saturatedFatG?: number|null; saltG?: number|null;
+  caffeineMg?: number|null; alcoholG?: number|null;  // D33
 }
 
 interface Food {                       // a food or a recipe
@@ -284,7 +288,8 @@ interface FoodEntry {                  // one logged item; a nutrient snapshot, 
   name: string;                        // snapshot
   amount: number|null; unit: AmountUnit|null;
   portion: 'weighed'|'serving'|'guess'|null;  // null, with food and amount, for a quick add (Q15)
-  nutrients: { kcal: number; proteinG: number|null; fatG: number|null; carbsG: number|null; fibreG: number|null };
+  nutrients: { kcal: number; proteinG: number|null; fatG: number|null; carbsG: number|null; fibreG: number|null;
+               caffeineMg?: number|null; alcoholG?: number|null };  // for the amount, not per 100
   quality: DataQuality;                // at most the source's and the portion's cap; a quick add is 'assumed'
   source: FoodSource|'quick-add';
   foodRevision?: number;               // required unless quick add

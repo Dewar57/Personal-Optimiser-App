@@ -104,4 +104,40 @@ export const quickAdd: FoodEntry = {
   schemaVersion: 1,
 };
 
+/** A caffeinated drink typed from a label, with a stated zero for alcohol (D33). */
+export const energyDrink: Food = {
+  id: 'energy-drink-1',
+  kind: 'food',
+  name: 'Energetický nápoj',
+  basis: '100ml',
+  nutrients: { kcal: 45, proteinG: 0, fatG: 0, carbsG: 11, fibreG: null, caffeineMg: 30, alcoholG: 0 },
+  servings: [{ label: '1 plechovka', amount: 250, unit: 'ml' }],
+  source: 'label',
+  quality: 'measured',
+  favourite: false,
+  archived: false,
+  revision: 1,
+  createdAt: STAMP,
+  updatedAt: STAMP,
+  schemaVersion: 1,
+};
+
+export const energyDrinkEntry: FoodEntry = {
+  id: 'entry-energy-drink',
+  date: '2026-12-20',
+  timeZone: 'Europe/Prague',
+  time: '14:10',
+  meal: 'snacks',
+  foodId: energyDrink.id,
+  name: energyDrink.name,
+  amount: 250,
+  unit: 'ml',
+  portion: 'serving',
+  nutrients: { kcal: 112.5, proteinG: 0, fatG: 0, carbsG: 27.5, fibreG: null, caffeineMg: 75, alcoholG: 0 },
+  quality: 'estimated',
+  source: 'label',
+  foodRevision: 1,
+  schemaVersion: 1,
+};
+
 export const incompleteDay: FoodDay = { date: '2026-12-19', status: 'incomplete', schemaVersion: 1 };

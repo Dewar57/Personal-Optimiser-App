@@ -9,6 +9,8 @@ export const BACKUP_FORMAT = 'poe-backup';
  * 2 adds the strength tables (M3b); 3 adds routines and strength settings
  * (M3c); 4 adds the food tables and food settings (M3d). Versions 1 to 3 are
  * still read. The workout draft is never backed up (M3c Q5).
+ * Caffeine and alcohol per food (Dexie schema 6, D33) are optional fields, so
+ * the format stays 4; `dbSchemaVersion` makes an older app refuse the file.
  */
 export const BACKUP_VERSION = 4;
 
