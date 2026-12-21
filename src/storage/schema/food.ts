@@ -4,7 +4,9 @@
 // by portion are app conventions (`docs/evidence/nutrition.md`, Conventions:
 // food log).
 import { z } from 'zod';
-import type { DataQuality } from '../../types/quality.ts';
+import { isValidEan } from '../../engines/nutrition/foodMath.ts';
+import { AMOUNT_UNITS, BASIS_UNIT, NUTRIENT_BASES } from '../../types/food.ts';
+import { lowerQuality, QUALITY_RANK, type DataQuality } from '../../types/quality.ts';
 import { boundedNumber, IsoDateSchema, LocalTimeSchema, TimeZoneSchema } from './primitives.ts';
 import { DataQualitySchema } from './reading.ts';
 import { RecordIdSchema } from './strength.ts';
@@ -42,11 +44,6 @@ export const PORTION_QUALITY_CAP: Readonly<Record<Portion, DataQuality>> = {
   guess: 'assumed',
 };
 
-const QUALITY_RANK: Readonly<Record<DataQuality, number>> = { assumed: 0, estimated: 1, measured: 2 };
-
-/** The lower of two qualities. */
-export const lowerQuality = (a: DataQuality, b: DataQuality): DataQuality => (QUALITY_RANK[a] <= QUALITY_RANK[b] ? a : b);
-
 const atMost = (quality: DataQuality, cap: DataQuality): boolean => QUALITY_RANK[quality] <= QUALITY_RANK[cap];
 
 /** Highest quality per source, as one value. */
@@ -55,39 +52,14 @@ const sourceCap = (source: FoodSource): DataQuality =>
 
 // ---- Barcode -------------------------------------------------------------------
 
-/**
- * GS1 check digit of an EAN-8, UPC-A (12 digits) or EAN-13 code: weights 3 and
- * 1 alternate from the rightmost data digit. Validation only; lookups and the
- * scanner come later (plan §3 `isValidEan`, commit 4).
- */
-export function hasValidGtinCheckDigit(code: string): boolean {
-  if (!/^(\d{8}|\d{12}|\d{13})$/.test(code)) return false;
-  const digits = code.split('').map(Number); // digits only, checked above
-  const check = digits.pop();
-  let sum = 0;
-  digits.reverse().forEach((d, i) => {
-    sum += d * (i % 2 === 0 ? 3 : 1);
-  });
-  return (10 - (sum % 10)) % 10 === check;
-}
-
 export const BarcodeSchema = z
   .string()
   .regex(/^(\d{8}|\d{12}|\d{13})$/, { error: 'expected 8, 12 or 13 digits', abort: true })
-  .refine(hasValidGtinCheckDigit, 'check digit does not match');
+  .refine(isValidEan, 'check digit does not match');
 
 // ---- Nutrients -------------------------------------------------------------------
 
-/** What `nutrients` and serving amounts refer to (Q14). Recipes are per 100 g. */
-export const NUTRIENT_BASES = ['100g', '100ml'] as const;
-export type NutrientBasis = (typeof NUTRIENT_BASES)[number];
-
-/** Unit of an amount: grams or millilitres (Q14). */
-export const AMOUNT_UNITS = ['g', 'ml'] as const;
-export type AmountUnit = (typeof AMOUNT_UNITS)[number];
 export const AmountUnitSchema = z.enum(AMOUNT_UNITS);
-
-export const BASIS_UNIT: Readonly<Record<NutrientBasis, AmountUnit>> = { '100g': 'g', '100ml': 'ml' };
 
 /** Validation slack for label rounding: a subset (sugars, saturates) may exceed its total by this much. A convention, not a cited figure. */
 export const ROUNDING_SLACK_G = 1;

@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
   isPresent,
+  lowerQuality,
   MISSING,
   type Confidence,
   type Estimate,
@@ -22,6 +23,14 @@ describe('Reading', () => {
     const present = readings.filter(isPresent);
     expect(present.map((r) => r.quality)).toEqual(['measured']);
     expectTypeOf(present[0]?.value).toEqualTypeOf<number | undefined>();
+  });
+});
+
+describe('lowerQuality', () => {
+  it('returns the weaker of two qualities', () => {
+    expect(lowerQuality('measured', 'estimated')).toBe('estimated');
+    expect(lowerQuality('assumed', 'measured')).toBe('assumed');
+    expect(lowerQuality('estimated', 'estimated')).toBe('estimated');
   });
 });
 

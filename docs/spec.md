@@ -154,7 +154,7 @@ list with D35 (2026-12-21): Web Push from the owner's server, milestone M3p.
 type DataQuality = 'measured' | 'estimated' | 'assumed';
 type Confidence = 'high' | 'moderate' | 'low' | 'unknown';     // of a personal estimate
 type EvidenceLevel = 'high' | 'moderate' | 'low' | 'unknown';  // of a rule (D26, AGENTS rule 7)
-type Source = 'manual' | 'csv-import' | 'apple-health' | 'imputed' | 'missing' | 'default';
+type Source = 'manual' | 'csv-import' | 'apple-health' | 'food-log' | 'imputed' | 'missing' | 'default';  // 'food-log': computed from food entries, never stored
 
 // Missing data has no quality: if there is nothing, there is nothing to qualify.
 type Reading<T> =

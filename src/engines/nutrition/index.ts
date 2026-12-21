@@ -8,3 +8,4 @@ export {
   type NutritionTargetsConfig,
   type NutritionTargetsInput,
 } from './targets-v6.ts';
+export * from './foodMath.ts';
