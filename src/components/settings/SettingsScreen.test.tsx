@@ -73,6 +73,24 @@ describe('SettingsScreen', () => {
     });
   });
 
+  it('labels the fat values as conventions and notes a value below the 0.8 g/kg minimum', async () => {
+    const { user } = await setup();
+    await user.click(screen.getByText(/Advanced energy settings/));
+    expect(screen.queryByText(/Fat minimum/)).toBeNull();
+    expect(screen.getAllByText(/Trenda default \(convention\)\. The 0\.8 g\/kg minimum is a nutritional constraint/)).toHaveLength(4);
+    const field = screen.getByRole('textbox', { name: /Fat, bulk, rest day/ });
+    const belowNote = () => screen.queryByText(/Below the 0\.8 g\/kg nutritional minimum/);
+    expect(belowNote()).toBeNull();
+    await user.type(field, '0.79');
+    expect(belowNote()).toBeTruthy();
+    await user.clear(field);
+    await user.type(field, '0.8');
+    expect(belowNote()).toBeNull();
+    await user.clear(field);
+    await user.type(field, '1.1');
+    expect(belowNote()).toBeNull();
+  });
+
   it('reports invalid input without saving', async () => {
     const { repo, user } = await setup();
     const high = screen.getByRole('textbox', { name: 'to' });

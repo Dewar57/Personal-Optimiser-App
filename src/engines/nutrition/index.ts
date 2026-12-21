@@ -7,4 +7,4 @@ export {
   type NutritionTargets,
   type NutritionTargetsConfig,
   type NutritionTargetsInput,
-} from './targets-v2.ts';
+} from './targets-v3.ts';
