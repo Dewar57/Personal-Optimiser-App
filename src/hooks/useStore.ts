@@ -27,6 +27,11 @@ export function useFoodLog(db: PoeDb = getDb()): LiveResult<{ entries: FoodEntry
   }, `foodLog:${db.name}`);
 }
 
+/** All foods and recipes, archived included, kept live. */
+export function useFoods(db: PoeDb = getDb()): LiveResult<Food[]> {
+  return useLiveQuery(() => createFoodRepo(db).all(), `foods:${db.name}`);
+}
+
 /** One food or recipe, or null when it is not in the library. */
 export function useFood(id: string, db: PoeDb = getDb()): LiveResult<Food | null> {
   return useLiveQuery(async () => (await createFoodRepo(db).get(id)) ?? null, `food:${db.name}:${id}`);

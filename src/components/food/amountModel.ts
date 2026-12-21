@@ -18,6 +18,7 @@ import { toIssues } from '../../storage/validation.ts';
 import { BASIS_UNIT, type AmountUnit } from '../../types/food.ts';
 import { lowerQuality, type DataQuality } from '../../types/quality.ts';
 import { parseDecimal } from '../log/parseNumber.ts';
+import type { EntryResult } from './useEntryForm.ts';
 
 /** An entry of a food, so not a quick add. */
 export type FoodAmountEntry = FoodEntry & {
@@ -135,14 +136,15 @@ export function lastEntryOf(entries: readonly FoodEntry[], foodId: string, unit:
 
 /**
  * The form of a new entry: the last amount, counted the way it was last time
- * (Q38), or empty. `time` is the current clock time, or null on a past day (Q39).
+ * (Q38), or empty. `time` is the current clock time, or null on a past day
+ * (Q39); `meal` the pick of the add screen, or null to follow the time (Q40).
  */
-export function newAmountForm(item: AmountItem, last: FoodAmountEntry | null, time: string | null): AmountForm {
+export function newAmountForm(item: AmountItem, last: FoodAmountEntry | null, time: string | null, meal: string | null = null): AmountForm {
   const amount =
     last === null
       ? { amount: '', byServing: false, servingLabel: null, estimated: false }
       : amountFieldsOf(last, item.servings);
-  return { ...amount, time: time ?? '', meal: null };
+  return { ...amount, time: time ?? '', meal };
 }
 
 /** The form of a logged entry, filled in (Q35). */
@@ -191,9 +193,7 @@ export function amountPreview(item: AmountItem, form: AmountForm): AmountPreview
   return nutrients && { nutrients, quality: lowerQuality(item.foodQuality, PORTION_QUALITY_CAP[portionOf(form)]) };
 }
 
-export type AmountResult = { ok: true; entry: FoodEntry } | { ok: false; errors: string[] };
-
-export function buildAmountEntry(item: AmountItem, form: AmountForm, settings: FoodSettings): AmountResult {
+export function buildAmountEntry(item: AmountItem, form: AmountForm, settings: FoodSettings): EntryResult {
   const preview = amountPreview(item, form);
   if (preview === null) {
     return { ok: false, errors: [`Enter an amount above 0 and up to ${MAX_AMOUNT} ${item.base.unit}.`] };
