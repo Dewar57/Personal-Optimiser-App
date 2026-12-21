@@ -1,7 +1,8 @@
 # Roadmap (proposal)
 
 Status: **proposal, 2026-12-17; owner decisions of 2026-12-18 and
-2026-12-19 recorded** (spec D28–D32, see *Decided* below). Built from the market and literature research in
+2026-12-19 recorded** (spec D28–D32, see *Decided* below); owner feedback of
+2026-12-21 recorded (spec D33, new milestone **M3g**). Built from the market and literature research in
 `docs/research/` (plan: `docs/plans/2026-12-17-market-research.md`). It
 follows `docs/spec.md`. Milestones M3d–M7 and the 1.1+ list are the
 spec's; this file adds what the research suggests for each, and two new
@@ -57,7 +58,14 @@ Done (2026-12-21): the review fixes, `docs/plans/2026-12-20-review-fixes.md`
   each, and the unread or unverified sources in its §9 (evidence track).
 
 Next: M3d, the food log (`docs/plans/2026-12-18-m3d.md`, approved
-2026-12-19).
+2026-12-19), with an extra commit 2a (caffeine and alcohol per food, D33)
+before commit 3.
+
+Feedback from daily use (2026-12-21, `docs/plans/2026-12-21-owner-feedback.md`,
+spec D33): the Log tab keeps only what Kuba measures himself; training,
+sleep, caffeine and intake move to their own sources; body measurements, a
+supplement log and the Trenda import removal go into a new milestone M3g
+after M3d.
 
 ## Overview
 
@@ -65,22 +73,24 @@ Next: M3d, the food log (`docs/plans/2026-12-18-m3d.md`, approved
 | --- | --- | --- | --- |
 | 1 | M3s (D28) | Self-hosted sync on Kuba's Pi | L |
 | 2 | M3d (D32) | Food log | L |
-| 3 | M3e (D29) | Logger additions: holds, body weight as load, plate and warm-up calculators, body map | M |
-| 4 | M3f (D30) | Climbing: sessions, logbook, progress views | L |
+| 3 | M3g (D33) | Log refit: Shortcuts spike for sleep and weight, derived training day, body measurements, drinks, supplement log, Trenda import removed | M |
+| 4 | M3e (D29) | Logger additions: holds, body weight as load, plate and warm-up calculators, body map | M |
+| 5 | M3f (D30) | Climbing: sessions, logbook, progress views | L |
 | — | Recipe import | Paste, then link import through the Pi server; strategy agreed 2026-12-19, placement open **[decision]** | M |
-| — | Body measurements and goals | Tape measurements per site; goals with a direction and a start value; time to goal as a date range; placement open **[decision]** | M |
-| 5 | M4 | Circadian engine | L |
-| 6 | M5 | Timeline and Today view | L |
-| 7 | M6 | Energy v1 | L |
-| 8 | M7 | Live use (3–4 weeks) | — |
-| 9 | 1.1 | Strength planning and analytics, Apple Health import, recovery view, … | XL |
-| 10 | 1.2 | Meal planner and grocery list | L |
+| — | Body measurements and goals | Tape measurements per site go into M3g (D33); goals with a direction and a start value and time to goal as a date range: placement open **[decision]** | M |
+| 6 | M4 | Circadian engine | L |
+| 7 | M5 | Timeline and Today view | L |
+| 8 | M6 | Energy v1 | L |
+| 9 | M7 | Live use (3–4 weeks) | — |
+| 10 | 1.1 | Strength planning and analytics, Apple Health import, recovery view, … | XL |
+| 11 | 1.2 | Meal planner and grocery list | L |
 | Parallel | Evidence track | Register updates from SBS, MF and the study triage | ongoing |
 | Parallel | Content track | Exercise technique notes, glossary | ongoing |
 
 Order set by Kuba: M3s first (sync plan `docs/plans/2026-12-19-m3s-sync.md`,
 "before M3d"), then M3d (plan `docs/plans/2026-12-18-m3d.md`, approved
-2026-12-19). The order of M3e and M3f after them is still open
+2026-12-19), then M3g (D33, 2026-12-21). The order of M3e and M3f after
+them is still open
 **[decision]**.
 
 ## M3s — Self-hosted sync (D28, done 2026-12-20)
@@ -131,6 +141,29 @@ Spec: D25, D31, D32, §7 M3d. Kuba's answers are in the plan's §11. Research in
   - After a scan: ingredients, allergens and traces from Open Food Facts as facts, no scores.
 - **Not in M3d:** AI photo logging (needs an outside service, D2); recipe import (proposal in `research/recipe-import.md`: paste first, then links fetched by the Pi server).
 
+## M3g — Log refit (D33, decided 2026-12-21)
+
+From Kuba's feedback after a few days of use; details and answers in
+`docs/plans/2026-12-21-owner-feedback.md` (§9 decisions, §10 commits). Its
+own plan comes first. In short:
+
+1. Shortcuts spike on Kuba's iPhone: sleep and weight from Apple Health
+   (AutoSleep, later a smart scale) posted to an inbox on the Pi, pulled and
+   validated by the app.
+2. Inbox import if the spike passes.
+3. Training day derived from Train, with a manual override for a planned
+   session; the Log tab's session fields go.
+4. Body measurements: waist, upper arm, forearm, thigh, calf, chest,
+   shoulders; how-to and frequency notes labelled as conventions.
+5. Alcohol from drinks in the food log, in grams, replacing units.
+6. Supplement log (D16: no efficacy claims).
+7. Sleep, caffeine and intake under a collapsed manual fallback until their
+   replacements work.
+8. Trenda import removed from the Data tab; the CSV export stays.
+
+The caffeine and alcohol fields per food are M3d commit 2a, while the food
+tables are still empty.
+
 ## M3e — Logger additions (D29, approved 2026-12-18)
 
 Small, high-value items from the app review. Most are pure functions in
@@ -179,6 +212,10 @@ Climbing is Kuba's main sport. Design inputs from
    approximate and shown as such; charts are conventions, not physiology.
 5. **Hangboard and finger training** via the M3e timed sets (hang time +
    added or assisting load), so they share the hold model.
+5b. **Activity sessions for other sports** (D33): swimming, running,
+   cycling and others as a Train session (sport, start, duration, session
+   RPE, optional distance), counted in sRPE load and the training-day
+   derivation, built next to climbing sessions.
 6. **TopLogger**: no sync; Kuba uses it on its own. TopLogger has no
    user export or public API (checked 2026-12-18). It does push sessions to
    Strava automatically, so history could come in through a Strava account
@@ -350,6 +387,7 @@ From the review-fixes plan §7; each comes back only when its condition is met:
 | Sync (2026-12-19) | Own PocketBase server on the Pi over Tailscale; M3s before M3d | spec D28, `plans/2026-12-19-m3s-sync.md` |
 | Food log (2026-12-19) | Times and meals; complete unless marked; Czech names with optional English; snapshots; USDA starter set, NutriDatabáze local import, Open Food Facts barcode lookup with product facts; `zxing-wasm` approved | spec D32, `plans/2026-12-18-m3d.md` §11 |
 | Logger, from Ben Galper's programs (2026-12-19) | Multi-week programs in M3e; forearms split into flexors and extensors | spec D29 (amended) |
+| Log refit (2026-12-21) | Log keeps self-measured values; training day derived from Train with an override; sleep and weight via a Shortcuts inbox (spike); caffeine and alcohol from foods; drinks, not units; measurement sites; supplement log; Trenda import removed; new milestone M3g | spec D33, `plans/2026-12-21-owner-feedback.md` |
 | Recipe import strategy (2026-12-19) | Paste first, then links fetched by the Pi; Cook4Me only as manual-mode steps | `research/recipe-import.md` |
 
 ## Open decisions for Kuba
@@ -359,7 +397,7 @@ Grouped by when they are needed. The M3d questions were answered on
 
 **Before M3e and M3f**
 
-1. Order of M3e and M3f after M3s and M3d.
+1. Order of M3e and M3f after M3s, M3d and M3g.
 2. Gym bar and plate set for the plate calculator; a warm-up scheme preference?
 3. Which calisthenics skills are you training (for progression chains, 1.1)?
 4. Climbing: which grade scales do your gyms use (Font, V, colour circuits)? Boulder only, or also rope?
@@ -398,8 +436,9 @@ Grouped by when they are needed. The M3d questions were answered on
 
 **From the Hevy posts and Kuba's ideas (2026-12-19)**
 
-23. Body measurements and goals: which sites, and when (with M3e, its own
-    milestone, or 1.1)?
+23. *Answered 2026-12-21 (D33):* sites are waist, upper arm, forearm,
+    thigh, calf, chest and shoulders, in M3g. Still open: where goals per
+    site go.
 24. *Decided 2026-12-19:* logging conventions as proposed, with the bar
     included for barbells (`research/apps/hevy-community.md` §4). Still
     open: plate-loaded machines (recommended: plates only).
