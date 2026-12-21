@@ -254,7 +254,10 @@ data step and no backup format change; absent or `null` means not known, 0 is
 a stated zero. Schema v7 marks the food tables joining sync (D28), with no
 table change; a food that entries or recipes use is archived when another
 device deletes it. Schema v8 adds an optional `note` to foods, with no data
-step (M3d Q45).
+step (M3d Q45). Schema v9 lets a recipe's `rawTotalG` be `null` (not known: a
+drink in ml without a density), only with a cooked weight, with no data step
+(M3d Q52). Saving a food recomputes the recipes that use it; logged entries
+stay as they are (M3d Q49).
 
 ```ts
 type FoodSource = 'label'|'own'|'fdc'|'ndb'|'off'|'recipe';  // 'recipe': computed from ingredients (Q13)
@@ -281,7 +284,7 @@ interface Food {                       // a food or a recipe
   ediblePortion?: number|null;         // 0–1, NutriDatabáze
   facts?: { ingredientsText: string|null; allergens: string[]; traces: string[]; source: 'off'; retrievedOn: string };
   note?: string;                       // owner's own words, e.g. where an estimate comes from
-  recipe?: { ingredients: { foodId: string; amount: number; unit: AmountUnit }[]; rawTotalG: number; cookedYieldG?: number };
+  recipe?: { ingredients: { foodId: string; amount: number; unit: AmountUnit }[]; rawTotalG: number|null; cookedYieldG?: number };  // rawTotalG null = not known (Q52); foods only (Q50)
   favourite: boolean; archived: boolean;
   revision: number;                    // bumped on every edit; entries keep the one they copied
   createdAt: string; updatedAt: string; schemaVersion: number;

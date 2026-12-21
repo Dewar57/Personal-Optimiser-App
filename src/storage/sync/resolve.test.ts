@@ -169,6 +169,31 @@ describe('keepVersion: foods', () => {
   });
 });
 
+describe('keepVersion: a food used by a recipe (M3d Q49)', () => {
+  const conflict = { table: 'foods', key: labelMilk.id, kept: 'remote', reason: 'concurrentEdit', detectedAt: 1, resolvedAt: null } as const;
+
+  it('recomputes the recipe from the version kept', async () => {
+    const { db } = testDb();
+    await db.foods.bulkAdd([fdcOats, labelMilk, porridge]);
+    const local = { ...labelMilk, nutrients: { ...labelMilk.nutrients, kcal: 60 } };
+    await db.syncConflicts.put({ id: 'a', local, remote: labelMilk, ...conflict });
+    expect(await keepVersion(db, 'a', 'local')).toEqual({ ok: true });
+    const recipe = await db.foods.get(porridge.id);
+    expect(recipe?.revision).toBe(2);
+    expect(recipe?.nutrients.kcal).toBeCloseTo((379 * 0.8 + 60 * 2.5) / 3.6, 5);
+  });
+
+  it('refuses a version that the recipe cannot take, writing nothing', async () => {
+    const { db } = testDb();
+    const dense = { ...porridge, recipe: { ingredients: [{ foodId: labelMilk.id, amount: 1000, unit: 'ml' as const }], rawTotalG: 1030, cookedYieldG: 100 } };
+    await db.foods.bulkAdd([labelMilk, dense]);
+    const local = { ...labelMilk, nutrients: { ...labelMilk.nutrients, kcal: 95 } };
+    await db.syncConflicts.put({ id: 'a', local, remote: labelMilk, ...conflict });
+    expect(await keepVersion(db, 'a', 'local')).toMatchObject({ ok: false, message: expect.stringContaining('the recipe Ovesná kaše cannot take') as string });
+    expect(await db.foods.get(labelMilk.id)).toEqual(labelMilk);
+  });
+});
+
 describe('dismissConflict', () => {
   it('closes it and changes no data', async () => {
     const { db, ctx } = testDb();

@@ -139,15 +139,26 @@ export const RecipeIngredientSchema = z.strictObject({
   unit: AmountUnitSchema,
 });
 
-export const RecipeSchema = z.strictObject({
-  ingredients: z.array(RecipeIngredientSchema).min(1, 'a recipe needs an ingredient').max(100),
-  /** Raw weight of all ingredients, g. */
-  rawTotalG: boundedNumber(0, 50000, 'g').refine((v) => v > 0, 'must be more than 0'),
-  /** Weight of the cooked dish, g; absent means the raw total (plan §3). */
-  cookedYieldG: boundedNumber(0, 50000, 'g').refine((v) => v > 0, 'must be more than 0').optional(),
-});
+const dishG = boundedNumber(0, 50000, 'g').refine((v) => v > 0, 'must be more than 0');
+
+export const RecipeSchema = z
+  .strictObject({
+    ingredients: z.array(RecipeIngredientSchema).min(1, 'a recipe needs an ingredient').max(100),
+    /** Raw weight of all ingredients, g; `null` = not known: a drink in ml without a density (Q27, Q52). */
+    rawTotalG: dishG.nullable(),
+    /** Weight of the cooked dish, g; absent means the raw total (plan §3). */
+    cookedYieldG: dishG.optional(),
+  })
+  .refine((r) => r.rawTotalG !== null || r.cookedYieldG !== undefined, {
+    error: 'needs the raw total or the cooked weight',
+    path: ['rawTotalG'],
+  });
+export type Recipe = z.infer<typeof RecipeSchema>;
 
 const nonEmpty = (max: number) => z.string().trim().min(1).max(max);
+
+/** Bounds of a food's density, g/ml (a typo guard, not a cited figure). */
+export const DENSITY_BOUNDS_G_PER_ML = { min: 0.3, max: 2.5 } as const;
 
 export const FoodSchema = z
   .strictObject({
@@ -162,7 +173,7 @@ export const FoodSchema = z
     basis: z.enum(NUTRIENT_BASES),
     nutrients: NutrientsSchema,
     /** g/ml, for a `100ml` food used by weight (e.g. in a recipe); `null` = not known (Q14). */
-    densityGPerMl: boundedNumber(0.3, 2.5, 'g/ml').nullable().optional(),
+    densityGPerMl: boundedNumber(DENSITY_BOUNDS_G_PER_ML.min, DENSITY_BOUNDS_G_PER_ML.max, 'g/ml').nullable().optional(),
     servings: z.array(ServingSchema).max(20),
     source: FoodSourceSchema,
     quality: DataQualitySchema,

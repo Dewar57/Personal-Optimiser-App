@@ -247,6 +247,13 @@ describe('FoodSchema', () => {
     expect(paths(FoodSchema.safeParse(self))).toEqual(['recipe']);
   });
 
+  it('takes a recipe without a raw total only with a cooked weight (Q52)', () => {
+    const unweighed = { ...recipe, recipe: { ...recipe.recipe, rawTotalG: null } };
+    expect(FoodSchema.safeParse(unweighed).success).toBe(true);
+    const none = { ...recipe, recipe: { ingredients: recipe.recipe?.ingredients, rawTotalG: null } };
+    expect(paths(FoodSchema.safeParse(none))).toEqual(['recipe.rawTotalG']);
+  });
+
   it('keeps recipes and foods apart (Q13)', () => {
     expect(paths(FoodSchema.safeParse({ ...recipe, recipe: undefined }))).toEqual(['recipe']);
     expect(paths(FoodSchema.safeParse({ ...labelFood, recipe: recipe.recipe }))).toEqual(['recipe']);

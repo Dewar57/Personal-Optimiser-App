@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { energyDrink, energyDrinkEntry, fdcOats, labelMilk, milkEntry, quickAdd } from '../../test/foodFixtures.ts';
 import { MISSING } from '../../types/quality.ts';
 import {
+  alcoholGFromPercentVol,
   atwaterKcal,
   caffeineDoses,
   checkLabelKcal,
@@ -153,6 +154,16 @@ describe('recipeNutrients', () => {
     expect(r.nutrients.kcal).toBeCloseTo((350 + 90) / 2.5, 10);
   });
 
+  it('takes a weighed raw total when the ingredients do not give one (Q27)', () => {
+    const list: RecipeIngredientInput[] = [g('rice', 100), { foodId: energyDrink.id, amount: 200, unit: 'ml' }];
+    const r = ok(recipeNutrients(list, [rice, energyDrink], undefined, 310));
+    expect(r.rawTotalG).toBe(310);
+    expect(r.nutrients.kcal).toBeCloseTo((440 / 310) * 100, 10);
+    // The cooked yield still wins, and ingredients that all have a weight are summed.
+    expect(ok(recipeNutrients(list, [rice, energyDrink], 250, 310)).nutrients.kcal).toBeCloseTo(440 / 2.5, 10);
+    expect(ok(recipeNutrients([g('rice', 100)], [rice], undefined, 310)).rawTotalG).toBe(100);
+  });
+
   it('gives a reason instead of numbers when it cannot be computed', () => {
     const none = (list: RecipeIngredientInput[], yieldG?: number) => recipeNutrients(list, [rice, energyDrink], yieldG);
     expect(none([], 500)).toEqual({ nutrients: null, reason: 'noIngredients', foodIds: [] });
@@ -224,6 +235,14 @@ describe('caffeineDoses', () => {
       { time: '14:10', caffeineMg: { value: 75, quality: 'measured', source: 'food-log' } },
       { time: null, caffeineMg: { value: 40, quality: 'measured', source: 'food-log' } },
     ]);
+  });
+});
+
+describe('alcoholGFromPercentVol', () => {
+  it('turns % vol into grams per 100 ml with the density of ethanol (Q51)', () => {
+    expect(alcoholGFromPercentVol(5)).toBeCloseTo(3.945, 10);
+    expect(alcoholGFromPercentVol(0)).toBe(0);
+    expect(alcoholGFromPercentVol(100)).toBeCloseTo(78.9, 10);
   });
 });
 

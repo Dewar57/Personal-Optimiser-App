@@ -6,7 +6,7 @@ import { fdcOats, labelMilk, milkEntry, porridge, quickAdd } from '../../test/fo
 import { ValidationError } from '../validation.ts';
 import { createFoodDayRepo } from './foodDayRepo.ts';
 import { createFoodEntryRepo } from './foodEntryRepo.ts';
-import { createFoodRepo, type FoodContent } from './foodRepo.ts';
+import { createFoodRepo, type FoodContent, type RecipeContent } from './foodRepo.ts';
 
 describe('foodEntryRepo', () => {
   it('saves, replaces and deletes entries, and queues each for sync', async () => {
@@ -175,6 +175,121 @@ describe('foodRepo', () => {
     await expect(repo.save(milk({ nutrients: richer }), options)).rejects.toThrow(/changed while you were editing/);
     await expect(repo.save(bread, options)).rejects.toThrow(/deleted while you were editing/);
     expect(await db.foods.count()).toBe(3);
+  });
+
+  it('recomputes the recipes that use a changed food, and leaves entries of them alone (Q49)', async () => {
+    const { db, repo } = await seeded();
+    const logged = { ...milkEntry, id: 'porridge-1', foodId: porridge.id, name: porridge.name, amount: 100, unit: 'g', source: 'recipe', foodRevision: 1 } as const;
+    await db.foodEntries.put(logged);
+    await repo.save(milk({ nutrients: { ...richer, fibreG: 0 } }), { basedOn: 2, updateEntries: true });
+    const recipe = await repo.get(porridge.id);
+    expect(recipe).toMatchObject({ revision: 2, quality: 'estimated', updatedAt: '2026-12-21T12:00:00.000Z', recipe: { rawTotalG: 337.5, cookedYieldG: 360 } });
+    expect(recipe?.nutrients.kcal).toBeCloseTo((379 * 0.8 + 60 * 2.5) / 3.6, 5);
+    expect(recipe?.nutrients.fibreG).toBeCloseTo(8 / 3.6, 5);
+    expect(await db.foodEntries.get(logged.id)).toEqual(logged);
+    expect(await db.outbox.get(['foods', porridge.id])).toBeDefined();
+    // Nothing that the recipe takes over changed: no new revision.
+    await repo.save(milk({ name: 'Mléko', nutrients: { ...richer, fibreG: 0 } }), { basedOn: 3, updateEntries: false });
+    expect((await repo.get(porridge.id))?.revision).toBe(2);
+  });
+
+  it('keeps a recipe that cannot be recomputed, and refuses values it cannot take', async () => {
+    const { db, repo } = await seeded();
+    // Milk per 100 g: its millilitres in the recipe mean nothing any more.
+    await repo.save(milk({ basis: '100g', servings: [], densityGPerMl: null }), { basedOn: 2, updateEntries: false });
+    expect(await repo.get(porridge.id)).toEqual(porridge);
+
+    const dried: FoodContent = { ...bread, id: 'dried', nutrients: { ...bread.nutrients, kcal: 50, carbsG: 10 } };
+    await repo.save(dried, { basedOn: null, updateEntries: false });
+    await db.foods.put({ ...porridge, id: 'chips', name: 'Chipsy', recipe: { ingredients: [{ foodId: 'dried', amount: 1000, unit: 'g' }], rawTotalG: 1000, cookedYieldG: 200 } });
+    await expect(
+      repo.save({ ...dried, nutrients: { ...dried.nutrients, carbsG: 48 } }, { basedOn: 1, updateEntries: false }),
+    ).rejects.toThrow(/the recipe Chipsy cannot take these values \(nutrients/);
+    expect((await repo.get('dried'))?.nutrients.carbsG).toBe(10);
+  });
+
+  describe('saveRecipe', () => {
+    const drink = { ...labelMilk, id: 'juice', name: 'Džus', barcode: undefined, densityGPerMl: null };
+    const g = (foodId: string, amount: number, unit: 'g' | 'ml' = 'g') => ({ foodId, amount, unit });
+    const content = (recipe: RecipeContent['recipe']): RecipeContent => ({ id: 'soup', name: 'Polévka', servings: [], recipe });
+    const fresh = { basedOn: null, updateEntries: false, densities: new Map<string, number>() };
+
+    it('computes the values, the quality and the raw total, once per id', async () => {
+      const { repo } = await seeded();
+      const soup = content({ ingredients: [g(fdcOats.id, 100)], rawTotalG: null, cookedYieldG: 400 });
+      const saved = await repo.saveRecipe(soup, fresh);
+      expect(saved).toMatchObject({ kind: 'recipe', source: 'recipe', basis: '100g', quality: 'estimated', revision: 1, recipe: { rawTotalG: 100 } });
+      // What the oats lack is not known, and an optional one is left out.
+      expect(saved.nutrients).toEqual({ kcal: 94.75, proteinG: 3.3, fatG: 1.625, carbsG: 15, fibreG: 2.5 });
+      expect(await repo.saveRecipe(soup, fresh)).toEqual(saved);
+    });
+
+    it('hides floating-point noise that would pass the bound of 900 kcal', async () => {
+      const { db, repo } = await seeded();
+      await db.foods.put({ ...fdcOats, id: 'oil', nutrients: { kcal: 900, proteinG: 0, fatG: 100, carbsG: 0, fibreG: 0 } });
+      // Unrounded, this is 900.0000000000002.
+      const saved = await repo.saveRecipe(content({ ingredients: [g('oil', 0.1), g('oil', 0.7)], rawTotalG: null }), fresh);
+      expect(saved).toMatchObject({ nutrients: { kcal: 900, fatG: 100 }, recipe: { rawTotalG: 0.8 } });
+    });
+
+    it('stores a raw total only when it is known (Q27, Q52)', async () => {
+      const { db, repo } = await seeded();
+      await db.foods.put(drink);
+      const ingredients = [g(fdcOats.id, 100), g('juice', 200, 'ml')];
+      expect((await repo.saveRecipe(content({ ingredients, rawTotalG: null, cookedYieldG: 250 }), fresh)).recipe?.rawTotalG).toBeNull();
+      expect((await repo.saveRecipe({ ...content({ ingredients, rawTotalG: 310 }), id: 'b' }, fresh)).recipe).toEqual({ ingredients, rawTotalG: 310 });
+      await expect(repo.saveRecipe({ ...content({ ingredients, rawTotalG: null }), id: 'c' }, fresh)).rejects.toThrow(/unknownRawWeight juice/);
+      expect(await repo.get('c')).toBeUndefined();
+    });
+
+    it('stores a typed density on the drink, and recomputes other recipes with it', async () => {
+      const { db, repo } = await seeded();
+      await db.foods.put(drink);
+      const soup = content({ ingredients: [g('juice', 200, 'ml')], rawTotalG: 190 });
+      await repo.saveRecipe(soup, fresh);
+      const saved = await repo.saveRecipe({ ...soup, id: 'other' }, { ...fresh, densities: new Map([['juice', 1.05], [labelMilk.id, 2]]) });
+      expect(saved.recipe?.rawTotalG).toBe(210);
+      expect(await repo.get('juice')).toMatchObject({ densityGPerMl: 1.05, revision: 3 });
+      expect(await repo.get('soup')).toMatchObject({ revision: 2, recipe: { rawTotalG: 210 } });
+      // A density the drink already has stays.
+      expect(await repo.get(labelMilk.id)).toEqual(labelMilk);
+    });
+
+    it('stores a density typed while editing a recipe that uses the drink, as one new revision', async () => {
+      const { db, repo } = await seeded();
+      await db.foods.put(drink);
+      const soup = content({ ingredients: [g('juice', 200, 'ml')], rawTotalG: 190 });
+      const first = await repo.saveRecipe(soup, fresh);
+      const saved = await repo.saveRecipe({ ...soup, name: 'Vývar' }, { ...fresh, basedOn: first, densities: new Map([['juice', 1.05]]) });
+      expect(saved).toMatchObject({ name: 'Vývar', revision: 2, recipe: { rawTotalG: 210 } });
+    });
+
+    it('takes foods only, and only ones in the library (Q50)', async () => {
+      const { repo } = await seeded();
+      await expect(repo.saveRecipe(content({ ingredients: [g(porridge.id, 100)], rawTotalG: null }), fresh)).rejects.toThrow(/Ovesná kaše is a recipe/);
+      await expect(repo.saveRecipe(content({ ingredients: [g('gone', 100)], rawTotalG: null }), fresh)).rejects.toThrow(/missingFood gone/);
+    });
+
+    it('goes on after an ingredient changed, but not after the recipe itself did', async () => {
+      const { db, repo } = await seeded();
+      const edited: RecipeContent = { id: porridge.id, name: 'Kaše', servings: porridge.servings, recipe: { ingredients: porridge.recipe?.ingredients ?? [], rawTotalG: null, cookedYieldG: 400 } };
+      const options = { ...fresh, basedOn: porridge };
+      await repo.save(milk({ nutrients: richer }), { basedOn: 2, updateEntries: false });
+      expect(await repo.saveRecipe(edited, options)).toMatchObject({ name: 'Kaše', revision: 3 });
+      await db.foods.put({ ...porridge, name: 'Jiná kaše' });
+      await expect(repo.saveRecipe(edited, options)).rejects.toThrow(/recipe was changed while you were editing it/);
+      await db.foods.delete(porridge.id);
+      await expect(repo.saveRecipe(edited, options)).rejects.toThrow(/recipe was deleted while/);
+    });
+
+    it('updates past entries when asked (Q6)', async () => {
+      const { db, repo } = await seeded();
+      const entry = { ...milkEntry, id: 'soup-1', foodId: 'soup', name: 'x', amount: 200, unit: 'g', source: 'recipe', foodRevision: 1 } as const;
+      await db.foodEntries.put(entry);
+      const soup = content({ ingredients: [g(fdcOats.id, 100)], rawTotalG: null, cookedYieldG: 400 });
+      await repo.saveRecipe(soup, { ...fresh, updateEntries: true });
+      expect(await db.foodEntries.get('soup-1')).toMatchObject({ name: 'Polévka', amount: 200, nutrients: { kcal: 189.5 } });
+    });
   });
 
   it('marks favourites and archived foods without a new revision', async () => {

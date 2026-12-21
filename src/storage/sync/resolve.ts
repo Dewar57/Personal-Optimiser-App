@@ -4,9 +4,12 @@
 // stamped newer and reaches the other devices), under the same rules as any
 // edit: valid record, unique exercise names, exercises that exist, and an
 // exercise or food in use is never deleted. A food entry or recipe whose food
-// is gone can be kept: it holds its own nutrients (M3d Q16, Q20).
+// is gone can be kept: it holds its own nutrients (M3d Q16, Q20). Keeping
+// another version of a food recomputes the recipes that use it (M3d Q49).
 import type { PoeDb } from '../db.ts';
 import { exerciseNameKey } from '../repos/exerciseRepo.ts';
+import { recipesAfterChange } from '../recipeUpdate.ts';
+import type { Food } from '../schema/food.ts';
 import type { Exercise, Routine, Workout } from '../schema/strength.ts';
 import { SYNCED_TABLES, type SyncConflict, type SyncedTable } from '../schema/sync.ts';
 import { checkRecord, sameRecord, syncedTable } from './records.ts';
@@ -75,7 +78,10 @@ async function writeBack(db: PoeDb, { table, key }: SyncConflict, chosen: unknow
   if (!checked.ok) return `This version cannot be stored: ${checked.reason}.`;
   const problem = await referenceProblem(db, table, checked.value);
   if (problem !== null) return problem;
+  const recipes = table === 'foods' ? await recipesAfterChange(db, checked.value as Food) : null;
+  if (recipes !== null && recipes.problem !== null) return `This version cannot be kept: ${recipes.problem}.`;
   await store.put(checked.value);
+  if (recipes !== null) await db.foods.bulkPut(recipes.changed);
   return null;
 }
 
