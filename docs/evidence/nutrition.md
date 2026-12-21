@@ -31,6 +31,10 @@ says how far each one was read; unless stated, the abstract.
 | Caffeine and sleep (D17, circadian) | About 100 mg taken close to bedtime can lengthen sleep latency and shorten sleep in some adults; supports showing bedtime residual from the half-life model. Using 100 mg as a residual threshold would be an extrapolation (EFSA describes a dose taken near bedtime, not a residual) | moderate (dose near bedtime); low (as a residual threshold) | efsa-2015-caffeine |
 | Glycaemic index | No GI rule in the food log or planner | low | ludwig-1999, reynolds-2019 |
 | Hormone claims | No "anabolic hormone" claims in copy | low | morton-2016-hormones |
+| Food log: label values (M3d) | Values typed from a package label count as `measured` (convention). EU label tolerances apply to them: for carbohydrate, protein and fibre ±2 g per 100 g below 10 g, ±20 % from 10 to 40 g, ±8 g above 40 g; for fat ±1.5 g, ±20 %, ±8 g at the same bands; the guidance gives no tolerance for energy (kcal), so the app states none | unknown (convention: `measured`); low (how close a label is to the food) | ec-2012-tolerances |
+| Food log: Atwater kcal check (M3d) | The editor warns when the label kcal differs by more than 15 % from 4 × protein + 4 × carbohydrate + 9 × fat + 2 × fibre (kcal per g, the factors of Reg. (EU) 1169/2011 Annex XIV). The 15 % is a convention; the warning never changes the label value | unknown (convention) | Reg. 1169/2011 Annex XIV (not read, see Verified but not read) |
+| Food log: quality of an entry and of a day (M3d) | Food quality by source (label `measured`; USDA FDC and NutriDatabáze `estimated`; own estimate, quick add and an unchecked Open Food Facts product `assumed`; a product ticked "checked against the label" `measured`). Entry quality is the lower of the food and the portion (`weighed` keeps it, `serving` caps at `estimated`, `guess` caps at `assumed`). The day total is capped at `estimated` (M2 Q3) | unknown (convention) | none (convention) |
+| Food log: day rules `food-intake-v1` (M3d) | A day with food entries counts as complete unless marked incomplete (Q3). An incomplete day and the current day (until it is over or marked complete, Q11) have intake missing, never a partial total. With both a manual value and food entries, the food total wins. Logged food stays an input (a `Reading`): it adds no evidence or confidence, and the TDEE keeps its own level (row *Adaptive TDEE estimate*) | unknown (convention) | none (convention); the TDEE row cites burrows-2019, seale-1997 for under-reported self-logged intake |
 
 ## Conventions: legacy energy constants
 
@@ -48,6 +52,24 @@ kept unchanged for golden parity. Values are in
 | Outlier threshold and its smoothing | 1.5 % of trend weight, with alpha 0.02 | Trenda convention (the 0.02 is hard-coded in Trenda). |
 | TDEE lookback | 7 records (not days) | Trenda convention. The TDEE-estimate row above covers the method's evidence. |
 | Moderate TDEE confidence from 28 records | 28 records | App rule: an internal check on synthetic golden scenarios, not on real people. It sets confidence only, never evidence. |
+
+## Conventions: food log (M3d)
+
+The food-log rules in the summary rows above are app choices, not findings
+of a study, so each is labelled a convention (level `unknown`, `README.md`).
+Only the label tolerances have a source (ec-2012-tolerances). Plan:
+`docs/plans/2026-12-18-m3d.md` (§3, §4, §5).
+
+| Constant or rule | Value | Status |
+| --- | --- | --- |
+| Atwater factors (`atwaterKcal`) | 4 protein, 4 carbohydrate, 9 fat, 2 fibre, kcal per g | The factors of Reg. (EU) 1169/2011 Annex XIV, as the plan states them; the annex was not read here. Used only as a typo check, never to replace a label value. |
+| Atwater check threshold | 15 % difference from the label kcal | App convention. |
+| Quality by food source | label `measured`; FDC and NutriDatabáze `estimated`; own, quick add and unchecked Open Food Facts `assumed` | App convention (plan §5). |
+| Quality by portion | `weighed` keeps the food's quality; `serving` caps at `estimated`; `guess` caps at `assumed` | App convention (plan §5). |
+| Day total quality | the weakest entry, capped at `estimated` | App convention (M2 Q3). |
+| Complete day | complete unless marked incomplete | Owner decision Q3, an app convention. |
+| Current day | intake missing until the day is over or marked complete | Owner decision Q11, an app convention. |
+| Food total over manual value | the food total wins when both exist | App convention (plan §4 rule 4). |
 
 ## Sources
 
@@ -310,7 +332,17 @@ kept unchanged for golden parity. Values are in
 - Supports: no 'anabolic hormone' claims in copy.
 - Level: low. Read: abstract.
 
+### ec-2012-tolerances
+- European Commission, Health and Consumers Directorate-General. *Guidance document for competent authorities for the control of compliance with EU legislation on Regulation (EU) No 1169/2011 ... Council Directive 90/496/EEC ... Directive 2002/46/EC ... with regard to the setting of tolerances for nutrient values declared on a label.* December 2012, 15 pages. https://food.ec.europa.eu/system/files/2016-10/labelling_nutrition-vitamins_minerals-guidance_tolerances_1212_en.pdf (fetched 2026-12-21; PDF metadata: author Stephanie Bodenbach, European Commission, created 2013-02-27). No DOI.
+- Type: Regulatory guidance agreed by the Commission services and the Member States for official controls. It states it has no formal legal status; only the Court of Justice of the European Union interprets the law.
+- Found (section 3, Table 1, foods other than supplements; the tolerances include measurement uncertainty, per 100 g): carbohydrate, sugars, protein and fibre: ±2 g below 10 g, ±20 % from 10 to 40 g, ±8 g above 40 g. Fat: ±1.5 g below 10 g, ±20 % from 10 to 40 g, ±8 g above 40 g. Saturates, mono- and polyunsaturates: ±0.8 g below 4 g, ±20 % from 4 g. Sodium ±0.15 g below 0.5 g, ±20 % from 0.5 g; salt ±0.375 g below 1.25 g, ±20 % from 1.25 g. Vitamins +50 %/−35 %, minerals +45 %/−35 %. Declared values are meant to be averages (analysis, calculation from ingredients, or established data) and should hold over the shelf life. Tolerances are applied to the rounded bounds of the declared value (section 6).
+- **Energy: the guidance gives no tolerance for energy (kcal or kJ).** Table 1 has no energy row, and energy appears only in the general principles and in the rounding table (declared to the nearest 1 kJ/kcal). The plan's wish for an energy deviation therefore has no source here, and the app states none. A label's kcal cannot be checked against these figures; the Atwater check is a separate convention.
+- Limits: the figures say what an official control accepts as a labelling deviation, not how close real labels are to the food, and not how accurate a person's own reading or entry is. Table 3 (section 5, nutrition claims) uses wider tolerances and is not used by the app.
+- Supports: the note that a typed label value is `measured` but not exact: the editor and the food screens may say "EU label tolerances apply" and give the bands above for macros per 100 g. The word `measured` itself is a quality convention (rule 3), not a finding.
+- Level: low (a regulatory tolerance, not evidence that labels are accurate; no survey of label error was read). Read: full text (all 15 pages, text extracted and read; tables checked against the extracted text, not against page images).
+
 ### Verified but not read
+- Regulation (EU) No 1169/2011 of the European Parliament and of the Council of 25 October 2011 on the provision of food information to consumers, *OJ* L 304, 22.11.2011, p. 18, Annex XIV (conversion factors for energy). Cited by the plan and by the guidance above (the guidance cites the regulation and its OJ reference). Annex XIV itself was not read in this session: EUR-Lex returned an empty response to the fetch (HTTP 202, no content). The factors 4, 4, 9, 2 kcal/g are taken from the plan and stay a convention until the annex is read.
 - Hall KD, Chow CC. Why is the 3500 kcal per pound weight loss rule wrong? *Int J Obes (Lond)* 2013;37(12):1614. doi:10.1038/ijo.2013.112. PMID 23774459. A letter with no abstract.
 
 ### Secondary sources (not graded on their own)

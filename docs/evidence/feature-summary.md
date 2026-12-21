@@ -41,6 +41,10 @@ used only to find studies and are cited in the registers.
 | Caffeine (D17) | 400 mg/day reference line; a neutral note when one logged dose is above 200 mg (EFSA single-dose level); the bedtime residual display mentions that about 100 mg taken near bedtime can disturb sleep in some adults (context, not a cutoff). Timing detail in `circadian.md` | high (references); moderate (sleep effect); low (100 mg as a residual threshold) |
 | Hormone claims | None in copy | low |
 | Legacy energy constants | Calorie floor 1500, baseline intake 2500, alpha 0.1, 1.5 % outlier threshold (alpha 0.02), 7-record lookback: Trenda or app conventions, labelled "app floor (convention)" in the UI. The 28-record rule for moderate TDEE confidence is an internal check on synthetic data (`nutrition.md`, Conventions) | unknown (convention) |
+| Food log: label values (M3d) | Typed from a package label: `measured` (convention), with EU label tolerances for macros per 100 g (±2 g / ±20 % / ±8 g for carbohydrate, protein, fibre; ±1.5 g / ±20 % / ±8 g for fat); the guidance has no energy tolerance (`nutrition.md`, ec-2012-tolerances) | unknown (convention); low (label closeness) |
+| Food log: Atwater check (M3d) | Warn when label kcal differs by more than 15 % from 4/4/9/2 kcal/g (protein, carbohydrate, fat, fibre; Reg. 1169/2011 Annex XIV, annex not read); the 15 % is a convention; never replaces the label value | unknown (convention) |
+| Food log: quality (M3d) | Quality by food source and by portion (weighed, serving, guess); the day total is capped at `estimated` (`nutrition.md`, Conventions: food log) | unknown (convention) |
+| Food log: day rules `food-intake-v1` (M3d) | Complete unless marked incomplete; incomplete and current days have intake missing; the food total wins over a manual value; logged food adds no evidence or confidence | unknown (convention) |
 
 ## Circadian and caffeine timing (`circadian.md`; M4)
 
