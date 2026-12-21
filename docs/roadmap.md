@@ -38,13 +38,26 @@ Done (2026-12-20): M3s, self-hosted sync (PRs #14 and #15; demo note
 - Still open: desktop Chrome is untested; iOS syncs only while the app is
   open and Tailscale is connected.
 
-Next (2026-12-20): the review fixes, `docs/plans/2026-12-20-review-fixes.md`.
-Commits 2–5 (docs and CI) come before M3d; commits 6–9 (e1RM confidence
-by exercise, evidence separate from confidence, range kinds, evidence
-audit) come before M4. Commit 5 (server tests in CI) waits for the SHA-256
-pin. Then M3d (`docs/plans/2026-12-18-m3d.md`). The evidence audit
-(commit 9, 2026-12-20) found fourteen mismatches (plan §9) and added fix
-commits 11–24; proposed to land before M4 like commits 6–9 (Kuba to confirm).
+Done (2026-12-21): the review fixes, `docs/plans/2026-12-20-review-fixes.md`
+(all 24 commits of its §10, PRs #16 to #42):
+
+- Docs and CI: README privacy wording; actions on the Node 24 majors, pinned
+  to SHAs; Playwright and the server tests run in CI (commits 2–5).
+- Every `Estimate` carries `evidence` separate from `confidence`, and every
+  range a `rangeKind`; e1RM evidence depends on validated or extended
+  exercise (commits 6–8).
+- The code was audited against the evidence registers, and reviews now check
+  that too (AGENTS.md); the fourteen findings (plan §9 F1–F14) are fixed
+  (commits 9–24). The TDEE evidence is now `low`; goal presets are labelled in
+  kcal/day; the kcal target is an `Estimate`; legacy constants are labelled as
+  conventions.
+- Current versions: `legacy-ewma-v0`, `e1rm-v6`, `nutrition-targets-v6`,
+  `strength-volume-v1`, `stall-v1`.
+- Left out on purpose: the items in the plan's §7, which say when to revisit
+  each, and the unread or unverified sources in its §9 (evidence track).
+
+Next: M3d, the food log (`docs/plans/2026-12-18-m3d.md`, approved
+2026-12-19).
 
 ## Overview
 
