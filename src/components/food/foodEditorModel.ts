@@ -6,6 +6,7 @@ import {
   checkLabelKcal,
   kcalFromKj,
   nutrientsForAmount,
+  percentVolFromAlcoholG,
   type NullableNutrient,
 } from '../../engines/nutrition/foodMath.ts';
 import { recipeValues, usesFood } from '../../storage/recipeUpdate.ts';
@@ -155,19 +156,40 @@ export function convertedKcal(form: FoodForm): number | null {
   return kcal === 'invalid' ? null : kcal;
 }
 
+/** The stored alcohol of `base` as its field shows it in `unit`; null when there is none. */
+function storedAlcohol(base: Food | null, unit: FoodForm['alcoholUnit']): string | null {
+  const grams = base?.nutrients.alcoholG;
+  if (grams == null) return null;
+  return String(unit === 'g' ? grams : Number(percentVolFromAlcoholG(grams).toFixed(2)));
+}
+
+/**
+ * The form with another unit of alcohol. A stored value is converted, so it
+ * stays the same alcohol; a typed number is taken as typed, in the picked unit.
+ */
+export function withAlcoholUnit(form: FoodForm, alcoholUnit: FoodForm['alcoholUnit'], base: Food | null): FoodForm {
+  const isStored = form.nutrients.alcoholG === storedAlcohol(base, form.alcoholUnit);
+  const alcoholG = (isStored ? storedAlcohol(base, alcoholUnit) : null) ?? form.nutrients.alcoholG;
+  return { ...form, alcoholUnit, nutrients: { ...form.nutrients, alcoholG } };
+}
+
 /**
  * Alcohol in g per 100 ml; % vol are converted and kept to two decimals, finer
- * than any label. A share above 100, or of a food per 100 g, is not valid.
+ * than any label. A share above 100, or of a food per 100 g, is not valid. A
+ * stored value shown in % vol and not changed keeps its exact grams.
  */
-function parseAlcohol(form: FoodForm): number | null | 'invalid' {
-  const value = parseDecimal(form.nutrients.alcoholG);
+function parseAlcohol(form: FoodForm, base: Food | null): number | null | 'invalid' {
+  const typed = form.nutrients.alcoholG;
+  const value = parseDecimal(typed);
   if (typeof value !== 'number' || form.alcoholUnit === 'g') return value;
-  return form.basis === '100ml' && value <= 100 ? Number(alcoholGFromPercentVol(value).toFixed(2)) : 'invalid';
+  if (form.basis !== '100ml') return 'invalid';
+  if (typed === storedAlcohol(base, 'vol')) return base?.nutrients.alcoholG ?? null;
+  return value <= 100 ? Number(alcoholGFromPercentVol(value).toFixed(2)) : 'invalid';
 }
 
 /** The grams a % vol value makes, to show next to it; null when there is none to show. */
-export function convertedAlcoholG(form: FoodForm): number | null {
-  const grams = form.alcoholUnit === 'vol' ? parseAlcohol(form) : null;
+export function convertedAlcoholG(form: FoodForm, base: Food | null): number | null {
+  const grams = form.alcoholUnit === 'vol' ? parseAlcohol(form, base) : null;
   return grams === 'invalid' ? null : grams;
 }
 
@@ -185,7 +207,7 @@ function parseNutrients(form: FoodForm, base: Food | null): Parsed {
   if (kcal === 'invalid') errors.push('Energy: enter a number.');
   if (kcal === null) errors.push('Energy: enter the kcal or kJ.');
   const read = (key: NullableNutrient, label: string): number | null => {
-    const value = key === 'alcoholG' ? parseAlcohol(form) : parseDecimal(form.nutrients[key]);
+    const value = key === 'alcoholG' ? parseAlcohol(form, base) : parseDecimal(form.nutrients[key]);
     if (value !== 'invalid') return value;
     const isVol = key === 'alcoholG' && form.alcoholUnit === 'vol';
     errors.push(
@@ -320,11 +342,11 @@ export function entriesToUpdate(entries: readonly FoodEntry[], food: Food): { up
   return { updatable, other: logged.length - updatable };
 }
 
-/** Recipes that saving a food (as edited) recomputes, and the names of those it cannot (Q49). */
-export function recipesToUpdate(foods: readonly Food[], food: Food): { updatable: number; kept: string[] } {
-  // `food` last: it stands in for its stored version.
-  const library = [...foods, food];
-  const users = foods.filter((f) => usesFood(f, food.id));
+/** Recipes that saving `changed` (foods as edited) recomputes, and the names of those it cannot (Q49). */
+export function recipesToUpdate(foods: readonly Food[], changed: readonly Food[]): { updatable: number; kept: string[] } {
+  // `changed` last: they stand in for their stored versions.
+  const library = [...foods, ...changed];
+  const users = foods.filter((f) => changed.some((food) => usesFood(f, food.id)));
   const kept = users.filter((f) => f.recipe !== undefined && !recipeValues(f.recipe, library).ok);
   return { updatable: users.length - kept.length, kept: kept.map((f) => f.name) };
 }

@@ -179,6 +179,21 @@ describe('food editor', () => {
     expect((await db.foods.get('new-1'))?.nutrients.alcoholG).toBe(3.95);
   });
 
+  it('shows a stored alcohol in % vol without changing it', async () => {
+    const beer: Food = { ...labelMilk, id: 'beer', name: 'Pivo', nutrients: { ...labelMilk.nutrients, alcoholG: 3.95 } };
+    const { db, user } = await setup({ foods: [beer] });
+    await user.click(button('Library'));
+    await library();
+    await user.click(await screen.findByRole('link', { name: 'Pivo' }));
+    await field('Alcohol');
+    await user.click(button('% vol'));
+    expect((await field('Alcohol')).value).toBe('5.01');
+    expect(screen.getByText('= 3.95 g')).toBeTruthy();
+    await user.click(button('Save'));
+    await library();
+    expect(await db.foods.get('beer')).toEqual(beer);
+  });
+
   it('deletes an unused food after a second tap, and says why a used one stays', async () => {
     const { db, user } = await setup({ entries: [] });
     await user.click(button('Library'));

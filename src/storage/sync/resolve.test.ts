@@ -194,6 +194,57 @@ describe('keepVersion: a food used by a recipe (M3d Q49)', () => {
   });
 });
 
+describe('keepVersion: a recipe', () => {
+  const conflict = { table: 'foods', key: porridge.id, kept: 'remote', reason: 'concurrentEdit', detectedAt: 1, resolvedAt: null } as const;
+  const kcal = (milkKcal: number, cookedG: number) => (379 * 0.8 + milkKcal * 2.5) / (cookedG / 100);
+  /** The milk was corrected after both versions were made. */
+  const milk = { ...labelMilk, nutrients: { ...labelMilk.nutrients, kcal: 60 }, revision: 3 };
+  const local = { ...porridge, recipe: { ingredients: porridge.recipe?.ingredients ?? [], rawTotalG: 337, cookedYieldG: 400 } };
+
+  it('recomputes the version set aside from its foods, as a new revision', async () => {
+    const { db, clock } = testDb();
+    clock.now = Date.parse('2026-12-21T12:00:00.000Z');
+    const remote = { ...porridge, revision: 4 };
+    await db.foods.bulkAdd([fdcOats, milk, remote]);
+    await db.syncConflicts.put({ id: 'a', local, remote, ...conflict });
+    expect(await keepVersion(db, 'a', 'local')).toEqual({ ok: true });
+    const kept = await db.foods.get(porridge.id);
+    expect(kept).toMatchObject({ revision: 5, updatedAt: '2026-12-21T12:00:00.000Z', recipe: { rawTotalG: 337.5, cookedYieldG: 400 } });
+    expect(kept?.nutrients.kcal).toBeCloseTo(kcal(60, 400), 5);
+  });
+
+  it('recomputes the version in use too, and leaves one that is up to date alone', async () => {
+    const { db } = testDb();
+    await db.foods.bulkAdd([fdcOats, milk, porridge]);
+    await db.syncConflicts.bulkPut([
+      { id: 'a', local, remote: porridge, ...conflict },
+      { id: 'b', local, remote: null, ...conflict },
+    ]);
+    expect(await keepVersion(db, 'a', 'remote')).toEqual({ ok: true });
+    const kept = await db.foods.get(porridge.id);
+    expect(kept?.revision).toBe(2);
+    expect(kept?.nutrients.kcal).toBeCloseTo(kcal(60, 360), 5);
+
+    await db.syncConflicts.update('b', { remote: kept });
+    expect(await keepVersion(db, 'b', 'remote')).toEqual({ ok: true });
+    expect(await db.foods.get(porridge.id)).toEqual(kept);
+  });
+
+  it('refuses a version that cannot take the values of its foods; the one in use can always stay', async () => {
+    const { db } = testDb();
+    const dense = { ...local, recipe: { ...local.recipe, cookedYieldG: 10 } };
+    await db.foods.bulkAdd([fdcOats, milk, porridge]);
+    await db.syncConflicts.put({ id: 'a', local: dense, remote: porridge, ...conflict });
+    expect(await keepVersion(db, 'a', 'local')).toMatchObject({ ok: false, message: expect.stringContaining('the recipe Ovesná kaše cannot take') as string });
+    expect(await db.foods.get(porridge.id)).toEqual(porridge);
+
+    await db.foods.put(dense);
+    await db.syncConflicts.put({ id: 'b', local: dense, remote: porridge, ...conflict, kept: 'local' });
+    expect(await keepVersion(db, 'b', 'local')).toEqual({ ok: true });
+    expect(await db.foods.get(porridge.id)).toEqual(dense);
+  });
+});
+
 describe('dismissConflict', () => {
   it('closes it and changes no data', async () => {
     const { db, ctx } = testDb();

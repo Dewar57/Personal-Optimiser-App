@@ -12,6 +12,7 @@ import {
   newFoodForm,
   recipesToUpdate,
   sourceChoices,
+  withAlcoholUnit,
   type FoodForm,
 } from './foodEditorModel.ts';
 
@@ -69,12 +70,29 @@ describe('buildFood', () => {
 
   it('converts % vol of a drink with the engine, to two decimals (Q51)', () => {
     const beer = form({ basis: '100ml', alcoholUnit: 'vol' }, { alcoholG: '5,1' });
-    expect(convertedAlcoholG(beer)).toBe(4.02);
+    expect(convertedAlcoholG(beer, null)).toBe(4.02);
     expect(built(beer).nutrients.alcoholG).toBe(4.02);
-    expect(convertedAlcoholG({ ...beer, alcoholUnit: 'g' })).toBeNull();
+    expect(convertedAlcoholG({ ...beer, alcoholUnit: 'g' }, null)).toBeNull();
     expect(built({ ...beer, alcoholUnit: 'g' }).nutrients.alcoholG).toBe(5.1);
     expect(errorsOf(form({ basis: '100ml', alcoholUnit: 'vol' }, { alcoholG: '101' }))).toEqual(['Alcohol: enter % vol from 0 to 100.']);
     expect(errorsOf({ ...beer, basis: '100g' })).toEqual(['Alcohol: % vol is only for a drink per 100 ml; enter grams.']);
+  });
+
+  it('keeps a stored alcohol when its unit is switched, and takes a typed number in the picked unit', () => {
+    // More decimals than the field shows in % vol.
+    const beer: Food = { ...energyDrink, nutrients: { ...energyDrink.nutrients, alcoholG: 3.947 } };
+    const vol = withAlcoholUnit(foodForm(beer), 'vol', beer);
+    expect(vol).toMatchObject({ alcoholUnit: 'vol', nutrients: { alcoholG: '5' } });
+    expect(convertedAlcoholG(vol, beer)).toBe(3.947);
+    expect(built(vol, beer).nutrients).toEqual(beer.nutrients);
+    expect(withAlcoholUnit(vol, 'g', beer)).toEqual(foodForm(beer));
+
+    const retyped = { ...vol, nutrients: { ...vol.nutrients, alcoholG: '4,8' } };
+    expect(built(retyped, beer).nutrients.alcoholG).toBe(3.79);
+    expect(withAlcoholUnit(retyped, 'g', beer).nutrients.alcoholG).toBe('4,8');
+    const typed = form({ basis: '100ml' }, { alcoholG: '5' });
+    expect(withAlcoholUnit(typed, 'vol', null).nutrients.alcoholG).toBe('5');
+    expect(errorsOf({ ...vol, basis: '100g' }, beer)).toEqual(['Alcohol: % vol is only for a drink per 100 ml; enter grams.']);
   });
 
   it('takes the density of a drink, and keeps an empty one not known (Q27)', () => {
@@ -168,9 +186,9 @@ describe('entriesToUpdate', () => {
 describe('recipesToUpdate', () => {
   it('counts the recipes a food is in, and names those it leaves without values (Q49)', () => {
     const foods = [fdcOats, labelMilk, porridge];
-    expect(recipesToUpdate(foods, labelMilk)).toEqual({ updatable: 1, kept: [] });
-    expect(recipesToUpdate(foods, { ...labelMilk, basis: '100g' })).toEqual({ updatable: 0, kept: ['Ovesná kaše'] });
-    expect(recipesToUpdate(foods, energyDrink)).toEqual({ updatable: 0, kept: [] });
+    expect(recipesToUpdate(foods, [labelMilk])).toEqual({ updatable: 1, kept: [] });
+    expect(recipesToUpdate(foods, [{ ...labelMilk, basis: '100g' }])).toEqual({ updatable: 0, kept: ['Ovesná kaše'] });
+    expect(recipesToUpdate(foods, [energyDrink])).toEqual({ updatable: 0, kept: [] });
   });
 });
 

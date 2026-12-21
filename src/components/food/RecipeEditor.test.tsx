@@ -120,6 +120,51 @@ describe('recipe editor', () => {
     expect((await db.foods.where('name').equals('Punč').first())?.recipe).toMatchObject({ rawTotalG: 210 });
   });
 
+  it('clears a typed raw total when an amount changes (Q58)', async () => {
+    const { user } = await setup();
+    await user.click(button('New recipe'));
+    await field('Name');
+    await add(user, 'dzus', 'Džus', '200');
+    await user.type(await field('Raw total'), '205');
+    expect(nutrition()).toContain('46 kcal');
+    await user.type(screen.getByLabelText('Amount of Džus'), '0');
+    expect((await field('Raw total')).value).toBe('');
+    expect(nutrition()).toContain('The weight of Džus is not known.');
+  });
+
+  it('says how many other recipes a typed density recomputes, and does it (Q59)', async () => {
+    const { db, user } = await setup();
+    const punch: Food = { ...porridge, id: 'punch', name: 'Punč', recipe: { ingredients: [{ foodId: 'juice', amount: 100, unit: 'ml' }], rawTotalG: 99 } };
+    await db.foods.put(punch);
+    await user.click(button('New recipe'));
+    await user.type(await field('Name'), 'Svařák');
+    await add(user, 'dzus', 'Džus', '200');
+    expect(screen.queryByText(/other recipe/)).toBeNull();
+    await user.type(screen.getByLabelText('Density of Džus'), '1.05');
+    expect(
+      screen.getByText(/^Saving the density also recomputes 1 other recipe; a raw total weighed there is replaced by the computed one\./),
+    ).toBeTruthy();
+    await user.click(button('Save'));
+    await library();
+    expect((await db.foods.get('punch'))?.recipe?.rawTotalG).toBe(105);
+  });
+
+  it('refuses to save over a version that sync brought in, until the changes are discarded', async () => {
+    const { db, user } = await setup();
+    await user.click(await screen.findByRole('link', { name: 'Ovesná kaše' }));
+    await retype(user, 'Cooked weight', '400');
+    const theirs: Food = { ...porridge, name: 'Jiná kaše', revision: 2 };
+    await db.foods.put(theirs);
+    await user.click(button('Save'));
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'This recipe was changed while you were editing it; discard your changes to go on.',
+    );
+    expect(await db.foods.get(porridge.id)).toEqual(theirs);
+    await user.click(button('Discard changes'));
+    expect((await field('Name')).value).toBe('Jiná kaše');
+    expect((await field('Cooked weight')).value).toBe('360');
+  });
+
   it('keeps the draft while a missing food is added (Q53)', async () => {
     const { db, user } = await setup();
     await user.click(button('New recipe'));

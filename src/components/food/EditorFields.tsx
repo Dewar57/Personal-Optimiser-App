@@ -172,3 +172,33 @@ export function PastEntries({ counts: { updatable, other }, unit, checked, onCha
     </>
   );
 }
+
+interface RecipeUpdatesProps {
+  /** From `recipesToUpdate`. */
+  updates: { updatable: number; kept: readonly string[] };
+  /** Caused by a density typed in the editor of another recipe (Q59), not by saving a food. */
+  byDensity?: boolean;
+}
+
+/** What saving does to the recipes that use a food (Q49); shows nothing without one. */
+export function RecipeUpdates({ updates: { updatable, kept }, byDensity = false }: RecipeUpdatesProps) {
+  const recipes = `${String(updatable)} ${byDensity ? 'other ' : ''}${updatable === 1 ? 'recipe' : 'recipes'}`;
+  return (
+    <>
+      {updatable > 0 && (
+        <p className="muted">
+          {byDensity
+            ? `Saving the density also recomputes ${recipes}; a raw total weighed there is replaced by the computed one.`
+            : `Saving also recomputes ${recipes}.`}{' '}
+          Entries already logged from {updatable === 1 ? 'it' : 'them'} keep their values.
+        </p>
+      )}
+      {kept.length > 0 && (
+        <p className="muted">
+          Cannot be recomputed and will keep {kept.length === 1 ? 'its' : 'their'} values: {kept.join(', ')}. Open{' '}
+          {kept.length === 1 ? 'the recipe' : 'each recipe'} to fix it.
+        </p>
+      )}
+    </>
+  );
+}

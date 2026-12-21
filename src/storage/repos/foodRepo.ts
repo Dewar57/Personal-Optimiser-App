@@ -1,6 +1,6 @@
 import type { PoeDb } from '../db.ts';
 import { refreshEntry } from '../foodEntryUpdate.ts';
-import { recipesAfterChange, recipeValues, updatedAtFor, usesFood } from '../recipeUpdate.ts';
+import { isRawTotalComputed, recipesAfterChange, recipeValues, updatedAtFor, usesFood } from '../recipeUpdate.ts';
 import { FOOD_SCHEMA_VERSION, FoodEntrySchema, FoodSchema, type Food, type Recipe } from '../schema/food.ts';
 import { sameRecord } from '../sync/records.ts';
 import { parseOrThrow, toIssues, ValidationError } from '../validation.ts';
@@ -48,8 +48,8 @@ export interface FoodRepo {
   /**
    * Computes a recipe from its foods as stored now, then saves it like a food.
    * Ingredients are foods only (Q50). Fails when what the editor shows was
-   * changed or deleted since `basedOn`; new values from a changed ingredient
-   * are no reason to fail. All or nothing.
+   * changed or deleted since `basedOn`, a weighed raw total included; new
+   * values from a changed ingredient are no reason to fail. All or nothing.
    */
   saveRecipe(content: RecipeContent, options: SaveRecipeOptions): Promise<Food>;
   /** Not an edit of the food's values, so `revision` stays. */
@@ -64,9 +64,10 @@ const KEPT_FIELDS: readonly string[] = ['favourite', 'archived', 'revision', 'cr
 const contentOf = (food: Food): FoodContent =>
   Object.fromEntries(Object.entries(food).filter(([key]) => !KEPT_FIELDS.includes(key))) as FoodContent;
 
-/** What the recipe editor edits. The raw total is left out, since it can be computed. */
-function editedPart({ id, name, nameEn, note, servings, recipe }: RecipeContent | Food): unknown {
-  return { id, name, nameEn, note, servings, ingredients: recipe?.ingredients, cookedYieldG: recipe?.cookedYieldG };
+/** What the recipe editor edits. A raw total that `library` gives is left out: it follows the foods. */
+function editedPart({ id, name, nameEn, note, servings, recipe }: RecipeContent | Food, library: readonly Food[]): unknown {
+  const weighed = recipe !== undefined && !isRawTotalComputed(recipe, library) && { rawTotalG: recipe.rawTotalG };
+  return { id, name, nameEn, note, servings, ingredients: recipe?.ingredients, cookedYieldG: recipe?.cookedYieldG, ...weighed };
 }
 
 /** An error about the food as a whole, not one of its fields. */
@@ -131,15 +132,19 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
   return {
     all: () => db.foods.toArray(),
     get: (id) => db.foods.get(id),
-    save: (content, options) => db.transaction('rw', db.foods, db.foodEntries, () => store(content, options)),
+    // An async scope: Dexie keeps the transaction through nested awaits only in one.
+    save: (content, options) => db.transaction('rw', db.foods, db.foodEntries, async () => await store(content, options)),
     saveRecipe: (content, { basedOn, updateEntries, densities }) =>
       db.transaction('rw', db.foods, db.foodEntries, async () => {
         const what = `Recipe ${content.name}`;
         const stored = await db.foods.get(content.id);
-        const storedPart = stored === undefined ? null : editedPart(stored);
-        const isAsOpened = sameRecord(storedPart, basedOn === null ? null : editedPart(basedOn));
+        const versions = [content, ...(stored ? [stored] : []), ...(basedOn ? [basedOn] : [])];
+        const usedIds = new Set(versions.flatMap((v) => v.recipe?.ingredients.map((i) => i.foodId) ?? []));
+        const library = (await db.foods.bulkGet([...usedIds])).filter((f) => f !== undefined);
+        const storedPart = stored === undefined ? null : editedPart(stored, library);
+        const isAsOpened = sameRecord(storedPart, basedOn === null ? null : editedPart(basedOn, library));
         // Saved already: a double tap on Save.
-        if (!isAsOpened && !sameRecord(storedPart, editedPart(content))) {
+        if (!isAsOpened && !sameRecord(storedPart, editedPart(content, library))) {
           throw refusal(what, `this recipe was ${stored === undefined ? 'deleted' : 'changed'} while you were editing it; discard your changes to go on`);
         }
 

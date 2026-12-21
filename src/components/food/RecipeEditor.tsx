@@ -8,7 +8,7 @@ import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { ValidationError } from '../../storage/validation.ts';
 import { AMOUNT_UNITS, BASIS_UNIT } from '../../types/food.ts';
 import { fmtInt } from '../energy/format.ts';
-import { Chips, Field, PastEntries, Servings } from './EditorFields.tsx';
+import { Chips, Field, PastEntries, RecipeUpdates, Servings } from './EditorFields.tsx';
 import { FormEnd } from './EntryFields.tsx';
 import { entriesToUpdate, issueText, MAIN_NUTRIENTS, MORE_NUTRIENTS } from './foodEditorModel.ts';
 import { fmtAmount, row } from './format.ts';
@@ -19,7 +19,9 @@ import {
   newRecipeDraft,
   recipeDraftOf,
   recipePreview,
+  recipesOfDensities,
   withIngredient,
+  withIngredients,
   type FoodsById,
   type IngredientRow,
   type RecipeDraft,
@@ -243,13 +245,13 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
               foods={byId}
               density={form.densities[ingredient.foodId] ?? ''}
               onChange={(next) => {
-                change({ ingredients: form.ingredients.map((r, j) => (j === i ? { ...r, ...next } : r)) });
+                change(withIngredients(form, form.ingredients.map((r, j) => (j === i ? { ...r, ...next } : r))));
               }}
               onDensity={(density) => {
                 change({ densities: { ...form.densities, [ingredient.foodId]: density } });
               }}
               onRemove={() => {
-                change({ ingredients: form.ingredients.filter((_, j) => j !== i) });
+                change(withIngredients(form, form.ingredients.filter((_, j) => j !== i)));
               }}
             />
           ))}
@@ -322,7 +324,9 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
             onChange={(v) => {
               change({ rawTotal: v });
             }}
-          />
+          >
+            <span className="muted">cleared when an ingredient changes</span>
+          </Field>
         )}
         <Field
           label="Cooked weight"
@@ -381,6 +385,7 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
           update({ ...current, updateEntries: checked });
         }}
       />
+      <RecipeUpdates updates={recipesOfDensities(current, byId)} byDensity />
       <FormEnd
         errors={errors}
         // A recipe with entries can only be archived, so it shows no Delete.

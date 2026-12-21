@@ -51,6 +51,16 @@ export function recipeValues(recipe: Recipe, foods: readonly RecipeFoodInput[]):
   };
 }
 
+/** For values computed without a weighed raw total: the ingredients do not give one. */
+export const needsRawTotal = (values: RecipeValues): boolean =>
+  values.ok ? values.fields.recipe.rawTotalG === null : values.failure.reason === 'unknownRawWeight';
+
+/** Whether the ingredients give the raw total, so that a stored one is not from the scale. */
+export function isRawTotalComputed(recipe: Recipe, foods: readonly RecipeFoodInput[]): boolean {
+  const values = recipeValues({ ...recipe, rawTotalG: null }, foods);
+  return values.ok && values.fields.recipe.rawTotalG !== null;
+}
+
 export const usesFood = (recipe: Food, foodId: string): boolean =>
   recipe.recipe?.ingredients.some((i) => i.foodId === foodId) ?? false;
 
@@ -58,6 +68,43 @@ export const usesFood = (recipe: Food, foodId: string): boolean =>
 export function updatedAtFor(db: PoeDb, createdAt = ''): string {
   const now = new Date(db.nowMs()).toISOString();
   return now > createdAt ? now : createdAt;
+}
+
+type Recomputed = { ok: true; food: Food } | { ok: false; problem: string };
+
+interface RecomputeOptions {
+  /** Stands in for its stored version. */
+  changed?: Food;
+  /** The new revision is above this one too, for a version that replaces another. */
+  aboveRevision?: number;
+}
+
+/**
+ * `stored`, a recipe, with the values its foods give now, ready to store; the
+ * same object when nothing changes. One that cannot be computed, such as one
+ * with an ingredient gone from the library, stays as it is (Q20). Writes nothing.
+ */
+export async function recomputeRecipe(
+  db: PoeDb,
+  stored: Food,
+  { changed, aboveRevision = 0 }: RecomputeOptions = {},
+): Promise<Recomputed> {
+  if (stored.recipe === undefined) return { ok: true, food: stored };
+  const inLibrary = await db.foods.bulkGet(stored.recipe.ingredients.map((i) => i.foodId));
+  // `changed` last: it stands in for its stored version.
+  const foods = [...inLibrary.filter((f) => f !== undefined), ...(changed === undefined ? [] : [changed])];
+  const values = recipeValues(stored.recipe, foods);
+  if (!values.ok) return { ok: true, food: stored };
+  const next: Food = { ...stored, ...values.fields };
+  if (sameRecord(stored, next)) return { ok: true, food: stored };
+  const checked = FoodSchema.safeParse({
+    ...next,
+    revision: Math.max(stored.revision, aboveRevision) + 1,
+    updatedAt: updatedAtFor(db, stored.createdAt),
+  });
+  if (checked.success) return { ok: true, food: checked.data };
+  const why = toIssues(checked.error).map((i) => `${i.path} ${i.message}`);
+  return { ok: false, problem: `the recipe ${stored.name} cannot take these values (${why.join('; ')})` };
 }
 
 export interface RecipeUpdates {
@@ -69,30 +116,15 @@ export interface RecipeUpdates {
 
 /**
  * The recipes that use `food`, computed again with the values `food` has now
- * (Q49). Writes nothing. A recipe that cannot be computed, such as one with
- * another ingredient gone from the library, is left as it is (Q20).
+ * (Q49). Writes nothing. A recipe that cannot be computed is left as it is.
  */
 export async function recipesAfterChange(db: PoeDb, food: Food, exceptId?: string): Promise<RecipeUpdates> {
   const recipes = await db.foods.filter((f) => f.id !== exceptId && usesFood(f, food.id)).toArray();
   const changed: Food[] = [];
   for (const stored of recipes) {
-    if (stored.recipe === undefined) continue;
-    const inLibrary = await db.foods.bulkGet(stored.recipe.ingredients.map((i) => i.foodId));
-    // `food` last: it stands in for its stored version.
-    const values = recipeValues(stored.recipe, [...inLibrary.filter((f) => f !== undefined), food]);
-    if (!values.ok) continue;
-    const next: Food = { ...stored, ...values.fields };
-    if (sameRecord(stored, next)) continue;
-    const checked = FoodSchema.safeParse({
-      ...next,
-      revision: stored.revision + 1,
-      updatedAt: updatedAtFor(db, stored.createdAt),
-    });
-    if (!checked.success) {
-      const why = toIssues(checked.error).map((i) => `${i.path} ${i.message}`);
-      return { changed: [], problem: `the recipe ${stored.name} cannot take these values (${why.join('; ')})` };
-    }
-    changed.push(checked.data);
+    const result = await recomputeRecipe(db, stored, { changed: food });
+    if (!result.ok) return { changed: [], problem: result.problem };
+    if (result.food !== stored) changed.push(result.food);
   }
   return { changed, problem: null };
 }

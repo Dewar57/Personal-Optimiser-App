@@ -1,14 +1,14 @@
 // The recipe editor's form and the recipe it makes (M3d plan §1
-// `#/food/recipe`; Q13, Q26, Q27, Q50 and Q52 in §11). The nutrients are the
+// `#/food/recipe`; Q13, Q26, Q27, Q50, Q52, Q58 and Q59 in §11). The nutrients are the
 // nutrition engine's; the food schema has the bounds.
 import type { RecipeFoodInput } from '../../engines/nutrition/foodMath.ts';
 import type { RecipeContent } from '../../storage/repos/foodRepo.ts';
-import { recipeValues, type RecipeFailure, type RecipeValues } from '../../storage/recipeUpdate.ts';
+import { needsRawTotal, recipeValues, type RecipeFailure, type RecipeValues } from '../../storage/recipeUpdate.ts';
 import { DENSITY_BOUNDS_G_PER_ML, MAX_AMOUNT, type Food, type Recipe } from '../../storage/schema/food.ts';
 import { BASIS_UNIT, type AmountUnit } from '../../types/food.ts';
 import { parseDecimal } from '../log/parseNumber.ts';
 import { parseAmount } from './amountModel.ts';
-import { parseServings, type ServingRow } from './foodEditorModel.ts';
+import { parseServings, recipesToUpdate, type ServingRow } from './foodEditorModel.ts';
 
 export interface IngredientRow {
   foodId: string;
@@ -81,10 +81,17 @@ export const recipeDraftOf = (recipe: Food, foods: FoodsById): RecipeDraft => ({
   updateEntries: false,
 });
 
+/** Other ingredients or amounts: a raw total typed for the old ones is cleared (Q58). */
+export const withIngredients = (form: RecipeForm, ingredients: IngredientRow[]): RecipeForm => ({
+  ...form,
+  ingredients,
+  rawTotal: '',
+});
+
 /** The draft with one more ingredient, its amount still empty. */
 export function withIngredient(draft: RecipeDraft, foodId: string): RecipeDraft {
   const { form } = draft;
-  return { ...draft, form: { ...form, ingredients: [...form.ingredients, { foodId, amount: '', unit: null }] } };
+  return { ...draft, form: withIngredients(form, [...form.ingredients, { foodId, amount: '', unit: null }]) };
 }
 
 /** The unit of an ingredient's amount; null when its food is gone and no unit was picked. */
@@ -165,10 +172,6 @@ function parseRecipe(form: RecipeForm, foods: FoodsById, errors: string[]): Pars
   return { recipe, densities, values, asksRawTotal };
 }
 
-/** For values computed without a typed raw total. */
-const needsRawTotal = (values: RecipeValues): boolean =>
-  values.ok ? values.fields.recipe.rawTotalG === null : values.failure.reason === 'unknownRawWeight';
-
 /** Why there are no nutrients yet, and what to enter. */
 function failureText({ reason, foodIds }: RecipeFailure, foods: FoodsById): string[] {
   const names = foodIds.map((id) => foods.get(id)?.name ?? id);
@@ -189,6 +192,8 @@ function failureText({ reason, foodIds }: RecipeFailure, foods: FoodsById): stri
       return [
         `The weight of ${names.join(', ')} is not known. Enter the cooked weight, the raw total weight, or the density.`,
       ];
+    case 'rawTotalTooLow':
+      return ['Raw total weight: it is below the weight of the ingredients that is known. Weigh again, or correct an amount.'];
     case 'noWeight':
       return ['The recipe has no weight yet. Enter the amounts.'];
   }
@@ -211,6 +216,15 @@ export function recipePreview(form: RecipeForm, foods: FoodsById): RecipePreview
   const isStarted = form.ingredients.length > 0 && errors.length === 0;
   const isMissing = values.failure.reason === 'missingFood';
   return { values: null, needs: isStarted || isMissing ? failureText(values.failure, foods) : [], asksRawTotal };
+}
+
+/** The other recipes that the densities typed here recompute, and the names of those they cannot (Q59). */
+export function recipesOfDensities({ id, form }: RecipeDraft, foods: FoodsById): { updatable: number; kept: string[] } {
+  const drinks = [...parseRecipe(form, foods, []).densities].flatMap(([foodId, densityGPerMl]) => {
+    const drink = foods.get(foodId);
+    return drink === undefined ? [] : [{ ...drink, densityGPerMl }];
+  });
+  return recipesToUpdate([...foods.values()].filter((f) => f.id !== id), drinks);
 }
 
 export type RecipeFormResult =

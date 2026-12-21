@@ -10,6 +10,7 @@ import {
   isValidEan,
   kcalFromKj,
   nutrientsForAmount,
+  percentVolFromAlcoholG,
   recipeNutrients,
   scaleNutrients,
   type EntryInput,
@@ -164,6 +165,18 @@ describe('recipeNutrients', () => {
     expect(ok(recipeNutrients([g('rice', 100)], [rice], undefined, 310)).rawTotalG).toBe(100);
   });
 
+  it('refuses a weighed raw total below the ingredients whose weight is known (Q58)', () => {
+    const drink: RecipeIngredientInput = { foodId: energyDrink.id, amount: 200, unit: 'ml' };
+    const tooLow = { nutrients: null, reason: 'rawTotalTooLow', foodIds: [] };
+    expect(recipeNutrients([g('rice', 100), drink], [rice, energyDrink], undefined, 99)).toEqual(tooLow);
+    // Also when the cooked yield makes it unused: one of the numbers is wrong.
+    expect(recipeNutrients([g('rice', 100), drink], [rice, energyDrink], 250, 99)).toEqual(tooLow);
+    // 0.1 + 0.2 is a little more than 0.3 in floating point.
+    expect(ok(recipeNutrients([g('rice', 0.1), g('rice', 0.2), drink], [rice, energyDrink], undefined, 0.3)).rawTotalG).toBe(0.3);
+    // Not used, so not checked, when the ingredients give the raw total.
+    expect(ok(recipeNutrients([g('rice', 100)], [rice], undefined, 99)).rawTotalG).toBe(100);
+  });
+
   it('gives a reason instead of numbers when it cannot be computed', () => {
     const none = (list: RecipeIngredientInput[], yieldG?: number) => recipeNutrients(list, [rice, energyDrink], yieldG);
     expect(none([], 500)).toEqual({ nutrients: null, reason: 'noIngredients', foodIds: [] });
@@ -243,6 +256,11 @@ describe('alcoholGFromPercentVol', () => {
     expect(alcoholGFromPercentVol(5)).toBeCloseTo(3.945, 10);
     expect(alcoholGFromPercentVol(0)).toBe(0);
     expect(alcoholGFromPercentVol(100)).toBeCloseTo(78.9, 10);
+  });
+
+  it('is reversed by percentVolFromAlcoholG', () => {
+    expect(percentVolFromAlcoholG(3.945)).toBeCloseTo(5, 10);
+    expect(percentVolFromAlcoholG(0)).toBe(0);
   });
 });
 

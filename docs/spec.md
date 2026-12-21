@@ -256,8 +256,9 @@ table change; a food that entries or recipes use is archived when another
 device deletes it. Schema v8 adds an optional `note` to foods, with no data
 step (M3d Q45). Schema v9 lets a recipe's `rawTotalG` be `null` (not known: a
 drink in ml without a density), only with a cooked weight, with no data step
-(M3d Q52). Saving a food recomputes the recipes that use it; logged entries
-stay as they are (M3d Q49).
+(M3d Q52), and leaves recipes out of the sugars and saturated fat checks,
+since their values are computed. Saving a food recomputes the recipes that
+use it; logged entries stay as they are (M3d Q49).
 
 ```ts
 type FoodSource = 'label'|'own'|'fdc'|'ndb'|'off'|'recipe';  // 'recipe': computed from ingredients (Q13)

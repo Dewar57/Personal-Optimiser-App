@@ -6,7 +6,9 @@ import {
   newRecipeDraft,
   recipeDraftOf,
   recipePreview,
+  recipesOfDensities,
   withIngredient,
+  withIngredients,
   type RecipeForm,
 } from './recipeEditorModel.ts';
 
@@ -73,6 +75,22 @@ describe('buildRecipe', () => {
     expect(recipeDraftOf(stored, foods).form.rawTotal).toBe('205');
   });
 
+  it('clears a typed raw total when the ingredients change (Q58)', () => {
+    const typed = form([['juice', '200']], { rawTotal: '205', cookedYield: '180' });
+    expect(withIngredients(typed, [])).toEqual({ ...typed, ingredients: [], rawTotal: '' });
+    const draft = { ...newRecipeDraft('r'), form: typed };
+    expect(withIngredient(draft, fdcOats.id).form).toMatchObject({ rawTotal: '', cookedYield: '180' });
+  });
+
+  it('refuses a raw total below the known ingredient weights (Q58)', () => {
+    const rows: [string, string][] = [[fdcOats.id, '80'], ['juice', '200']];
+    const TOO_LOW = 'Raw total weight: it is below the weight of the ingredients that is known. Weigh again, or correct an amount.';
+    expect(errorsOf(form(rows, { rawTotal: '79' }))).toEqual([TOO_LOW]);
+    expect(errorsOf(form(rows, { rawTotal: '79', cookedYield: '250' }))).toEqual([TOO_LOW]);
+    expect(recipePreview(form(rows, { rawTotal: '79' }), foods)).toEqual({ values: null, needs: [TOO_LOW], asksRawTotal: true });
+    expect(errorsOf(form(rows, { rawTotal: '80' }))).toEqual([]);
+  });
+
   it('needs the density for grams of a drink, whatever the cooked weight', () => {
     expect(errorsOf(form([['juice', '200', 'g']], { cookedYield: '100' }))).toEqual(['Džus: enter its density, or the amount in ml.']);
     expect(errorsOf(form([[fdcOats.id, '20', 'ml']], { cookedYield: '100' }))).toEqual([
@@ -92,6 +110,24 @@ describe('buildRecipe', () => {
       'Raw total weight: enter a number above 0, or leave it empty.',
       ASKS_WEIGHT,
     ]);
+  });
+});
+
+describe('recipesOfDensities', () => {
+  const punch = (id: string, rawTotalG: number, extra: string[] = []): Food => ({
+    ...porridge,
+    id,
+    name: id,
+    recipe: { ingredients: ['juice', ...extra].map((foodId) => ({ foodId, amount: 200, unit: 'ml' })), rawTotalG },
+  });
+  const library = new Map([...foods.values(), punch('a', 205), punch('b', 205), punch('c', 205, ['gone'])].map((f) => [f.id, f]));
+  const draft = (id: string, density: string) => ({ ...newRecipeDraft(id), form: form([['juice', '100']], { densities: { juice: density } }) });
+
+  it('counts the other recipes a typed density recomputes, and names those it cannot (Q59)', () => {
+    expect(recipesOfDensities(draft('r', '1.05'), library)).toEqual({ updatable: 2, kept: ['c'] });
+    expect(recipesOfDensities(draft('a', '1.05'), library)).toEqual({ updatable: 1, kept: ['c'] });
+    expect(recipesOfDensities(draft('r', ''), library)).toEqual({ updatable: 0, kept: [] });
+    expect(recipesOfDensities(draft('r', '9'), library)).toEqual({ updatable: 0, kept: [] });
   });
 });
 

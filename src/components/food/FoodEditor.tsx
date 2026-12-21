@@ -5,7 +5,7 @@ import { createFoodRepo } from '../../storage/repos/foodRepo.ts';
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { ValidationError } from '../../storage/validation.ts';
 import { BASIS_UNIT, NUTRIENT_BASES } from '../../types/food.ts';
-import { Chips, Field, PastEntries, Servings } from './EditorFields.tsx';
+import { Chips, Field, PastEntries, RecipeUpdates, Servings } from './EditorFields.tsx';
 import { FormEnd } from './EntryFields.tsx';
 import {
   buildFood,
@@ -22,6 +22,7 @@ import {
   newFoodForm,
   recipesToUpdate,
   sourceChoices,
+  withAlcoholUnit,
   type FoodForm,
 } from './foodEditorModel.ts';
 import { FOOD_SOURCE_LABELS, fmtAmount } from './format.ts';
@@ -75,12 +76,12 @@ function EditorForm({ db, id, food, name, entries, foods, back, onDone }: Editor
   const unit = BASIS_UNIT[form.basis];
   const kcal = convertedKcal(form);
   const warning = kcalWarning(form);
-  const alcoholG = convertedAlcoholG(form);
+  const alcoholG = convertedAlcoholG(form, base);
   // % vol picked, then changed to per 100 g: still shown, so it can be undone.
   const picksAlcoholUnit = form.basis === '100ml' || form.alcoholUnit === 'vol';
   const asEdited = base && { ...base, basis: form.basis, densityGPerMl: densityOf(form) };
   const logged = asEdited === null ? { updatable: 0, other: 0 } : entriesToUpdate(entries, asEdited);
-  const recipes = asEdited === null ? { updatable: 0, kept: [] } : recipesToUpdate(foods, asEdited);
+  const recipes = asEdited === null ? { updatable: 0, kept: [] } : recipesToUpdate(foods, [asEdited]);
   const title = base?.name ?? 'New food';
   return (
     <form aria-label={title} onSubmit={save} noValidate>
@@ -186,7 +187,7 @@ function EditorForm({ db, id, food, name, entries, foods, back, onDone }: Editor
                   ]}
                   value={form.alcoholUnit}
                   onPick={(alcoholUnit) => {
-                    change({ alcoholUnit });
+                    change(withAlcoholUnit(form, alcoholUnit, base));
                   }}
                 />
               )}
@@ -246,18 +247,7 @@ function EditorForm({ db, id, food, name, entries, foods, back, onDone }: Editor
       {base !== null && (
         <PastEntries counts={logged} unit={unit} checked={updateEntries} onChange={setUpdateEntries} />
       )}
-      {recipes.updatable > 0 && (
-        <p className="muted">
-          Saving also recomputes {recipes.updatable} {recipes.updatable === 1 ? 'recipe' : 'recipes'}. Entries already
-          logged from {recipes.updatable === 1 ? 'it' : 'them'} keep their values.
-        </p>
-      )}
-      {recipes.kept.length > 0 && (
-        <p className="muted">
-          Cannot be recomputed and will keep {recipes.kept.length === 1 ? 'its' : 'their'} values: {recipes.kept.join(', ')}.
-          Open {recipes.kept.length === 1 ? 'the recipe' : 'each recipe'} to fix its ingredients.
-        </p>
-      )}
+      <RecipeUpdates updates={recipes} />
       <FormEnd
         errors={errors}
         // A food with entries can only be archived, so it shows no Delete.

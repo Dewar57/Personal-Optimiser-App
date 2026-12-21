@@ -102,9 +102,20 @@ export interface RecipeFoodInput extends FoodInput {
  * - `unknownDensity`: an ingredient's amount cannot be turned into its food's unit;
  * - `unknownRawWeight`: neither a cooked yield nor a weighed raw total, and an
  *   ingredient in ml has no density (Q27: never taken as 1 g/ml);
+ * - `rawTotalTooLow`: the weighed raw total is below the weight of the
+ *   ingredients that have one (Q58);
  * - `noWeight`: the weight to divide by is not above 0.
  */
-export type RecipeSkipReason = 'noIngredients' | 'missingFood' | 'unknownDensity' | 'unknownRawWeight' | 'noWeight';
+export type RecipeSkipReason =
+  | 'noIngredients'
+  | 'missingFood'
+  | 'unknownDensity'
+  | 'unknownRawWeight'
+  | 'rawTotalTooLow'
+  | 'noWeight';
+
+/** Floating-point noise of a sum of weights, g: far below any scale. */
+const WEIGHT_NOISE_G = 1e-6;
 
 export type RecipeResult =
   | {
@@ -135,7 +146,8 @@ function addId(list: string[], id: string): void {
  * weight is modelled (mostly water); nutrients or alcohol lost in cooking are
  * not. One ingredient with an unknown nutrient makes it unknown for the whole
  * recipe, however small the ingredient (Q26). `weighedRawTotalG` is a raw total
- * from the scale, used only when the ingredients do not give one (Q27).
+ * from the scale, used only when the ingredients do not give one (Q27); it
+ * cannot be below the ingredients whose weight is known (Q58).
  */
 export function recipeNutrients(
   ingredients: readonly RecipeIngredientInput[],
@@ -181,6 +193,9 @@ export function recipeNutrients(
 
   if (missing.length > 0) return { nutrients: null, reason: 'missingFood', foodIds: missing };
   if (unconvertible.length > 0) return { nutrients: null, reason: 'unknownDensity', foodIds: unconvertible };
+  if (unweighed.length > 0 && weighedRawTotalG !== undefined && weighedRawTotalG < summedG - WEIGHT_NOISE_G) {
+    return { nutrients: null, reason: 'rawTotalTooLow', foodIds: [] };
+  }
   const rawTotalG = unweighed.length === 0 ? summedG : (weighedRawTotalG ?? null);
   const weightG = cookedYieldG ?? rawTotalG;
   if (weightG === null) return { nutrients: null, reason: 'unknownRawWeight', foodIds: unweighed };
@@ -283,6 +298,9 @@ export const ETHANOL_G_PER_ML = 0.789;
 
 /** Alcohol in g per 100 ml of a drink from its label's % vol (ml of ethanol per 100 ml). */
 export const alcoholGFromPercentVol = (percentVol: number): number => percentVol * ETHANOL_G_PER_ML;
+
+/** The reverse: % vol of a drink from its alcohol in g per 100 ml. */
+export const percentVolFromAlcoholG = (alcoholG: number): number => alcoholG / ETHANOL_G_PER_ML;
 
 /** kcal per g, Reg. (EU) 1169/2011 Annex XIV (reg-1169-2011-annex-xiv). */
 export const ATWATER_KCAL_PER_G = { proteinG: 4, carbsG: 4, fatG: 9, fibreG: 2, alcoholG: 7 } as const;

@@ -118,14 +118,6 @@ describe('NutrientsSchema', () => {
     expect(NutrientsSchema.safeParse({ ...base, fibreG: -0.1 }).success).toBe(false);
     expect(NutrientsSchema.safeParse({ ...base, saltG: Number.NaN }).success).toBe(false);
   });
-
-  it('rejects sugars above carbohydrate and saturates above fat, beyond rounding', () => {
-    const base = { kcal: 100, proteinG: 1, fatG: 2, carbsG: 10, fibreG: 1 };
-    expect(NutrientsSchema.safeParse({ ...base, sugarsG: 11 }).success).toBe(true);
-    expect(paths(NutrientsSchema.safeParse({ ...base, sugarsG: 11.5 }))).toEqual(['sugarsG']);
-    expect(paths(NutrientsSchema.safeParse({ ...base, saturatedFatG: 3.5 }))).toEqual(['saturatedFatG']);
-    expect(NutrientsSchema.safeParse({ ...base, carbsG: null, sugarsG: 11.5 }).success).toBe(true);
-  });
 });
 
 describe('caffeine and alcohol (D33)', () => {
@@ -216,6 +208,17 @@ describe('FoodSchema', () => {
     expect(paths(FoodSchema.safeParse({ ...labelFood, nutrients: heavy }))).toEqual(['nutrients']);
     const syrup = { ...labelFood, basis: '100ml', servings: [], nutrients: heavy, densityGPerMl: 1.33 };
     expect(FoodSchema.safeParse(syrup).success).toBe(true);
+  });
+
+  it('rejects sugars above carbohydrate and saturates above fat, beyond rounding, but not in a recipe', () => {
+    const base = { kcal: 100, proteinG: 1, fatG: 2, carbsG: 10, fibreG: 1 };
+    const parse = (food: Food, change: Partial<Food['nutrients']>) => FoodSchema.safeParse({ ...food, nutrients: { ...base, ...change } });
+    expect(parse(labelFood, { sugarsG: 11 }).success).toBe(true);
+    expect(paths(parse(labelFood, { sugarsG: 11.5 }))).toEqual(['nutrients.sugarsG']);
+    expect(paths(parse(labelFood, { saturatedFatG: 3.5 }))).toEqual(['nutrients.saturatedFatG']);
+    expect(parse(labelFood, { carbsG: null, sugarsG: 11.5 }).success).toBe(true);
+    // Computed: cooking down concentrates the rounding of its ingredients.
+    expect(parse(recipe, { sugarsG: 14, saturatedFatG: 6 }).success).toBe(true);
   });
 
   it('keeps servings in the food unit, unique by label', () => {
