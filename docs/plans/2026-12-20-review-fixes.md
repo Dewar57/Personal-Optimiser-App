@@ -484,7 +484,7 @@ it is merged.
 | 14 | Daily kcal target as an `Estimate` with TDEE evidence and confidence (§9 F4) | medium | ✅ 2026-12-21, PR #32 (adapter wrapper; evidence `unknown` when the floor applies, Kuba's decision) |
 | 15 | strength.md: set the lesuer-1997 level; optional deadlift note in the e1RM basis (§9 F5) | Sonnet medium | ✅ 2026-12-21, PR #33 (level `low`; `e1rm-v5` deadlift note, conventional deadlift only; Kuba's decision) |
 | 16 | Fat basis, Settings labels and register: 0.8 g/kg minimum vs day-type conventions (§9 F6); ships as `nutrition-targets-v3`, with a Settings note for values below 0.8 g/kg (Kuba, 2026-12-21) | Sonnet medium ✅ 2026-12-21, PR #34 |
-| 17 | Protein basis copy per the 2026-12-16 owner decision (§9 F7); ships as `nutrition-targets-v4` (basis text only, like v3) | Sonnet medium | ✅ 2026-12-21, PR # |
+| 17 | Protein basis copy per the 2026-12-16 owner decision (§9 F7); ships as `nutrition-targets-v4` (basis text only, like v3) | Sonnet medium | ✅ 2026-12-21, PR #35 |
 | 18 | `nutrition-targets-v5` (v3 is commit 16, v4 is commit 17): carbs evidence `unknown` (convention) and a register row (§9 F8) | medium | |
 | 19 | nutrition.md: conventions block for legacy constants; floor copy; header to v2 (§9 F9) | Sonnet medium | |
 | 20 | Label e1RM and volume conventions (RIR ≤ 4, Epley point value, hard-set threshold, drop sets) (§9 F10) | Sonnet medium | |
