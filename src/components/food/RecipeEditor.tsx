@@ -4,11 +4,11 @@ import { navigate } from '../../app/useHashRoute.ts';
 import { useFoods } from '../../hooks/useStore.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import { createFoodRepo } from '../../storage/repos/foodRepo.ts';
-import type { Food, FoodEntry } from '../../storage/schema/food.ts';
+import type { DensityQuality, Food, FoodEntry } from '../../storage/schema/food.ts';
 import { ValidationError } from '../../storage/validation.ts';
 import { AMOUNT_UNITS, BASIS_UNIT } from '../../types/food.ts';
 import { fmtInt } from '../energy/format.ts';
-import { Chips, Field, PastEntries, RecipeUpdates, Servings } from './EditorFields.tsx';
+import { Chips, DensityQualityChips, Field, PastEntries, RecipeUpdates, Servings } from './EditorFields.tsx';
 import { FormEnd } from './EntryFields.tsx';
 import { entriesToUpdate, issueText, MAIN_NUTRIENTS, MORE_NUTRIENTS } from './foodEditorModel.ts';
 import { fmtAmount, row } from './format.ts';
@@ -64,12 +64,23 @@ interface IngredientProps {
   row: IngredientRow;
   foods: FoodsById;
   density: string;
+  densityQuality: DensityQuality | null;
   onChange: (change: Partial<IngredientRow>) => void;
   onDensity: (density: string) => void;
+  onDensityQuality: (quality: DensityQuality) => void;
   onRemove: () => void;
 }
 
-function Ingredient({ row: ingredient, foods, density, onChange, onDensity, onRemove }: IngredientProps) {
+function Ingredient({
+  row: ingredient,
+  foods,
+  density,
+  densityQuality,
+  onChange,
+  onDensity,
+  onDensityQuality,
+  onRemove,
+}: IngredientProps) {
   const food = foods.get(ingredient.foodId);
   const name = food?.name ?? 'Food no longer in the library';
   const unit = ingredientUnit(ingredient, foods);
@@ -125,6 +136,9 @@ function Ingredient({ row: ingredient, foods, density, onChange, onDensity, onRe
           />{' '}
           g/ml <span className="muted">not known; if entered, it is saved with the drink</span>
         </label>
+      )}
+      {food && lacksDensity(food) && density.trim() !== '' && (
+        <DensityQualityChips drink={name} value={densityQuality} onPick={onDensityQuality} />
       )}
     </li>
   );
@@ -244,11 +258,15 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
               row={ingredient}
               foods={byId}
               density={form.densities[ingredient.foodId] ?? ''}
+              densityQuality={form.densityQualities[ingredient.foodId] ?? null}
               onChange={(next) => {
                 change(withIngredients(form, form.ingredients.map((r, j) => (j === i ? { ...r, ...next } : r))));
               }}
               onDensity={(density) => {
                 change({ densities: { ...form.densities, [ingredient.foodId]: density } });
+              }}
+              onDensityQuality={(quality) => {
+                change({ densityQualities: { ...form.densityQualities, [ingredient.foodId]: quality } });
               }}
               onRemove={() => {
                 change(withIngredients(form, form.ingredients.filter((_, j) => j !== i)));

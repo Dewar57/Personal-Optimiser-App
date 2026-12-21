@@ -194,6 +194,22 @@ describe('food editor', () => {
     expect(await db.foods.get('beer')).toEqual(beer);
   });
 
+  it('shows a stored energy in kJ without changing it, and saves how a density was found (Q60, Q61)', async () => {
+    const { db, user } = await setup({ foods: [labelMilk], entries: [] });
+    await user.click(button('Library'));
+    await library();
+    await user.click(await screen.findByRole('link', { name: 'Mléko polotučné' }));
+    await field('Energy');
+    await user.click(button('kJ'));
+    expect((await field('Energy')).value).toBe('197');
+    expect(screen.getByText('= 47 kcal')).toBeTruthy();
+    expect(pressed('Weighed')).toBe(true);
+    await user.click(button('Estimate'));
+    await user.click(button('Save'));
+    await library();
+    expect(await db.foods.get(labelMilk.id)).toMatchObject({ nutrients: labelMilk.nutrients, densityQuality: 'assumed', revision: 3 });
+  });
+
   it('deletes an unused food after a second tap, and says why a used one stays', async () => {
     const { db, user } = await setup({ entries: [] });
     await user.click(button('Library'));

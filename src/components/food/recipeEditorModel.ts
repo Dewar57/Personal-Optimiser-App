@@ -1,10 +1,17 @@
 // The recipe editor's form and the recipe it makes (M3d plan §1
-// `#/food/recipe`; Q13, Q26, Q27, Q50, Q52, Q58 and Q59 in §11). The nutrients are the
-// nutrition engine's; the food schema has the bounds.
+// `#/food/recipe`; Q13, Q26, Q27, Q50, Q52 and
+// Q58–Q60 in §11). The nutrients are the nutrition engine's; the food schema has the bounds.
 import type { RecipeFoodInput } from '../../engines/nutrition/foodMath.ts';
 import type { RecipeContent } from '../../storage/repos/foodRepo.ts';
 import { needsRawTotal, recipeValues, type RecipeFailure, type RecipeValues } from '../../storage/recipeUpdate.ts';
-import { DENSITY_BOUNDS_G_PER_ML, MAX_AMOUNT, type Food, type Recipe } from '../../storage/schema/food.ts';
+import {
+  DENSITY_BOUNDS_G_PER_ML,
+  MAX_AMOUNT,
+  type DensityQuality,
+  type DrinkDensity,
+  type Food,
+  type Recipe,
+} from '../../storage/schema/food.ts';
 import { BASIS_UNIT, type AmountUnit } from '../../types/food.ts';
 import { parseDecimal } from '../log/parseNumber.ts';
 import { parseAmount } from './amountModel.ts';
@@ -26,6 +33,8 @@ export interface RecipeForm {
   ingredients: IngredientRow[];
   /** g/ml typed for drinks that have no density, by food id (Q27). */
   densities: Record<string, string>;
+  /** How each typed density was found, once picked (Q60). */
+  densityQualities: Partial<Record<string, DensityQuality>>;
   /** Used only when the ingredients do not give a raw total (Q27). */
   rawTotal: string;
   cookedYield: string;
@@ -48,6 +57,7 @@ const EMPTY_FORM: RecipeForm = {
   nameEn: '',
   ingredients: [],
   densities: {},
+  densityQualities: {},
   rawTotal: '',
   cookedYield: '',
   servings: [],
@@ -65,6 +75,7 @@ function recipeForm(recipe: Food, foods: FoodsById): RecipeForm {
     nameEn: recipe.nameEn ?? '',
     ingredients: (recipe.recipe?.ingredients ?? []).map((i) => ({ ...i, amount: String(i.amount) })),
     densities: {},
+    densityQualities: {},
     rawTotal: wasWeighed ? text(recipe.recipe?.rawTotalG) : '',
     cookedYield: text(recipe.recipe?.cookedYieldG),
     servings: recipe.servings.map((s) => ({ label: s.label, amount: String(s.amount) })),
@@ -117,7 +128,9 @@ const parseWeight = (typed: string): number | null | 'invalid' => {
 
 interface Parsed {
   recipe: Recipe;
-  densities: Map<string, number>;
+  densities: Map<string, DrinkDensity>;
+  /** Names of the drinks whose density has no quality yet; it counts as `assumed` until picked. */
+  unpicked: string[];
   values: RecipeValues;
   /** The ingredients do not give a raw total, so its field shows. */
   asksRawTotal: boolean;
@@ -125,7 +138,8 @@ interface Parsed {
 
 /** Ingredients and weights as entered, and what the engine makes of them; what is not valid goes to `errors`. */
 function parseRecipe(form: RecipeForm, foods: FoodsById, errors: string[]): Parsed {
-  const densities = new Map<string, number>();
+  const densities = new Map<string, DrinkDensity>();
+  const unpicked = new Set<string>();
   const ingredients = form.ingredients.map((row) => {
     const { foodId } = row;
     const food = foods.get(foodId);
@@ -139,7 +153,11 @@ function parseRecipe(form: RecipeForm, foods: FoodsById, errors: string[]): Pars
       if (density === 'invalid') {
         const { min, max } = DENSITY_BOUNDS_G_PER_ML;
         errors.push(`${food.name}: enter a density from ${String(min)} to ${String(max)} g/ml, or leave it empty.`);
-      } else if (density !== null) densities.set(foodId, density);
+      } else if (density !== null) {
+        const picked = form.densityQualities[foodId];
+        densities.set(foodId, { densityGPerMl: density, densityQuality: picked ?? 'assumed' });
+        if (picked === undefined) unpicked.add(food.name);
+      }
     }
     // A missing food needs no amount: it has to go anyway.
     return { foodId, amount: amount ?? 0, unit: unit ?? 'g' };
@@ -152,10 +170,7 @@ function parseRecipe(form: RecipeForm, foods: FoodsById, errors: string[]): Pars
     rawTotalG,
     ...(typeof cookedYieldG === 'number' && { cookedYieldG }),
   });
-  const inputs: RecipeFoodInput[] = [...foods.values()].map((f) => {
-    const typed = densities.get(f.id);
-    return typed === undefined ? f : { ...f, densityGPerMl: typed };
-  });
+  const inputs: RecipeFoodInput[] = [...foods.values()].map((f) => ({ ...f, ...densities.get(f.id) }));
 
   // The typed raw total counts, and is checked, only where its field shows.
   let recipe = recipeOf(null);
@@ -169,7 +184,7 @@ function parseRecipe(form: RecipeForm, foods: FoodsById, errors: string[]): Pars
       values = recipeValues(recipe, inputs);
     }
   }
-  return { recipe, densities, values, asksRawTotal };
+  return { recipe, densities, unpicked: [...unpicked], values, asksRawTotal };
 }
 
 /** Why there are no nutrients yet, and what to enter. */
@@ -220,15 +235,15 @@ export function recipePreview(form: RecipeForm, foods: FoodsById): RecipePreview
 
 /** The other recipes that the densities typed here recompute, and the names of those they cannot (Q59). */
 export function recipesOfDensities({ id, form }: RecipeDraft, foods: FoodsById): { updatable: number; kept: string[] } {
-  const drinks = [...parseRecipe(form, foods, []).densities].flatMap(([foodId, densityGPerMl]) => {
+  const drinks = [...parseRecipe(form, foods, []).densities].flatMap(([foodId, density]) => {
     const drink = foods.get(foodId);
-    return drink === undefined ? [] : [{ ...drink, densityGPerMl }];
+    return drink === undefined ? [] : [{ ...drink, ...density }];
   });
   return recipesToUpdate([...foods.values()].filter((f) => f.id !== id), drinks);
 }
 
 export type RecipeFormResult =
-  | { ok: true; content: RecipeContent; densities: Map<string, number> }
+  | { ok: true; content: RecipeContent; densities: Map<string, DrinkDensity> }
   | { ok: false; errors: string[] };
 
 /** The recipe as entered; bounds are checked when it is saved. */
@@ -238,7 +253,8 @@ export function buildRecipe(id: string, form: RecipeForm, foods: FoodsById): Rec
   const nameEn = form.nameEn.trim();
   const note = form.note.trim();
   if (name === '') errors.push('Name: enter a name.');
-  const { recipe, densities, values } = parseRecipe(form, foods, errors);
+  const { recipe, densities, unpicked, values } = parseRecipe(form, foods, errors);
+  errors.push(...unpicked.map((drink) => `${drink}: pick whether the density is weighed or an estimate.`));
   const servings = parseServings(form.servings, 'g', errors);
   // With an amount missing, the engine's reason would only repeat it.
   if (!values.ok && (errors.length === 0 || values.failure.reason !== 'noWeight')) {

@@ -40,6 +40,8 @@ export interface FoodInput {
   nutrients: NutrientsPer100;
   /** g/ml of a `100ml` food; absent or `null` = not known (Q14). */
   densityGPerMl?: number | null | undefined;
+  /** How the density was found; absent = not known, which counts as `assumed` (Q60). */
+  densityQuality?: DataQuality | null | undefined;
 }
 
 /**
@@ -82,6 +84,17 @@ export function nutrientsForAmount(food: FoodInput, amount: number, unit: Amount
   return own === null ? null : scaleNutrients(food.nutrients, own, 100);
 }
 
+const densityQualityOf = (food: FoodInput): DataQuality => food.densityQuality ?? 'assumed';
+
+/**
+ * Quality of a food's nutrients for an amount in `unit`: the food's own, or
+ * the density's when that is lower and the amount is converted with it (Q60;
+ * convention).
+ */
+export function amountQuality(food: FoodInput & { quality: DataQuality }, unit: AmountUnit): DataQuality {
+  return unit === BASIS_UNIT[food.basis] ? food.quality : lowerQuality(food.quality, densityQualityOf(food));
+}
+
 // ---- Recipes -------------------------------------------------------------------
 
 export interface RecipeIngredientInput {
@@ -121,7 +134,7 @@ export type RecipeResult =
   | {
       /** Per 100 g of the cooked dish. */
       nutrients: { kcal: number } & Record<NullableNutrient, number | null>;
-      /** The weakest ingredient, capped at `estimated` (Q13; convention). */
+      /** The weakest ingredient, or density the values depend on, capped at `estimated` (Q13, Q60; convention). */
       quality: DataQuality;
       /** Raw weight of all ingredients; `null` when an ingredient in ml has no density and the total was not weighed. */
       rawTotalG: number | null;
@@ -165,6 +178,8 @@ export function recipeNutrients(
   const sums = { kcal: 0, ...(Object.fromEntries(NULLABLE_NUTRIENTS.map((k) => [k, 0])) as Record<NullableNutrient, number>) };
   let summedG = 0;
   let quality: DataQuality = 'estimated';
+  /** Of the densities that turn ml into weight: they count only when the raw total is divided by. */
+  let weightQuality: DataQuality = 'estimated';
 
   for (const { foodId, amount, unit } of ingredients) {
     const food = byId.get(foodId);
@@ -172,11 +187,12 @@ export function recipeNutrients(
       addId(missing, foodId);
       continue;
     }
-    quality = lowerQuality(quality, food.quality);
+    quality = lowerQuality(quality, amountQuality(food, unit));
 
     const grams = convertAmount(food, amount, unit, 'g');
     if (grams === null) addId(unweighed, foodId);
     else summedG += grams;
+    if (unit !== 'g') weightQuality = lowerQuality(weightQuality, densityQualityOf(food));
 
     const own = convertAmount(food, amount, unit, BASIS_UNIT[food.basis]);
     if (own === null) {
@@ -209,7 +225,7 @@ export function recipeNutrients(
         NULLABLE_NUTRIENTS.map((k) => [k, unknownIn[k] === undefined ? per100(sums[k]) : null]),
       ) as Record<NullableNutrient, number | null>),
     },
-    quality,
+    quality: cookedYieldG === undefined && unweighed.length === 0 ? lowerQuality(quality, weightQuality) : quality,
     rawTotalG,
     unknownIn,
   };
@@ -292,6 +308,9 @@ export const KJ_PER_KCAL = 4.184;
 
 /** For labels that show only kJ. */
 export const kcalFromKj = (kj: number): number => kj / KJ_PER_KCAL;
+
+/** The reverse, to show a stored kcal value in kJ. */
+export const kjFromKcal = (kcal: number): number => kcal * KJ_PER_KCAL;
 
 /** Density of ethanol at 20 °C, g/ml (a physical constant; Q51). */
 export const ETHANOL_G_PER_ML = 0.789;

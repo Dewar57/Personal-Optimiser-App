@@ -33,6 +33,7 @@ export const labelMilk: Food = {
   basis: '100ml',
   nutrients: { kcal: 47, proteinG: 3.4, fatG: 1.5, carbsG: 4.9, fibreG: null },
   densityGPerMl: 1.03,
+  densityQuality: 'measured',
   servings: [{ label: '1 hrnek', amount: 250, unit: 'ml' }],
   source: 'label',
   quality: 'measured',

@@ -126,7 +126,8 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
     // No table or index changes. A recipe's `rawTotalG` may be `null`, not known
     // (M3d commit 9b, Q52). An app at schema 8 skips such a recipe, from sync or
     // in a backup; the bump makes it pull it again after the update. The same goes
-    // for a recipe whose sugars exceed its carbohydrate by rounding, valid since 9.
+    // for a recipe whose sugars exceed its carbohydrate by rounding, valid since 9,
+    // and for a drink with a `densityQuality` (Q60); a density without one counts as assumed.
     stores: {},
     // No data changes: stored recipes keep their raw total.
   },

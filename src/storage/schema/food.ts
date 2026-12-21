@@ -151,6 +151,16 @@ const nonEmpty = (max: number) => z.string().trim().min(1).max(max);
 /** Bounds of a food's density, g/ml (a typo guard, not a cited figure). */
 export const DENSITY_BOUNDS_G_PER_ML = { min: 0.3, max: 2.5 } as const;
 
+/** How a typed density was found: weighed (`measured`) or an estimate (`assumed`) (Q60). */
+export const DENSITY_QUALITIES = ['measured', 'assumed'] as const satisfies readonly DataQuality[];
+export type DensityQuality = (typeof DENSITY_QUALITIES)[number];
+
+/** A density with its quality, as a drink stores them. */
+export interface DrinkDensity {
+  densityGPerMl: number;
+  densityQuality: DensityQuality;
+}
+
 export const FoodSchema = z
   .strictObject({
     id: RecordIdSchema,
@@ -165,6 +175,8 @@ export const FoodSchema = z
     nutrients: NutrientsSchema,
     /** g/ml, for a `100ml` food used by weight (e.g. in a recipe); `null` = not known (Q14). */
     densityGPerMl: boundedNumber(DENSITY_BOUNDS_G_PER_ML.min, DENSITY_BOUNDS_G_PER_ML.max, 'g/ml').nullable().optional(),
+    /** Quality of the density alone (Q60); absent on one stored before v9, which counts as `assumed`. */
+    densityQuality: z.enum(DENSITY_QUALITIES).optional(),
     servings: z.array(ServingSchema).max(20),
     source: FoodSourceSchema,
     quality: DataQualitySchema,
@@ -207,6 +219,7 @@ export const FoodSchema = z
     const labels = f.servings.map((s) => s.label.toLocaleLowerCase('cs'));
     if (new Set(labels).size !== labels.length) issue('serving listed twice', 'servings');
     if (f.basis === '100g' && f.densityGPerMl != null) issue('density is only for foods per 100 ml', 'densityGPerMl');
+    if (f.densityQuality !== undefined && f.densityGPerMl == null) issue('there is no density it could belong to', 'densityQuality');
 
     const n = f.nutrients;
     // Not for a recipe: its values are computed from foods that passed this, and

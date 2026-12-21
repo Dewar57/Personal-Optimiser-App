@@ -8,7 +8,7 @@ import { fdcOats, labelMilk, milkEntry, porridge } from '../../test/foodFixtures
 import { FoodScreen } from './FoodScreen.tsx';
 
 const NOW = new Date('2026-12-20T11:30:00Z');
-const juice: Food = { ...labelMilk, id: 'juice', name: 'Džus', densityGPerMl: null };
+const juice: Food = { ...labelMilk, id: 'juice', name: 'Džus', densityGPerMl: null, densityQuality: undefined };
 const porridgeEntry: FoodEntry = {
   ...milkEntry,
   id: 'entry-porridge',
@@ -115,8 +115,12 @@ describe('recipe editor', () => {
     await user.type(screen.getByLabelText('Density of Džus'), '1.05');
     expect(screen.getByText('Raw total: 210 g')).toBeTruthy();
     await user.click(button('Save'));
+    expect(alert()).toBe('Džus: pick whether the density is weighed or an estimate.');
+    await user.click(button('Estimate'));
+    expect(nutrition()).toContain('assumed');
+    await user.click(button('Save'));
     await library();
-    expect((await db.foods.get('juice'))?.densityGPerMl).toBe(1.05);
+    expect(await db.foods.get('juice')).toMatchObject({ densityGPerMl: 1.05, densityQuality: 'assumed', quality: 'measured' });
     expect((await db.foods.where('name').equals('Punč').first())?.recipe).toMatchObject({ rawTotalG: 210 });
   });
 
@@ -144,6 +148,7 @@ describe('recipe editor', () => {
     expect(
       screen.getByText(/^Saving the density also recomputes 1 other recipe; a raw total weighed there is replaced by the computed one\./),
     ).toBeTruthy();
+    await user.click(button('Weighed'));
     await user.click(button('Save'));
     await library();
     expect((await db.foods.get('punch'))?.recipe?.rawTotalG).toBe(105);

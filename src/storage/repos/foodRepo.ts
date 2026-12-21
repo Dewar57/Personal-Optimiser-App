@@ -1,7 +1,7 @@
 import type { PoeDb } from '../db.ts';
 import { refreshEntry } from '../foodEntryUpdate.ts';
 import { isRawTotalComputed, recipesAfterChange, recipeValues, updatedAtFor, usesFood } from '../recipeUpdate.ts';
-import { FOOD_SCHEMA_VERSION, FoodEntrySchema, FoodSchema, type Food, type Recipe } from '../schema/food.ts';
+import { FOOD_SCHEMA_VERSION, FoodEntrySchema, FoodSchema, type DrinkDensity, type Food, type Recipe } from '../schema/food.ts';
 import { sameRecord } from '../sync/records.ts';
 import { parseOrThrow, toIssues, ValidationError } from '../validation.ts';
 
@@ -28,8 +28,8 @@ export interface SaveRecipeOptions {
   basedOn: Food | null;
   /** Also copy the recipe's values into the entries already logged with it (Q6). */
   updateEntries: boolean;
-  /** Densities (g/ml) typed for ingredients that have none, by food id; stored on those foods (Q27). */
-  densities: ReadonlyMap<string, number>;
+  /** Densities typed for ingredients that have none, by food id; stored on those foods (Q27, Q60). */
+  densities: ReadonlyMap<string, DrinkDensity>;
 }
 
 /** The food library. */
@@ -148,11 +148,11 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
           throw refusal(what, `this recipe was ${stored === undefined ? 'deleted' : 'changed'} while you were editing it; discard your changes to go on`);
         }
 
-        for (const [foodId, densityGPerMl] of densities) {
+        for (const [foodId, density] of densities) {
           const drink = await db.foods.get(foodId);
           // One that sync brought in meanwhile stays.
           if (drink?.basis !== '100ml' || drink.densityGPerMl != null) continue;
-          const withDensity = { ...contentOf(drink), densityGPerMl };
+          const withDensity = { ...contentOf(drink), ...density };
           await store(withDensity, { basedOn: drink.revision, updateEntries: false }, content.id);
         }
 

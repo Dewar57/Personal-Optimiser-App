@@ -574,9 +574,11 @@ describe('migration: v7 → v8 (food note, M3d commit 9a, Q45)', () => {
   });
 });
 
-describe('migration: v8 → v9 (raw total not known, M3d commit 9b, Q52)', () => {
+describe('migration: v8 → v9 (raw total not known, quality of a density, M3d commit 9b, Q52, Q60)', () => {
   const V8_STEPS = SCHEMA_STEPS.filter((s) => s.version <= 8);
-  const foods = [energyDrink, fdcOats, labelMilk, porridge];
+  // A density had no quality of its own before v9.
+  const { densityQuality, ...oldMilk } = labelMilk;
+  const foods = [energyDrink, fdcOats, oldMilk, porridge];
 
   const upgraded = () =>
     upgradeFrom(
@@ -605,6 +607,15 @@ describe('migration: v8 → v9 (raw total not known, M3d commit 9b, Q52)', () =>
     const unweighed = FoodSchema.parse({ ...porridge, recipe: { ...porridge.recipe, rawTotalG: null } });
     await db.foods.put(unweighed);
     expect(await db.foods.get(porridge.id)).toEqual(unweighed);
+  });
+
+  it('leaves the quality of an old density not known, and a new one can be stored', async () => {
+    const db = await upgraded();
+    const old = FoodSchema.parse(await db.foods.get(labelMilk.id));
+    expect(old.densityGPerMl).toBe(1.03);
+    expect(old).not.toHaveProperty('densityQuality');
+    await db.foods.put(FoodSchema.parse({ ...old, densityQuality }));
+    expect(await db.foods.get(labelMilk.id)).toEqual(labelMilk);
   });
 });
 

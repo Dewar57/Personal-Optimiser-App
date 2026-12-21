@@ -13,6 +13,7 @@ import {
   recipesToUpdate,
   sourceChoices,
   withAlcoholUnit,
+  withEnergyUnit,
   type FoodForm,
 } from './foodEditorModel.ts';
 
@@ -62,10 +63,10 @@ describe('buildFood', () => {
 
   it('converts kJ with the engine, to one decimal', () => {
     const kj = form({ energy: '1004', energyUnit: 'kJ' });
-    expect(convertedKcal(kj)).toBe(240);
+    expect(convertedKcal(kj, null)).toBe(240);
     expect(built(kj).nutrients.kcal).toBe(240);
-    expect(convertedKcal(form())).toBeNull();
-    expect(convertedKcal(form({ energy: 'x', energyUnit: 'kJ' }))).toBeNull();
+    expect(convertedKcal(form(), null)).toBeNull();
+    expect(convertedKcal(form({ energy: 'x', energyUnit: 'kJ' }), null)).toBeNull();
   });
 
   it('converts % vol of a drink with the engine, to two decimals (Q51)', () => {
@@ -99,10 +100,33 @@ describe('buildFood', () => {
     const milk = foodForm(labelMilk);
     expect(milk.density).toBe('1.03');
     expect(built({ ...milk, density: '1,04' }, labelMilk).densityGPerMl).toBe(1.04);
-    expect(built({ ...milk, density: '' }, labelMilk)).not.toHaveProperty('densityGPerMl');
-    const unknown: Food = { ...labelMilk, densityGPerMl: null };
+    const emptied = built({ ...milk, density: '' }, labelMilk);
+    expect(emptied).not.toHaveProperty('densityGPerMl');
+    expect(emptied).not.toHaveProperty('densityQuality');
+    const unknown: Food = { ...labelMilk, densityGPerMl: null, densityQuality: undefined };
     expect(built(foodForm(unknown), unknown).densityGPerMl).toBeNull();
     expect(errorsOf({ ...milk, density: 'x' }, labelMilk)).toEqual(['Density: enter a number.']);
+  });
+
+  it('asks how a density was found, without a guess (Q60)', () => {
+    const drink = form({ basis: '100ml', density: '1.05' });
+    expect(errorsOf(drink)).toEqual(['Density: pick weighed or estimate.']);
+    expect(built({ ...drink, densityQuality: 'assumed' })).toMatchObject({ densityGPerMl: 1.05, densityQuality: 'assumed', quality: 'measured' });
+    expect(foodForm(labelMilk).densityQuality).toBe('measured');
+    // Picked, then the density cleared: nothing to say.
+    expect(built({ ...drink, density: '', densityQuality: 'measured' })).not.toHaveProperty('densityQuality');
+  });
+
+  it('keeps a stored energy when its unit is switched, and takes a typed number in the picked unit (Q61)', () => {
+    const stored = foodForm(fdcOats);
+    const kj = withEnergyUnit(stored, 'kJ', fdcOats);
+    expect(kj).toMatchObject({ energy: '1586', energyUnit: 'kJ' });
+    expect(convertedKcal(kj, fdcOats)).toBe(379);
+    // Unchanged, so it needs no new source either (Q46).
+    expect(built(kj, fdcOats).nutrients).toEqual(fdcOats.nutrients);
+    expect(withEnergyUnit(kj, 'kcal', fdcOats)).toEqual(stored);
+    expect(withEnergyUnit({ ...kj, energy: '1600' }, 'kcal', fdcOats).energy).toBe('1600');
+    expect(withEnergyUnit(form({ energy: '1004' }), 'kJ', null).energy).toBe('1004');
   });
 
   it('says everything that is missing or not a number', () => {
@@ -146,32 +170,33 @@ describe('buildFood', () => {
 });
 
 describe('kcalWarning', () => {
+  const warningOf = (f: FoodForm) => kcalWarning(f, null);
   it('is quiet for a fitting label, an unfinished form and a missing macro with a low sum (Q24)', () => {
-    expect(kcalWarning(form({}, { proteinG: '8', fatG: '1', carbsG: '48', fibreG: '4' }))).toBeNull();
-    expect(kcalWarning(form({ energy: '' }, { proteinG: '80' }))).toBeNull();
-    expect(kcalWarning(form({}, { proteinG: '8' }))).toBeNull();
+    expect(warningOf(form({}, { proteinG: '8', fatG: '1', carbsG: '48', fibreG: '4' }))).toBeNull();
+    expect(warningOf(form({ energy: '' }, { proteinG: '80' }))).toBeNull();
+    expect(warningOf(form({}, { proteinG: '8' }))).toBeNull();
   });
 
   it('names a possible typo, and fibre that is not entered when the sum is too low (Q28)', () => {
-    expect(kcalWarning(form({ energy: '420' }, { proteinG: '8', fatG: '1', carbsG: '48', fibreG: '4' }))).toBe(
+    expect(warningOf(form({ energy: '420' }, { proteinG: '8', fatG: '1', carbsG: '48', fibreG: '4' }))).toBe(
       'The values entered add up to about 241 kcal, not 420. Check for a typo.',
     );
-    expect(kcalWarning(form({ energy: '420' }, { proteinG: '8', fatG: '1', carbsG: '48' }))).toBe(
+    expect(warningOf(form({ energy: '420' }, { proteinG: '8', fatG: '1', carbsG: '48' }))).toBe(
       'The values entered add up to about 233 kcal, not 420. Fibre is not entered, which may explain the difference; otherwise check for a typo.',
     );
   });
 
   it('does not blame missing fibre for a sum that is too high', () => {
-    expect(kcalWarning(form({ energy: '100' }, { proteinG: '8', fatG: '1', carbsG: '48' }))).toBe(
+    expect(warningOf(form({ energy: '100' }, { proteinG: '8', fatG: '1', carbsG: '48' }))).toBe(
       'The values entered add up to about 233 kcal, not 100. Check for a typo.',
     );
-    expect(kcalWarning(form({ energy: '100' }, { carbsG: '48' }))).toMatch(/^The values entered alone add up to about 192 kcal/);
+    expect(warningOf(form({ energy: '100' }, { carbsG: '48' }))).toMatch(/^The values entered alone add up to about 192 kcal/);
   });
 
   it('names alcohol that is not entered in a drink (Q23)', () => {
     const beer = form({ basis: '100ml', energy: '43' }, { proteinG: '0.5', fatG: '0', carbsG: '3.5' });
-    expect(kcalWarning(beer)).toContain('Fibre and alcohol are not entered');
-    expect(kcalWarning({ ...beer, nutrients: { ...beer.nutrients, alcoholG: '3.9' } })).toBeNull();
+    expect(warningOf(beer)).toContain('Fibre and alcohol are not entered');
+    expect(warningOf({ ...beer, nutrients: { ...beer.nutrients, alcoholG: '3.9' } })).toBeNull();
   });
 });
 

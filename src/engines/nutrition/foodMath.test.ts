@@ -3,12 +3,14 @@ import { energyDrink, energyDrinkEntry, fdcOats, labelMilk, milkEntry, quickAdd 
 import { MISSING } from '../../types/quality.ts';
 import {
   alcoholGFromPercentVol,
+  amountQuality,
   atwaterKcal,
   caffeineDoses,
   checkLabelKcal,
   dayTotals,
   isValidEan,
   kcalFromKj,
+  kjFromKcal,
   nutrientsForAmount,
   percentVolFromAlcoholG,
   recipeNutrients,
@@ -77,6 +79,19 @@ describe('nutrientsForAmount', () => {
   });
 });
 
+describe('amountQuality', () => {
+  it('counts the density only when the amount is converted with it (Q60)', () => {
+    const guessed = { ...labelMilk, densityQuality: 'assumed' } as const;
+    expect(amountQuality(labelMilk, 'g')).toBe('measured');
+    expect(amountQuality(guessed, 'ml')).toBe('measured');
+    expect(amountQuality(guessed, 'g')).toBe('assumed');
+    // Not known how it was found: never better than a guess.
+    expect(amountQuality({ ...labelMilk, densityQuality: undefined }, 'g')).toBe('assumed');
+    // A measured density does not improve the food.
+    expect(amountQuality({ ...labelMilk, quality: 'estimated' }, 'g')).toBe('estimated');
+  });
+});
+
 describe('recipeNutrients', () => {
   const oil = solid('oil', { kcal: 900, proteinG: 0, fatG: 100, carbsG: 0, fibreG: 0 });
   const rice = solid('rice', { kcal: 350, proteinG: 7, fatG: 1, carbsG: 78, fibreG: 1 });
@@ -132,6 +147,20 @@ describe('recipeNutrients', () => {
     expect(quality('measured', 'measured')).toBe('estimated');
     expect(quality('measured', 'estimated')).toBe('estimated');
     expect(quality('estimated', 'assumed', 'measured')).toBe('assumed');
+  });
+
+  it('counts the quality of a density only when the values depend on it (Q60)', () => {
+    const milk: RecipeFoodInput = { ...labelMilk, densityQuality: 'assumed' };
+    const ml: RecipeIngredientInput = { foodId: milk.id, amount: 250, unit: 'ml' };
+    const quality = (...args: Parameters<typeof recipeNutrients>) => ok(recipeNutrients(...args)).quality;
+    // Divided by a raw total that the density gives.
+    expect(quality([g(fdcOats.id, 80), ml], [fdcOats, milk])).toBe('assumed');
+    expect(quality([g(fdcOats.id, 80), ml], [fdcOats, labelMilk])).toBe('estimated');
+    // Divided by the cooked weight, or by a weighed raw total.
+    expect(quality([g(fdcOats.id, 80), ml], [fdcOats, milk], 360)).toBe('estimated');
+    expect(quality([ml, { foodId: energyDrink.id, amount: 200, unit: 'ml' }], [milk, energyDrink], undefined, 460)).toBe('estimated');
+    // Grams of a drink: its nutrients are converted, whatever the weight.
+    expect(quality([g(milk.id, 100)], [milk], 90)).toBe('assumed');
   });
 
   it('weighs a drink in ml with its density', () => {
@@ -268,6 +297,11 @@ describe('kcalFromKj', () => {
   it('uses 4.184 kJ per kcal', () => {
     expect(kcalFromKj(418.4)).toBeCloseTo(100, 10);
     expect(kcalFromKj(0)).toBe(0);
+  });
+
+  it('is reversed by kjFromKcal', () => {
+    expect(kjFromKcal(240)).toBeCloseTo(1004.16, 10);
+    expect(kcalFromKj(kjFromKcal(47))).toBeCloseTo(47, 10);
   });
 });
 

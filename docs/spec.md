@@ -257,8 +257,9 @@ device deletes it. Schema v8 adds an optional `note` to foods, with no data
 step (M3d Q45). Schema v9 lets a recipe's `rawTotalG` be `null` (not known: a
 drink in ml without a density), only with a cooked weight, with no data step
 (M3d Q52), and leaves recipes out of the sugars and saturated fat checks,
-since their values are computed. Saving a food recomputes the recipes that
-use it; logged entries stay as they are (M3d Q49).
+since their values are computed; it also adds `densityQuality`, the quality of
+a typed density (M3d Q60). Saving a food recomputes the recipes that use it;
+logged entries stay as they are (M3d Q49).
 
 ```ts
 type FoodSource = 'label'|'own'|'fdc'|'ndb'|'off'|'recipe';  // 'recipe': computed from ingredients (Q13)
@@ -279,6 +280,7 @@ interface Food {                       // a food or a recipe
   basis: '100g'|'100ml';               // a recipe is '100g' of the cooked dish
   nutrients: Nutrients;
   densityGPerMl?: number|null;         // '100ml' foods used by weight
+  densityQuality?: 'measured'|'assumed'; // of the density alone; absent counts as assumed (Q60)
   servings: { label: string; amount: number; unit: AmountUnit }[];  // unit = the basis unit
   source: FoodSource; quality: DataQuality;  // quality allowed by the source (conventions, `nutrition.md`)
   sourceRef?: { fdcId?: number; ndbCode?: string; ndbVersion?: string; offCode?: string; retrievedOn?: string };

@@ -3,6 +3,7 @@ import { PoeDb } from '../db.ts';
 import { SCHEMA_STEPS } from '../migrations.ts';
 import { freshDb } from '../../test/db.ts';
 import { fdcOats, labelMilk, milkEntry, porridge, quickAdd } from '../../test/foodFixtures.ts';
+import type { DrinkDensity } from '../schema/food.ts';
 import { ValidationError } from '../validation.ts';
 import { createFoodDayRepo } from './foodDayRepo.ts';
 import { createFoodEntryRepo } from './foodEntryRepo.ts';
@@ -81,11 +82,12 @@ describe('foodRepo', () => {
   }
   /** Milk as the editor saves it, with other nutrients. */
   const milk = (change: Partial<FoodContent> = {}): FoodContent => {
-    const { id, kind, name, barcode, basis, densityGPerMl, servings, source, quality } = labelMilk;
+    const { id, kind, name, barcode, basis, densityGPerMl, densityQuality, servings, source, quality } = labelMilk;
     return {
       ...{ id, kind, name, basis, servings, source, quality, nutrients: labelMilk.nutrients },
       ...(barcode !== undefined && { barcode }),
       ...(densityGPerMl !== undefined && { densityGPerMl }),
+      ...(densityQuality !== undefined && { densityQuality }),
       ...change,
     };
   };
@@ -150,10 +152,19 @@ describe('foodRepo', () => {
 
   it('keeps entries in a unit the food can no longer give (Q14)', async () => {
     const { db, repo } = await seeded();
-    const solid = milk({ basis: '100g', servings: [], densityGPerMl: null });
+    const solid = milk({ basis: '100g', servings: [], densityGPerMl: null, densityQuality: undefined });
     const before = await db.foodEntries.toArray();
     await repo.save(solid, { basedOn: 2, updateEntries: true });
     expect(await db.foodEntries.toArray()).toEqual(before);
+  });
+
+  it('counts the quality of the density in an updated entry that is converted with it (Q60)', async () => {
+    const { db, repo } = await seeded();
+    // Logged in g, before the drink was changed to per 100 ml.
+    await db.foodEntries.put({ ...milkEntry, id: 'grams', amount: 103, unit: 'g', portion: 'weighed' });
+    await repo.save(milk({ densityQuality: 'assumed' }), { basedOn: 2, updateEntries: true });
+    expect(await db.foodEntries.get('grams')).toMatchObject({ quality: 'assumed', foodRevision: 3 });
+    expect(await db.foodEntries.get('milk-2')).toMatchObject({ unit: 'ml', quality: 'measured', foodRevision: 3 });
   });
 
   it('writes nothing when the food or one of its entries would be invalid', async () => {
@@ -196,7 +207,7 @@ describe('foodRepo', () => {
   it('keeps a recipe that cannot be recomputed, and refuses values it cannot take', async () => {
     const { db, repo } = await seeded();
     // Milk per 100 g: its millilitres in the recipe mean nothing any more.
-    await repo.save(milk({ basis: '100g', servings: [], densityGPerMl: null }), { basedOn: 2, updateEntries: false });
+    await repo.save(milk({ basis: '100g', servings: [], densityGPerMl: null, densityQuality: undefined }), { basedOn: 2, updateEntries: false });
     expect(await repo.get(porridge.id)).toEqual(porridge);
 
     const dried: FoodContent = { ...bread, id: 'dried', nutrients: { ...bread.nutrients, kcal: 50, carbsG: 10 } };
@@ -209,10 +220,11 @@ describe('foodRepo', () => {
   });
 
   describe('saveRecipe', () => {
-    const drink = { ...labelMilk, id: 'juice', name: 'Džus', barcode: undefined, densityGPerMl: null };
+    const drink = { ...labelMilk, id: 'juice', name: 'Džus', barcode: undefined, densityGPerMl: null, densityQuality: undefined };
+    const weighed = (densityGPerMl: number): DrinkDensity => ({ densityGPerMl, densityQuality: 'measured' });
     const g = (foodId: string, amount: number, unit: 'g' | 'ml' = 'g') => ({ foodId, amount, unit });
     const content = (recipe: RecipeContent['recipe']): RecipeContent => ({ id: 'soup', name: 'Polévka', servings: [], recipe });
-    const fresh = { basedOn: null, updateEntries: false, densities: new Map<string, number>() };
+    const fresh = { basedOn: null, updateEntries: false, densities: new Map<string, DrinkDensity>() };
 
     it('computes the values, the quality and the raw total, once per id', async () => {
       const { repo } = await seeded();
@@ -247,9 +259,9 @@ describe('foodRepo', () => {
       await db.foods.put(drink);
       const soup = content({ ingredients: [g('juice', 200, 'ml')], rawTotalG: 190 });
       await repo.saveRecipe(soup, fresh);
-      const saved = await repo.saveRecipe({ ...soup, id: 'other' }, { ...fresh, densities: new Map([['juice', 1.05], [labelMilk.id, 2]]) });
+      const saved = await repo.saveRecipe({ ...soup, id: 'other' }, { ...fresh, densities: new Map([['juice', weighed(1.05)], [labelMilk.id, weighed(2)]]) });
       expect(saved.recipe?.rawTotalG).toBe(210);
-      expect(await repo.get('juice')).toMatchObject({ densityGPerMl: 1.05, revision: 3 });
+      expect(await repo.get('juice')).toMatchObject({ densityGPerMl: 1.05, densityQuality: 'measured', revision: 3 });
       expect(await repo.get('soup')).toMatchObject({ revision: 2, recipe: { rawTotalG: 210 } });
       // A density the drink already has stays.
       expect(await repo.get(labelMilk.id)).toEqual(labelMilk);
@@ -260,7 +272,7 @@ describe('foodRepo', () => {
       await db.foods.put(drink);
       const soup = content({ ingredients: [g('juice', 200, 'ml')], rawTotalG: 190 });
       const first = await repo.saveRecipe(soup, fresh);
-      const saved = await repo.saveRecipe({ ...soup, name: 'Vývar' }, { ...fresh, basedOn: first, densities: new Map([['juice', 1.05]]) });
+      const saved = await repo.saveRecipe({ ...soup, name: 'Vývar' }, { ...fresh, basedOn: first, densities: new Map([['juice', weighed(1.05)]]) });
       expect(saved).toMatchObject({ name: 'Vývar', revision: 2, recipe: { rawTotalG: 210 } });
     });
 
@@ -269,7 +281,7 @@ describe('foodRepo', () => {
       await db.foods.put(drink);
       await repo.saveRecipe(content({ ingredients: [g('juice', 200, 'ml')], rawTotalG: 190 }), fresh);
       const before = await db.foods.toArray();
-      const densities = new Map([['juice', 1.05]]);
+      const densities = new Map([['juice', weighed(1.05)]]);
       // Refused after the density was written: 210 g of juice cannot cook down to 1 g.
       const refused = { ...content({ ingredients: [g('juice', 200, 'ml')], rawTotalG: null, cookedYieldG: 1 }), id: 'syrup' };
       await expect(repo.saveRecipe(refused, { ...fresh, densities })).rejects.toThrow(/kcal/);
@@ -285,6 +297,16 @@ describe('foodRepo', () => {
       await repo.save({ ...bread, source: 'own', quality: 'assumed' }, { basedOn: null, updateEntries: false });
       const saved = await repo.saveRecipe(content({ ingredients: [g(fdcOats.id, 100), g(bread.id, 1)], rawTotalG: null }), fresh);
       expect(saved.quality).toBe('assumed');
+    });
+
+    it('is assumed when its weight rests on an estimated density, and so are the other recipes (Q60)', async () => {
+      const { db, repo } = await seeded();
+      await db.foods.put(drink);
+      const soup = content({ ingredients: [g('juice', 200, 'ml')], rawTotalG: 190 });
+      expect((await repo.saveRecipe(soup, fresh)).quality).toBe('estimated');
+      const densities = new Map([['juice', { ...weighed(1.05), densityQuality: 'assumed' as const }]]);
+      expect((await repo.saveRecipe({ ...soup, id: 'other' }, { ...fresh, densities })).quality).toBe('assumed');
+      expect((await repo.get('soup'))?.quality).toBe('assumed');
     });
 
     it('does not refuse sugars or saturates that only label rounding puts above their total', async () => {
@@ -323,7 +345,7 @@ describe('foodRepo', () => {
       const soup = content({ ingredients: [g('juice', 200, 'ml')], rawTotalG: 190 });
       const opened = await repo.saveRecipe(soup, fresh);
       const { id, kind, name, basis, nutrients, servings, source, quality } = drink;
-      await repo.save({ id, kind, name, basis, nutrients, servings, source, quality, densityGPerMl: 1.05 }, { basedOn: 2, updateEntries: false });
+      await repo.save({ id, kind, name, basis, nutrients, servings, source, quality, ...weighed(1.05) }, { basedOn: 2, updateEntries: false });
       expect((await repo.get('soup'))?.recipe?.rawTotalG).toBe(210);
       expect(await repo.saveRecipe({ ...soup, name: 'Vývar' }, { ...fresh, basedOn: opened })).toMatchObject({ name: 'Vývar', recipe: { rawTotalG: 210 } });
     });

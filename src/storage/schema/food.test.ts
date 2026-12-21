@@ -241,6 +241,11 @@ describe('FoodSchema', () => {
     expect(FoodSchema.safeParse(milk).success).toBe(true);
     expect(paths(FoodSchema.safeParse({ ...labelFood, densityGPerMl: 1.03 }))).toEqual(['densityGPerMl']);
     expect(FoodSchema.safeParse({ ...milk, densityGPerMl: 3 }).success).toBe(false);
+    // Q60: the quality goes with a density; one from before v9 has none.
+    expect(FoodSchema.safeParse({ ...milk, densityGPerMl: 1.03 }).success).toBe(true);
+    expect(FoodSchema.safeParse({ ...milk, densityGPerMl: 1.03, densityQuality: 'assumed' }).success).toBe(true);
+    expect(FoodSchema.safeParse({ ...milk, densityGPerMl: 1.03, densityQuality: 'estimated' }).success).toBe(false);
+    expect(paths(FoodSchema.safeParse({ ...milk, densityQuality: 'measured' }))).toEqual(['densityQuality']);
   });
 
   it('rejects a recipe without ingredients, or containing itself', () => {

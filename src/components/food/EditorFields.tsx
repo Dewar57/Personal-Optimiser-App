@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { DensityQuality } from '../../storage/schema/food.ts';
 import type { ServingRow } from './foodEditorModel.ts';
 import { row } from './format.ts';
 
@@ -60,6 +61,29 @@ export function Chips<T extends string>({ label, options, value, onPick }: Chips
         </button>
       ))}
     </span>
+  );
+}
+
+interface DensityQualityChipsProps {
+  /** Null until picked. */
+  value: DensityQuality | null;
+  /** The drink, where a form has more than one density. */
+  drink?: string;
+  onPick: (value: DensityQuality) => void;
+}
+
+/** How a typed density was found (Q60). */
+export function DensityQualityChips({ value, drink, onPick }: DensityQualityChipsProps) {
+  return (
+    <Chips
+      label={drink === undefined ? 'How the density was found' : `How the density of ${drink} was found`}
+      options={[
+        { value: 'measured', text: 'Weighed' },
+        { value: 'assumed', text: 'Estimate' },
+      ]}
+      value={value}
+      onPick={onPick}
+    />
   );
 }
 

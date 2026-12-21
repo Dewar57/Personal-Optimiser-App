@@ -12,7 +12,7 @@ import {
   type RecipeForm,
 } from './recipeEditorModel.ts';
 
-const juice: Food = { ...labelMilk, id: 'juice', name: 'Džus', densityGPerMl: null };
+const juice: Food = { ...labelMilk, id: 'juice', name: 'Džus', densityGPerMl: null, densityQuality: undefined };
 const foods = new Map([fdcOats, labelMilk, juice, porridge].map((f) => [f.id, f]));
 
 const form = (rows: [foodId: string, amount: string, unit?: 'g' | 'ml'][], change: Partial<RecipeForm> = {}): RecipeForm => ({
@@ -67,7 +67,20 @@ describe('buildRecipe', () => {
     expect(errorsOf(form(rows))).toEqual([ASKS_WEIGHT]);
     expect(buildRecipe('r', form(rows, { cookedYield: '250' }), foods)).toMatchObject({ ok: true, content: { recipe: { rawTotalG: null, cookedYieldG: 250 } } });
     expect(buildRecipe('r', form(rows, { rawTotal: '290' }), foods)).toMatchObject({ ok: true, content: { recipe: { rawTotalG: 290 } } });
-    expect(buildRecipe('r', form(rows, { densities: { juice: '1,05' } }), foods)).toMatchObject({ ok: true, densities: new Map([['juice', 1.05]]) });
+    const weighed = form(rows, { densities: { juice: '1,05' }, densityQualities: { juice: 'measured' } });
+    expect(buildRecipe('r', weighed, foods)).toMatchObject({
+      ok: true,
+      densities: new Map([['juice', { densityGPerMl: 1.05, densityQuality: 'measured' }]]),
+    });
+  });
+
+  it('asks how a typed density was found; until then its numbers count as assumed (Q60)', () => {
+    const typed = form([['juice', '200'], ['juice', '50']], { densities: { juice: '1.05' } });
+    expect(errorsOf(typed)).toEqual(['Džus: pick whether the density is weighed or an estimate.']);
+    expect(recipePreview(typed, foods).values?.fields.quality).toBe('assumed');
+    const picked: RecipeForm = { ...typed, densityQualities: { juice: 'measured' } };
+    expect(errorsOf(picked)).toEqual([]);
+    expect(recipePreview(picked, foods).values?.fields.quality).toBe('estimated');
   });
 
   it('keeps a weighed raw total of a stored recipe', () => {

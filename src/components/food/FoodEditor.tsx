@@ -5,7 +5,7 @@ import { createFoodRepo } from '../../storage/repos/foodRepo.ts';
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { ValidationError } from '../../storage/validation.ts';
 import { BASIS_UNIT, NUTRIENT_BASES } from '../../types/food.ts';
-import { Chips, Field, PastEntries, RecipeUpdates, Servings } from './EditorFields.tsx';
+import { Chips, DensityQualityChips, Field, PastEntries, RecipeUpdates, Servings } from './EditorFields.tsx';
 import { FormEnd } from './EntryFields.tsx';
 import {
   buildFood,
@@ -23,6 +23,7 @@ import {
   recipesToUpdate,
   sourceChoices,
   withAlcoholUnit,
+  withEnergyUnit,
   type FoodForm,
 } from './foodEditorModel.ts';
 import { FOOD_SOURCE_LABELS, fmtAmount } from './format.ts';
@@ -74,8 +75,8 @@ function EditorForm({ db, id, food, name, entries, foods, back, onDone }: Editor
   };
 
   const unit = BASIS_UNIT[form.basis];
-  const kcal = convertedKcal(form);
-  const warning = kcalWarning(form);
+  const kcal = convertedKcal(form, base);
+  const warning = kcalWarning(form, base);
   const alcoholG = convertedAlcoholG(form, base);
   // % vol picked, then changed to per 100 g: still shown, so it can be undone.
   const picksAlcoholUnit = form.basis === '100ml' || form.alcoholUnit === 'vol';
@@ -148,7 +149,7 @@ function EditorForm({ db, id, food, name, entries, foods, back, onDone }: Editor
             ]}
             value={form.energyUnit}
             onPick={(energyUnit) => {
-              change({ energyUnit });
+              change(withEnergyUnit(form, energyUnit, base));
             }}
           />
           {kcal !== null && <span className="muted">= {fmtAmount(kcal)} kcal</span>}
@@ -204,7 +205,16 @@ function EditorForm({ db, id, food, name, entries, foods, back, onDone }: Editor
               change({ density: v });
             }}
           >
-            <span className="muted">optional; lets a recipe weigh it</span>
+            {form.density.trim() === '' ? (
+              <span className="muted">optional; lets a recipe weigh it</span>
+            ) : (
+              <DensityQualityChips
+                value={form.densityQuality}
+                onPick={(densityQuality) => {
+                  change({ densityQuality });
+                }}
+              />
+            )}
           </Field>
         )}
       </fieldset>
