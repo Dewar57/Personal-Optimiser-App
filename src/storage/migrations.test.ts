@@ -2,6 +2,8 @@ import { Dexie } from 'dexie';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PoeDb } from './db.ts';
 import { DB_SCHEMA_VERSION, SCHEMA_STEPS, type SchemaStep } from './migrations.ts';
+import { DEFAULT_FOOD_SETTINGS } from './schema/food.ts';
+import { fdcOats, incompleteDay, labelMilk, milkEntry, quickAdd } from '../test/foodFixtures.ts';
 
 const opened: Dexie[] = [];
 const track = <T extends Dexie>(db: T): T => {
@@ -43,7 +45,7 @@ describe('schema history', () => {
     SCHEMA_STEPS.forEach((s, i) => {
       if (i > 0) expect(s.version).toBeGreaterThan(SCHEMA_STEPS[i - 1]?.version ?? 0);
     });
-    expect(DB_SCHEMA_VERSION).toBe(4);
+    expect(DB_SCHEMA_VERSION).toBe(5);
   });
 });
 
@@ -53,11 +55,14 @@ describe('migration: empty → current', () => {
   it('creates every table with its key', async () => {
     const db = track(new PoeDb(uniqueName()));
     await db.open();
-    expect(db.verno).toBe(4);
+    expect(db.verno).toBe(5);
     expect(db.tables.map((t) => t.name).sort()).toEqual([
       'dayLogs',
       'drafts',
       'exercises',
+      'foodDays',
+      'foodEntries',
+      'foods',
       'outbox',
       'routines',
       'settings',
@@ -78,6 +83,11 @@ describe('migration: empty → current', () => {
     expect(db.syncConflicts.schema.primKey.keyPath).toBe('id');
     expect(db.syncConflicts.schema.indexes.map((i) => i.name)).toEqual(['resolvedAt']);
     expect(db.syncState.schema.primKey.keyPath).toBe('id');
+    expect(db.foods.schema.primKey.keyPath).toBe('id');
+    expect(db.foods.schema.indexes.map((i) => i.name)).toEqual(['name', 'barcode', 'updatedAt']);
+    expect(db.foodEntries.schema.primKey.keyPath).toBe('id');
+    expect(db.foodEntries.schema.indexes.map((i) => i.name)).toEqual(['date', 'foodId']);
+    expect(db.foodDays.schema.primKey.keyPath).toBe('date');
   });
 });
 
@@ -242,7 +252,7 @@ describe('migration: v3 → v4 (sync tables, M3s)', () => {
       },
       SCHEMA_STEPS,
     );
-    expect(db.verno).toBe(4);
+    expect(db.verno).toBe(DB_SCHEMA_VERSION);
     expect(await db.dayLogs.toArray()).toEqual([day]);
     expect(await db.exercises.toArray()).toEqual([exercise]);
     expect(await db.workouts.toArray()).toEqual([workout]);
@@ -262,6 +272,140 @@ describe('migration: v3 → v4 (sync tables, M3s)', () => {
     expect((await db.syncMeta.get(['dayLogs', '2026-12-18']))?.updatedAt).toBe(5);
     expect((await db.syncMeta.get(['workouts', '2026-12-18']))?.deleted).toBe(true);
     expect(await db.syncMeta.count()).toBe(2);
+  });
+});
+
+const V4_STEPS = SCHEMA_STEPS.filter((s) => s.version <= 4);
+
+describe('migration: v4 → v5 (food tables, M3d)', () => {
+  const day = {
+    date: '2026-12-20',
+    timeZone: 'Europe/Prague',
+    weightKg: { value: 80.1, quality: 'measured', source: 'manual' },
+    intakeKcal: { value: 2300, quality: 'estimated', source: 'manual' },
+    isTrainingDay: false,
+    schemaVersion: 1,
+  };
+  const exercise = {
+    id: 'seed-pull-up',
+    name: 'Pull-up',
+    loadType: 'bodyweightPlus',
+    muscles: { direct: ['lats'], indirect: ['biceps', 'upperBack'] },
+    archived: false,
+    origin: 'seed',
+    schemaVersion: 1,
+  };
+  const workout = {
+    id: 'w1',
+    date: '2026-12-20',
+    timeZone: 'Europe/Prague',
+    source: 'manual',
+    entries: [{ exerciseId: 'seed-pull-up', supersetGroup: null, sets: [{ type: 'working', loadKg: 10, reps: 6, effort: null }] }],
+    schemaVersion: 1,
+  };
+  const routine = {
+    id: 'r1',
+    name: 'Pull',
+    archived: false,
+    items: [{ exerciseId: 'seed-pull-up', sets: 3, repsMin: 5, repsMax: 8, targetRir: 2, restSec: null }],
+    schemaVersion: 1,
+  };
+  const settings = [
+    { id: 'energy', goalOffsetKcal: -400, proteinGPerKgRange: [1.6, 2], legacyConfig: {}, schemaVersion: 1 },
+    { id: 'strength', effortInput: 'rir', hardSetMaxRir: 4, loadStepKg: 2.5, defaultRestSec: 120, schemaVersion: 1 },
+  ];
+  const draft = {
+    id: 'active',
+    date: '2026-12-21',
+    timeZone: 'Europe/Prague',
+    startTime: '17:00',
+    source: 'manual',
+    routineId: 'r1',
+    entries: [],
+    rest: null,
+    schemaVersion: 1,
+  };
+  const meta = { table: 'dayLogs', key: '2026-12-20', updatedAt: 1_766_000_000_000, deviceId: 'd1', deleted: false };
+  const outbox = { table: 'dayLogs', key: '2026-12-20', updatedAt: 1_766_000_000_000, base: null };
+  const conflict = {
+    id: 'c1',
+    table: 'workouts',
+    key: 'w1',
+    local: workout,
+    remote: null,
+    kept: 'local',
+    reason: 'concurrentEdit',
+    detectedAt: 1_766_000_000_100,
+    resolvedAt: null,
+  };
+  const syncState = {
+    id: 'sync',
+    deviceId: 'd1',
+    serverUrl: 'https://sync.example.test',
+    userId: 'u1',
+    email: null,
+    token: null,
+    pullCursor: '2026-12-20 10:00:00.000Z',
+    lastSyncAt: 1_766_000_000_000,
+    lastError: null,
+    skippedAtSchema: null,
+    clock: 1_766_000_000_100,
+  };
+
+  const upgraded = () =>
+    upgradeFrom(
+      uniqueName(),
+      V4_STEPS,
+      async (old) => {
+        await old.table('dayLogs').add(day);
+        await old.table('exercises').add(exercise);
+        await old.table('workouts').add(workout);
+        await old.table('routines').add(routine);
+        await old.table('settings').bulkAdd(settings);
+        await old.table('drafts').add(draft);
+        // The seed writes go through capture; replace its rows with known ones.
+        await old.table('syncMeta').clear();
+        await old.table('outbox').clear();
+        await old.table('syncMeta').add(meta);
+        await old.table('outbox').add(outbox);
+        await old.table('syncConflicts').add(conflict);
+        await old.table('syncState').put(syncState);
+      },
+      SCHEMA_STEPS,
+    );
+
+  it('keeps every stored record, sync side tables included, and adds empty food tables', async () => {
+    const db = await upgraded();
+    expect(db.verno).toBe(5);
+    expect(await db.dayLogs.toArray()).toEqual([day]);
+    expect(await db.exercises.toArray()).toEqual([exercise]);
+    expect(await db.workouts.toArray()).toEqual([workout]);
+    expect(await db.routines.toArray()).toEqual([routine]);
+    expect(await db.settings.orderBy('id').toArray()).toEqual(settings);
+    expect(await db.drafts.toArray()).toEqual([draft]);
+    expect(await db.syncMeta.toArray()).toEqual([meta]);
+    expect(await db.outbox.toArray()).toEqual([outbox]);
+    expect(await db.syncConflicts.toArray()).toEqual([conflict]);
+    expect(await db.syncState.toArray()).toEqual([syncState]);
+    expect(await db.foods.count()).toBe(0);
+    expect(await db.foodEntries.count()).toBe(0);
+    expect(await db.foodDays.count()).toBe(0);
+  });
+
+  it('food tables take records and answer their indexes', async () => {
+    const db = await upgraded();
+    await db.foods.bulkAdd([fdcOats, labelMilk]);
+    await db.foodEntries.bulkAdd([milkEntry, quickAdd]);
+    await db.foodDays.add(incompleteDay);
+    await db.settings.put(DEFAULT_FOOD_SETTINGS);
+    expect(await db.foods.where('barcode').equals('4006381333931').primaryKeys()).toEqual([labelMilk.id]);
+    expect(await db.foods.orderBy('updatedAt').last()).toEqual(labelMilk);
+    expect(await db.foods.where('name').startsWith('Ovesné').primaryKeys()).toEqual([fdcOats.id]);
+    expect(await db.foodEntries.where('date').equals('2026-12-20').count()).toBe(2);
+    // A quick add has no food: a null foodId is simply not in the index.
+    expect(await db.foodEntries.where('foodId').equals(labelMilk.id).primaryKeys()).toEqual([milkEntry.id]);
+    expect(await db.foodDays.get('2026-12-19')).toEqual(incompleteDay);
+    expect(await db.settings.get('food')).toEqual(DEFAULT_FOOD_SETTINGS);
   });
 });
 

@@ -1,0 +1,107 @@
+// Synthetic food-log records for storage tests; not taken from any real label
+// or database.
+import type { Food, FoodDay, FoodEntry } from '../storage/schema/food.ts';
+
+const STAMP = '2026-12-21T10:00:00.000Z';
+
+/** A seeded starter food (fixed `fdc-…` id, plan §2). */
+export const fdcOats: Food = {
+  id: 'fdc-173904',
+  kind: 'food',
+  name: 'Ovesné vločky',
+  nameEn: 'Oats',
+  basis: '100g',
+  nutrients: { kcal: 379, proteinG: 13.2, fatG: 6.5, carbsG: 60, fibreG: 10 },
+  servings: [],
+  source: 'fdc',
+  quality: 'estimated',
+  sourceRef: { fdcId: 173904 },
+  favourite: false,
+  archived: false,
+  revision: 1,
+  createdAt: STAMP,
+  updatedAt: STAMP,
+  schemaVersion: 1,
+};
+
+/** A drink per 100 ml, typed from a label. */
+export const labelMilk: Food = {
+  id: 'milk-1',
+  kind: 'food',
+  name: 'Mléko polotučné',
+  barcode: '4006381333931',
+  basis: '100ml',
+  nutrients: { kcal: 47, proteinG: 3.4, fatG: 1.5, carbsG: 4.9, fibreG: null },
+  densityGPerMl: 1.03,
+  servings: [{ label: '1 hrnek', amount: 250, unit: 'ml' }],
+  source: 'label',
+  quality: 'measured',
+  favourite: true,
+  archived: false,
+  revision: 2,
+  createdAt: STAMP,
+  updatedAt: '2026-12-21T11:00:00.000Z',
+  schemaVersion: 1,
+};
+
+export const porridge: Food = {
+  id: 'recipe-porridge',
+  kind: 'recipe',
+  name: 'Ovesná kaše',
+  basis: '100g',
+  nutrients: { kcal: 110, proteinG: 4.5, fatG: 3.1, carbsG: 15, fibreG: 1.8 },
+  servings: [{ label: '1 porce', amount: 350, unit: 'g' }],
+  source: 'recipe',
+  quality: 'estimated',
+  recipe: {
+    ingredients: [
+      { foodId: fdcOats.id, amount: 80, unit: 'g' },
+      { foodId: labelMilk.id, amount: 250, unit: 'ml' },
+    ],
+    rawTotalG: 337,
+    cookedYieldG: 360,
+  },
+  favourite: false,
+  archived: false,
+  revision: 1,
+  createdAt: STAMP,
+  updatedAt: STAMP,
+  schemaVersion: 1,
+};
+
+export const milkEntry: FoodEntry = {
+  id: 'entry-milk',
+  date: '2026-12-20',
+  timeZone: 'Europe/Prague',
+  time: '07:45',
+  meal: 'breakfast',
+  foodId: labelMilk.id,
+  name: labelMilk.name,
+  amount: 250,
+  unit: 'ml',
+  portion: 'serving',
+  nutrients: { kcal: 117.5, proteinG: 8.5, fatG: 3.75, carbsG: 12.25, fibreG: null },
+  quality: 'estimated',
+  source: 'label',
+  foodRevision: 2,
+  schemaVersion: 1,
+};
+
+export const quickAdd: FoodEntry = {
+  id: 'entry-quick',
+  date: '2026-12-20',
+  timeZone: 'Europe/Prague',
+  time: null,
+  meal: 'snacks',
+  foodId: null,
+  name: 'Quick add',
+  amount: null,
+  unit: null,
+  portion: null,
+  nutrients: { kcal: 250, proteinG: 10, fatG: null, carbsG: null, fibreG: null },
+  quality: 'assumed',
+  source: 'quick-add',
+  schemaVersion: 1,
+};
+
+export const incompleteDay: FoodDay = { date: '2026-12-19', status: 'incomplete', schemaVersion: 1 };

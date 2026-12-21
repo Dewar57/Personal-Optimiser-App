@@ -67,6 +67,20 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
     // No data changes: meta for records stored before sync is written by the
     // first sync (updatedAt 0, plan §4).
   },
+  {
+    version: 5,
+    stores: {
+      // Food log (M3d, D32; plan `2026-12-18-m3d.md` §2). Foods and recipes,
+      // by name for the library, by barcode for scans, by updatedAt for recents.
+      foods: 'id, name, barcode, updatedAt',
+      // Logged items, by date for the day view and by food for "used in N entries".
+      foodEntries: 'id, date, foodId',
+      // Per-day food-log status; a row exists only once a day is marked (Q3).
+      foodDays: 'date',
+    },
+    // No data changes: new tables only, and food settings are a new document
+    // in `settings`.
+  },
 ];
 
 export const DB_SCHEMA_VERSION = SCHEMA_STEPS.at(-1)?.version ?? 0;

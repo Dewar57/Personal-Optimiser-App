@@ -10,14 +10,28 @@ import {
   BackupSchema,
   BackupV1Schema,
   BackupV2Schema,
+  BackupV3Schema,
   type Backup,
   type BackupV1,
   type BackupV2,
+  type BackupV3,
 } from './schema/backup.ts';
 import { parseOrThrow, ValidationError } from './validation.ts';
 
+/** Tables a backup holds, in restore order. */
+const backupTables = (db: PoeDb) => [
+  db.dayLogs,
+  db.settings,
+  db.exercises,
+  db.workouts,
+  db.routines,
+  db.foods,
+  db.foodEntries,
+  db.foodDays,
+];
+
 export async function createBackup(db: PoeDb, now: Date): Promise<Backup> {
-  return db.transaction('r', [db.dayLogs, db.settings, db.exercises, db.workouts, db.routines], async () => ({
+  return db.transaction('r', backupTables(db), async () => ({
     format: BACKUP_FORMAT,
     backupVersion: BACKUP_VERSION,
     dbSchemaVersion: DB_SCHEMA_VERSION,
@@ -28,6 +42,10 @@ export async function createBackup(db: PoeDb, now: Date): Promise<Backup> {
       exercises: await db.exercises.orderBy('id').toArray(),
       workouts: await db.workouts.orderBy('id').toArray(),
       routines: await db.routines.orderBy('id').toArray(),
+      // All foods, seeded `fdc-…` ones too (M3d Q17).
+      foods: await db.foods.orderBy('id').toArray(),
+      foodEntries: await db.foodEntries.orderBy('id').toArray(),
+      foodDays: await db.foodDays.orderBy('date').toArray(),
     },
   }));
 }
@@ -61,8 +79,12 @@ export function parseBackup(text: string): Backup {
   }
   if (backupVersion === 1) return upgradeV1(parseOrThrow(BackupV1Schema, json, 'Backup'));
   if (backupVersion === 2) return upgradeV2(parseOrThrow(BackupV2Schema, json, 'Backup'));
+  if (backupVersion === 3) return upgradeV3(parseOrThrow(BackupV3Schema, json, 'Backup'));
   return parseOrThrow(BackupSchema, json, 'Backup');
 }
+
+/** Empty food tables for a backup made before M3d. */
+const NO_FOOD = { foods: [], foodEntries: [], foodDays: [] } as const;
 
 /** Version 1 → current: DayLog.strength moves into exercises and workouts. */
 function upgradeV1(v1: BackupV1): Backup {
@@ -80,13 +102,14 @@ function upgradeV1(v1: BackupV1): Backup {
         exercises: split.exercises,
         workouts: split.workouts,
         routines: [],
+        ...NO_FOOD,
       },
     },
     'Backup',
   );
 }
 
-/** Version 2 → current: no routines or strength settings yet. */
+/** Version 2 → current: no routines, strength settings or food yet. */
 function upgradeV2(v2: BackupV2): Backup {
   return parseOrThrow(
     BackupSchema,
@@ -95,10 +118,51 @@ function upgradeV2(v2: BackupV2): Backup {
       backupVersion: BACKUP_VERSION,
       dbSchemaVersion: DB_SCHEMA_VERSION,
       exportedAt: v2.exportedAt,
-      tables: { ...v2.tables, routines: [] },
+      tables: { ...v2.tables, routines: [], ...NO_FOOD },
     },
     'Backup',
   );
+}
+
+/** Version 3 → current: no food tables or food settings yet. */
+function upgradeV3(v3: BackupV3): Backup {
+  return parseOrThrow(
+    BackupSchema,
+    {
+      format: BACKUP_FORMAT,
+      backupVersion: BACKUP_VERSION,
+      dbSchemaVersion: DB_SCHEMA_VERSION,
+      exportedAt: v3.exportedAt,
+      tables: { ...v3.tables, ...NO_FOOD },
+    },
+    'Backup',
+  );
+}
+
+/** What a backup holds, for the restore prompt and the import summary. */
+export interface BackupSummary {
+  days: number;
+  workouts: number;
+  foods: number;
+  foodEntries: number;
+  /** Entries whose food is not in the backup; imported with their snapshot (M3d Q16). */
+  entriesWithMissingFood: number;
+  /** Recipes with an ingredient not in the backup; imported with their nutrients (M3d Q20). */
+  recipesWithMissingFood: number;
+}
+
+export function summarizeBackup(backup: Backup): BackupSummary {
+  const { dayLogs, workouts, foods, foodEntries } = backup.tables;
+  const foodIds = new Set(foods.map((f) => f.id));
+  const missing = (id: string | null): boolean => id !== null && !foodIds.has(id);
+  return {
+    days: dayLogs.length,
+    workouts: workouts.length,
+    foods: foods.length,
+    foodEntries: foodEntries.length,
+    entriesWithMissingFood: foodEntries.filter((e) => missing(e.foodId)).length,
+    recipesWithMissingFood: foods.filter((f) => f.recipe?.ingredients.some((i) => missing(i.foodId)) === true).length,
+  };
 }
 
 /**
@@ -107,20 +171,16 @@ function upgradeV2(v2: BackupV2): Backup {
  */
 export async function restoreBackup(db: PoeDb, backup: Backup): Promise<void> {
   const valid = parseOrThrow(BackupSchema, backup, 'Backup');
-  await db.transaction('rw', [db.dayLogs, db.settings, db.exercises, db.workouts, db.routines, db.drafts], async () => {
-    await Promise.all([
-      db.drafts.clear(),
-      db.dayLogs.clear(),
-      db.settings.clear(),
-      db.exercises.clear(),
-      db.workouts.clear(),
-      db.routines.clear(),
-    ]);
+  await db.transaction('rw', [...backupTables(db), db.drafts], async () => {
+    await Promise.all([db.drafts.clear(), ...backupTables(db).map((t) => t.clear())]);
     await db.dayLogs.bulkPut(valid.tables.dayLogs);
     await db.settings.bulkPut(valid.tables.settings);
     await db.exercises.bulkPut(valid.tables.exercises);
     await db.workouts.bulkPut(valid.tables.workouts);
     await db.routines.bulkPut(valid.tables.routines);
+    await db.foods.bulkPut(valid.tables.foods);
+    await db.foodEntries.bulkPut(valid.tables.foodEntries);
+    await db.foodDays.bulkPut(valid.tables.foodDays);
   });
 }
 
