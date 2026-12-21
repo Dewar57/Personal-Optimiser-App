@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { E1RM_VALIDATED_EXERCISE_IDS, previousSets } from '../../engines/strength/index.ts';
+import { E1RM_DEADLIFT_EXERCISE_IDS, E1RM_VALIDATED_EXERCISE_IDS, previousSets } from '../../engines/strength/index.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import { createDraftRepo } from '../../storage/repos/draftRepo.ts';
 import type { StrengthSettings } from '../../storage/schema/settings.ts';
@@ -83,7 +83,7 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
   const exerciseById = useMemo(() => byId(exercises), [exercises]);
   const loadTypes = useMemo(() => new Map(exercises.map((e) => [e.id, e.loadType])), [exercises]);
   const routine = routines.find((r) => r.id === draft.routineId);
-  const records = useMemo(() => draftRecords(draft, workouts, loadTypes, E1RM_VALIDATED_EXERCISE_IDS), [draft, workouts, loadTypes]);
+  const records = useMemo(() => draftRecords(draft, workouts, loadTypes, E1RM_VALIDATED_EXERCISE_IDS, E1RM_DEADLIFT_EXERCISE_IDS), [draft, workouts, loadTypes]);
 
   /** Applies a change and saves it, in order, so a reload or a phone lock loses nothing. */
   const update = (next: WorkoutDraft) => {

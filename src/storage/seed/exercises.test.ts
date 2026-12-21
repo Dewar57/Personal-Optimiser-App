@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { E1RM_VALIDATED_EXERCISE_IDS } from '../../engines/strength/e1rm.ts';
+import { E1RM_DEADLIFT_EXERCISE_IDS, E1RM_VALIDATED_EXERCISE_IDS } from '../../engines/strength/e1rm.ts';
 import { freshDb } from '../../test/db.ts';
 import { MUSCLE_GROUPS } from '../../types/strength.ts';
 import { createExerciseRepo } from '../repos/exerciseRepo.ts';
@@ -20,6 +20,11 @@ describe('seed exercise library', () => {
   it('has every exercise the e1RM equations count as validated (e1rm-v4)', () => {
     const ids = new Set(SEED_EXERCISES.map((e) => e.id));
     expect([...E1RM_VALIDATED_EXERCISE_IDS].filter((id) => !ids.has(id))).toEqual([]);
+  });
+
+  it('has every exercise the e1RM deadlift note is configured for, and it is the conventional deadlift (e1rm-v5)', () => {
+    const byId = new Map(SEED_EXERCISES.map((e) => [e.id, e.name]));
+    expect([...E1RM_DEADLIFT_EXERCISE_IDS].map((id) => byId.get(id))).toEqual(['Conventional deadlift']);
   });
 
   it('derives stable ids from names', () => {

@@ -258,13 +258,14 @@ export function draftRecords(
   history: readonly HistoryWorkoutInput[],
   loadTypes: ReadonlyMap<string, LoadType>,
   e1rmValidatedIds: ReadonlySet<string>,
+  e1rmDeadliftIds: ReadonlySet<string>,
 ): Map<string, PrEvent[]> {
   const all = [...history, draftAsHistory(draft)];
   const out = new Map<string, PrEvent[]>();
   for (const id of new Set(draft.entries.map((e) => e.exerciseId))) {
     const loadType = loadTypes.get(id);
     if (loadType === undefined) continue;
-    const events = exerciseRecords(all, id, loadType, e1rmValidatedIds).events.filter((e) => e.workoutId === DRAFT_ID);
+    const events = exerciseRecords(all, id, loadType, e1rmValidatedIds, e1rmDeadliftIds).events.filter((e) => e.workoutId === DRAFT_ID);
     if (events.length > 0) out.set(id, events);
   }
   return out;
