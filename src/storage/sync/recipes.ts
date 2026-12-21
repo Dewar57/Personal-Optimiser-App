@@ -11,9 +11,7 @@
 // off halfway is made up for by the next one.
 import type { PoeDb } from '../db.ts';
 import { recomputeRecipe } from '../recipeUpdate.ts';
-import { SYNC_STATE_ID } from '../schema/sync.ts';
-import { initialSyncState, markTransaction } from './capture.ts';
-import { observeStamp } from './clock.ts';
+import { markTransaction } from './capture.ts';
 
 /**
  * Recomputes the recipes whose values do not fit their foods, and queues them
@@ -21,14 +19,10 @@ import { observeStamp } from './clock.ts';
  * plain words, for each recipe that cannot take its new values.
  */
 export async function recomputeRecipes(db: PoeDb): Promise<string[]> {
-  const tables = [db.foods, db.foodEntries, db.syncMeta, db.outbox, db.syncState];
-  return db.transaction('rw', tables, async (tx) => {
-    // Stamped here, not by the change capture.
-    markTransaction(tx, 'sync');
+  return db.transaction('rw', db.foods, db.foodEntries, async (tx) => {
+    // Not the owner's edits: an edit made since on another device still wins.
+    markTransaction(tx, 'recompute');
     const problems: string[] = [];
-    const state = (await db.syncState.get(SYNC_STATE_ID)) ?? initialSyncState(db.newDeviceId());
-    let clock = state.clock;
-
     for (const stored of await db.foods.filter((f) => f.recipe !== undefined).toArray()) {
       // Above every revision that was logged: a version that lost to another
       // device's may have had a higher one than the version that stayed.
@@ -39,22 +33,8 @@ export async function recomputeRecipes(db: PoeDb): Promise<string[]> {
         problems.push(`After a sync, ${result.problem}; it keeps its old ones. Correct the recipe or one of its foods.`);
         continue;
       }
-      if (result.food === stored) continue;
-
-      const key: ['foods', string] = ['foods', stored.id];
-      const meta = await db.syncMeta.get(key);
-      const queued = await db.outbox.get(key);
-      const version = meta === undefined ? null : { updatedAt: meta.updatedAt, deviceId: meta.deviceId };
-      // Just after the version it corrects, not the current time: this is not
-      // the owner's edit, so an edit made since on another device still wins.
-      const updatedAt = (version?.updatedAt ?? 0) + 1;
-      clock = observeStamp(clock, updatedAt);
-      await db.foods.put(result.food);
-      await db.syncMeta.put({ table: 'foods', key: stored.id, updatedAt, deviceId: state.deviceId, deleted: false });
-      await db.outbox.put({ table: 'foods', key: stored.id, updatedAt, base: queued === undefined ? version : queued.base });
+      if (result.food !== stored) await db.foods.put(result.food);
     }
-
-    if (clock !== state.clock) await db.syncState.put({ ...state, clock });
     return problems;
   });
 }

@@ -260,7 +260,9 @@ drink in ml without a density), only with a cooked weight, with no data step
 since their values are computed; it also adds `densityQuality`, the quality of
 a typed density (M3d Q60). Saving a food recomputes the recipes that use it,
 and each sync recomputes the recipes whose foods another device changed (M3d
-Q57); logged entries stay as they are (M3d Q49).
+Q57); logged entries stay as they are (M3d Q49). A recomputed recipe is
+stamped just after the version it corrects, so the owner's edit of the recipe
+on another device wins (M3d Q62).
 
 ```ts
 type FoodSource = 'label'|'own'|'fdc'|'ndb'|'off'|'recipe';  // 'recipe': computed from ingredients (Q13)

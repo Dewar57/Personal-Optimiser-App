@@ -13,7 +13,7 @@ import type {
   Transaction,
 } from 'dexie';
 import { isSyncedTable, SYNC_STATE_ID, type OutboxItem, type SyncedTable, type SyncMeta, type SyncState } from '../schema/sync.ts';
-import { nextStamp } from './clock.ts';
+import { nextStamp, observeStamp } from './clock.ts';
 
 /** Stores every capturing transaction needs besides the synced table. */
 const SIDE_STORES = ['syncMeta', 'outbox', 'syncState'] as const;
@@ -22,16 +22,31 @@ const SIDE_STORES = ['syncMeta', 'outbox', 'syncState'] as const;
  * Who is writing. `local`: the owner's edit (the default). `seed`: built-in
  * defaults (the seeded exercise library), stamped 0 so any real edit on any
  * device beats them. `sync`: the sync engine applying remote data, which
- * writes its own meta and must not echo it back to the server.
+ * writes its own meta and must not echo it back to the server. `recompute`:
+ * a recipe computed again because a food changed (M3d Q57, Q62), queued like an
+ * edit but stamped just after the version it corrects, not with the current
+ * time: it is not the owner's edit, so one made on another device still wins.
  */
-export type WriteOrigin = 'local' | 'seed' | 'sync';
+export type WriteOrigin = 'local' | 'seed' | 'sync' | 'recompute';
 
 const ORIGIN = Symbol('poe.writeOrigin');
 type Marked = { [ORIGIN]?: WriteOrigin };
 
-/** Marks a Dexie transaction's writes as seeding or sync-engine writes. */
+/** Marks a Dexie transaction's writes, from here on, as not the owner's edits. */
 export function markTransaction(tx: Transaction, origin: Exclude<WriteOrigin, 'local'>): void {
   (tx.idbtrans as unknown as Marked)[ORIGIN] = origin;
+}
+
+/** Runs only `write` under `origin`: the transaction's other writes keep theirs. */
+export async function writeAs(tx: Transaction, origin: WriteOrigin, write: () => PromiseLike<unknown>): Promise<void> {
+  const marked = tx.idbtrans as unknown as Marked;
+  const before = marked[ORIGIN] ?? 'local';
+  marked[ORIGIN] = origin;
+  try {
+    await write();
+  } finally {
+    marked[ORIGIN] = before;
+  }
 }
 
 function originOf(trans: DBCoreTransaction): WriteOrigin {
@@ -100,15 +115,19 @@ export function createCaptureMiddleware({
         const keys = changes.map((c) => [table, c.key]);
         const known = (await metaTable.getMany({ trans, keys })) as (SyncMeta | undefined)[];
         const queued = (await outboxTable.getMany({ trans, keys })) as (OutboxItem | undefined)[];
+        const stampFor = (before: SyncMeta | undefined): number => {
+          if (origin === 'recompute') return (before?.updatedAt ?? 0) + 1;
+          // A seed is stamped 0 only the first time this device sees the key.
+          return origin === 'seed' && before === undefined ? 0 : stamp;
+        };
         const metas: SyncMeta[] = changes.map((c, i) => ({
           table,
           key: c.key,
-          // A seed is stamped 0 only the first time this device sees the key.
-          updatedAt: origin === 'seed' && known[i] === undefined ? 0 : stamp,
+          updatedAt: stampFor(known[i]),
           deviceId: state.deviceId,
           deleted: c.deleted,
         }));
-        const usedStamp = metas.some((m) => m.updatedAt === stamp);
+        const clock = metas.reduce((latest, m) => observeStamp(latest, m.updatedAt), state.clock);
         const outbox: OutboxItem[] = metas.map(({ key, updatedAt }, i) => {
           // The first unsent edit records the version it was made on; later ones keep it.
           const before = known[i];
@@ -117,8 +136,8 @@ export function createCaptureMiddleware({
         });
         await metaTable.mutate({ trans, type: 'put', values: metas });
         await outboxTable.mutate({ trans, type: 'put', values: outbox });
-        if (usedStamp || stored === undefined) {
-          await stateTable.mutate({ trans, type: 'put', values: [{ ...state, clock: usedStamp ? stamp : state.clock }] });
+        if (clock !== state.clock || stored === undefined) {
+          await stateTable.mutate({ trans, type: 'put', values: [{ ...state, clock }] });
         }
       }
 

@@ -7,12 +7,15 @@
 // is gone can be kept: it holds its own nutrients (M3d Q16, Q20). Keeping
 // another version of a food recomputes the recipes that use it (M3d Q49), and
 // keeping a version of a recipe recomputes that recipe from its foods here.
+// Recomputing alone is no edit, so a recipe edit from another device wins (Q62).
+import type { Transaction } from 'dexie';
 import type { PoeDb } from '../db.ts';
 import { exerciseNameKey } from '../repos/exerciseRepo.ts';
 import { recipesAfterChange, recomputeRecipe } from '../recipeUpdate.ts';
 import type { Food } from '../schema/food.ts';
 import type { Exercise, Routine, Workout } from '../schema/strength.ts';
 import { SYNCED_TABLES, type SyncConflict, type SyncedTable } from '../schema/sync.ts';
+import { writeAs } from './capture.ts';
 import { checkRecord, sameRecord, syncedTable } from './records.ts';
 
 export type ResolveResult = { ok: true } | { ok: false; message: string };
@@ -25,19 +28,19 @@ export async function dismissConflict(db: PoeDb, id: string): Promise<void> {
 /** Keeps one side of a conflict and closes it. */
 export async function keepVersion(db: PoeDb, id: string, side: 'local' | 'remote'): Promise<ResolveResult> {
   const tables = [...SYNCED_TABLES.map((t) => syncedTable(db, t)), db.drafts, db.syncConflicts];
-  return db.transaction('rw', tables, async (): Promise<ResolveResult> => {
+  return db.transaction('rw', tables, async (tx): Promise<ResolveResult> => {
     const conflict = await db.syncConflicts.get(id);
     if (conflict === undefined) return { ok: false, message: 'This conflict no longer exists.' };
     if (conflict.resolvedAt !== null) return { ok: true };
     const chosen = conflict[side];
     const current = (await syncedTable(db, conflict.table).get(conflict.key)) ?? null;
     if (!sameRecord(current, chosen)) {
-      const problem = await writeBack(db, conflict, chosen, current);
+      const problem = await writeBack(db, tx, conflict, chosen, current);
       if (problem !== null) return { ok: false, message: problem };
     } else if (conflict.table === 'foods' && current !== null) {
       // The version in use can always be kept, so one that cannot take the values stays as it is.
       const recomputed = await recomputeRecipe(db, current as Food);
-      if (recomputed.ok && recomputed.food !== current) await db.foods.put(recomputed.food);
+      if (recomputed.ok && recomputed.food !== current) await writeAs(tx, 'recompute', () => db.foods.put(recomputed.food));
     }
     await db.syncConflicts.update(id, { resolvedAt: db.nowMs() });
     return { ok: true };
@@ -69,6 +72,7 @@ async function missingExercises(db: PoeDb, ids: readonly string[]): Promise<stri
 /** Writes `chosen` (null: deletes) over `current` as a local edit; returns why it cannot, or null. */
 async function writeBack(
   db: PoeDb,
+  tx: Transaction,
   { table, key }: SyncConflict,
   chosen: unknown,
   current: object | null,
@@ -94,7 +98,8 @@ async function writeBack(
     if (!recomputed.ok) return `This version cannot be kept: ${recomputed.problem}.`;
     const recipes = await recipesAfterChange(db, recomputed.food);
     if (recipes.problem !== null) return `This version cannot be kept: ${recipes.problem}.`;
-    await db.foods.bulkPut([recomputed.food, ...recipes.changed]);
+    await db.foods.put(recomputed.food);
+    await writeAs(tx, 'recompute', () => db.foods.bulkPut(recipes.changed));
     return null;
   }
   await store.put(checked.value);
