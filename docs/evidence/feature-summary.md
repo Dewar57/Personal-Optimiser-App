@@ -9,12 +9,12 @@ used only to find studies and are cited in the registers.
 
 | Feature | Rule | Level |
 | --- | --- | --- |
-| Weekly volume | Count hard sets per muscle (direct 1, indirect 0.5); ≥ 10 sets/week shown as a population reference, not a target | high (≥ 10/wk); moderate (counting, shape) |
+| Weekly volume | Count hard sets per muscle (direct 1, indirect 0.5); hard = RIR ≤ 4 and drop sets counted like working sets, both conventions; ≥ 10 sets/week shown as a population reference, not a target | high (≥ 10/wk); moderate (counting, shape) |
 | Effort | Log RIR per set; no failure rule; RIR targets are coaching defaults | moderate; low (targets) |
 | Rest timer | 2 min default; each exercise can set its own rest (for example longer on compound lifts) | low |
 | Frequency | No target; a way to fit volume in | moderate |
 | Tempo and ROM | No tempo default; full ROM default; long-length partials as a named variation | moderate; low (partials) |
-| Estimated 1RM | Shown as a range. Evidence (since `e1rm-v4`): lift class and ≤ 10 reps to failure; only barbell bench press and leg press count as validated, every other lift is an extension. Sets with 11–15 reps to failure are still estimated, with `low` evidence; none beyond 15. Confidence: RIR known and ≤ 4 (and, as before, ≤ 10 reps to failure) | moderate (bench and leg press, ≤ 10 reps to failure); low (beyond 10 reps to failure, other lifts, own exercises) |
+| Estimated 1RM | Shown as a range. Evidence (since `e1rm-v4`): lift class and ≤ 10 reps to failure; only barbell bench press and leg press count as validated, every other lift is an extension. Sets with 11–15 reps to failure are still estimated, with `low` evidence; none beyond 15. Confidence: RIR known and ≤ 4 (a convention, informed by halperin-2022; and, as before, ≤ 10 reps to failure). Epley as the point value is a convention (`e1rm-v6`) | moderate (bench and leg press, ≤ 10 reps to failure); low (beyond 10 reps to failure, other lifts, own exercises) |
 | Progression and deloads (1.1) | Double progression and deload suggestions are labelled heuristics | low |
 | Warm-up | Static holds < 60 s per muscle before lifting | moderate |
 | Breath-holding on heavy sets | Safety note for users with high blood pressure or heart disease | low (see also `injury-recovery.md`) |

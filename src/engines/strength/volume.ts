@@ -1,6 +1,8 @@
 // Weekly hard sets per muscle group, `strength-volume-v1` (M3b plan §2).
 // Counts are arithmetic on logged sets, not physiological estimates.
 // Fractional counting: direct sets 1, indirect sets 0.5 (pelland-2026).
+// Conventions, not findings (docs/evidence/strength.md): the 4-RIR hard-set
+// threshold, and counting drop sets like working sets.
 import { addDays, weekStartOf } from '../calendar.ts';
 import { MUSCLE_GROUPS, type Effort, type MuscleGroup, type SetType } from '../../types/strength.ts';
 import { hardness, rirFromEffort } from './effort.ts';
@@ -8,7 +10,7 @@ import { hardness, rirFromEffort } from './effort.ts';
 export const VOLUME_ALGORITHM_VERSION = 'strength-volume-v1';
 
 export interface VolumeConfig {
-  /** A set at this RIR or less is hard (M3b Q1: 4, a convention; adjustable). */
+  /** A set at this RIR or less is hard (M3b Q1: 4, a convention with no cited threshold; adjustable). */
   hardSetMaxRir: number;
   /** Weight of an indirect set (pelland-2026: 0.5 fit best). */
   indirectSetWeight: number;
@@ -85,6 +87,7 @@ export function weeklyVolume(
     const trainedDirectly = new Set<MuscleGroup>();
     for (const entry of workout.entries) {
       const exercise = byId.get(entry.exerciseId);
+      // Convention: drop sets count like working sets (strength-volume-v1); only warm-ups are excluded.
       const counted = entry.sets.filter((s) => s.type !== 'warmup');
       if (counted.length === 0) continue;
       if (exercise === undefined || exercise.muscles.direct.length + exercise.muscles.indirect.length === 0) {

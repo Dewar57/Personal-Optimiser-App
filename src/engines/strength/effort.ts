@@ -19,7 +19,7 @@ export function rirFromEffort(effort: Effort): RirReading {
 
 export type Hardness = 'hard' | 'notHard' | 'unknown';
 
-/** Whether a set counts as hard at `maxRir` (M3b Q1: default 4, a convention). */
+/** Whether a set counts as hard at `maxRir` (M3b Q1: default 4, a convention with no cited threshold). */
 export function hardness(reading: RirReading, maxRir: number): Hardness {
   switch (reading.kind) {
     case 'exact':

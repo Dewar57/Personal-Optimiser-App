@@ -29,7 +29,7 @@ export function VolumeTable({ workouts, exercises, settings, today }: Props) {
     <section aria-label="Weekly volume">
       <h3>Weekly hard sets per muscle</h3>
       <p className="muted">
-        Hard set: RIR ≤ {settings.hardSetMaxRir} (a convention; change it in Settings). Direct sets count 1, indirect 0.5
+        Hard set: RIR ≤ {settings.hardSetMaxRir} (a convention with no cited threshold; change it in Settings). Drop sets count like working sets (a convention). Direct sets count 1, indirect 0.5
         (pelland-2026, moderate). Reference: ≥ 10 sets per muscle per week improved growth in studies of healthy adults
         (high; currier-2026). That is a population finding, not a personal target.
       </p>

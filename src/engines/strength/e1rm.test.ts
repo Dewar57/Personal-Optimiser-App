@@ -23,7 +23,7 @@ const set = (loadKg: number, reps: number, effort: E1rmSetInput['effort'], type:
 const rir = (value: number) => ({ kind: 'rir' as const, value });
 const rpe = (value: number) => ({ kind: 'rpe' as const, value });
 
-// The v1 cases below run on a validated lift, where e1rm-v5 keeps v1's confidence rules.
+// The v1 cases below run on a validated lift, where e1rm-v6 keeps v1's confidence rules.
 function ok(input: E1rmSetInput, validation: E1rmValidation = 'validated') {
   const r = estimateE1rm(input, 'external', validation);
   if (r.estimate === null) throw new Error(`skipped: ${r.reason}`);
@@ -53,9 +53,10 @@ describe('estimateE1rm', () => {
       quality: 'estimated',
       evidence: 'moderate',
       confidence: 'moderate',
-      algorithmVersion: 'e1rm-v5',
+      algorithmVersion: 'e1rm-v6',
     });
     expect(r.estimate.basis).toContain('5 reps + 2 RIR');
+    expect(r.estimate.basis).toContain('Epley (convention) for the value');
     expect(r.estimate.basis).toContain('validated on bench and leg press; this is one of them');
   });
 
@@ -105,6 +106,7 @@ describe('estimateE1rm', () => {
     expect(r.repsToFailure).toBe(9);
     expect(r.estimate.value).toBeCloseTo(130, 6);
     expect(r.estimate.basis).toContain('at least 4 RIR');
+    expect(r.estimate.basis).toContain('Epley (convention) for the value');
   });
 
   it('skips what it cannot estimate', () => {
@@ -164,7 +166,7 @@ describe('validation by exercise (e1rm-v3: evidence, not confidence)', () => {
     expect(extended.estimate.value).toBe(validated.estimate.value);
     expect(extended.estimate.range).toEqual(validated.estimate.range);
     expect(extended.repsToFailure).toBe(validated.repsToFailure);
-    expect(extended.estimate.algorithmVersion).toBe('e1rm-v5');
+    expect(extended.estimate.algorithmVersion).toBe('e1rm-v6');
     expect(extended.estimate.basis).toContain('validated on bench and leg press; this lift is an extension (evidence low)');
   });
 
@@ -195,7 +197,7 @@ describe('evidence beyond 10 reps to failure (e1rm-v4)', () => {
     expect(r.estimate.value).toBeCloseTo(epley(80, 12), 10);
     expect(r.estimate.range?.[0]).toBeCloseTo(Math.min(epley(80, 12), brzycki(80, 12)), 10);
     expect(r.estimate.range?.[1]).toBeCloseTo(Math.max(epley(80, 13), brzycki(80, 13)), 10);
-    expect(r.estimate.algorithmVersion).toBe('e1rm-v5');
+    expect(r.estimate.algorithmVersion).toBe('e1rm-v6');
     expect(r.estimate.basis).toContain('this is one of them, but at more than 10 reps to failure');
     expect(r.estimate.basis).toContain('reynolds-2006: no more than 10 reps in linear equations');
     expect(r.estimate.basis).toContain('11–15 reps to failure are estimated with evidence low');

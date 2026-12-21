@@ -15,7 +15,10 @@ or arXiv. "Read" says how far each one was read.
 | Proximity to failure | Log RIR per set. Training to failure is not required; size gains rise as sets end closer to failure, strength gains do not depend on RIR | moderate (direction); low (exact slope) | currier-2026, robinson-2024, refalo-2023, refalo-2024 |
 | RPE ↔ RIR | RPE 10 = 0 RIR, RPE 9 = 1 RIR, … | convention | zourdos-2016, helms-2016 |
 | RIR accuracy | Self-reported RIR is off by about 1 rep on average (people underpredict reps left); better near failure and at ≤ 12 reps | moderate | halperin-2022 |
-| Estimated 1RM | Epley/Brzycki-type equations, shown as a range. Evidence: lift class (bench and leg press validated, other lifts extended) and ≤ 10 reps to failure (reynolds-2006: no more than 10 reps in linear equations); sets with 11–15 reps to failure are still estimated, with `low` evidence; none beyond 15. Confidence: RIR known and ≤ 4 (and, as before, ≤ 10 reps to failure) | moderate (bench and leg press, ≤ 10 reps to failure); low (beyond 10, or other exercises) | reynolds-2006, lesuer-1997, epley-1985, brzycki-1993, marzagao-2026 |
+| RIR ≤ 4 trust limit (e1RM confidence) | Confidence in an e1RM stays `moderate` only when RIR is known and ≤ 4 (`E1RM_MODERATE_MAX_RIR`). A convention, informed by halperin-2022, which gives no 4-RIR threshold (only better accuracy near failure and at ≤ 12 reps) | convention | halperin-2022 |
+| Hard-set threshold | A set is hard at RIR ≤ 4 (adjustable in Settings; `hardSetMaxRir`; `volume.ts`, `effort.ts`, `VolumeTable.tsx`). A convention; no cited source gives this threshold | convention | none |
+| Drop sets in volume | Drop sets count like working sets in weekly hard sets; only warm-ups are excluded (`strength-volume-v1`). A convention | convention | none |
+| Estimated 1RM | Epley/Brzycki-type equations, shown as a range; Epley as the point value is a convention (`e1rm-v6`). Evidence: lift class (bench and leg press validated, other lifts extended) and ≤ 10 reps to failure (reynolds-2006: no more than 10 reps in linear equations); sets with 11–15 reps to failure are still estimated, with `low` evidence; none beyond 15. Confidence: RIR known and ≤ 4 (and, as before, ≤ 10 reps to failure) | moderate (bench and leg press, ≤ 10 reps to failure); low (beyond 10, or other exercises) | reynolds-2006, lesuer-1997, epley-1985, brzycki-1993, marzagao-2026 |
 | Rest between sets | Default rest timer 2 min, adjustable; rest > 60 s gave slightly more growth, no clear difference beyond 90 s | low | singer-2024 |
 | Volume landmarks (MEV/MAV/MRV) | Not used as targets; at most a labelled coaching heuristic in 1.1 planning | low | rp-landmarks |
 | Tempo | No tempo default; optional tempo field. Rep durations of 0.5–8 s gave similar growth; very slow reps (> 10 s) probably worse | moderate | schoenfeld-2015-tempo |
@@ -235,6 +238,9 @@ doi:10.1519/00124278-199711000-00001.
 - Both equations were published without validation data of their own;
   their use rests on later validation studies (reynolds-2006). In the app
   they are conventions with a stated rep limit.
+- Choosing Epley (rather than Brzycki or an average) for the point value is a
+  convention; the e1RM basis says "Epley (convention) for the value"
+  (`e1rm-v6`, review-fixes plan §9 F10).
 
 ### marzagao-2026
 Marzagao T. A Weight-Dependent 1RM Prediction Equation Optimized on 303,494
