@@ -118,6 +118,12 @@ doi:10.1007/s40279-021-01559-x. PMID 34542869.
   did not matter.
 - Supports: an RIR uncertainty of about ±1 rep in e1RM ranges; trusting RIR
   more at low RIR and low reps.
+- Why ±1 rep and not the SD (`E1RM_RIR_ERROR_REPS = 1`; M3b plan,
+  `docs/plans/2026-12-13-m3b.md`): the ±1 rep reflects how far self-reported
+  RIR is off on average (about 1 rep, the 0.95 above). The point value is not
+  shifted for that bias, because it varies widely between people and studies
+  (I² 97.9 %; SD 1.45), so one correction would be wrong for most of them.
+  The range carries the uncertainty instead.
 - Level: moderate. Read: abstract.
 
 ### zourdos-2016
