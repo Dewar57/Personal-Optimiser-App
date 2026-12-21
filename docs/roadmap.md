@@ -167,13 +167,13 @@ own plan comes first. In short:
    validated by the app.
 2. Inbox import if the spike passes.
 3. Training day derived from Train, with a manual override for a planned
-   session; the Log tab's session fields go.
+   session (the Log tab's session fields are already gone).
 4. Body measurements: waist, upper arm, forearm, thigh, calf, chest,
    shoulders; how-to and frequency notes labelled as conventions.
 5. Alcohol from drinks in the food log, in grams, replacing units.
 6. Supplement log (D16: no efficacy claims).
-7. Sleep, caffeine and intake under a collapsed manual fallback until their
-   replacements work.
+7. Done early (2026-12-21): intake, sleep, caffeine and training sessions
+   left the Log form, without a manual fallback.
 8. Trenda import removed from the Data tab; the CSV export stays.
 9. Timeline notes (D35): an `Annotation` record, a point or a range, shown on
    every time chart; some come by themselves (supplement start, goal-mode

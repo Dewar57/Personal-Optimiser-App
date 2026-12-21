@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
+import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { freshDb } from '../../test/db.ts';
 import { LogScreen } from './LogScreen.tsx';
 
@@ -20,7 +21,7 @@ async function setup() {
 }
 
 describe('LogScreen', () => {
-  it('logs today with a decimal comma and an empty intake', async () => {
+  it('logs today with a decimal comma; intake stays missing', async () => {
     const { user, repo } = await setup();
     await user.type(screen.getByLabelText(/Weight/), '80,4');
     await user.click(screen.getByRole('button', { name: 'Training' }));
@@ -52,27 +53,31 @@ describe('LogScreen', () => {
     expect(await repo.count()).toBe(0);
   });
 
-  it('edits a past day without dropping imported fields', async () => {
+  it('edits a past day and keeps the intake, sleep, sessions and caffeine it no longer shows', async () => {
     const { user, repo } = await setup();
-    await repo.put({
+    const stored: DayLog = {
       date: '2026-12-12',
       timeZone: TZ,
       weightKg: { value: 80.1, quality: 'measured', source: 'csv-import' },
       waistCm: { value: 85, quality: 'measured', source: 'csv-import' },
       intakeKcal: { value: 2500, quality: 'estimated', source: 'csv-import' },
       isTrainingDay: false,
+      sleep: { onset: '23:00', wake: '07:00' },
+      training: [{ durationMin: 55, type: 'strength', rpe: 7 }],
+      caffeine: [{ time: '08:15', mg: 95 }],
       schemaVersion: 1,
-    });
+    };
+    await repo.put(stored);
     await user.click(screen.getByRole('button', { name: 'Previous day' }));
-    const intake = await screen.findByDisplayValue('2500');
-    await user.clear(intake);
-    await user.type(intake, '2300');
+    const weight = await screen.findByDisplayValue('80.1');
+    await user.clear(weight);
+    await user.type(weight, '80.3');
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await screen.findByText(/Saved 2026-12-12/);
-    const saved = await repo.get('2026-12-12');
-    expect(saved?.waistCm).toEqual({ value: 85, quality: 'measured', source: 'csv-import' });
-    expect(saved?.weightKg.source).toBe('csv-import');
-    expect(saved?.intakeKcal).toEqual({ value: 2300, quality: 'estimated', source: 'manual' });
+    expect(await repo.get('2026-12-12')).toEqual({
+      ...stored,
+      weightKg: { value: 80.3, quality: 'measured', source: 'manual' },
+    });
   });
 
   it('deletes a day only after confirmation', async () => {
@@ -90,19 +95,15 @@ describe('LogScreen', () => {
   });
 });
 
-describe('LogScreen optional sections', () => {
-  it('logs a caffeine preset and a training session', async () => {
+describe('LogScreen fields (D33)', () => {
+  it('asks only for weight, waist, the training day and flags', async () => {
     const { user, repo } = await setup();
-    await user.click(screen.getByText(/More: training/));
+    for (const gone of [/Intake/, /Onset/, /Minutes/, /mg/]) expect(screen.queryByLabelText(gone)).toBeNull();
+    expect(screen.queryByText(/caffeine|sleep|session/i)).toBeNull();
     await user.type(screen.getByLabelText(/Weight/), '80');
-    await user.click(screen.getByRole('button', { name: /Coffee/ }));
-    await user.click(screen.getByRole('button', { name: '+ Session' }));
-    await user.type(screen.getByLabelText(/Minutes/), '55');
-    await user.type(screen.getByLabelText(/RPE/), '7');
+    await user.click(screen.getByLabelText('Travel'));
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await screen.findByText(/Saved 2026-12-13/);
-    const saved = await repo.get('2026-12-13');
-    expect(saved?.caffeine).toEqual([{ time: '08:15', mg: 95 }]);
-    expect(saved?.training).toEqual([{ durationMin: 55, type: 'strength', rpe: 7 }]);
+    expect((await repo.get('2026-12-13'))?.flags).toEqual({ travel: true });
   });
 });

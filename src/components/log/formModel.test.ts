@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
-import { buildDayLog, EMPTY_MORE, formFromLog, hasMore, suggestTrainingDay, type CoreForm } from './formModel.ts';
+import { MISSING } from '../../types/quality.ts';
+import { buildDayLog, EMPTY_FLAGS, formFromLog, suggestTrainingDay, type CoreForm } from './formModel.ts';
 import { localDate, parseDecimal } from './parseNumber.ts';
 
 const TZ = 'Europe/Prague';
@@ -14,7 +15,7 @@ const imported: DayLog = {
   sleep: { onset: '23:00', wake: '07:00' },
   schemaVersion: 1,
 };
-const empty: CoreForm = { date: '2026-01-06', weight: '', intake: '', waist: '', isTrainingDay: null, more: EMPTY_MORE };
+const empty: CoreForm = { date: '2026-01-06', weight: '', waist: '', isTrainingDay: null, flags: EMPTY_FLAGS };
 
 describe('parseDecimal / localDate', () => {
   it('accepts comma and dot decimals', () => {
@@ -34,7 +35,7 @@ describe('parseDecimal / localDate', () => {
 
 describe('buildDayLog', () => {
   it('creates a manual day with explicit quality', () => {
-    const r = buildDayLog({ ...empty, weight: '80,4', intake: '2100', isTrainingDay: false }, undefined, TZ);
+    const r = buildDayLog({ ...empty, weight: '80,4', isTrainingDay: false }, undefined, TZ);
     expect(r).toEqual({
       ok: true,
       warnings: [],
@@ -42,26 +43,24 @@ describe('buildDayLog', () => {
         date: '2026-01-06',
         timeZone: TZ,
         weightKg: { value: 80.4, quality: 'measured', source: 'manual' },
-        intakeKcal: { value: 2100, quality: 'estimated', source: 'manual' },
+        intakeKcal: MISSING,
         isTrainingDay: false,
         schemaVersion: 1,
       },
     });
   });
 
-  it('stores empty intake as missing, never filled in', () => {
-    const r = buildDayLog({ ...empty, weight: '80' }, undefined, TZ);
-    expect(r.ok && r.log.intakeKcal).toEqual({ value: null, source: 'missing' });
-  });
-
-  it('keeps unchanged imported readings and other fields when editing', () => {
-    const r = buildDayLog({ ...formFromLog('2026-01-05', imported, null), intake: '2400' }, imported, TZ);
+  it('keeps every stored field the form does not show, and unchanged imported readings', () => {
+    const stored: DayLog = {
+      ...imported,
+      training: [{ durationMin: 60, type: 'strength', rpe: 8 }],
+      caffeine: [{ time: '08:00', mg: 63 }],
+      light: { evening: 'filtered' },
+    };
+    const r = buildDayLog({ ...formFromLog('2026-01-05', stored, null), weight: '80.5' }, stored, TZ);
     if (!r.ok) throw new Error('expected ok');
-    expect(r.log.weightKg).toEqual(imported.weightKg);
-    expect(r.log.waistCm).toEqual(imported.waistCm);
-    expect(r.log.intakeKcal).toEqual({ value: 2400, quality: 'estimated', source: 'manual' });
-    expect(r.log.sleep).toEqual(imported.sleep);
-    expect(r.log.timeZone).toBe('Europe/London');
+    // Only the weight changed: intake, sleep, sessions and caffeine survive the edit (D33).
+    expect(r.log).toEqual({ ...stored, weightKg: { value: 80.5, quality: 'measured', source: 'manual' } });
   });
 
   it('removes waist when the field is cleared', () => {
@@ -74,16 +73,16 @@ describe('buildDayLog', () => {
       ok: false,
       errors: { weight: 'Enter a number, e.g. 80.4' },
     });
-    const r = buildDayLog({ ...empty, weight: '800', intake: '99999' }, undefined, TZ);
+    const r = buildDayLog({ ...empty, weight: '800', waist: '999' }, undefined, TZ);
     expect(r.ok).toBe(false);
     if (!r.ok) {
       expect(r.errors.weight).toMatch(/at most 300 kg/);
-      expect(r.errors.intake).toMatch(/at most 15000 kcal/);
+      expect(r.errors.waist).toMatch(/at most 200 cm/);
     }
   });
 
   it('allows a day without weight, with a warning', () => {
-    const r = buildDayLog({ ...empty, intake: '2000' }, undefined, TZ);
+    const r = buildDayLog({ ...empty, waist: '85' }, undefined, TZ);
     expect(r.ok && r.warnings).toEqual(['No weight: this day is not used by the energy engine.']);
   });
 });
@@ -93,10 +92,9 @@ describe('formFromLog / suggestTrainingDay', () => {
     expect(formFromLog('2026-01-05', imported, false)).toEqual({
       date: '2026-01-05',
       weight: '80.1',
-      intake: '2500',
       waist: '85',
       isTrainingDay: true,
-      more: { ...EMPTY_MORE, sleepOnset: '23:00', sleepWake: '07:00' },
+      flags: EMPTY_FLAGS,
     });
     expect(suggestTrainingDay([imported], '2026-01-12')).toBe(true);
     expect(suggestTrainingDay([imported], '2026-01-13')).toBeNull();
@@ -104,73 +102,30 @@ describe('formFromLog / suggestTrainingDay', () => {
   });
 });
 
-describe('optional sections', () => {
-  const withMore = (more: Partial<CoreForm['more']>): CoreForm => ({ ...empty, weight: '80', more: { ...EMPTY_MORE, ...more } });
+describe('flags', () => {
+  const withFlags = (flags: Partial<CoreForm['flags']>): CoreForm => ({ ...empty, weight: '80', flags: { ...EMPTY_FLAGS, ...flags } });
 
-  it('writes sleep, sessions, caffeine and flags', () => {
-    const r = buildDayLog(
-      withMore({
-        sleepOnset: '23:15',
-        sleepWake: '06:45',
-        sleepQuality: '4',
-        sessions: [
-          { durationMin: '60', type: 'strength', rpe: '8' },
-          { durationMin: '', type: 'cardio', rpe: '' },
-        ],
-        caffeine: [
-          { time: '07:30', mg: '95' },
-          { time: '13:00', mg: '' },
-        ],
-        sick: true,
-        alcoholUnits: '1,5',
-      }),
-      undefined,
-      TZ,
-    );
-    if (!r.ok) throw new Error(JSON.stringify(r.errors));
-    expect(r.log.sleep).toEqual({ onset: '23:15', wake: '06:45', quality: 4 });
-    expect(r.log.training).toEqual([{ durationMin: 60, type: 'strength', rpe: 8 }]);
-    expect(r.log.caffeine).toEqual([{ time: '07:30', mg: 95 }]);
-    expect(r.log.flags).toEqual({ sick: true, alcoholUnits: 1.5 });
+  it('writes only the flags that are set', () => {
+    const r = buildDayLog(withFlags({ sick: true, alcoholUnits: '1,5' }), undefined, TZ);
+    expect(r.ok && r.log.flags).toEqual({ sick: true, alcoholUnits: 1.5 });
+    const none = buildDayLog(withFlags({}), undefined, TZ);
+    expect(none.ok && 'flags' in none.log).toBe(false);
   });
 
-  it('leaves optional sections out when empty', () => {
-    const r = buildDayLog(withMore({}), undefined, TZ);
-    if (!r.ok) throw new Error('expected ok');
-    for (const key of ['sleep', 'training', 'caffeine', 'flags']) expect(key in r.log).toBe(false);
-  });
-
-  it('removes a section the user cleared, keeps untouched fields', () => {
-    const stored: DayLog = { ...imported, light: { evening: 'filtered' }, caffeine: [{ time: '08:00', mg: 63 }] };
+  it('removes flags the user cleared', () => {
+    const stored: DayLog = { ...imported, flags: { travel: true } };
     const form = formFromLog('2026-01-05', stored, null);
-    const r = buildDayLog({ ...form, more: { ...form.more, caffeine: [], sleepOnset: '', sleepWake: '' } }, stored, TZ);
-    if (!r.ok) throw new Error('expected ok');
-    expect('caffeine' in r.log).toBe(false);
-    expect('sleep' in r.log).toBe(false);
-    expect(r.log.light).toEqual({ evening: 'filtered' });
+    expect(form.flags.travel).toBe(true);
+    const r = buildDayLog({ ...form, flags: EMPTY_FLAGS }, stored, TZ);
+    expect(r.ok && 'flags' in r.log).toBe(false);
   });
 
-  it('reports errors by path', () => {
-    const r = buildDayLog(
-      withMore({
-        sleepOnset: '23:00',
-        sessions: [{ durationMin: '45', type: 'cardio', rpe: '12' }],
-        caffeine: [{ time: '07:00', mg: 'lots' }],
-      }),
-      undefined,
-      TZ,
-    );
-    expect(r.ok).toBe(false);
-    if (!r.ok) {
-      expect(r.errors['sleep']).toMatch(/both/);
-      expect(r.errors['caffeine.0.mg']).toBe('Enter a number');
-    }
-    const rpe = buildDayLog(withMore({ sessions: [{ durationMin: '45', type: 'cardio', rpe: '12' }] }), undefined, TZ);
-    expect(!rpe.ok && rpe.errors['training.0.rpe']).toMatch(/at most 10/);
-  });
-
-  it('knows when the section has content', () => {
-    expect(hasMore(EMPTY_MORE)).toBe(false);
-    expect(hasMore({ ...EMPTY_MORE, travel: true })).toBe(true);
+  it('reports a bad alcohol value', () => {
+    const errorOf = (alcoholUnits: string) => {
+      const r = buildDayLog(withFlags({ alcoholUnits }), undefined, TZ);
+      return r.ok ? undefined : r.errors['flags.alcoholUnits'];
+    };
+    expect(errorOf('lots')).toBe('Enter a number');
+    expect(errorOf('99')).toMatch(/at most 50/);
   });
 });
