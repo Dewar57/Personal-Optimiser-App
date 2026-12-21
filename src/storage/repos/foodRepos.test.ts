@@ -44,6 +44,47 @@ describe('foodEntryRepo', () => {
     expect((await repo.all())[0]?.meal).toBe('snacks');
     await expect(repo.put({ ...milkEntry, foodId: 'gone' })).rejects.toThrow(/unknown food gone/);
   });
+
+  describe('copy', () => {
+    const to = { date: '2026-12-21', timeZone: 'Europe/London' };
+    const ids = () => {
+      let n = 0;
+      return () => `copy-${String((n += 1))}`;
+    };
+
+    it('makes new entries with the current values of the food (Q55), and queues them for sync', async () => {
+      const db = freshDb();
+      await db.foods.put({ ...labelMilk, name: 'Mléko', nutrients: { ...labelMilk.nutrients, kcal: 50 }, revision: 3 });
+      await db.foodEntries.bulkPut([milkEntry, quickAdd]);
+      await db.outbox.clear();
+      await createFoodEntryRepo(db).copy([milkEntry, quickAdd], to, ids());
+      expect(await db.foodEntries.where('date').equals(to.date).toArray()).toEqual([
+        { ...milkEntry, ...to, id: 'copy-1', name: 'Mléko', nutrients: { ...milkEntry.nutrients, kcal: 125 }, foodRevision: 3 },
+        { ...quickAdd, ...to, id: 'copy-2' },
+      ]);
+      expect(await db.foodEntries.get(milkEntry.id)).toEqual(milkEntry);
+      expect(await db.outbox.count()).toBe(2);
+    });
+
+    it('keeps the logged values when the food is gone (Q55) or no longer gives the unit (Q65)', async () => {
+      const db = freshDb();
+      const repo = createFoodEntryRepo(db);
+      await repo.copy([milkEntry], to, ids());
+      expect(await repo.all()).toEqual([{ ...milkEntry, ...to, id: 'copy-1' }]);
+
+      await db.foods.put({ ...fdcOats, id: labelMilk.id, revision: 3 }); // now per 100 g, no density
+      await repo.copy([milkEntry], to, () => 'copy-2');
+      expect(await db.foodEntries.get('copy-2')).toEqual({ ...milkEntry, ...to, id: 'copy-2' });
+    });
+
+    it('writes nothing when one copy would be invalid', async () => {
+      const db = freshDb();
+      await db.foods.put({ ...labelMilk, nutrients: { ...labelMilk.nutrients, caffeineMg: 900 }, revision: 3 });
+      const repo = createFoodEntryRepo(db);
+      await expect(repo.copy([quickAdd, milkEntry], to, ids())).rejects.toThrow(ValidationError);
+      expect(await repo.all()).toEqual([]);
+    });
+  });
 });
 
 describe('foodDayRepo', () => {

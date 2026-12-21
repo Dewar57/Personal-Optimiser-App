@@ -53,7 +53,8 @@ export interface FoodDayView {
 /** Order within a meal: time, then name, then id, so it is stable. */
 const sortKey = (e: FoodEntry): string => `${e.time ?? '99:99'} ${e.name} ${e.id}`;
 
-function groupByMeal(entries: readonly FoodEntry[], settings: FoodSettings): FoodMealGroup[] {
+/** Entries of one day by meal, for the day view and the copy screen. */
+export function groupByMeal(entries: readonly FoodEntry[], settings: FoodSettings): FoodMealGroup[] {
   const sorted = [...entries].sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : 1));
   const known = settings.meals.map(({ id, name }) => ({ id, name }));
   // A meal removed from the settings still shows, by its id, after the others.
