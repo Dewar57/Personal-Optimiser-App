@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+import type { DayLog } from '../../storage/schema/dayLog.ts';
+import { DEFAULT_FOOD_SETTINGS } from '../../storage/schema/food.ts';
+import { DEFAULT_ENERGY_SETTINGS } from '../../storage/schema/settings.ts';
+import { energyDrinkEntry, milkEntry, NO_FOOD, quickAdd } from '../../test/foodFixtures.ts';
+import { loadGolden } from '../../test/golden.ts';
+import { MISSING } from '../../types/quality.ts';
+import { buildEnergyView } from '../energy-view.ts';
+import { buildFoodDayView, type FoodDayInput } from './day-view.ts';
+
+const DAY = '2026-12-20';
+const NEXT = '2026-12-21';
+
+const dayLog = (patch: Partial<DayLog> = {}): DayLog => ({
+  date: DAY,
+  timeZone: 'Europe/Prague',
+  weightKg: { value: 80, quality: 'measured', source: 'manual' },
+  intakeKcal: MISSING,
+  isTrainingDay: null,
+  schemaVersion: 1,
+  ...patch,
+});
+
+const view = (patch: Partial<FoodDayInput> = {}) =>
+  buildFoodDayView({
+    date: DAY,
+    today: NEXT,
+    logs: [],
+    food: NO_FOOD,
+    foodSettings: DEFAULT_FOOD_SETTINGS,
+    energySettings: DEFAULT_ENERGY_SETTINGS,
+    ...patch,
+  });
+
+const marked = (status: 'complete' | 'incomplete') => [{ date: DAY, status, schemaVersion: 1 as const }];
+
+describe('buildFoodDayView: entries', () => {
+  it('groups the day by meal in settings order, by time, untimed entries last', () => {
+    const { meals, totals } = view({
+      food: {
+        entries: [
+          quickAdd,
+          energyDrinkEntry,
+          { ...milkEntry, id: 'late', time: '09:30' },
+          milkEntry,
+          { ...milkEntry, id: 'other-day', date: '2026-12-19' },
+        ],
+        days: [],
+      },
+    });
+    expect(meals.map((m) => [m.name, m.entries.map((e) => e.id)])).toEqual([
+      ['Breakfast', ['entry-milk', 'late']],
+      ['Snacks', ['entry-energy-drink', 'entry-quick']],
+    ]);
+    expect(totals.entryCount).toBe(4);
+    expect(totals.totals.kcal.total).toEqual({ value: 597.5, quality: 'assumed', source: 'food-log' });
+  });
+
+  it('still shows entries of a meal that is no longer in the settings', () => {
+    const { meals } = view({ food: { entries: [{ ...milkEntry, meal: 'brunch' }, quickAdd], days: [] } });
+    expect(meals.map((m) => m.name)).toEqual(['Snacks', 'brunch']);
+  });
+});
+
+describe('buildFoodDayView: whether the day counts (plan §4)', () => {
+  const manual = dayLog({ intakeKcal: { value: 2400, quality: 'estimated', source: 'manual' } });
+  const entries = [milkEntry];
+
+  it.each([
+    ['a past day', { food: { entries, days: [] } }, 'counts'],
+    ['a past day marked incomplete', { food: { entries, days: marked('incomplete') } }, 'incomplete'],
+    ['today', { today: DAY, food: { entries, days: [] } }, 'fromTomorrow'],
+    ['today marked complete', { today: DAY, food: { entries, days: marked('complete') } }, 'counts'],
+    ['no food, kcal in the day log', { logs: [manual] }, 'dayLog'],
+    ['no food, kcal in the day log, marked incomplete', { logs: [manual], food: { entries: [], days: marked('incomplete') } }, 'incomplete'],
+    ['nothing at all', {}, 'nothing'],
+  ] as const)('%s: %s', (_, patch, count) => {
+    expect(view(patch).count).toBe(count);
+  });
+
+  it('says whether the day has a weight', () => {
+    expect(view().hasWeight).toBe(false);
+    expect(view({ logs: [dayLog({ weightKg: MISSING })] }).hasWeight).toBe(false);
+    expect(view({ logs: [dayLog()] }).hasWeight).toBe(true);
+  });
+});
+
+describe('buildFoodDayView: targets', () => {
+  const scenario = loadGolden().processEWMA['deficit_half_kg_week']?.input ?? [];
+  const logs = scenario.map((r) =>
+    dayLog({
+      date: r.date,
+      weightKg: { value: r.wt, quality: 'measured', source: 'manual' },
+      intakeKcal: r.cal ? { value: r.cal, quality: 'estimated', source: 'manual' } : MISSING,
+      isTrainingDay: r.training ?? null,
+    }),
+  );
+  const today = logs.at(-1)?.date ?? '';
+
+  it("are the Energy screen's for today", () => {
+    const energy = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, today, NO_FOOD);
+    expect(view({ date: today, today, logs }).targets).toEqual({
+      kcal: energy.target?.kcal,
+      nutrition: energy.nutrition,
+      isTrainingDay: energy.todayIsTrainingDay,
+    });
+  });
+
+  it('use nothing logged after a past day', () => {
+    const date = logs[30]?.date ?? '';
+    const past = view({ date, today, logs }).targets;
+    expect(past).not.toBeNull();
+    expect(past).toEqual(view({ date, today, logs: logs.slice(0, 31) }).targets);
+    expect(past).not.toEqual(view({ date: today, today, logs }).targets);
+  });
+
+  it('are missing without a TDEE', () => {
+    expect(view({ logs: logs.slice(0, 3) }).targets).toBeNull();
+  });
+});

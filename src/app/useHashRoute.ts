@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-export const ROUTES = ['log', 'train', 'energy', 'settings', 'data'] as const;
+export const ROUTES = ['log', 'food', 'train', 'energy', 'settings', 'data'] as const;
 export type Route = (typeof ROUTES)[number];
 export const DEFAULT_ROUTE: Route = 'log';
 

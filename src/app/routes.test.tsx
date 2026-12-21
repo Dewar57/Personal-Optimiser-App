@@ -10,6 +10,7 @@ describe('routeFromHash', () => {
   it('maps known hashes and falls back to log', () => {
     expect(routeFromHash('#/energy')).toBe('energy');
     expect(routeFromHash('#data')).toBe('data');
+    expect(routeFromHash('#/food')).toBe('food');
     expect(routeFromHash('')).toBe('log');
     expect(routeFromHash('#/nope')).toBe('log');
     expect(routeFromHash('#/train/exercise/seed-pull-up')).toBe('train');
