@@ -1,8 +1,8 @@
 // Builds everything the Energy screen shows, so components only render.
 // DayLogs + settings → legacy-ewma-v0 → targets → nutrition-targets-v2,
 // plus the weekly table and data coverage.
-import { calculateTargets, type LegacyTargets } from '../engines/energy/legacy-ewma-v0/calculateTargets.ts';
-import { LEGACY_DEFAULT_CONFIG } from '../engines/energy/legacy-ewma-v0/config.ts';
+import { calculateTargets, type CalFloorWarning } from '../engines/energy/legacy-ewma-v0/calculateTargets.ts';
+import { LEGACY_ALGORITHM_VERSION, LEGACY_DEFAULT_CONFIG } from '../engines/energy/legacy-ewma-v0/config.ts';
 import { estimateEnergyLegacyV0, type LegacyEnergyPoint } from '../engines/energy/legacy-ewma-v0/estimateEnergy.ts';
 import type { LegacyConfig } from '../engines/energy/legacy-ewma-v0/types.ts';
 import { weeklySummary, type WeekSummary } from '../engines/energy/weekly.ts';
@@ -17,6 +17,16 @@ import type { EnergySettings } from '../storage/schema/settings.ts';
 import type { Estimate } from '../types/quality.ts';
 import { toLegacyLogs } from './legacy-energy.ts';
 
+/**
+ * Daily kcal target as an Estimate (rule 2; review-fixes plan §9 F4). The
+ * value is the legacy `calculateTargets` result, unchanged (rule 5).
+ */
+export interface KcalTarget {
+  kcal: Estimate<number>;
+  /** Structured floor warning from the legacy port; the UI words it. */
+  warning: CalFloorWarning | null;
+}
+
 export interface EnergyView {
   config: LegacyConfig;
   /** Keys of the legacy config that differ from the defaults. */
@@ -28,7 +38,7 @@ export interface EnergyView {
   latestTrendWeightKg: number | null;
   goalOffsetKcal: number;
   isBulking: boolean;
-  target: LegacyTargets | null;
+  target: KcalTarget | null;
   nutrition: NutritionTargets | null;
   /** Today's training flag; null means not logged yet (rest-day floors used). */
   todayIsTrainingDay: boolean | null;
@@ -52,6 +62,39 @@ export function mergedConfig(settings: EnergySettings): { config: LegacyConfig; 
   return { config, customKeys };
 }
 
+const MINUS = '−';
+const fmtKcal = (v: number) => Math.round(Math.abs(v)).toLocaleString('en');
+const fmtSignedKcal = (v: number) => (Math.round(v) === 0 ? '0' : `${v < 0 ? MINUS : '+'}${fmtKcal(v)}`);
+
+/**
+ * Wraps the legacy kcal target in an Estimate. Evidence and confidence are the
+ * TDEE's; when the floor applies, evidence is `unknown`, because the floor is
+ * an app convention (Kuba, 2026-12-21). Confidence stays the TDEE's. No range:
+ * the TDEE has none.
+ */
+export function kcalTargetEstimate(
+  targetKcal: number,
+  warning: CalFloorWarning | null,
+  tdee: Estimate<number>,
+  goalOffsetKcal: number,
+): KcalTarget {
+  const from = `from the TDEE estimate (${fmtKcal(tdee.value)} kcal) and a goal offset of ${fmtSignedKcal(goalOffsetKcal)} kcal`;
+  const basis = warning
+    ? `${from}, raised to the ${fmtKcal(warning.floorKcal)} kcal app floor; the floor is an app convention, not evidence, so evidence is unknown; confidence is the TDEE's`
+    : `${from}; evidence and confidence are the TDEE's`;
+  return {
+    kcal: {
+      value: targetKcal,
+      quality: 'estimated',
+      evidence: warning ? 'unknown' : tdee.evidence,
+      confidence: tdee.confidence,
+      algorithmVersion: LEGACY_ALGORITHM_VERSION,
+      basis,
+    },
+    warning,
+  };
+}
+
 const withCustomNote = (e: Estimate<number> | null, custom: boolean): Estimate<number> | null =>
   e && custom ? { ...e, basis: `${e.basis}; custom config` } : e;
 
@@ -66,7 +109,12 @@ export function buildEnergyView(logs: readonly DayLog[], settings: EnergySetting
   // Every legacy log has a weigh-in, so the last one dates the trend weight.
   const lastWeighInDate = legacyLogs.at(-1)?.date ?? null;
 
-  const target = calculateTargets(current?.value ?? null, settings.goalOffsetKcal, config.calFloor);
+  const legacyTarget = calculateTargets(current?.value ?? null, settings.goalOffsetKcal, config.calFloor);
+  const kcalTarget =
+    legacyTarget && current
+      ? kcalTargetEstimate(legacyTarget.targetKcal, legacyTarget.warning, current, settings.goalOffsetKcal)
+      : null;
+  const target = kcalTarget && { ...kcalTarget, kcal: withCustomNote(kcalTarget.kcal, custom) ?? kcalTarget.kcal };
   const todayLog = logs.find((l) => l.date === today);
   const todayIsTrainingDay = todayLog?.isTrainingDay ?? null;
   const isBulking = settings.goalOffsetKcal > 0;
@@ -75,7 +123,7 @@ export function buildEnergyView(logs: readonly DayLog[], settings: EnergySetting
       ? calculateNutritionTargets(
           {
             weightKg: latestTrendWeightKg,
-            targetKcal: target.targetKcal,
+            targetKcal: target.kcal.value,
             isBulking,
             isTrainingDay: todayIsTrainingDay ?? false,
             tdeeConfidence: current.confidence,

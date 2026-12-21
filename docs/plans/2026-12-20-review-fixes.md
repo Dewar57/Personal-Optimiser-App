@@ -481,7 +481,7 @@ it is merged.
 | 11 | Goal presets: no bare kg/week forecast; kcal/day labels or kg with basis and evidence (§9 F1) | medium | ✅ 2026-12-20, PR #30 (kcal/day labels; kg/week as a note with basis and evidence) |
 | 12 | TDEE evidence: find a validating source or lower to `low`, with a register row (§9 F2) | medium | ✅ 2026-12-20, PR #28 (lowered to `low`) |
 | 13 | `e1rm-v4`: evidence `low` beyond 10 reps to failure; align feature-summary and strength rows (§9 F3) | medium | ✅ 2026-12-20, PR #31 (evidence only; confidence keeps the 10-rep rule, Kuba's decision) |
-| 14 | Daily kcal target as an `Estimate` with TDEE evidence and confidence (§9 F4) | medium | |
+| 14 | Daily kcal target as an `Estimate` with TDEE evidence and confidence (§9 F4) | medium | ✅ 2026-12-21 (adapter wrapper; evidence `unknown` when the floor applies, Kuba's decision) |
 | 15 | strength.md: set the lesuer-1997 level; optional deadlift note in the e1RM basis (§9 F5) | Sonnet medium | |
 | 16 | Fat basis, Settings labels and register: 0.8 g/kg minimum vs day-type conventions (§9 F6) | Sonnet medium | |
 | 17 | Protein basis copy per the 2026-12-16 owner decision (§9 F7) | Sonnet medium | |

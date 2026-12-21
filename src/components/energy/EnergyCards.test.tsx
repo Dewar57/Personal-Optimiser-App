@@ -44,7 +44,6 @@ describe('TargetsCard', () => {
     tdee: view.current,
     target: view.target,
     nutrition: view.nutrition,
-    goalOffsetKcal: -550,
     todayIsTrainingDay: true,
   };
 
@@ -63,9 +62,15 @@ describe('TargetsCard', () => {
     expect(levels('Water')).toEqual(['low', 'moderate']);
     expect(screen.getByRole('columnheader', { name: 'Evidence' })).toBeTruthy();
     expect(screen.getByRole('columnheader', { name: 'Confidence' })).toBeTruthy();
-    expect(screen.getByText(/TDEE [\d,]+ kcal \(confidence moderate\)/)).toBeTruthy();
     expect(screen.getByText(/goal offset of \u2212550 kcal/)).toBeTruthy();
     expect(screen.queryByRole('note')).toBeNull();
+  });
+
+  it('shows the kcal target with its own confidence, evidence and basis', () => {
+    render(<TargetsCard {...props} />);
+    expect(screen.getByText(/confidence moderate · evidence low/)).toBeTruthy();
+    expect(screen.getByText(/from the TDEE estimate \([\d,]+ kcal\) and a goal offset of \u2212550 kcal/)).toBeTruthy();
+    expect(screen.getByText(/treat it as a point estimate/)).toBeTruthy();
   });
 
   it('says next to each shown range that it is a recommended band', () => {
@@ -79,14 +84,17 @@ describe('TargetsCard', () => {
   });
 
   it('words the calorie floor warning and the unset training flag', () => {
+    const floorTarget = buildEnergyView(logs, { ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -1500 }, today).target;
     render(
       <TargetsCard
         {...props}
-        target={{ targetKcal: 1500, warning: { code: 'cal-floor-applied', floorKcal: 1500 } }}
+        target={floorTarget}
         todayIsTrainingDay={null}
       />,
     );
     expect(screen.getByText(/Raised to the 1,500 kcal minimum/)).toBeTruthy();
+    expect(screen.getByText(/confidence moderate · evidence unknown/)).toBeTruthy();
+    expect(screen.getByText(/the floor is an app convention/)).toBeTruthy();
     expect(screen.getByText(/rest-day fat minimum is used/)).toBeTruthy();
   });
 
