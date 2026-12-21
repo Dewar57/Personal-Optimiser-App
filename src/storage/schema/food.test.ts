@@ -118,14 +118,6 @@ describe('NutrientsSchema', () => {
     expect(NutrientsSchema.safeParse({ ...base, fibreG: -0.1 }).success).toBe(false);
     expect(NutrientsSchema.safeParse({ ...base, saltG: Number.NaN }).success).toBe(false);
   });
-
-  it('rejects sugars above carbohydrate and saturates above fat, beyond rounding', () => {
-    const base = { kcal: 100, proteinG: 1, fatG: 2, carbsG: 10, fibreG: 1 };
-    expect(NutrientsSchema.safeParse({ ...base, sugarsG: 11 }).success).toBe(true);
-    expect(paths(NutrientsSchema.safeParse({ ...base, sugarsG: 11.5 }))).toEqual(['sugarsG']);
-    expect(paths(NutrientsSchema.safeParse({ ...base, saturatedFatG: 3.5 }))).toEqual(['saturatedFatG']);
-    expect(NutrientsSchema.safeParse({ ...base, carbsG: null, sugarsG: 11.5 }).success).toBe(true);
-  });
 });
 
 describe('caffeine and alcohol (D33)', () => {
@@ -218,6 +210,17 @@ describe('FoodSchema', () => {
     expect(FoodSchema.safeParse(syrup).success).toBe(true);
   });
 
+  it('rejects sugars above carbohydrate and saturates above fat, beyond rounding, but not in a recipe', () => {
+    const base = { kcal: 100, proteinG: 1, fatG: 2, carbsG: 10, fibreG: 1 };
+    const parse = (food: Food, change: Partial<Food['nutrients']>) => FoodSchema.safeParse({ ...food, nutrients: { ...base, ...change } });
+    expect(parse(labelFood, { sugarsG: 11 }).success).toBe(true);
+    expect(paths(parse(labelFood, { sugarsG: 11.5 }))).toEqual(['nutrients.sugarsG']);
+    expect(paths(parse(labelFood, { saturatedFatG: 3.5 }))).toEqual(['nutrients.saturatedFatG']);
+    expect(parse(labelFood, { carbsG: null, sugarsG: 11.5 }).success).toBe(true);
+    // Computed: cooking down concentrates the rounding of its ingredients.
+    expect(parse(recipe, { sugarsG: 14, saturatedFatG: 6 }).success).toBe(true);
+  });
+
   it('keeps servings in the food unit, unique by label', () => {
     expect(paths(FoodSchema.safeParse({ ...labelFood, servings: [{ label: 'sklenice', amount: 250, unit: 'ml' }] }))).toEqual(['servings']);
     const twice = [
@@ -238,6 +241,11 @@ describe('FoodSchema', () => {
     expect(FoodSchema.safeParse(milk).success).toBe(true);
     expect(paths(FoodSchema.safeParse({ ...labelFood, densityGPerMl: 1.03 }))).toEqual(['densityGPerMl']);
     expect(FoodSchema.safeParse({ ...milk, densityGPerMl: 3 }).success).toBe(false);
+    // Q60: the quality goes with a density; one from before v9 has none.
+    expect(FoodSchema.safeParse({ ...milk, densityGPerMl: 1.03 }).success).toBe(true);
+    expect(FoodSchema.safeParse({ ...milk, densityGPerMl: 1.03, densityQuality: 'assumed' }).success).toBe(true);
+    expect(FoodSchema.safeParse({ ...milk, densityGPerMl: 1.03, densityQuality: 'estimated' }).success).toBe(false);
+    expect(paths(FoodSchema.safeParse({ ...milk, densityQuality: 'measured' }))).toEqual(['densityQuality']);
   });
 
   it('rejects a recipe without ingredients, or containing itself', () => {
@@ -245,6 +253,13 @@ describe('FoodSchema', () => {
     expect(paths(FoodSchema.safeParse(empty))).toEqual(['recipe.ingredients']);
     const self = { ...recipe, recipe: { ...recipe.recipe, ingredients: [{ foodId: recipe.id, amount: 10, unit: 'g' }] } };
     expect(paths(FoodSchema.safeParse(self))).toEqual(['recipe']);
+  });
+
+  it('takes a recipe without a raw total only with a cooked weight (Q52)', () => {
+    const unweighed = { ...recipe, recipe: { ...recipe.recipe, rawTotalG: null } };
+    expect(FoodSchema.safeParse(unweighed).success).toBe(true);
+    const none = { ...recipe, recipe: { ingredients: recipe.recipe?.ingredients, rawTotalG: null } };
+    expect(paths(FoodSchema.safeParse(none))).toEqual(['recipe.rawTotalG']);
   });
 
   it('keeps recipes and foods apart (Q13)', () => {

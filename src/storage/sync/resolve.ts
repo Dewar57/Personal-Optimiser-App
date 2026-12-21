@@ -4,9 +4,13 @@
 // stamped newer and reaches the other devices), under the same rules as any
 // edit: valid record, unique exercise names, exercises that exist, and an
 // exercise or food in use is never deleted. A food entry or recipe whose food
-// is gone can be kept: it holds its own nutrients (M3d Q16, Q20).
+// is gone can be kept: it holds its own nutrients (M3d Q16, Q20). Keeping
+// another version of a food recomputes the recipes that use it (M3d Q49), and
+// keeping a version of a recipe recomputes that recipe from its foods here.
 import type { PoeDb } from '../db.ts';
 import { exerciseNameKey } from '../repos/exerciseRepo.ts';
+import { recipesAfterChange, recomputeRecipe } from '../recipeUpdate.ts';
+import type { Food } from '../schema/food.ts';
 import type { Exercise, Routine, Workout } from '../schema/strength.ts';
 import { SYNCED_TABLES, type SyncConflict, type SyncedTable } from '../schema/sync.ts';
 import { checkRecord, sameRecord, syncedTable } from './records.ts';
@@ -28,8 +32,12 @@ export async function keepVersion(db: PoeDb, id: string, side: 'local' | 'remote
     const chosen = conflict[side];
     const current = (await syncedTable(db, conflict.table).get(conflict.key)) ?? null;
     if (!sameRecord(current, chosen)) {
-      const problem = await writeBack(db, conflict, chosen);
+      const problem = await writeBack(db, conflict, chosen, current);
       if (problem !== null) return { ok: false, message: problem };
+    } else if (conflict.table === 'foods' && current !== null) {
+      // The version in use can always be kept, so one that cannot take the values stays as it is.
+      const recomputed = await recomputeRecipe(db, current as Food);
+      if (recomputed.ok && recomputed.food !== current) await db.foods.put(recomputed.food);
     }
     await db.syncConflicts.update(id, { resolvedAt: db.nowMs() });
     return { ok: true };
@@ -58,8 +66,13 @@ async function missingExercises(db: PoeDb, ids: readonly string[]): Promise<stri
   return unique.filter((_, i) => found[i] === undefined);
 }
 
-/** Writes `chosen` (null: deletes) as a local edit; returns why it cannot, or null. */
-async function writeBack(db: PoeDb, { table, key }: SyncConflict, chosen: unknown): Promise<string | null> {
+/** Writes `chosen` (null: deletes) over `current` as a local edit; returns why it cannot, or null. */
+async function writeBack(
+  db: PoeDb,
+  { table, key }: SyncConflict,
+  chosen: unknown,
+  current: object | null,
+): Promise<string | null> {
   const store = syncedTable(db, table);
   if (chosen === null) {
     if (table === 'exercises' && (await exerciseUsed(db, key))) {
@@ -75,6 +88,15 @@ async function writeBack(db: PoeDb, { table, key }: SyncConflict, chosen: unknow
   if (!checked.ok) return `This version cannot be stored: ${checked.reason}.`;
   const problem = await referenceProblem(db, table, checked.value);
   if (problem !== null) return problem;
+  if (table === 'foods') {
+    const aboveRevision = (current as Food | null)?.revision;
+    const recomputed = await recomputeRecipe(db, checked.value as Food, aboveRevision === undefined ? {} : { aboveRevision });
+    if (!recomputed.ok) return `This version cannot be kept: ${recomputed.problem}.`;
+    const recipes = await recipesAfterChange(db, recomputed.food);
+    if (recipes.problem !== null) return `This version cannot be kept: ${recipes.problem}.`;
+    await db.foods.bulkPut([recomputed.food, ...recipes.changed]);
+    return null;
+  }
   await store.put(checked.value);
   return null;
 }

@@ -1,7 +1,7 @@
 // The amount picker's form and the food entry it makes (M3d plan §1
 // `#/food/amount`; Q6, Q33, Q35 and Q37–Q39 in §11). Nutrients are scaled by
 // the nutrition engine; the quality caps are the conventions in the food schema.
-import { nutrientsForAmount, scaleNutrients, type AmountNutrients } from '../../engines/nutrition/foodMath.ts';
+import { amountQuality, nutrientsForAmount, scaleNutrients, type AmountNutrients } from '../../engines/nutrition/foodMath.ts';
 import {
   FOOD_ENTRY_SCHEMA_VERSION,
   FOOD_SOURCE_QUALITY,
@@ -62,7 +62,7 @@ export function newAmountItem(food: Food, day: Pick<FoodEntry, 'id' | 'date' | '
  * quality that fits what the entry says.
  */
 function loggedFoodQuality(entry: FoodAmountEntry, food: Food | null): DataQuality {
-  if (food !== null && food.revision === entry.foodRevision) return food.quality;
+  if (food !== null && food.revision === entry.foodRevision) return amountQuality(food, entry.unit);
   return (
     FOOD_SOURCE_QUALITY[entry.source]
       .filter((q) => lowerQuality(q, PORTION_QUALITY_CAP[entry.portion]) === entry.quality)

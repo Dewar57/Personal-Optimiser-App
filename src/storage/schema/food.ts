@@ -75,28 +75,19 @@ const caffeinePer100 = boundedNumber(0, 10_000, 'mg per 100').nullable();
  * required; a missing macro stays `null` (Q12). Optional fields may be absent,
  * which means not known, like `null`; 0 is a stated zero.
  */
-export const NutrientsSchema = z
-  .strictObject({
-    kcal: boundedNumber(0, 900, 'kcal per 100'),
-    proteinG: per100,
-    fatG: per100,
-    carbsG: per100,
-    fibreG: per100,
-    sugarsG: per100.optional(),
-    saturatedFatG: per100.optional(),
-    saltG: per100.optional(),
-    /** Caffeine and ethanol, so drinks can feed the caffeine model and the day's alcohol (D33). */
-    caffeineMg: caffeinePer100.optional(),
-    alcoholG: per100.optional(),
-  })
-  .superRefine((n, ctx) => {
-    if (n.sugarsG != null && n.carbsG !== null && n.sugarsG > n.carbsG + ROUNDING_SLACK_G) {
-      ctx.addIssue({ code: 'custom', message: 'sugars exceed carbohydrate', path: ['sugarsG'] });
-    }
-    if (n.saturatedFatG != null && n.fatG !== null && n.saturatedFatG > n.fatG + ROUNDING_SLACK_G) {
-      ctx.addIssue({ code: 'custom', message: 'saturated fat exceeds fat', path: ['saturatedFatG'] });
-    }
-  });
+export const NutrientsSchema = z.strictObject({
+  kcal: boundedNumber(0, 900, 'kcal per 100'),
+  proteinG: per100,
+  fatG: per100,
+  carbsG: per100,
+  fibreG: per100,
+  sugarsG: per100.optional(),
+  saturatedFatG: per100.optional(),
+  saltG: per100.optional(),
+  /** Caffeine and ethanol, so drinks can feed the caffeine model and the day's alcohol (D33). */
+  caffeineMg: caffeinePer100.optional(),
+  alcoholG: per100.optional(),
+});
 
 export type Nutrients = z.infer<typeof NutrientsSchema>;
 
@@ -139,15 +130,36 @@ export const RecipeIngredientSchema = z.strictObject({
   unit: AmountUnitSchema,
 });
 
-export const RecipeSchema = z.strictObject({
-  ingredients: z.array(RecipeIngredientSchema).min(1, 'a recipe needs an ingredient').max(100),
-  /** Raw weight of all ingredients, g. */
-  rawTotalG: boundedNumber(0, 50000, 'g').refine((v) => v > 0, 'must be more than 0'),
-  /** Weight of the cooked dish, g; absent means the raw total (plan §3). */
-  cookedYieldG: boundedNumber(0, 50000, 'g').refine((v) => v > 0, 'must be more than 0').optional(),
-});
+const dishG = boundedNumber(0, 50000, 'g').refine((v) => v > 0, 'must be more than 0');
+
+export const RecipeSchema = z
+  .strictObject({
+    ingredients: z.array(RecipeIngredientSchema).min(1, 'a recipe needs an ingredient').max(100),
+    /** Raw weight of all ingredients, g; `null` = not known: a drink in ml without a density (Q27, Q52). */
+    rawTotalG: dishG.nullable(),
+    /** Weight of the cooked dish, g; absent means the raw total (plan §3). */
+    cookedYieldG: dishG.optional(),
+  })
+  .refine((r) => r.rawTotalG !== null || r.cookedYieldG !== undefined, {
+    error: 'needs the raw total or the cooked weight',
+    path: ['rawTotalG'],
+  });
+export type Recipe = z.infer<typeof RecipeSchema>;
 
 const nonEmpty = (max: number) => z.string().trim().min(1).max(max);
+
+/** Bounds of a food's density, g/ml (a typo guard, not a cited figure). */
+export const DENSITY_BOUNDS_G_PER_ML = { min: 0.3, max: 2.5 } as const;
+
+/** How a typed density was found: weighed (`measured`) or an estimate (`assumed`) (Q60). */
+export const DENSITY_QUALITIES = ['measured', 'assumed'] as const satisfies readonly DataQuality[];
+export type DensityQuality = (typeof DENSITY_QUALITIES)[number];
+
+/** A density with its quality, as a drink stores them. */
+export interface DrinkDensity {
+  densityGPerMl: number;
+  densityQuality: DensityQuality;
+}
 
 export const FoodSchema = z
   .strictObject({
@@ -162,7 +174,9 @@ export const FoodSchema = z
     basis: z.enum(NUTRIENT_BASES),
     nutrients: NutrientsSchema,
     /** g/ml, for a `100ml` food used by weight (e.g. in a recipe); `null` = not known (Q14). */
-    densityGPerMl: boundedNumber(0.3, 2.5, 'g/ml').nullable().optional(),
+    densityGPerMl: boundedNumber(DENSITY_BOUNDS_G_PER_ML.min, DENSITY_BOUNDS_G_PER_ML.max, 'g/ml').nullable().optional(),
+    /** Quality of the density alone (Q60); absent on one stored before v9, which counts as `assumed`. */
+    densityQuality: z.enum(DENSITY_QUALITIES).optional(),
     servings: z.array(ServingSchema).max(20),
     source: FoodSourceSchema,
     quality: DataQualitySchema,
@@ -182,8 +196,8 @@ export const FoodSchema = z
     schemaVersion: z.literal(FOOD_SCHEMA_VERSION),
   })
   .superRefine((f, ctx) => {
-    const issue = (message: string, path: string): void => {
-      ctx.addIssue({ code: 'custom', message, path: [path] });
+    const issue = (message: string, ...path: string[]): void => {
+      ctx.addIssue({ code: 'custom', message, path });
     };
 
     if (!FOOD_SOURCE_QUALITY[f.source].includes(f.quality)) {
@@ -205,8 +219,19 @@ export const FoodSchema = z
     const labels = f.servings.map((s) => s.label.toLocaleLowerCase('cs'));
     if (new Set(labels).size !== labels.length) issue('serving listed twice', 'servings');
     if (f.basis === '100g' && f.densityGPerMl != null) issue('density is only for foods per 100 ml', 'densityGPerMl');
+    if (f.densityQuality !== undefined && f.densityGPerMl == null) issue('there is no density it could belong to', 'densityQuality');
 
     const n = f.nutrients;
+    // Not for a recipe: its values are computed from foods that passed this, and
+    // water lost in cooking concentrates their label rounding past the slack.
+    if (!isRecipe) {
+      if (n.sugarsG != null && n.carbsG !== null && n.sugarsG > n.carbsG + ROUNDING_SLACK_G) {
+        issue('sugars exceed carbohydrate', 'nutrients', 'sugarsG');
+      }
+      if (n.saturatedFatG != null && n.fatG !== null && n.saturatedFatG > n.fatG + ROUNDING_SLACK_G) {
+        issue('saturated fat exceeds fat', 'nutrients', 'saturatedFatG');
+      }
+    }
     const sumG = [n.proteinG, n.fatG, n.carbsG, n.fibreG, n.alcoholG].reduce<number>((s, v) => s + (v ?? 0), 0);
     if (f.basis === '100g' && sumG > 100 + 2 * ROUNDING_SLACK_G) {
       issue('protein, fat, carbohydrate, fibre and alcohol exceed 100 g per 100 g', 'nutrients');

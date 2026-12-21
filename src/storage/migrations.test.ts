@@ -45,7 +45,7 @@ describe('schema history', () => {
     SCHEMA_STEPS.forEach((s, i) => {
       if (i > 0) expect(s.version).toBeGreaterThan(SCHEMA_STEPS[i - 1]?.version ?? 0);
     });
-    expect(DB_SCHEMA_VERSION).toBe(8);
+    expect(DB_SCHEMA_VERSION).toBe(9);
   });
 });
 
@@ -55,7 +55,7 @@ describe('migration: empty → current', () => {
   it('creates every table with its key', async () => {
     const db = track(new PoeDb(uniqueName()));
     await db.open();
-    expect(db.verno).toBe(8);
+    expect(db.verno).toBe(9);
     expect(db.tables.map((t) => t.name).sort()).toEqual([
       'dayLogs',
       'drafts',
@@ -571,6 +571,51 @@ describe('migration: v7 → v8 (food note, M3d commit 9a, Q45)', () => {
     const noted = FoodSchema.parse({ ...labelMilk, note: 'Hodnoty z obalu' });
     await db.foods.put(noted);
     expect(await db.foods.where('barcode').equals(labelMilk.barcode ?? '').toArray()).toEqual([noted]);
+  });
+});
+
+describe('migration: v8 → v9 (raw total not known, quality of a density, M3d commit 9b, Q52, Q60)', () => {
+  const V8_STEPS = SCHEMA_STEPS.filter((s) => s.version <= 8);
+  // A density had no quality of its own before v9.
+  const { densityQuality, ...oldMilk } = labelMilk;
+  const foods = [energyDrink, fdcOats, oldMilk, porridge];
+
+  const upgraded = () =>
+    upgradeFrom(
+      uniqueName(),
+      V8_STEPS,
+      async (old) => {
+        await old.foods.bulkAdd(foods);
+        await old.foodEntries.bulkAdd([milkEntry, quickAdd]);
+      },
+      SCHEMA_STEPS,
+    );
+
+  it('keeps every stored record and its sync rows as they were', async () => {
+    const db = await upgraded();
+    expect(db.verno).toBe(DB_SCHEMA_VERSION);
+    expect(await db.foods.orderBy('id').toArray()).toEqual(foods);
+    expect(await db.foodEntries.orderBy('id').toArray()).toEqual([milkEntry, quickAdd]);
+    expect(await db.outbox.count()).toBe(foods.length + 2);
+    expect(await db.syncMeta.count()).toBe(foods.length + 2);
+  });
+
+  it('old recipes still validate, and one without a raw total can be stored', async () => {
+    const db = await upgraded();
+    const old = await db.foods.get(porridge.id);
+    expect(FoodSchema.safeParse(old).success).toBe(true);
+    const unweighed = FoodSchema.parse({ ...porridge, recipe: { ...porridge.recipe, rawTotalG: null } });
+    await db.foods.put(unweighed);
+    expect(await db.foods.get(porridge.id)).toEqual(unweighed);
+  });
+
+  it('leaves the quality of an old density not known, and a new one can be stored', async () => {
+    const db = await upgraded();
+    const old = FoodSchema.parse(await db.foods.get(labelMilk.id));
+    expect(old.densityGPerMl).toBe(1.03);
+    expect(old).not.toHaveProperty('densityQuality');
+    await db.foods.put(FoodSchema.parse({ ...old, densityQuality }));
+    expect(await db.foods.get(labelMilk.id)).toEqual(labelMilk);
   });
 });
 

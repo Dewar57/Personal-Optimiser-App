@@ -1,7 +1,7 @@
 // "Also update past entries" (M3d plan §2, Q6): logged entries taken over from
 // a food again after it was changed. The amount, portion, time and meal stay
 // as logged; the name, nutrients, quality and source come from the food.
-import { nutrientsForAmount } from '../engines/nutrition/foodMath.ts';
+import { amountQuality, nutrientsForAmount } from '../engines/nutrition/foodMath.ts';
 import { lowerQuality } from '../types/quality.ts';
 import { PORTION_QUALITY_CAP, type Food, type FoodEntry } from './schema/food.ts';
 
@@ -19,7 +19,7 @@ export function refreshEntry(entry: FoodEntry, food: Food): FoodEntry | null {
     ...entry,
     name: food.name,
     nutrients,
-    quality: lowerQuality(food.quality, PORTION_QUALITY_CAP[portion]),
+    quality: lowerQuality(amountQuality(food, unit), PORTION_QUALITY_CAP[portion]),
     source: food.source,
     foodRevision: food.revision,
   };

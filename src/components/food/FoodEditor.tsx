@@ -1,15 +1,18 @@
-import { useState, type ReactNode, type SyntheticEvent } from 'react';
-import { useFood } from '../../hooks/useStore.ts';
+import { useState, type SyntheticEvent } from 'react';
+import { useFood, useFoods } from '../../hooks/useStore.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import { createFoodRepo } from '../../storage/repos/foodRepo.ts';
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { ValidationError } from '../../storage/validation.ts';
 import { BASIS_UNIT, NUTRIENT_BASES } from '../../types/food.ts';
+import { Chips, DensityQualityChips, Field, PastEntries, RecipeUpdates, Servings } from './EditorFields.tsx';
 import { FormEnd } from './EntryFields.tsx';
 import {
   buildFood,
   capitalized,
+  convertedAlcoholG,
   convertedKcal,
+  densityOf,
   entriesToUpdate,
   foodForm,
   issueText,
@@ -17,132 +20,13 @@ import {
   MAIN_NUTRIENTS,
   MORE_NUTRIENTS,
   newFoodForm,
+  recipesToUpdate,
   sourceChoices,
+  withAlcoholUnit,
+  withEnergyUnit,
   type FoodForm,
-  type ServingRow,
 } from './foodEditorModel.ts';
-import { FOOD_SOURCE_LABELS, fmtAmount, row } from './format.ts';
-
-interface FieldProps {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  /** A number with this unit after it; text without one. */
-  unit?: string;
-  inputMode?: 'decimal' | 'numeric' | 'text';
-  autoFocus?: boolean;
-  children?: ReactNode;
-}
-
-function Field({ label, value, onChange, unit, inputMode = unit === undefined ? 'text' : 'decimal', autoFocus = false, children }: FieldProps) {
-  return (
-    <p style={row}>
-      <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-        <span style={{ minWidth: '7rem' }}>{label}</span>
-        <input
-          inputMode={inputMode}
-          autoComplete="off"
-          size={unit === undefined ? 18 : 6}
-          autoFocus={autoFocus}
-          value={value}
-          onChange={(e) => {
-            onChange(e.target.value);
-          }}
-        />
-        {unit}
-      </label>
-      {children}
-    </p>
-  );
-}
-
-interface ChipsProps<T extends string> {
-  label: string;
-  options: readonly { value: T; text: string }[];
-  value: T | null;
-  onPick: (value: T) => void;
-}
-
-function Chips<T extends string>({ label, options, value, onPick }: ChipsProps<T>) {
-  return (
-    <span role="group" aria-label={label} style={{ ...row, display: 'inline-flex', margin: 0 }}>
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          className="chip"
-          aria-pressed={o.value === value}
-          onClick={() => {
-            onPick(o.value);
-          }}
-        >
-          {o.text}
-        </button>
-      ))}
-    </span>
-  );
-}
-
-function Servings({ servings, unit, onChange }: { servings: ServingRow[]; unit: string; onChange: (next: ServingRow[]) => void }) {
-  const set = (index: number, change: Partial<ServingRow>) => {
-    onChange(servings.map((s, i) => (i === index ? { ...s, ...change } : s)));
-  };
-  return (
-    <fieldset>
-      <legend>Servings (optional)</legend>
-      {servings.map((s, i) => {
-        const n = String(i + 1);
-        return (
-          // Rows have no id, and every input is controlled, so the position is a safe key.
-          <p key={i} style={{ ...row, flexWrap: 'nowrap' }}>
-            <input
-              aria-label={`Serving ${n} name`}
-              placeholder="1 rohlík"
-              autoComplete="off"
-              size={8}
-              style={{ flex: '1 1 0', minWidth: 0 }}
-              value={s.label}
-              onChange={(e) => {
-                set(i, { label: e.target.value });
-              }}
-            />
-            =
-            <label style={{ whiteSpace: 'nowrap' }}>
-              <input
-                aria-label={`Serving ${n} amount`}
-                inputMode="decimal"
-                autoComplete="off"
-                size={5}
-                value={s.amount}
-                onChange={(e) => {
-                  set(i, { amount: e.target.value });
-                }}
-              />{' '}
-              {unit}
-            </label>
-            <button
-              type="button"
-              aria-label={`Remove serving ${n}`}
-              onClick={() => {
-                onChange(servings.filter((_, j) => j !== i));
-              }}
-            >
-              ×
-            </button>
-          </p>
-        );
-      })}
-      <button
-        type="button"
-        onClick={() => {
-          onChange([...servings, { label: '', amount: '' }]);
-        }}
-      >
-        Add serving
-      </button>
-    </fieldset>
-  );
-}
+import { FOOD_SOURCE_LABELS, fmtAmount } from './format.ts';
 
 interface EditorProps {
   db: PoeDb;
@@ -152,12 +36,14 @@ interface EditorProps {
   /** The name typed in the search (Q44). */
   name: string;
   entries: readonly FoodEntry[];
+  /** The library, for the recipes that use this food (Q49). */
+  foods: readonly Food[];
   back: { href: string; label: string };
   /** After saving or deleting. */
   onDone: () => void;
 }
 
-function EditorForm({ db, id, food, name, entries, back, onDone }: EditorProps) {
+function EditorForm({ db, id, food, name, entries, foods, back, onDone }: EditorProps) {
   // As opened: a version that sync brings in meanwhile must not be overwritten unseen.
   const [base] = useState(food);
   const [initial] = useState(() => (food === null ? newFoodForm(name) : foodForm(food)));
@@ -189,9 +75,14 @@ function EditorForm({ db, id, food, name, entries, back, onDone }: EditorProps) 
   };
 
   const unit = BASIS_UNIT[form.basis];
-  const kcal = convertedKcal(form);
-  const warning = kcalWarning(form);
-  const logged = base === null ? { updatable: 0, other: 0 } : entriesToUpdate(entries, base, form.basis);
+  const kcal = convertedKcal(form, base);
+  const warning = kcalWarning(form, base);
+  const alcoholG = convertedAlcoholG(form, base);
+  // % vol picked, then changed to per 100 g: still shown, so it can be undone.
+  const picksAlcoholUnit = form.basis === '100ml' || form.alcoholUnit === 'vol';
+  const asEdited = base && { ...base, basis: form.basis, densityGPerMl: densityOf(form) };
+  const logged = asEdited === null ? { updatable: 0, other: 0 } : entriesToUpdate(entries, asEdited);
+  const recipes = asEdited === null ? { updatable: 0, kept: [] } : recipesToUpdate(foods, [asEdited]);
   const title = base?.name ?? 'New food';
   return (
     <form aria-label={title} onSubmit={save} noValidate>
@@ -258,7 +149,7 @@ function EditorForm({ db, id, food, name, entries, back, onDone }: EditorProps) 
             ]}
             value={form.energyUnit}
             onPick={(energyUnit) => {
-              change({ energyUnit });
+              change(withEnergyUnit(form, energyUnit, base));
             }}
           />
           {kcal !== null && <span className="muted">= {fmtAmount(kcal)} kcal</span>}
@@ -281,16 +172,51 @@ function EditorForm({ db, id, food, name, entries, back, onDone }: EditorProps) 
             <Field
               key={f.key}
               label={f.label}
-              unit={f.unit}
+              // Alcohol of a drink has its unit on the chips.
+              unit={f.key === 'alcoholG' && picksAlcoholUnit ? '' : f.unit}
               value={form.nutrients[f.key]}
               onChange={(v) => {
                 change({ nutrients: { ...form.nutrients, [f.key]: v } });
               }}
             >
-              {f.key === 'alcoholG' && <span className="muted">grams, not % vol</span>}
+              {f.key === 'alcoholG' && picksAlcoholUnit && (
+                <Chips
+                  label="Unit of alcohol"
+                  options={[
+                    { value: 'g', text: 'g' },
+                    { value: 'vol', text: '% vol' },
+                  ]}
+                  value={form.alcoholUnit}
+                  onPick={(alcoholUnit) => {
+                    change(withAlcoholUnit(form, alcoholUnit, base));
+                  }}
+                />
+              )}
+              {f.key === 'alcoholG' && alcoholG !== null && <span className="muted">= {alcoholG} g</span>}
             </Field>
           ))}
         </details>
+        {form.basis === '100ml' && (
+          <Field
+            label="Density"
+            unit="g/ml"
+            value={form.density}
+            onChange={(v) => {
+              change({ density: v });
+            }}
+          >
+            {form.density.trim() === '' ? (
+              <span className="muted">optional; lets a recipe weigh it</span>
+            ) : (
+              <DensityQualityChips
+                value={form.densityQuality}
+                onPick={(densityQuality) => {
+                  change({ densityQuality });
+                }}
+              />
+            )}
+          </Field>
+        )}
       </fieldset>
 
       <Servings
@@ -328,30 +254,10 @@ function EditorForm({ db, id, food, name, entries, back, onDone }: EditorProps) 
         </label>
       </fieldset>
 
-      {logged.updatable > 0 && (
-        <>
-          <label style={{ display: 'flex', alignItems: 'center', minHeight: '44px', gap: '0.25rem' }}>
-            <input
-              type="checkbox"
-              checked={updateEntries}
-              onChange={(e) => {
-                setUpdateEntries(e.target.checked);
-              }}
-            />
-            Also update {logged.updatable} past {logged.updatable === 1 ? 'entry' : 'entries'}
-          </label>
-          <p className="muted" style={{ marginTop: 0 }}>
-            Without this, they keep the values they were logged with. Updating changes past intake, and with it the
-            TDEE estimate.
-          </p>
-        </>
+      {base !== null && (
+        <PastEntries counts={logged} unit={unit} checked={updateEntries} onChange={setUpdateEntries} />
       )}
-      {logged.other > 0 && (
-        <p className="muted">
-          {logged.other} past {logged.other === 1 ? 'entry was' : 'entries were'} logged in{' '}
-          {unit === 'g' ? 'ml' : 'g'}, which cannot be turned into {unit}, and will stay as logged.
-        </p>
-      )}
+      <RecipeUpdates updates={recipes} />
       <FormEnd
         errors={errors}
         // A food with entries can only be archived, so it shows no Delete.
@@ -364,7 +270,7 @@ function EditorForm({ db, id, food, name, entries, back, onDone }: EditorProps) 
   );
 }
 
-interface NewProps extends Omit<EditorProps, 'id' | 'food' | 'entries' | 'onDone'> {
+interface NewProps extends Omit<EditorProps, 'id' | 'food' | 'entries' | 'foods' | 'onDone'> {
   newId: () => string;
   /** Gets the new food's id. */
   onDone: (id: string) => void;
@@ -379,6 +285,7 @@ export function NewFood({ newId, onDone, ...rest }: NewProps) {
       id={id}
       food={null}
       entries={[]}
+      foods={[]}
       onDone={() => {
         onDone(id);
       }}
@@ -388,17 +295,18 @@ export function NewFood({ newId, onDone, ...rest }: NewProps) {
 }
 
 /** `#/food/edit/<id>`. Give it a `key` of the food id. */
-export function EditFood({ id, ...rest }: Omit<EditorProps, 'food' | 'name'>) {
+export function EditFood({ id, ...rest }: Omit<EditorProps, 'food' | 'foods' | 'name'>) {
   const food = useFood(id, rest.db);
-  if (food.status === 'error') return <p role="alert">Could not read the database.</p>;
-  if (food.status === 'loading') return <p>Loading…</p>;
+  const foods = useFoods(rest.db);
+  if (food.status === 'error' || foods.status === 'error') return <p role="alert">Could not read the database.</p>;
+  if (food.status === 'loading' || foods.status === 'loading') return <p>Loading…</p>;
   if (food.value?.kind !== 'food') {
     return (
       <p>
-        {food.value === null ? 'Food not found.' : 'Recipes cannot be edited yet.'}{' '}
+        {food.value === null ? 'Food not found.' : <a href={`#/food/recipe/${id}`}>This is a recipe: open it.</a>}{' '}
         <a href={rest.back.href}>{rest.back.label}</a>
       </p>
     );
   }
-  return <EditorForm id={id} food={food.value} name="" {...rest} />;
+  return <EditorForm id={id} food={food.value} foods={foods.value} name="" {...rest} />;
 }
