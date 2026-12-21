@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useDayLogs } from '../../hooks/useStore.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
+import { DateSwitcher } from '../DateSwitcher.tsx';
 import { deviceTimeZone } from '../download.ts';
 import { DayForm } from './DayForm.tsx';
 import { formFromLog, suggestTrainingDay } from './formModel.ts';
@@ -12,12 +13,6 @@ interface Props {
   now?: Date;
   timeZone?: string;
 }
-
-const shiftDate = (date: string, days: number): string => {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-};
 
 export function LogScreen({ db = getDb(), now = new Date(), timeZone = deviceTimeZone() }: Props) {
   const today = localDate(now, timeZone);
@@ -38,34 +33,7 @@ export function LogScreen({ db = getDb(), now = new Date(), timeZone = deviceTim
     <section>
       <h2>Log</h2>
       <p>
-        <button
-          type="button"
-          aria-label="Previous day"
-          onClick={() => {
-            setDate(shiftDate(date, -1));
-          }}
-        >
-          ‹
-        </button>{' '}
-        <input
-          type="date"
-          aria-label="Date"
-          value={date}
-          max={today}
-          onChange={(e) => {
-            if (e.target.value) setDate(e.target.value);
-          }}
-        />{' '}
-        <button
-          type="button"
-          aria-label="Next day"
-          disabled={date >= today}
-          onClick={() => {
-            setDate(shiftDate(date, 1));
-          }}
-        >
-          ›
-        </button>{' '}
+        <DateSwitcher date={date} today={today} onChange={setDate} />{' '}
         {date === today ? 'Today' : existing ? 'Editing a logged day' : 'Not logged yet'}
       </p>
       <DayForm
