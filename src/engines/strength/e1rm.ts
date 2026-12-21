@@ -1,5 +1,5 @@
-// Estimated one-repetition maximum, `e1rm-v5` (M3b plan §2, review-fixes plan
-// §3–4 and §9 F3, F5; evidence register docs/evidence/strength.md). Pure:
+// Estimated one-repetition maximum, `e1rm-v6` (M3b plan §2, review-fixes plan
+// §3–4 and §9 F3, F5, F10; evidence register docs/evidence/strength.md). Pure:
 // inputs in, Estimate out. `evidence` comes from the exercise's validation
 // class and is `low` beyond 10 reps to failure; `confidence` from the set alone
 // (reps to failure and RIR).
@@ -7,18 +7,22 @@ import type { Confidence, Estimate, EvidenceLevel } from '../../types/quality.ts
 import type { Effort, LoadType, SetType } from '../../types/strength.ts';
 import { rirFromEffort } from './effort.ts';
 
-export const E1RM_ALGORITHM_VERSION = 'e1rm-v5';
+export const E1RM_ALGORITHM_VERSION = 'e1rm-v6';
 
 /**
  * Reps to failure up to which evidence and confidence can be moderate
  * (reynolds-2006: no more than 10 reps in linear equations).
  */
 export const E1RM_MODERATE_MAX_RTF = 10;
-/** RIR up to which self-reports are trusted for moderate (halperin-2022). */
+/**
+ * RIR up to which self-reports are trusted for moderate confidence. A
+ * convention, informed by halperin-2022 (better accuracy near failure and at
+ * ≤ 12 reps); that entry gives no 4-RIR threshold.
+ */
 export const E1RM_MODERATE_MAX_RIR = 4;
 /** Beyond this many reps to failure, no estimate (convention). */
 export const E1RM_MAX_RTF = 15;
-/** Range half-width for logged RIR, in reps (halperin-2022: mean error ≈ 1 rep). */
+/** Range half-width for logged RIR, in reps (halperin-2022: mean error ≈ 1 rep; see its register entry). */
 export const E1RM_RIR_ERROR_REPS = 1;
 /** Range span above a lower bound when RIR is not known, in reps (convention). */
 export const E1RM_LOWER_BOUND_SPAN_REPS = 3;
@@ -93,7 +97,7 @@ export type E1rmResult =
   | { estimate: Estimate<number>; repsToFailure: number; isLowerBound: boolean }
   | { estimate: null; reason: E1rmSkipReason };
 
-/** Epley (1985); exact at a single. */
+/** Epley (1985); exact at a single. The app's convention for the point value (see the register entry). */
 export const epley = (loadKg: number, repsToFailure: number): number =>
   repsToFailure <= 1 ? loadKg : loadKg * (1 + repsToFailure / 30);
 
@@ -139,7 +143,7 @@ export function estimateE1rm(set: E1rmSetInput, loadType: LoadType, validation: 
     if (rir > E1RM_MODERATE_MAX_RIR) reasons.push(`RIR above ${E1RM_MODERATE_MAX_RIR} is hard to judge`);
     confidence = reasons.length === 0 ? 'moderate' : 'low';
     basis =
-      `Epley at ${fmt(rtf)} reps to failure (${set.reps} reps + ${fmt(rir)} RIR); ` +
+      `Epley (convention) for the value, at ${fmt(rtf)} reps to failure (${set.reps} reps + ${fmt(rir)} RIR); ` +
       `range: Epley and Brzycki at ${fmt(lowRtf)}–${fmt(highRtf)} reps.` +
       (reasons.length > 0 ? ` Low: ${reasons.join('; ')}.` : '');
   } else {
@@ -150,12 +154,14 @@ export function estimateE1rm(set: E1rmSetInput, loadType: LoadType, validation: 
       reading.kind === 'unknown'
         ? `${set.reps} reps, RIR not logged`
         : `${set.reps} reps at RPE ${fmt(10 - rir)} or less, so at least ${fmt(rir)} RIR`;
-    basis = `Lower bound: ${why}. Epley at ${fmt(rtf)} reps to failure.`;
+    basis = `Lower bound: ${why}. Epley (convention) for the value, at ${fmt(rtf)} reps to failure.`;
   }
   // e1rm-v2 capped confidence by the validation class; since e1rm-v3 the
   // class sets `evidence` and confidence reflects the set only. Since e1rm-v4
   // evidence is also `low` beyond E1RM_MODERATE_MAX_RTF reps to failure.
-  // e1rm-v5 adds the deadlift note to the basis only.
+  // e1rm-v5 adds the deadlift note to the basis only. e1rm-v6 labels Epley as
+  // the convention for the point value (epley-1985 unverified, brzycki-1993
+  // not read; docs/evidence/strength.md), also in the basis only.
   basis = `${basis} ${evidenceText(validation, rtf, deadliftNote)}`;
 
   return {
