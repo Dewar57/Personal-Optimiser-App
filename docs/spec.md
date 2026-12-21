@@ -253,7 +253,8 @@ included (seeded `fdc-…` ones too); versions 1–3 still import. Schema v6
 data step and no backup format change; absent or `null` means not known, 0 is
 a stated zero. Schema v7 marks the food tables joining sync (D28), with no
 table change; a food that entries or recipes use is archived when another
-device deletes it.
+device deletes it. Schema v8 adds an optional `note` to foods, with no data
+step (M3d Q45).
 
 ```ts
 type FoodSource = 'label'|'own'|'fdc'|'ndb'|'off'|'recipe';  // 'recipe': computed from ingredients (Q13)
@@ -279,6 +280,7 @@ interface Food {                       // a food or a recipe
   sourceRef?: { fdcId?: number; ndbCode?: string; ndbVersion?: string; offCode?: string; retrievedOn?: string };
   ediblePortion?: number|null;         // 0–1, NutriDatabáze
   facts?: { ingredientsText: string|null; allergens: string[]; traces: string[]; source: 'off'; retrievedOn: string };
+  note?: string;                       // owner's own words, e.g. where an estimate comes from
   recipe?: { ingredients: { foodId: string; amount: number; unit: AmountUnit }[]; rawTotalG: number; cookedYieldG?: number };
   favourite: boolean; archived: boolean;
   revision: number;                    // bumped on every edit; entries keep the one they copied

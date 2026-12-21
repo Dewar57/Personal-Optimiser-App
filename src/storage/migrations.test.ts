@@ -45,7 +45,7 @@ describe('schema history', () => {
     SCHEMA_STEPS.forEach((s, i) => {
       if (i > 0) expect(s.version).toBeGreaterThan(SCHEMA_STEPS[i - 1]?.version ?? 0);
     });
-    expect(DB_SCHEMA_VERSION).toBe(7);
+    expect(DB_SCHEMA_VERSION).toBe(8);
   });
 });
 
@@ -55,7 +55,7 @@ describe('migration: empty → current', () => {
   it('creates every table with its key', async () => {
     const db = track(new PoeDb(uniqueName()));
     await db.open();
-    expect(db.verno).toBe(7);
+    expect(db.verno).toBe(8);
     expect(db.tables.map((t) => t.name).sort()).toEqual([
       'dayLogs',
       'drafts',
@@ -533,6 +533,44 @@ describe('migration: v6 → v7 (food tables join sync, M3d commit 3, D28)', () =
     expect(await db.syncMeta.toArray()).toEqual([dayMeta]);
     expect(await db.outbox.count()).toBe(0);
     expect(await db.syncState.count()).toBe(0);
+  });
+});
+
+describe('migration: v7 → v8 (food note, M3d commit 9a, Q45)', () => {
+  const V7_STEPS = SCHEMA_STEPS.filter((s) => s.version <= 7);
+  const foods = [energyDrink, fdcOats, labelMilk, porridge];
+
+  const upgraded = () =>
+    upgradeFrom(
+      uniqueName(),
+      V7_STEPS,
+      async (old) => {
+        await old.foods.bulkAdd(foods);
+        await old.foodEntries.bulkAdd([milkEntry, quickAdd]);
+        await old.foodDays.add(incompleteDay);
+      },
+      SCHEMA_STEPS,
+    );
+
+  it('keeps every stored record and its sync rows as they were', async () => {
+    const db = await upgraded();
+    expect(db.verno).toBe(DB_SCHEMA_VERSION);
+    expect(await db.foods.orderBy('id').toArray()).toEqual(foods);
+    expect(await db.foodEntries.orderBy('id').toArray()).toEqual([milkEntry, quickAdd]);
+    expect(await db.foodDays.toArray()).toEqual([incompleteDay]);
+    expect(await db.outbox.count()).toBe(foods.length + 3);
+    expect(await db.syncMeta.count()).toBe(foods.length + 3);
+  });
+
+  it('leaves the note absent on old foods, which still validate, and stores a new one', async () => {
+    const db = await upgraded();
+    for (const food of await db.foods.toArray()) {
+      expect(food).not.toHaveProperty('note');
+      expect(FoodSchema.safeParse(food).success).toBe(true);
+    }
+    const noted = FoodSchema.parse({ ...labelMilk, note: 'Hodnoty z obalu' });
+    await db.foods.put(noted);
+    expect(await db.foods.where('barcode').equals(labelMilk.barcode ?? '').toArray()).toEqual([noted]);
   });
 });
 

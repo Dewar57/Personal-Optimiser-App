@@ -170,6 +170,8 @@ export const FoodSchema = z
     /** 0–1, from NutriDatabáze; nutrient values are per edible part. */
     ediblePortion: boundedNumber(0, 1, '').refine((v) => v > 0, 'must be more than 0').nullable().optional(),
     facts: FoodFactsSchema.optional(),
+    /** Kuba's own words, e.g. where an estimate comes from (Q45). */
+    note: nonEmpty(500).optional(),
     recipe: RecipeSchema.optional(),
     favourite: z.boolean(),
     archived: z.boolean(),

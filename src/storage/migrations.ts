@@ -113,6 +113,14 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
       }
     },
   },
+  {
+    version: 8,
+    // No table or index changes. Foods may carry a `note` (M3d commit 9a, Q45).
+    // An app at schema 7 skips foods with one, from sync or in a backup; the
+    // bump makes it pull them again after the update.
+    stores: {},
+    // No data changes: the field is optional and stays absent on stored foods.
+  },
 ];
 
 export const DB_SCHEMA_VERSION = SCHEMA_STEPS.at(-1)?.version ?? 0;
