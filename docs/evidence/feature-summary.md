@@ -39,6 +39,7 @@ used only to find studies and are cited in the registers.
 | Creatine (supplement log, D16) | Evidence tag only | high (effect with training); moderate (dosing) |
 | Caffeine (D17) | 400 mg/day reference line; a neutral note when one logged dose is above 200 mg (EFSA single-dose level); the bedtime residual display mentions that about 100 mg taken near bedtime can disturb sleep in some adults (context, not a cutoff). Timing detail in `circadian.md` | high (references); moderate (sleep effect); low (100 mg as a residual threshold) |
 | Hormone claims | None in copy | low |
+| Legacy energy constants | Calorie floor 1500, baseline intake 2500, alpha 0.1, 1.5 % outlier threshold (alpha 0.02), 7-record lookback: Trenda or app conventions, labelled "app floor (convention)" in the UI. The 28-record rule for moderate TDEE confidence is an internal check on synthetic data (`nutrition.md`, Conventions) | unknown (convention) |
 
 ## Circadian and caffeine timing (`circadian.md`; M4)
 

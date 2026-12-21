@@ -58,7 +58,7 @@ export function TargetsCard({ tdee, target, nutrition, todayIsTrainingDay }: Pro
       </p>
       {target.warning && (
         <p role="note">
-          Raised to the {fmtInt(target.warning.floorKcal)} kcal minimum: TDEE plus your goal offset falls below it.
+          Raised to the {fmtInt(target.warning.floorKcal)} kcal app floor (convention): TDEE plus your goal offset falls below it.
         </p>
       )}
       {todayIsTrainingDay === null && (
