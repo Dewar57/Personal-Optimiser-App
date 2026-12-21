@@ -1,0 +1,203 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { Food, FoodEntry } from '../../storage/schema/food.ts';
+import { freshDb } from '../../test/db.ts';
+import { fdcOats, labelMilk, milkEntry, porridge } from '../../test/foodFixtures.ts';
+import { FoodScreen } from './FoodScreen.tsx';
+
+const TZ = 'Europe/Prague';
+const NOW = new Date('2026-12-20T11:30:00Z'); // 12:30 in Prague
+
+beforeEach(() => {
+  window.location.hash = '#/food';
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+});
+afterEach(cleanup);
+
+async function setup({ foods = [fdcOats, labelMilk, porridge], entries = [milkEntry] }: { foods?: Food[]; entries?: FoodEntry[] } = {}) {
+  const db = freshDb();
+  await db.foods.bulkPut(foods);
+  await db.foodEntries.bulkPut(entries);
+  const user = userEvent.setup();
+  render(<FoodScreen db={db} now={NOW} timeZone={TZ} newId={() => 'new-1'} />);
+  await screen.findByRole('heading', { name: 'Totals' });
+  return { db, user };
+}
+
+const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
+const pressed = (name: string) => button(name).getAttribute('aria-pressed') === 'true';
+const field = (name: string) => screen.findByLabelText<HTMLInputElement>(new RegExp(`^${name}`));
+const library = () => screen.findByRole('heading', { name: 'Food library' });
+const rows = () => within(screen.getByRole('list', { name: 'Foods' })).queryAllByRole('listitem');
+const names = () => rows().map((r) => r.querySelector('span')?.firstChild?.textContent);
+
+describe('food library', () => {
+  it('lists foods and recipes by name, with source and quality', async () => {
+    const { user } = await setup();
+    await user.click(button('Library'));
+    await library();
+    await waitFor(() => {
+      expect(names()).toEqual(['Mléko polotučné', 'Ovesná kaše', 'Ovesné vločky']);
+    });
+    expect(rows()[0]?.textContent).toContain('47 kcal per 100 ml · label, measured');
+    expect(rows()[2]?.textContent).toContain('USDA FoodData Central, estimated');
+    // The recipe editor comes with commit 9b.
+    expect(screen.queryByRole('link', { name: 'Ovesná kaše' })).toBeNull();
+  });
+
+  it('searches, marks a favourite, archives and shows archived foods', async () => {
+    const { db, user } = await setup();
+    await user.click(button('Library'));
+    await library();
+    await user.type(screen.getByLabelText('Search the library'), 'oats');
+    await waitFor(() => {
+      expect(names()).toEqual(['Ovesné vločky']);
+    });
+    await user.click(button('Favourite Ovesné vločky'));
+    await waitFor(() => {
+      expect(pressed('Favourite Ovesné vločky')).toBe(true);
+    });
+    await user.click(button('Archive Ovesné vločky'));
+    expect(await screen.findByText('No food found.')).toBeTruthy();
+    expect(await db.foods.get(fdcOats.id)).toMatchObject({ favourite: true, archived: true, revision: 1 });
+    await user.click(screen.getByLabelText('Show archived'));
+    await user.click(button('Unarchive Ovesné vločky'));
+    await waitFor(async () => {
+      expect((await db.foods.get(fdcOats.id))?.archived).toBe(false);
+    });
+  });
+
+  it('shows the first 50 of a large library', async () => {
+    const foods = Array.from({ length: 60 }, (_, i): Food => ({ ...fdcOats, id: `rice-${String(i)}`, name: `Rýže ${String(i)}` }));
+    const { user } = await setup({ foods });
+    await user.click(button('Library'));
+    expect(await screen.findByText('Showing 50 of 60. Type to narrow it down.')).toBeTruthy();
+    expect(rows()).toHaveLength(50);
+  });
+});
+
+describe('food editor', () => {
+  it('adds a food from the library, and keeps the search after it', async () => {
+    const { db, user } = await setup();
+    await user.click(button('Library'));
+    await library();
+    await user.type(screen.getByLabelText('Search the library'), 'chleb');
+    await user.click(button('New food'));
+    expect(document.activeElement).toBe(await field('Name'));
+    await user.type(await field('Name'), 'Chléb');
+    await user.click(button('kJ'));
+    await user.type(await field('Energy'), '1004');
+    expect(screen.getByText('= 240 kcal')).toBeTruthy();
+    await user.type(await field('Protein'), '8');
+    await user.click(button('Add serving'));
+    await user.type(screen.getByLabelText('Serving 1 name'), '1 krajíc');
+    await user.type(screen.getByLabelText('Serving 1 amount'), '60');
+    await user.click(button('Save'));
+    expect(screen.getByRole('alert').textContent).toBe('Source: pick where the values come from.');
+    await user.click(button('Label'));
+    await user.type(await field('Note'), 'Z obalu');
+    await user.click(button('Save'));
+    await library();
+    expect(screen.getByLabelText<HTMLInputElement>('Search the library').value).toBe('chleb');
+    await waitFor(() => {
+      expect(names()).toEqual(['Chléb']);
+    });
+    expect(await db.foods.get('new-1')).toMatchObject({
+      name: 'Chléb',
+      nutrients: { kcal: 240, proteinG: 8, fatG: null },
+      servings: [{ label: '1 krajíc', amount: 60, unit: 'g' }],
+      source: 'label',
+      quality: 'measured',
+      note: 'Z obalu',
+      revision: 1,
+    });
+  });
+
+  it('warns about a kcal typo but still saves, and leaves past entries as logged', async () => {
+    const { db, user } = await setup();
+    await user.click(button('Library'));
+    await library();
+    await user.click(await screen.findByRole('link', { name: 'Mléko polotučné' }));
+    const energy = await field('Energy');
+    await user.clear(energy);
+    await user.type(energy, '470');
+    expect(screen.getByRole('status').textContent).toMatch(/add up to about 47 kcal, not 470\. Fibre and alcohol are not entered/);
+    await user.click(button('Save'));
+    await library();
+    expect(await db.foods.get(labelMilk.id)).toMatchObject({ nutrients: { kcal: 470 }, revision: 3, favourite: true });
+    expect(await db.foodEntries.toArray()).toEqual([milkEntry]);
+  });
+
+  it('updates past entries when ticked (Q6)', async () => {
+    const { db, user } = await setup();
+    await user.click(button('Library'));
+    await library();
+    await user.click(await screen.findByRole('link', { name: 'Mléko polotučné' }));
+    const energy = await field('Energy');
+    await user.clear(energy);
+    await user.type(energy, '50');
+    await user.click(screen.getByLabelText('Also update 1 past entry'));
+    expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
+    await user.click(button('Save'));
+    await library();
+    expect(await db.foodEntries.get(milkEntry.id)).toMatchObject({ amount: 250, nutrients: { kcal: 125 }, foodRevision: 3 });
+  });
+
+  it('deletes an unused food after a second tap, and says why a used one stays', async () => {
+    const { db, user } = await setup({ entries: [] });
+    await user.click(button('Library'));
+    await library();
+    await user.click(await screen.findByRole('link', { name: 'Ovesné vločky' }));
+    await field('Energy');
+    await user.click(button('Delete'));
+    await user.click(button('Confirm delete'));
+    expect((await screen.findByRole('alert')).textContent).toBe('Used by 1 recipe; archive it instead.');
+    await db.foods.delete(porridge.id);
+    await user.click(button('Confirm delete'));
+    await library();
+    expect(await db.foods.toCollection().primaryKeys()).toEqual([labelMilk.id]);
+  });
+});
+
+describe('new food from the search (Q44, Q47)', () => {
+  it('takes the typed name and the picked meal, and goes on to the amount picker', async () => {
+    const { db, user } = await setup();
+    await user.click(button('Add'));
+    await screen.findByLabelText('Search foods');
+    await user.click(button('Dinner'));
+    await waitFor(() => {
+      expect(pressed('Dinner')).toBe(true);
+    });
+    await user.type(screen.getByLabelText('Search foods'), 'Džus 1/2 & 50 %');
+    await user.click(button('New food “Džus 1/2 & 50 %”'));
+    expect((await field('Name')).value).toBe('Džus 1/2 & 50 %');
+    expect(document.activeElement).toBe(await field('Energy'));
+    await user.type(await field('Energy'), '40');
+    await user.click(button('per 100 ml'));
+    await user.click(button('Own estimate'));
+    await user.click(button('Save'));
+    await user.type(await field('Amount'), '200');
+    expect(pressed('Dinner')).toBe(true);
+    await user.click(button('Save'));
+    await screen.findByRole('heading', { name: 'Totals' });
+    expect(await db.foodEntries.get('new-1')).toMatchObject({
+      name: 'Džus 1/2 & 50 %',
+      foodId: 'new-1',
+      amount: 200,
+      unit: 'ml',
+      meal: 'dinner',
+      nutrients: { kcal: 80 },
+      quality: 'assumed',
+    });
+  });
+
+  it('is offered below results too', async () => {
+    const { user } = await setup();
+    await user.click(button('Add'));
+    await user.type(await screen.findByLabelText('Search foods'), 'mleko');
+    expect(screen.getByRole('link', { name: /Mléko/ })).toBeTruthy();
+    expect(button('New food “mleko”')).toBeTruthy();
+  });
+});
