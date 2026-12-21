@@ -15,6 +15,7 @@ used only to find studies and are cited in the registers.
 | Frequency | No target; a way to fit volume in | moderate |
 | Tempo and ROM | No tempo default; full ROM default; long-length partials as a named variation | moderate; low (partials) |
 | Estimated 1RM | Shown as a range. Evidence (since `e1rm-v4`): lift class and ≤ 10 reps to failure; only barbell bench press and leg press count as validated, every other lift is an extension. Sets with 11–15 reps to failure are still estimated, with `low` evidence; none beyond 15. Confidence: RIR known and ≤ 4 (a convention, informed by halperin-2022; and, as before, ≤ 10 reps to failure). Epley as the point value is a convention (`e1rm-v6`) | moderate (bench and leg press, ≤ 10 reps to failure); low (beyond 10 reps to failure, other lifts, own exercises) |
+| Progress flag (`stall-v1`) | Progressing, no new record lately, or not enough data, from records beaten in a 4-week window with ≥ 3 sessions. A heuristic; the window and session count are conventions | low |
 | Progression and deloads (1.1) | Double progression and deload suggestions are labelled heuristics | low |
 | Warm-up | Static holds < 60 s per muscle before lifting | moderate |
 | Breath-holding on heavy sets | Safety note for users with high blood pressure or heart disease | low (see also `injury-recovery.md`) |
