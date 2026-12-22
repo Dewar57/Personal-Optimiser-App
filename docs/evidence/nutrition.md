@@ -96,7 +96,7 @@ not a finding.
 
 | Site or rule | Value | Status |
 | --- | --- | --- |
-| Waist | Halfway between the lowest rib and the top of the hip bone; feet together, arms at the sides, belly relaxed; end of a normal breath out; tape level | WHO protocol (who-2011-waist). NHANES measures at the top of the hip bone instead (nhanes-anthropometry). Different places give different values (agarwal-2009), so the place must stay the same. **Where the old `waistCm` values were measured is not recorded**: if it was another place, the series has a step where the form changes. |
+| Waist | Halfway between the lowest rib and the top of the hip bone; feet together, arms at the sides, belly relaxed; end of a normal breath out; tape level | WHO protocol (who-2011-waist). NHANES measures at the top of the hip bone instead (nhanes-anthropometry). Different places give different values (agarwal-2009), so the place must stay the same. **Where the old `waistCm` values were measured is not known** (plan §11 Q10), so the chart marks where the method changed. |
 | Upper arm | Halfway between the bony tip of the shoulder and the tip of the elbow; arm hanging, not flexed | NHANES protocol (right arm there). |
 | Thigh | Halfway between the groin crease and the top of the kneecap; weight on the other leg, knee slightly bent | NHANES protocol, 2005 manual. |
 | Calf | The widest place; NHANES measures it sitting | NHANES protocol, 2005 manual. |
@@ -108,7 +108,7 @@ not a finding.
 | Time of day | Morning, before eating and training | Before eating: WHO's report repeats this advice for the waist and notes that no protocol it compared asks for it; a meal does change the reading, mostly a little (agarwal-2009). Before training: thigh and arm circumference are larger after a session, the thigh still at 75 minutes (freitas-2017, marchetti-2020). "After the toilet" is a convention without a source. |
 | Frequency | waist 7 days; limbs, chest and shoulders 14 to 28 days | App convention. Reasoning, not a finding: untrained people gained 7.9 % in upper-arm circumference in 16 weeks (cureton-1988), which on a 33 cm arm is about 0.7 cm in 4 weeks, less than the error in larsen-2025. A trained person's change is expected to be smaller. |
 | "Measure again?", waist, chest, shoulders | difference above 1.0 cm | For the waist, WHO's rule (within 1 cm: take the mean; above: measure both again). Used for chest and shoulders by analogy. |
-| "Measure again?", limbs | difference above 0.5 cm | App convention: about the same share of a 35 to 60 cm limb as 1 cm is of a 90 cm waist. The ISAK manual was not available, so no rule of it is cited. |
+| "Measure again?", limbs | difference above 0.5 cm | App convention (plan §11 Q11, Kuba 2026-12-22): about the same share of a 35 to 60 cm limb as 1 cm is of a 90 cm waist. The ISAK manual was not available, so no rule of it is cited. |
 
 How often the question appears (own calculation, normally distributed errors):
 with a technical error of 0.5 cm, two readings differ by more than 1.0 cm in
