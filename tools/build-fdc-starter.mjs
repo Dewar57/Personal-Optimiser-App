@@ -1,4 +1,4 @@
-// Builds the USDA FoodData Central starter set (M3d plan §5, Q7, Q69).
+// Builds the USDA FoodData Central starter set (M3d plan §5, Q7, Q69, Q70).
 //
 // Usage: node tools/build-fdc-starter.mjs <sr-legacy-dir> <foundation-dir> <YYYY-MM-DD> [out.json]
 //
@@ -374,6 +374,36 @@ const FOODS = {
   171016: 'Sezamový olej',
   173573: 'Avokádový olej',
   171030: 'Olej z vlašských ořechů',
+  171401: 'Sádlo vepřové',
+
+  // ---- Sugar, honey, cocoa (Q70)
+  169655: 'Cukr krystal',
+  169656: 'Cukr moučka',
+  168833: 'Cukr hnědý',
+  169640: 'Med',
+  169593: 'Kakao, neslazené',
+
+  // ---- Salt and spices (Q70)
+  173468: 'Sůl',
+  170931: 'Pepř černý',
+  171329: 'Paprika mletá',
+  170918: 'Kmín',
+  170923: 'Římský kmín',
+  170928: 'Majoránka sušená',
+  171328: 'Oregano sušené',
+  171317: 'Bazalka sušená',
+  170938: 'Tymián sušený',
+  171333: 'Rozmarýn sušený',
+  170917: 'Bobkový list',
+  171315: 'Nové koření mleté',
+  171321: 'Hřebíček mletý',
+  171326: 'Muškátový oříšek mletý',
+  171320: 'Skořice mletá',
+  170926: 'Zázvor mletý',
+  172231: 'Kurkuma mletá',
+  170924: 'Kari koření',
+  171325: 'Česnek sušený mletý',
+  171330: 'Mák',
 };
 
 const DATASETS = [
@@ -389,6 +419,7 @@ const FIBRE = 1079;
 const SUGARS = 2000;
 const SATURATED_FAT = 1258;
 const SODIUM_MG = 1093;
+const CAFFEINE_MG = 1057;
 /** kcal, best first: as published, then from specific Atwater factors, then from general ones. */
 const ENERGY_KCAL = [1008, 2048, 2047];
 
@@ -431,6 +462,7 @@ function nutrientsOf(name, amounts) {
   const carbsG = required('carbohydrate', get(CARBS_BY_DIFFERENCE)) - fibreG;
   if (carbsG < -1) throw new Error(`${name}: more fibre than carbohydrate`);
   const sodiumMg = get(SODIUM_MG);
+  const caffeineMg = get(CAFFEINE_MG);
   return {
     kcal: round(required('energy', ENERGY_KCAL.map(get).find((v) => v !== null) ?? null), 1),
     proteinG: round(required('protein', get(PROTEIN)), 2),
@@ -440,6 +472,8 @@ function nutrientsOf(name, amounts) {
     sugarsG: optional(get(SUGARS), 2),
     saturatedFatG: optional(get(SATURATED_FAT), 2),
     saltG: sodiumMg === null ? null : round((sodiumMg * SALT_PER_SODIUM) / 1000, 3),
+    // Only when there is some (Q73): absent means not known.
+    ...(caffeineMg !== null && caffeineMg > 0 ? { caffeineMg: round(caffeineMg, 1) } : {}),
   };
 }
 

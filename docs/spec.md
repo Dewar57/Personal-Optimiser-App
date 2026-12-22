@@ -258,7 +258,9 @@ step (M3d Q45). Schema v9 lets a recipe's `rawTotalG` be `null` (not known: a
 drink in ml without a density), only with a cooked weight, with no data step
 (M3d Q52), and leaves recipes out of the sugars and saturated fat checks,
 since their values are computed; it also adds `densityQuality`, the quality of
-a typed density (M3d Q60). Saving a food recomputes the recipes that use it,
+a typed density (M3d Q60). Schema v10 raises the most energy a food may have
+from 900 to 902 kcal per 100 g or ml, USDA's value for lard, with no data step
+(M3d Q71). Saving a food recomputes the recipes that use it,
 and each sync recomputes the recipes whose foods another device changed (M3d
 Q57); logged entries stay as they are (M3d Q49). A recomputed recipe is
 stamped just after the version it corrects, so the owner's edit of the recipe

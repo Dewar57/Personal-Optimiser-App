@@ -131,6 +131,14 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
     stores: {},
     // No data changes: stored recipes keep their raw total.
   },
+  {
+    version: 10,
+    // No table or index changes. A food may have up to 902 kcal per 100 g, was
+    // 900 (M3d commit 11a, Q71). An app at schema 9 skips lard, from sync or in a
+    // backup; the bump makes it pull the food again after the update.
+    stores: {},
+    // No data changes: every stored value is within the new limit.
+  },
 ];
 
 export const DB_SCHEMA_VERSION = SCHEMA_STEPS.at(-1)?.version ?? 0;

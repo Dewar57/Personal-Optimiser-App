@@ -113,7 +113,8 @@ describe('NutrientsSchema', () => {
   it('enforces bounds', () => {
     const base = { kcal: 100, proteinG: 1, fatG: 1, carbsG: 1, fibreG: 1 };
     expect(NutrientsSchema.safeParse({ ...base, kcal: -1 }).success).toBe(false);
-    expect(NutrientsSchema.safeParse({ ...base, kcal: 901 }).success).toBe(false);
+    expect(NutrientsSchema.safeParse({ ...base, kcal: 902 }).success).toBe(true); // lard (Q71)
+    expect(NutrientsSchema.safeParse({ ...base, kcal: 902.1 }).success).toBe(false);
     expect(NutrientsSchema.safeParse({ ...base, proteinG: 100.1 }).success).toBe(false);
     expect(NutrientsSchema.safeParse({ ...base, fibreG: -0.1 }).success).toBe(false);
     expect(NutrientsSchema.safeParse({ ...base, saltG: Number.NaN }).success).toBe(false);
