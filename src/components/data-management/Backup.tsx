@@ -77,7 +77,7 @@ export function Backup({ onChanged }: { onChanged: () => void }) {
                 <strong>on every synced device</strong> too, from their next sync
               </>
             ) : null}
-            . Only USDA foods that the backup does not have stay.
+            . Only USDA foods that the backup neither has nor lists as deleted stay.
           </p>
           <button type="button" onClick={() => void onRestore()}>
             Replace all data with this backup

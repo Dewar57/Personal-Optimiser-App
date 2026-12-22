@@ -1,12 +1,17 @@
 // The one-time change of USDA starter foods already in a library (Dexie v11,
 // M3d commit 11b, Q80, Q81): USDA's stated 0 mg of caffeine, which the first set
 // left out, and three clearer names. Part of a released migration: never edit
-// it, not even when the starter set changes again.
+// the code, not even when the starter set changes again.
 //
 // Sync sees no edit. Every device makes the same change by itself, and a copy
 // that still comes from the server, a conflict or a backup gets it when it is
 // read. So a food keeps its stamp, revision and `updatedAt`, nothing is sent,
 // and no change made on another device can lose to it.
+//
+// One exception (Q87, accepted): a food whose values the owner changed is
+// renamed only in the library and in an older backup, not when a copy of it is
+// read from the server or a conflict. So devices can keep different names for
+// powdered sugar, pepper and nutmeg, until one is renamed by hand.
 import { recipeValues } from '../recipeUpdate.ts';
 import { FoodSchema, type Food } from '../schema/food.ts';
 
