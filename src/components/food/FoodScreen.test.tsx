@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
 import type { FoodEntry } from '../../storage/schema/food.ts';
 import { freshDb } from '../../test/db.ts';
-import { milkEntry, quickAdd } from '../../test/foodFixtures.ts';
+import { milkEntry, noSeed, quickAdd } from '../../test/foodFixtures.ts';
 import { loadGolden } from '../../test/golden.ts';
 import { MISSING } from '../../types/quality.ts';
 import { FoodScreen } from './FoodScreen.tsx';
@@ -19,7 +19,7 @@ const NOW = new Date('2026-12-20T12:00:00Z');
 async function setup(entries: FoodEntry[] = [], db = freshDb(), now = NOW) {
   await db.foodEntries.bulkPut(entries);
   const user = userEvent.setup();
-  render(<FoodScreen db={db} now={now} timeZone={TZ} />);
+  render(<FoodScreen seed={noSeed} db={db} now={now} timeZone={TZ} />);
   await screen.findByRole('heading', { name: 'Totals' });
   return { db, user };
 }

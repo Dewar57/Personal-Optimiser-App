@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { freshDb } from '../../test/db.ts';
-import { fdcOats, labelMilk, milkEntry, porridge } from '../../test/foodFixtures.ts';
+import { fdcOats, labelMilk, milkEntry, noSeed, porridge } from '../../test/foodFixtures.ts';
 import { FoodScreen } from './FoodScreen.tsx';
 
 const NOW = new Date('2026-12-20T11:30:00Z');
@@ -32,7 +32,7 @@ async function setup(entries: FoodEntry[] = []) {
   await db.foodEntries.bulkPut(entries);
   const user = userEvent.setup();
   let n = 0;
-  render(<FoodScreen db={db} now={NOW} timeZone="Europe/Prague" newId={() => `new-${String(++n)}`} />);
+  render(<FoodScreen seed={noSeed} db={db} now={NOW} timeZone="Europe/Prague" newId={() => `new-${String(++n)}`} />);
   await library();
   return { db, user };
 }

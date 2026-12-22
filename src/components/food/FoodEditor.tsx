@@ -27,6 +27,7 @@ import {
   type FoodForm,
 } from './foodEditorModel.ts';
 import { FOOD_SOURCE_LABELS, fmtAmount } from './format.ts';
+import { FdcCitation } from './FdcCitation.tsx';
 import { NdbCitation } from './NdbCitation.tsx';
 
 interface EditorProps {
@@ -238,6 +239,7 @@ function EditorForm({ db, id, food, name, entries, foods, back, onDone }: Editor
             change({ source });
           }}
         />
+        {form.source === 'fdc' && base?.sourceRef?.fdcId !== undefined && <FdcCitation fdcId={base.sourceRef.fdcId} />}
         {form.source === 'ndb' && base?.sourceRef?.ndbVersion !== undefined && (
           <NdbCitation version={base.sourceRef.ndbVersion} />
         )}

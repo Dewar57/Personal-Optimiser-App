@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { navigate, navigateReplacing, useHashSubPath } from '../../app/useHashRoute.ts';
 import { buildFoodDayView } from '../../adapters/food/day-view.ts';
 import { useDayLogs, useEnergySettings, useFoodLog, useFoodSettings } from '../../hooks/useStore.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { createFoodDayRepo } from '../../storage/repos/foodDayRepo.ts';
+import { seedStarterFoods } from '../../storage/seed/foods.ts';
 import { DateSwitcher } from '../DateSwitcher.tsx';
 import { deviceTimeZone } from '../download.ts';
 import { localDate, localTime } from '../log/parseNumber.ts';
@@ -25,13 +26,18 @@ interface Props {
   now?: Date;
   timeZone?: string;
   newId?: () => string;
+  /** Adds the starter foods; tests that need an exact library leave it out. */
+  seed?: (db: PoeDb) => Promise<unknown>;
 }
 
 const randomId = () => crypto.randomUUID();
 
 /** The Food tab (M3d plan §1): the day view, the add screen, the amount picker, the quick add, the copy screen, the library and the food and recipe editors; the other views come with their commits. */
-export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTimeZone(), newId = randomId }: Props) {
+export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTimeZone(), newId = randomId, seed = seedStarterFoods }: Props) {
   const today = localDate(now, timeZone);
+  useEffect(() => {
+    void seed(db);
+  }, [db, seed]);
   const [view = '', id, mealId, ...rest] = useHashSubPath().split('/');
   // Null follows the current day, also past midnight.
   const [picked, setPicked] = useState<string | null>(null);

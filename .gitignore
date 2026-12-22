@@ -21,6 +21,10 @@ coverage/
 *.csv
 backup*.json
 data/
+# Public-domain USDA data, not personal (M3d plan §5); nothing else in src/data/
+!src/data/
+src/data/*
+!src/data/fdc-starter.json
 # Synthetic fixtures only
 !fixtures/**/*.csv
 
