@@ -1,4 +1,5 @@
 import type { Transaction } from 'dexie';
+import { equalEans } from '../../engines/nutrition/foodMath.ts';
 import type { PoeDb } from '../db.ts';
 import { refreshEntry } from '../foodEntryUpdate.ts';
 import { isRawTotalComputed, recipesAfterChange, recipeValues, updatedAtFor, usesFood } from '../recipeUpdate.ts';
@@ -39,6 +40,11 @@ export interface FoodRepo {
   /** All foods and recipes, archived included. */
   all(): Promise<Food[]>;
   get(id: string): Promise<Food | undefined>;
+  /**
+   * The foods with this barcode, the last changed first. Two devices can each
+   * have added one (Q22). Archived ones only when there is no other (Q77).
+   */
+  findByBarcode(barcode: string): Promise<Food[]>;
   /**
    * Validates, then adds or changes a food. A change bumps `revision`, so
    * entries can tell that they were logged with older values; saving without a
@@ -141,6 +147,11 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
   return {
     all: () => db.foods.toArray(),
     get: (id) => db.foods.get(id),
+    findByBarcode: async (barcode) => {
+      const foods = await db.foods.where('barcode').anyOf(equalEans(barcode)).toArray();
+      const active = foods.filter((f) => !f.archived);
+      return (active.length > 0 ? active : foods).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+    },
     // An async scope: Dexie keeps the transaction through nested awaits only in one.
     save: (content, options) => db.transaction('rw', db.foods, db.foodEntries, async (tx) => await store(tx, content, options)),
     saveRecipe: (content, { basedOn, updateEntries, densities }) =>

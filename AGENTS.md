@@ -16,6 +16,7 @@ of improvising.
   backend or cloud
 - Zod for every persisted record and every import/export
 - Vitest for tests; PapaParse for CSV
+- `zxing-wasm` for barcodes: lazy-loaded, its wasm served from our own build
 - Recharts for standard trend charts; hand-written SVG (or visx) for the 24h timeline
 
 ## Commands

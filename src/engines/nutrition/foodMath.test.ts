@@ -8,6 +8,7 @@ import {
   caffeineDoses,
   checkLabelKcal,
   dayTotals,
+  equalEans,
   isValidEan,
   kcalFromKj,
   kjFromKcal,
@@ -377,5 +378,14 @@ describe('isValidEan', () => {
     expect(isValidEan('40063813339310')).toBe(false);
     expect(isValidEan('40063813339a1')).toBe(false);
     expect(isValidEan('')).toBe(false);
+  });
+});
+
+describe('equalEans', () => {
+  it('pairs a UPC-A with its EAN-13, and leaves other codes alone', () => {
+    expect(equalEans('036000291452')).toEqual(['036000291452', '0036000291452']);
+    expect(equalEans('0036000291452')).toEqual(['0036000291452', '036000291452']);
+    expect(equalEans('4006381333931')).toEqual(['4006381333931']);
+    expect(equalEans('96385074')).toEqual(['96385074']);
   });
 });
