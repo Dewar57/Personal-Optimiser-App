@@ -72,7 +72,9 @@ commits of its §10, PRs #45 to #73; demo note
 - Still open: the demo note's checks on the iPhone. The scanner has not been
   tried with a real camera or package.
 
-Next: M3g, the log refit (D33, below). Its own plan comes first.
+Next: M3g, the log refit (D33, below), by its plan
+`docs/plans/2026-12-22-m3g.md`. First Kuba's iPhone checks of M3d and the
+Shortcuts spike (plan §6); the register rows (commit 2) can go on meanwhile.
 
 Feedback from daily use (2026-12-21, `docs/plans/2026-12-21-owner-feedback.md`,
 spec D33): the Log tab keeps only what Kuba measures himself; training,
@@ -92,9 +94,9 @@ milestones below; a local model is spiked after M3d.
 | --- | --- | --- | --- |
 | 1 | M3s (D28) | Self-hosted sync on Kuba's Pi | L |
 | 2 | M3d (D32) | Food log | L |
-| 3 | M3g (D33) | Log refit: Shortcuts spike, derived training day, body measurements, drinks, supplement log, timeline notes, Trenda import removed | L |
+| 3 | M3g (D33) | Log refit: Shortcuts spike, derived training day, body measurements, drinks, supplement log, Trenda import removed | L |
 | 4 | M3p (D35) | Notifications: Web Push from the Pi to the iPhone and the watch | M |
-| 5 | M3h (D34) | History import: AutoSleep CSV, then the Apple Health export as daily aggregates | M |
+| 5 | M3h (D34) | History import: AutoSleep CSV, then the Apple Health export as daily aggregates; timeline notes | L |
 | 6 | M3e (D29) | Logger additions: holds, body weight as load, plate and warm-up calculators, body map | M |
 | 7 | M3f (D30) | Climbing: sessions, logbook, progress views, pain log, benchmark tests | L |
 | 8 | M3r (D34) | Running: literature pass, runs from Apple Health, pace and distance trends, VO2max and progression suggestions with evidence levels, drills | L |
@@ -170,31 +172,29 @@ Spec: D25, D31, D32, §7 M3d. Kuba's answers are in the plan's §11. Research in
 ## M3g — Log refit (D33, decided 2026-12-21)
 
 From Kuba's feedback after a few days of use; details and answers in
-`docs/plans/2026-12-21-owner-feedback.md` (§9 decisions, §10 commits). Its
-own plan comes first. In short:
+`docs/plans/2026-12-21-owner-feedback.md` (§9 decisions, §10 commits). Plan
+with Kuba's answers: `docs/plans/2026-12-22-m3g.md`. In short:
 
-1. Shortcuts spike on Kuba's iPhone: sleep and weight from Apple Health
-   (AutoSleep, later a smart scale) posted to an inbox on the Pi, pulled and
-   validated by the app.
-2. Inbox import if the spike passes.
-3. Training day derived from Train, with a manual override for a planned
-   session (the Log tab's session fields are already gone).
-4. Body measurements: waist, upper arm, forearm, thigh, calf, chest,
-   shoulders; how-to and frequency notes labelled as conventions.
-5. Alcohol from drinks in the food log, in grams, replacing units.
-6. Supplement log (D16: no efficacy claims).
+1. Shortcuts spike on Kuba's iPhone: sleep (AutoSleep) posted to an inbox on
+   the Pi. It also checks weight, Time in Daylight, workouts, and a quick log
+   started from the watch (gap-ideas plan §W).
+2. If it passes: the inbox import of sleep, and the watch quick logs for a
+   drink and a supplement. Weight waits until Kuba has a scale that writes to
+   Apple Health.
+3. Training day derived from Train (`training-day-v1`), with a manual mark; a
+   past day without either counts as rest, shown as assumed.
+4. Body measurements: waist, chest, shoulders, and left and right upper arm,
+   forearm, thigh and calf, two readings each; how-to and frequency notes
+   labelled as conventions.
+5. Alcohol from drinks in the food log, in grams, replacing units; generic
+   drinks added to the library.
+6. Supplement log (D16: no efficacy claims), one tap a day.
 7. Done early (2026-12-21): intake, sleep, caffeine and training sessions
    left the Log form, without a manual fallback.
-8. Trenda import removed from the Data tab; the CSV export stays.
-9. Timeline notes (D35): an `Annotation` record, a point or a range, shown on
-   every time chart; some come by themselves (supplement start, goal-mode
-   change, program block, runs of sick or travel flags). Storage change
-   (rule 9), synced.
+8. Trenda import removed from the Data tab; the CSV export stays and takes its
+   kcal from the food log.
 
-The item 1 spike also checks Time in Daylight, workouts, and a quick-log
-shortcut started from the watch (gap-ideas plan §W). With item 9 and these
-checks the milestone is about L; its plan keeps the notes as their own commit
-group or moves them to M3h.
+The timeline notes (D35) moved to M3h (plan §5).
 
 The caffeine and alcohol fields per food are M3d commit 2a, while the food
 tables are still empty.
@@ -236,7 +236,8 @@ Its own plan comes first.
    phone. Parser dependency, if any, needs approval (rule 10).
 3. **One sleep source per night** (AutoSleep before Apple unless Kuba picks
    otherwise), and dedupe of workouts against logged sessions.
-4. The M3g Shortcuts inbox then keeps it current day by day.
+4. The M3g Shortcuts inbox then keeps it current day by day, if its spike
+   passes.
 5. **Time in Daylight** (D35), kept as minutes before solar noon, noon to
    sunset and after sunset; a low value is a floor, since a covered watch
    misses light. History starts in September 2023 at the earliest.
@@ -245,6 +246,11 @@ Its own plan comes first.
    sessions; the watch's start and end give the `measured` duration for sRPE
    load, so nothing is counted twice. Active calories never feed TDEE as
    `measured`.
+8. **Timeline notes** (D35; moved here from M3g on 2026-12-22, M3g plan §5):
+   an `Annotation` record, a point or a range, shown on every time chart; some
+   come by themselves (supplement start, goal-mode change, program block, runs
+   of sick or travel flags). Storage change (rule 9), synced. Its own commit
+   group.
 
 Breathing disturbances are shown as a number, without AHI bands or apnea
 wording (D34). The evidence track verifies the Apple Watch sleep studies,
@@ -575,7 +581,8 @@ Grouped by when they are needed. The M3d questions were answered on
 18. Set modifiers: do you use a belt or straps?
 19. Rename `hrvMs` to `hrvSdnnMs` (field exists in storage; needs a migration)?
 20. Baseline window for recovery: 28 days or 60 days?
-21. Which source writes your sleep to Apple Health?
+21. Which source writes your sleep to Apple Health? (The M3g spike checks; the
+    inbox takes AutoSleep, decided 2026-12-22.)
 22. Monthly literature watch: manual or a script?
 
 **From the Hevy posts and Kuba's ideas (2026-12-19)**
@@ -605,8 +612,8 @@ Grouped by when they are needed. The M3d questions were answered on
     is 99 USD a year with no one-time option, and TestFlight builds expire
     after 90 days; Kuba would reconsider only a one-time cost.
 30. *Decided 2026-12-21:* Web Push, as M3p (D35).
-31. *Decided 2026-12-21:* timeline notes in M3g, with the automatic
-    categories as proposed (D35).
+31. *Decided 2026-12-21:* timeline notes, with the automatic categories as
+    proposed (D35). *Moved from M3g to M3h 2026-12-22* (M3g plan §5).
 32. *Decided 2026-12-21:* pain log in M3f, body areas as proposed (D35).
 33. Benchmark tests: which tests, and how often? (Before M3f.)
 34. *Decided 2026-12-21:* occasional measurements are their own small commit
