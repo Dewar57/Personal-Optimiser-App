@@ -183,7 +183,7 @@ function PhotoField({ onCode }: { onCode: (code: string) => void }) {
 }
 
 /**
- * The camera view and a photo from a file input (M3d plan §6, Q80). The camera
+ * The camera view and a photo from a file input (M3d plan §6, Q85). The camera
  * is off while the page is hidden.
  */
 export function ScanCamera({ onCode }: { onCode: (code: string) => void }) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { searchWords } from '../../adapters/food/search.ts';
+import { buildFoodSearchIndex, searchFoods, searchWords } from '../../adapters/food/search.ts';
 import starter from '../../data/fdc-starter.json';
 import { freshDb } from '../../test/db.ts';
 import { labelMilk } from '../../test/foodFixtures.ts';
@@ -14,9 +14,8 @@ const ids = starterFoods(small).map((f) => f.id);
 const [first = '', second = ''] = ids;
 
 describe('USDA starter set', () => {
-  it('has about 350 valid foods with unique ids and names', () => {
-    expect(SET.length).toBeGreaterThanOrEqual(330);
-    expect(SET.length).toBeLessThanOrEqual(370);
+  it('has 352 valid foods with unique ids and names', () => {
+    expect(SET).toHaveLength(352);
     expect(SET.every((f) => FoodSchema.safeParse(f).success)).toBe(true);
     expect(new Set(SET.map((f) => f.id)).size).toBe(SET.length);
     expect(new Set(SET.map((f) => searchWords(f.name).join(' '))).size).toBe(SET.length);
@@ -42,12 +41,33 @@ describe('USDA starter set', () => {
   it('has lard at 902 kcal, sugar, honey, cocoa and spices (Q70, Q71)', () => {
     expect(SET.find((f) => f.id === 'fdc-171401')).toMatchObject({ name: 'Sádlo vepřové', nutrients: { kcal: 902, fatG: 100 } });
     const names = SET.map((f) => f.name);
-    expect(names).toEqual(expect.arrayContaining(['Cukr krystal', 'Med', 'Kakao, neslazené', 'Sůl', 'Pepř černý', 'Mák']));
+    expect(names).toEqual(expect.arrayContaining(['Cukr krystal', 'Med', 'Kakao, neslazené', 'Sůl', 'Pepř černý mletý', 'Mák']));
   });
 
-  it('has caffeine only where USDA lists some: cocoa (Q73)', () => {
-    const withCaffeine = SET.filter((f) => 'caffeineMg' in f.nutrients);
-    expect(withCaffeine.map((f) => [f.id, f.nutrients.caffeineMg])).toEqual([['fdc-169593', 230]]);
+  it('has the USDA values of the pantry foods', () => {
+    const values = (id: string) => SET.find((f) => f.id === id)?.nutrients;
+    // Checked against the downloads: carbohydrate by difference − fibre; sodium 21, 2, 38758 and 26 mg.
+    expect(values('fdc-169593')).toEqual({ kcal: 228, proteinG: 19.6, fatG: 13.7, carbsG: 20.9, fibreG: 37, sugarsG: 1.75, saturatedFatG: 8.07, saltG: 0.052, caffeineMg: 230 });
+    expect(values('fdc-169656')).toEqual({ kcal: 389, proteinG: 0, fatG: 0, carbsG: 99.77, fibreG: 0, sugarsG: 97.81, saturatedFatG: 0, saltG: 0.005, caffeineMg: 0 });
+    expect(values('fdc-173468')).toMatchObject({ kcal: 0, carbsG: 0, saltG: 96.895, caffeineMg: 0 });
+    expect(values('fdc-171330')).toMatchObject({ kcal: 525, proteinG: 17.99, fatG: 41.56, carbsG: 8.63, fibreG: 19.5, saltG: 0.065 });
+  });
+
+  it('has the caffeine that USDA states, 0 mg too, and none where it has no value (Q80)', () => {
+    const caffeine = SET.map((f) => f.nutrients.caffeineMg);
+    expect(caffeine.filter((mg) => mg === 0)).toHaveLength(320);
+    expect(caffeine.filter((mg) => mg === undefined)).toHaveLength(31);
+    expect(caffeine.filter((mg) => mg !== undefined && mg !== 0)).toEqual([230]);
+  });
+
+  it.each([
+    ['moučkový cukr', 'fdc-169656'],
+    ['cukr moučka', 'fdc-169656'],
+    ['mletý pepř', 'fdc-170931'],
+    ['muškátový ořech', 'fdc-171326'],
+    ['muškátový oříšek', 'fdc-171326'],
+  ])('"%s" finds its food (Q81)', (query, id) => {
+    expect(searchFoods(buildFoodSearchIndex(SET), query, new Map()).map((f) => f.id)).toEqual([id]);
   });
 
   it('leaves out bread and common dairy (Q69)', () => {

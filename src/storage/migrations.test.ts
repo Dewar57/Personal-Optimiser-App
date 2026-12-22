@@ -2,7 +2,12 @@ import { Dexie } from 'dexie';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PoeDb } from './db.ts';
 import { DB_SCHEMA_VERSION, SCHEMA_STEPS, type SchemaStep } from './migrations.ts';
-import { DEFAULT_FOOD_SETTINGS, FoodEntrySchema, FoodSchema } from './schema/food.ts';
+import starter from '../data/fdc-starter.json';
+import { createFoodRepo } from './repos/foodRepo.ts';
+import { DEFAULT_FOOD_SETTINGS, FoodEntrySchema, FoodSchema, type Food } from './schema/food.ts';
+import { seedStarterFoods, starterFoods } from './seed/foods.ts';
+import { recomputeRecipes } from './sync/recipes.ts';
+import { starterV10 } from '../test/starterV10.ts';
 import { energyDrink, energyDrinkEntry, fdcOats, incompleteDay, labelMilk, milkEntry, porridge, quickAdd } from '../test/foodFixtures.ts';
 
 const opened: Dexie[] = [];
@@ -45,7 +50,7 @@ describe('schema history', () => {
     SCHEMA_STEPS.forEach((s, i) => {
       if (i > 0) expect(s.version).toBeGreaterThan(SCHEMA_STEPS[i - 1]?.version ?? 0);
     });
-    expect(DB_SCHEMA_VERSION).toBe(10);
+    expect(DB_SCHEMA_VERSION).toBe(11);
   });
 });
 
@@ -55,7 +60,7 @@ describe('migration: empty → current', () => {
   it('creates every table with its key', async () => {
     const db = track(new PoeDb(uniqueName()));
     await db.open();
-    expect(db.verno).toBe(10);
+    expect(db.verno).toBe(11);
     expect(db.tables.map((t) => t.name).sort()).toEqual([
       'dayLogs',
       'drafts',
@@ -452,8 +457,9 @@ describe('migration: v5 → v6 (caffeine and alcohol per food, M3d commit 2a, D3
   it('leaves caffeine and alcohol absent on old records, not 0, and they still validate', async () => {
     const db = await upgraded();
     const [storedFoods, storedEntries] = [await db.foods.toArray(), await db.foodEntries.toArray()];
-    for (const { nutrients } of [...storedFoods, ...storedEntries]) {
-      expect('caffeineMg' in nutrients).toBe(false);
+    for (const { id, nutrients } of [...storedFoods, ...storedEntries]) {
+      // The oats have USDA's own 0 mg.
+      if (id !== fdcOats.id) expect('caffeineMg' in nutrients).toBe(false);
       expect('alcoholG' in nutrients).toBe(false);
     }
     for (const food of storedFoods) expect(FoodSchema.safeParse(food).success).toBe(true);
@@ -654,6 +660,71 @@ describe('migration: v9 → v10 (up to 902 kcal per 100 g, M3d commit 11a, Q71)'
     });
     await db.foods.put(lard);
     expect(await db.foods.get(lard.id)).toEqual(lard);
+  });
+});
+
+describe('migration: v10 → v11 (caffeine and names of the starter foods, M3d commit 11b, Q80, Q81)', () => {
+  const V10_STEPS = SCHEMA_STEPS.filter((s) => s.version <= 10);
+  const COCOA = 'fdc-169593';
+  const SUGAR = 'fdc-169656';
+  const g = (foodId: string, amount: number) => ({ foodId, amount, unit: 'g' as const });
+  const recipe: Food = {
+    ...porridge,
+    nutrients: { kcal: 308.5, proteinG: 9.8, fatG: 6.85, carbsG: 60.335, fibreG: 18.5, sugarsG: 49.78, saturatedFatG: 4.035, saltG: 0.0285 },
+    recipe: { ingredients: [g(COCOA, 50), g(SUGAR, 50)], rawTotalG: 100 },
+  };
+
+  const upgraded = (change: (old: PoeDb) => Promise<void> = () => Promise.resolve()) =>
+    upgradeFrom(
+      uniqueName(),
+      V10_STEPS,
+      async (old) => {
+        await seedStarterFoods(old, () => Promise.resolve(starterV10));
+        await old.foods.bulkAdd([labelMilk, recipe]);
+        await old.foodEntries.bulkAdd([milkEntry, quickAdd]);
+        await change(old);
+      },
+      SCHEMA_STEPS,
+    );
+
+  it('brings the starter foods up to the set as shipped now, and leaves the rest', async () => {
+    const db = await upgraded();
+    expect(db.verno).toBe(DB_SCHEMA_VERSION);
+    const foods = await db.foods.toArray();
+    expect(foods.filter((f) => f.source === 'fdc')).toEqual([...starterFoods(starter)].sort((a, b) => (a.id < b.id ? -1 : 1)));
+    expect(await db.foods.get(labelMilk.id)).toEqual(labelMilk);
+    expect(await db.foodEntries.orderBy('id').toArray()).toEqual([milkEntry, quickAdd]);
+  });
+
+  it('cocoa plus sugar gives a recipe with known caffeine, which nothing corrects again', async () => {
+    const db = await upgraded();
+    const stored = await db.foods.get(recipe.id);
+    expect(stored).toEqual({ ...recipe, nutrients: { ...recipe.nutrients, caffeineMg: 115 } });
+    expect(await recomputeRecipes(db)).toEqual([]);
+    expect(await db.foods.get(recipe.id)).toEqual(stored);
+  });
+
+  it('keeps what the owner changed', async () => {
+    const pepper = 'fdc-170931';
+    const db = await upgraded(async (old) => {
+      await old.foods.update(SUGAR, { source: 'label', quality: 'measured', 'nutrients.kcal': 400, revision: 2 });
+      await old.foods.update(pepper, { name: 'Pepř z mlýnku' });
+      await createFoodRepo(old).delete('fdc-171326');
+    });
+    expect(await db.foods.get(SUGAR)).toMatchObject({ name: 'Cukr moučkový (moučka)', source: 'label', nutrients: { kcal: 400 }, revision: 2 });
+    expect((await db.foods.get(SUGAR))?.nutrients).not.toHaveProperty('caffeineMg');
+    expect(await db.foods.get(pepper)).toMatchObject({ name: 'Pepř z mlýnku', nutrients: { caffeineMg: 0 } });
+    expect(await db.foods.get('fdc-171326')).toBeUndefined();
+  });
+
+  it('is no edit for sync: stamps and outbox stay as they were', async () => {
+    let before: unknown[] = [];
+    const rows = async (db: PoeDb) => [await db.syncMeta.toArray(), await db.outbox.toArray(), await db.syncState.toArray()];
+    const db = await upgraded(async (old) => {
+      before = await rows(old);
+    });
+    expect(await rows(db)).toEqual(before);
+    expect((await db.syncMeta.get(['foods', COCOA]))?.updatedAt).toBe(0);
   });
 });
 

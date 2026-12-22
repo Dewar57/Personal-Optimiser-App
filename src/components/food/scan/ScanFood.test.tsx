@@ -246,7 +246,7 @@ describe('scan screen', () => {
     expect(stopTrack).toHaveBeenCalledTimes(2);
   });
 
-  it('takes a photo while the camera runs (Q80): the camera goes off, and it is one lookup', async () => {
+  it('takes a photo while the camera runs (Q85): the camera goes off, and it is one lookup', async () => {
     const { detect } = stubCamera(null);
     stubPhoto();
     fetchFn.mockResolvedValue(answer(offProduct()));
