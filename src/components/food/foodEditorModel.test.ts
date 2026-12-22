@@ -193,6 +193,15 @@ describe('kcalWarning', () => {
     expect(warningOf(form({ energy: '100' }, { carbsG: '48' }))).toMatch(/^The values entered alone add up to about 192 kcal/);
   });
 
+  it('is quiet for unchanged USDA values, and only for those (Q83)', () => {
+    const cocoa: Food = { ...fdcOats, nutrients: { kcal: 228, proteinG: 19.6, fatG: 13.7, carbsG: 20.9, fibreG: 37, caffeineMg: 230 } };
+    const opened = foodForm(cocoa);
+    expect(kcalWarning(opened, cocoa)).toBeNull();
+    expect(kcalWarning({ ...opened, name: 'Kakao', source: 'own' }, cocoa)).toBeNull();
+    expect(kcalWarning({ ...opened, energy: '229' }, cocoa)).toMatch(/359 kcal, not 229\. Check for a typo\.$/);
+    expect(kcalWarning(opened, { ...cocoa, source: 'label', quality: 'measured' })).toMatch(/359 kcal, not 228/);
+  });
+
   it('names alcohol that is not entered in a drink (Q23)', () => {
     const beer = form({ basis: '100ml', energy: '43' }, { proteinG: '0.5', fatG: '0', carbsG: '3.5' });
     expect(warningOf(beer)).toContain('Fibre and alcohol are not entered');

@@ -378,14 +378,14 @@ const FOODS = {
 
   // ---- Sugar, honey, cocoa (Q70)
   169655: 'Cukr krystal',
-  169656: 'Cukr moučka',
+  169656: 'Cukr moučkový (moučka)',
   168833: 'Cukr hnědý',
   169640: 'Med',
   169593: 'Kakao, neslazené',
 
   // ---- Salt and spices (Q70)
   173468: 'Sůl',
-  170931: 'Pepř černý',
+  170931: 'Pepř černý mletý',
   171329: 'Paprika mletá',
   170918: 'Kmín',
   170923: 'Římský kmín',
@@ -397,7 +397,7 @@ const FOODS = {
   170917: 'Bobkový list',
   171315: 'Nové koření mleté',
   171321: 'Hřebíček mletý',
-  171326: 'Muškátový oříšek mletý',
+  171326: 'Muškátový oříšek (ořech) mletý',
   171320: 'Skořice mletá',
   170926: 'Zázvor mletý',
   172231: 'Kurkuma mletá',
@@ -472,8 +472,8 @@ function nutrientsOf(name, amounts) {
     sugarsG: optional(get(SUGARS), 2),
     saturatedFatG: optional(get(SATURATED_FAT), 2),
     saltG: sodiumMg === null ? null : round((sodiumMg * SALT_PER_SODIUM) / 1000, 3),
-    // Only when there is some (Q73): absent means not known.
-    ...(caffeineMg !== null && caffeineMg > 0 ? { caffeineMg: round(caffeineMg, 1) } : {}),
+    // USDA's stated 0 too (Q80). Absent, so not known, where USDA has no value.
+    ...(caffeineMg === null ? {} : { caffeineMg: round(caffeineMg, 1) }),
   };
 }
 

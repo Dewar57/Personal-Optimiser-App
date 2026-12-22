@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { freshDb } from '../test/db.ts';
 import { energyDrink, energyDrinkEntry, fdcOats, incompleteDay, labelMilk, milkEntry, porridge, quickAdd } from '../test/foodFixtures.ts';
-import { backupFileName, exportBackup, parseBackup, restoreBackup, summarizeBackup } from './backup.ts';
+import { starter326 } from '../test/starterV10.ts';
+import starter from '../data/fdc-starter.json';
+import { backupFileName, createBackup, exportBackup, parseBackup, restoreBackup, summarizeBackup } from './backup.ts';
+import type { PoeDb } from './db.ts';
 import { DB_SCHEMA_VERSION } from './migrations.ts';
 import { createDayLogRepo } from './repos/dayLogRepo.ts';
 import { createExerciseRepo } from './repos/exerciseRepo.ts';
 import { createDraftRepo } from './repos/draftRepo.ts';
+import { createFoodRepo } from './repos/foodRepo.ts';
 import { createRoutineRepo } from './repos/routineRepo.ts';
 import { createSettingsRepo } from './repos/settingsRepo.ts';
 import { createWorkoutRepo } from './repos/workoutRepo.ts';
@@ -13,6 +17,7 @@ import type { Exercise, Routine, Workout } from './schema/strength.ts';
 import type { DayLog } from './schema/dayLog.ts';
 import { DEFAULT_FOOD_SETTINGS } from './schema/food.ts';
 import { DEFAULT_ENERGY_SETTINGS, DEFAULT_STRENGTH_SETTINGS } from './schema/settings.ts';
+import { seedStarterFoods, starterFoods, type FdcStarter } from './seed/foods.ts';
 import { ValidationError } from './validation.ts';
 
 const NOW = new Date('2026-12-09T08:30:00.000Z');
@@ -184,7 +189,8 @@ describe('JSON backup', () => {
     expect(await createExerciseRepo(target).all()).toEqual([]);
     expect(await createWorkoutRepo(target).all()).toEqual([]);
     expect(await createRoutineRepo(target).all()).toEqual([]);
-    expect(await target.foods.count()).toBe(0);
+    // Only the starter food stays (Q79).
+    expect(await target.foods.toArray()).toEqual([fdcOats]);
     expect(await target.foodEntries.count()).toBe(0);
     expect(await target.foodDays.count()).toBe(0);
     expect(await createSettingsRepo(target).getFood()).toEqual(DEFAULT_FOOD_SETTINGS);
@@ -192,6 +198,84 @@ describe('JSON backup', () => {
 
   it('names files backup-YYYY-MM-DD.json', () => {
     expect(backupFileName(NOW)).toBe('backup-2026-12-09.json');
+  });
+});
+
+describe('restore and the starter foods (Q79)', () => {
+  const load = (set: FdcStarter) => () => Promise.resolve(set);
+  const OLD_FOOD = 'fdc-172420';
+  const NEW_FOOD = 'fdc-169593';
+  /** A backup as the app before schema 11 wrote it, with the first 326 foods. */
+  async function oldBackup(change: (db: PoeDb) => Promise<void> = () => Promise.resolve()): Promise<string> {
+    const db = freshDb();
+    await seedStarterFoods(db, load(starter326));
+    await change(db);
+    const { deletedStarterFoods, ...backup } = await createBackup(db, NOW);
+    expect(deletedStarterFoods).toBeDefined();
+    return JSON.stringify({ ...backup, dbSchemaVersion: 10 });
+  }
+  const isDeleted = async (db: PoeDb, id: string) => (await db.syncMeta.get(['foods', id]))?.deleted;
+
+  it('seed 326, back up, seed 352, restore, seed again: all 352 are there', async () => {
+    const db = freshDb();
+    await seedStarterFoods(db, load(starter326));
+    const text = await exportBackup(db, NOW);
+    expect(await seedStarterFoods(db)).toBe(26);
+    await restoreBackup(db, parseBackup(text));
+    await seedStarterFoods(db);
+    expect(await db.foods.count()).toBe(352);
+    expect(await db.syncMeta.filter((m) => m.deleted).count()).toBe(0);
+  });
+
+  it('brings the foods of a backup from before schema 11 up to date', async () => {
+    for (const db of [freshDb(), freshDb()]) {
+      await restoreBackup(db, parseBackup(await oldBackup()));
+      expect(await seedStarterFoods(db)).toBe(26);
+      expect(await db.foods.orderBy('id').toArray()).toEqual([...starterFoods(starter)].sort((a, b) => (a.id < b.id ? -1 : 1)));
+    }
+  });
+
+  it('a food deleted before the restore stays deleted, unless the backup has it', async () => {
+    const text = await oldBackup();
+    const db = freshDb();
+    await seedStarterFoods(db);
+    await createFoodRepo(db).delete(NEW_FOOD);
+    await createFoodRepo(db).delete(OLD_FOOD);
+    await restoreBackup(db, parseBackup(text));
+    await seedStarterFoods(db);
+    expect(await db.foods.count()).toBe(351);
+    expect(await db.foods.get(NEW_FOOD)).toBeUndefined();
+    expect(await db.foods.get(OLD_FOOD)).toBeDefined();
+  });
+
+  it('a food deleted before the backup stays deleted, on this device and on a new one', async () => {
+    const source = freshDb();
+    await seedStarterFoods(source);
+    await createFoodRepo(source).delete(NEW_FOOD);
+    const text = await exportBackup(source, NOW);
+    const seededDb = freshDb();
+    await seedStarterFoods(seededDb);
+    for (const db of [source, seededDb, freshDb()]) {
+      await restoreBackup(db, parseBackup(text));
+      expect(await isDeleted(db, NEW_FOOD)).toBe(true);
+      expect(await seedStarterFoods(db)).toBe(0);
+      expect(await db.foods.count()).toBe(351);
+      // So the next backup lists it too.
+      expect(await exportBackup(db, NOW)).toBe(text);
+    }
+  });
+
+  it('still deletes own foods that the backup does not have', async () => {
+    const db = freshDb();
+    await db.foods.put(labelMilk);
+    await restoreBackup(db, parseBackup(await oldBackup()));
+    expect(await db.foods.get(labelMilk.id)).toBeUndefined();
+    expect(await isDeleted(db, labelMilk.id)).toBe(true);
+  });
+
+  it('rejects a list with a food that is not a starter food', async () => {
+    const text = (await exportBackup(freshDb(), NOW)).replace('"deletedStarterFoods": []', '"deletedStarterFoods": ["milk-1"]');
+    expect(() => parseBackup(text)).toThrow(/deletedStarterFoods/);
   });
 });
 
@@ -269,7 +353,7 @@ describe('JSON backup: version 3 files (M3c, M3s)', () => {
       tables: { dayLogs: days, settings, exercises: [bench], workouts: [workout], routines: [routine] },
     });
 
-  it.each([3, 4])('restores a file from schema %i, with empty food tables and default food settings', async (dbVersion) => {
+  it.each([3, 4])('restores a file from schema %i, without own foods or entries, and default food settings', async (dbVersion) => {
     const backup = parseBackup(v3(dbVersion));
     expect([backup.backupVersion, backup.dbSchemaVersion]).toEqual([4, DB_SCHEMA_VERSION]);
     expect(backup.exportedAt).toBe('2026-12-20T10:00:00.000Z');
@@ -277,7 +361,8 @@ describe('JSON backup: version 3 files (M3c, M3s)', () => {
     await restoreBackup(target, backup);
     expect(await createRoutineRepo(target).all()).toEqual([routine]);
     expect(await createWorkoutRepo(target).all()).toEqual([workout]);
-    expect(await target.foods.count()).toBe(0);
+    // Only the starter food stays (Q79).
+    expect(await target.foods.toArray()).toEqual([fdcOats]);
     expect(await target.foodEntries.count()).toBe(0);
     expect(await target.foodDays.count()).toBe(0);
     expect(await createSettingsRepo(target).getFood()).toEqual(DEFAULT_FOOD_SETTINGS);

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { DayLogSchema, DayLogV1Schema } from './dayLog.ts';
-import { FoodDaySchema, FoodEntrySchema, FoodSchema } from './food.ts';
+import { FoodDaySchema, FoodEntrySchema, FoodSchema, isStarterFoodId } from './food.ts';
 import { AnySettingsSchema, EnergySettingsSchema, HevyNamesSchema, StrengthSettingsSchema } from './settings.ts';
 import { ExerciseSchema, RoutineSchema, WorkoutSchema } from './strength.ts';
 
@@ -11,6 +11,7 @@ export const BACKUP_FORMAT = 'poe-backup';
  * still read. The workout draft is never backed up (M3c Q5).
  * Caffeine and alcohol per food (Dexie schema 6, D33) are optional fields, so
  * the format stays 4; `dbSchemaVersion` makes an older app refuse the file.
+ * The same goes for `deletedStarterFoods` (Dexie schema 11, M3d Q79).
  */
 export const BACKUP_VERSION = 4;
 
@@ -147,6 +148,11 @@ export const BackupSchema = z
       foodEntries: z.array(FoodEntrySchema),
       foodDays: z.array(FoodDaySchema),
     }),
+    /**
+     * USDA starter foods the owner deleted. Any other one that is not in
+     * `foods` came with a later app version. Absent before schema 11.
+     */
+    deletedStarterFoods: z.array(z.string().max(64).refine(isStarterFoodId, { error: 'not a starter food' })).optional(),
   })
   .superRefine(({ tables }, ctx) => {
     const issue = tableIssue(ctx);

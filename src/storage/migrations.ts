@@ -3,7 +3,9 @@
 import type { Transaction } from 'dexie';
 import { splitLegacyStrength } from './legacyStrength.ts';
 import type { DayLogV1 } from './schema/dayLog.ts';
+import type { Food } from './schema/food.ts';
 import { SYNC_STATE_ID, type OutboxItem, type SyncedTable, type SyncMeta, type SyncState } from './schema/sync.ts';
+import { upgradeLibrary } from './seed/foodsV11.ts';
 
 export interface SchemaStep {
   version: number;
@@ -134,10 +136,25 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
   {
     version: 10,
     // No table or index changes. A food may have up to 902 kcal per 100 g, was
-    // 900 (M3d commit 11a, Q71). An app at schema 9 skips lard, from sync or in a
-    // backup; the bump makes it pull the food again after the update.
+    // 900 (M3d commit 11a, Q71). An app at schema 9 skips lard from sync, and the
+    // bump makes it pull the food again after the update. A backup made at schema
+    // 10 it refuses as a whole.
     stores: {},
     // No data changes: every stored value is within the new limit.
+  },
+  {
+    version: 11,
+    // No table or index changes. USDA's stated 0 mg of caffeine and three clearer
+    // names in the starter foods already here, and the caffeine of the recipes
+    // made with them (M3d commit 11b, Q80, Q81). A value or name that the owner
+    // changed stays.
+    stores: {},
+    upgrade: async (tx) => {
+      const library = (await tx.table('foods').toArray()) as Food[];
+      const changed = upgradeLibrary(library).filter((food, i) => food !== library[i]);
+      // Sync meta and outbox stay as they are: see `foodsV11.ts`.
+      await tx.table('foods').bulkPut(changed);
+    },
   },
 ];
 

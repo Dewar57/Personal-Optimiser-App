@@ -277,13 +277,19 @@ function parseNutrients(form: FoodForm, base: FoodBase | null): Parsed {
   };
 }
 
+/** The values as entered are still those of `base`. */
+const hasBaseValues = (form: FoodForm, nutrients: Nutrients, base: FoodBase): boolean =>
+  form.basis === base.basis && sameRecord(nutrients, base.nutrients);
+
 /**
  * The kcal check in words, or null (plan §3; Q24, Q25 and Q28): a possible typo,
- * never an error, and it changes nothing.
+ * never an error, and it changes nothing. USDA's own values are no typo: its
+ * energy factors differ by food, so cocoa has 228 kcal, not 359 (Q83).
  */
 export function kcalWarning(form: FoodForm, base: FoodBase | null): string | null {
   const { nutrients } = parseNutrients(form, base);
   if (nutrients === null) return null;
+  if (base?.source === 'fdc' && hasBaseValues(form, nutrients, base)) return null;
   const check = checkLabelKcal(nutrients);
   if (!check.warn) return null;
   const sum = `${check.isLowerBound ? 'The values entered alone' : 'The values entered'} add up to about ${fmtInt(check.atwaterKcal)} kcal, not ${fmtInt(nutrients.kcal)}.`;
@@ -339,7 +345,7 @@ export function buildFood(id: string, form: FoodForm, base: FoodBase | null): Fo
     errors.push('Source: pick where the values come from.');
   } else if (base !== null && nutrients !== null && source === base.source && !['label', 'own'].includes(source)) {
     // Changed values are no longer the database's (rule 3, Q46).
-    if (form.basis !== base.basis || !sameRecord(nutrients, base.nutrients)) {
+    if (!hasBaseValues(form, nutrients, base)) {
       errors.push(`Source: these are no longer the values of ${FOOD_SOURCE_LABELS[source]}. Pick label or own estimate.`);
     }
   }

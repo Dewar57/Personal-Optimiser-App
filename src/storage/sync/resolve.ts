@@ -16,7 +16,7 @@ import type { Food } from '../schema/food.ts';
 import type { Exercise, Routine, Workout } from '../schema/strength.ts';
 import { SYNCED_TABLES, type SyncConflict, type SyncedTable } from '../schema/sync.ts';
 import { writeAs } from './capture.ts';
-import { checkRecord, sameRecord, syncedTable } from './records.ts';
+import { checkRecord, sameRecord, syncedTable, upgradeRecord } from './records.ts';
 
 export type ResolveResult = { ok: true } | { ok: false; message: string };
 
@@ -32,7 +32,9 @@ export async function keepVersion(db: PoeDb, id: string, side: 'local' | 'remote
     const conflict = await db.syncConflicts.get(id);
     if (conflict === undefined) return { ok: false, message: 'This conflict no longer exists.' };
     if (conflict.resolvedAt !== null) return { ok: true };
-    const chosen = conflict[side];
+    const version = conflict[side];
+    // Set aside by an older app, maybe: that alone is no difference.
+    const chosen = version === null ? null : upgradeRecord(conflict.table, version as object);
     const current = (await syncedTable(db, conflict.table).get(conflict.key)) ?? null;
     if (!sameRecord(current, chosen)) {
       const problem = await writeBack(db, tx, conflict, chosen, current);
