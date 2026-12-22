@@ -292,12 +292,12 @@ describe('foodRepo', () => {
       expect(await repo.saveRecipe(soup, fresh)).toEqual(saved);
     });
 
-    it('hides floating-point noise that would pass the bound of 900 kcal', async () => {
+    it('hides floating-point noise that would pass the bound of 902 kcal', async () => {
       const { db, repo } = await seeded();
-      await db.foods.put({ ...fdcOats, id: 'oil', nutrients: { kcal: 900, proteinG: 0, fatG: 100, carbsG: 0, fibreG: 0 } });
-      // Unrounded, this is 900.0000000000002.
-      const saved = await repo.saveRecipe(content({ ingredients: [g('oil', 0.1), g('oil', 0.7)], rawTotalG: null }), fresh);
-      expect(saved).toMatchObject({ nutrients: { kcal: 900, fatG: 100 }, recipe: { rawTotalG: 0.8 } });
+      await db.foods.put({ ...fdcOats, id: 'lard', nutrients: { kcal: 902, proteinG: 0, fatG: 100, carbsG: 0, fibreG: 0 } });
+      // Unrounded, this is 902.0000000000001.
+      const saved = await repo.saveRecipe(content({ ingredients: [g('lard', 0.1), g('lard', 0.7)], rawTotalG: null }), fresh);
+      expect(saved).toMatchObject({ nutrients: { kcal: 902, fatG: 100 }, recipe: { rawTotalG: 0.8 } });
     });
 
     it('stores a raw total only when it is known (Q27, Q52)', async () => {

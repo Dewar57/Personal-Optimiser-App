@@ -45,7 +45,7 @@ describe('schema history', () => {
     SCHEMA_STEPS.forEach((s, i) => {
       if (i > 0) expect(s.version).toBeGreaterThan(SCHEMA_STEPS[i - 1]?.version ?? 0);
     });
-    expect(DB_SCHEMA_VERSION).toBe(9);
+    expect(DB_SCHEMA_VERSION).toBe(10);
   });
 });
 
@@ -55,7 +55,7 @@ describe('migration: empty → current', () => {
   it('creates every table with its key', async () => {
     const db = track(new PoeDb(uniqueName()));
     await db.open();
-    expect(db.verno).toBe(9);
+    expect(db.verno).toBe(10);
     expect(db.tables.map((t) => t.name).sort()).toEqual([
       'dayLogs',
       'drafts',
@@ -616,6 +616,44 @@ describe('migration: v8 → v9 (raw total not known, quality of a density, M3d c
     expect(old).not.toHaveProperty('densityQuality');
     await db.foods.put(FoodSchema.parse({ ...old, densityQuality }));
     expect(await db.foods.get(labelMilk.id)).toEqual(labelMilk);
+  });
+});
+
+describe('migration: v9 → v10 (up to 902 kcal per 100 g, M3d commit 11a, Q71)', () => {
+  const V9_STEPS = SCHEMA_STEPS.filter((s) => s.version <= 9);
+  const foods = [energyDrink, fdcOats, labelMilk, porridge];
+
+  const upgraded = () =>
+    upgradeFrom(
+      uniqueName(),
+      V9_STEPS,
+      async (old) => {
+        await old.foods.bulkAdd(foods);
+        await old.foodEntries.bulkAdd([milkEntry, quickAdd]);
+      },
+      SCHEMA_STEPS,
+    );
+
+  it('keeps every stored record and its sync rows as they were', async () => {
+    const db = await upgraded();
+    expect(db.verno).toBe(DB_SCHEMA_VERSION);
+    expect(await db.foods.orderBy('id').toArray()).toEqual(foods);
+    expect(await db.foodEntries.orderBy('id').toArray()).toEqual([milkEntry, quickAdd]);
+    expect(await db.outbox.count()).toBe(foods.length + 2);
+    expect(await db.syncMeta.count()).toBe(foods.length + 2);
+  });
+
+  it('old foods still validate, and lard can be stored', async () => {
+    const db = await upgraded();
+    for (const food of await db.foods.toArray()) expect(FoodSchema.safeParse(food).success).toBe(true);
+    const lard = FoodSchema.parse({
+      ...fdcOats,
+      id: 'fdc-171401',
+      name: 'Sádlo vepřové',
+      nutrients: { kcal: 902, proteinG: 0, fatG: 100, carbsG: 0, fibreG: 0 },
+    });
+    await db.foods.put(lard);
+    expect(await db.foods.get(lard.id)).toEqual(lard);
   });
 });
 
