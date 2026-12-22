@@ -34,6 +34,28 @@ or arXiv. "Read" says how far each one was read.
 | Self-selected loads | Prompt for RIR on each set; people tend to pick light loads (~53 % 1RM) when left to choose | moderate (exploratory) | steele-2022-loads |
 | Valsalva caution | Exercise note for users reporting high blood pressure or heart disease: avoid long breath holds under heavy load; ask a doctor | low (conservative safety note) | narloch-1995 |
 | Recovery tips | Foam rolling after hard sessions may reduce soreness; attentional focus and inter-set stretching are optional cues only | low | pearcey-2015, macdonald-2014, schoenfeld-2018-focus, evangelista-2019, vanevery-2022 |
+| Training day or rest day (`training-day-v1`, M3g) | A day's type comes from the logged workouts, then a manual mark; a past day with neither counts as rest, `assumed`. Rules: *Conventions: training day* | convention | none |
+
+## Conventions: training day (`training-day-v1`, M3g)
+
+App rules, not findings, so each is a convention (level `unknown`,
+`README.md`). Plan: `docs/plans/2026-12-22-m3g.md` (§3). The first rule that
+fits decides.
+
+| Order | Rule | Result | Status |
+| --- | --- | --- | --- |
+| 1 | A workout is logged on that day | training, `measured`, source `workout-log`; a mark cannot undo it | App convention. Any logged workout counts, whatever its length or load. |
+| 2 | The day has a manual mark | as marked, `measured`, source `manual` | App convention (D33): for a planned session, and for climbing or running until M3f. |
+| 3 | The current day, with neither | not known (`missing`); the targets use the rest-day fat value, as before | App convention: the day is not over. |
+| 4 | A past day on or after the first logged workout, with neither | rest, `assumed`, source `default` | Owner decision (plan §11 Q1, Kuba 2026-12-22). A session nobody logged or marked is counted as rest. |
+| 5 | An earlier day, with neither | not known (`missing`) | App convention, as before. |
+
+- `measured` here means "logged or marked by Kuba", not a measured training
+  load. The rules say nothing about recovery or about how hard a day was.
+- What depends on it: the day-type fat values and so the carbohydrate
+  remainder, both conventions themselves (`nutrition.md`, *Fat floor* and
+  *Carbohydrate target*), and the training and rest averages. The TDEE does
+  not use it.
 
 ## Sources
 

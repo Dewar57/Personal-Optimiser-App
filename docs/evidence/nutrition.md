@@ -1,10 +1,11 @@
 # Evidence register: nutrition
 
 Sources for nutrition targets (`nutrition-targets-v6`, D13, D15), the energy
-engine, goal presets, the food log and planner (D24, D25), and the caffeine
-and supplement rules (D16, D17). Levels follow `README.md`. Citations were
+engine, goal presets, the food log and planner (D24, D25), the caffeine and
+supplement rules (D16, D17), body measurements and generic drinks (D33). Levels follow `README.md`. Citations were
 verified on 2026-12-16 against PubMed or Crossref, and the sources for the
-adaptive TDEE estimate (dejonge-2007 to seale-1997) on 2026-12-20. "Read"
+adaptive TDEE estimate (dejonge-2007 to seale-1997) on 2026-12-20, and the M3g
+sources (verweij-2013 to iba-cuba-libre) on 2026-12-22. "Read"
 says how far each one was read; unless stated, the abstract.
 
 ## Summary: what the app does with it
@@ -27,6 +28,7 @@ says how far each one was read; unless stated, the abstract.
 | Fibre | 14 g per 1000 kcal (≈ 28 g at 2,000 kcal); at or above EFSA's 25 g/day adequate intake from about 1,800 kcal; benefits greatest from 25–29 g/day | moderate | reynolds-2019, efsa-2010-fibre |
 | Hydration copy | About 3 % dehydration lowers reps and strength; the water target (35–45 ml/kg) stays low. Reference: EFSA adequate intake of total water (drinks plus food) 2.5 L/day for men, 2.0 L/day for women, at moderate activity and temperature; training and heat raise needs | low (per-kg target); moderate (EFSA reference) | kraft-2010, judelson-2007, efsa-2010-water |
 | Creatine (supplement log, D16) | Evidence tag only, no recommendation: with resistance training, creatine adds lean mass (≈ 1 kg, clearer in men) and upper-body strength; 3–5 g/day, optional loading at 0.3 g/kg/day for 5–7 days; safe in healthy adults | high (effect with RT); moderate (dosing, safety) | delpino-2022, lanhers-2017, kreider-2017 |
+| Creatine and body water (M3g) | One factual note: body weight can rise after starting creatine (just under 1 kg on average across trials of different lengths). In the first weeks part of the rise is water, and the rise is not body fat. Not everyone gains. Whether the extra water lasts beyond the first weeks is disputed. No claim about effect, no advice | moderate (weight rises; water rises in the first weeks); low (size and timing for one person) | pashayee-khamene-2024, deminice-2016, powers-2003, antonio-2021 |
 | Caffeine (D17) | Reference line: habitual intake up to 400 mg/day is of no safety concern for healthy non-pregnant adults (200 mg/day in pregnancy). Single doses up to 200 mg (≈ 3 mg/kg) are of no concern, also within 2 h before hard exercise; the performance range of 3–6 mg/kg goes above that single-dose level and can reach 400 mg on its own | high (400 mg/day and 200 mg single-dose references); moderate (performance dose) | efsa-2015-caffeine, guest-2021 |
 | Caffeine and sleep (D17, circadian) | About 100 mg taken close to bedtime can lengthen sleep latency and shorten sleep in some adults; supports showing bedtime residual from the half-life model. Using 100 mg as a residual threshold would be an extrapolation (EFSA describes a dose taken near bedtime, not a residual) | moderate (dose near bedtime); low (as a residual threshold) | efsa-2015-caffeine |
 | Glycaemic index | No GI rule in the food log or planner | low | ludwig-1999, reynolds-2019 |
@@ -35,6 +37,11 @@ says how far each one was read; unless stated, the abstract.
 | Food log: Atwater kcal check (M3d) | The editor warns when 4 × protein + 4 × carbohydrate + 9 × fat + 2 × fibre, plus 7 × alcohol when it is known (kcal per g, the factors of Reg. (EU) 1169/2011 Annex XIV; Q23), differs from the label kcal by more than 15 % of it and by more than 10 kcal per 100 g or ml (Q25). With protein, fat or carbohydrate not known, it warns only when the known ones exceed the label kcal by that much (Q24). Both limits are conventions; the warning never changes the label value | unknown (convention) | reg-1169-2011-annex-xiv |
 | Food log: quality of an entry and of a day (M3d) | Food quality by source (label `measured`; USDA FDC and NutriDatabáze `estimated`; own estimate, quick add and an unchecked Open Food Facts product `assumed`; a product ticked "checked against the label" `measured`; a recipe, computed from its ingredients, the weakest ingredient capped at `estimated`, never `measured`, Q13; a density has its own quality, which counts where values are converted with it, Q60). Entry quality is the lower of the food and the portion (`weighed` keeps it, `serving` caps at `estimated`, `guess` caps at `assumed`). The day total is capped at `estimated` (M2 Q3) | unknown (convention) | none (convention) |
 | Food log: day rules `food-intake-v1` (M3d) | A day with food entries counts as complete unless marked incomplete (Q3). An incomplete day and the current day (until it is over or marked complete, Q11) have intake missing, never a partial total. With both a manual value and food entries, the food total wins. Logged food stays an input (a `Reading`): it adds no evidence or confidence, and the TDEE keeps its own level (row *Adaptive TDEE estimate*) | unknown (convention) | none (convention); the TDEE row cites burrows-2019, seale-1997 for under-reported self-logged intake |
+| Body measurements: how to measure (M3g) | Waist halfway between the lowest rib and the top of the hip bone, standing relaxed, at the end of a normal breath out, tape level and snug but not pressing in; upper arm at its midpoint, hanging relaxed; thigh at its midpoint; calf at its widest. Two readings, their mean is shown. In the morning, before eating and before training. Forearm, chest and shoulders have no protocol that was read. Details per site: *Conventions: body measurements* | unknown (measuring protocol, convention); low (eating and training change the reading) | who-2011-waist, nhanes-anthropometry, agarwal-2009, freitas-2017, marchetti-2020 |
+| Body measurements: tape error (M3g) | A tape reading is off by an amount that can hide a month's change. Waist, same person measuring: 0.7 to 9.2 cm between studies. Men measuring their own legs on two days: a change had to exceed 2.1 to 7.4 cm, depending on the site, to be more than error. Two readings in a row agree better than readings on two days, so the difference the app shows is only part of the error. The app never calls a change real or not real | low (size of the error when a healthy adult self-measures) | verweij-2013, larsen-2025, gomezcabello-2012, carranza-leon-2016 |
+| Body measurements: how often (M3g) | Waist weekly; limbs, chest and shoulders every 2 to 4 weeks. No study that was read tests a frequency. Weekly waist gives more points for the chart; one week's change is not expected to stand out from the error | unknown (convention) | none for the frequency; verweij-2013, larsen-2025, cureton-1988 for the reasoning |
+| Body measurements: "measure again?" (M3g) | Shown when two readings differ by more than 1.0 cm (waist, chest, shoulders) or more than 0.5 cm (upper arm, forearm, thigh, calf). Never blocks saving. The 1 cm for the waist is the WHO expert consultation's rule; the other sites are app choices | unknown (convention) | who-2011-waist (waist only) |
+| Generic drinks (M3g) | Typical % vol and kcal per 100 ml of beer 10° and 12°, wine, spirits, cider and mixed drinks, all `assumed`; a label value replaces them. Values and sources: *Conventions: generic drinks* | low (how close a typical value is to the drink in the glass); unknown (mixed-drink recipes, convention) | olsovska-2019, eu-2008-ceske-pivo, usda-fdc-drinks, iba-cuba-libre |
 
 ## Conventions: legacy energy constants
 
@@ -79,6 +86,73 @@ Only the label tolerances and the Atwater factors have a source (ec-2012-toleran
 | Complete day | complete unless marked incomplete | Owner decision Q3, an app convention. |
 | Current day | intake missing until the day is over or marked complete | Owner decision Q11, an app convention. |
 | Food total over manual value | the food total wins when both exist | App convention (plan §4 rule 4). |
+
+## Conventions: body measurements (M3g)
+
+Plan: `docs/plans/2026-12-22-m3g.md` (§4.1). The app's rules are choices, so
+each is a convention (level `unknown`, `README.md`), also where a survey
+protocol describes the same step: a protocol says how to measure alike, it is
+not a finding.
+
+| Site or rule | Value | Status |
+| --- | --- | --- |
+| Waist | Halfway between the lowest rib and the top of the hip bone; feet together, arms at the sides, belly relaxed; end of a normal breath out; tape level | WHO protocol (who-2011-waist). NHANES measures at the top of the hip bone instead (nhanes-anthropometry). Different places give different values (agarwal-2009), so the place must stay the same. **Where the old `waistCm` values were measured is not known** (plan §11 Q10), so the chart marks where the method changed. |
+| Upper arm | Halfway between the bony tip of the shoulder and the tip of the elbow; arm hanging, not flexed | NHANES protocol (right arm there). |
+| Thigh | Halfway between the groin crease and the top of the kneecap; weight on the other leg, knee slightly bent | NHANES protocol, 2005 manual. |
+| Calf | The widest place; NHANES measures it sitting | NHANES protocol, 2005 manual. |
+| Forearm | The widest place below the elbow, arm relaxed | App convention: no protocol was read. |
+| Chest | At nipple height, arms down, end of a normal breath out | App convention: no protocol was read. |
+| Shoulders | The widest place over the shoulder muscles, arms down | App convention: no protocol was read. Hard to do alone; no error figure was found. |
+| Tape | Snug, not pressing into the skin; read to 0.1 cm | WHO and NHANES protocols. |
+| Left and right, two readings, their mean | as in the plan §11 Q4 | Owner decision. The mean of two readings within 1 cm is also WHO's rule for the waist. |
+| Time of day | Morning, before eating and training | Before eating: WHO's report repeats this advice for the waist and notes that no protocol it compared asks for it; a meal does change the reading, mostly a little (agarwal-2009). Before training: thigh and arm circumference are larger after a session, the thigh still at 75 minutes (freitas-2017, marchetti-2020). "After the toilet" is a convention without a source. |
+| Frequency | waist 7 days; limbs, chest and shoulders 14 to 28 days | App convention. Reasoning, not a finding: untrained people gained 7.9 % in upper-arm circumference in 16 weeks (cureton-1988), which on a 33 cm arm is about 0.7 cm in 4 weeks, less than the error in larsen-2025. A trained person's change is expected to be smaller. |
+| "Measure again?", waist, chest, shoulders | difference above 1.0 cm | For the waist, WHO's rule (within 1 cm: take the mean; above: measure both again). Used for chest and shoulders by analogy. |
+| "Measure again?", limbs | difference above 0.5 cm | App convention (plan §11 Q11, Kuba 2026-12-22): about the same share of a 35 to 60 cm limb as 1 cm is of a 90 cm waist. The ISAK manual was not available, so no rule of it is cited. |
+
+How often the question appears (own calculation, normally distributed errors):
+with a technical error of 0.5 cm, two readings differ by more than 1.0 cm in
+about 16 % of cases and by more than 0.5 cm in about 48 %; with 0.2 cm, in
+under 1 % and about 8 %. If the limb limit asks too often in daily use, raise
+it.
+
+## Conventions: generic drinks (M3g)
+
+Plan §4.2, Q8. All values are per 100 ml, quality `assumed`, source `own`.
+Alcohol in g is % vol × 0.789 (*Conventions: food log*). kJ to kcal by 4.184.
+Nothing here comes from NutriDatabáze.
+
+| Drink | % vol | Alcohol g | kcal | Carbohydrate g | Protein g | Source of the value |
+| --- | --- | --- | --- | --- | --- | --- |
+| Beer 10° (pale, výčepní) | 4.1 | 3.23 | 34 | 2.9 | 0.4 | olsovska-2019: mean of 24 Czech beers of 9.00–10.99 % original extract (144 kJ) |
+| Beer 12° (pale lager) | 4.9 | 3.87 | 42 | 3.5 | 0.5 | olsovska-2019: mean of 45 Czech beers of 11.00–12.99 % (175 kJ). **The group includes 11° beers**, so a 12° can be stronger |
+| Cider | 4.7 | 3.71 | 50 | 6.6 | 0.0 | olsovska-2019: mean of 26 ciders from Czech producers (208 kJ; range 161 to 254) |
+| White wine | 13.0 | 10.26 | 82 | 2.6 | 0.1 | usda-fdc-drinks, FDC 174837 |
+| Red wine | 13.4 | 10.57 | 85 | 2.6 | 0.1 | usda-fdc-drinks, FDC 173190 |
+| Spirits 40 % vol | 40 | 31.56 | 217 | 0 | 0 | % vol by definition; kcal from usda-fdc-drinks, FDC 174815. Not for liqueurs, which contain sugar |
+| Cuba Libre | 11.1 | 8.77 | 91 | 7.7 | 0.0 | Recipe iba-cuba-libre: 50 ml rum, 120 ml cola, 10 ml lime juice; nutrients of the parts from usda-fdc-drinks |
+| Gin and tonic | 10.7 | 8.44 | 84 | 6.7 | 0 | Recipe of usda-fdc-drinks (FDC 2710633): 2 fl oz gin (59 ml) and 5.5 fl oz tonic (163 ml); nutrients of the parts from the same source |
+
+- **Beer and cider, % vol:** the paper gives alcohol by weight (3.19, 3.84 and
+  3.67 g per 100 g). The % vol is converted with an assumed density of 1.00 to
+  1.01 g/ml, which gives 4.0–4.1, 4.9 and 4.7. The PGI specification
+  (eu-2008-ceske-pivo) allows 2.8–5.0 and 3.8–6.0 % vol, so both beers are
+  inside it.
+- **Wine:** US wines; no source for Czech or Moravian wine was read. A lighter
+  wine of 11.5 % vol has about 9.1 g per 100 ml.
+- **Mixed drinks:** the volumes of the parts are added up; ice, melting and
+  shrinking on mixing are ignored; the spirit is taken as 40 % vol. Rough
+  guesses, and the note on the food must say so. A bar or a home pour can be
+  far from the recipe.
+- **Aperol spritz: recipe yes, kcal no.** The IBA recipe is 90 ml prosecco,
+  60 ml Aperol and a "splash" of soda without a volume. No producer
+  declaration of Aperol's kcal was found, and food databases differ by a factor
+  of two (64 to 125 kcal per 100 ml). Such a drink would need the values from
+  Kuba's own bottle.
+- **Fat** is 0 g in the USDA wine and spirit entries and "negligible" in beer
+  (olsovska-2019); fibre, saturated fat, sugars and salt are left not known.
+- Check: the Atwater sum of every row is within 5 % of its kcal, so none
+  triggers the label check.
 
 ## Sources
 
@@ -356,6 +430,120 @@ Only the label tolerances and the Atwater factors have a source (ec-2012-toleran
 - Found: the energy value to be declared is calculated with these factors: carbohydrate (except polyols) 17 kJ/g – 4 kcal/g; polyols 10 kJ/g – 2.4 kcal/g; protein 17 kJ/g – 4 kcal/g; fat 37 kJ/g – 9 kcal/g; salatrims 25 – 6; alcohol (ethanol) 29 – 7; organic acid 13 – 3; fibre 8 kJ/g – 2 kcal/g; erythritol 0.
 - Supports: `atwaterKcal` factors 4 protein, 4 carbohydrate, 9 fat, 2 fibre, 7 alcohol (ethanol) when it is known. Limit: the app's sum leaves out polyols, organic acids and salatrims, and alcohol or fibre that is not known, so the check can differ from a label for products that contain them (sugar-free sweets, drinks whose alcohol is not entered); the editor should word the warning as a possible typo, not as an error.
 - Level: unknown (the factors are a legal convention for declaring energy, not evidence about physiology). Read: Annex XIV in full (the annex page and Article 31, which refers to it).
+
+### verweij-2013
+- Verweij LM, Terwee CB, Proper KI, Hulshof CT, van Mechelen W. Measurement error of waist circumference: gaps in knowledge. *Public Health Nutr* 2013;16(2):281-8. doi:10.1017/S1368980012002741. PMID 22626254.
+- Type: Review of reproducibility studies (PubMed 1975 to February 2011).
+- Found: The measurement error of the waist ran from 0.7 to 9.2 cm with the same observer and from 1.4 to 15 cm between observers. The studies were rated fair or poor. The authors conclude that a clinically relevant change is hard to tell from error in one person, and advise one protocol, training and repeated measurements.
+- Supports: the tape-error row; two readings; never calling a small change real.
+- Level: low for the size of Kuba's own error (wide range, weak studies, mostly trained observers). Read: abstract, and the results and Table 1 of the full text.
+
+### larsen-2025
+- Larsen GS, Jensen S, Von Heymann A, Rafn BS. Self-measured leg circumference for the detection of lymphedema among men with prostate cancer: a reliability study. *Acta Oncol* 2025;64:326-330. doi:10.2340/1651-226X.2025.42249. PMID 40013604.
+- Type: Reliability study, 43 men (median age 69), each measuring his own legs in hospital and at home one or two days later (39 with both); sitting, time of day not fixed.
+- Found: Standard error of measurement 0.8 to 2.7 cm and minimal detectable change 2.1 to 7.4 cm, by site; best 10 cm above and below the knee. Self-measurement agreed well with a physiotherapist (ICC ≥ 0.91).
+- Supports: the only self-measured limb error in cm that was found; the difference between two readings in a row understates the error between days.
+- Level: low (older patients, no fixed time of day, leg only). Read: full text.
+
+### gomezcabello-2012
+- Gómez-Cabello A, Vicente-Rodríguez G, Albers U, et al. Harmonization process and reliability assessment of anthropometric measurements in the elderly EXERNET multi-centre study. *PLoS One* 2012;7(7):e41752. doi:10.1371/journal.pone.0041752. PMID 22860013.
+- Type: Reliability study, 98 older adults, trained observers, three measurements by the same observer.
+- Found: Technical error of the waist 0.16 to 1.01 cm with the same observer; 3.09 cm between observers.
+- Supports: the range of technical errors used in the "measure again?" calculation.
+- Level: low (older adults, trained observers). Read: abstract, methods and Table 2 of the full text.
+
+### carranza-leon-2016
+- Carranza Leon BG, Jensen MD, Hartman JJ, Jensen TB. Self-Measured vs Professionally Measured Waist Circumference. *Ann Fam Med* 2016;14(3):262-6. doi:10.1370/afm.1896. PMID 27184997.
+- Type: Agreement study, 585 women and 165 men, self-measurement from picture instructions.
+- Found: In men, self-measured minus professional waist was −0.2 cm on average with an SD of 3.6 cm: right on average, off by several cm for many individuals.
+- Supports: written how-to texts are not enough for an exact absolute value; the app shows change since the first measurement.
+- Level: low. Read: abstract and Table 2 of the full text.
+
+### who-2011-waist
+- World Health Organization. *Waist circumference and waist–hip ratio: report of a WHO expert consultation, Geneva, 8–11 December 2008.* Geneva: WHO; 2011. ISBN 978 92 4 150149 1. https://iris.who.int/handle/10665/44583 (fetched 2026-12-22).
+- Type: Expert consultation report.
+- Found (sections 2.1 to 2.5): Measure halfway between the lowest palpable rib and the top of the iliac crest, relaxed, at the end of a normal expiration, tape snug and parallel to the floor. Take two measurements; within 1 cm, use the mean; more than 1 cm apart, repeat both. Food, water and gas change the reading; measuring fasted is suggested (citing Gibson 1990), but none of the compared protocols asks for it.
+- Supports: the waist protocol and the 1.0 cm limit. The limit is an expert rule for waist and hip, not derived from data in the report.
+- Level: unknown (a measuring protocol). Read: chapter 2 of the full text.
+
+### nhanes-anthropometry
+- US National Center for Health Statistics. *NHANES Anthropometry Procedures Manual*, May 2021 (upper arm, waist: sections 3.4.6 to 3.4.8), https://wwwn.cdc.gov/nchs/data/nhanes/public/2021/manuals/2021-Anthropometry-Procedures-Manual-508.pdf ; *Anthropometry and Physical Activity Monitor Procedures Manual*, 2005 (thigh, calf: sections 3.3.1.3, 3.3.1.4 and 3.3.1.8), https://wwwn.cdc.gov/nchs/data/nhanes/public/2005/manuals/BM.pdf (both fetched 2026-12-22).
+- Type: Survey protocol for trained examiners.
+- Found: Arm at the midpoint, hanging relaxed, because flexing gives a wrong value; mid-thigh with the weight on the other leg; largest calf circumference, sitting; tape snug without compressing the skin; read to 0.1 cm. The waist is measured at the top of the iliac crest, unlike WHO. No forearm, chest or shoulder circumference in these sections.
+- Supports: the landmarks of upper arm, thigh and calf.
+- Level: unknown (a measuring protocol). Read: the named sections.
+
+### agarwal-2009
+- Agarwal SK, Misra A, Aggarwal P, et al. Waist circumference measurement by site, posture, respiratory phase, and meal time: implications for methodology. *Obesity (Silver Spring)* 2009;17(5):1056-61. doi:10.1038/oby.2008.635. PMID 19165166.
+- Type: Cross-sectional comparison of 11 ways to measure the waist, 123 healthy adults in India.
+- Found: Site, posture, breathing and time since the last meal gave statistically different but mostly small differences; the authors ask for all four to be standardized.
+- Supports: same place, same breathing phase, before eating.
+- Level: low (one study; the abstract gives no size in cm). Read: abstract.
+
+### freitas-2017, marchetti-2020
+- Freitas EDS, Poole C, Miller RM, et al. Time Course Change in Muscle Swelling: High-Intensity vs. Blood Flow Restriction Exercise. *Int J Sports Med* 2017;38(13):1009-1016. doi:10.1055/s-0043-118342. PMID 28965344.
+- Marchetti PH, Cook K, Neely RC, et al. Seated row and biceps curl exercises present similar acute responses on muscle thickness, arm circumference, and peak force for elbow flexors after a resistance training session in recreationally-trained subjects. *J Sports Med Phys Fitness* 2020;60(11):1415-1422. doi:10.23736/S0022-4707.20.10996-4. PMID 32586082.
+- Type: Small crossover studies: 10 young men (Freitas); 14 resistance-trained men (Marchetti).
+- Found: Thigh circumference was larger than at rest 15 and 75 minutes after heavy leg exercise; arm circumference rose after rows and curls.
+- Supports: measure before training.
+- Level: low (small, indirect; the abstracts give no size in cm). Read: abstract.
+
+### cureton-1988
+- Cureton KJ, Collins MA, Hill DW, McElhannon FM Jr. Muscle hypertrophy in men and women. *Med Sci Sports Exerc* 1988;20(4):338-44. doi:10.1249/00005768-198808000-00003. PMID 3173042.
+- Type: Controlled trial, 7 men and 8 women who trained and 7 controls, 16 weeks.
+- Found: Upper-arm circumference rose by 7.9 % in both sexes; thigh circumference did not change significantly (1.7 and 2.3 %).
+- Supports: only the reasoning behind measuring limbs every 2 to 4 weeks.
+- Level: low (very small). Read: abstract.
+
+### pashayee-khamene-2024
+- Pashayee-Khamene F, Heidari Z, Asbaghi O, et al. Creatine supplementation protocols with or without training interventions on body composition: a GRADE-assessed systematic review and dose-response meta-analysis. *J Int Soc Sports Nutr* 2024;21(1):2380058. doi:10.1080/15502783.2024.2380058. PMID 39042054.
+- Type: Meta-analysis of 143 randomized trials.
+- Found: Creatine raised body mass by 0.86 kg (95 % CI 0.76–0.96) and fat-free mass by 0.82 kg (0.57–1.06), and lowered body-fat percentage by 0.28 points. Fat-free mass includes water.
+- Supports: "just under 1 kg on average" and "not body fat" in the creatine note.
+- Level: moderate for the note (mixed populations, doses and durations; not specific to the first weeks). Read: abstract.
+
+### deminice-2016, powers-2003
+- Deminice R, Rosa FT, Pfrimer K, et al. Creatine Supplementation Increases Total Body Water in Soccer Players: a Deuterium Oxide Dilution Study. *Int J Sports Med* 2016;37(2):149-53. doi:10.1055/s-0035-1559690. PMID 26509366.
+- Powers ME, Arnold BL, Weltman AL, et al. Creatine Supplementation Increases Total Body Water Without Altering Fluid Distribution. *J Athl Train* 2003;38(1):44-50. PMID 12937471.
+- Type: Placebo-controlled trials with isotope dilution: 13 young soccer players, 0.3 g/kg/day for 7 days (Deminice); 32 resistance-trained men and women, 25 g/day for 7 days, then 5 g/day for 21 days (Powers).
+- Found: Deminice: body water +2.3 L (SD 1.0) and weight +1.0 kg (SD 0.4) after 7 days. Powers: body water +1.4 L after 7 days and +2.0 L after 28 days (placebo about +0.9 L); weight +0.75 kg after 7 days (not significant), significant after 28 days; 4 people in the creatine group did not gain weight.
+- Supports: body water rises in the first weeks. Both used a loading dose; without one, the rise may come more slowly (not checked here).
+- Level: moderate (two consistent small trials with a good method). Read: abstract (Deminice); abstract, results and discussion (Powers).
+
+### antonio-2021
+- Antonio J, Candow DG, Forbes SC, et al. Common questions and misconceptions about creatine supplementation: what does the scientific evidence really show? *J Int Soc Sports Nutr* 2021;18(1):13. doi:10.1186/s12970-021-00412-w. PMID 33557850.
+- Type: Narrative expert review.
+- Found: Water retention in the first days is the most common side effect; several training studies of 5 to 10 weeks found no rise in body water relative to muscle mass. The loading phase typically adds 1 to 3 kg, mostly water.
+- Supports: the limit "in the first weeks" and "disputed" for later. The app uses the meta-analysis mean, not the 1 to 3 kg.
+- Level: low (narrative, no systematic search). Read: abstract and the water-retention section of the full text.
+
+### olsovska-2019
+- Olšovská J, Štěrba K, Vrzal T, Čejka P. Nutritional composition and energy value of different types of beer and cider. *Kvasny Prum* 2019;65(1):32-37. doi:10.18832/kp2019.65.32.
+- Type: Laboratory analysis of 172 beers and ciders from Czech producers (Research Institute of Brewing and Malting, Prague).
+- Found (Table 1, means): 9.00–10.99 % original extract: 144 kJ, 2.92 g carbohydrate and 0.38 g protein per 100 ml, 3.19 g alcohol per 100 g (range 2.87–3.50). 11.00–12.99 %: 175 kJ, 3.52 g, 0.48 g, 3.84 g (3.26–4.32). Cider: 208 kJ, 6.55 g, 0.04 g, 3.67 g (the printed maximum 0.36 is a misprint).
+- Supports: the generic beers and the cider.
+- Level: moderate for these Czech beers as a group; low for one glass. Read: full text; Table 1 is a picture and was read from the page image.
+
+### eu-2008-ceske-pivo
+- Publication of an application pursuant to Article 6(2) of Council Regulation (EC) No 510/2006, 'České pivo'. *OJ* C 16, 23.1.2008, p. 14-22 (CELEX 52008XC0123(03)).
+- Type: Product specification of a protected geographical indication.
+- Found (4.2): Pale lager 11.00–12.99 % original extract, 3.8–6.0 % vol; pale draught (výčepní) 8.00–10.99 %, 2.8–5.0 % vol.
+- Supports: a plausibility check of the two beers, not their values.
+- Level: unknown (a specification). Read: section 4.2, in the copy published by the UK government.
+
+### usda-fdc-drinks
+- U.S. Department of Agriculture, Agricultural Research Service. *FoodData Central*, https://fdc.nal.usda.gov (public domain, CC0). SR Legacy, April 2018 (the file used for the starter foods): 174837 white table wine, 173190 red table wine, 174815 spirits 80 proof, 171869 tonic water, 168156 lime juice. FNDDS survey foods, release 2024-10-31 (downloaded 2026-12-22): 2710541 cola, 2710633 gin and tonic with its ingredient list.
+- Type: Food composition database.
+- Found: per 100 g; converted to 100 ml with the database's own weight of 1 fl oz (29.57 ml): wine 29.4 g, spirits 27.8 g, cola 31.0 g, tonic 30.5 g. US 80 proof is 40 % vol.
+- Supports: wine and spirits, and the parts of the mixed drinks.
+- Level: low (US products, typical values). Read: the named records in the downloaded files.
+
+### iba-cuba-libre
+- International Bartenders Association. *Cuba Libre*, https://iba-world.com/iba-cocktail/cuba-libre/ ; *Spritz*, https://iba-world.com/iba-cocktail/spritz/ (both fetched 2026-12-22).
+- Type: Trade association recipe.
+- Found: Cuba Libre: 50 ml white rum, 120 ml cola, 10 ml lime juice. Spritz: 90 ml prosecco, 60 ml Aperol, a splash of soda.
+- Supports: the volumes of the mixed drinks.
+- Level: unknown (a recipe is a convention). Read: the recipes.
 
 ### Verified but not read
 - Hall KD, Chow CC. Why is the 3500 kcal per pound weight loss rule wrong? *Int J Obes (Lond)* 2013;37(12):1614. doi:10.1038/ijo.2013.112. PMID 23774459. A letter with no abstract.
