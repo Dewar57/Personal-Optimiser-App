@@ -1,31 +1,37 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
 import { loadDecoder } from './decoder.ts';
 import { BOX, photoPixels, VIEW_ASPECT, videoBox } from './frame.ts';
 
 /** Pause between two reads, so the phone stays cool. */
 const READ_EVERY_MS = 100;
 
-/** Why there is no camera view. A photo needs the decoder too. */
-type Problem = { text: string; canUsePhoto: boolean };
-
 const pause = (ms: number) =>
   new Promise((resolve) => {
     setTimeout(resolve, ms);
   });
 
-function cameraProblem(error: unknown): Problem {
+/** Why there is no camera view. */
+function cameraProblem(error: unknown): string {
   const name = error instanceof DOMException ? error.name : '';
   let text = 'The camera could not be started.';
   if (name === 'NotAllowedError') text = 'No access to the camera. You can allow it in the browser or phone settings.';
   if (name === 'NotFoundError') text = 'No camera found.';
-  return { text, canUsePhoto: true };
+  return text;
 }
 
-const DECODER_PROBLEM: Problem = { text: 'The scanner could not be loaded.', canUsePhoto: false };
+const DECODER_PROBLEM = 'The scanner could not be loaded.';
+
+function onVisibility(changed: () => void) {
+  document.addEventListener('visibilitychange', changed);
+  return () => {
+    document.removeEventListener('visibilitychange', changed);
+  };
+}
+const isPageVisible = () => document.visibilityState === 'visible';
 
 interface ViewProps {
   onCode: (code: string) => void;
-  onProblem: (problem: Problem) => void;
+  onProblem: (problem: string) => void;
 }
 
 /** The camera is on while this is on the screen, until the first barcode. */
@@ -60,7 +66,7 @@ function CameraView({ onCode, onProblem }: ViewProps) {
         track.addEventListener(
           'ended',
           () => {
-            fail({ text: 'The camera stopped.', canUsePhoto: true });
+            fail('The camera stopped.');
           },
           { signal },
         );
@@ -140,7 +146,12 @@ function PhotoField({ onCode }: { onCode: (code: string) => void }) {
     setStatus('Reading the photo…');
     try {
       const image = await photoPixels(file);
-      const code = await (await loadDecoder())(image);
+      const decode = await loadDecoder().catch(() => null);
+      if (decode === null) {
+        setStatus(`${DECODER_PROBLEM} Pick the photo again, or type the number.`);
+        return;
+      }
+      const code = await decode(image);
       if (code !== null) {
         onCode(code);
         return;
@@ -171,24 +182,33 @@ function PhotoField({ onCode }: { onCode: (code: string) => void }) {
   );
 }
 
-/** The camera view; without a camera, a photo from a file input (M3d plan §6). */
+/**
+ * The camera view and a photo from a file input (M3d plan §6, Q85). The camera
+ * is off while the page is hidden.
+ */
 export function ScanCamera({ onCode }: { onCode: (code: string) => void }) {
-  const [problem, setProblem] = useState<Problem | null>(null);
-  if (problem === null) return <CameraView onCode={onCode} onProblem={setProblem} />;
+  const [problem, setProblem] = useState<string | null>(null);
+  const isVisible = useSyncExternalStore(onVisibility, isPageVisible);
   return (
     <>
-      <p role="alert">{problem.text}</p>
-      <p>
-        <button
-          type="button"
-          onClick={() => {
-            setProblem(null);
-          }}
-        >
-          Try again
-        </button>
-      </p>
-      {problem.canUsePhoto && <PhotoField onCode={onCode} />}
+      {problem === null ? (
+        isVisible && <CameraView onCode={onCode} onProblem={setProblem} />
+      ) : (
+        <>
+          <p role="alert">{problem}</p>
+          <p>
+            <button
+              type="button"
+              onClick={() => {
+                setProblem(null);
+              }}
+            >
+              Try again
+            </button>
+          </p>
+        </>
+      )}
+      <PhotoField onCode={onCode} />
     </>
   );
 }

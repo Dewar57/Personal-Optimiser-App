@@ -31,19 +31,30 @@ async function nativeDecoder(): Promise<Decode | null> {
   }
 }
 
-async function wasmDecoder(): Promise<Decode> {
-  const { prepareZXingModule, purgeZXingModule, readBarcodes } = await import('zxing-wasm/reader');
-  try {
-    await prepareZXingModule({ overrides: { locateFile: () => wasmUrl }, fireImmediately: true });
-  } catch (error) {
-    // It keeps the failed load otherwise, and trying again could not work.
-    purgeZXingModule();
-    throw error;
-  }
+async function loadWasm(): Promise<Decode> {
+  const { prepareZXingModule, readBarcodes } = await import('zxing-wasm/reader');
+  await prepareZXingModule({
+    overrides: { locateFile: () => wasmUrl },
+    // Always a new load: it would give a failed one again. Never
+    // `purgeZXingModule`: that brings back its default, a CDN.
+    equalityFn: () => false,
+    fireImmediately: true,
+  });
   return async (image) => {
     const results = await readBarcodes(image, { formats: ['EAN13', 'EAN8', 'UPCA'], tryInvert: false });
     return results.map((r) => r.text).find(isValidEan) ?? null;
   };
+}
+
+let wasm: Promise<Decode> | null = null;
+
+/** One load for the camera and the photo; after a failed one, the next call loads again. */
+function wasmDecoder(): Promise<Decode> {
+  wasm ??= loadWasm().catch((error: unknown) => {
+    wasm = null;
+    throw error;
+  });
+  return wasm;
 }
 
 /** Fails when the wasm cannot be loaded. */

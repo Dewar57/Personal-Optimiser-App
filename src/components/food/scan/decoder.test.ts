@@ -12,6 +12,7 @@ vi.mock('zxing-wasm/reader/zxing_reader.wasm?url', async () => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 const blank = { data: new Uint8ClampedArray(300 * 100 * 4).fill(255), width: 300, height: 100, colorSpace: 'srgb' } as ImageData;
@@ -41,6 +42,54 @@ describe('zxing-wasm', () => {
   it('gives no code whose check digit is wrong', async () => {
     const decode = await loadDecoder();
     expect(await decode(ean13Image('8590000000016'))).toBeNull();
+  });
+});
+
+describe('loading the wasm', () => {
+  it('comes only from our own build, also when a load fails while the photo waits for one', async () => {
+    vi.resetModules();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const fresh = await import('./decoder.ts');
+    const realFetch = globalThis.fetch;
+    const outside: string[] = [];
+    let failFirst: (error: Error) => void = () => undefined;
+    const first = new Promise<Response>((_, reject) => {
+      failFirst = reject;
+    });
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let state: 'waiting' | 'failing' | 'online' = 'waiting';
+    const fetchFn = vi.fn<typeof fetch>(async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (!url.startsWith('data:')) outside.push(url);
+      if (fetchFn.mock.calls.length === 1) return first;
+      // zxing-wasm asks once more before a load fails.
+      if (state === 'failing') throw new Error('offline');
+      if (state === 'waiting') await held;
+      return realFetch(input, init);
+    });
+    vi.stubGlobal('fetch', fetchFn);
+
+    const camera = fresh.loadDecoder();
+    camera.catch(() => undefined);
+    await vi.waitFor(() => {
+      expect(fetchFn).toHaveBeenCalledTimes(1);
+    });
+    const photo = fresh.loadDecoder().then((decode) => decode(ean13Image(OFF_EAN)));
+    photo.catch(() => undefined);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    state = 'failing';
+    failFirst(new Error('offline'));
+    await expect(camera).rejects.toThrow();
+    state = 'online';
+    release();
+    await photo.catch(() => undefined);
+
+    // "Try again".
+    expect(await (await fresh.loadDecoder())(ean13Image(OFF_EAN))).toBe(OFF_EAN);
+    expect(outside).toEqual([]);
   });
 });
 
