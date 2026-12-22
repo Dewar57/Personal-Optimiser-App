@@ -8,8 +8,8 @@ import { sameRecord } from './sync/records.ts';
 import { toIssues } from './validation.ts';
 
 /**
- * Six decimals: hides floating-point noise, so that a recipe of oil alone is
- * not 900.0000000000002 kcal per 100 g, which the food schema would refuse.
+ * Six decimals: hides floating-point noise, so that a recipe of lard alone is
+ * not 902.0000000000001 kcal per 100 g, which the food schema would refuse.
  */
 const withoutNoise = (value: number): number => Number(value.toFixed(6));
 

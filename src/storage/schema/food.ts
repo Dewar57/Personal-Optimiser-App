@@ -76,7 +76,8 @@ const caffeinePer100 = boundedNumber(0, 10_000, 'mg per 100').nullable();
  * which means not known, like `null`; 0 is a stated zero.
  */
 export const NutrientsSchema = z.strictObject({
-  kcal: boundedNumber(0, 900, 'kcal per 100'),
+  /** The most is USDA's value for lard, pure fat (Q71): a typo guard, not a cited figure. */
+  kcal: boundedNumber(0, 902, 'kcal per 100'),
   proteinG: per100,
   fatG: per100,
   carbsG: per100,

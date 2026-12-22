@@ -14,9 +14,9 @@ const ids = starterFoods(small).map((f) => f.id);
 const [first = '', second = ''] = ids;
 
 describe('USDA starter set', () => {
-  it('has about 300 valid foods with unique ids and names', () => {
-    expect(SET.length).toBeGreaterThanOrEqual(280);
-    expect(SET.length).toBeLessThanOrEqual(350);
+  it('has about 350 valid foods with unique ids and names', () => {
+    expect(SET.length).toBeGreaterThanOrEqual(330);
+    expect(SET.length).toBeLessThanOrEqual(370);
     expect(SET.every((f) => FoodSchema.safeParse(f).success)).toBe(true);
     expect(new Set(SET.map((f) => f.id)).size).toBe(SET.length);
     expect(new Set(SET.map((f) => searchWords(f.name).join(' '))).size).toBe(SET.length);
@@ -37,6 +37,17 @@ describe('USDA starter set', () => {
       nameEn: 'Lentils, raw',
       nutrients: { kcal: 352, proteinG: 24.63, fatG: 1.06, carbsG: 52.65, fibreG: 10.7, saltG: 0.015 },
     });
+  });
+
+  it('has lard at 902 kcal, sugar, honey, cocoa and spices (Q70, Q71)', () => {
+    expect(SET.find((f) => f.id === 'fdc-171401')).toMatchObject({ name: 'Sádlo vepřové', nutrients: { kcal: 902, fatG: 100 } });
+    const names = SET.map((f) => f.name);
+    expect(names).toEqual(expect.arrayContaining(['Cukr krystal', 'Med', 'Kakao, neslazené', 'Sůl', 'Pepř černý', 'Mák']));
+  });
+
+  it('has caffeine only where USDA lists some: cocoa (Q73)', () => {
+    const withCaffeine = SET.filter((f) => 'caffeineMg' in f.nutrients);
+    expect(withCaffeine.map((f) => [f.id, f.nutrients.caffeineMg])).toEqual([['fdc-169593', 230]]);
   });
 
   it('leaves out bread and common dairy (Q69)', () => {
