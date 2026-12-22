@@ -1,4 +1,6 @@
-import type { FoodSource } from '../../storage/schema/food.ts';
+import type { Food, FoodSource } from '../../storage/schema/food.ts';
+import { BASIS_UNIT } from '../../types/food.ts';
+import { fmtInt } from '../energy/format.ts';
 
 /** An amount of food with at most one decimal, e.g. "37.5". */
 export const fmtAmount = (amount: number): string => amount.toLocaleString('en', { maximumFractionDigits: 1 });
@@ -15,6 +17,10 @@ export const FOOD_SOURCE_LABELS: Readonly<Record<FoodSource, string>> = {
   off: 'Open Food Facts',
   recipe: 'own recipe',
 };
+
+/** The line under a food's name where one is picked: brand, energy, quality. */
+export const foodSummary = (f: Food): string =>
+  [...(f.brand ? [f.brand] : []), `${fmtInt(f.nutrients.kcal)} kcal per 100 ${BASIS_UNIT[f.basis]}`, f.quality].join(' · ');
 
 /** Stands for "no meal picked" in an address that goes on after the meal. */
 export const NO_MEAL = '-';

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { navigate, navigateReplacing, useHashSubPath } from '../../app/useHashRoute.ts';
 import { buildFoodDayView } from '../../adapters/food/day-view.ts';
 import { useDayLogs, useEnergySettings, useFoodLog, useFoodSettings } from '../../hooks/useStore.ts';
@@ -21,6 +21,8 @@ import { NewQuickAdd } from './QuickAdd.tsx';
 import { RecipeEditor } from './RecipeEditor.tsx';
 import { newRecipeDraft, withIngredient, type RecipeDraft } from './recipeEditorModel.ts';
 
+const ScanFood = lazy(() => import('./scan/ScanFood.tsx').then((m) => ({ default: m.ScanFood })));
+
 interface Props {
   db?: PoeDb;
   now?: Date;
@@ -32,7 +34,7 @@ interface Props {
 
 const randomId = () => crypto.randomUUID();
 
-/** The Food tab (M3d plan §1): the day view, the add screen, the amount picker, the quick add, the copy screen, the library and the food and recipe editors; the other views come with their commits. */
+/** The Food tab (M3d plan §1): the day view, the add screen, the scanner, the amount picker, the quick add, the copy screen, the library and the food and recipe editors; the other views come with their commits. */
 export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTimeZone(), newId = randomId, seed = seedStarterFoods }: Props) {
   const today = localDate(now, timeZone);
   useEffect(() => {
@@ -87,6 +89,26 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
           time={time}
           picked={mealFrom(id)}
         />
+      </section>
+    );
+  }
+  if (view === 'scan') {
+    const meal = mealFrom(id);
+    const mealPath = meal === null ? '' : `/${meal}`;
+    return (
+      <section className="food">
+        <h2>Food</h2>
+        <Suspense fallback={<p>Loading…</p>}>
+          <ScanFood
+            db={db}
+            today={today}
+            newId={newId}
+            back={{ href: `#/food/add${mealPath}`, label: 'Back to Add food' }}
+            onFood={(foodId) => {
+              navigateReplacing(`#/food/amount/${foodId}${mealPath}`);
+            }}
+          />
+        </Suspense>
       </section>
     );
   }
