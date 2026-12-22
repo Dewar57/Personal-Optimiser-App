@@ -145,3 +145,6 @@ export const incompleteDay: FoodDay = { date: '2026-12-19', status: 'incomplete'
 
 /** An empty food log: the energy view then uses the day logs' own intake. */
 export const NO_FOOD: { entries: FoodEntry[]; days: FoodDay[] } = { entries: [], days: [] };
+
+/** For `<FoodScreen seed>`: keeps the starter foods out of a test's library. */
+export const noSeed = (): Promise<void> => Promise.resolve();

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { toFood } from '../../adapters/food/nutriDatabaze.ts';
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { freshDb } from '../../test/db.ts';
-import { fdcOats, labelMilk, milkEntry, porridge } from '../../test/foodFixtures.ts';
+import { fdcOats, labelMilk, milkEntry, noSeed, porridge } from '../../test/foodFixtures.ts';
 import { ndbFood } from '../../test/nutriDatabazeFixture.ts';
 import { FoodScreen } from './FoodScreen.tsx';
 
@@ -23,7 +23,7 @@ async function setup({ foods = [fdcOats, labelMilk, porridge], entries = [milkEn
   await db.foods.bulkPut(foods);
   await db.foodEntries.bulkPut(entries);
   const user = userEvent.setup();
-  render(<FoodScreen db={db} now={NOW} timeZone={TZ} newId={() => 'new-1'} />);
+  render(<FoodScreen seed={noSeed} db={db} now={NOW} timeZone={TZ} newId={() => 'new-1'} />);
   await screen.findByRole('heading', { name: 'Totals' });
   return { db, user };
 }
@@ -46,6 +46,22 @@ describe('food library', () => {
     expect(rows()[0]?.textContent).toContain('47 kcal per 100 ml · label, measured');
     expect(rows()[2]?.textContent).toContain('USDA FoodData Central, estimated');
     expect(screen.getByRole('link', { name: 'Ovesná kaše' }).getAttribute('href')).toBe('#/food/recipe/recipe-porridge');
+  });
+
+  it('adds the USDA starter foods on the first visit and cites the source', async () => {
+    const db = freshDb();
+    const user = userEvent.setup();
+    render(<FoodScreen db={db} now={NOW} timeZone={TZ} />);
+    await screen.findByRole('heading', { name: 'Totals' });
+    await waitFor(async () => {
+      expect(await db.foods.count()).toBeGreaterThan(300);
+    });
+    await user.click(button('Library'));
+    await library();
+    await user.type(screen.getByLabelText('Search the library'), 'kureci prsa pecena');
+    await user.click(await screen.findByRole('link', { name: 'Kuřecí prsa bez kůže, pečená' }));
+    const link = await screen.findByRole('link', { name: 'FoodData Central' });
+    expect(link.getAttribute('href')).toBe('https://fdc.nal.usda.gov/food-details/171477/nutrients');
   });
 
   it('searches, marks a favourite, archives and shows archived foods', async () => {
