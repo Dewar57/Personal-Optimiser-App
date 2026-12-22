@@ -25,6 +25,7 @@ split into seven parts, then combined into the summaries below.
 | `apps/autosleep.md` | — | 2026-12-21: AutoSleep's metrics and features from its help pages, Apple Watch sleep literature (leads), the CSV export format, AutoSleep CSV against the Apple Health export, and how to get the history in |
 | `apps/hevy-community.md` | — | 2026-12-19: five r/Hevy posts Kuba pasted (measurement goals, days since a routine, Liftmap, warm-up rest), Hevy's Apple Watch screens, and Kuba's ideas (watch app, one app or several, logging guide, calendar) |
 | `coaching/ben-galper-programs.md` | — | 2026-12-19: structure of Ben Galper's grip and pull-up programs (no tables copied) and what the logger needs to run them |
+| `screens/README.md` | — | 2026-12-22: digest of Kuba's 545 screenshots and four data exports, one note per app group, ideas by milestone, questions |
 | `feature-matrix.md` | E | One row per capability: who does it, our state, fit with the spec, where it goes |
 | `ui-patterns.md` | E | UI and interaction patterns worth adopting, and the honest variants of market scores |
 

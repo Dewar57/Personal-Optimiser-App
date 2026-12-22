@@ -140,6 +140,12 @@ are not stored in the repo.
   ≥ 10 sets/week reference as a line in the list (not a target), no
   recovery colours.
 
+### More screenshots (2026-12-22)
+
+Kuba's full set of screenshots is digested in `screens/README.md`. The patterns
+to reuse most: one page layout for every metric, a held value that says since
+when, and "more data needed" with what is missing.
+
 ## 7. What a PWA cannot do (do not plan for it)
 
 Watch apps and complications, iOS home-screen widgets, smart alarms, Live

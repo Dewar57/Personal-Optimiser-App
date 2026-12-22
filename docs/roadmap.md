@@ -623,6 +623,15 @@ Grouped by when they are needed. The M3d questions were answered on
     intake, protein, sRPE load, sleep, daylight minutes, caffeine at bedtime,
     pain, flags, annotation categories.
 37. Sharing with friends: when? (Then accounts on the Pi and an app lock.)
+
+**From the screenshots and exports (2026-12-22, `research/screens/README.md`)**
+
+38. AutoSleep's bedtime and wake as `estimated` instead of `measured`, and which
+    mode and calibration level is set? (Before M3h; recommended: `estimated`.)
+39. Import MacroFactor's old weigh-ins and complete food days once? (M3h,
+    optional.)
+40. M3e: RIR range, back-off sets as a % of the top set, a warm-up checklist and
+    a "one set" view in the Logger: which of them, and in what order?
 38. *Decided 2026-12-21:* the Action button menu has a favourite drink with
     its time, "supplement taken" and "climbing session started".
 39. *Decided 2026-12-21:* use a climbing type in Apple's Workout app if it

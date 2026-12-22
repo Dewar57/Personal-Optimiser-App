@@ -91,6 +91,27 @@ them. Kuba can enter the programs as his own routines in his own database
 | 13 | **Tutorial link** per exercise | both | no | Optional `url` on the exercise (a link to the author's video, nothing copied). Small. |
 | 14 | **Units**: the programs mix kg, lb and inches | both | kg only (D27) | Stay in kg; the drop step accepts 2.5 kg. No lb support planned. |
 
+## Check against the pictures (2026-12-22)
+
+All 35 pages were read again (18 grip, 17 pull-up; nothing is missing). The
+description above is right. Five details were not in the needs table:
+
+1. **More than one drop after a set** (need 7): in the last week some sets
+   have two drops in a row, each to failure. A routine item needs a *number of
+   drops*, not a yes or no.
+2. **Whose max?** (need 1): finger pulls and archer pull-ups are given as a
+   percentage, but the program never tests a max for them; it seems to mean the
+   rack pull and the weighted pull-up. So `percentOfMax` needs an optional
+   reference exercise. When Kuba enters the program, the app should ask and not
+   guess.
+3. **What changes from week to week** (need 10) is not only % and reps: also
+   the number of sets (the heavy singles keep their % and gain a set each
+   week), hold and pause seconds, the eccentric, and the drop size.
+4. **RIR as a range** (0–1, 0–2). Routines hold one RIR value today. Kuba's own
+   Hevy notes need the same ([screens/hevy.md](../screens/hevy.md)).
+5. **Reps to failure with a fixed time on and off** (needs 3, 4 and 9 at once):
+   the number of timed reps is the result.
+
 ## For the climbing literature pass (M3f, D30)
 
 Questions these programs raise, to look up in primary research before any
