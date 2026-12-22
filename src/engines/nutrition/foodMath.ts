@@ -388,3 +388,13 @@ export function isValidEan(code: string): boolean {
   });
   return (10 - (sum % 10)) % 10 === check;
 }
+
+/**
+ * Every way to write the same product number: a UPC-A code is an EAN-13 with a
+ * leading 0, and scanners return either.
+ */
+export function equalEans(code: string): string[] {
+  if (/^\d{12}$/.test(code)) return [code, `0${code}`];
+  if (/^0\d{12}$/.test(code)) return [code, code.slice(1)];
+  return [code];
+}

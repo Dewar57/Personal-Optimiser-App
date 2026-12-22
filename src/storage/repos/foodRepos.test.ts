@@ -442,6 +442,22 @@ describe('foodRepo', () => {
     });
   });
 
+  it('finds a food by its barcode, a UPC-A also as EAN-13; the last changed one that is not archived', async () => {
+    const db = freshDb();
+    const repo = createFoodRepo(db);
+    const barcode = labelMilk.barcode ?? '';
+    expect(await repo.findByBarcode(barcode)).toBeUndefined();
+    const older = { ...labelMilk, id: 'milk-0', updatedAt: '2026-12-21T10:30:00.000Z' };
+    const newer = { ...labelMilk, id: 'milk-2', updatedAt: '2026-12-21T12:00:00.000Z' };
+    await db.foods.bulkPut([older, newer, labelMilk, { ...labelMilk, id: 'upc', barcode: '036000291452' }]);
+    expect((await repo.findByBarcode(barcode))?.id).toBe('milk-2');
+    await db.foods.bulkPut([{ ...newer, archived: true }, { ...labelMilk, archived: true }]);
+    expect((await repo.findByBarcode(barcode))?.id).toBe('milk-0');
+    await db.foods.put({ ...older, archived: true });
+    expect((await repo.findByBarcode(barcode))?.id).toBe('milk-2');
+    expect((await repo.findByBarcode('0036000291452'))?.id).toBe('upc');
+  });
+
   it('marks favourites and archived foods without a new revision', async () => {
     const { repo } = await seeded();
     await repo.setFavourite(fdcOats.id, true);

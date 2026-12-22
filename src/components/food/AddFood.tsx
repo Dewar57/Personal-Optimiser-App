@@ -124,6 +124,14 @@ export function AddFood({ db, entries, settings, date, today, time, picked }: Pr
         >
           Quick add
         </button>
+        <button
+          type="button"
+          onClick={() => {
+            navigate(withMeal('#/food/scan', picked));
+          }}
+        >
+          Scan
+        </button>
       </p>
 
       {searching ? (

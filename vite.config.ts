@@ -33,7 +33,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        // wasm: the barcode decoder, so scanning works offline (M3d plan §6).
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,wasm}'],
         // Health data lives in IndexedDB, never in the HTTP cache.
         runtimeCaching: [],
       },
