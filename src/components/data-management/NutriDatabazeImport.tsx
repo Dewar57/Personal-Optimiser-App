@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent } from 'react';
-import { decodeExport, parseNutriDatabaze, type NdbParseResult } from '../../adapters/food/nutriDatabaze.ts';
+import { decodeExport, parseNutriDatabaze, type NdbIssue, type NdbParseResult } from '../../adapters/food/nutriDatabaze.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { applyNdbImport, planNdbImport, type NdbImportPlan } from '../../storage/nutriDatabazeImport.ts';
 import { createFoodRepo } from '../../storage/repos/foodRepo.ts';
@@ -13,9 +13,28 @@ interface Loaded {
   plan: NdbImportPlan;
 }
 
-const MAX_ISSUES_SHOWN = 50;
+const MAX_ROWS_SHOWN = 50;
 
 const count = (n: number, one: string, many: string): string => `${fmtInt(n)} ${n === 1 ? one : many}`;
+
+function RowList({ title, rows }: { title: string; rows: readonly NdbIssue[] }) {
+  if (rows.length === 0) return null;
+  return (
+    <>
+      <h4>
+        {title} ({fmtInt(rows.length)})
+      </h4>
+      <ul>
+        {rows.slice(0, MAX_ROWS_SHOWN).map((r, k) => (
+          <li key={k}>
+            Row {r.row}: {r.reason}
+          </li>
+        ))}
+      </ul>
+      {rows.length > MAX_ROWS_SHOWN && <p className="muted">…and {fmtInt(rows.length - MAX_ROWS_SHOWN)} more.</p>}
+    </>
+  );
+}
 
 /**
  * NutriDatabáze import (M3d plan §5, Q8): the owner's own download, parsed →
@@ -63,7 +82,6 @@ export function NutriDatabazeImport({ db = getDb() }: { db?: PoeDb }) {
     }
   }
 
-  const issues = loaded?.parsed.issues ?? [];
   return (
     <section aria-label="NutriDatabáze import">
       <h2>Import NutriDatabáze export</h2>
@@ -104,24 +122,19 @@ export function NutriDatabazeImport({ db = getDb() }: { db?: PoeDb }) {
               {loaded.plan.kept.map((f) => f.name).join(', ')}.
             </p>
           )}
+          {loaded.parsed.missingValues > 0 && (
+            <p>
+              {count(loaded.parsed.missingValues, 'value is', 'values are')} not in the database (a dash or an empty cell) and
+              will be saved as not known.
+            </p>
+          )}
           {loaded.parsed.unreadableValues > 0 && (
             <p>
               {count(loaded.parsed.unreadableValues, 'value', 'values')} could not be read and will be saved as not known.
             </p>
           )}
-          {issues.length > 0 && (
-            <>
-              <h4>Not imported ({fmtInt(issues.length)})</h4>
-              <ul>
-                {issues.slice(0, MAX_ISSUES_SHOWN).map((i, k) => (
-                  <li key={k}>
-                    Row {i.row}: {i.reason}
-                  </li>
-                ))}
-              </ul>
-              {issues.length > MAX_ISSUES_SHOWN && <p className="muted">…and {fmtInt(issues.length - MAX_ISSUES_SHOWN)} more.</p>}
-            </>
-          )}
+          <RowList title="Imported with a change" rows={loaded.parsed.changes} />
+          <RowList title="Not imported" rows={loaded.parsed.issues} />
           <p>
             <label>
               Database version{' '}
