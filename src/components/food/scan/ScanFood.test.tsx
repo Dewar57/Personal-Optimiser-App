@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Food } from '../../../storage/schema/food.ts';
@@ -24,17 +24,21 @@ let online = true;
 /** A camera that shows `code` (null: nothing), read by a detector of the browser. */
 function stubCamera(code: string | null) {
   const track = Object.assign(new EventTarget(), { stop: stopTrack });
-  const getUserMedia = vi.fn(() => Promise.resolve({ getTracks: () => [track] }));
+  const stream = { getTracks: () => [track] };
+  const getUserMedia = vi.fn(() => Promise.resolve(stream));
+  const detect = vi.fn<(image: ImageData) => Promise<{ rawValue: string }[]>>(() =>
+    Promise.resolve(code === null ? [] : [{ rawValue: code }]),
+  );
   Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia }, configurable: true });
   vi.spyOn(navigator, 'onLine', 'get').mockImplementation(() => online);
   vi.stubGlobal(
     'BarcodeDetector',
     class {
       static getSupportedFormats = () => Promise.resolve(['ean_13', 'ean_8', 'upc_a']);
-      detect = () => Promise.resolve(code === null ? [] : [{ rawValue: code }]);
+      detect = detect;
     },
   );
-  return { getUserMedia, track };
+  return { getUserMedia, track, stream, detect };
 }
 
 beforeEach(() => {
@@ -76,6 +80,17 @@ async function type(user: ReturnType<typeof userEvent.setup>, code: string) {
   await user.type(await field('Or type the number'), code);
   await user.click(await button('Find'));
 }
+function setPage(state: DocumentVisibilityState) {
+  vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state);
+  act(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+}
+const stubPhoto = () => {
+  vi.stubGlobal('createImageBitmap', () => Promise.resolve({ width: 400, height: 300, close: () => undefined }));
+};
+const photo = () => new File(['x'], 'photo.jpg', { type: 'image/jpeg' });
+const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 150)));
 const answer = (json: unknown, status = 200) => new Response(JSON.stringify(json), { status });
 
 describe('scan screen', () => {
@@ -203,5 +218,122 @@ describe('scan screen', () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(window.location.hash).toBe('#/food');
     expect(screen.queryByLabelText(/^Name/)).toBeNull();
+  });
+
+  it('turns the camera off while the page is hidden, and on again after', async () => {
+    const { getUserMedia } = stubCamera(null);
+    await setup();
+    goTo('#/food/scan');
+    await waitFor(() => {
+      expect(play).toHaveBeenCalledTimes(1);
+    });
+    expect(stopTrack).not.toHaveBeenCalled();
+    setPage('hidden');
+    expect(stopTrack).toHaveBeenCalledTimes(1);
+    await settle();
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+    setPage('visible');
+    await waitFor(() => {
+      expect(play).toHaveBeenCalledTimes(2);
+    });
+
+    setPage('hidden');
+    goTo('#/food');
+    await dayView();
+    setPage('visible');
+    await settle();
+    expect(getUserMedia).toHaveBeenCalledTimes(2);
+    expect(stopTrack).toHaveBeenCalledTimes(2);
+  });
+
+  it('takes a photo while the camera runs (Q80): the camera goes off, and it is one lookup', async () => {
+    const { detect } = stubCamera(null);
+    stubPhoto();
+    fetchFn.mockResolvedValue(answer(offProduct()));
+    const { user } = await setup();
+    goTo('#/food/scan');
+    await waitFor(() => {
+      expect(detect).toHaveBeenCalled();
+    });
+    // From now on the camera and the photo both show the barcode.
+    detect.mockResolvedValue([{ rawValue: OFF_EAN }]);
+    await user.upload(await field('Photo of the barcode'), photo());
+    expect((await field('Name')).value).toBe('Testovací sušenky');
+    await settle();
+    expect(stopTrack).toHaveBeenCalledTimes(1);
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+
+  it('a barcode only in the photo turns the running camera off', async () => {
+    const { detect } = stubCamera(null);
+    stubPhoto();
+    fetchFn.mockResolvedValue(answer(offProduct()));
+    // The photo is 400 px wide, the scan box of the camera is not.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      drawImage: () => undefined,
+      getImageData: (_x: number, _y: number, width: number) => ({ width }),
+    } as unknown as null);
+    detect.mockImplementation((image) => Promise.resolve(image.width === 400 ? [{ rawValue: OFF_EAN }] : []));
+    const { user } = await setup();
+    goTo('#/food/scan');
+    await waitFor(() => {
+      expect(detect).toHaveBeenCalled();
+    });
+    expect(stopTrack).not.toHaveBeenCalled();
+    await user.upload(await field('Photo of the barcode'), photo());
+    await field('Name');
+    expect(stopTrack).toHaveBeenCalledTimes(1);
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+
+  it('left before the library has answered: nothing is sent', async () => {
+    stubCamera(null);
+    const { db, user } = await setup();
+    goTo('#/food/scan');
+    await field('Or type the number');
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const where = db.foods.where.bind(db.foods);
+    const toArray = vi.fn(async () => {
+      await held;
+      return where('barcode').equals(OFF_EAN).toArray();
+    });
+    const spy = vi.spyOn(db.foods, 'where').mockReturnValue({ anyOf: () => ({ toArray }) } as never);
+    await type(user, OFF_EAN);
+    await screen.findByText(`Looking up ${OFF_EAN}…`);
+    expect(toArray).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+    goTo('#/food');
+    await dayView();
+    release();
+    await settle();
+    expect(fetchFn).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe('#/food');
+  });
+
+  it('left before the camera permission is answered: the camera goes off', async () => {
+    const { getUserMedia, stream } = stubCamera(OFF_EAN);
+    let allow: (s: typeof stream) => void = () => undefined;
+    getUserMedia.mockReturnValue(
+      new Promise((resolve) => {
+        allow = resolve;
+      }),
+    );
+    await setup();
+    goTo('#/food/scan');
+    await waitFor(() => {
+      expect(getUserMedia).toHaveBeenCalledTimes(1);
+    });
+    goTo('#/food');
+    await dayView();
+    expect(stopTrack).not.toHaveBeenCalled();
+    allow(stream);
+    await waitFor(() => {
+      expect(stopTrack).toHaveBeenCalledTimes(1);
+    });
+    expect(play).not.toHaveBeenCalled();
+    expect(fetchFn).not.toHaveBeenCalled();
   });
 });
