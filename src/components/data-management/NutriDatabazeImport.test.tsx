@@ -23,10 +23,19 @@ const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', {
 describe('NutriDatabazeImport', () => {
   it('previews, asks for the version, and imports', async () => {
     const { db, user, upload } = setup();
-    await upload(ndbExport([{ ...FULL_ROW, 'FIBT [g]': 'tr' }, { ...FULL_ROW, OrigFdCd: '902', 'ENERC [kcal]': '' }]));
+    await upload(
+      ndbExport([
+        { ...FULL_ROW, 'FIBT [g]': 'tr', 'SUGAR [g]': '40', 'FASAT [g]': '-', 'NACL [g]': '-' },
+        { ...FULL_ROW, OrigFdCd: '902', 'ENERC [kcal]': '' },
+      ]),
+    );
     await screen.findByRole('heading', { name: 'Preview: export.txt' });
     expect(screen.getByText('1 food: 1 new, 0 already in the library.')).toBeTruthy();
     expect(screen.getByText('1 value could not be read and will be saved as not known.')).toBeTruthy();
+    expect(screen.getByText('2 values are not in the database (a dash or an empty cell) and will be saved as not known.')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Imported with a change (1)' })).toBeTruthy();
+    expect(screen.getByText(/^Row 2: 901 .*sugars saved as not known$/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Not imported (1)' })).toBeTruthy();
     expect(screen.getByText(/^Row 3: 902 .*no energy in kcal$/)).toBeTruthy();
     expect(button('Import 1 food').disabled).toBe(true);
     expect(await db.foods.count()).toBe(0);

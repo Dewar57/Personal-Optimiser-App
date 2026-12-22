@@ -1,15 +1,17 @@
 // NutriDatabáze export → foods (M3d plan §5, Q8). Pure: no Dexie, no DOM. The
 // owner picks his own registered download; its terms forbid passing it on, so
 // no real row may be bundled, committed or used in a test. Nothing is dropped
-// silently: every skipped row is reported and unreadable values are counted.
+// silently: every skipped row and every changed value is reported, and missing
+// and unreadable values are counted.
 import Papa from 'papaparse';
-import { FOOD_SCHEMA_VERSION, FoodSchema, type Food, type Nutrients } from '../../storage/schema/food.ts';
+import { FOOD_SCHEMA_VERSION, FoodSchema, ROUNDING_SLACK_G, type Food, type Nutrients } from '../../storage/schema/food.ts';
 import { toIssues } from '../../storage/validation.ts';
 
 /**
  * The columns that are read, matched by name. Carbohydrate is the available
- * one (CHO), never the total (CHOT), which includes fibre. The unit is part of
- * the name, so a column whose unit changes is missing rather than misread.
+ * one (CHO). The total (CHOT) includes fibre, so it stands in only for a food
+ * that has no CHO and whose fibre is 0 (Q90). The unit is part of the name, so
+ * a column whose unit changes is missing rather than misread.
  */
 const COLUMNS = {
   code: 'OrigFdCd',
@@ -20,6 +22,7 @@ const COLUMNS = {
   proteinG: 'PROT [g]',
   fatG: 'FAT [g]',
   carbsG: 'CHO [g]',
+  totalCarbsG: 'CHOT [g]',
   fibreG: 'FIBT [g]',
   sugarsG: 'SUGAR [g]',
   saturatedFatG: 'FASAT [g]',
@@ -44,7 +47,18 @@ export interface NdbIssue {
 }
 
 export type NdbParseResult =
-  | { ok: true; foods: NdbFood[]; unreadableValues: number; issues: NdbIssue[] }
+  | {
+      ok: true;
+      foods: NdbFood[];
+      /** Values the database does not give ("-" or an empty cell), in `foods`. */
+      missingValues: number;
+      /** Values that are there but make no sense, in `foods`. */
+      unreadableValues: number;
+      /** Foods in `foods` with a value that is not the file's. */
+      changes: NdbIssue[];
+      /** Rows that are not in `foods`. */
+      issues: NdbIssue[];
+    }
   | { ok: false; reason: string };
 
 /**
@@ -95,6 +109,10 @@ export function toFood({ id, code, name, nameEn, nutrients, ediblePortion }: Ndb
 /** A decimal point, or the comma that a Czech spreadsheet writes. */
 const NUMBER = /^\d+([.,]\d+)?$/;
 
+/** How the export writes a value the database does not have. */
+const NO_VALUE = '-';
+const isBlank = (cell: string): boolean => cell === '' || cell === NO_VALUE;
+
 /** The delimiter used most in the header; no column name contains one. */
 function delimiterOf(text: string): string {
   const header = text.trimStart().split('\n', 1)[0] ?? '';
@@ -122,6 +140,8 @@ export function parseNutriDatabaze(text: string): NdbParseResult {
 
   const foods: NdbFood[] = [];
   const seen = new Set<string>();
+  const changes: NdbIssue[] = [];
+  let missingValues = 0;
   let unreadableValues = 0;
   // A quotation mark that is never closed can swallow the rows after it.
   const issues: NdbIssue[] = parsed.errors
@@ -130,9 +150,12 @@ export function parseNutriDatabaze(text: string): NdbParseResult {
 
   for (const { row, cells } of body) {
     const text = (c: Column): string => cells[names.indexOf(COLUMNS[c])] ?? '';
-    const skip = (reason: string): void => {
+    const about = (reason: string): NdbIssue => {
       const what = [text('code'), text('name')].filter((s) => s !== '').join(' ');
-      issues.push({ row, reason: what === '' ? reason : `${what}: ${reason}` });
+      return { row, reason: what === '' ? reason : `${what}: ${reason}` };
+    };
+    const skip = (reason: string): void => {
+      issues.push(about(reason));
     };
     // A delimiter inside an unquoted cell shifts every value after it.
     if (cells.slice(names.length).some((c) => c !== '')) {
@@ -140,10 +163,14 @@ export function parseNutriDatabaze(text: string): NdbParseResult {
       continue;
     }
 
+    let missing = 0;
     let unreadable = 0;
     const num = (c: Column): number | null => {
       const cell = text(c);
-      if (cell === '') return null;
+      if (isBlank(cell)) {
+        missing += 1;
+        return null;
+      }
       if (NUMBER.test(cell)) return Number(cell.replace(',', '.'));
       unreadable += 1;
       return null;
@@ -168,6 +195,18 @@ export function parseNutriDatabaze(text: string): NdbParseResult {
       ediblePortion = null;
       unreadable += 1;
     }
+    const changed: string[] = [];
+    const fibreG = num('fibreG');
+    const useTotal = fibreG === 0 && isBlank(text('carbsG')) && !isBlank(text('totalCarbsG'));
+    const carbsG = num(useTotal ? 'totalCarbsG' : 'carbsG');
+    if (useTotal && carbsG !== null) changed.push('no available carbohydrate; the total is used, as fibre is 0');
+    // CHO is the total minus fibre and the sugars come from elsewhere, so they
+    // can contradict each other. Only the sugars are given up, not the food (Q89).
+    let sugarsG = num('sugarsG');
+    if (sugarsG !== null && carbsG !== null && sugarsG > carbsG + ROUNDING_SLACK_G) {
+      changed.push(`sugars (${String(sugarsG)} g) exceed carbohydrate (${String(carbsG)} g); sugars saved as not known`);
+      sugarsG = null;
+    }
     const food: NdbFood = {
       id,
       code,
@@ -177,9 +216,9 @@ export function parseNutriDatabaze(text: string): NdbParseResult {
         kcal,
         proteinG: num('proteinG'),
         fatG: num('fatG'),
-        carbsG: num('carbsG'),
-        fibreG: num('fibreG'),
-        sugarsG: num('sugarsG'),
+        carbsG,
+        fibreG,
+        sugarsG,
         saturatedFatG: num('saturatedFatG'),
         saltG: num('saltG'),
       },
@@ -192,8 +231,10 @@ export function parseNutriDatabaze(text: string): NdbParseResult {
       continue;
     }
     seen.add(id);
+    missingValues += missing;
     unreadableValues += unreadable;
+    changes.push(...changed.map(about));
     foods.push(food);
   }
-  return { ok: true, foods, unreadableValues, issues };
+  return { ok: true, foods, missingValues, unreadableValues, changes, issues };
 }
