@@ -74,7 +74,7 @@ commits of its §10, PRs #45 to #73; demo note
 
 Next: M3g, the log refit (D33, below), by its plan
 `docs/plans/2026-12-22-m3g.md`. First Kuba's iPhone checks of M3d and the
-Shortcuts spike (plan §6); the register rows (commit 2) can go on meanwhile.
+Shortcuts spike (plan §6). The register rows (commit 2) are done.
 
 Feedback from daily use (2026-12-21, `docs/plans/2026-12-21-owner-feedback.md`,
 spec D33): the Log tab keeps only what Kuba measures himself; training,

@@ -19,6 +19,7 @@ used only to find studies and are cited in the registers.
 | Progression and deloads (1.1) | Double progression and deload suggestions are labelled heuristics | low |
 | Warm-up | Static holds < 60 s per muscle before lifting | moderate |
 | Breath-holding on heavy sets | Safety note for users with high blood pressure or heart disease | low (see also `injury-recovery.md`) |
+| Training day (`training-day-v1`, M3g) | Logged workout, then manual mark; a past day with neither is rest, `assumed`, from the first logged workout on; the current day and earlier days are not known | unknown (convention) |
 
 ## Nutrition and energy (`nutrition.md`)
 
@@ -38,6 +39,7 @@ used only to find studies and are cited in the registers.
 | Water | 35–45 ml/kg target (convention); EFSA reference 2.5 L/day men, 2.0 L/day women, total water | low (target); moderate (reference) |
 | Glycaemic index | No rule | low |
 | Creatine (supplement log, D16) | Evidence tag only | high (effect with training); moderate (dosing) |
+| Creatine and body water (M3g) | One note: weight can rise after starting creatine (just under 1 kg on average across trials), in the first weeks partly water, and this is not body fat; not everyone gains; no efficacy claim | moderate; low (size and timing for one person) |
 | Caffeine (D17) | 400 mg/day reference line; a neutral note when one logged dose is above 200 mg (EFSA single-dose level); the bedtime residual display mentions that about 100 mg taken near bedtime can disturb sleep in some adults (context, not a cutoff). Timing detail in `circadian.md` | high (references); moderate (sleep effect); low (100 mg as a residual threshold) |
 | Hormone claims | None in copy | low |
 | Legacy energy constants | Calorie floor 1500, baseline intake 2500, alpha 0.1, 1.5 % outlier threshold (alpha 0.02), 7-record lookback: Trenda or app conventions, labelled "app floor (convention)" in the UI. The 28-record rule for moderate TDEE confidence is an internal check on synthetic data (`nutrition.md`, Conventions) | unknown (convention) |
@@ -47,6 +49,11 @@ used only to find studies and are cited in the registers.
 | Food log: recipes (M3d) | Nutrients per 100 g of the dish from the ingredients and the cooked weight (or the raw total); only the change in weight is counted, not cooking losses; a nutrient one ingredient lacks is not known; 1 g/ml is never assumed for a drink; a weighed raw total below the known ingredient weights is refused | unknown (convention) |
 | Food log: quality (M3d) | Quality by food source and by portion (weighed, serving, guess); a recipe is its weakest ingredient capped at `estimated`; a typed density has its own quality (weighed or estimate), which counts where values are converted with it; the day total is capped at `estimated` (`nutrition.md`, Conventions: food log) | unknown (convention) |
 | Food log: day rules `food-intake-v1` (M3d) | Complete unless marked incomplete; incomplete and current days have intake missing; the food total wins over a manual value; logged food adds no evidence or confidence | unknown (convention) |
+| Body measurements: how to (M3g) | WHO place for the waist, NHANES places for upper arm, thigh and calf, app conventions for forearm, chest and shoulders; two readings and their mean; morning, before eating and training | unknown (convention); low (effect of eating and training) |
+| Body measurements: tape error (M3g) | The error can be as large as a month's change; the difference between two readings shows only part of it; no change is called real or not real | low |
+| Body measurements: how often (M3g) | Waist weekly; limbs, chest and shoulders every 2 to 4 weeks | unknown (convention) |
+| Body measurements: "measure again?" (M3g) | Two readings more than 1.0 cm apart (waist, chest, shoulders) or 0.5 cm (limbs); never blocks saving. The waist limit is WHO's rule | unknown (convention) |
+| Generic drinks (M3g) | Typical % vol and kcal, `assumed`: Czech beer and cider from laboratory means, wine and spirits from USDA, Cuba Libre and gin and tonic from a cited recipe (`nutrition.md`, Conventions: generic drinks) | low; unknown (recipes, convention) |
 
 ## Circadian and caffeine timing (`circadian.md`; M4)
 
