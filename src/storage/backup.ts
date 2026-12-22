@@ -16,6 +16,8 @@ import {
   type BackupV2,
   type BackupV3,
 } from './schema/backup.ts';
+import { isStarterFoodId, type Food } from './schema/food.ts';
+import { upgradeLibrary } from './seed/foodsV11.ts';
 import { parseOrThrow, ValidationError } from './validation.ts';
 
 /** Tables a backup holds, in restore order. */
@@ -30,8 +32,14 @@ const backupTables = (db: PoeDb) => [
   db.foodDays,
 ];
 
+/** Ids of the starter foods deleted here. */
+async function deletedStarterFoods(db: PoeDb): Promise<string[]> {
+  const metas = await db.syncMeta.where('[table+key]').between(['foods', 'fdc-'], ['foods', 'fdc-\uffff']).toArray();
+  return metas.filter((m) => m.deleted && isStarterFoodId(m.key)).map((m) => m.key);
+}
+
 export async function createBackup(db: PoeDb, now: Date): Promise<Backup> {
-  return db.transaction('r', backupTables(db), async () => ({
+  return db.transaction('r', [...backupTables(db), db.syncMeta], async () => ({
     format: BACKUP_FORMAT,
     backupVersion: BACKUP_VERSION,
     dbSchemaVersion: DB_SCHEMA_VERSION,
@@ -47,6 +55,7 @@ export async function createBackup(db: PoeDb, now: Date): Promise<Backup> {
       foodEntries: await db.foodEntries.orderBy('id').toArray(),
       foodDays: await db.foodDays.orderBy('date').toArray(),
     },
+    deletedStarterFoods: await deletedStarterFoods(db),
   }));
 }
 
@@ -166,19 +175,43 @@ export function summarizeBackup(backup: Backup): BackupSummary {
 }
 
 /**
- * Replaces all data with the backup, in one transaction. A workout in progress
- * is discarded too: it may name exercises the backup does not have.
+ * Replaces the food library with the backup's. A starter food that the backup
+ * neither has nor lists as deleted came with a later app version, so it stays
+ * as it is here: deleting it would look like the owner's own delete, here and
+ * on every synced device (M3d Q77). One deleted here stays deleted.
+ */
+async function restoreFoods(db: PoeDb, foods: Food[], deletedInBackup: readonly string[]): Promise<void> {
+  const restored = new Set(foods.map((f) => f.id));
+  const deleted = new Set(deletedInBackup.filter((id) => !restored.has(id)));
+  const here = await db.foods.toCollection().primaryKeys();
+  const isKept = (id: string): boolean => restored.has(id) || (isStarterFoodId(id) && !deleted.has(id));
+
+  // A food never seen here has to exist for its delete to be recorded, or the
+  // next visit to the Food tab would add it.
+  const known = new Set([...here, ...(await deletedStarterFoods(db))]);
+  const unseen = [...deleted].filter((id) => !known.has(id));
+  await db.foods.bulkPut(unseen.map((id) => ({ id }) as Food));
+
+  await db.foods.bulkDelete([...here.filter((id) => !isKept(id)), ...unseen]);
+  await db.foods.bulkPut(foods);
+}
+
+/**
+ * Replaces all data with the backup, in one transaction; only starter foods
+ * newer than the backup stay. A workout in progress is discarded too: it may
+ * name exercises the backup does not have.
  */
 export async function restoreBackup(db: PoeDb, backup: Backup): Promise<void> {
   const valid = parseOrThrow(BackupSchema, backup, 'Backup');
-  await db.transaction('rw', [...backupTables(db), db.drafts], async () => {
-    await Promise.all([db.drafts.clear(), ...backupTables(db).map((t) => t.clear())]);
+  const { foods } = valid.tables;
+  await db.transaction('rw', [...backupTables(db), db.drafts, db.syncMeta], async () => {
+    await Promise.all([db.drafts, ...backupTables(db)].filter((t) => t !== db.foods).map((t) => t.clear()));
     await db.dayLogs.bulkPut(valid.tables.dayLogs);
     await db.settings.bulkPut(valid.tables.settings);
     await db.exercises.bulkPut(valid.tables.exercises);
     await db.workouts.bulkPut(valid.tables.workouts);
     await db.routines.bulkPut(valid.tables.routines);
-    await db.foods.bulkPut(valid.tables.foods);
+    await restoreFoods(db, valid.dbSchemaVersion < 11 ? upgradeLibrary(foods) : foods, valid.deletedStarterFoods ?? []);
     await db.foodEntries.bulkPut(valid.tables.foodEntries);
     await db.foodDays.bulkPut(valid.tables.foodDays);
   });

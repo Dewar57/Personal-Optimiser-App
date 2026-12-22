@@ -45,8 +45,10 @@ const loadStarter = async (): Promise<FdcStarter> => (await import('../../data/f
  * Adds the starter foods this library has never had, and returns how many.
  * Unlike the exercises, not only when the table is empty: the library can hold
  * own foods and a NutriDatabáze import before the first visit. The sync meta
- * remembers a deleted food, so it stays deleted. With none of the set here
- * (first visit, or a restored backup from before the set) all are added.
+ * remembers a deleted food, so it stays deleted; restoring a backup made
+ * before a food was in the set does not delete it (Q77, `backup.ts`). With
+ * none of the set here (first visit, or a backup from before the set restored
+ * by an app before schema 11) all are added.
  */
 export async function seedStarterFoods(db: PoeDb, load: () => Promise<FdcStarter> = loadStarter): Promise<number> {
   // Before the transaction, which would end while waiting for the file.

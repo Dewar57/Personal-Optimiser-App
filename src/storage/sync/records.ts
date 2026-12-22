@@ -4,10 +4,11 @@ import type { Table } from 'dexie';
 import type { z } from 'zod';
 import type { PoeDb } from '../db.ts';
 import { DayLogSchema } from '../schema/dayLog.ts';
-import { FoodDaySchema, FoodEntrySchema, FoodSchema } from '../schema/food.ts';
+import { FoodDaySchema, FoodEntrySchema, FoodSchema, type Food } from '../schema/food.ts';
 import { AnySettingsSchema } from '../schema/settings.ts';
 import { ExerciseSchema, RoutineSchema, WorkoutSchema } from '../schema/strength.ts';
 import type { SyncedTable } from '../schema/sync.ts';
+import { upgradeStarterFood } from '../seed/foodsV11.ts';
 import { toIssues } from '../validation.ts';
 
 const SCHEMAS: Record<SyncedTable, z.ZodType> = {
@@ -37,7 +38,11 @@ export function recordKey(table: SyncedTable, record: object): string | null {
 
 export type Checked = { ok: true; value: object } | { ok: false; reason: string };
 
-/** Validates a record received from another device with this app's schema. */
+/** A valid record that an older app may have written, as this app stores it (M3d Q78). */
+export const upgradeRecord = (table: SyncedTable, record: object): object =>
+  table === 'foods' ? upgradeStarterFood(record as Food) : record;
+
+/** Validates a record received from another device with this app's schema, and brings it up to date. */
 export function checkRecord(table: SyncedTable, key: string, data: unknown): Checked {
   const parsed = SCHEMAS[table].safeParse(data);
   if (!parsed.success) {
@@ -49,7 +54,7 @@ export function checkRecord(table: SyncedTable, key: string, data: unknown): Che
   }
   const value = parsed.data as object;
   if (recordKey(table, value) !== key) return { ok: false, reason: 'key does not match the record' };
-  return { ok: true, value };
+  return { ok: true, value: upgradeRecord(table, value) };
 }
 
 /** JSON with object keys sorted, so equal records give equal text. */

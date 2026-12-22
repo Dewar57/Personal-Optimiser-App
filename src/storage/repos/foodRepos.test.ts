@@ -288,7 +288,7 @@ describe('foodRepo', () => {
       const saved = await repo.saveRecipe(soup, fresh);
       expect(saved).toMatchObject({ kind: 'recipe', source: 'recipe', basis: '100g', quality: 'estimated', revision: 1, recipe: { rawTotalG: 100 } });
       // What the oats lack is not known, and an optional one is left out.
-      expect(saved.nutrients).toEqual({ kcal: 94.75, proteinG: 3.3, fatG: 1.625, carbsG: 15, fibreG: 2.5 });
+      expect(saved.nutrients).toEqual({ kcal: 94.75, proteinG: 3.3, fatG: 1.625, carbsG: 15, fibreG: 2.5, caffeineMg: 0 });
       expect(await repo.saveRecipe(soup, fresh)).toEqual(saved);
     });
 

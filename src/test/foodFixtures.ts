@@ -11,7 +11,7 @@ export const fdcOats: Food = {
   name: 'Ovesné vločky',
   nameEn: 'Oats',
   basis: '100g',
-  nutrients: { kcal: 379, proteinG: 13.2, fatG: 6.5, carbsG: 60, fibreG: 10 },
+  nutrients: { kcal: 379, proteinG: 13.2, fatG: 6.5, carbsG: 60, fibreG: 10, caffeineMg: 0 },
   servings: [],
   source: 'fdc',
   quality: 'estimated',

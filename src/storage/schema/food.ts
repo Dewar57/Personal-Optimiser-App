@@ -11,6 +11,9 @@ import { boundedNumber, IsoDateSchema, LocalTimeSchema, TimeZoneSchema } from '.
 import { DataQualitySchema } from './reading.ts';
 import { RecordIdSchema } from './strength.ts';
 
+/** A food of the USDA starter set: its id is fixed, the same on every device (M3d plan §2). */
+export const isStarterFoodId = (id: string): boolean => /^fdc-\d+$/.test(id);
+
 export const FOOD_SCHEMA_VERSION = 1;
 export const FOOD_ENTRY_SCHEMA_VERSION = 1;
 export const FOOD_DAY_SCHEMA_VERSION = 1;
