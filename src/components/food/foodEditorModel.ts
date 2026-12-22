@@ -10,6 +10,7 @@ import {
   percentVolFromAlcoholG,
   type NullableNutrient,
 } from '../../engines/nutrition/foodMath.ts';
+import type { OffDraft, RejectedValue } from '../../adapters/food/openFoodFacts.ts';
 import { recipeValues, usesFood } from '../../storage/recipeUpdate.ts';
 import type { FoodContent } from '../../storage/repos/foodRepo.ts';
 import {
@@ -24,6 +25,7 @@ import {
 import type { ValidationIssue } from '../../storage/validation.ts';
 import { sameRecord } from '../../storage/sync/records.ts';
 import { BASIS_UNIT, type AmountUnit, type NutrientBasis } from '../../types/food.ts';
+import type { DataQuality } from '../../types/quality.ts';
 import { fmtInt } from '../energy/format.ts';
 import { parseDecimal } from '../log/parseNumber.ts';
 import { FOOD_SOURCE_LABELS } from './format.ts';
@@ -77,15 +79,24 @@ export interface FoodForm {
   servings: ServingRow[];
   /** Null until picked: the app does not guess where values come from (rule 3). */
   source: FoodSource | null;
+  /** "Checked against the label": makes unchanged Open Food Facts values `measured` (plan §5). */
+  labelChecked: boolean;
   note: string;
 }
 
-export function newFoodForm(name: string): FoodForm {
+/**
+ * What the form is filled in from and compared with: the stored food being
+ * edited, or a product just looked up, which may lack its kcal.
+ */
+export type FoodBase = Omit<OffDraft, 'barcode' | 'source' | 'quality'> &
+  Pick<Food, 'barcode' | 'source' | 'quality' | 'note' | 'densityGPerMl' | 'densityQuality' | 'ediblePortion'>;
+
+export function newFoodForm(name: string, barcode = ''): FoodForm {
   return {
     name,
     nameEn: '',
     brand: '',
-    barcode: '',
+    barcode,
     basis: '100g',
     energy: '',
     energyUnit: 'kcal',
@@ -105,6 +116,7 @@ export function newFoodForm(name: string): FoodForm {
     densityQuality: null,
     servings: [],
     source: null,
+    labelChecked: false,
     note: '',
   };
 }
@@ -113,7 +125,7 @@ export const capitalized = (sentence: string): string => sentence.charAt(0).toUp
 
 const text = (value: number | null | undefined): string => (value == null ? '' : String(value));
 
-export function foodForm(food: Food): FoodForm {
+export function foodForm(food: FoodBase): FoodForm {
   const n = food.nutrients;
   return {
     name: food.name,
@@ -121,7 +133,7 @@ export function foodForm(food: Food): FoodForm {
     brand: food.brand ?? '',
     barcode: food.barcode ?? '',
     basis: food.basis,
-    energy: String(n.kcal),
+    energy: text(n.kcal),
     energyUnit: 'kcal',
     nutrients: {
       proteinG: text(n.proteinG),
@@ -138,26 +150,29 @@ export function foodForm(food: Food): FoodForm {
     density: text(food.densityGPerMl),
     densityQuality: food.densityQuality ?? null,
     servings: food.servings.map((s) => ({ label: s.label, amount: String(s.amount) })),
-    source: food.source,
+    // Values without kcal cannot be saved as the product's own.
+    source: n.kcal === null ? null : food.source,
+    labelChecked: food.source === 'off' && food.quality === 'measured',
     note: food.note ?? '',
   };
 }
 
 /** Sources to pick from: Kuba's own two, and a database food's own source. */
-export function sourceChoices(base: Food | null): FoodSource[] {
+export function sourceChoices(base: FoodBase | null): FoodSource[] {
   const own: FoodSource[] = ['label', 'own'];
-  return base === null || own.includes(base.source) ? own : [base.source, ...own];
+  return base === null || base.nutrients.kcal === null || own.includes(base.source) ? own : [base.source, ...own];
 }
 
 /** The stored energy of `base` as its field shows it in `unit`; null for a new food. */
-function storedEnergy(base: Food | null, unit: FoodForm['energyUnit']): string | null {
+function storedEnergy(base: FoodBase | null, unit: FoodForm['energyUnit']): string | null {
   if (base === null) return null;
   const { kcal } = base.nutrients;
+  if (kcal === null) return null;
   return String(unit === 'kcal' ? kcal : Math.round(kjFromKcal(kcal)));
 }
 
 /** The form with another unit of energy; a stored value is converted, as in `withAlcoholUnit` (Q61). */
-export function withEnergyUnit(form: FoodForm, energyUnit: FoodForm['energyUnit'], base: Food | null): FoodForm {
+export function withEnergyUnit(form: FoodForm, energyUnit: FoodForm['energyUnit'], base: FoodBase | null): FoodForm {
   const isStored = form.energy === storedEnergy(base, form.energyUnit);
   return { ...form, energyUnit, energy: (isStored ? storedEnergy(base, energyUnit) : null) ?? form.energy };
 }
@@ -166,7 +181,7 @@ export function withEnergyUnit(form: FoodForm, energyUnit: FoodForm['energyUnit'
  * Energy in kcal; kJ are converted and kept to one decimal, finer than any
  * label. A stored value shown in kJ and not changed keeps its exact kcal.
  */
-function parseEnergy(form: FoodForm, base: Food | null): number | null | 'invalid' {
+function parseEnergy(form: FoodForm, base: FoodBase | null): number | null | 'invalid' {
   const value = parseDecimal(form.energy);
   if (typeof value !== 'number' || form.energyUnit === 'kcal') return value;
   if (base !== null && form.energy === storedEnergy(base, 'kJ')) return base.nutrients.kcal;
@@ -174,13 +189,13 @@ function parseEnergy(form: FoodForm, base: Food | null): number | null | 'invali
 }
 
 /** The kcal a kJ value makes, to show next to it; null when there is none to show. */
-export function convertedKcal(form: FoodForm, base: Food | null): number | null {
+export function convertedKcal(form: FoodForm, base: FoodBase | null): number | null {
   const kcal = form.energyUnit === 'kJ' ? parseEnergy(form, base) : null;
   return kcal === 'invalid' ? null : kcal;
 }
 
 /** The stored alcohol of `base` as its field shows it in `unit`; null when there is none. */
-function storedAlcohol(base: Food | null, unit: FoodForm['alcoholUnit']): string | null {
+function storedAlcohol(base: FoodBase | null, unit: FoodForm['alcoholUnit']): string | null {
   const grams = base?.nutrients.alcoholG;
   if (grams == null) return null;
   return String(unit === 'g' ? grams : Number(percentVolFromAlcoholG(grams).toFixed(2)));
@@ -190,7 +205,7 @@ function storedAlcohol(base: Food | null, unit: FoodForm['alcoholUnit']): string
  * The form with another unit of alcohol. A stored value is converted, so it
  * stays the same alcohol; a typed number is taken as typed, in the picked unit.
  */
-export function withAlcoholUnit(form: FoodForm, alcoholUnit: FoodForm['alcoholUnit'], base: Food | null): FoodForm {
+export function withAlcoholUnit(form: FoodForm, alcoholUnit: FoodForm['alcoholUnit'], base: FoodBase | null): FoodForm {
   const isStored = form.nutrients.alcoholG === storedAlcohol(base, form.alcoholUnit);
   const alcoholG = (isStored ? storedAlcohol(base, alcoholUnit) : null) ?? form.nutrients.alcoholG;
   return { ...form, alcoholUnit, nutrients: { ...form.nutrients, alcoholG } };
@@ -201,7 +216,7 @@ export function withAlcoholUnit(form: FoodForm, alcoholUnit: FoodForm['alcoholUn
  * than any label. A share above 100, or of a food per 100 g, is not valid. A
  * stored value shown in % vol and not changed keeps its exact grams.
  */
-function parseAlcohol(form: FoodForm, base: Food | null): number | null | 'invalid' {
+function parseAlcohol(form: FoodForm, base: FoodBase | null): number | null | 'invalid' {
   const typed = form.nutrients.alcoholG;
   const value = parseDecimal(typed);
   if (typeof value !== 'number' || form.alcoholUnit === 'g') return value;
@@ -211,7 +226,7 @@ function parseAlcohol(form: FoodForm, base: Food | null): number | null | 'inval
 }
 
 /** The grams a % vol value makes, to show next to it; null when there is none to show. */
-export function convertedAlcoholG(form: FoodForm, base: Food | null): number | null {
+export function convertedAlcoholG(form: FoodForm, base: FoodBase | null): number | null {
   const grams = form.alcoholUnit === 'vol' ? parseAlcohol(form, base) : null;
   return grams === 'invalid' ? null : grams;
 }
@@ -224,7 +239,7 @@ export function densityOf(form: FoodForm): number | null {
 
 type Parsed = { nutrients: Nutrients; errors: [] } | { nutrients: null; errors: string[] };
 
-function parseNutrients(form: FoodForm, base: Food | null): Parsed {
+function parseNutrients(form: FoodForm, base: FoodBase | null): Parsed {
   const errors: string[] = [];
   const kcal = parseEnergy(form, base);
   if (kcal === 'invalid') errors.push('Energy: enter a number.');
@@ -266,7 +281,7 @@ function parseNutrients(form: FoodForm, base: Food | null): Parsed {
  * The kcal check in words, or null (plan §3; Q24, Q25 and Q28): a possible typo,
  * never an error, and it changes nothing.
  */
-export function kcalWarning(form: FoodForm, base: Food | null): string | null {
+export function kcalWarning(form: FoodForm, base: FoodBase | null): string | null {
   const { nutrients } = parseNutrients(form, base);
   if (nutrients === null) return null;
   const check = checkLabelKcal(nutrients);
@@ -298,10 +313,15 @@ export function parseServings(rows: readonly ServingRow[], unit: AmountUnit, err
     });
 }
 
+function qualityOf(source: FoodSource, form: FoodForm, base: FoodBase | null): DataQuality {
+  if (source === 'off') return form.labelChecked ? 'measured' : 'assumed';
+  return source === base?.source ? base.quality : (FOOD_SOURCE_QUALITY[source][0] ?? 'assumed');
+}
+
 export type FoodResult = { ok: true; content: FoodContent } | { ok: false; errors: string[] };
 
-/** The food as entered; bounds are checked when it is saved. `base` is the stored food being edited. */
-export function buildFood(id: string, form: FoodForm, base: Food | null): FoodResult {
+/** The food as entered; bounds are checked when it is saved. `base` is what the form was filled in from. */
+export function buildFood(id: string, form: FoodForm, base: FoodBase | null): FoodResult {
   const errors: string[] = [];
   const name = form.name.trim();
   if (name === '') errors.push('Name: enter a name.');
@@ -344,7 +364,7 @@ export function buildFood(id: string, form: FoodForm, base: Food | null): FoodRe
       servings,
       source,
       // Each of the two sources to pick has one quality (plan §5).
-      quality: base !== null && source === base.source ? base.quality : (FOOD_SOURCE_QUALITY[source][0] ?? 'assumed'),
+      quality: qualityOf(source, form, base),
       // Only for foods per 100 ml. Absent and null both mean not known; a stored food keeps the one it has.
       ...(typeof density === 'number'
         ? { densityGPerMl: density, ...(form.densityQuality !== null && { densityQuality: form.densityQuality }) }
@@ -374,6 +394,10 @@ export function recipesToUpdate(foods: readonly Food[], changed: readonly Food[]
   const kept = users.filter((f) => f.recipe !== undefined && !recipeValues(f.recipe, library).ok);
   return { updatable: users.length - kept.length, kept: kept.map((f) => f.name) };
 }
+
+/** Names of values that Open Food Facts lists but that cannot be used. */
+export const rejectedLabels = (keys: readonly RejectedValue[]): string =>
+  keys.map((key) => FIELD_LABELS[`nutrients.${key}`] ?? key).join(', ');
 
 const FIELD_LABELS: Readonly<Record<string, string>> = {
   name: 'Name',

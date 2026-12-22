@@ -1,4 +1,5 @@
 import { useState, type SyntheticEvent } from 'react';
+import type { OffLookup } from '../../adapters/food/openFoodFacts.ts';
 import { useFood, useFoods } from '../../hooks/useStore.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import { createFoodRepo } from '../../storage/repos/foodRepo.ts';
@@ -24,11 +25,13 @@ import {
   sourceChoices,
   withAlcoholUnit,
   withEnergyUnit,
+  type FoodBase,
   type FoodForm,
 } from './foodEditorModel.ts';
 import { FOOD_SOURCE_LABELS, fmtAmount } from './format.ts';
 import { FdcCitation } from './FdcCitation.tsx';
 import { NdbCitation } from './NdbCitation.tsx';
+import { LookupNotice, OffCitation, ProductFacts } from './OffProduct.tsx';
 
 interface EditorProps {
   db: PoeDb;
@@ -37,6 +40,8 @@ interface EditorProps {
   food: Food | null;
   /** The name typed in the search (Q44). */
   name: string;
+  /** A barcode just looked up on Open Food Facts, whatever came of it (plan §6). */
+  lookup?: OffLookup;
   entries: readonly FoodEntry[];
   /** The library, for the recipes that use this food (Q49). */
   foods: readonly Food[];
@@ -45,10 +50,12 @@ interface EditorProps {
   onDone: () => void;
 }
 
-function EditorForm({ db, id, food, name, entries, foods, back, onDone }: EditorProps) {
+function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone }: EditorProps) {
   // As opened: a version that sync brings in meanwhile must not be overwritten unseen.
   const [base] = useState(food);
-  const [initial] = useState(() => (food === null ? newFoodForm(name) : foodForm(food)));
+  // A found product fills in the form like a stored food, but nothing is stored yet.
+  const [prefill] = useState<FoodBase | null>(() => food ?? (lookup?.status === 'found' ? lookup.draft : null));
+  const [initial] = useState(() => (prefill === null ? newFoodForm(name, lookup?.barcode) : foodForm(prefill)));
   const [form, setForm] = useState<FoodForm>(initial);
   const [updateEntries, setUpdateEntries] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
@@ -68,7 +75,7 @@ function EditorForm({ db, id, food, name, entries, foods, back, onDone }: Editor
   };
   const save = (event: SyntheticEvent) => {
     event.preventDefault();
-    const result = buildFood(id, form, base);
+    const result = buildFood(id, form, prefill);
     if (result.ok) {
       void run(() => createFoodRepo(db).save(result.content, { basedOn: base?.revision ?? null, updateEntries }));
     } else {
@@ -77,9 +84,9 @@ function EditorForm({ db, id, food, name, entries, foods, back, onDone }: Editor
   };
 
   const unit = BASIS_UNIT[form.basis];
-  const kcal = convertedKcal(form, base);
-  const warning = kcalWarning(form, base);
-  const alcoholG = convertedAlcoholG(form, base);
+  const kcal = convertedKcal(form, prefill);
+  const warning = kcalWarning(form, prefill);
+  const alcoholG = convertedAlcoholG(form, prefill);
   // % vol picked, then changed to per 100 g: still shown, so it can be undone.
   const picksAlcoholUnit = form.basis === '100ml' || form.alcoholUnit === 'vol';
   const asEdited = base && { ...base, basis: form.basis, densityGPerMl: densityOf(form) };
@@ -92,11 +99,12 @@ function EditorForm({ db, id, food, name, entries, foods, back, onDone }: Editor
       <p className="muted" style={{ marginTop: 0 }}>
         {base?.archived && 'Archived. '}A nutrient left empty is saved as not known.
       </p>
+      {lookup !== undefined && <LookupNotice lookup={lookup} />}
 
       <Field
         label="Name (Czech)"
         value={form.name}
-        autoFocus={base === null && name === ''}
+        autoFocus={prefill === null && name === ''}
         onChange={(v) => {
           change({ name: v });
         }}
@@ -138,7 +146,7 @@ function EditorForm({ db, id, food, name, entries, foods, back, onDone }: Editor
           label="Energy"
           value={form.energy}
           unit=""
-          autoFocus={base === null && name !== ''}
+          autoFocus={prefill === null && name !== ''}
           onChange={(v) => {
             change({ energy: v });
           }}
@@ -151,7 +159,7 @@ function EditorForm({ db, id, food, name, entries, foods, back, onDone }: Editor
             ]}
             value={form.energyUnit}
             onPick={(energyUnit) => {
-              change(withEnergyUnit(form, energyUnit, base));
+              change(withEnergyUnit(form, energyUnit, prefill));
             }}
           />
           {kcal !== null && <span className="muted">= {fmtAmount(kcal)} kcal</span>}
@@ -190,7 +198,7 @@ function EditorForm({ db, id, food, name, entries, foods, back, onDone }: Editor
                   ]}
                   value={form.alcoholUnit}
                   onPick={(alcoholUnit) => {
-                    change(withAlcoholUnit(form, alcoholUnit, base));
+                    change(withAlcoholUnit(form, alcoholUnit, prefill));
                   }}
                 />
               )}
@@ -233,15 +241,37 @@ function EditorForm({ db, id, food, name, entries, foods, back, onDone }: Editor
         <legend>Source</legend>
         <Chips
           label="Source"
-          options={sourceChoices(base).map((s) => ({ value: s, text: capitalized(FOOD_SOURCE_LABELS[s]) }))}
+          options={sourceChoices(prefill).map((s) => ({ value: s, text: capitalized(FOOD_SOURCE_LABELS[s]) }))}
           value={form.source}
           onPick={(source) => {
             change({ source });
           }}
         />
-        {form.source === 'fdc' && base?.sourceRef?.fdcId !== undefined && <FdcCitation fdcId={base.sourceRef.fdcId} />}
-        {form.source === 'ndb' && base?.sourceRef?.ndbVersion !== undefined && (
-          <NdbCitation version={base.sourceRef.ndbVersion} />
+        {form.source === 'fdc' && prefill?.sourceRef?.fdcId !== undefined && <FdcCitation fdcId={prefill.sourceRef.fdcId} />}
+        {form.source === 'ndb' && prefill?.sourceRef?.ndbVersion !== undefined && (
+          <NdbCitation version={prefill.sourceRef.ndbVersion} />
+        )}
+        {form.source === 'off' && (
+          <>
+            {prefill?.sourceRef?.offCode !== undefined && prefill.sourceRef.retrievedOn !== undefined && (
+              <OffCitation code={prefill.sourceRef.offCode} retrievedOn={prefill.sourceRef.retrievedOn} />
+            )}
+            <label style={{ display: 'flex', alignItems: 'center', minHeight: '44px', gap: '0.25rem' }}>
+              <input
+                type="checkbox"
+                checked={form.labelChecked}
+                onChange={(e) => {
+                  change({ labelChecked: e.target.checked });
+                }}
+              />
+              Checked against the label
+            </label>
+            <p className="muted" style={{ marginTop: 0 }}>
+              {form.labelChecked
+                ? 'Every value is as on the package: saved as measured. EU label tolerances apply.'
+                : 'Typed in by contributors, who make mistakes: saved as assumed until checked. If you correct a value from the package, pick Label.'}
+            </p>
+          </>
         )}
         {form.source === 'label' && (
           <p className="muted">Typed from the package: saved as measured. EU label tolerances apply.</p>
@@ -259,6 +289,8 @@ function EditorForm({ db, id, food, name, entries, foods, back, onDone }: Editor
           />
         </label>
       </fieldset>
+
+      {prefill?.facts !== undefined && <ProductFacts facts={prefill.facts} code={prefill.sourceRef?.offCode} />}
 
       {base !== null && (
         <PastEntries counts={logged} unit={unit} checked={updateEntries} onChange={setUpdateEntries} />
@@ -282,7 +314,7 @@ interface NewProps extends Omit<EditorProps, 'id' | 'food' | 'entries' | 'foods'
   onDone: (id: string) => void;
 }
 
-/** `#/food/edit/new`: a new food (Q44). */
+/** `#/food/edit/new`: a new food (Q44), empty or from a barcode that was looked up. */
 export function NewFood({ newId, onDone, ...rest }: NewProps) {
   // One id per visit, so a double tap on Save makes one food.
   const [id] = useState(newId);
@@ -301,7 +333,7 @@ export function NewFood({ newId, onDone, ...rest }: NewProps) {
 }
 
 /** `#/food/edit/<id>`. Give it a `key` of the food id. */
-export function EditFood({ id, ...rest }: Omit<EditorProps, 'food' | 'foods' | 'name'>) {
+export function EditFood({ id, ...rest }: Omit<EditorProps, 'food' | 'foods' | 'name' | 'lookup'>) {
   const food = useFood(id, rest.db);
   const foods = useFoods(rest.db);
   if (food.status === 'error' || foods.status === 'error') return <p role="alert">Could not read the database.</p>;
