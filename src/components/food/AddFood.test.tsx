@@ -42,7 +42,18 @@ async function setup({ foods = [fdcOats, labelMilk, porridge], entries = [milkEn
   const user = userEvent.setup();
   render(<FoodScreen seed={noSeed} db={db} now={NOW} timeZone={TZ} newId={() => 'new-1'} />);
   await dayView();
-  return { db, user };
+  // The tap budget (plan §1): a press is one tap, and so is typing a value into a field.
+  let taps = 0;
+  const tap = async (target: HTMLElement) => {
+    taps += 1;
+    await user.click(target);
+  };
+  /** Types over what is in the field, without clearing it first. */
+  const typeInto = async (target: HTMLElement, value: string) => {
+    await tap(target);
+    await user.keyboard(value);
+  };
+  return { db, user, tap, typeInto, taps: () => taps };
 }
 
 const dayView = () => screen.findByRole('heading', { name: 'Totals' });
@@ -56,15 +67,31 @@ const links = (section: string) =>
     .map((l) => l.textContent);
 
 describe('add screen', () => {
-  it('logs a recent food again with its last amount: Add, the food, Save', async () => {
-    const { db, user } = await setup();
-    await user.click(button('Add'));
+  it('logs a recent food again with its last amount within 3 taps (T1)', async () => {
+    const { db, tap, taps } = await setup();
+    await tap(button('Add'));
     await search();
-    await user.click(within(screen.getByRole('region', { name: 'Recent' })).getByRole('link', { name: /Ovesné vločky/ }));
+    await tap(within(screen.getByRole('region', { name: 'Recent' })).getByRole('link', { name: /Ovesné vločky/ }));
     await field('Amount');
-    await user.click(button('Save'));
+    await tap(button('Save'));
     await dayView();
+    expect(taps()).toBeLessThanOrEqual(3);
     expect(await db.foodEntries.get('new-1')).toMatchObject({ foodId: fdcOats.id, amount: 80, time: '12:30', meal: 'lunch' });
+  });
+
+  it.each([
+    ['never logged', [milkEntry]],
+    ['with a last amount to type over', [milkEntry, oatsEntry]],
+  ])('logs a food found by search with another amount within 5 taps (T2), %s', async (_, entries) => {
+    const { db, tap, typeInto, taps } = await setup({ entries });
+    await tap(button('Add'));
+    await typeInto(await search(), 'vlocky');
+    await tap(within(screen.getByRole('region', { name: 'Results' })).getByRole('link', { name: /Ovesné vločky/ }));
+    await typeInto(await field('Amount'), '120');
+    await tap(button('Save'));
+    await dayView();
+    expect(taps()).toBeLessThanOrEqual(5);
+    expect(await db.foodEntries.get('new-1')).toMatchObject({ foodId: fdcOats.id, amount: 120, portion: 'weighed', meal: 'lunch' });
   });
 
   it('shows recents of the picked meal first, then favourites and recipes', async () => {
@@ -124,15 +151,16 @@ describe('add screen', () => {
 });
 
 describe('quick add', () => {
-  it('logs kcal and protein: Quick add, kcal, protein, Save', async () => {
-    const { db, user } = await setup({ entries: [] });
-    await user.click(button('Quick add'));
+  it('logs kcal and protein within 4 taps (T4)', async () => {
+    const { db, tap, typeInto, taps } = await setup({ entries: [] });
+    await tap(button('Quick add'));
     const energy = await field('Energy');
     expect(document.activeElement).toBe(energy);
-    await user.type(await field('Energy'), '250');
-    await user.type(await field('Protein'), '10');
-    await user.click(button('Save'));
+    await typeInto(energy, '250');
+    await typeInto(await field('Protein'), '10');
+    await tap(button('Save'));
     await dayView();
+    expect(taps()).toBeLessThanOrEqual(4);
     expect(await db.foodEntries.toArray()).toEqual([{ ...quickAdd, id: 'new-1', time: '12:30', meal: 'lunch' }]);
   });
 

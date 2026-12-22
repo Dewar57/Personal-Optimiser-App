@@ -59,9 +59,20 @@ Done (2026-12-21): the review fixes, `docs/plans/2026-12-20-review-fixes.md`
 - Left out on purpose: the items in the plan's §7, which say when to revisit
   each, and the unread or unverified sources in its §9 (evidence track).
 
-Next: M3d, the food log (`docs/plans/2026-12-18-m3d.md`, approved
-2026-12-19), with an extra commit 2a (caffeine and alcohol per food, D33)
-before commit 3.
+Done (2026-12-22): M3d, the food log (`docs/plans/2026-12-18-m3d.md`, all
+commits of its §10, from PR #45 on; demo note
+`docs/plans/2026-12-22-m3d-demo.md`):
+
+- Food tab with search, recents, quick add, copying, a food and recipe library,
+  352 USDA foods, the NutriDatabáze import, and barcodes with an Open Food
+  Facts lookup.
+- Logged totals feed the TDEE (`food-intake-v1`).
+- The tap budget (3 to 5 taps per task) is tested, and two of its tasks also in
+  the production build, offline.
+- Still open: the demo note's checks on the iPhone. The scanner has not been
+  tried with a real camera or package.
+
+Next: M3g, the log refit (D33, below). Its own plan comes first.
 
 Feedback from daily use (2026-12-21, `docs/plans/2026-12-21-owner-feedback.md`,
 spec D33): the Log tab keeps only what Kuba measures himself; training,
@@ -130,7 +141,7 @@ Deferred: field-level merge. Record-level last-write-wins was chosen on
 purpose (sync plan Q2), and the losing side is kept, not dropped. Revisit if
 conflicts show up in daily use (review-fixes plan §7).
 
-## M3d — Food log (after M3s; plan approved 2026-12-19, D32)
+## M3d — Food log (D32, done 2026-12-22)
 
 Spec: D25, D31, D32, §7 M3d. Kuba's answers are in the plan's §11. Research inputs:
 
