@@ -60,7 +60,7 @@ Done (2026-12-21): the review fixes, `docs/plans/2026-12-20-review-fixes.md`
   each, and the unread or unverified sources in its §9 (evidence track).
 
 Done (2026-12-22): M3d, the food log (`docs/plans/2026-12-18-m3d.md`, all
-commits of its §10, from PR #45 on; demo note
+commits of its §10, PRs #45 to #73; demo note
 `docs/plans/2026-12-22-m3d-demo.md`):
 
 - Food tab with search, recents, quick add, copying, a food and recipe library,
