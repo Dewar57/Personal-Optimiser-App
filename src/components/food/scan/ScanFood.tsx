@@ -3,8 +3,9 @@ import { lookupOpenFoodFacts, type OffLookup } from '../../../adapters/food/open
 import { isValidEan } from '../../../engines/nutrition/foodMath.ts';
 import type { PoeDb } from '../../../storage/db.ts';
 import { createFoodRepo } from '../../../storage/repos/foodRepo.ts';
+import type { Food } from '../../../storage/schema/food.ts';
 import { NewFood } from '../FoodEditor.tsx';
-import { row } from '../format.ts';
+import { foodSummary, row } from '../format.ts';
 import { ScanCamera } from './ScanCamera.tsx';
 
 function BarcodeField({ onCode }: { onCode: (code: string) => void }) {
@@ -38,6 +39,33 @@ function BarcodeField({ onCode }: { onCode: (code: string) => void }) {
   );
 }
 
+/** Two devices can each have added the product (Q22, Q78). */
+function FoodChoice({ foods, onFood }: { foods: readonly Food[]; onFood: (id: string) => void }) {
+  return (
+    <>
+      <p role="status">Your library has this barcode more than once. Pick one; you can archive the other in the library.</p>
+      <ul style={{ listStyle: 'none', padding: 0 }}>
+        {foods.map((f) => (
+          <li key={f.id} style={{ marginBottom: '0.5rem' }}>
+            <button
+              type="button"
+              style={{ width: '100%', textAlign: 'left', overflowWrap: 'anywhere' }}
+              onClick={() => {
+                onFood(f.id);
+              }}
+            >
+              {f.name}
+              <span className="muted" style={{ display: 'block', fontSize: '0.85rem' }}>
+                {foodSummary(f)}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 interface Props {
   db: PoeDb;
   /** Local date, the retrieval date of a lookup. */
@@ -55,6 +83,7 @@ interface Props {
  */
 export function ScanFood({ db, today, newId, back, onFood }: Props) {
   const [code, setCode] = useState<string | null>(null);
+  const [choice, setChoice] = useState<readonly Food[] | null>(null);
   const [lookup, setLookup] = useState<OffLookup | null>(null);
   const [failed, setFailed] = useState(false);
   // One barcode is one read there, also when it is typed and scanned at once.
@@ -73,11 +102,13 @@ export function ScanFood({ db, today, newId, back, onFood }: Props) {
     setCode(barcode);
     setFailed(false);
     try {
-      const food = await createFoodRepo(db).findByBarcode(barcode);
+      const foods = await createFoodRepo(db).findByBarcode(barcode);
       // Left meanwhile: nothing is sent, and the screen does not change again.
       if (!isOpen.current) return;
+      const [food] = foods;
       if (food !== undefined) {
-        onFood(food.id);
+        if (foods.length === 1) onFood(food.id);
+        else setChoice(foods);
         return;
       }
       const result = await lookupOpenFoodFacts(barcode, { fetchFn: fetch, online: navigator.onLine, today });
@@ -94,6 +125,7 @@ export function ScanFood({ db, today, newId, back, onFood }: Props) {
   return (
     <>
       <h3>Scan a barcode</h3>
+      {choice !== null && <FoodChoice foods={choice} onFood={onFood} />}
       {code === null ? (
         <>
           {failed && <p role="alert">Could not read the database.</p>}
@@ -104,7 +136,7 @@ export function ScanFood({ db, today, newId, back, onFood }: Props) {
           </p>
         </>
       ) : (
-        <p role="status">Looking up {code}…</p>
+        choice === null && <p role="status">Looking up {code}…</p>
       )}
       <p>
         <a href={back.href}>{back.label}</a>

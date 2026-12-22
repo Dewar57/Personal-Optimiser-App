@@ -442,20 +442,21 @@ describe('foodRepo', () => {
     });
   });
 
-  it('finds a food by its barcode, a UPC-A also as EAN-13; the last changed one that is not archived', async () => {
+  it('finds a food by its barcode, a UPC-A also as EAN-13; archived ones only when there is no other (Q77)', async () => {
     const db = freshDb();
     const repo = createFoodRepo(db);
     const barcode = labelMilk.barcode ?? '';
-    expect(await repo.findByBarcode(barcode)).toBeUndefined();
+    const found = async (code = barcode) => (await repo.findByBarcode(code)).map((f) => f.id);
+    expect(await found()).toEqual([]);
     const older = { ...labelMilk, id: 'milk-0', updatedAt: '2026-12-21T10:30:00.000Z' };
     const newer = { ...labelMilk, id: 'milk-2', updatedAt: '2026-12-21T12:00:00.000Z' };
     await db.foods.bulkPut([older, newer, labelMilk, { ...labelMilk, id: 'upc', barcode: '036000291452' }]);
-    expect((await repo.findByBarcode(barcode))?.id).toBe('milk-2');
+    expect(await found()).toEqual(['milk-2', 'milk-1', 'milk-0']);
     await db.foods.bulkPut([{ ...newer, archived: true }, { ...labelMilk, archived: true }]);
-    expect((await repo.findByBarcode(barcode))?.id).toBe('milk-0');
+    expect(await found()).toEqual(['milk-0']);
     await db.foods.put({ ...older, archived: true });
-    expect((await repo.findByBarcode(barcode))?.id).toBe('milk-2');
-    expect((await repo.findByBarcode('0036000291452'))?.id).toBe('upc');
+    expect(await found()).toEqual(['milk-2', 'milk-1', 'milk-0']);
+    expect(await found('0036000291452')).toEqual(['upc']);
   });
 
   it('marks favourites and archived foods without a new revision', async () => {

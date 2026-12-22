@@ -93,6 +93,16 @@ describe('scan screen', () => {
     expect(stopTrack).toHaveBeenCalled();
   });
 
+  it('lets Kuba pick when two foods have the barcode (Q78), and sends nothing', async () => {
+    stubCamera(MILK_EAN);
+    const { user } = await setup([labelMilk, { ...labelMilk, id: 'milk-2', name: 'Mléko z druhého zařízení' }]);
+    goTo('#/food/scan/dinner');
+    await user.click(await screen.findByRole('button', { name: /^Mléko z druhého zařízení.*47 kcal per 100 ml · measured$/ }));
+    await field('Amount');
+    expect(window.location.hash).toBe('#/food/amount/milk-2/dinner');
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
   it('looks up a new product once, opens the editor, and goes on to the amount with the picked meal', async () => {
     stubCamera(OFF_EAN);
     fetchFn.mockResolvedValue(answer(offProduct()));

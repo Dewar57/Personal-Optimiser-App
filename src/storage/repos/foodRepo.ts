@@ -41,10 +41,10 @@ export interface FoodRepo {
   all(): Promise<Food[]>;
   get(id: string): Promise<Food | undefined>;
   /**
-   * The food with this barcode. Two devices can each have added one (Q22): the
-   * last changed wins, an archived one only when there is no other.
+   * The foods with this barcode, the last changed first. Two devices can each
+   * have added one (Q22). Archived ones only when there is no other (Q77).
    */
-  findByBarcode(barcode: string): Promise<Food | undefined>;
+  findByBarcode(barcode: string): Promise<Food[]>;
   /**
    * Validates, then adds or changes a food. A change bumps `revision`, so
    * entries can tell that they were logged with older values; saving without a
@@ -149,7 +149,8 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
     get: (id) => db.foods.get(id),
     findByBarcode: async (barcode) => {
       const foods = await db.foods.where('barcode').anyOf(equalEans(barcode)).toArray();
-      return foods.sort((a, b) => Number(a.archived) - Number(b.archived) || (a.updatedAt < b.updatedAt ? 1 : -1))[0];
+      const active = foods.filter((f) => !f.archived);
+      return (active.length > 0 ? active : foods).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
     },
     // An async scope: Dexie keeps the transaction through nested awaits only in one.
     save: (content, options) => db.transaction('rw', db.foods, db.foodEntries, async (tx) => await store(tx, content, options)),

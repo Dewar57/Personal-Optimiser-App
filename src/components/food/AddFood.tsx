@@ -5,11 +5,10 @@ import { navigate, navigateReplacing } from '../../app/useHashRoute.ts';
 import { useFoods } from '../../hooks/useStore.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import type { Food, FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
-import { BASIS_UNIT } from '../../types/food.ts';
 import { fmtInt } from '../energy/format.ts';
 import { mealForTime } from './amountModel.ts';
 import { MealChips } from './EntryFields.tsx';
-import { NO_MEAL, row } from './format.ts';
+import { foodSummary, NO_MEAL, row } from './format.ts';
 
 /** Most search results shown at once, so a one-letter query stays fast on a phone. */
 const MAX_RESULTS = 30;
@@ -36,9 +35,7 @@ function FoodLinks({ foods, meal }: { foods: readonly Food[]; meal: string | nul
           >
             <span style={{ textDecoration: 'underline' }}>{f.name}</span>
             <span className="muted" style={{ display: 'block', fontSize: '0.85rem' }}>
-              {[...(f.brand ? [f.brand] : []), `${fmtInt(f.nutrients.kcal)} kcal per 100 ${BASIS_UNIT[f.basis]}`, f.quality].join(
-                ' · ',
-              )}
+              {foodSummary(f)}
             </span>
           </a>
         </li>
