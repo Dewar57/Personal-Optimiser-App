@@ -99,7 +99,7 @@
     {"fdcId":169414,"name":"Lněná semínka","nameEn":"Seeds, flaxseed","nutrients":{"kcal":534,"proteinG":18.29,"fatG":42.16,"carbsG":1.58,"fibreG":27.3,"sugarsG":1.55,"saturatedFatG":3.66,"saltG":0.075}},
     {"fdcId":169451,"name":"Hovězí játra, syrová","nameEn":"Beef, variety meats and by-products, liver, raw","nutrients":{"kcal":135,"proteinG":20.36,"fatG":3.63,"carbsG":3.89,"fibreG":0,"sugarsG":0,"saturatedFatG":1.23,"saltG":0.172}},
     {"fdcId":169480,"name":"Hovězí plec, libová, syrová","nameEn":"Beef, shoulder pot roast or steak, boneless, separable lean only, trimmed to 0\" fat, all grades, raw","nutrients":{"kcal":123,"proteinG":21.64,"fatG":4.09,"carbsG":0,"fibreG":0,"sugarsG":0,"saturatedFatG":1.65,"saltG":0.182}},
-    {"fdcId":169593,"name":"Kakao, neslazené","nameEn":"Cocoa, dry powder, unsweetened","nutrients":{"kcal":228,"proteinG":19.6,"fatG":13.7,"carbsG":20.9,"fibreG":37,"sugarsG":1.75,"saturatedFatG":8.07,"saltG":0.052}},
+    {"fdcId":169593,"name":"Kakao, neslazené","nameEn":"Cocoa, dry powder, unsweetened","nutrients":{"kcal":228,"proteinG":19.6,"fatG":13.7,"carbsG":20.9,"fibreG":37,"sugarsG":1.75,"saturatedFatG":8.07,"saltG":0.052,"caffeineMg":230}},
     {"fdcId":169640,"name":"Med","nameEn":"Honey","nutrients":{"kcal":304,"proteinG":0.3,"fatG":0,"carbsG":82.2,"fibreG":0.2,"sugarsG":82.12,"saturatedFatG":0,"saltG":0.01}},
     {"fdcId":169655,"name":"Cukr krystal","nameEn":"Sugars, granulated","nutrients":{"kcal":387,"proteinG":0,"fatG":0,"carbsG":99.98,"fibreG":0,"sugarsG":99.8,"saturatedFatG":0,"saltG":0.003}},
     {"fdcId":169656,"name":"Cukr moučka","nameEn":"Sugars, powdered","nutrients":{"kcal":389,"proteinG":0,"fatG":0,"carbsG":99.77,"fibreG":0,"sugarsG":97.81,"saturatedFatG":0,"saltG":0.005}},

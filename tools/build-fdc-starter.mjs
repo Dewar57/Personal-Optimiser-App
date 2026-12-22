@@ -419,6 +419,7 @@ const FIBRE = 1079;
 const SUGARS = 2000;
 const SATURATED_FAT = 1258;
 const SODIUM_MG = 1093;
+const CAFFEINE_MG = 1057;
 /** kcal, best first: as published, then from specific Atwater factors, then from general ones. */
 const ENERGY_KCAL = [1008, 2048, 2047];
 
@@ -461,6 +462,7 @@ function nutrientsOf(name, amounts) {
   const carbsG = required('carbohydrate', get(CARBS_BY_DIFFERENCE)) - fibreG;
   if (carbsG < -1) throw new Error(`${name}: more fibre than carbohydrate`);
   const sodiumMg = get(SODIUM_MG);
+  const caffeineMg = get(CAFFEINE_MG);
   return {
     kcal: round(required('energy', ENERGY_KCAL.map(get).find((v) => v !== null) ?? null), 1),
     proteinG: round(required('protein', get(PROTEIN)), 2),
@@ -470,6 +472,8 @@ function nutrientsOf(name, amounts) {
     sugarsG: optional(get(SUGARS), 2),
     saturatedFatG: optional(get(SATURATED_FAT), 2),
     saltG: sodiumMg === null ? null : round((sodiumMg * SALT_PER_SODIUM) / 1000, 3),
+    // Only when there is some (Q73): absent means not known.
+    ...(caffeineMg !== null && caffeineMg > 0 ? { caffeineMg: round(caffeineMg, 1) } : {}),
   };
 }
 

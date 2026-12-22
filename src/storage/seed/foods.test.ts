@@ -45,6 +45,11 @@ describe('USDA starter set', () => {
     expect(names).toEqual(expect.arrayContaining(['Cukr krystal', 'Med', 'Kakao, neslazené', 'Sůl', 'Pepř černý', 'Mák']));
   });
 
+  it('has caffeine only where USDA lists some: cocoa (Q73)', () => {
+    const withCaffeine = SET.filter((f) => 'caffeineMg' in f.nutrients);
+    expect(withCaffeine.map((f) => [f.id, f.nutrients.caffeineMg])).toEqual([['fdc-169593', 230]]);
+  });
+
   it('leaves out bread and common dairy (Q69)', () => {
     const left = SET.filter((f) => /^(bread|rolls|milk|yogurt|butter|cream|cheese, (edam|gouda|cottage|cream))\b/i.test(f.nameEn ?? ''));
     expect(left).toEqual([]);
