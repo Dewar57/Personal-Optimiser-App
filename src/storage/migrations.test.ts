@@ -663,7 +663,7 @@ describe('migration: v9 → v10 (up to 902 kcal per 100 g, M3d commit 11a, Q71)'
   });
 });
 
-describe('migration: v10 → v11 (caffeine and names of the starter foods, M3d commit 11b, Q78, Q79)', () => {
+describe('migration: v10 → v11 (caffeine and names of the starter foods, M3d commit 11b, Q80, Q81)', () => {
   const V10_STEPS = SCHEMA_STEPS.filter((s) => s.version <= 10);
   const COCOA = 'fdc-169593';
   const SUGAR = 'fdc-169656';

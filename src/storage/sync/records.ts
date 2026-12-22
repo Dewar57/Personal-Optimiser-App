@@ -38,7 +38,7 @@ export function recordKey(table: SyncedTable, record: object): string | null {
 
 export type Checked = { ok: true; value: object } | { ok: false; reason: string };
 
-/** A valid record that an older app may have written, as this app stores it (M3d Q78). */
+/** A valid record that an older app may have written, as this app stores it (M3d Q80). */
 export const upgradeRecord = (table: SyncedTable, record: object): object =>
   table === 'foods' ? upgradeStarterFood(record as Food) : record;
 

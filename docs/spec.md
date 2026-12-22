@@ -263,9 +263,9 @@ from 900 to 902 kcal per 100 g or ml, USDA's value for lard, with no data step
 (M3d Q71). Schema v11 has a data step: starter foods already in a library get
 USDA's stated 0 mg of caffeine and three clearer names, where the owner did not
 change them, and the recipes made with them their caffeine; it is no edit for
-sync (M3d Q78, Q79). A backup lists the starter foods the owner deleted
+sync (M3d Q80, Q81). A backup lists the starter foods the owner deleted
 (`deletedStarterFoods`, optional); restoring it keeps every other starter food
-it does not have (M3d Q77). Saving a food recomputes the recipes that use it,
+it does not have (M3d Q79). Saving a food recomputes the recipes that use it,
 and each sync recomputes the recipes whose foods another device changed (M3d
 Q57); logged entries stay as they are (M3d Q49). A recomputed recipe is
 stamped just after the version it corrects, so the owner's edit of the recipe

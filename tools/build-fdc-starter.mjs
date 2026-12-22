@@ -472,7 +472,7 @@ function nutrientsOf(name, amounts) {
     sugarsG: optional(get(SUGARS), 2),
     saturatedFatG: optional(get(SATURATED_FAT), 2),
     saltG: sodiumMg === null ? null : round((sodiumMg * SALT_PER_SODIUM) / 1000, 3),
-    // USDA's stated 0 too (Q78). Absent, so not known, where USDA has no value.
+    // USDA's stated 0 too (Q80). Absent, so not known, where USDA has no value.
     ...(caffeineMg === null ? {} : { caffeineMg: round(caffeineMg, 1) }),
   };
 }

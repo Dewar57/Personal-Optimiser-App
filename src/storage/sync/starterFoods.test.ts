@@ -1,5 +1,5 @@
 // The USDA starter foods on two devices (M3d commit 11b): restoring an older
-// backup (Q77), and the change to Dexie v11 (Q78, Q79), which must neither
+// backup (Q79), and the change to Dexie v11 (Q80, Q81), which must neither
 // lose an edit nor cause a conflict.
 import { describe, expect, it } from 'vitest';
 import starter from '../../data/fdc-starter.json';
@@ -60,7 +60,7 @@ async function twoDevices(set: FdcStarter) {
   return { ...s, a, b };
 }
 
-describe('restoring a backup with part of the starter set (Q77)', () => {
+describe('restoring a backup with part of the starter set (Q79)', () => {
   it('leaves all 352 on both devices, whichever order they sync and seed in', async () => {
     const { a, b, sync } = await twoDevices(first326);
     const text = await exportBackup(a, new Date(T0));
@@ -99,7 +99,7 @@ describe('restoring a backup with part of the starter set (Q77)', () => {
   });
 });
 
-describe('the change to v11 (Q78, Q79)', () => {
+describe('the change to v11 (Q80, Q81)', () => {
   const g = (foodId: string, amount: number) => ({ foodId, amount, unit: 'g' as const });
   const saveCake = async (db: PoeDb, name = 'Kakaová směs') =>
     createFoodRepo(db).saveRecipe(

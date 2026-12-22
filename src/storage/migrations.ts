@@ -146,7 +146,7 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
     version: 11,
     // No table or index changes. USDA's stated 0 mg of caffeine and three clearer
     // names in the starter foods already here, and the caffeine of the recipes
-    // made with them (M3d commit 11b, Q78, Q79). A value or name that the owner
+    // made with them (M3d commit 11b, Q80, Q81). A value or name that the owner
     // changed stays.
     stores: {},
     upgrade: async (tx) => {

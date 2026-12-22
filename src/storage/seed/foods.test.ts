@@ -53,7 +53,7 @@ describe('USDA starter set', () => {
     expect(values('fdc-171330')).toMatchObject({ kcal: 525, proteinG: 17.99, fatG: 41.56, carbsG: 8.63, fibreG: 19.5, saltG: 0.065 });
   });
 
-  it('has the caffeine that USDA states, 0 mg too, and none where it has no value (Q78)', () => {
+  it('has the caffeine that USDA states, 0 mg too, and none where it has no value (Q80)', () => {
     const caffeine = SET.map((f) => f.nutrients.caffeineMg);
     expect(caffeine.filter((mg) => mg === 0)).toHaveLength(320);
     expect(caffeine.filter((mg) => mg === undefined)).toHaveLength(31);
@@ -66,7 +66,7 @@ describe('USDA starter set', () => {
     ['mletý pepř', 'fdc-170931'],
     ['muškátový ořech', 'fdc-171326'],
     ['muškátový oříšek', 'fdc-171326'],
-  ])('"%s" finds its food (Q79)', (query, id) => {
+  ])('"%s" finds its food (Q81)', (query, id) => {
     expect(searchFoods(buildFoodSearchIndex(SET), query, new Map()).map((f) => f.id)).toEqual([id]);
   });
 

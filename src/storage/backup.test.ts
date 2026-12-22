@@ -189,7 +189,7 @@ describe('JSON backup', () => {
     expect(await createExerciseRepo(target).all()).toEqual([]);
     expect(await createWorkoutRepo(target).all()).toEqual([]);
     expect(await createRoutineRepo(target).all()).toEqual([]);
-    // Only the starter food stays (Q77).
+    // Only the starter food stays (Q79).
     expect(await target.foods.toArray()).toEqual([fdcOats]);
     expect(await target.foodEntries.count()).toBe(0);
     expect(await target.foodDays.count()).toBe(0);
@@ -201,7 +201,7 @@ describe('JSON backup', () => {
   });
 });
 
-describe('restore and the starter foods (Q77)', () => {
+describe('restore and the starter foods (Q79)', () => {
   const load = (set: FdcStarter) => () => Promise.resolve(set);
   const OLD_FOOD = 'fdc-172420';
   const NEW_FOOD = 'fdc-169593';
@@ -361,7 +361,7 @@ describe('JSON backup: version 3 files (M3c, M3s)', () => {
     await restoreBackup(target, backup);
     expect(await createRoutineRepo(target).all()).toEqual([routine]);
     expect(await createWorkoutRepo(target).all()).toEqual([workout]);
-    // Only the starter food stays (Q77).
+    // Only the starter food stays (Q79).
     expect(await target.foods.toArray()).toEqual([fdcOats]);
     expect(await target.foodEntries.count()).toBe(0);
     expect(await target.foodDays.count()).toBe(0);

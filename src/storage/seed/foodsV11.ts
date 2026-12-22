@@ -1,5 +1,5 @@
 // The one-time change of USDA starter foods already in a library (Dexie v11,
-// M3d commit 11b, Q78, Q79): USDA's stated 0 mg of caffeine, which the first set
+// M3d commit 11b, Q80, Q81): USDA's stated 0 mg of caffeine, which the first set
 // left out, and three clearer names. Part of a released migration: never edit
 // it, not even when the starter set changes again.
 //

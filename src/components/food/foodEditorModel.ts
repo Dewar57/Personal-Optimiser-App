@@ -284,7 +284,7 @@ const hasBaseValues = (form: FoodForm, nutrients: Nutrients, base: FoodBase): bo
 /**
  * The kcal check in words, or null (plan §3; Q24, Q25 and Q28): a possible typo,
  * never an error, and it changes nothing. USDA's own values are no typo: its
- * energy factors differ by food, so cocoa has 228 kcal, not 359 (Q81).
+ * energy factors differ by food, so cocoa has 228 kcal, not 359 (Q83).
  */
 export function kcalWarning(form: FoodForm, base: FoodBase | null): string | null {
   const { nutrients } = parseNutrients(form, base);

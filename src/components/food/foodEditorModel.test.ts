@@ -193,7 +193,7 @@ describe('kcalWarning', () => {
     expect(warningOf(form({ energy: '100' }, { carbsG: '48' }))).toMatch(/^The values entered alone add up to about 192 kcal/);
   });
 
-  it('is quiet for unchanged USDA values, and only for those (Q81)', () => {
+  it('is quiet for unchanged USDA values, and only for those (Q83)', () => {
     const cocoa: Food = { ...fdcOats, nutrients: { kcal: 228, proteinG: 19.6, fatG: 13.7, carbsG: 20.9, fibreG: 37, caffeineMg: 230 } };
     const opened = foodForm(cocoa);
     expect(kcalWarning(opened, cocoa)).toBeNull();

@@ -11,7 +11,7 @@ export const BACKUP_FORMAT = 'poe-backup';
  * still read. The workout draft is never backed up (M3c Q5).
  * Caffeine and alcohol per food (Dexie schema 6, D33) are optional fields, so
  * the format stays 4; `dbSchemaVersion` makes an older app refuse the file.
- * The same goes for `deletedStarterFoods` (Dexie schema 11, M3d Q77).
+ * The same goes for `deletedStarterFoods` (Dexie schema 11, M3d Q79).
  */
 export const BACKUP_VERSION = 4;
 

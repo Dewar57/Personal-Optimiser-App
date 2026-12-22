@@ -178,7 +178,7 @@ export function summarizeBackup(backup: Backup): BackupSummary {
  * Replaces the food library with the backup's. A starter food that the backup
  * neither has nor lists as deleted came with a later app version, so it stays
  * as it is here: deleting it would look like the owner's own delete, here and
- * on every synced device (M3d Q77). One deleted here stays deleted.
+ * on every synced device (M3d Q79). One deleted here stays deleted.
  */
 async function restoreFoods(db: PoeDb, foods: Food[], deletedInBackup: readonly string[]): Promise<void> {
   const restored = new Set(foods.map((f) => f.id));

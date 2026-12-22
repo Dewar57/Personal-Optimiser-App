@@ -46,7 +46,7 @@ const loadStarter = async (): Promise<FdcStarter> => (await import('../../data/f
  * Unlike the exercises, not only when the table is empty: the library can hold
  * own foods and a NutriDatabáze import before the first visit. The sync meta
  * remembers a deleted food, so it stays deleted; restoring a backup made
- * before a food was in the set does not delete it (Q77, `backup.ts`). With
+ * before a food was in the set does not delete it (Q79, `backup.ts`). With
  * none of the set here (first visit, or a backup from before the set restored
  * by an app before schema 11) all are added.
  */
