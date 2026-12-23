@@ -159,6 +159,29 @@ From the data models read so far; to be confirmed in step 5.
   a night under the day it ends (FreeReps, as in D34); keep all sources and
   choose one by priority when reading (FreeReps).
 
+## How the open trackers estimate TDEE (E1, read in the code 2026-12-23)
+
+All use: mean intake − weight change per day × kcal per kg. Constants are the
+projects' own choices, not evidence (D26).
+
+| Project | Window | Weight trend | kcal/kg | Needs | Missing data |
+| --- | --- | --- | --- | --- | --- |
+| Ours, `legacy-ewma-v0` | last 7 records | EWMA 0.1 | 7700 | 8 records | missing intake imputed (spec §6.1) |
+| macrotrackr, `shared/expenditure.ts` | 21 days | EWMA 0.1 per day, first against last | 7700 | 14 complete days, 3 weigh-ins, 14-day span | day skipped; says what is missing |
+| NutriTrace, `server/lib/adaptive-tdee.js` | 35 days | linear fit | 7700 | 21 days with intake and weight | weight interpolated, days without food skipped |
+| SparkyFitness, `utils/adaptiveTdeeStability.ts` | 28 days, then a 28-day mean | linear fit; intake weighted to match it | 6000 | 14 food days, 2 weigh-ins 14 days apart | held 14 days, then fades to a formula in 7; capped at ±500 kcal from the formula |
+| Train Libre, `documentation/features/bayesian_tdee_estimator.md` | 14 days, weekly | EWMA 0.35, then linear fit | 7700 | a weight trend and one food day | Kalman filter: prediction only, the range (±1 SD) grows |
+
+- OpenNutriTracker, wger and waistline use a formula only.
+- NutriTrace fits over the index of the valid days, not the calendar, so gaps
+  seem to make the weight change look faster. Compare spec §6.5.
+- SparkyFitness gives a reason for 6000 (water and glycogen in short windows).
+  A question for the evidence run; do not adopt it before that.
+- No backtest was found in these four.
+- Idea for `ewma-v1`: linear fit over 21–28 calendar days, no imputed intake, a
+  range that grows without data, and a visible "held" state; backtest against
+  the current method.
+
 ## Commercial apps worth a look
 
 New ones that the digest did not cover, from their own pages:

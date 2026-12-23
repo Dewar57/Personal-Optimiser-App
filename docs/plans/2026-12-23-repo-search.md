@@ -1,7 +1,7 @@
 # Plan: search for open-source projects with similar goals
 
-Date: 2026-12-23. Status: **approved by Kuba; steps 1–3 done 2026-12-23** (results:
-`docs/research/repo-search.md`; next is step 4, Kuba's picks), after his
+Date: 2026-12-23. Status: **approved by Kuba; steps 1–4 done 2026-12-23** (results:
+`docs/research/repo-search.md`; next is step 5, *Review sessions* below), after his
 digest (`docs/research/screens/README.md`, PR #77). Research only, no app code.
 
 **Order set by Kuba (2026-12-23):** digest (done) → this search → evidence
@@ -18,7 +18,7 @@ reviewed). Approach: wide and shallow first, then deep on a few projects.
 | 1 | Turn the merged digest, `docs/roadmap.md` and `docs/research/feature-matrix.md` into questions: what the app still needs (for example micronutrient data, sleep import, progression rules) | *Questions* below | Opus, medium | 2026-12-23 |
 | 2 | Search by area (below), about 5–10 candidates each, including the starting list | Candidates in `docs/research/repo-search.md` | Opus, medium | 2026-12-23 |
 | 3 | Quick check of each candidate (below) | Comparison tables in `repo-search.md` | Opus, medium | 2026-12-23 |
-| 4 | Kuba picks about 5–8 from the table | Marked in the table | — | |
+| 4 | Kuba picks about 5–8 from the table | Kuba asked for the in-depth review of the proposed picks | — | 2026-12-23 |
 | 5 | In-depth review of the picks, one area per fresh session | One file per area in `docs/research/` | Opus, high | |
 | 6 | Merge the results: useful ideas into `feature-matrix.md`; Kuba decides what reaches the roadmap | Updated matrix, open decisions | Opus, medium | |
 | 7 | Evidence run: for each idea Kuba keeps that contains a rule, formula, constant or health claim, find and read the primary study, then write the register entry with its level (D26). Pure interface and data-model ideas skip this step | Register entries; ideas without support are dropped or labelled a convention | Opus, high | |
@@ -33,6 +33,24 @@ offers that we lack; conflicts with the spec (rule 8, *Out of scope*).
 **In-depth review, per pick:** code, data model, formulas, and user
 complaints in the issues. Each idea ends as *adopt*, *adapt* or *skip*, with
 the reason and a link to the exact file at a fixed commit.
+
+## Review sessions (step 5)
+
+One session each, Opus, high. The file goes into `docs/research/repos/`.
+
+| # | Projects | Questions | File | Done |
+| --- | --- | --- | --- | --- |
+| 1 | SparkyFitness; measurements in wger | A1–A4, B4, E2; TDEE only where `repo-search.md` leaves gaps | `body-and-logging.md` | |
+| 2 | FoodYou, BLS 4.0 | B1–B3 | `food-data.md` | |
+| 3 | Liftosaur, MyFit set types, wger, OpenExerciseDB | C1–C5 | `strength.md` | |
+| 4 | openhealth, FreeReps, Train Libre sleep | A4, D1, D2 | `sleep-and-import.md` | |
+| 5 | Train Libre energy and page design, circadian | D3, E1, G2 | `energy-and-body-clock.md` | |
+| 6 | sandbag | F1 | `climbing-grades.md` | |
+
+Each file has: what the project does well, what it does badly, its data model,
+its formulas with constants, the answers to the questions, and a table of
+ideas (*adopt*, *adapt*, *skip*) with the reason, the milestone, whether it
+needs evidence (step 7), and a link to the file at a fixed commit.
 
 ## Questions (step 1)
 
