@@ -10,7 +10,7 @@ turn out to need JavaScript or a login.
 
 ## Links
 
-| # | Link | Kuba's note | Access from the cloud session | Reviewed |
+| # | Link | Note | Access from the cloud session | Reviewed |
 | --- | --- | --- | --- | --- |
 | 1 | https://github.com/yuhonas/free-exercise-db | — | Blocked (403) | no |
 | 2 | https://github.com/wger-project/wger | — | Blocked (403) | no |
@@ -28,9 +28,20 @@ turn out to need JavaScript or a login.
 | 14 | https://www.opennutrition.app/download | Pre-merged dataset | Opens | no |
 | 15 | https://www.foodvisor.io/en/ | — | Opens | no |
 | 16 | https://fdc.nal.usda.gov/download-datasets | Foundation + SR Legacy | Opens | no |
+| 17 | https://codeberg.org/epinez/Energize | — | Refused (429, too many requests) | no |
+| 18 | https://f-droid.org/en/packages/org.secuso.privacyfriendlyfoodtracker/ | — | Opens | no |
+| 19 | https://github.com/arogan178/macrotrackr | Maybe the source of #9 (same name, not checked) | Blocked (403) | no |
 
 The GitHub links are blocked because the session's GitHub access covers only
 this repository. To review one, attach it to the session first.
+
+## Order of work (Kuba, 2026-12-23)
+
+1. Kuba finishes the digest of his books, screenshots and export tables; it
+   comes in its own pull request.
+2. Then a search for more GitHub repositories with similar goals (nutrition,
+   weightlifting, training, sleep and the other areas of this project), added
+   to the list above.
 
 ## Micronutrient notes (pasted by Kuba, not verified)
 
