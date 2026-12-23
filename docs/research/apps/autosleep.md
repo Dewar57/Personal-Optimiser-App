@@ -8,6 +8,11 @@ note extends the AutoSleep section of `recovery-sleep-health.md` (A4,
 Kuba's export (2022-01 to 2026-12, about 1,050 nights) was read to learn the
 format. It is not in the repo and no personal values are quoted here (D22).
 
+**Corrections, 2026-12-23** (`../screens/autosleep-3.md`, checked against Kuba's export):
+bedtime and wake are `estimated`, not `measured` as in §3 (Kuba); on a split night they belong to
+one session only; the clock part of `ISO8601` changed only on clock-change days; the history is
+1,055 of 1,814 days with long gaps, not five full years.
+
 ## 1. Sources and limits
 
 - **Read on 2026-12-21:** the AutoSleep help site
