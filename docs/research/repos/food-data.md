@@ -48,7 +48,7 @@ releases ([decision 4][y3-d4]). Version 3 gets fixes only
 
 | # | Idea | Why it helps |
 | --- | --- | --- |
-| 1 | **"At least" totals**, with the known part kept in recipes too, and the share of the day's kcal that has data | Without it, `d-5` and `d-11` would mostly say "not known", because most recipes contain one food with a gap |
+| 1 | **"At least" totals**, with the known part kept in recipes too, and the share of the day's kcal that has data | Without it, `d-5` and `d-11` would mostly say "not known", because one food with a gap is enough to lose a whole recipe |
 | 2 | **Compute vitamins and minerals when the page is opened**, and store none of them in the entries | Smaller than the current plan, works for past days at once, and a corrected database corrects the page |
 | 3 | **Link a food to a generic one** for vitamins and minerals only, chosen by hand and clearly marked | Czech labels and NutriDatabáze exports have no vitamins. This is the only honest way to cover them |
 
@@ -61,6 +61,17 @@ releases ([decision 4][y3-d4]). Version 3 gets fixes only
 | `d-5`, "older entries stay not known" | Too pessimistic. An entry keeps its food, amount and the food's revision. If the food was not edited since, the missing values can be calculated exactly | Fill those entries in the data step; the rest stays unknown |
 | Recipe rule Q26 (`recipeNutrients`) | One gap turns the whole value to `null`, "however small the ingredient" | Keep the known part next to it. Macros can stay as they are |
 | `repo-search.md`, BLS as best source for `d-11` | True, but not as a direct import | See *How to use BLS* |
+
+### Decided by Kuba, 2026-12-23
+
+The food follow-ups are planned with these in step 8 of the search plan.
+
+| Decision | Goes into |
+| --- | --- |
+| Vitamins and minerals start with USDA, without the ten enriched foods. BLS follows as a second step, ideally version 4.1 | `d-11` |
+| A food may be linked to a similar BLS food, for vitamins and minerals only, picked by hand; `assumed` for branded products | `d-11`, second step |
+| Old entries get sugars, saturated fat and salt when the food was not edited since; the others stay unknown | `d-5` |
+| Recipes show the known part as "at least" for sugars, saturated fat, salt and vitamins and minerals. Protein, fat, carbohydrate and fibre keep rule Q26 | `d-5`, `d-11` |
 
 ## FoodYou
 
@@ -208,14 +219,17 @@ The energy mistake is easy to undo: calculate the energy again with the
 handbook's own formula. With the extra sugar term added, that formula matches the
 file within 2 kcal for all but two foods, so this really is the cause.
 
-**Not in the errata, found while counting.** The handbook (§5.1) says that a
-total is only calculated when its parts are complete. The file does not follow
-this:
+**Not in the errata, found while counting: gaps in a part count as 0 in the
+total.** For vitamins A and D the handbook (§5.1) says that a total is only
+calculated when its parts are complete. The file does not follow this. For salt,
+sugars and omega-3 it promises nothing, and does the same:
 
 - 26 foods have salt 0 while sodium has *no value*, for example raw nettles.
 - Totals exist although one of their parts has no value: omega-3 in 2,103 foods,
   vitamin A in 1,978, sugars in 787, vitamin D in 749. For 10 foods the sugar
   total is 0 and no part is known at all.
+- In all of the vitamin D and omega-3 cases, and in most of the others, the total
+  is exactly the sum of the known parts, and is marked "calculated by formula".
 
 In many of these the missing part may really be close to zero. But the file does
 not say so, and a total of 0 made only of gaps is a false zero.
@@ -245,9 +259,9 @@ method in part of BLS, so it can be higher there.
 2. **Prepared once by a script in `tools/`,** as for USDA: about 30 nutrients,
    0.6 MB compressed, loaded only when needed. Without the calculated dishes it
    is 0.12 MB.
-3. **Three cleaning rules:** apply the errata; calculate the energy again; a
-   total whose parts have gaps becomes "not known", unless the gap is documented
-   as a logical zero.
+3. **Three cleaning rules:** apply the errata; calculate the energy again; treat
+   a total with a gap in its parts as "at least" (idea 1), and as "not known" if
+   no part is known.
 4. **Keep the origin** of each value in a short code, so a page can say
    "calculated from a recipe".
 5. **Prefer to wait for 4.1.** It should repair the errata at the source. The
@@ -435,7 +449,7 @@ USDA only.
 - **Whether Czech flour, rice or pasta is ever enriched.** I assume it is not
   usual; the package tells.
 - **The three starter foods from USDA's Foundation list** are not in the counts.
-- **Why BLS totals have missing parts.** Worth an email to MRI before we rely on
+- **Whether MRI adds up incomplete parts on purpose.** Worth an email to MRI before we rely on
   the vitamin A and D totals.
 
 <!-- Links: fixed commits -->
