@@ -55,6 +55,18 @@ lists the gaps.
 | M3g §4.1, form | 11 sites × 2 readings = 22 fields | Show the second field only after the first is filled. The model stays |
 | `n-5` `TargetSnapshot` | Stores TDEE, target, weight and goal for every day, only so that a changed goal does not rewrite the past | Dated settings do that with one record per change. Decide in M6 if anything is left for a snapshot |
 
+### Decided by Kuba, 2026-12-23
+
+The M3g plan is amended in step 8 of the search plan, **before commit 6**.
+
+| Decision | Goes into |
+| --- | --- |
+| Goal offset and protein range get a dated history | M3g, v12, about one extra commit |
+| Supplement status *taken* or *skipped*; no `form` field | M3g, v12 and commit 11 |
+| Optional note per measuring day; second reading shown after the first | M3g, v12 and commit 7 |
+| All four import rules of A4 | M3g, commits 12 to 14 |
+| "+" on recent foods, then the basket | Right after M3g |
+
 ## SparkyFitness
 
 A self-hosted food, body, sleep and training app: a server with PostgreSQL, a
@@ -362,7 +374,7 @@ range. `src/adapters/energy-view.ts` uses them for every day.
   (rule 5) is untouched.
 - Nothing visible changes until the goal is changed for the first time.
 
-This needs a yes from Kuba (decision 46), a migration test (rule 9), and about
+Decided on 2026-12-23 (decision 46). It needs a migration test (rule 9) and about
 one extra commit in M3g. Body goals with a target weight (`n-6`) can later use
 the same table.
 

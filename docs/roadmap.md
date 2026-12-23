@@ -532,7 +532,7 @@ with v0 (rule 5).
 - `n-10` A comparison view of two algorithm versions, the new one marked experimental, instead of a choice
 - `n-11` Suspicious days listed once a week for confirmation (item 4)
 
-## Food follow-ups (placement open **[decision 44]**)
+## Food follow-ups (`d-2` and `d-1` right after M3g; the rest open **[decision 44]**)
 
 Small steps after M3d, from the screens digest (2026-12-23). Proposed unless a line says
 otherwise.
@@ -806,10 +806,12 @@ Grouped by when they are needed. The M3d questions were answered on
     plus added weight? The pages do not say. Proposed: store the basis per set line.
 42. Do his explosive pulls carry the same load as the lowerings? The linked video may show it.
 43. How does a myo-rep set count in weekly volume? For the M3e plan.
-44. When are the food follow-ups built (proposed: a small group right after M3g, `d-1` to
-    `d-5` first), and which nutrients come in the second step (`d-11`)?
+44. *Partly decided 2026-12-23:* `d-2` and then `d-1` are built right after M3g. Open: the
+    order of the rest, and which nutrients come in the second step (`d-11`).
 45. Body goals with a history (`n-6`): in M6 or earlier?
-46. Should past days keep the target they had then, also after the goal changes (`n-5`)?
+46. *Decided 2026-12-23:* past days keep the goal they had then. M3g stores the goal offset
+    and protein range with a start date (`research/repos/body-and-logging.md`, E2). Whether
+    a `TargetSnapshot` (`n-5`) is still needed is decided in M6.
 47. A second MacroFactor export for the food-by-food log, or leave it behind (proposed)?
 48. A test before M3h: switch AutoSleep's mode, export one week again and compare. Does the
     export follow the mode for old nights?
