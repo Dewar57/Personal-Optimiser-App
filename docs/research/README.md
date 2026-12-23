@@ -28,6 +28,7 @@ split into seven parts, then combined into the summaries below.
 | `sources-to-review.md` | — | 2026-12-23: Kuba's list of open-source projects and food data sources, with his micronutrient notes |
 | `repo-search.md` | — | 2026-12-23: quick check of about 45 open-source projects and open databases, licences, first answers for M3g, proposed picks for the in-depth review |
 | `repos/body-and-logging.md` | — | 2026-12-23: in-depth review 1: SparkyFitness and the measurements in wger, with 25 ideas and proposed changes to the M3g plan |
+| `repos/food-data.md` | — | 2026-12-23: in-depth review 2: FoodYou, the German food database BLS 4.0 and OpenNutrition: units, unknown values, vitamins and minerals, linking a product to a generic food, 20 ideas |
 | `screens/README.md` | — | 2026-12-23: digest of Kuba's screenshots, watch photos and data exports, 22 notes; summary, questions, and `screens/ideas.md` with the place of every idea |
 | `notes/kuba-notes.md` | — | 2026-12-23: Kuba's own notes on programs, training and diet: 100 claims with a verdict, the programs as structure, new studies (abstracts) |
 | `notes/performance-tracker.md` | — | 2026-12-23: check that every app, link and idea of the *Performance Tracker* list was covered |

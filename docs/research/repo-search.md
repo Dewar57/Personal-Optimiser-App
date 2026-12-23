@@ -128,11 +128,11 @@ not reachable on GitHub).
 
 | Data | Licence | Size | Verdict |
 | --- | --- | --- | --- |
-| [BLS 4.0](https://blsdb.de/bls), Germany | Free, no fees (own site). CC BY 4.0 according to Train Libre and OpenNutriTracker; **to confirm** ([DOI](https://doi.org/10.25826/Data20251217-134202-0)) | 7,140 foods, 138 components | **Best candidate for `d-11`.** Foods close to Czech ones, origin given per value. Unlike NutriDatabáze it could be bundled, if the licence is confirmed |
+| [BLS 4.0](https://blsdb.de/bls), Germany | CC BY 4.0, **confirmed** on the [download page](https://blsdb.de/download) (`repos/food-data.md`; [DOI](https://doi.org/10.25826/Data20251217-134202-0)) | 7,140 foods, 138 components | **Best candidate for `d-11`.** Foods close to Czech ones, origin given per value. Unlike NutriDatabáze it may be bundled, but it needs cleaning first (errata, incomplete totals) |
 | [Swiss database](https://naehrwertdaten.ch/en/) 7.1 | Free with the source named; an older legal page asks for permission to reproduce | 1,246 foods | Reserve |
 | [CIQUAL](https://ciqual.anses.fr/) 2025, France | Open data; licence of the 2025 version not read | 3,484 foods | Reserve |
 | Frida, Denmark | Page not readable from here | — | Not checked |
-| [OpenNutrition](https://www.opennutrition.app/about) 2025.1 | ODbL | not stated | **Leave out:** values filled in by language models |
+| [OpenNutrition](https://www.opennutrition.app/about) 2025.1 | ODbL | 326,759 foods, 96 % packaged US products | **Leave out:** values filled in by language models |
 | USDA FDC, Open Food Facts, NutriDatabáze | — | — | Already in the app |
 | [OpenExerciseDB](https://github.com/rfivesix/OpenExerciseDB) | CC BY-SA 4.0 | 868 exercises, 51 muscle values in use | **Best candidate for `e-23` and the muscle mapping.** Share-alike: our changed copy of the list stays CC BY-SA. Who assigned the muscles, and how, is to be checked |
 | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) | Text public domain; **pictures unclear** | 897 exercises, 17 muscles | Names and instructions only. 25 forearm exercises, but one value for the whole forearm |
@@ -220,6 +220,6 @@ their milestones are near.
 - B3 (branded product linked to a generic food), F2 (climb model), F3 (runs)
   and G1 (sync conflicts) need the in-depth step.
 - User complaints: not read for any project.
-- Licence texts of BLS 4.0 and CIQUAL 2025.
+- Licence text of CIQUAL 2025. (BLS 4.0 and B3: answered in `repos/food-data.md`.)
 - The Open Food Facts wiki page *Nutrition tracking* blocks automated reading.
   Kuba could paste its list of apps.
