@@ -44,6 +44,8 @@ this repository. To review one, attach it to the session first.
    weightlifting, training, sleep and the other areas of this project), added
    to the list above.
 
+How the search is done: `docs/plans/2026-12-23-repo-search.md`.
+
 ## Micronutrient notes (pasted by Kuba, not verified)
 
 Recorded as given. Figures, licences and claims about MacroFactor need
