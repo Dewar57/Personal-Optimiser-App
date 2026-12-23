@@ -6,6 +6,13 @@ M3f (climbing, D30). Kuba decided on 2026-12-19: multi-week programs (need
 (need 11); spec D29 amended. Evidence level of everything here: **low** (coaching
 practice; the programs cite no studies; D26).
 
+**Read again on 2026-12-23,** page by page: `../screens/ben-galper.md`. It adds several set
+lines per exercise, one or two drops, the reference exercise of a %, the 8-day rhythm and two
+engine traps, and corrects three points here: the pages do not say that bands make up the
+difference when a % falls below body weight, not every exercise has a video, and AMRAP has no
+number, only "stop before a failed rep". Whether "% of max" on pull-ups includes body weight is
+open (roadmap, decision 41).
+
 ## Source and copyright
 
 Kuba sent photos of two training programs by Ben Galper, a grip-strength

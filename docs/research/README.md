@@ -26,6 +26,9 @@ split into seven parts, then combined into the summaries below.
 | `apps/hevy-community.md` | — | 2026-12-19: five r/Hevy posts Kuba pasted (measurement goals, days since a routine, Liftmap, warm-up rest), Hevy's Apple Watch screens, and Kuba's ideas (watch app, one app or several, logging guide, calendar) |
 | `coaching/ben-galper-programs.md` | — | 2026-12-19: structure of Ben Galper's grip and pull-up programs (no tables copied) and what the logger needs to run them |
 | `sources-to-review.md` | — | 2026-12-23: Kuba's list of open-source projects and food data sources, with his micronutrient notes; noted only, not reviewed yet |
+| `screens/README.md` | — | 2026-12-23: digest of Kuba's screenshots, watch photos and data exports, 22 notes; summary, questions, and `screens/ideas.md` with the place of every idea |
+| `notes/kuba-notes.md` | — | 2026-12-23: Kuba's own notes on programs, training and diet: 100 claims with a verdict, the programs as structure, new studies (abstracts) |
+| `notes/performance-tracker.md` | — | 2026-12-23: check that every app, link and idea of the *Performance Tracker* list was covered |
 | `feature-matrix.md` | E | One row per capability: who does it, our state, fit with the spec, where it goes |
 | `ui-patterns.md` | E | UI and interaction patterns worth adopting, and the honest variants of market scores |
 

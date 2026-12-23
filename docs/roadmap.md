@@ -18,7 +18,9 @@ Where it came from: **SL** strength loggers, **BW** bodyweight and
 climbing, **NR** nutrition and recipes, **RS** recovery, sleep and health,
 **MF** MacroFactor, **SBS** Stronger by Science, **LIT** study triage, **BG**
 Ben Galper's programs, **HC** Hevy community posts and Hevy's Apple Watch app
-(`research/apps/hevy-community.md`).
+(`research/apps/hevy-community.md`), **DIG** the digest of Kuba's screenshots,
+exports and notes (`research/screens/README.md`; its lines have codes such as
+`e-1`, and `research/screens/ideas.md` lists every idea with its place).
 
 ## Where we are
 
@@ -199,6 +201,14 @@ The timeline notes (D35) moved to M3h (plan §5).
 The caffeine and alcohol fields per food are M3d commit 2a, while the food
 tables are still empty.
 
+**From the screens digest (2026-12-23, proposed unless a line says otherwise):**
+
+- `g-1` AutoSleep's *Time Asleep* action gives `Start`, `Until` and `Sleep` as display text: no time zone, decimal comma, AM/PM. The Shortcut turns the times into ISO dates with the zone before sending; the parser takes comma and point and rejects what it does not know. The four sleep-bank values are not sent (rule 6). `SleepNight` needs a `sessions` field from the start, `null` when the source does not say
+- `g-2` Show how fresh the inbox is: "last night received today at 07:10", or since when nothing came
+- `g-3` Supplement log: *taken*, *skipped* and *not logged* are three different states
+- `g-4` Alcohol: a field in quick add, and grams for the 12 imported NutriDatabáze alcoholic drinks, derived from the energy the macros do not explain (÷ 7 kcal/g). Derived, so `estimated` at most, and for drinks only
+- `g-5` Watch quick-log menu: three or four large rows, each with one line of text and one of detail
+
 ## M3p — Notifications (D35, decided 2026-12-21)
 
 Right after M3g, with its own plan first (gap-ideas plan §2 and §W.2). Web
@@ -256,6 +266,21 @@ Breathing disturbances are shown as a number, without AHI bands or apnea
 wording (D34). The evidence track verifies the Apple Watch sleep studies,
 Windred 2024 and Phillips 2017 before M4 and M5 use them.
 
+**From the screens digest (2026-12-23, proposed unless a line says otherwise):**
+
+- `h-1` AutoSleep import rules (`research/screens/autosleep-3.md`, "Traps"): bedtime and wake are `estimated` (Kuba, 2026-12-23); keep `sessions`, and leave split nights out of chronotype, melatonin and regularity; sleep onset = bedtime + `fellAsleepIn`, where 0 means "not known"; `dayBPM` belongs to the day after the night; do not import the `…Avg7` columns; use the time zone for durations and test both clock changes; an efficiency near 100 % reads "time in bed not known". Tags hold only emoji on 3 nights, so they need no import
+- `h-2` Separate fields for sleeping, waking and daytime heart rate and HRV, each with its source. `measured.restingHr` and `hrvMs` hold one number each and would mix them. Show the time of a waking reading; one source per metric
+- `h-3` A night can be corrected with two time fields: stored as entered by hand, the imported value kept, never overwritten by a later import. A night can also be left out of averages, with the reason, and stays visible
+- `h-4` Breaks in the data as timeline notes: the new watch in February 2025, and every change of AutoSleep's mode or calibration. Baselines restart at a new watch
+- `h-5` One metric page as a shared component for sleep, weight, tape sites, TDEE and intake: headline with dates, chart, range, a table (last, 7, previous 7 and 28 days, each with its number of days), one line of definition, sources, then the entries by month with source, quality and edit. Useful already for the measurements in M3g
+- `h-6` Sleep charts: one bar per night on a clock axis with average bedtime and wake; medians per weekday (social jetlag); the shift of bedtime in minutes, no percentage
+- `h-7` Month calendar with the value of one metric per day and a day panel under it that carries its own date. "No data", "not worked out for this night" and "filled in" look different
+- `h-8` Chart rules for every metric: no line across a gap, no smoothing past the points, duration bars start at zero, missing is never 0, print "6 of 7 nights", find "same weekday" by date
+- `h-9` Workouts in Apple Health and in Train or the Hevy import are the same session twice: match by overlapping time; ours stays, Health adds average and maximum heart rate and the source app. Say which one counts. An unknown type stays unknown
+- `h-10` A stated merge rule for steps and distance recorded by both iPhone and watch, checked against the Health app's daily total. One weigh-in per time and source. After the import, compare its dates with MacroFactor's 61 weigh-ins; a small one-time import only if days are missing
+- `h-11` A night is named by both days ("Mon → Tue"); the source stands beside the chart and can be switched; an empty SpO₂ or respiration chart says what to switch on in the Watch app
+- `h-12` Slow trend page: last 90 days against the last 365 with both averages and the days with data, averages per weekday, and a third state "no clear change"
+
 ## M3e — Logger additions (D29, approved 2026-12-18)
 
 Small, high-value items from the app review. Most are pure functions in
@@ -281,6 +306,39 @@ dips, plate calculator, warm-up generator, body map. The rows marked
 | Warm-up rest *(proposed)* | A rest setting for warm-up sets (default: no automatic timer, or a short one), next to the D27 rest rules. | HC |
 | Logger details from Hevy's watch app *(proposed)* | Next set in the rest bar ("Next: Bench, set 2/4: 100 kg × 12"); "2/4 sets" and a done mark per exercise card; effort values with plain-words labels; at finish, a prompt for unticked sets (now dropped silently) and "update the routine with today's changes?". | HC |
 | Load convention per exercise *(proposed)* | `perImplement` / `total` / `perSide`, shown in the load field ("kg per dumbbell", "reps per side"), with a one-line how-to-log text per seeded exercise (content track). Proposed conventions in `research/apps/hevy-community.md` §4. | HC |
+| `e-1` Set groups in one item (approved 2026-12-23) | Several set lines per exercise, each with its own count, reps, RIR and load; heavy pair + lighter set; top set + back-off sets as a % less than the top set just done, rounded to loadable plates. | DIG |
+| `e-2` Alternatives in one slot (approved 2026-12-23) | Two or more exercises listed, one picked in the session; records stay separate. | DIG |
+| `e-3` Repeat a block with more load (approved 2026-12-23) | At the end of a block offer "repeat with + x kg", typed by Kuba, rounded to loadable plates. | DIG |
+| `e-4` Added load to assistance inside one exercise (approved 2026-12-23) | A signed load on body weight. | DIG |
+| `e-5` Myo-rep match sets (approved 2026-12-23) | A set type or tag. How they count in weekly volume is open (decision 43). | DIG |
+| `e-6` Timed block (approved 2026-12-23) | A block with minutes ("abs 10 minutes"); *proposed:* the next item starts by itself when a timed item ends, as a setting. | DIG |
+| `e-7` Warm-up list (approved 2026-12-23) | Kuba's own moves with optional reps or seconds, ticked off before the first lift; outside hard sets, records and e1RM. Not the warm-up *set* generator. *Proposed:* the same list for a cool-down at the end. | DIG |
+| `e-8` Reps per side (approved 2026-12-23) | In a plan and in the logger, for reps and holds. | DIG |
+
+The test for the approved rows: each type of workout in Kuba's old programs can be
+typed in as a routine or program and logged without writing the plan into a note
+(`research/notes/kuba-notes.md` §3, last table).
+
+**From the screens digest (2026-12-23, proposed unless a line says otherwise):**
+
+- `e-9` Notes that can be written: an input for the pinned note in the routine editor (today there is none) with its line breaks kept, a second note for today only, long notes folded to two or three lines, and a lasting cue per exercise
+- `e-10` Fixes found in the code: one exercise twice in a routine gets the wrong plan, rest and prefill; a finished workout keeps neither its routine nor a name (needed by *Days since each routine*; storage change, rule 9), and the Hevy import drops the title without a message; an extra set cannot be removed; the first working set after a warm-up is numbered 2
+- `e-11` RIR as a range, and rep targets *number*, *range*, *AMRAP* (stop before a failed rep) and *failure*
+- `e-12` Details for % of a tested max: which exercise's max, its date, load and handle; the basis per set line, `system` or `added` (decision 41); over 100 % allowed; a max test as a session step; target and rounded load both shown; one or two drops, as % or kg; show what changed since last week; offer a retest at the end; never add a deload
+- `e-13` Set rows: one line per set with the previous value of that same row; last time's numbers in grey until ticked; a green done row; effort chips only on the active or just-ticked set, with a plain sentence and a *Skip* as large as *Done*; for holds, previous time × load
+- `e-14` Header with the running time, "x/y sets" and "x/y exercises"; Finish far from Discard; on every other tab a bar with the current exercise and the rest time. Today the rest beep stops when you leave the logger
+- `e-15` Rest bar near the thumb with a shrinking line and the next set, also across exercises; rest can be off and can be changed on the exercise; no full rest after a warm-up set; one switch for the sound
+- `e-16` Exercise menu for rare actions: replace (same muscle first, keeps the number of sets), reorder on a short list, superset with any exercise. Supersets get a colour and a letter, and the list scrolls to the next member. The picker shows recent exercises, filters by muscle and can create one
+- `e-17` Setting: previous values from any workout (default) or from the same routine
+- `e-18` Finish: name, duration, sets without warm-ups, records, sets per muscle of this session, session RPE; a choice for unticked sets; "update the routine?" lists what changed and is not asked when only loads and reps differ. The history list shows name, duration and "n sets, exercise". Records stay quiet, nothing to dismiss
+- `e-19` Engine rules: sets with a hold, a long lowering, joined lowerings or a pause do not feed e1RM, and the reason is shown; lowerings never become a record; a week full of grip work says that its count is not comparable with the 10-set line
+- `e-20` Body map: the table under the figure; the chosen week and the average; sets without an effort shown next to it (about three quarters of the Hevy history); "before → now" in neutral colour
+- `e-21` Exercise page: pinned note first, then the metric chips with a range picker and "how to log" at the question; a list of exercises by number of workouts
+- `e-22` Routine page to read before starting: plan line "3 sets · 10–12 reps", notes, last done, sets and e1RM per exercise
+- `e-23` Seed exercises missing for Kuba's programs (lists in `kuba-notes.md` §3 and `ben-galper.md` §4), with a proposed muscle mapping for wrist and grip work
+- `e-24` Optional "one set" view with large targets for chalky hands; the list stays the default (decision 40)
+- `e-25` Before the Hevy history is imported: dumbbell loads were logged both ways, so the import needs "halve these loads" per exercise and workout, and the load convention has to come first; a preview that can skip an exercise; a warning when a long note is cut
+- `e-26` Calculators: the plate button sits by the load field of barbell lifts, says "per side", takes own bars and plates, and offers the nearest possible load. The warm-up ramp may end near 80 % of the working load (two small trials, `low`)
 
 ## M3f — Climbing (D30, approved 2026-12-18)
 
@@ -341,6 +399,15 @@ Climbing is Kuba's main sport. Design inputs from
     trend body weight (`estimated`).
 12. **Climbing shoes** (D35, §9): sessions per pair and a resole date.
 
+**From the screens digest (2026-12-23, proposed unless a line says otherwise):**
+
+- `f-1` Grade scales: a default per venue first (Kuba's gyms differ, colours or grades), then per discipline; own scales as an ordered list of labels with a colour and an optional Font range as a rough guide; sample grades under each scale name. Start with Font, V, UIAA, French and own; no Saxon
+- `f-2` Session form, the same for new and edited: venue (last used first), start and end, default discipline, session RPE, note, shoes. The duration is the span of the session. A prefilled time counts as not confirmed until touched
+- `f-3` Climb form: two big buttons, *sent* and *not sent*, none preset; then the grade, opened at the last one used; the rest optional, also after the climb. Store three facts (sent, first try, repeat) plus tries, time, an optional project mark, and the scale and grade text with every climb. Boulder, lead and top rope per climb, room for more
+- `f-4` Views: top sent, top attempted and top flash as three facts; sessions under month headings with a count
+- `f-5` Anything detected or imported can be hidden or corrected
+- `f-6` A short warm-up list at the start of a session, sharing e-7, behind a link. Its content waits for the literature pass
+
 ## M3r — Running (D34, decided 2026-12-21)
 
 Kuba's ideas (2026-12-21): a VO2max trainer, a running assistant that
@@ -363,6 +430,13 @@ item 9 (Zone 2 log, VO2max trend) into its own milestone after M3f.
 6. **Gear and tests** (D35): kilometres per pair of running shoes (any wear
    limit labelled a convention); a lab VO2max test next to Apple's estimate.
 
+**From the screens digest (2026-12-23, proposed unless a line says otherwise):**
+
+- `r-1` Interval session types as a starting list for the literature pass and the drills library; running cadence as a plain number if the export has it
+- `r-2` Compare with own earlier runs on the same route, once routes are imported
+- `r-3` Time in heart-rate zones, labelled as Apple's estimate, with the limits used stored; heart-rate-reserve zones are looked at in the literature pass
+- `r-4` The literature pass looks again at the cardio and sprint studies excluded before running had a milestone
+
 ## M4 — Circadian engine
 
 As in the spec. Research inputs:
@@ -375,6 +449,12 @@ As in the spec. Research inputs:
 - Trip mode, engine side (D35): a new location entry when the phone's time
   zone changes; light-timing suggestions only after the evidence track adds
   them.
+
+**From the screens digest (2026-12-23, proposed unless a line says otherwise):**
+
+- `c-1` Preview a setting on Kuba's own last evening, for example caffeine left at a half-life of 3, 5 and 7 hours, with the one in use framed
+- `c-2` The few inputs of the engine asked one per card
+- `c-3` A bedtime from the usual wake time minus the chosen sleep need, both `assumed`, starting from real recent bedtimes; the latest bedtime for 7 hours; "in 7 h 20 min" under a chosen time
 
 ## M5 — Timeline and Today view
 
@@ -403,6 +483,20 @@ As in the spec, plus:
 - **Protein per meal** (D35, §13): a fact in the day view after M3d, with the
   register's evidence level, no per-meal target.
 
+**From the screens digest (2026-12-23, proposed unless a line says otherwise):**
+
+- `t-1` Today cards: name, age of the last value, one value, small chart, arrow to the metric page (h-5). An old value looks old; "as at 17:00" on a day still running. A small fixed set first, choosing and ordering later
+- `t-2` Morning card in sentences: "6 h 50 min, your 7-day average is 7 h 05 min", in blocks for the night, on waking and yesterday. The baseline is a median or trimmed mean with its number of days, days left out named; computed once, with its time. No verdict word
+- `t-3` "More data needed" everywhere an engine cannot answer yet: what is missing and how many days are left
+- `t-4` Quick-actions "+": few big entries chosen by Kuba, the best guess for the time of day nearest the thumb
+- `t-5` Logging calendar with the workout's name on the day and a grid per year for gaps; a week strip marked *logged / incomplete / nothing*
+- `t-6` The week as a grid (7 days × kcal, protein, fat, carbohydrate) with logged or remaining; energy written as a sum, eaten − burned = difference; macros per day as bars. This also answers "why did the scale move"
+- `t-7` Nutrient bars with a tick for the target and a shaded zone for a range
+- `t-8` A "how is this computed" sheet for TDEE, targets, e1RM and load: formula, inputs, link to edit them, evidence level, range. Short help next to the setting it explains; tips can be hidden, with where to turn them back on
+- `t-9` Weekly review: "before → now" in neutral colour, a 7-day over a 28-day line, averages per weekday, time and load by sport
+- `t-10` Training load, 7 days against 28: both numbers, per sport from a minimum number of sessions, days left until it can be shown; no verdict word
+- `t-11` Sleep ledger in hours against the stated need, with the number of nights
+
 ## M6 — Energy v1
 
 The MF review maps their published method onto spec §6. Every formula change
@@ -419,6 +513,40 @@ with v0 (rule 5).
 8. **Wearable workout calories** (later Apple Health) never feed TDEE as `measured`; smartwatch calories during lifting disagree with lab measurement (yun-2026). LIT
 9. **Weigh-ins outside the morning routine** (Kuba, 2026-12-20): wake times vary (6:00 to 11:00), and some days only a later weigh-in is possible. The rule stays "morning, after toilet" (spec §3): a state, not a clock time. Until this is built, a day without a morning weigh-in is left empty rather than logged later. Proposal: an optional per-day mark "not a morning weigh-in" (a `Reading` source or a flag); the trend then skips or down-weights that weight. Weight would be the backtest harness's (item 1) test of the effect. A new `algorithmVersion` (rule 4). **[decision]**
 10. **Data sufficiency for `ewma-v1`** (from the external review, 2026-12-20): show what the estimate rests on: days recorded, days with complete intake, imputed days, weight coverage. Confidence comes from those numbers, not from a record count alone. `legacy-ewma-v0` and its 28-record rule stay as they are (rule 5).
+
+**From the screens digest (2026-12-23, proposed unless a line says otherwise):**
+
+- `n-1` A held TDEE looks held: date of the last update, its own mark in the chart, a range that grows with the age of the data, the reason in words. Kuba decided on 2026-12-23 that this waits for M6. The backtest compares 3, 4 and 5 logged days of 7
+- `n-2` Missing data never reads as "0 kcal", "balance" or "at target"; words follow the rounded number; incomplete days stay out or are marked
+- `n-3` Trend over calendar days: gaps filled on a straight line, capped in length, marked, and kept out of confidence. Filling plus factor 0.1 per day reproduces MacroFactor's simple trend, a private test case for `ewma-v1`. If past values may move (decision 12), the TDEE of a day keeps the value it used
+- `n-4` Weekly check-in (decision 11): short steps shown only when needed, then the new targets with one sentence and the reason per change, *accept* or *not this week*; a quiet badge when one is due. After a long gap the targets are held and it says what is missing
+- `n-5` Store the targets, TDEE, weight and goal that were used on a day (`TargetSnapshot`; storage change). Today a changed goal rewrites old days (decision 46)
+- `n-6` Body goals with a history (wanted by Kuba, 2026-12-23): target weight, start, rate in % of body weight, end date as a range; *closed* and *reached* are different; the effect on kcal is shown while choosing, next to own averages. Placement: decision 45
+- `n-7` Weight changes over 7, 14, 30 and 90 days, a weekly rate over three weeks, steps per month towards the goal, a 30-day projection as a range; energy from the rate is `assumed`
+- `n-8` A fixed TDEE for illness or travel, shown as `assumed`, and a start date that leaves old, poor data out
+- `n-9` A starting target from Mifflin–St Jeor with ±10 %, labelled "from equation", until there is a TDEE
+- `n-10` A comparison view of two algorithm versions, the new one marked experimental, instead of a choice
+- `n-11` Suspicious days listed once a week for confirmation (item 4)
+
+## Food follow-ups (placement open **[decision 44]**)
+
+Small steps after M3d, from the screens digest (2026-12-23). Proposed unless a line says
+otherwise.
+
+- `d-1` Pick several foods, then log them together (Kuba prefers it, 2026-12-23); optional, so one food stays as quick as now
+- `d-2` Recent rows show the last amount with its kcal and macros, and a "+" logs it without opening the food
+- `d-3` Search field on the day view; *most frequent* next to *recent*, counted per meal; try search at the bottom on the iPhone
+- `d-4` Day view: kcal and protein in each meal heading, a "+" on every meal, "back to today", a thin totals line while scrolling
+- `d-5` Day totals for sugars, saturated fat and salt (wanted by Kuba, 2026-12-23); storage change, older entries stay "not known"
+- `d-6` Entries show the serving used, "piece (150 g)"; new optional field
+- `d-7` Tap a nutrient to see the day's foods sorted by how much they gave, unknown ones listed too
+- `d-8` Amount screen: the day after this entry for energy and protein, the three values of d-5, favourite. Quick add shows the energy summed from the macros
+- `d-9` A food shows its barcode and the date its values were last checked
+- `d-10` Recipes that make N portions, next to weighing (wanted by Kuba, 2026-12-23), with values per portion; create and log in one go
+- `d-11` More nutrients from USDA on their own page with the share of kcal that has data, no targets (agreed 2026-12-23 as a second step). First check how complete the USDA data is
+- `d-12` "Nothing eaten" as an optional mark, small and out of the way (Kuba, 2026-12-23)
+- `d-13` Later: move, copy or delete several entries; duplicate a food; split a logged recipe into its foods and save a meal as a recipe; enter kcal and get the amount; ingredients text on own foods; own dishes grouped by restaurant; salt from sodium for 14 imported foods
+- `d-14` For the local-model spike (D35): text of up to 500 characters, result reviewed first; a photographed label only on Kuba's own machine, confirmed by hand
 
 ## M7 — Live use
 
@@ -454,12 +582,40 @@ The spec's list stays; the research adds detail and suggests this order.
 8. → merged into 0.
 9. Cardio: Zone 2 log, VO2max trend; Apple's VO2max labelled as an estimate. RS Running moved to M3r (D34).
 
+**From the screens digest (2026-12-23, proposed unless a line says otherwise):**
+
+- `a-1` Recovery view: each value against its own baseline on one "usual range" band, the window and the number of nights written on it; median or trimmed mean; wrist temperature as a difference from the baseline; no "from yesterday" for HRV
+- `a-2` Subjective scale with a plain scale, no artwork
+- `a-3` One night with at most two lines at once, switched by small tiles; stages marked "estimated"
+- `a-4` Hydration from the drinks in the food log, no second list
+- `a-5` A home and a gym version of the same routine, by equipment
+- `a-6` Planning help: average logged RIR beside the target, sets per muscle inside the routine editor, a note when the load step is what blocks progress, a lower prefill after a long break, a last set to failure that adjusts the next load, an occasional check of the RIR estimate
+
 ## 1.2 — Meals and planner (D24)
 
 - **Planner:** own foods only; lock a meal and regenerate the rest; shuffle one meal; objective switch (least waste / most variety / tightest macros); deterministic seeded engine for tests. NR
 - **Grocery list:** in base units with pack-size rounding, aisle grouping and pantry flags. NR
 - **Recipe import:** may come earlier as its own milestone; see `research/recipe-import.md` (paste first, then links through the Pi server; Cook4Me only as manual-mode steps). NR
 - **Cook mode:** wake lock and step timers. NR
+
+**From the screens digest (2026-12-23, proposed unless a line says otherwise):**
+
+- `m-1` Recipe fields: steps as a list with optional headers, reorder, one total time, source link, a short note per ingredient, "dry" or "cooked" in the food's name, an optional cooker step with setting and time
+- `m-2` Cook mode: one step per screen in large type, "n of N", ingredients one tap away, timers from a step. Ingredients per step only when set by hand
+- `m-3` After cooking: ask for the cooked weight, offer to log a portion, keep a note for next time
+- `m-4` A portion stepper rescales the ingredients, and the shopping list uses the same number
+- `m-5` Week plan: days with recipes, single foods or a note (energy unknown, not 0); move, remove, lock; add from the recipe; copy an earlier week; energy and protein against the target; one tap turns a planned meal into an entry
+- `m-6` Shopping list: the same food merged and scaled, a review before adding with the count on the button, shop sections, free text, recent items
+- `m-7` A short list of what is at home; staples count as present but keep their nutrients; filter own recipes by "one ingredient missing", ingredient, meal and time
+- `m-8` Import: one row per ingredient beside its original line, a matched food stays `assumed` until confirmed, spoons and pieces converted to g or ml, lines easy to delete, nothing saved before the review
+- `m-9` A few own tags; a variant is a copy
+
+## Export and native app
+
+From the screens digest (2026-12-23), proposed:
+
+- `x-1` Analysis export: one tap for everything plus groups, one sentence on what is inside, no identity data
+- `w-1` Native app, if ever built: log a climb, grade and result with the Action button; one task per screen; height detection with the altimeter that can be hidden or corrected
 
 ## Evidence track (parallel, no app code)
 
@@ -488,6 +644,15 @@ Verify per `docs/evidence/README.md` before any level changes:
   - watson-2015: the one-page consensus statement itself is not read. For the M4 sleep reference line.
   - grzegorzewski-2021: the figures with the pooled half-life values are not read. For the M4 caffeine default (5 h, stays `unknown`).
   - nuckols-2025: title and summary only. Nothing in the code.
+- **From Kuba's own notes** (`research/notes/kuba-notes.md` §7 and §8, 2026-12-23; abstracts
+  read, nothing added to a register yet): deload trials (coleman-2024, pancar-2026), sets per
+  session (remmert-2026), warm-up near the working load (ribeiro-2020, viveiros-2024),
+  carbohydrate as the remainder (henselmans-2022, -2026), cardio next to lifting
+  (schumann-2022, steele-2021, milanovic-2015), exercise order and split (nunes-2021,
+  ramos-campo-2024), myo-reps (bradshaw-2026), protein (tagawa-2022).
+- **Climbing pass, from Ben Galper's programs** (`research/screens/ben-galper.md` §6 and §8):
+  carry-over of gym grip work, dose of static holds, overloaded lowerings with elbow and
+  shoulder load, extensor work.
 - **Monthly literature watch:** three saved PubMed queries (in `research/literature/journals.md`), run by hand or as a `tools/` script **[decision]**.
 
 ## Content track (parallel)
@@ -539,6 +704,7 @@ From the review-fixes plan §7; each comes back only when its condition is met:
 | History import and training areas (2026-12-21) | AutoSleep CSV and Apple Health history before M4 (M3h); AutoSleep values kept as listed; climbing logbook everywhere; running milestone M3r after M3f | spec D34, `research/apps/autosleep.md` |
 | Recipe import strategy (2026-12-19) | Paste first, then links fetched by the Pi; Cook4Me only as manual-mode steps | `research/recipe-import.md` |
 | Gap review (2026-12-21) | Web Push as M3p (failures and measurement reminders first, each use off by default); gap items §1–§14 adopted; local model spike after M3d; native app deferred | spec D35, `plans/2026-12-21-gap-ideas.md` |
+| Screens digest (2026-12-23) | AutoSleep's bedtime and wake are `estimated`; M3e covers every workout type of Kuba's old programs (`e-1` to `e-8`); the date on the TDEE headline waits for M6; food: several foods at once, totals for sugars, saturated fat and salt, then more nutrients, portions next to weighing, optional "nothing eaten" mark; body goals with a history; no progress photos; no sandstone grades; no morning Breathe session | spec D29 (amended), `research/screens/README.md` |
 
 ## Open decisions for Kuba
 
@@ -550,7 +716,7 @@ Grouped by when they are needed. The M3d questions were answered on
 1. Order of M3e and M3f after M3s, M3d and M3g.
 2. Gym bar and plate set for the plate calculator; a warm-up scheme preference?
 3. Which calisthenics skills are you training (for progression chains, 1.1)?
-4. Climbing: which grade scales do your gyms and crags use (Font, V, French, UIAA, colour circuits)? *Answered 2026-12-21 (D34): rope too (top rope), outdoor as well, logbook in every venue.*
+4. Climbing: which grade scales do your gyms and crags use (Font, V, French, UIAA, colour circuits)? *Answered 2026-12-21 (D34): rope too (top rope), outdoor as well, logbook in every venue.* *Partly answered 2026-12-23:* the gyms differ, some use colours and some grades; no Saxon scale. Still open: which gym uses which, and the order of its colours.
 5. TopLogger has no export: bring your history in through a Strava export or a GDPR request to TopLogger, or start fresh? Do you climb on a Boulderama spray wall?
 6. *Decided 2026-12-19:* split `forearms` into flexors and extensors (D29 amended).
 7. *Decided 2026-12-19:* multi-week programs go in M3e (D29 amended).
@@ -578,7 +744,7 @@ Grouped by when they are needed. The M3d questions were answered on
       0.7 %) and a bulk of 0.25–0.5 %/week (`nutrition.md`, goal-rate
       presets, `low`); at 80 kg the −1100 kcal preset is about 1.25 %/week.
 17. PR noise band (stall-v2)?
-18. Set modifiers: do you use a belt or straps?
+18. Set modifiers: do you use a belt or straps? *Straps: yes, answered 2026-12-22.* The belt is open.
 19. Rename `hrvMs` to `hrvSdnnMs` (field exists in storage; needs a migration)?
 20. Baseline window for recovery: 28 days or 60 days?
 21. Which source writes your sleep to Apple Health? (The M3g spike checks; the
@@ -628,3 +794,19 @@ Grouped by when they are needed. The M3d questions were answered on
 39. *Decided 2026-12-21:* use a climbing type in Apple's Workout app if it
     offers one, otherwise *Other*; the M3g spike checks which.
 
+**From the screens digest (2026-12-23, `research/screens/README.md`)**
+
+40. M3e: is `e-9`, `e-10`, `e-1`, `e-11`, `e-13` the right order for the start, and is the
+    "one set" view (`e-24`) wanted?
+41. "% of max" on pull-ups in Ben Galper's program: of the added weight, or of body weight
+    plus added weight? The pages do not say. Proposed: store the basis per set line.
+42. Do his explosive pulls carry the same load as the lowerings? The linked video may show it.
+43. How does a myo-rep set count in weekly volume? For the M3e plan.
+44. When are the food follow-ups built (proposed: a small group right after M3g, `d-1` to
+    `d-5` first), and which nutrients come in the second step (`d-11`)?
+45. Body goals with a history (`n-6`): in M6 or earlier?
+46. Should past days keep the target they had then, also after the goal changes (`n-5`)?
+47. A second MacroFactor export for the food-by-food log, or leave it behind (proposed)?
+48. A test before M3h: switch AutoSleep's mode, export one week again and compare. Does the
+    export follow the mode for old nights?
+49. Use *Lights Off* in the evening to get the time to fall asleep (proposed: no)?
