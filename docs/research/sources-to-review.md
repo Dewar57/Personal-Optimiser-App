@@ -31,6 +31,7 @@ turn out to need JavaScript or a login.
 | 17 | https://codeberg.org/epinez/Energize | — | Refused (429, too many requests) | no |
 | 18 | https://f-droid.org/en/packages/org.secuso.privacyfriendlyfoodtracker/ | — | Opens | no |
 | 19 | https://github.com/arogan178/macrotrackr | Maybe the source of #9 (same name, not checked) | Blocked (403) | no |
+| 20 | https://swagliftapp.cz/ | — | Opens | no |
 
 The GitHub links are blocked because the session's GitHub access covers only
 this repository. To review one, attach it to the session first.
