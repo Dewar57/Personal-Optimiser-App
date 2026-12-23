@@ -1,8 +1,8 @@
 # Sources to review: open-source and self-hosted projects, food data
 
-Noted 2026-12-23 from Kuba's list. **Nothing here has been reviewed yet.**
-Each source gets its own in-depth pass later: what it offers us, its licence,
-and what would fit the spec. Listing a source approves nothing.
+Noted 2026-12-23 from Kuba's list. A **quick check** of them, with the
+projects found by the search, is in `repo-search.md`. None has had its in-depth
+review yet. Listing a source approves nothing.
 
 Access was checked on 2026-12-23 by requesting the address only. "Opens"
 means the server answered; the content was not read, and a page may still
@@ -12,29 +12,29 @@ turn out to need JavaScript or a login.
 
 | # | Link | Note | Access from the cloud session | Reviewed |
 | --- | --- | --- | --- | --- |
-| 1 | https://github.com/yuhonas/free-exercise-db | — | Blocked (403) | no |
-| 2 | https://github.com/wger-project/wger | — | Blocked (403) | no |
-| 3 | https://github.com/TraceApps/nutritrace | — | Blocked (403) | no |
-| 4 | https://github.com/davidhealey/waistline | — | Blocked (403) | no |
-| 5 | https://github.com/CodeWithCJ/SparkyFitness | — | Blocked (403) | no |
-| 6 | https://github.com/traceapps/cooktrace | — | Blocked (403) | no |
-| 7 | https://github.com/traceapps/lifttrace | — | Blocked (403) | no |
-| 8 | https://github.com/maksimowiczm/FoodYou | — | Blocked (403) | no |
-| 9 | https://macrotrackr.com/compare/macrofactor | — | Opens | no |
-| 10 | https://wiki.openfoodfacts.org/Nutrition_tracking | — | Opens | no |
-| 11 | https://17-fit.app/cs | — | Opens | no |
-| 12 | https://cz.openfoodfacts.org/ | Czech barcodes | Opens | no |
-| 13 | https://world.openfoodfacts.org/data | Data exports | Opens | no |
-| 14 | https://www.opennutrition.app/download | Pre-merged dataset | Opens | no |
-| 15 | https://www.foodvisor.io/en/ | — | Opens | no |
-| 16 | https://fdc.nal.usda.gov/download-datasets | Foundation + SR Legacy | Opens | no |
-| 17 | https://codeberg.org/epinez/Energize | — | Refused (429, too many requests) | no |
-| 18 | https://f-droid.org/en/packages/org.secuso.privacyfriendlyfoodtracker/ | — | Opens | no |
-| 19 | https://github.com/arogan178/macrotrackr | Maybe the source of #9 (same name, not checked) | Blocked (403) | no |
-| 20 | https://swagliftapp.cz/ | — | Opens | no |
+| 1 | https://github.com/yuhonas/free-exercise-db | — | Page blocked, code readable | quick check |
+| 2 | https://github.com/wger-project/wger | — | Page blocked, code readable | quick check |
+| 3 | https://github.com/TraceApps/nutritrace | — | Page blocked, code readable | quick check |
+| 4 | https://github.com/davidhealey/waistline | — | Page blocked, code readable | quick check |
+| 5 | https://github.com/CodeWithCJ/SparkyFitness | — | Page blocked, code readable | quick check |
+| 6 | https://github.com/traceapps/cooktrace | — | Page blocked, code readable | quick check |
+| 7 | https://github.com/traceapps/lifttrace | — | Page blocked, code readable | quick check |
+| 8 | https://github.com/maksimowiczm/FoodYou | — | Page blocked, code readable | quick check |
+| 9 | https://macrotrackr.com/compare/macrofactor | — | Opens | quick check |
+| 10 | https://wiki.openfoodfacts.org/Nutrition_tracking | — | Opens | blocked for bots |
+| 11 | https://17-fit.app/cs | — | Opens | quick check |
+| 12 | https://cz.openfoodfacts.org/ | Czech barcodes | Opens | already used in the app |
+| 13 | https://world.openfoodfacts.org/data | Data exports | Opens | quick check |
+| 14 | https://www.opennutrition.app/download | Pre-merged dataset | Opens | quick check |
+| 15 | https://www.foodvisor.io/en/ | — | Opens | page needs JavaScript |
+| 16 | https://fdc.nal.usda.gov/download-datasets | Foundation + SR Legacy | Opens | already used in the app |
+| 17 | https://codeberg.org/epinez/Energize | — | Opens (429 at first) | quick check |
+| 18 | https://f-droid.org/en/packages/org.secuso.privacyfriendlyfoodtracker/ | — | Opens | quick check |
+| 19 | https://github.com/arogan178/macrotrackr | The source of #9 | Page blocked, code readable | quick check |
+| 20 | https://swagliftapp.cz/ | — | Opens | quick check |
 
-The GitHub links are blocked because the session's GitHub access covers only
-this repository. To review one, attach it to the session first.
+The GitHub pages are blocked in the cloud session, but public repositories can
+be copied read-only with `git clone`, so the code can be read. Issues cannot.
 
 ## Order of work (Kuba, 2026-12-23)
 

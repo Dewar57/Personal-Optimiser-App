@@ -25,7 +25,8 @@ split into seven parts, then combined into the summaries below.
 | `apps/autosleep.md` | — | 2026-12-21: AutoSleep's metrics and features from its help pages, Apple Watch sleep literature (leads), the CSV export format, AutoSleep CSV against the Apple Health export, and how to get the history in |
 | `apps/hevy-community.md` | — | 2026-12-19: five r/Hevy posts Kuba pasted (measurement goals, days since a routine, Liftmap, warm-up rest), Hevy's Apple Watch screens, and Kuba's ideas (watch app, one app or several, logging guide, calendar) |
 | `coaching/ben-galper-programs.md` | — | 2026-12-19: structure of Ben Galper's grip and pull-up programs (no tables copied) and what the logger needs to run them |
-| `sources-to-review.md` | — | 2026-12-23: Kuba's list of open-source projects and food data sources, with his micronutrient notes; noted only, not reviewed yet |
+| `sources-to-review.md` | — | 2026-12-23: Kuba's list of open-source projects and food data sources, with his micronutrient notes |
+| `repo-search.md` | — | 2026-12-23: quick check of about 45 open-source projects and open databases, licences, first answers for M3g, proposed picks for the in-depth review |
 | `screens/README.md` | — | 2026-12-23: digest of Kuba's screenshots, watch photos and data exports, 22 notes; summary, questions, and `screens/ideas.md` with the place of every idea |
 | `notes/kuba-notes.md` | — | 2026-12-23: Kuba's own notes on programs, training and diet: 100 claims with a verdict, the programs as structure, new studies (abstracts) |
 | `notes/performance-tracker.md` | — | 2026-12-23: check that every app, link and idea of the *Performance Tracker* list was covered |

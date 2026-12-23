@@ -1,6 +1,7 @@
 # Plan: search for open-source projects with similar goals
 
-Date: 2026-12-23. Status: **approved by Kuba; step 1 done 2026-12-23**, after his
+Date: 2026-12-23. Status: **approved by Kuba; steps 1–3 done 2026-12-23** (results:
+`docs/research/repo-search.md`; next is step 4, Kuba's picks), after his
 digest (`docs/research/screens/README.md`, PR #77). Research only, no app code.
 
 **Order set by Kuba (2026-12-23):** digest (done) → this search → evidence
@@ -15,8 +16,8 @@ reviewed). Approach: wide and shallow first, then deep on a few projects.
 | # | Step | Result | Model, effort | Done |
 | --- | --- | --- | --- | --- |
 | 1 | Turn the merged digest, `docs/roadmap.md` and `docs/research/feature-matrix.md` into questions: what the app still needs (for example micronutrient data, sleep import, progression rules) | *Questions* below | Opus, medium | 2026-12-23 |
-| 2 | Search by area (below), about 5–10 candidates each, including the starting list | Candidates added to `sources-to-review.md` | Opus, medium | |
-| 3 | Quick check of each candidate (below) | One comparison table | Opus, medium | |
+| 2 | Search by area (below), about 5–10 candidates each, including the starting list | Candidates in `docs/research/repo-search.md` | Opus, medium | 2026-12-23 |
+| 3 | Quick check of each candidate (below) | Comparison tables in `repo-search.md` | Opus, medium | 2026-12-23 |
 | 4 | Kuba picks about 5–8 from the table | Marked in the table | — | |
 | 5 | In-depth review of the picks, one area per fresh session | One file per area in `docs/research/` | Opus, high | |
 | 6 | Merge the results: useful ideas into `feature-matrix.md`; Kuba decides what reaches the roadmap | Updated matrix, open decisions | Opus, medium | |
@@ -131,7 +132,6 @@ Look first: cooktrace for G3; every reviewed app for G1 and G2.
 ## Access
 
 - Steps 2 and 3 use web search; some GitHub details may be missing.
-- Step 5 needs each repository attached to the session (read access). Not
-  tested yet: try one project first. If it fails, Kuba uploads a ZIP of the
-  code.
-- Codeberg (Energize) answered 429 on 2026-12-23; try again.
+- Public GitHub repositories can be cloned read-only (tested 2026-12-23), so
+  step 5 can read code. Issues cannot be read that way.
+- Codeberg answered 429 at first and opened later the same day.
