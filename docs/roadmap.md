@@ -74,9 +74,13 @@ commits of its §10, PRs #45 to #73; demo note
 - Still open: the demo note's checks on the iPhone. The scanner has not been
   tried with a real camera or package.
 
-Next: M3g, the log refit (D33, below), by its plan
-`docs/plans/2026-12-22-m3g.md`. First Kuba's iPhone checks of M3d and the
-Shortcuts spike (plan §6). The register rows (commit 2) are done.
+Next (order set by Kuba, 2026-12-23): the search of similar open-source
+projects, then an evidence run on the ideas that matter
+(`docs/plans/2026-12-23-repo-search.md`), then building.
+
+The first milestone built after that is M3g, the log refit (D33, below), by
+its plan `docs/plans/2026-12-22-m3g.md`. Kuba's iPhone
+checks of M3d and the Shortcuts spike (plan §6) can run during the search. The register rows (commit 2) are done.
 
 Feedback from daily use (2026-12-21, `docs/plans/2026-12-21-owner-feedback.md`,
 spec D33): the Log tab keeps only what Kuba measures himself; training,

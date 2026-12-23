@@ -38,11 +38,12 @@ this repository. To review one, attach it to the session first.
 
 ## Order of work (Kuba, 2026-12-23)
 
-1. Kuba finishes the digest of his books, screenshots and export tables; it
-   comes in its own pull request.
-2. Then a search for more GitHub repositories with similar goals (nutrition,
+1. The digest of Kuba's screenshots, exports and notes: done, PR #77
+   (`screens/README.md`).
+2. The search for more GitHub repositories with similar goals (nutrition,
    weightlifting, training, sleep and the other areas of this project), added
    to the list above.
+3. An evidence run on the ideas that matter, then building and testing them.
 
 How the search is done: `docs/plans/2026-12-23-repo-search.md`.
 
