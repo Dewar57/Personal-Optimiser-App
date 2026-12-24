@@ -222,6 +222,7 @@ their milestones are near.
 - B3 (branded product linked to a generic food), F2 (climb model), F3 (runs)
   and G1 (sync conflicts) need the in-depth step.
 - User complaints: not read for any project.
-- Licence text of CIQUAL 2025. (BLS 4.0 and B3: answered in `repos/food-data.md`.)
+- Nothing left on food data. (CIQUAL 2025 is CC BY 4.0: `repos/food-databases.md`. BLS 4.0
+  and B3: answered in `repos/food-data.md`.)
 - The Open Food Facts wiki page *Nutrition tracking* blocks automated reading.
   Kuba could paste its list of apps.

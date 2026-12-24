@@ -86,7 +86,8 @@ The food follow-ups are planned with these in step 8 of the search plan.
 | Old entries get sugars, saturated fat and salt when the food was not edited since; the others stay unknown | `d-5` |
 | Recipes show the known part as "at least" for sugars, saturated fat, salt and vitamins and minerals. Protein, fat, carbohydrate and fibre keep rule Q26 | `d-5`, `d-11` |
 
-**Changed by Kuba, 2026-12-24:**
+**Changed by Kuba, 2026-12-24** (session 2b is done; its results and corrections are in
+`food-databases.md`):
 
 - **Before `d-11`, compare the national and other free food databases,** because
   the Czech one lacks detail. This is session 2b of the search plan. It replaces

@@ -42,7 +42,7 @@ One session each, Opus, high. The file goes into `docs/research/repos/`.
 | --- | --- | --- | --- | --- |
 | 1 | SparkyFitness; measurements in wger | A1–A4, B4, E2; TDEE only where `repo-search.md` leaves gaps | `body-and-logging.md` | 2026-12-23 |
 | 2 | FoodYou, BLS 4.0 | B1–B3 | `food-data.md` | 2026-12-23 |
-| 2b | National and other free food databases (added by Kuba 2026-12-24): BLS, Denmark, Switzerland, CIQUAL, UK, AFCD, NutriDatabáze, USDA and others found on the way | B5 | `food-databases.md` | |
+| 2b | National and other free food databases (added by Kuba 2026-12-24): BLS, Denmark, Switzerland, CIQUAL, UK, AFCD, NutriDatabáze, USDA and others found on the way | B5 | `food-databases.md` | 2026-12-24 |
 | 3 | Liftosaur, MyFit set types, wger, OpenExerciseDB | C1–C5 | `strength.md` | |
 | 4 | openhealth, FreeReps, Train Libre sleep | A4, D1, D2 | `sleep-and-import.md` | |
 | 5 | Train Libre energy and page design, circadian | D3, E1, G2 | `energy-and-body-clock.md` | |
