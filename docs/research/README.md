@@ -31,6 +31,7 @@ split into seven parts, then combined into the summaries below.
 | `repos/food-data.md` | — | 2026-12-23: in-depth review 2: FoodYou, the German food database BLS 4.0 and OpenNutrition: units, unknown values, vitamins and minerals, linking a product to a generic food, 20 ideas |
 | `repos/strength.md` | — | 2026-12-24: in-depth review 3: Liftosaur, MyFit, wger and OpenExerciseDB: programs, set types, progression rules, exercise data |
 | `repos/sleep-and-import.md` | — | 2026-12-24: in-depth review 4: openhealth, FreeReps and the sleep part of Train Libre: large Apple Health exports, duplicates, split nights, naps and time zones, 24 ideas |
+| `repos/energy-and-body-clock.md` | — | 2026-12-24: in-depth review 5: Train Libre's adaptive TDEE and page design, and Arcascope's circadian: the weekly Kalman filter with its backtest, "more data needed" and "how is this computed", the published body-clock models and why they need light we do not have, 38 ideas |
 | `screens/README.md` | — | 2026-12-23: digest of Kuba's screenshots, watch photos and data exports, 22 notes; summary, questions, and `screens/ideas.md` with the place of every idea |
 | `notes/kuba-notes.md` | — | 2026-12-23: Kuba's own notes on programs, training and diet: 100 claims with a verdict, the programs as structure, new studies (abstracts) |
 | `notes/performance-tracker.md` | — | 2026-12-23: check that every app, link and idea of the *Performance Tracker* list was covered |
