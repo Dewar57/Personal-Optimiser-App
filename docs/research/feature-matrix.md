@@ -198,7 +198,7 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | A scale is an ordered list; picker and charts use the same list; one chart per scale; "between two grades" allowed | Adapt, **decided** | M3f, `f-1`, `f-3`, `f-4` | convention | C1, C5, C6, C7 |
 | A gym colour may carry a Font range: "the gym says", "my guess" or not known | Own, **decided** | M3f, `f-1` | no | C2 |
 | An unreadable grade stays not known; a test reads every grade back | Own | M3f | no | C3, C4 |
-| Another scale as a rough range, only as a hint | Adapt, **decided** | M3f, after the logbook | yes | C8 |
+| Another scale as a rough range, only as a hint | Adapt, **decided** | M3f, after the logbook | read 2026-12-24: `low` | C8 |
 
 ### M4 and M5
 
@@ -222,7 +222,8 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | Say when the energy per kilogram seems wrong for this person | Adopt | M6 | yes, for the wording | E13 |
 | Energy per kilogram other than 7700 | Wait | M6, item 6 | yes | B16 |
 | Keep the accepted weekly recommendation with its version; clear noise history on an algorithm change | Adapt | M6, `n-5` | no | E15, E16 |
-| After a goal change: wider range; confirm the change after some days; limit how fast targets move | Wait for the harness | M6 | yes for water, else convention | E11, E12, E14 |
+| After a goal change: wider range; limit how fast targets move | Wait for the harness | M6 | yes for water, else convention | E11, E14 |
+| Confirm a goal change after some days | **Dropped by Kuba 2026-12-24:** it counts at once | — | no | E12 |
 | Plateau rule | Wait | M6 | yes | B17 |
 
 ### Later, or only a habit
@@ -236,5 +237,5 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | Iodine from Czech studies | Wait | yes | N9 |
 | FreeReps app as the sender, if the spike fails | Reserve | no | H21 |
 
-The ideas proposed for dropping are listed with their reasons in [`repo-merge.md`](repo-merge.md).
-Kuba goes through that list first (2026-12-24).
+The dropped ideas are listed with their reasons in [`repo-merge.md`](repo-merge.md).
+Kuba accepted that list on 2026-12-24.

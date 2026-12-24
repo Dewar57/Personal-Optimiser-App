@@ -36,6 +36,7 @@ Two sleep-laboratory comparisons agree on the direction and differ on the size:
 | People with watch data | 53 healthy adults, mean age 25; one night, 9 h in bed | 20 of 62 adults, a sample that includes sleep apnea; one night, 8 h |
 | Sleep read from | a third-party app (Sleep Watch), in 5-minute steps | the watch, default settings |
 | Time asleep | 39.5 min too long on average (SD 41.5) | 19.6 min too long on average (95 % limits −38 to +78) |
+| Restless against sound nights | from about 105 min too long (most time awake) down to about 10 min (least) | the authors suggest the same direction, no numbers |
 | Time awake | 38.7 min too short (SD 33.2) | 20.2 min too short |
 | Time to fall asleep | not reported | 1.9 min too long on average, but limits −46 to +50 |
 | Sleep recognised as sleep | 97 % | 96 % |
@@ -44,10 +45,11 @@ Two sleep-laboratory comparisons agree on the direction and differ on the size:
 
 - **Suggested copy:** "Estimated by your watch. Watches tend to count quiet
   time awake as sleep: in two lab studies, time asleep came out about 20 to 40
-  minutes too long on average. A single night can be off by more, in either
-  direction."
+  minutes too long on average, and more on restless nights. A single night can
+  also be off in the other direction."
 - **Do not correct** the value by 20 or 40 minutes: the two averages differ by
-  a factor of two and single nights scatter far more.
+  a factor of two, single nights scatter far more, and the error grows with the
+  time awake, so a fixed correction would be most wrong on the worst nights.
 - **What this does not cover:** AutoSleep (no validation found; it uses its own
   rules), Kuba's Apple Watch Ultra 2 (neither study tested it), and the clock
   times the night record stores. Those stay `estimated`, level `low`.
@@ -73,7 +75,7 @@ they hold for every metric. Codes: `docs/research/feature-matrix.md`.
 - Found: Both watches overestimated time asleep and missed much of the time awake (table above). Agreement beyond chance was only fair for sleep or wake with the S6 (kappa 0.30) and moderate for the stages with the S8 (kappa 0.53; S6 0.20). The S8 gave 25 min too little deep sleep and 59 min too much light sleep.
 - Limits: one night in a laboratory; 15 of 35 Apple Watch recordings in Schyvens were missing or partial; the makers change their algorithms. Miller's group receives research support from WHOOP; Schyvens declares no conflicts.
 - Supports: quality `estimated` for a night from the watch, and the copy above. Not the accuracy of bedtime or final wake, which neither reports.
-- Level: moderate (direction of the error in time asleep: two validation studies agree); low (AutoSleep, the Ultra 2, clock times, one single night). Read: full text, by extracts (`README.md`); of Schyvens the first four fifths of the page.
+- Level: moderate (direction of the error in time asleep: two validation studies agree); low (AutoSleep, the Ultra 2, clock times, one single night). Read: full text, checked 2026-12-24 for every number above.
 - Leads, seen only as search results: a comparison of Oura, Fitbit and Apple Watch Series 8 in healthy adults (PMC11511193, 2024) and one of 11 sleep trackers (JMIR mHealth uHealth 2023, e50983), which reports a small average error for the time to fall asleep.
 
 ### roenneberg-2003, kantermann-2015, kantermann-2018

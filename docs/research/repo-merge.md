@@ -113,7 +113,7 @@ Rows 1 to 4 and part B. The entries are in `docs/evidence/`; this is only the ve
 | Watch sleep is `estimated` (H2) | **Supported.** Time asleep comes out about 20 to 40 min too long on average. Bedtime, wake and AutoSleep were not tested | moderate (direction); low (the rest) | `circadian.md` |
 | One myo-rep match set = one hard set (S5) | **Convention.** bradshaw-2026 does not say how it counted; one series replaced three straight sets, so "one" is probably too low | unknown; low as a time saver | `strength.md` |
 | Load = minutes × session RPE | **Supported** for endurance and ball sports, **weakly** for lifting and climbing. The one climbing study found is a conference abstract. Sums over sports and the 7 and 28 days are conventions | moderate; low; unknown | `strength.md`, `climbing.md` |
-| Rough range in another grade scale (C8) | **On hold.** draper-2015 could not be read; nothing is built on it until it has been | none yet | `climbing.md` |
+| Rough range in another grade scale (C8) | **Supported as a hint** (changed by the review below). draper-2015 states no error, and its Font 6A differs from the other tables | low | `climbing.md` |
 | Part B, eight rules | **Conventions**, one line each. The M6 line was left out, as decided. Limits without a number (E19, F3, F10, H18) get it in their milestone plan | unknown | `circadian.md`, `nutrition.md`, `climbing.md` |
 
 Not read, as decided: rows 5 to 12, and the heavier last warm-up set.
@@ -123,13 +123,13 @@ Not read, as decided: rows 5 to 12, and the heavier last warm-up set.
 | Question | Decision | Goes into |
 | --- | --- | --- |
 | How a myo-rep match set counts | **One hard set, with a note** in the basis text that this may be too low | M3e |
-| Rough range in another grade scale | **On hold;** Kuba attaches the PDF of draper-2015. Nothing is built until the table has been read | M3f |
+| Rough range in another grade scale | On hold until the table has been read. *Lifted the same day, see the review below* | M3f |
 | How the 7- and 28-day load is shown | **Per sport plus a sum;** the sum is labelled a convention | M3e, M3f, M5 |
-| Drop list, with E2 and E12 | **Later.** It stays open and does not hold up M3g | – |
+| Drop list, with E2 and E12 | Later. *Answered the same day, see the review below* | – |
 
 ## Drop
 
-**Not final.** Kuba wants to go through this list first (2026-12-24). Nothing here is built meanwhile.
+**Accepted by Kuba (2026-12-24).** Nothing here is built unless he asks for it.
 
 | What | Why | Review |
 | --- | --- | --- |
@@ -147,7 +147,7 @@ Not read, as decided: rows 5 to 12, and the heavier last warm-up set.
 | 6-hour rule and the cut at 06:00 | Break normal nights and naps | H11, H12 |
 | "Keep current" that applies new targets | The button would lie | E38 |
 
-**I would also drop,** although the reviews keep them: the stored estimate from before the update (E2),
+**Also dropped** (Kuba, 2026-12-24), although the reviews keep them: the stored estimate from before the update (E2),
 and confirming a goal change after some days (E12). A goal with a start date already says when it
 changed, and it is Kuba who changes it.
 
@@ -178,5 +178,37 @@ model, and the inbox with its rules.
 | Evidence run | **M3g, M3e and M3f now** (rows 1 to 4), plus the convention labels | Step 7 |
 | Roadmap and spec | Short notes in the roadmap now; the spec changes in step 8, with each milestone plan | Step 8 |
 
-**Still open:** the drop list, and with it whether a goal change counts only after some days (E12).
-Kuba goes through the list first. It does not hold up step 7.
+Nothing is open here any more: the drop list and E12 were answered after the review below.
+
+## Review of steps 6 and 7
+
+2026-12-24. Both steps were done in regular chats, without access to the papers' full pages. This session
+compared them with the reviews, the code and the sources, and corrected the registers.
+
+**Step 6 holds.** All 154 ideas of the seven reviews are in `feature-matrix.md` or in *Drop*; none is lost.
+The claim that no code calculates a training load is right.
+
+**Step 7 holds, with these corrections.** No level was wrong; only C8 changes, from open to `low`.
+
+| Finding | Correction |
+| --- | --- |
+| draper-2015 was "on hold" as unreadable, but the open archive HAL has it | Read in full; entry written, level `low` |
+| Watch sleep: the error is much larger on restless nights (about 105 min against 10 in miller-2022). The entry left this out | Added to `circadian.md` and to the suggested copy |
+| The register said session RPE 0–10; the spec and the stored records say 1–10 | 1–10 stays |
+| miller-2022, schyvens-2025, haddad-2017, mcguigan-2004 and tibana-2018 were read by extracts or from search results | Numbers checked in the full texts; all were right. PMIDs and read depths added |
+| Kuba's answers on myo-reps and on the sum of the load were not in the roadmap | Added to `e-5` and `t-10` |
+| E2 was both decided and open | Dropped, not open |
+
+**Not checked:** the full texts of bradshaw-2026 and foster-2001 (only their abstracts, which agree with the entries),
+forrer-2024, and the food values in `repos/food-databases.md`.
+**Still to read before M3e:** the heavier last warm-up set (ribeiro-2020, viveiros-2024).
+
+**Kuba's answers after the review:**
+
+| Question | Decision | Goes into |
+| --- | --- | --- |
+| Rough range in another grade scale | **Hold lifted.** After the logbook, as a hint | M3f |
+| Drop list | **Accepted whole** | – |
+| Goal change counts only after some days (E12) | **No,** it counts at once, from its start date | M6 |
+| Session RPE scale | **1–10 stays** | M3e |
+| Next | Step 8 for M3g part 1: commits 3–11 with dated goals and the data state | M3g |

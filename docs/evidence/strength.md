@@ -36,7 +36,7 @@ or arXiv; the evidence run of 2026-12-24 on the pages named in each entry. "Read
 | Recovery tips | Foam rolling after hard sessions may reduce soreness; attentional focus and inter-set stretching are optional cues only | low | pearcey-2015, macdonald-2014, schoenfeld-2018-focus, evangelista-2019, vanevery-2022 |
 | Myo-rep match set in volume (M3e) | One matched set (first set plus its mini-sets) counts as one hard set. No study supports "one": the only trial compared one myo-rep series with **three** straight sets and did not count sets. "One" is the cautious choice and probably counts too little | convention | none (bradshaw-2026 for context) |
 | Myo-reps as a time saver (M3e copy) | Similar size and strength gains as three straight sets with about 29 % less volume load. Not "better" | low | bradshaw-2026 |
-| Training load (`training-load-v1`, M3e) | Session minutes × session RPE (0–10, the whole session), in arbitrary units, compared only with Kuba's own earlier load | moderate (endurance and ball sports, against heart rate); low (lifting); low (climbing, `climbing.md`) | foster-2001, haddad-2017, mcguigan-2004 |
+| Training load (`training-load-v1`, M3e) | Session minutes × session RPE (1–10, the whole session), in arbitrary units, compared only with Kuba's own earlier load | moderate (endurance and ball sports, against heart rate); low (lifting); low (climbing, `climbing.md`) | foster-2001, haddad-2017, mcguigan-2004 |
 | Training load: sums | Adding sports together, and the 7- and 28-day sums. No ratio, no risk number, no monotony or strain | convention | none |
 | Training day or rest day (`training-day-v1`, M3g) | A day's type comes from the logged workouts, then a manual mark; a past day with neither counts as rest, `assumed`. Rules: *Conventions: training day* | convention | none |
 
@@ -68,7 +68,7 @@ App rules, not findings, unless the last column names a source.
 | Rule | Status |
 | --- | --- |
 | A myo-rep match set counts as **one** hard set | App convention (Kuba, 2026-12-24), level `unknown`. In bradshaw-2026 one series replaced three straight sets per exercise without a clear difference, which points to more than one. But 11 men per group cannot show that they are equal, so no other number follows from it either. Its protocol also differs from ours: mini-sets of 2 to 5 reps until the target was missed, at most five; ours go on until the first set's reps are matched. The basis text says that the count may be too low (confirmed by Kuba, 2026-12-24) |
-| Load = minutes × session RPE | Method of foster-2001. Rated 0 to 10 for the whole session. **Not** the RPE of a set, where 10 means 0 RIR: two different questions, so the form must not mix or prefill them |
+| Load = minutes × session RPE | Method of foster-2001, who rates 0 to 10. The app keeps 1 to 10, as the spec and the stored records do, because 0 means rest (Kuba, 2026-12-24). Rated for the whole session. **Not** the RPE of a set, where 10 means 0 RIR: two different questions, so the form must not mix or prefill them |
 | When it is asked: at the finish | App convention. The method asks about 30 minutes later (foster-2001, mcguigan-2004). In one study of high-intensity functional training, ratings given 0 to 20 minutes after were higher than at 30 (tibana-2018). Always asking at the same moment keeps the numbers comparable; the value stays editable |
 | Minutes or RPE missing: no load | Rule 3; never filled in from an average |
 | Lifting and climbing in one sum | App convention, level `unknown`. No study read here tests a sum over different sports. Each sport is shown on its own, with the sum next to it, labelled a convention (Kuba, 2026-12-24) |
@@ -124,22 +124,21 @@ Training Load Monitoring: Validity, Ecological Usefulness, and Influencing
 Factors. *Front Neurosci.* 2017;11:612. doi:10.3389/fnins.2017.00612.
 PMID 29163016.
 - Type: mini review of 36 studies on validity and reliability; no
-  meta-analysis and no quality rating seen in the part read.
+  meta-analysis and no quality rating.
 - Found: agreement with heart-rate loads in many sports, ages and both sexes,
   but very uneven: from about r = 0.14 (intermittent taekwondo work, not
   significant) to 0.97 (karate). For resistance sessions in one listed study
   (Alexiou and Coutts 2008, not read itself) only about 0.25 to 0.52.
-- Climbing: not found in the part read.
+- Climbing: not mentioned.
 - Supports: the method across endurance and ball sports; caution for lifting,
   where heart rate is itself a poor reference.
 - Level: moderate (many validation studies that point the same way, but uneven
-  in size; a review without a quality rating). Read: abstract and the first half of the page, by extracts.
+  in size; a review without a quality rating). Read: full text, checked 2026-12-24 for the points above.
 
 ### mcguigan-2004
 McGuigan MR, Egan AD, Foster C. Salivary Cortisol Responses and Perceived
 Exertion during High Intensity and Low Intensity Bouts of Resistance Exercise.
-*J Sports Sci Med.* 2004;3:8-15. Read on the journal's site; no DOI or PMID
-looked up.
+*J Sports Sci Med.* 2004;3(1):8-15. PMID 24497815. PMC3896117. No DOI.
 - Type: randomized crossover, 17 young adults (9 women) with at least
   three weeks of lifting behind them; squat and bench press on a Smith machine.
 - Found: session RPE 30 min after was 7.1 for 6 × 10 at 75 % 1RM and 1.9 for
@@ -158,12 +157,12 @@ Tibana RA, de Sousa NMF, Cunha GV, et al. Validity of Session Rating Perceived
 Exertion Method for Quantifying Internal Training Load during High-Intensity
 Functional Training. *Sports (Basel).* 2018;6(3):68.
 doi:10.3390/sports6030068. PMC6162408.
-- Type: validation against heart-rate zones in two short functional workouts.
+- Type: validation against heart-rate zones in two short functional workouts,
+  13 trained men.
 - Found: the load followed the heart-rate load whether asked 0, 10, 20 or 30
   min after; the rating itself was lowest at 30 min.
 - Supports: asking always at the same moment.
-- Level: low. Read: abstract (as shown in search results).
-
+- Level: low. Read: full text, checked 2026-12-24 for the points above.
 
 ### currier-2026
 Currier BS, D'Souza AC, Singh MAF, et al. American College of Sports Medicine
@@ -624,11 +623,14 @@ blood pressure during heavy weight lifting. *Arch Phys Med Rehabil.*
   non-alarmist.
 - Level: low each. Read: abstract.
 
-### Leads for training load in lifting (not read)
-Sweet TW, Foster C, McGuigan MR, Brice G, *J Strength Cond Res* 2004;18(4):796-802,
-and Day ML and others, *J Strength Cond Res* 2004;18(2):353-358. Seen only as
-search results: both rate the *intensity* of a lifting session. Read them
-before raising the level for lifting.
+### Leads for training load in lifting (abstracts only)
+Sweet TW, Foster C, McGuigan MR, Brice G, *J Strength Cond Res* 2004;18(4):796-802
+(PMID 15574104), and Day ML and others, *J Strength Cond Res* 2004;18(2):353-358
+(PMID 15142026). Abstracts read 2026-12-24: in both, the session RPE rises with
+the load in % 1RM, although the total work falls. So it follows the *intensity*
+of lifting; neither abstract tests minutes × RPE. Sweet adds that it can come out lower
+than the average of the ratings after each set. Read both in full before raising
+the level for lifting.
 
 ### Secondary sources (not graded on their own)
 - **nuckols-2025:** Nuckols G. More Training, More Gaining: Everything You

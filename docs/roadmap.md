@@ -308,7 +308,7 @@ dips, plate calculator, warm-up generator, body map. The rows marked
 | Body map | Front/back figure shaded by average weekly hard sets over a chosen window (direct 1, indirect 0.5), per-muscle bar list with the ≥ 10 sets/week reference line; no recovery colours. Design reference: MacroFactor Workouts "Set Levels" (`research/ui-patterns.md` §6). | SL, MF |
 | Exercise detail metric chips *(proposed)* | e1RM range, heaviest load, best set volume, session volume, total reps; best-load-per-rep-count table. Keep the range band. | SL |
 | PR tiers, per-row previous value, finish summary *(proposed)* | Banner for headline PRs only; quiet set records (medal on the row); a grey previous "load × reps" per set row, as in Hevy; finish summary with session RPE prompt. | SL |
-| Session RPE at finish (decided 2026-12-24) | The session RPE is stored in M3e's one storage step, and the sRPE load (duration × RPE, 7 and 28 days) is built here, because no code calculates it yet (`research/repo-merge.md`). | BW |
+| Session RPE at finish (decided 2026-12-24) | The session RPE (1–10, for the whole session) is stored in M3e's one storage step, and the sRPE load (duration × RPE, 7 and 28 days) is built here, because no code calculates it yet (`research/repo-merge.md`). | BW |
 | From Ben Galper's programs (approved 2026-12-19) | % of a tested max in routine items (on system load for pull-ups and dips, showing the added or assisting load); time on / time off per rep; eccentric tempo; eccentric + concentric reps in one set; drop sets with a % drop; tutorial link per exercise. Needs list: `research/coaching/ben-galper-programs.md`. | BG |
 | Programs as multi-week blocks (approved 2026-12-19) | Weeks × days with week-specific prescriptions and "next session" on the Train tab. In M3e (D29 amended). | BG |
 | Forearm flexors and extensors (approved 2026-12-19) | `forearms` split in two for the body map and volume; `MuscleGroup` change with a migration. | BG |
@@ -320,7 +320,7 @@ dips, plate calculator, warm-up generator, body map. The rows marked
 | `e-2` Alternatives in one slot (approved 2026-12-23) | Two or more exercises listed, one picked in the session; records stay separate. | DIG |
 | `e-3` Repeat a block with more load (approved 2026-12-23) | At the end of a block offer "repeat with + x kg", typed by Kuba, rounded to loadable plates. | DIG |
 | `e-4` Added load to assistance inside one exercise (approved 2026-12-23) | A signed load on body weight. | DIG |
-| `e-5` Myo-rep match sets (approved 2026-12-23) | A set type or tag. One matched set counts as one hard set, a convention (decision 43). | DIG |
+| `e-5` Myo-rep match sets (approved 2026-12-23) | A set type or tag. One matched set counts as one hard set, a convention (decision 43); the basis text says that this may be too low (Kuba, 2026-12-24). | DIG |
 | `e-6` Timed block (approved 2026-12-23) | A block with minutes ("abs 10 minutes"); *proposed:* the next item starts by itself when a timed item ends, as a setting. | DIG |
 | `e-7` Warm-up list (approved 2026-12-23) | Kuba's own moves with optional reps or seconds, ticked off before the first lift; outside hard sets, records and e1RM. Not the warm-up *set* generator. *Proposed:* the same list for a cool-down at the end. | DIG |
 | `e-8` Reps per side (approved 2026-12-23) | In a plan and in the logger, for reps and holds. | DIG |
@@ -507,7 +507,7 @@ As in the spec, plus:
 - `t-7` Nutrient bars with a tick for the target and a shaded zone for a range
 - `t-8` A "how is this computed" sheet for TDEE, targets, e1RM and load: formula, inputs, link to edit them, evidence level, range. Short help next to the setting it explains; tips can be hidden, with where to turn them back on
 - `t-9` Weekly review: "before → now" in neutral colour, a 7-day over a 28-day line, averages per weekday, time and load by sport
-- `t-10` Training load, 7 days against 28: both numbers, per sport from a minimum number of sessions, days left until it can be shown; no verdict word
+- `t-10` Training load, 7 days against 28: both numbers, per sport plus a sum labelled a convention (Kuba, 2026-12-24), from a minimum number of sessions, days left until it can be shown; no verdict word
 - `t-11` Sleep ledger in hours against the stated need, with the number of nights
 
 ## M6 — Energy v1
@@ -834,5 +834,5 @@ Grouped by when they are needed. The M3d questions were answered on
 48. A test before M3h: switch AutoSleep's mode, export one week again and compare. Does the
     export follow the mode for old nights?
 49. Use *Lights Off* in the evening to get the time to fall asleep (proposed: no)?
-50. *Asked again 2026-12-24, still open; does not hold up M3g:* the list of review ideas to drop, and whether a goal change counts only after some days
-    (`research/repo-merge.md`, *Drop*). Kuba goes through it first (2026-12-24).
+50. *Decided 2026-12-24:* the list of review ideas to drop is accepted, and a goal change
+    counts at once (`research/repo-merge.md`, *Review of steps 6 and 7*).

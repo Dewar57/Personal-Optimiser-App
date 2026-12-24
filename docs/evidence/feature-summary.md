@@ -20,7 +20,7 @@ used only to find studies and are cited in the registers.
 | Warm-up | Static holds < 60 s per muscle before lifting | moderate |
 | Breath-holding on heavy sets | Safety note for users with high blood pressure or heart disease | low (see also `injury-recovery.md`) |
 | Myo-rep match set (M3e) | Counts as one hard set. No study supports the number; the one trial replaced three straight sets with one series, so the count is probably too low. Copy may say "saves time, similar gains", never "better" | unknown (the count, convention); low (time saver) |
-| Training load (`training-load-v1`, M3e) | Session minutes × session RPE (0–10 for the whole session, not the RPE of a set), arbitrary units, against Kuba's own history only | moderate (endurance and ball sports); low (lifting, climbing) |
+| Training load (`training-load-v1`, M3e) | Session minutes × session RPE (1–10 for the whole session, not the RPE of a set), arbitrary units, against Kuba's own history only | moderate (endurance and ball sports); low (lifting, climbing) |
 | Training load: sums (M3e) | Per sport and as one sum, 7 and 28 days, asked at the finish; no ratio, risk, monotony or strain | unknown (convention) |
 | Training day (`training-day-v1`, M3g) | Logged workout, then manual mark; a past day with neither is rest, `assumed`, from the first logged workout on; the current day and earlier days are not known | unknown (convention) |
 
@@ -70,7 +70,7 @@ used only to find studies and are cited in the registers.
 | DLMO window (D21) | Centred about 2 h before habitual sleep onset, window at least ±1.5 h, confidence low | moderate (the interval); low (with work-constrained sleep) |
 | Social jetlag and sleep regularity | Descriptive numbers, no health claim | low |
 | Sleep duration | 7 or more hours as a reference line | high |
-| Watch sleep (M3g) | `estimated`; a watch tends to count quiet time awake as sleep, about 20 to 40 min too much on average in two lab studies; nothing is subtracted; bedtime and wake were not tested, AutoSleep neither | moderate (direction, Apple Watch time asleep); low (size for one night, bedtime and wake, AutoSleep) |
+| Watch sleep (M3g) | `estimated`; a watch tends to count quiet time awake as sleep, about 20 to 40 min too much on average in two lab studies, and more on restless nights; nothing is subtracted; bedtime and wake were not tested, AutoSleep neither | moderate (direction, Apple Watch time asleep); low (size for one night, bedtime and wake, AutoSleep) |
 | Evening light (D20) | Categorical input; room light before bed delays melatonin onset, screens delay sleep and circadian timing; no lux numbers | moderate (room light); low (screens) |
 | Morning outdoor light | Input plus the direction of the clock shift; no size prediction | moderate (direction); low (size) |
 | Caffeine half-life | 5 h default is `assumed`, shown as a range; smoking shortens it, hormonal contraceptives lengthen it | moderate (variation); unknown (the value) |
@@ -82,7 +82,7 @@ used only to find studies and are cited in the registers.
 | --- | --- | --- |
 | Climbing in the training load | Same formula as every session; hardly tested for climbing | low |
 | Order of grades | A scale is an ordered list; "harder than", never "how much harder"; one chart per scale | unknown (convention) |
-| Another scale as a rough range | On hold: draper-2015 could not be read; not shown until it has been | unknown (not settled) |
+| Another scale as a rough range | A hint that covers every table read; only Font with V, and UIAA with French | low |
 
 ## Data state and imported data (`circadian.md`, Conventions)
 
@@ -114,5 +114,4 @@ used only to find studies and are cited in the registers.
 
 ## Not yet settled
 
-- Another grade scale as a rough range (M3f): draper-2015 has to be read first (`climbing.md`).
 - Deload timing and dose, diet breaks and refeeds: no primary study checked; stay low.
