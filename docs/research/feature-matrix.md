@@ -4,6 +4,7 @@ Date: 2026-12-17; owner decisions of 2026-12-18 marked "approved". Synthesis of 
 (`apps/*.md`, `macrofactor.md`, `stronger-by-science.md`). One row per
 capability. "Seen in" names example apps, not a full census. "Ours" is the
 state of `main` after M3c. "Where" points to `docs/roadmap.md`.
+The ideas of the open-source reviews (2026-12-24) are in the last section.
 
 Fit: **fits** = can be built within the spec as is; **decision** = needs an
 owner decision (new scope, dependency or spec change); **honest variant** =
@@ -22,7 +23,7 @@ the market version conflicts with AGENTS rules, we build the variant named;
 | Timed sets / holds, hold timer | Calisteniapp, Thenx, Fitify, Freeletics | no (M3c gap) | approved (D29); fits; schema bump | M3e |
 | Exercise chart metric switcher + best-per-rep-count table | Hevy, Strong | e1RM chart only | fits | M3e |
 | PR tiers (headline PR banner vs quiet set records), finish summary | Hevy | single "record" tag | fits | M3e |
-| Session RPE at finish → sRPE load | Freeletics (per-exercise rating after a workout) | sRPE in daily log only | fits | M3e |
+| Session RPE at finish → sRPE load | Freeletics (per-exercise rating after a workout) | no: no code calculates the load, and the Log form no longer asks for a session RPE (checked 2026-12-24) | fits | M3e; see `repo-merge.md`, contradiction 1 |
 | Muscle map shaded by weekly hard sets | Hevy, JeFit, Caliber, Motra, MacroFactor Workouts | volume table | approved (D29); honest variant (no "recovery %") | M3e |
 | Monthly summary, sortable exercise list | Hevy Dashboard | no | fits | 1.1 |
 | Set modifiers (belt, straps, paused, bar type) | rare; SBS argues for it | no | decision | 1.1 |
@@ -114,3 +115,124 @@ the market version conflicts with AGENTS rules, we build the variant named;
 | Glossary for estimate terms | none (MacroFactor jargon complaint) | no | fits | M5 |
 | Monthly literature watch | SBS (internal process) | no | fits (tools/) | evidence track |
 | Notifications / reminders | all | no | no in 1.0 (out of scope) | — |
+
+## From the open-source reviews (2026-12-24)
+
+Step 6 of `docs/plans/2026-12-23-repo-search.md`: the ideas of the seven review
+files, duplicates merged into one row. Contradictions, the list for the evidence
+run, and what to drop are in [`repo-merge.md`](repo-merge.md).
+
+- **Review** gives the file and its idea numbers: **B** [body-and-logging](repos/body-and-logging.md),
+  **F** [food-data](repos/food-data.md), **N** [food-databases](repos/food-databases.md),
+  **S** [strength](repos/strength.md), **H** [sleep-and-import](repos/sleep-and-import.md),
+  **E** [energy-and-body-clock](repos/energy-and-body-clock.md), **C** [climbing-grades](repos/climbing-grades.md).
+  The link to the source code is in the review.
+- **Verdict:** *adopt*, *adapt*, *own* (our idea, from the review) or *wait*. "**Decided**" = Kuba
+  decided it in the review session. The rest is a proposal.
+- **Study:** *no*; *convention* (needs only that label); *yes* (a study must be read first, step 7).
+
+### M3g and the Shortcuts spike
+
+| Idea | Verdict | Where | Study | Review |
+| --- | --- | --- | --- | --- |
+| Goal offset and protein range with a start date, so past days keep their goal | Adapt, **decided** | M3g, v12 | no | B1 |
+| Supplement status *taken* or *skipped*; no `form` field | Adopt, **decided** | M3g, v12, commit 11 | no | B2 |
+| Optional note on a measuring day; second reading shown after the first | Adopt, **decided** | M3g, v12, commit 7 | no | B3 |
+| Inbox safeguards: an empty read is not "no sleep"; *not known* never erases a value; an older message never replaces a newer one | Adopt, the first two **decided** | M3g, commit 14 | no | B4, B5, H14 |
+| Time of arrival per night, for "last night received at 07:10" | Adapt, **decided** | M3g, v14, `g-2` | no | B6 |
+| Send the last nights again on every run | Already planned, confirmed | M3g | no | B7 |
+| A night keeps its parts (naps too) and clock times with their offset | Adapt, **decided** | M3g, commit 13, before v14 | no | H2, H3 |
+| Choose one sleep source first, then calculate; the mistakes of FreeReps as test cases | Adopt | M3g commit 14, M3h | no | H4, H5, B18 |
+| Shortcut triggers "alarm stopped" and "app closed" | Adopt | Spike, now | no | H16 |
+| State of a metric's data as a type; all "enough data?" limits in one object that gives the reason | Adopt, **decided** | M3g, `g-6`, `t-3` | convention | E18, E19 |
+| "How is this computed" sheet | Adopt, **decided**; simpler version proposed | M3g or M5, `t-8` | no | E17 |
+| Period pages: day, week, month with arrows | Adapt, **decided**; not for tape sites (proposed) | M3g or M5, `h-5` | no | E21 |
+
+### Food follow-ups
+
+| Idea | Verdict | Where | Study | Review |
+| --- | --- | --- | --- | --- |
+| "+" with the last amount on recent rows, then a basket for several foods | Adapt, **decided** | Right after M3g, `d-2`, `d-1` | no | B8, B9 |
+| Number of portions on a recipe | Adopt | `d-10` | no | B10 |
+| Keep the known part of an incomplete total as "at least", in recipes too | Adapt, **decided** | `d-5`, `d-11` | no | F1 |
+| Fill sugars, saturated fat and salt in old entries whose food is unchanged | Own, **decided** | `d-5` | no | F4 |
+| Foods sorted by one nutrient, gaps listed for that nutrient only | Adapt | `d-7` | no | F5 |
+| Vitamins and minerals calculated when the page opens, not stored; share of the day's kcal that has data | Own | `d-11` | convention (a limit) | F2, F3 |
+| European reference lists (Denmark, NEVO, BLS) with the origin of each value; USDA as fallback, without additions, never for selenium | Adapt, **decided**; smaller start proposed | `d-11` | no | F6, F7, F9, N1, N2, N3 |
+| Link a food to a generic one by hand, for vitamins and minerals only; references of OpenNutrition help to find it | Adapt, **decided** | `d-11` | convention (the quality) | F8, F21 |
+| Trace and "below detection" as own states; counted as 0 only when the limit is small | Adapt | `d-11`, script | convention | F10 |
+| Script checks: number together with its unit; values more than twice away from another database | Adopt | `d-11`, script | no | F11, N5 |
+
+### M3p and M3h
+
+| Idea | Verdict | Where | Study | Review |
+| --- | --- | --- | --- | --- |
+| Alert when the inbox stays silent | Adapt | M3p | convention (the hours) | H18 |
+| Read Apple's times as moments, then use the zone of that day | Own | M3h, import | no | H1 |
+| Own small reader, no library: in a worker with progress and cancel, largest XML file, clean source names | Own and adopt, **decided** | M3h | no | H6, H7, H8, H9 |
+| Leave out the unfinished day; importing a newer CSV repairs missed mornings | Adapt | M3h | no | H15, H17 |
+| The longest part of a night leads, near parts join it | Adapt | M3h | convention (how near) | H10 |
+| Steps and distance: per hour the source with more, then add the hours | Adapt, **decided** | M3h, `h-10` | convention, checked against the Health app | H13 |
+| Clock maths: averages on a circle, signed and wrapped differences, axis cut at noon | Adopt | M3h `h-6`, M4 | no | H19, E25, E26 |
+
+### M3e and 1.1 strength
+
+| Idea | Verdict | Where | Study | Review |
+| --- | --- | --- | --- | --- |
+| One storage step: several set lines per routine item; the workout keeps routine, name, week, day and place; the target stored with each set | Adopt, **decided** | M3e, first; `e-1`, `e-10`, `e-12` | no | S1, S2, S3 |
+| Previous values from the same place in the routine first, then from any workout | Adapt | M3e, `e-17` | no | S4 |
+| Myo-rep match: mini sets inside one set, counted as one hard set | Adopt, **decided** | M3e, `e-5` | yes, for the counting | S5 |
+| Target load and the load that can be built, with the reason; one solver for all | Adopt, **decided** (round down); assisted lifts open | M3e, `e-26` | no | S6 |
+| "Next session" as a counter over the days, with a simple name per week | Adopt | M3e | no | S8, S16 |
+| Fixed order for the rest time, no full rest after a warm-up | Adopt | M3e, `e-15` | no | S14 |
+| Next set shown large inside the list; get-ready countdown for holds | Adapt | M3e, `e-13` | no | S13, S15 |
+| Names of OpenExerciseDB as a checklist, our own muscle mapping | Adopt, **decided** | M3e, `e-23` | no | S18 |
+| Next load calculated from the rule and the logs, shown with its reason, accepted or skipped; unknown RIR gives no suggestion | Adopt, **decided** | 1.1, item 0 | yes, or label `low` | S9, S10, S11 |
+| Equipment per place (home, gym) | Wait: start with one set of plates | after M3e, `a-5` | no | S7 |
+
+### M3f climbing
+
+| Idea | Verdict | Where | Study | Review |
+| --- | --- | --- | --- | --- |
+| A scale is an ordered list; picker and charts use the same list; one chart per scale; "between two grades" allowed | Adapt, **decided** | M3f, `f-1`, `f-3`, `f-4` | convention | C1, C5, C6, C7 |
+| A gym colour may carry a Font range: "the gym says", "my guess" or not known | Own, **decided** | M3f, `f-1` | no | C2 |
+| An unreadable grade stays not known; a test reads every grade back | Own | M3f | no | C3, C4 |
+| Another scale as a rough range, only as a hint | Adapt, **decided** | M3f, after the logbook | yes | C8 |
+
+### M4 and M5
+
+| Idea | Verdict | Where | Study | Review |
+| --- | --- | --- | --- | --- |
+| Model tests by property: move the schedule by N hours, the phase moves by N | Adapt | M4 | no | E27 |
+| An implausible result gives `null` with a reason | Adapt | M4 | no | E28 |
+| Each metric declares its window: chosen, fixed, capped or all data | Adapt | M5, `h-8`, `h-12` | no | E20 |
+| Say what a range is not; name the cause in every warning | Adopt | M5, M6 | no | E22, E24 |
+| Regularity of sleep as a plain number | Wait | M5 | yes | H20 |
+
+### M6 energy
+
+| Idea | Verdict | Where | Study | Review |
+| --- | --- | --- | --- | --- |
+| Simulated world with a known truth, named measures, event scenarios, and a check that the range holds the truth as often as it claims | Adopt and own, **decided** | M6, first commit | no | E3, E4, E5, E6 |
+| One observation per week on a fixed day, targets move weekly | Adopt, **decided** | M6, `n-4` | no | E1 |
+| Store the estimate from before the update | Adopt, **decided**; proposed: not needed | M6 | no | E2 |
+| Regression over real calendar days with a hold, against a filter that uses it as its observation; the harness chooses | Adopt, **decided** | M6, items 1–3, `n-1` | convention (noise, cap); yes for the window length | E7, E8, E9, E10, B15 |
+| A real 0 kcal day counts, set by the "nothing eaten" mark | Own and adapt | M6, `d-12` | no, a test in the harness | B11, B12 |
+| Say when the energy per kilogram seems wrong for this person | Adopt | M6 | yes, for the wording | E13 |
+| Energy per kilogram other than 7700 | Wait | M6, item 6 | yes | B16 |
+| Keep the accepted weekly recommendation with its version; clear noise history on an algorithm change | Adapt | M6, `n-5` | no | E15, E16 |
+| After a goal change: wider range; confirm the change after some days; limit how fast targets move | Wait for the harness | M6 | yes for water, else convention | E11, E12, E14 |
+| Plateau rule | Wait | M6 | yes | B17 |
+
+### Later, or only a habit
+
+| Idea | Verdict | Study | Review |
+| --- | --- | --- | --- |
+| Soft limits: warn, do not refuse. Never tighten a stored limit later | Adapt, as a habit | convention | B13, B14 |
+| Entry keeps all recipe ingredients; order and hide nutrients | Wait | no | F13, F16 |
+| Uncertainty or grade per nutrient; one sentence in three widths | Wait: more text than help today | convention | N4, N6, E23 |
+| Swiss database; EFSA's European database when it can be downloaded | Reserve | no | F17, N10 |
+| Iodine from Czech studies | Wait | yes | N9 |
+| FreeReps app as the sender, if the spike fails | Reserve | no | H21 |
+
+Dropped ideas are listed with their reasons in [`repo-merge.md`](repo-merge.md).
