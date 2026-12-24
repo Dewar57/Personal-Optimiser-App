@@ -118,6 +118,15 @@ Rows 1 to 4 and part B. The entries are in `docs/evidence/`; this is only the ve
 
 Not read, as decided: rows 5 to 12, and the heavier last warm-up set.
 
+**Kuba's answers (2026-12-24, after the run):**
+
+| Question | Decision | Goes into |
+| --- | --- | --- |
+| How a myo-rep match set counts | **One hard set, with a note** in the basis text that this may be too low | M3e |
+| Rough range in another grade scale | **On hold;** Kuba attaches the PDF of draper-2015. Nothing is built until the table has been read | M3f |
+| How the 7- and 28-day load is shown | **Per sport plus a sum;** the sum is labelled a convention | M3e, M3f, M5 |
+| Drop list, with E2 and E12 | **Later.** It stays open and does not hold up M3g | – |
+
 ## Drop
 
 **Not final.** Kuba wants to go through this list first (2026-12-24). Nothing here is built meanwhile.

@@ -834,5 +834,5 @@ Grouped by when they are needed. The M3d questions were answered on
 48. A test before M3h: switch AutoSleep's mode, export one week again and compare. Does the
     export follow the mode for old nights?
 49. Use *Lights Off* in the evening to get the time to fall asleep (proposed: no)?
-50. The list of review ideas to drop, and whether a goal change counts only after some days
+50. *Asked again 2026-12-24, still open; does not hold up M3g:* the list of review ideas to drop, and whether a goal change counts only after some days
     (`research/repo-merge.md`, *Drop*). Kuba goes through it first (2026-12-24).

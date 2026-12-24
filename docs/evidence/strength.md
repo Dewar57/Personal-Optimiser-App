@@ -67,11 +67,11 @@ App rules, not findings, unless the last column names a source.
 
 | Rule | Status |
 | --- | --- |
-| A myo-rep match set counts as **one** hard set | App convention (Kuba, 2026-12-24), level `unknown`. In bradshaw-2026 one series replaced three straight sets per exercise without a clear difference, which points to more than one. But 11 men per group cannot show that they are equal, so no other number follows from it either. Its protocol also differs from ours: mini-sets of 2 to 5 reps until the target was missed, at most five; ours go on until the first set's reps are matched. The basis text should say that the count may be too low |
+| A myo-rep match set counts as **one** hard set | App convention (Kuba, 2026-12-24), level `unknown`. In bradshaw-2026 one series replaced three straight sets per exercise without a clear difference, which points to more than one. But 11 men per group cannot show that they are equal, so no other number follows from it either. Its protocol also differs from ours: mini-sets of 2 to 5 reps until the target was missed, at most five; ours go on until the first set's reps are matched. The basis text says that the count may be too low (confirmed by Kuba, 2026-12-24) |
 | Load = minutes × session RPE | Method of foster-2001. Rated 0 to 10 for the whole session. **Not** the RPE of a set, where 10 means 0 RIR: two different questions, so the form must not mix or prefill them |
 | When it is asked: at the finish | App convention. The method asks about 30 minutes later (foster-2001, mcguigan-2004). In one study of high-intensity functional training, ratings given 0 to 20 minutes after were higher than at 30 (tibana-2018). Always asking at the same moment keeps the numbers comparable; the value stays editable |
 | Minutes or RPE missing: no load | Rule 3; never filled in from an average |
-| Lifting and climbing in one sum | App convention, level `unknown`. No study read here tests a sum over different sports. Show the parts next to the sum |
+| Lifting and climbing in one sum | App convention, level `unknown`. No study read here tests a sum over different sports. Each sport is shown on its own, with the sum next to it, labelled a convention (Kuba, 2026-12-24) |
 | 7 and 28 days | App convention, level `unknown` |
 | No ratio of the two, no monotony or strain, no injury risk | foster-2001 describes monotony and strain in a diary example and does not test them against an outcome. Studies on load ratios were not looked for |
 

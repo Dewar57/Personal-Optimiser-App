@@ -10,7 +10,7 @@ convention). **The full climbing pass (M3f) is still to do.** Levels follow
 | App feature | Rule | Level | Main sources |
 | --- | --- | --- | --- |
 | Climbing in the training load (M3f) | Session minutes × session RPE, like every session (`training-load-v1`, `strength.md`). The basis says that it was hardly tested for climbing | low | forrer-2024 |
-| Another grade scale as a rough range (C8) | **On hold.** The table that would support it could not be read. No range is shown and no conversion is built until it has been | unknown (not settled) | draper-2015 |
+| Another grade scale as a rough range (C8) | **On hold.** The table that would support it could not be read. No range is shown and no conversion is built until it has been (Kuba, 2026-12-24; he attaches the PDF) | unknown (not settled) | draper-2015 |
 | Order of grades inside one scale (C1) | A scale is an ordered list, used by the picker and the charts alike; one chart per scale; the place in the list is worked out, not stored. It says "harder than", never "how much harder" | convention | none |
 
 ## Sources

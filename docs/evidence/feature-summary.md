@@ -21,7 +21,7 @@ used only to find studies and are cited in the registers.
 | Breath-holding on heavy sets | Safety note for users with high blood pressure or heart disease | low (see also `injury-recovery.md`) |
 | Myo-rep match set (M3e) | Counts as one hard set. No study supports the number; the one trial replaced three straight sets with one series, so the count is probably too low. Copy may say "saves time, similar gains", never "better" | unknown (the count, convention); low (time saver) |
 | Training load (`training-load-v1`, M3e) | Session minutes × session RPE (0–10 for the whole session, not the RPE of a set), arbitrary units, against Kuba's own history only | moderate (endurance and ball sports); low (lifting, climbing) |
-| Training load: sums (M3e) | One sum over all sports, 7 and 28 days, asked at the finish; no ratio, risk, monotony or strain | unknown (convention) |
+| Training load: sums (M3e) | Per sport and as one sum, 7 and 28 days, asked at the finish; no ratio, risk, monotony or strain | unknown (convention) |
 | Training day (`training-day-v1`, M3g) | Logged workout, then manual mark; a past day with neither is rest, `assumed`, from the first logged workout on; the current day and earlier days are not known | unknown (convention) |
 
 ## Nutrition and energy (`nutrition.md`)
