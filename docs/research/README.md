@@ -25,6 +25,14 @@ split into seven parts, then combined into the summaries below.
 | `apps/autosleep.md` | — | 2026-12-21: AutoSleep's metrics and features from its help pages, Apple Watch sleep literature (leads), the CSV export format, AutoSleep CSV against the Apple Health export, and how to get the history in |
 | `apps/hevy-community.md` | — | 2026-12-19: five r/Hevy posts Kuba pasted (measurement goals, days since a routine, Liftmap, warm-up rest), Hevy's Apple Watch screens, and Kuba's ideas (watch app, one app or several, logging guide, calendar) |
 | `coaching/ben-galper-programs.md` | — | 2026-12-19: structure of Ben Galper's grip and pull-up programs (no tables copied) and what the logger needs to run them |
+| `sources-to-review.md` | — | 2026-12-23: Kuba's list of open-source projects and food data sources, with his micronutrient notes |
+| `repo-search.md` | — | 2026-12-23: quick check of about 45 open-source projects and open databases, licences, first answers for M3g, proposed picks for the in-depth review |
+| `repos/body-and-logging.md` | — | 2026-12-23: in-depth review 1: SparkyFitness and the measurements in wger, with 25 ideas and proposed changes to the M3g plan |
+| `repos/food-data.md` | — | 2026-12-23: in-depth review 2: FoodYou, the German food database BLS 4.0 and OpenNutrition: units, unknown values, vitamins and minerals, linking a product to a generic food, 20 ideas |
+| `repos/strength.md` | — | 2026-12-24: in-depth review 3: Liftosaur, MyFit, wger and OpenExerciseDB: programs, set types, progression rules, exercise data |
+| `repos/sleep-and-import.md` | — | 2026-12-24: in-depth review 4: openhealth, FreeReps and the sleep part of Train Libre: large Apple Health exports, duplicates, split nights, naps and time zones, 24 ideas |
+| `repos/energy-and-body-clock.md` | — | 2026-12-24: in-depth review 5: Train Libre's adaptive TDEE and page design, and Arcascope's circadian: the weekly Kalman filter with its backtest, "more data needed" and "how is this computed", the published body-clock models and why they need light we do not have, 38 ideas |
+| `repos/climbing-grades.md` | — | 2026-12-24: in-depth review 6: sandbag: which climbing grade scales it has, why its conversions cannot be trusted, five grade tables compared, gym colours, the older Czech sandstone scale, 12 ideas |
 | `screens/README.md` | — | 2026-12-23: digest of Kuba's screenshots, watch photos and data exports, 22 notes; summary, questions, and `screens/ideas.md` with the place of every idea |
 | `notes/kuba-notes.md` | — | 2026-12-23: Kuba's own notes on programs, training and diet: 100 claims with a verdict, the programs as structure, new studies (abstracts) |
 | `notes/performance-tracker.md` | — | 2026-12-23: check that every app, link and idea of the *Performance Tracker* list was covered |
