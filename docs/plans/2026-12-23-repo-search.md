@@ -1,7 +1,7 @@
 # Plan: search for open-source projects with similar goals
 
-Date: 2026-12-23. Status: **approved by Kuba; steps 1–4 done 2026-12-23** (results:
-`docs/research/repo-search.md`; next is step 5, *Review sessions* below), after his
+Date: 2026-12-23. Status: **approved by Kuba; steps 1–4 done 2026-12-23, step 5 done 2026-12-24** (results:
+`docs/research/repo-search.md`; reviews: `docs/research/repos/`; next is step 6), after his
 digest (`docs/research/screens/README.md`, PR #77). Research only, no app code.
 
 **Order set by Kuba (2026-12-23):** digest (done) → this search → evidence
@@ -19,7 +19,7 @@ reviewed). Approach: wide and shallow first, then deep on a few projects.
 | 2 | Search by area (below), about 5–10 candidates each, including the starting list | Candidates in `docs/research/repo-search.md` | Opus, medium | 2026-12-23 |
 | 3 | Quick check of each candidate (below) | Comparison tables in `repo-search.md` | Opus, medium | 2026-12-23 |
 | 4 | Kuba picks about 5–8 from the table | Kuba asked for the in-depth review of the proposed picks | — | 2026-12-23 |
-| 5 | In-depth review of the picks, one area per fresh session | One file per area in `docs/research/` | Opus, high | |
+| 5 | In-depth review of the picks, one area per fresh session | One file per area in `docs/research/` | Opus, high | 2026-12-24 |
 | 6 | Merge the results: useful ideas into `feature-matrix.md`; Kuba decides what reaches the roadmap | Updated matrix, open decisions | Opus, medium | |
 | 7 | Evidence run: for each idea Kuba keeps that contains a rule, formula, constant or health claim, find and read the primary study, then write the register entry with its level (D26). Pure interface and data-model ideas skip this step | Register entries; ideas without support are dropped or labelled a convention | Opus, high | |
 | 8 | Put the kept ideas into the milestone plans, M3g first; then build and test commit by commit | Amended plans | Opus, high | |
@@ -45,7 +45,7 @@ One session each, Opus, high. The file goes into `docs/research/repos/`.
 | 3 | Liftosaur, MyFit set types, wger, OpenExerciseDB | C1–C5 | `strength.md` | 2026-12-24 |
 | 4 | openhealth, FreeReps, Train Libre sleep | A4, D1, D2 | `sleep-and-import.md` | 2026-12-24 |
 | 5 | Train Libre energy and page design, circadian | D3, E1, G2 | `energy-and-body-clock.md` | 2026-12-24 |
-| 6 | sandbag | F1 | `climbing-grades.md` | |
+| 6 | sandbag | F1 | `climbing-grades.md` | 2026-12-24 |
 
 Each file has: what the project does well, what it does badly, its data model,
 its formulas with constants, the answers to the questions, and a table of

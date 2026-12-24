@@ -358,15 +358,18 @@ Climbing is Kuba's main sport. Design inputs from
    climbing (`research/literature/study-triage.md`), so this is a new
    search; results go into a new register `docs/evidence/climbing.md`.
 2. **Climbing session** as a training type with duration × session RPE
-   (existing sRPE load), so climbing counts in training load next to
-   lifting.
+   (sRPE load, spec §3), so climbing counts in training load next to
+   lifting. *Checked 2026-12-24:* the load is only in the spec; no code
+   calculates it yet, so M3f or M5 (`t-10`) has to build it.
 3. **Logbook**: each climb with the grade in its own scale (Font, V, UIAA,
    French or the gym's colour circuit) plus an ordinal index for charts;
    style (boulder / lead / top rope); attempts; send or not; optional
    gym, wall angle and hold-type tags.
 4. **Views**: grade pyramid, best sends over time (e.g. top 10 in the last
-   60 days), sessions per week. Grade conversions between scales are
-   approximate and shown as such; charts are conventions, not physiology.
+   60 days), sessions per week. One chart per scale; boulder and rope never
+   mix. Another scale is shown only as a rough range with its sources, as a
+   hint, never in a chart or record (Kuba, 2026-12-24,
+   `research/repos/climbing-grades.md`). Charts are conventions, not physiology.
 5. **Hangboard and finger training** via the M3e timed sets (hang time +
    added or assisting load), so they share the hold model.
 3b. **Every venue** (D34, 2026-12-21): the logbook is kept everywhere,
@@ -408,7 +411,7 @@ Climbing is Kuba's main sport. Design inputs from
 
 **From the screens digest (2026-12-23, proposed unless a line says otherwise):**
 
-- `f-1` Grade scales: a default per venue first (Kuba's gyms differ, colours or grades), then per discipline; own scales as an ordered list of labels with a colour and an optional Font range as a rough guide; sample grades under each scale name. Start with Font, V, UIAA, French and own; no Saxon
+- `f-1` Grade scales: a default per venue first (Kuba's gyms differ, colours or grades), then per discipline; own scales as an ordered list of labels with a colour and an optional Font range as a rough guide; sample grades under each scale name. Start with Font, V, UIAA, French and own; no Saxon. **Decided 2026-12-24** (`research/repos/climbing-grades.md`): a colour's range is what the gym says, or "not known", or Kuba's guess marked as one. *Proposed there:* a grade's place in its scale is worked out, never stored; a used label is hidden, not deleted; changed colours make a new scale
 - `f-2` Session form, the same for new and edited: venue (last used first), start and end, default discipline, session RPE, note, shoes. The duration is the span of the session. A prefilled time counts as not confirmed until touched
 - `f-3` Climb form: two big buttons, *sent* and *not sent*, none preset; then the grade, opened at the last one used; the rest optional, also after the climb. Store three facts (sent, first try, repeat) plus tries, time, an optional project mark, and the scale and grade text with every climb. Boulder, lead and top rope per climb, room for more
 - `f-4` Views: top sent, top attempted and top flash as three facts; sessions under month headings with a count
@@ -723,7 +726,7 @@ Grouped by when they are needed. The M3d questions were answered on
 1. Order of M3e and M3f after M3s, M3d and M3g.
 2. Gym bar and plate set for the plate calculator; a warm-up scheme preference?
 3. Which calisthenics skills are you training (for progression chains, 1.1)?
-4. Climbing: which grade scales do your gyms and crags use (Font, V, French, UIAA, colour circuits)? *Answered 2026-12-21 (D34): rope too (top rope), outdoor as well, logbook in every venue.* *Partly answered 2026-12-23:* the gyms differ, some use colours and some grades; no Saxon scale. Still open: which gym uses which, and the order of its colours.
+4. Climbing: which grade scales do your gyms and crags use (Font, V, French, UIAA, colour circuits)? *Answered 2026-12-21 (D34): rope too (top rope), outdoor as well, logbook in every venue.* *Partly answered 2026-12-23:* the gyms differ, some use colours and some grades; no Saxon scale. *2026-12-24:* start with Font, V, UIAA, French and own scales (`research/repos/climbing-grades.md`). Still open: which gym uses which, the order of its colours, and whether it publishes a range for them.
 5. TopLogger has no export: bring your history in through a Strava export or a GDPR request to TopLogger, or start fresh? Do you climb on a Boulderama spray wall?
 6. *Decided 2026-12-19:* split `forearms` into flexors and extensors (D29 amended).
 7. *Decided 2026-12-19:* multi-week programs go in M3e (D29 amended).

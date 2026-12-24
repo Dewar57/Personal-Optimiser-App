@@ -32,8 +32,10 @@ constants from other people's code are leads, not evidence (D26).
    the 78 split nights (`h-1`), but neither solves it fully. Train Libre does
    **not** compute a sleep regularity index: the function is there and unused
    (corrected 2026-12-24, `repos/sleep-and-import.md`).
-6. **No open climbing logbook is worth copying.** Grade tables are (sandbag,
-   MIT). The logbook stays our own design, from the Redpoint notes.
+6. **No open climbing logbook is worth copying, and no grade table either.**
+   sandbag (MIT) names no source for its main tables and turns grades it cannot
+   read into the easiest one (corrected 2026-12-24, `repos/climbing-grades.md`).
+   Logbook and grade lists stay our own design, from the Redpoint notes.
 7. **One project does backtest its TDEE** (corrected 2026-12-24,
    `repos/energy-and-body-clock.md`): Train Libre simulates a world with a known
    true maintenance and weight and scores its estimate week by week in its test
@@ -109,7 +111,7 @@ Data has its own licence, separate from the code (table *Open data*).
 
 | Project | Licence | Last commit | What to look at | Depth |
 | --- | --- | --- | --- | --- |
-| [sandbag](https://github.com/OpenBeta/sandbag) | MIT | 2026-10-05 | TypeScript grade tables for Font, V, French, UIAA, YDS and more (`f-1`); conversions stay a rough guide | C |
+| [sandbag](https://github.com/OpenBeta/sandbag) | MIT | 2026-10-05 | TypeScript grade tables for Font, V, French, UIAA, YDS, Saxon and more (`f-1`). **Corrected 2026-12-24** (`repos/climbing-grades.md`): ideas only. The tables name no source, common spellings such as Font `6A` or `5+` give the easiest grade, and no conversion says that it is rough | C |
 | [boardsesh](https://github.com/boardsesh/boardsesh) | Apache 2.0 | 2026-12-24 | Sessions started by hand or worked out from climbs close in time (`f-2`); for LED boards | C |
 | [climbing_notebook](https://github.com/diericx/climbing_notebook) | Apache 2.0 | 2026-12-13 | Weekly cycles chained into programs; notes per project | R |
 | [OpenAthlete](https://github.com/openathleteorg/openathlete) | AGPL-3.0 | 2026-12-23 | Training load from heart rate, critical power, zones | C |
@@ -145,6 +147,7 @@ not reachable on GitHub).
 | [OpenExerciseDB](https://github.com/rfivesix/OpenExerciseDB) | CC BY-SA 4.0 | 1,018 active exercises, 59 muscle values in use | **Not for the muscle mapping:** assigned by language models, not reviewed (`repos/strength.md`, C4). A checklist of names for `e-23`. Share-alike |
 | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) | Text public domain; **pictures unclear** | 897 exercises, 17 muscles | Names and instructions only. 25 forearm exercises, but one value for the whole forearm |
 | [exercemus](https://github.com/exercemus/exercises), [exercises.json](https://github.com/wrkout/exercises.json) | Mixed; public domain | 872; not counted | Older relatives of the two above |
+| [sandbag](https://github.com/OpenBeta/sandbag) grade tables | MIT, no share-alike | 108 rows each for boulders and routes, 17 KB | **Leave out:** no source for the main columns; the rough range Kuba wants gets its own table with named sources (`repos/climbing-grades.md`) |
 | [OpenSupplementDB](https://github.com/rfivesix/OpenSupplementDB) | CC BY 4.0 | 40 substances | **Leave out:** text written by AI and not reviewed; efficacy claims are out of scope (D16) |
 
 ## First answers for M3g (A)
