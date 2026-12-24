@@ -38,7 +38,8 @@ entry, and no exercise data in our repository.
    wger's: the next load is calculated from the rule and the logs, and a missing
    value never counts as success.
 6. **Nobody has a sourced way to count myo-reps.** MyFit counts a matched set as
-   one set ([code][m-count]), without a reason. We need our own convention (decision 43).
+   one set ([code][m-count]), without a reason. Ours is now decided the same way
+   (below).
 
 ### The three ideas that would help most
 
@@ -61,7 +62,16 @@ entry, and no exercise data in our repository.
 
 ### Decided by Kuba, 2026-12-24
 
-*Asked at the end of the session; see below in this section once answered.*
+The strength items are planned with these in steps 6 and 8 of the search plan.
+
+| Decision | Goes into |
+| --- | --- |
+| Missing exercises are written by hand with our own muscle mapping. OpenExerciseDB is only a checklist of names | `e-23` |
+| A finished workout keeps the routine, its name, week and day, and the target of every set | `e-10`, M3e |
+| A myo-rep match set counts as one hard set, mini sets included. This is a convention, not evidence | `e-5`, decision 43 |
+| Progression suggests the next load with a reason, and Kuba accepts or skips it. No RIR logged means no suggestion | 1.1, item 0 |
+| A load that cannot be built is rounded down; the target stays visible | `e-1`, `e-3`, `e-12`, `e-26` |
+| M3e starts with one storage step for set lines, the routine link and the targets. The screens follow in the order `e-9`, `e-10`, `e-1`, `e-11`, `e-13` | M3e, decision 40 |
 
 ## Liftosaur
 

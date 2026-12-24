@@ -314,7 +314,7 @@ dips, plate calculator, warm-up generator, body map. The rows marked
 | `e-2` Alternatives in one slot (approved 2026-12-23) | Two or more exercises listed, one picked in the session; records stay separate. | DIG |
 | `e-3` Repeat a block with more load (approved 2026-12-23) | At the end of a block offer "repeat with + x kg", typed by Kuba, rounded to loadable plates. | DIG |
 | `e-4` Added load to assistance inside one exercise (approved 2026-12-23) | A signed load on body weight. | DIG |
-| `e-5` Myo-rep match sets (approved 2026-12-23) | A set type or tag. How they count in weekly volume is open (decision 43). | DIG |
+| `e-5` Myo-rep match sets (approved 2026-12-23) | A set type or tag. One matched set counts as one hard set, a convention (decision 43). | DIG |
 | `e-6` Timed block (approved 2026-12-23) | A block with minutes ("abs 10 minutes"); *proposed:* the next item starts by itself when a timed item ends, as a setting. | DIG |
 | `e-7` Warm-up list (approved 2026-12-23) | Kuba's own moves with optional reps or seconds, ticked off before the first lift; outside hard sets, records and e1RM. Not the warm-up *set* generator. *Proposed:* the same list for a cool-down at the end. | DIG |
 | `e-8` Reps per side (approved 2026-12-23) | In a plan and in the logger, for reps and holds. | DIG |
@@ -800,12 +800,14 @@ Grouped by when they are needed. The M3d questions were answered on
 
 **From the screens digest (2026-12-23, `research/screens/README.md`)**
 
-40. M3e: is `e-9`, `e-10`, `e-1`, `e-11`, `e-13` the right order for the start, and is the
-    "one set" view (`e-24`) wanted?
+40. *Partly decided 2026-12-24* (`research/repos/strength.md`): M3e starts with one storage
+    step (set lines, routine link, set targets), then `e-9`, `e-10`, `e-1`, `e-11`, `e-13`.
+    Open: is the "one set" view (`e-24`) wanted?
 41. "% of max" on pull-ups in Ben Galper's program: of the added weight, or of body weight
     plus added weight? The pages do not say. Proposed: store the basis per set line.
 42. Do his explosive pulls carry the same load as the lowerings? The linked video may show it.
-43. How does a myo-rep set count in weekly volume? For the M3e plan.
+43. *Decided 2026-12-24:* a myo-rep match set counts as one hard set, mini sets included; a
+    stated convention, not evidence (`research/repos/strength.md`).
 44. *Partly decided 2026-12-23:* `d-2` and then `d-1` are built right after M3g. Open: the
     order of the rest, and which nutrients come in the second step (`d-11`; proposal in
     `research/repos/food-data.md`).
