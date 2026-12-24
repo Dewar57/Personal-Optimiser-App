@@ -28,7 +28,8 @@ split into seven parts, then combined into the summaries below.
 | `sources-to-review.md` | — | 2026-12-23: Kuba's list of open-source projects and food data sources, with his micronutrient notes |
 | `repo-search.md` | — | 2026-12-23: quick check of about 45 open-source projects and open databases, licences, first answers for M3g, proposed picks for the in-depth review |
 | `repos/body-and-logging.md` | — | 2026-12-23: in-depth review 1: SparkyFitness and the measurements in wger, with 25 ideas and proposed changes to the M3g plan |
-| `repos/food-data.md` | — | 2026-12-23: in-depth review 2: FoodYou, the German food database BLS 4.0 and OpenNutrition: units, unknown values, vitamins and minerals, linking a product to a generic food, 20 ideas |
+| `repos/food-data.md` | — | 2026-12-23: in-depth review 2: FoodYou, the food databases BLS 4.0 (Germany), FCDB (Denmark), AUSNUT and OpenNutrition: units, unknown values, vitamins and minerals, linking a product to a generic food, 22 ideas |
+| `repos/food-databases.md` | — | 2026-12-24: review 2b: thirteen national food databases for vitamins and minerals (version, licence, gaps, origin of values), 50 foods compared, Kuba's usual ones included, whether USDA fits Europe, a ranking and proposed changes to `d-11` |
 | `repos/strength.md` | — | 2026-12-24: in-depth review 3: Liftosaur, MyFit, wger and OpenExerciseDB: programs, set types, progression rules, exercise data |
 | `repos/sleep-and-import.md` | — | 2026-12-24: in-depth review 4: openhealth, FreeReps and the sleep part of Train Libre: large Apple Health exports, duplicates, split nights, naps and time zones, 24 ideas |
 | `repos/energy-and-body-clock.md` | — | 2026-12-24: in-depth review 5: Train Libre's adaptive TDEE and page design, and Arcascope's circadian: the weekly Kalman filter with its backtest, "more data needed" and "how is this computed", the published body-clock models and why they need light we do not have, 38 ideas |
