@@ -1,7 +1,7 @@
 # Plan: search for open-source projects with similar goals
 
-Date: 2026-12-23. Status: **approved by Kuba; steps 1–4 done 2026-12-23, steps 5 and 6 done 2026-12-24** (results:
-`docs/research/repo-search.md`; reviews: `docs/research/repos/`; merge: `docs/research/repo-merge.md`; next is step 7), after his
+Date: 2026-12-23. Status: **approved by Kuba; steps 1–4 done 2026-12-23, steps 5 to 7 done 2026-12-24** (results:
+`docs/research/repo-search.md`; reviews: `docs/research/repos/`; merge: `docs/research/repo-merge.md`; next is step 8), after his
 digest (`docs/research/screens/README.md`, PR #77). Research only, no app code.
 
 **Order set by Kuba (2026-12-23):** digest (done) → this search → evidence
@@ -21,7 +21,7 @@ reviewed). Approach: wide and shallow first, then deep on a few projects.
 | 4 | Kuba picks about 5–8 from the table | Kuba asked for the in-depth review of the proposed picks | — | 2026-12-23 |
 | 5 | In-depth review of the picks, one area per fresh session | One file per area in `docs/research/` | Opus, high | 2026-12-24 |
 | 6 | Merge the results: useful ideas into `feature-matrix.md`; Kuba decides what reaches the roadmap | Updated matrix; contradictions, evidence list and drops in `docs/research/repo-merge.md` | Opus, medium | 2026-12-24 |
-| 7 | Evidence run: for each idea Kuba keeps that contains a rule, formula, constant or health claim, find and read the primary study, then write the register entry with its level (D26). Pure interface and data-model ideas skip this step | Register entries; ideas without support are dropped or labelled a convention. List: `docs/research/repo-merge.md`, *For the evidence run* | Opus, high | |
+| 7 | Evidence run: for each idea Kuba keeps that contains a rule, formula, constant or health claim, find and read the primary study, then write the register entry with its level (D26). Pure interface and data-model ideas skip this step | Register entries; ideas without support are dropped or labelled a convention. List: `docs/research/repo-merge.md`, *For the evidence run*; outcome: *Result of the evidence run* there. Done for rows 1 to 4 and part B, as Kuba decided; row 4 is on hold because the paper could not be read; rows 5 to 12 are read with their milestones | Opus, high | 2026-12-24 |
 | 8 | Put the kept ideas into the milestone plans, M3g first; then build and test commit by commit | Amended plans | Opus, high | |
 
 **Areas:** nutrition; weightlifting; training load; sleep and circadian;

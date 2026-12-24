@@ -75,8 +75,10 @@ commits of its §10, PRs #45 to #73; demo note
   tried with a real camera or package.
 
 Next (order set by Kuba, 2026-12-23): the search of similar open-source
-projects, then an evidence run on the ideas that matter
-(`docs/plans/2026-12-23-repo-search.md`), then building.
+projects (done), then an evidence run on the ideas that matter (done
+2026-12-24 for M3g, M3e and M3f; result in `docs/research/repo-merge.md`),
+then the kept ideas go into the milestone plans, M3g first (step 8 of
+`docs/plans/2026-12-23-repo-search.md`), then building.
 
 The first milestone built after that is M3g, the log refit (D33, below), by
 its plan `docs/plans/2026-12-22-m3g.md`. Kuba's iPhone

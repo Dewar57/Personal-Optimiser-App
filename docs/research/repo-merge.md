@@ -104,6 +104,20 @@ No study to read. The run writes one register line each, evidence `unknown`.
 **Decided by Kuba:** the run covers rows 1 to 4 and part B now, without the M6 line, because the harness
 chooses those numbers. The other rows are read when their milestone is planned.
 
+### Result of the evidence run (2026-12-24)
+
+Rows 1 to 4 and part B. The entries are in `docs/evidence/`; this is only the verdict per idea.
+
+| Idea | Verdict | Level | Register |
+| --- | --- | --- | --- |
+| Watch sleep is `estimated` (H2) | **Supported.** Time asleep comes out about 20 to 40 min too long on average. Bedtime, wake and AutoSleep were not tested | moderate (direction); low (the rest) | `circadian.md` |
+| One myo-rep match set = one hard set (S5) | **Convention.** bradshaw-2026 does not say how it counted; one series replaced three straight sets, so "one" is probably too low | unknown; low as a time saver | `strength.md` |
+| Load = minutes × session RPE | **Supported** for endurance and ball sports, **weakly** for lifting and climbing. The one climbing study found is a conference abstract. Sums over sports and the 7 and 28 days are conventions | moderate; low; unknown | `strength.md`, `climbing.md` |
+| Rough range in another grade scale (C8) | **On hold.** draper-2015 could not be read; nothing is built on it until it has been | none yet | `climbing.md` |
+| Part B, eight rules | **Conventions**, one line each. The M6 line was left out, as decided. Limits without a number (E19, F3, F10, H18) get it in their milestone plan | unknown | `circadian.md`, `nutrition.md`, `climbing.md` |
+
+Not read, as decided: rows 5 to 12, and the heavier last warm-up set.
+
 ## Drop
 
 **Not final.** Kuba wants to go through this list first (2026-12-24). Nothing here is built meanwhile.
