@@ -247,7 +247,9 @@ Its own plan comes first.
    and XML parse, kept as daily aggregates (steps, distance, resting and
    walking HR, HRV per night, weight, VO2max, workouts with type, start,
    duration, distance). No raw heart-rate samples. Sync carries it to the
-   phone. Parser dependency, if any, needs approval (rule 10).
+   phone. Own small reader, no library (Kuba, 2026-12-24). Apple writes every
+   time with the offset of the export day: read the moment, then convert it to
+   the zone of that day (`research/repos/sleep-and-import.md`).
 3. **One sleep source per night** (AutoSleep before Apple unless Kuba picks
    otherwise), and dedupe of workouts against logged sessions.
 4. The M3g Shortcuts inbox then keeps it current day by day, if its spike
@@ -272,7 +274,7 @@ Windred 2024 and Phillips 2017 before M4 and M5 use them.
 
 **From the screens digest (2026-12-23, proposed unless a line says otherwise):**
 
-- `h-1` AutoSleep import rules (`research/screens/autosleep-3.md`, "Traps"): bedtime and wake are `estimated` (Kuba, 2026-12-23); keep `sessions`, and leave split nights out of chronotype, melatonin and regularity; sleep onset = bedtime + `fellAsleepIn`, where 0 means "not known"; `dayBPM` belongs to the day after the night; do not import the `…Avg7` columns; use the time zone for durations and test both clock changes; an efficiency near 100 % reads "time in bed not known". Tags hold only emoji on 3 nights, so they need no import
+- `h-1` AutoSleep import rules (`research/screens/autosleep-3.md`, "Traps"): bedtime and wake are `estimated` (Kuba, 2026-12-23); keep `sessions`, and the start and end of each part when known (Kuba, 2026-12-24, `research/repos/sleep-and-import.md`), and leave split nights out of chronotype, melatonin and regularity; sleep onset = bedtime + `fellAsleepIn`, where 0 means "not known"; `dayBPM` belongs to the day after the night; do not import the `…Avg7` columns; use the time zone for durations and test both clock changes; an efficiency near 100 % reads "time in bed not known". Tags hold only emoji on 3 nights, so they need no import
 - `h-2` Separate fields for sleeping, waking and daytime heart rate and HRV, each with its source. `measured.restingHr` and `hrvMs` hold one number each and would mix them. Show the time of a waking reading; one source per metric
 - `h-3` A night can be corrected with two time fields: stored as entered by hand, the imported value kept, never overwritten by a later import. A night can also be left out of averages, with the reason, and stays visible
 - `h-4` Breaks in the data as timeline notes: the new watch in February 2025, and every change of AutoSleep's mode or calibration. Baselines restart at a new watch
@@ -281,7 +283,7 @@ Windred 2024 and Phillips 2017 before M4 and M5 use them.
 - `h-7` Month calendar with the value of one metric per day and a day panel under it that carries its own date. "No data", "not worked out for this night" and "filled in" look different
 - `h-8` Chart rules for every metric: no line across a gap, no smoothing past the points, duration bars start at zero, missing is never 0, print "6 of 7 nights", find "same weekday" by date
 - `h-9` Workouts in Apple Health and in Train or the Hevy import are the same session twice: match by overlapping time; ours stays, Health adds average and maximum heart rate and the source app. Say which one counts. An unknown type stays unknown
-- `h-10` A stated merge rule for steps and distance recorded by both iPhone and watch, checked against the Health app's daily total. One weigh-in per time and source. After the import, compare its dates with MacroFactor's 61 weigh-ins; a small one-time import only if days are missing
+- `h-10` Steps and distance recorded by both iPhone and watch: per hour the source with more, then add the hours (Kuba, 2026-12-24; a convention), checked against the Health app's daily total on about ten days. One weigh-in per time and source. After the import, compare its dates with MacroFactor's 61 weigh-ins; a small one-time import only if days are missing
 - `h-11` A night is named by both days ("Mon → Tue"); the source stands beside the chart and can be switched; an empty SpO₂ or respiration chart says what to switch on in the Watch app
 - `h-12` Slow trend page: last 90 days against the last 365 with both averages and the days with data, averages per weekday, and a third state "no clear change"
 

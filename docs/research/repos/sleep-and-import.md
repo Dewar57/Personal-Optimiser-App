@@ -17,9 +17,8 @@ register entry, no health data.
 - **Measured:** the speed and memory of a streaming import, with my own
   throwaway script and made-up data.
 - **From the web:** how Apple writes times into the export, and its known errors.
-  Goldin's article, the forum page on `startDate` and Apple's zone page were
-  opened; Zenobase, the header errors and browser support were seen in search
-  results only.
+  Goldin's article and Apple's zone page were read. Zenobase, both Apple forum
+  threads and the browser support were seen in search results only.
 - *Not checked* at the end lists the gaps. The most important one: **nothing
   here was tested on Kuba's own Apple export.**
 
@@ -50,6 +49,17 @@ register entry, no health data.
 | 1 | **Read Apple's times as moments, then convert them to the zone where Kuba was** | Without it, months of nights are wrong by an hour and nobody would notice. The body-clock estimate (M4) depends on them |
 | 2 | **Keep the parts of a night** (start and end of each), under one record per night and source | Solves split nights and naps in one step. The time asleep, bedtime and wake follow from the parts. It is cheap now, before Dexie v14, and expensive later |
 | 3 | **Choose one source first, then calculate**, and turn FreeReps's mistakes into our tests | Prevents nights of 14 hours, steps counted twice and naps that join two nights |
+
+### Decided by Kuba, 2026-12-24
+
+The M3g and M3h plans take these in step 8 of the search plan.
+
+| Decision | Goes into |
+| --- | --- |
+| A night keeps the start and end of its parts, naps included, when they are known. Clock times carry their offset | M3g, commit 13, before Dexie v14 |
+| A split night stays out of the body-clock estimate, also when the times of its parts are known | M3h and M4, `h-1` |
+| Steps and distance: per hour the source with more, then add the hours. A convention, checked against the Health app on about ten days first | M3h, `h-10` |
+| The Apple export is read by our own small reader, without a library | M3h |
 
 ### Where our current plan is wrong or too complicated
 
