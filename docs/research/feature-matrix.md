@@ -145,8 +145,8 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | Choose one sleep source first, then calculate; the mistakes of FreeReps as test cases | Adopt | M3g commit 14, M3h | no | H4, H5, B18 |
 | Shortcut triggers "alarm stopped" and "app closed" | Adopt | Spike, now | no | H16 |
 | State of a metric's data as a type; all "enough data?" limits in one object that gives the reason | Adopt, **decided** | M3g, `g-6`, `t-3` | convention | E18, E19 |
-| "How is this computed" sheet | Adopt, **decided**; simpler version proposed | M3g or M5, `t-8` | no | E17 |
-| Period pages: day, week, month with arrows | Adapt, **decided**; not for tape sites (proposed) | M3g or M5, `h-5` | no | E21 |
+| "How is this computed" sheet | Adopt, **decided**: a short text next to each engine, not the file from `docs/` | M5, `t-8` | no | E17 |
+| Period pages: day, week, month with arrows | Adapt, **decided**; tape sites get one chart of the whole history instead | M5, `h-5` | no | E21 |
 
 ### Food follow-ups
 
@@ -158,7 +158,7 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | Fill sugars, saturated fat and salt in old entries whose food is unchanged | Own, **decided** | `d-5` | no | F4 |
 | Foods sorted by one nutrient, gaps listed for that nutrient only | Adapt | `d-7` | no | F5 |
 | Vitamins and minerals calculated when the page opens, not stored; share of the day's kcal that has data | Own | `d-11` | convention (a limit) | F2, F3 |
-| European reference lists (Denmark, NEVO, BLS) with the origin of each value; USDA as fallback, without additions, never for selenium | Adapt, **decided**; smaller start proposed | `d-11` | no | F6, F7, F9, N1, N2, N3 |
+| European reference lists (Denmark, NEVO, BLS) with the origin of each value; USDA as fallback, without additions, never for selenium | Adapt, **decided** | `d-11` | no | F6, F7, F9, N1, N2, N3 |
 | Link a food to a generic one by hand, for vitamins and minerals only; references of OpenNutrition help to find it | Adapt, **decided** | `d-11` | convention (the quality) | F8, F21 |
 | Trace and "below detection" as own states; counted as 0 only when the limit is small | Adapt | `d-11`, script | convention | F10 |
 | Script checks: number together with its unit; values more than twice away from another database | Adopt | `d-11`, script | no | F11, N5 |
@@ -179,10 +179,11 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 
 | Idea | Verdict | Where | Study | Review |
 | --- | --- | --- | --- | --- |
+| Training load: minutes × session RPE, 7 and 28 days, with the session RPE stored on the workout | **Decided** | M3e; used by M3f, M5 | yes | `repo-merge.md`, 1 |
 | One storage step: several set lines per routine item; the workout keeps routine, name, week, day and place; the target stored with each set | Adopt, **decided** | M3e, first; `e-1`, `e-10`, `e-12` | no | S1, S2, S3 |
 | Previous values from the same place in the routine first, then from any workout | Adapt | M3e, `e-17` | no | S4 |
 | Myo-rep match: mini sets inside one set, counted as one hard set | Adopt, **decided** | M3e, `e-5` | yes, for the counting | S5 |
-| Target load and the load that can be built, with the reason; one solver for all | Adopt, **decided** (round down); assisted lifts open | M3e, `e-26` | no | S6 |
+| Target load and the load that can be built, with the reason; one solver for all | Adopt, **decided**: round to the easier side | M3e, `e-26` | no | S6 |
 | "Next session" as a counter over the days, with a simple name per week | Adopt | M3e | no | S8, S16 |
 | Fixed order for the rest time, no full rest after a warm-up | Adopt | M3e, `e-15` | no | S14 |
 | Next set shown large inside the list; get-ready countdown for holds | Adapt | M3e, `e-13` | no | S13, S15 |
@@ -214,8 +215,8 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | Idea | Verdict | Where | Study | Review |
 | --- | --- | --- | --- | --- |
 | Simulated world with a known truth, named measures, event scenarios, and a check that the range holds the truth as often as it claims | Adopt and own, **decided** | M6, first commit | no | E3, E4, E5, E6 |
-| One observation per week on a fixed day, targets move weekly | Adopt, **decided** | M6, `n-4` | no | E1 |
-| Store the estimate from before the update | Adopt, **decided**; proposed: not needed | M6 | no | E2 |
+| One observation per week on a fixed day, targets move weekly; the harness picks the window | Adopt, **decided** | M6, `n-4` | no | E1 |
+| Store the estimate from before the update | **Dropped by Kuba 2026-12-24:** the weeks are replayed from the logs | — | no | E2 |
 | Regression over real calendar days with a hold, against a filter that uses it as its observation; the harness chooses | Adopt, **decided** | M6, items 1–3, `n-1` | convention (noise, cap); yes for the window length | E7, E8, E9, E10, B15 |
 | A real 0 kcal day counts, set by the "nothing eaten" mark | Own and adapt | M6, `d-12` | no, a test in the harness | B11, B12 |
 | Say when the energy per kilogram seems wrong for this person | Adopt | M6 | yes, for the wording | E13 |
@@ -235,4 +236,5 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | Iodine from Czech studies | Wait | yes | N9 |
 | FreeReps app as the sender, if the spike fails | Reserve | no | H21 |
 
-Dropped ideas are listed with their reasons in [`repo-merge.md`](repo-merge.md).
+The ideas proposed for dropping are listed with their reasons in [`repo-merge.md`](repo-merge.md).
+Kuba goes through that list first (2026-12-24).

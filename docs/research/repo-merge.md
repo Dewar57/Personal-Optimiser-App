@@ -1,7 +1,8 @@
 # Merge of the open-source reviews
 
 Date: 2026-12-24. Step 6 of `docs/plans/2026-12-23-repo-search.md`. Research only: no
-app code, no register entry, no change to the spec or the roadmap.
+app code, no register entry, no change to the spec. The roadmap got short notes after Kuba's
+answers (*Decided by Kuba*, at the end). Where an answer differs from a proposal here, the answer counts.
 
 The ideas are in [`feature-matrix.md`](feature-matrix.md), last section. This file has the rest:
 contradictions, the list for the evidence run, what to drop, and where the plan is too
@@ -29,7 +30,9 @@ complicated. Codes such as B1 or E17 are explained there.
 
 ## Contradictions
 
-### Open: Kuba decides
+### Asked and answered on 2026-12-24
+
+The last column is what I proposed; Kuba agreed with every row.
 
 | # | What | Where | Checked | Proposal |
 | --- | --- | --- | --- | --- |
@@ -71,7 +74,7 @@ abstract seen in a web search in this session, not read.
 | --- | --- | --- | --- | --- |
 | 1 | **M3g** commit 14, only the wording | Watch sleep is `estimated`: bedtime, wake, time asleep (H2, `h-1`) | Two comparisons with sleep-laboratory measurement: PMC9412437 (2022) and PMC12038347 (2025). Lead, `apps/autosleep.md` §5 | How many minutes off, and in which direction? AutoSleep itself has no validation |
 | 2 | **M3e** | One myo-rep match set counts as one hard set (S5) | bradshaw-2026. Lead, `notes/kuba-notes.md` | How did they count sets? If nothing supports "one", it stays a convention |
-| 3 | **M3e or M3f** (contradiction 1) | Training load = minutes × session RPE | Foster 2001, [PMID 11708692](https://pubmed.ncbi.nlm.nih.gov/11708692/), then the review of 36 validity studies, [doi:10.3389/fnins.2017.00612](https://doi.org/10.3389/fnins.2017.00612). Found today | Does it hold for lifting and climbing? Foster tested cycling and basketball. One search found nothing for climbing |
+| 3 | **M3e**, then M3f | Training load = minutes × session RPE | Foster 2001, [PMID 11708692](https://pubmed.ncbi.nlm.nih.gov/11708692/), then the review of 36 validity studies, [doi:10.3389/fnins.2017.00612](https://doi.org/10.3389/fnins.2017.00612). Found today | Does it hold for lifting and climbing? Foster tested cycling and basketball. One search found nothing for climbing |
 | 4 | **M3f**, only the hint | Rough range in another grade scale (C8) | Draper 2015, doi:10.1080/19346182.2015.1107081. Lead; the full text may be hard to get | Which grades match, and how exact is it? |
 | 5 | **M3h** | How near two parts of a night must be to join (H10) | None named: search first. 90 minutes is only Train Libre's number | Is there a usual limit? Otherwise a convention |
 | 6 | **M5** | Sleep regularity (H20) | phillips-2017 (register, abstract), then windred-2024 (lead) | How is the index calculated, and does it work with parts of a night? |
@@ -98,10 +101,12 @@ No study to read. The run writes one register line each, evidence `unknown`.
 **Not from the reviews, but on the roadmap for the same milestones:** the heavier last warm-up set
 (ribeiro-2020, viveiros-2024; M3e, `e-26`). The climbing and running passes stay their own work.
 
-**Proposal:** read rows 1 to 4 now and write part B. Read the rest when its milestone is planned. The M6
-rows would otherwise sit unused for months.
+**Decided by Kuba:** the run covers rows 1 to 4 and part B now, without the M6 line, because the harness
+chooses those numbers. The other rows are read when their milestone is planned.
 
 ## Drop
+
+**Not final.** Kuba wants to go through this list first (2026-12-24). Nothing here is built meanwhile.
 
 | What | Why | Review |
 | --- | --- | --- |
@@ -127,7 +132,7 @@ changed, and it is Kuba who changes it.
 
 | # | Plan | Problem | Simpler |
 | --- | --- | --- | --- |
-| 1 | `d-11`: three databases, up to 350 links checked by hand | Review 2b measured no benefit over USDA for plain foods. Denmark and NEVO together already have all 34 of Kuba's usual foods; BLS adds errata to clean | Keep "Europe first", but start with Denmark and NEVO, and link only foods Kuba has really logged, most frequent first. USDA fills in until a food is linked. BLS only when something is missing |
+| 1 | *Kuba keeps the plan as it is (2026-12-24).* `d-11`: three databases, up to 350 links checked by hand | Review 2b measured no benefit over USDA for plain foods. Denmark and NEVO together already have all 34 of Kuba's usual foods; BLS adds errata to clean | Keep "Europe first", but start with Denmark and NEVO, and link only foods Kuba has really logged, most frequent first. USDA fills in until a food is linked. BLS only when something is missing |
 | 2 | "How is this computed" shows the file from `docs/` | We have no Markdown renderer (checked: `package.json`), so it needs a dependency (rule 10) or our own. `nutrition.md` is 68 kB, written for agents. And the first page, tape measurements, has only an average to explain | Build the sheet with the first real estimate (TDEE, M5 or M6), with a short text next to each engine and a link to the file on GitHub. A test checks that the text names the current `algorithmVersion` |
 | 3 | Period pages in M3g | Contradiction 5 | One chart of the whole history for tape sites |
 | 4 | M3g as a whole | It had 16 commits and was already "about as big as M3d". Dated goals, parts of a night and three shared pieces came on top | Split it: first commits 3–11 with dated goals and the data state; then the inbox (12–15) after the spike. Rows 2 and 3 leave M3g |
@@ -138,4 +143,17 @@ model, and the inbox with its rules.
 
 ## Decided by Kuba
 
-*Open: asked at the end of this session.*
+2026-12-24, at the end of this session.
+
+| Question | Decision | Goes into |
+| --- | --- | --- |
+| Training load | Built in **M3e**: session RPE in its one storage step, plus a small load function. M3f and M5 use it | M3e |
+| Size of `d-11` | **As decided before:** Denmark, NEVO and BLS, the starter foods linked first. My smaller start was not chosen | `d-11` |
+| Scope of M3g | **Split and simplified.** Part 1: commits 3–11 with dated goals and the data state. Part 2: the inbox, commits 12–15, after the spike. Period pages and the "how is this computed" sheet move to M5; tape sites get one chart of the whole history | M3g, M5 |
+| TDEE in M6 | **Still weekly, but the harness picks the window** (14, 21 or 28 days). The estimate from before the update is not stored; the weeks are replayed from the logs. Only accepted weeks are stored | M6 |
+| Load that cannot be built | **Rounded to the easier side:** less load, or more assistance | M3e |
+| Evidence run | **M3g, M3e and M3f now** (rows 1 to 4), plus the convention labels | Step 7 |
+| Roadmap and spec | Short notes in the roadmap now; the spec changes in step 8, with each milestone plan | Step 8 |
+
+**Still open:** the drop list, and with it whether a goal change counts only after some days (E12).
+Kuba goes through the list first. It does not hold up step 7.
