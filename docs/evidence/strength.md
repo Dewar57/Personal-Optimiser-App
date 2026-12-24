@@ -2,7 +2,7 @@
 
 Sources for the strength engine (M3b) and logger (M3c). Levels follow
 `README.md`. Citations were verified on 2026-12-13 (batch 2026-12-16 added from the book digest) against PubMed, Crossref
-or arXiv. "Read" says how far each one was read.
+or arXiv; the evidence run of 2026-12-24 on the pages named in each entry. "Read" says how far each one was read.
 
 ## Summary: what the app does with it
 
@@ -34,6 +34,10 @@ or arXiv. "Read" says how far each one was read.
 | Self-selected loads | Prompt for RIR on each set; people tend to pick light loads (~53 % 1RM) when left to choose | moderate (exploratory) | steele-2022-loads |
 | Valsalva caution | Exercise note for users reporting high blood pressure or heart disease: avoid long breath holds under heavy load; ask a doctor | low (conservative safety note) | narloch-1995 |
 | Recovery tips | Foam rolling after hard sessions may reduce soreness; attentional focus and inter-set stretching are optional cues only | low | pearcey-2015, macdonald-2014, schoenfeld-2018-focus, evangelista-2019, vanevery-2022 |
+| Myo-rep match set in volume (M3e) | One matched set (first set plus its mini-sets) counts as one hard set. No study supports "one": the only trial compared one myo-rep series with **three** straight sets and did not count sets. "One" is the cautious choice and probably counts too little | convention | none (bradshaw-2026 for context) |
+| Myo-reps as a time saver (M3e copy) | Similar size and strength gains as three straight sets with about 29 % less volume load. Not "better" | low | bradshaw-2026 |
+| Training load (`training-load-v1`, M3e) | Session minutes × session RPE (0–10, the whole session), in arbitrary units, compared only with Kuba's own earlier load | moderate (endurance and ball sports, against heart rate); low (lifting); low (climbing, `climbing.md`) | foster-2001, haddad-2017, mcguigan-2004 |
+| Training load: sums | Adding sports together, and the 7- and 28-day sums. No ratio, no risk number, no monotony or strain | convention | none |
 | Training day or rest day (`training-day-v1`, M3g) | A day's type comes from the logged workouts, then a manual mark; a past day with neither counts as rest, `assumed`. Rules: *Conventions: training day* | convention | none |
 
 ## Conventions: training day (`training-day-v1`, M3g)
@@ -57,7 +61,109 @@ fits decides.
   *Carbohydrate target*), and the training and rest averages. The TDEE does
   not use it.
 
+## Conventions: myo-reps and training load (M3e)
+
+App rules, not findings, unless the last column names a source.
+
+| Rule | Status |
+| --- | --- |
+| A myo-rep match set counts as **one** hard set | App convention (Kuba, 2026-12-24), level `unknown`. In bradshaw-2026 one series replaced three straight sets per exercise without a clear difference, which points to more than one. But 11 men per group cannot show that they are equal, so no other number follows from it either. Its protocol also differs from ours: mini-sets of 2 to 5 reps until the target was missed, at most five; ours go on until the first set's reps are matched. The basis text should say that the count may be too low |
+| Load = minutes × session RPE | Method of foster-2001. Rated 0 to 10 for the whole session. **Not** the RPE of a set, where 10 means 0 RIR: two different questions, so the form must not mix or prefill them |
+| When it is asked: at the finish | App convention. The method asks about 30 minutes later (foster-2001, mcguigan-2004). In one study of high-intensity functional training, ratings given 0 to 20 minutes after were higher than at 30 (tibana-2018). Always asking at the same moment keeps the numbers comparable; the value stays editable |
+| Minutes or RPE missing: no load | Rule 3; never filled in from an average |
+| Lifting and climbing in one sum | App convention, level `unknown`. No study read here tests a sum over different sports. Show the parts next to the sum |
+| 7 and 28 days | App convention, level `unknown` |
+| No ratio of the two, no monotony or strain, no injury risk | foster-2001 describes monotony and strain in a diary example and does not test them against an outcome. Studies on load ratios were not looked for |
+
 ## Sources
+
+### bradshaw-2026
+Bradshaw JT, Sanzo K, Barakat C, et al. Similar Strength and Hypertrophic
+Adaptations in Less Time? Myo-Reps vs. Traditional Straight-Sets in
+Resistance-Trained Men. *J Strength Cond Res.* 2026;40(6):638-649.
+doi:10.1519/JSC.0000000000005388. PMID 42112925 (DOI and PMID from
+`docs/research/notes/kuba-notes.md`; the rest checked on the journal's page).
+- Type: randomized parallel-group trial, 22 trained men (11 per group), 8
+  weeks, twice a week, flat and incline bench press and cable fly; plus an
+  acute crossover with 9 men.
+- Protocol: myo-reps = one set to failure at a 6–12RM load, 40 s rest, then
+  mini-sets with 20 s rest until the target was missed, at most five.
+  Straight sets = three sets to failure at the same load, 2 min rest.
+- Found: 1RM rose by 4.9 % (myo-reps) and 4.6 %; no significant difference in
+  muscle thickness, but the two sites pointed in opposite directions (+13.3
+  against +3.4 %, and +2.7 against +6.7 %). Total volume load was 29 % lower
+  with myo-reps.
+- **How sets were counted: not stated.** The authors matched relative load and
+  effort and report volume load instead of set counts.
+- Limits: small, exploratory, chest only, food not monitored; a sponsor of one
+  author supplied supplements. The reported acute times look too short for the
+  stated rests, so they are not used here.
+- Supports: offering myo-reps as a time saver. Not a set count.
+- Level: low (single small trial). Read: full text (authors' copy on
+  ResearchGate), by extracts.
+
+### foster-2001
+Foster C, Florhaug JA, Franklin J, et al. A New Approach to Monitoring
+Exercise Training. *J Strength Cond Res.* 2001;15(1):109-115.
+doi:10.1519/00124278-200102000-00019. PMID 11708692.
+- Type: method comparison against summed heart-rate zones; 12 recreational
+  cyclists (6 women), 14 male college basketball players.
+- Found: session RPE × minutes followed the heart-rate score in steady and
+  interval cycling and in basketball, with nearly overlapping regression
+  lines, but was higher in absolute terms. The text gives no correlation.
+- On lifting: **not tested.** The authors say heart rate cannot measure very
+  intense work such as weight training and suggest that session RPE may.
+- Supports: the formula, the 0–10 scale and the question about the whole
+  session. The unit is arbitrary: not comparable with heart-rate loads.
+- Level: moderate (validation of a method, small). Read: full text, by
+  extracts.
+
+### haddad-2017
+Haddad M, Stylianides G, Djaoui L, Dellal A, Chamari K. Session-RPE Method for
+Training Load Monitoring: Validity, Ecological Usefulness, and Influencing
+Factors. *Front Neurosci.* 2017;11:612. doi:10.3389/fnins.2017.00612.
+PMID 29163016.
+- Type: mini review of 36 studies on validity and reliability; no
+  meta-analysis and no quality rating seen in the part read.
+- Found: agreement with heart-rate loads in many sports, ages and both sexes,
+  but very uneven: from about r = 0.14 (intermittent taekwondo work, not
+  significant) to 0.97 (karate). For resistance sessions in one listed study
+  (Alexiou and Coutts 2008, not read itself) only about 0.25 to 0.52.
+- Climbing: not found in the part read.
+- Supports: the method across endurance and ball sports; caution for lifting,
+  where heart rate is itself a poor reference.
+- Level: moderate (many validation studies that point the same way, but uneven
+  in size; a review without a quality rating). Read: abstract and the first half of the page, by extracts.
+
+### mcguigan-2004
+McGuigan MR, Egan AD, Foster C. Salivary Cortisol Responses and Perceived
+Exertion during High Intensity and Low Intensity Bouts of Resistance Exercise.
+*J Sports Sci Med.* 2004;3:8-15. Read on the journal's site; no DOI or PMID
+looked up.
+- Type: randomized crossover, 17 young adults (9 women) with at least
+  three weeks of lifting behind them; squat and bench press on a Smith machine.
+- Found: session RPE 30 min after was 7.1 for 6 × 10 at 75 % 1RM and 1.9 for
+  3 × 10 at 30 %; repeated sessions agreed closely (ICC 0.95, 95 % CI
+  0.90–0.97).
+- What it does not show: **minutes × RPE was not tested.** The authors
+  multiplied RPE by sets, reps and weight, and that load did not correlate
+  with cortisol. The two sessions also differed in volume.
+- Supports: that a session RPE separates very hard from very easy lifting and
+  repeats well. One author (Foster) developed the method.
+- Level: low (small; an extreme contrast; indirect for our formula). Read:
+  full text, by extracts.
+
+### tibana-2018
+Tibana RA, de Sousa NMF, Cunha GV, et al. Validity of Session Rating Perceived
+Exertion Method for Quantifying Internal Training Load during High-Intensity
+Functional Training. *Sports (Basel).* 2018;6(3):68.
+doi:10.3390/sports6030068. PMC6162408.
+- Type: validation against heart-rate zones in two short functional workouts.
+- Found: the load followed the heart-rate load whether asked 0, 10, 20 or 30
+  min after; the rating itself was lowest at 30 min.
+- Supports: asking always at the same moment.
+- Level: low. Read: abstract (as shown in search results).
+
 
 ### currier-2026
 Currier BS, D'Souza AC, Singh MAF, et al. American College of Sports Medicine
@@ -517,6 +623,12 @@ blood pressure during heavy weight lifting. *Arch Phys Med Rehabil.*
   similar to other non-contact sports. Used only to keep injury copy
   non-alarmist.
 - Level: low each. Read: abstract.
+
+### Leads for training load in lifting (not read)
+Sweet TW, Foster C, McGuigan MR, Brice G, *J Strength Cond Res* 2004;18(4):796-802,
+and Day ML and others, *J Strength Cond Res* 2004;18(2):353-358. Seen only as
+search results: both rate the *intensity* of a lifting session. Read them
+before raising the level for lifting.
 
 ### Secondary sources (not graded on their own)
 - **nuckols-2025:** Nuckols G. More Training, More Gaining: Everything You
