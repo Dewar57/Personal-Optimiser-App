@@ -212,6 +212,7 @@ tables are still empty.
 - `g-3` Supplement log: *taken*, *skipped* and *not logged* are three different states
 - `g-4` Alcohol: a field in quick add, and grams for the 12 imported NutriDatabáze alcoholic drinks, derived from the energy the macros do not explain (÷ 7 kcal/g). Derived, so `estimated` at most, and for drinks only
 - `g-5` Watch quick-log menu: three or four large rows, each with one line of text and one of detail
+- `g-6` **Three shared pieces, built with the measurements page** (Kuba, 2026-12-24, from `research/repos/energy-and-body-clock.md`): a "how is this computed" sheet whose technical half loads the matching file in `docs/` so the maths on screen cannot drift from the register (`t-8`); the state of a metric's data as a type — loading, empty, not enough yet, error, ready — with one place that renders each (`t-3`); and every sufficiency threshold in one object that returns the reason, so no screen invents its own. The "not enough yet" text names what is missing and how many days are left, which Train Libre's does not
 
 ## M3p — Notifications (D35, decided 2026-12-21)
 
@@ -278,7 +279,7 @@ Windred 2024 and Phillips 2017 before M4 and M5 use them.
 - `h-2` Separate fields for sleeping, waking and daytime heart rate and HRV, each with its source. `measured.restingHr` and `hrvMs` hold one number each and would mix them. Show the time of a waking reading; one source per metric
 - `h-3` A night can be corrected with two time fields: stored as entered by hand, the imported value kept, never overwritten by a later import. A night can also be left out of averages, with the reason, and stays visible
 - `h-4` Breaks in the data as timeline notes: the new watch in February 2025, and every change of AutoSleep's mode or calibration. Baselines restart at a new watch
-- `h-5` One metric page as a shared component for sleep, weight, tape sites, TDEE and intake: headline with dates, chart, range, a table (last, 7, previous 7 and 28 days, each with its number of days), one line of definition, sources, then the entries by month with source, quality and edit. Useful already for the measurements in M3g
+- `h-5` One metric page as a shared component for sleep, weight, tape sites, TDEE and intake: headline with dates, chart, range, a table (last, 7, previous 7 and 28 days, each with its number of days), one line of definition, sources, then the entries by month with source, quality and edit. Useful already for the measurements in M3g. **Frame decided 2026-12-24** (Kuba, `research/repos/energy-and-body-clock.md`): day / week / month chips with arrows and a tappable date, each period its own page, as in Train Libre, *plus* the table and definition above; the Energy screen's four range buttons give way to it. Each metric also declares what its window means — chosen, fixed, capped or all data — so the page can say why it shows this stretch (`h-8`, `h-12`)
 - `h-6` Sleep charts: one bar per night on a clock axis with average bedtime and wake; medians per weekday (social jetlag); the shift of bedtime in minutes, no percentage
 - `h-7` Month calendar with the value of one metric per day and a day panel under it that carries its own date. "No data", "not worked out for this night" and "filled in" look different
 - `h-8` Chart rules for every metric: no line across a gap, no smoothing past the points, duration bars start at zero, missing is never 0, print "6 of 7 nights", find "same weekday" by date
@@ -509,9 +510,9 @@ The MF review maps their published method onto spec §6. Every formula change
 is a new `algorithmVersion` with a changelog entry (rule 4), side by side
 with v0 (rule 5).
 
-1. **Backtest harness first** (`tools/`): 30-day weight-change prediction error and day-to-day stability of the estimate, on the golden fixtures and later on Kuba's export (kept out of the repo, D22). Constants are chosen on that frontier.
+1. **Backtest harness first** (`tools/`): 30-day weight-change prediction error and day-to-day stability of the estimate, on the golden fixtures and later on Kuba's export (kept out of the repo, D22). Constants are chosen on that frontier. **Extended 2026-12-24** (`research/repos/energy-and-body-clock.md`, review 5): add a simulated world with a known true maintenance and weight, scored week by week with named metrics (error half-life, settling week, overshoot, crossings of the truth, recovery weeks after a water spike, a refeed, an illness or a run of sparse logging), and — which no reviewed project does — a check that the truth falls inside the stated range as often as the range claims.
 2. **Missing intake:** use logged days only; hold the estimate below 4 of 7 logged days; never start from a missing value (§6.1, §6.6).
-3. **Calendar-day regression window (14–28 days) with a range** (§6.3, §6.5).
+3. **Calendar-day regression window (14–28 days) with a range** (§6.3, §6.5). **Kuba, 2026-12-24:** items 2, 3 and `n-1` are three descriptions of what one scalar filter does (review 5). Build both behind one interface — the regression with an explicit hold, and a filter whose observation is that regression — and let item 1's numbers choose. Whichever wins, a window refreshed more often than its own length makes consecutive estimates share their data: say so in the range or step the window by its length.
 4. **Partial-logging flag:** a day under 50 % of the week's other logged days is offered to Kuba as "incomplete" and becomes missing if confirmed.
 5. **Robust weight update for water spikes** (§6.2).
 6. **Symmetric energy density:** if 7700 kcal/kg is revisited, use the same value for gain and loss; it stays `assumed`.
@@ -735,7 +736,10 @@ Grouped by when they are needed. The M3d questions were answered on
 **Before M5 and M6**
 
 10. Sleep need for the ledger.
-11. Weekly or daily target updates.
+11. *Decided 2026-12-24* (`research/repos/energy-and-body-clock.md`): weekly.
+    One observation per due week on a fixed check-in weekday, the window frozen
+    for that week, and the pre-update prior stored so a refresh inside the week
+    is not a second update. Targets move once a week (`n-4`).
 12. Is it OK that past trend values shift slightly when new weigh-ins arrive?
 13. Band around the target weight for maintain mode.
 

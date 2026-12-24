@@ -70,6 +70,17 @@ new dependency, no register entry, no health data in the repo.
 | 2 | **Synthetic ground-truth harness with named convergence metrics** | M6 item 1 has no shape yet. Theirs gives it one for free: error half-life, settling week, overshoot, truth crossings, recovery weeks after an illness or a refeed. Add the coverage check they lack and we are ahead of them |
 | 3 | **One "how is this computed" sheet whose technical half is the repository's own documentation file** | `t-8` for every metric with one component, and the maths on screen is the maths in `docs/`, by construction |
 
+### Decided by Kuba, 2026-12-24
+
+Step 8 of the search plan carries these into the M3g and M6 plans.
+
+| Decision | Goes into |
+| --- | --- |
+| **The cadence is weekly** (decision 11): one observation per due week on a fixed check-in weekday, the 14-day window frozen for that week, the pre-update prior stored so a refresh inside the week is not a second update. Targets move once a week | M6, `n-4`; roadmap decision 11 |
+| **The estimator's shape is decided by the backtest, not now:** build the harness first, then the regression-with-an-explicit-hold and the filter-whose-observation-is-that-regression behind one interface, and let error, stability and interval coverage choose | M6 items 1–3 |
+| **The metric page uses the period pager** — day / week / month with arrows and a tappable date, each period its own page — *plus* `h-5`'s own table, definition, sources and entries by month. The Energy screen's four range buttons give way to it | M3g (measurements), `h-5` |
+| **Three shared pieces are built in M3g**, with the measurements page: the "how is this computed" sheet whose technical half loads the matching file in `docs/`; the state of a metric's data as a type (loading, empty, not enough yet, error, ready); and all sufficiency thresholds in one object that returns the reason. The "not enough yet" text must name what is missing and how many days are left | M3g `g-6`, then `t-3` and `t-8` |
+
 ### Where our current plan looks wrong or too complicated
 
 | Where | Problem | Proposed change |
