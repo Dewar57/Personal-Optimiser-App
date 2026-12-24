@@ -18,6 +18,9 @@ The Danish file attached by Kuba is the official one (same checksum as the
 publisher's). **No list of Kuba's usual foods was attached,** so I used 31 common
 foods, chosen and matched by hand.
 
+**Decided by Kuba, 2026-12-24:** European values first. This differs from my proposal
+below, so read *Decided by Kuba* before the ranking and the proposed order.
+
 ## Summary
 
 1. **USDA does not need to be left out.** For plain foods it differs from the
@@ -342,6 +345,8 @@ is easier to check and to explain.
 
 ## What this changes in `d-11`
 
+This is my proposal. What Kuba decided is in the next section.
+
 | Now | Problem | Proposal |
 | --- | --- | --- |
 | "European values first, USDA only for foods that no European database has" (proposal in `food-data.md`) | **Too complicated.** About 350 links by hand, no measurable gain | USDA first for the starter foods. No links needed |
@@ -363,7 +368,7 @@ iron and the added vitamins differ. USDA food numbers:
 | Egg noodles, dry / cooked | 169755 / 168926 |
 | Pasta, dry / cooked | 168927 / 168928 |
 
-**The new order:**
+**Proposed order:**
 
 1. **Step 1:** the page with USDA values for the starter foods. About 18 kB compressed
    for 25 nutrients. Without selenium and iodine.
@@ -374,6 +379,28 @@ iron and the added vitamins differ. USDA food numbers:
 4. **Look at EFSA again** before step 2. If its database can be downloaded and has the
    Czech values, it may replace Denmark.
 
+## Decided by Kuba, 2026-12-24
+
+| Question | Decision |
+| --- | --- |
+| USDA for vitamins and minerals | **European values first.** USDA only for starter foods that no chosen European list has |
+| Reference list for links | **Denmark.** BLS 4.1 is added only if foods are missing |
+| Iodine | Left out until Czech studies are read (step 7) |
+| Nutrients on the page | Ten on top: magnesium, potassium, calcium, iron, zinc, vitamins D, B12 and C, folate, EPA+DHA. The rest is folded behind "show all" |
+
+**What follows from this** (my reading, for the `d-11` plan):
+
+1. **The Danish list comes in step 1,** not step 2. The starter foods need links to it,
+   up to about 350. A script can propose them, but each one is checked by hand.
+2. **USDA is the fallback.** Where it is used, the three exceptions above stay: no
+   selenium, enriched foods without additions, no lentils from food 172420.
+3. **Selenium is there from the start,** from Denmark, in the folded part.
+4. **One food, one source** still holds. The page names the source of each food.
+5. The plan first counts how many starter foods Denmark lacks. That number decides
+   whether BLS is needed.
+6. Calories and macros stay with USDA, so a linked food has its macros from one source
+   and its vitamins and minerals from another.
+
 ## Ideas
 
 *Study* means: needs a primary study or the label "convention" (step 7).
@@ -381,8 +408,8 @@ iron and the added vitamins differ. USDA food numbers:
 | # | Idea | Verdict | Reason | Milestone | Study |
 | --- | --- | --- | --- | --- | --- |
 | 1 | USDA's versions without additions for the ten enriched foods | **Adopt** | Exact match, nothing to link | `d-11`, step 1 | No |
-| 2 | Selenium only from Denmark | **Adopt** | USDA is far too high; Denmark fits the Czech pork study | `d-11`, step 2 | No |
-| 3 | Denmark as the only reference list for links | **Adapt** | All nutrients, source per value | `d-11`, step 2 | No |
+| 2 | Selenium only from Denmark | **Adopt** | USDA is far too high; Denmark fits the Czech pork study | `d-11`, step 1 | No |
+| 3 | Denmark as the only reference list for links | **Adapt** | All nutrients, source per value | `d-11`, step 1 | No |
 | 4 | Say how uncertain a nutrient is: small for minerals, larger for vitamins | **Adapt** | The factors above could give the range | `d-11` | Convention |
 | 5 | A check that lists values more than twice away from another database | **Adapt** | Found the lentils, the French potatoes and the Swedish poppy seeds | `d-11`, script | No |
 | 6 | A quality grade per value, as in France | Wait | Clear, but Denmark has none | Later | No |

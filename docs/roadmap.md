@@ -547,7 +547,7 @@ otherwise.
 - `d-8` Amount screen: the day after this entry for energy and protein, the three values of d-5, favourite. Quick add shows the energy summed from the macros
 - `d-9` A food shows its barcode and the date its values were last checked
 - `d-10` Recipes that make N portions, next to weighing (wanted by Kuba, 2026-12-23), with values per portion; create and log in one go
-- `d-11` Vitamins and minerals on their own page with the share of kcal that has data, no targets (agreed 2026-12-23 as a second step). First compare the free national food databases (Kuba, 2026-12-24; search plan, session 2b), then choose; open whether USDA is used at all here. Foods can be linked by hand to a similar one (decided 2026-12-23, `research/repos/food-data.md`)
+- `d-11` Vitamins and minerals on their own page with the share of kcal that has data, no targets (agreed 2026-12-23 as a second step). Decided 2026-12-24 (`research/repos/food-databases.md`): European values first, from the Danish database, BLS 4.1 only if foods are missing; USDA only for starter foods without a European match, never for selenium, enriched foods in the version without additions. Ten nutrients on top, the rest behind "show all"; no iodine for now. Foods can be linked by hand to a similar one (decided 2026-12-23, `research/repos/food-data.md`)
 - `d-12` "Nothing eaten" as an optional mark, small and out of the way (Kuba, 2026-12-23)
 - `d-13` Later: move, copy or delete several entries; duplicate a food; split a logged recipe into its foods and save a meal as a recipe; enter kcal and get the amount; ingredients text on own foods; own dishes grouped by restaurant; salt from sodium for 14 imported foods
 - `d-14` For the local-model spike (D35): text of up to 500 characters, result reviewed first; a photographed label only on Kuba's own machine, confirmed by hand
@@ -806,9 +806,9 @@ Grouped by when they are needed. The M3d questions were answered on
     plus added weight? The pages do not say. Proposed: store the basis per set line.
 42. Do his explosive pulls carry the same load as the lowerings? The linked video may show it.
 43. How does a myo-rep set count in weekly volume? For the M3e plan.
-44. *Partly decided 2026-12-23:* `d-2` and then `d-1` are built right after M3g. Open: the
-    order of the rest, and which nutrients come in the second step (`d-11`; proposal in
-    `research/repos/food-data.md`).
+44. *Partly decided 2026-12-23:* `d-2` and then `d-1` are built right after M3g. *Decided
+    2026-12-24:* the sources and nutrients of `d-11`
+    (`research/repos/food-databases.md`). Open: the order of the rest.
 45. Body goals with a history (`n-6`): in M6 or earlier?
 46. *Decided 2026-12-23:* past days keep the goal they had then. M3g stores the goal offset
     and protein range with a start date (`research/repos/body-and-logging.md`, E2). Whether
