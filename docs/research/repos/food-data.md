@@ -10,7 +10,12 @@ in our repository.
 | [FoodYou 3](https://github.com/maksimowiczm/FoodYou) | `00637df`, 2026-06-27 (3.4.9) | [GPL-3.0][y3-lic] | Ideas only |
 | FoodYou 4, a rewrite | `eda7f1e`, 2026-11-01 (4.0.0-alpha.2) | GPL-3.0 | Ideas only |
 | [BLS 4.0][bls-dl], Germany | Data of December 2025, handbook of January 2026, errata of August 2026 | **[CC BY 4.0][cc]**, stated on the download page and in the handbook §9.3 | The data, with the source named |
-| [OpenNutrition][on-dl] | 2025.1, March 2025 | ODbL (share-alike), credit on every screen | Nothing (B2) |
+| [OpenNutrition][on-dl] | 2025.1, March 2025 | ODbL (share-alike), credit on every screen | No values; its references led to the two below (B2) |
+| [Danish database][dk] (FCDB, before: Frida) | 6.1, May 2026; single foods only | **[CC BY 4.0][dk-data]** | The data, with the source named |
+| [AUSNUT 2023][aus], Australia | The nutrient file, attached by Kuba | [CC BY 4.0][aus-cc] for the website; third-party parts excluded | A cross-check at most |
+
+**Corrected 2026-12-24** after Kuba checked OpenNutrition himself: its everyday
+foods do name their references. B2 was rewritten, and *Two more databases* is new.
 
 FoodYou stopped open development in March 2026 and only publishes the code of
 releases ([decision 4][y3-d4]). Version 3 gets fixes only
@@ -22,6 +27,8 @@ releases ([decision 4][y3-d4]). Version 3 gets fixes only
   code was run.
 - **Counted in the data:** the numbers about BLS, USDA and OpenNutrition. The
   files were downloaded to a temporary folder and counted there.
+- **AUSNUT** was counted in the file. **The Danish database** was read on its
+  website, four foods only; the full file could not be downloaded here.
 - *Not checked* at the end lists the gaps.
 
 ## Summary
@@ -39,10 +46,15 @@ releases ([decision 4][y3-d4]). Version 3 gets fixes only
 4. **Our recipe rule is too strict for vitamins.** One ingredient with an
    unknown value makes the whole recipe unknown. FoodYou keeps the known part
    and marks it as incomplete. For `d-5` and `d-11` that is better.
-5. **OpenNutrition stays out.** 96 % of it is packaged food from US shops, most
-   entries name no source, and unknown values appear as 0.
+5. **OpenNutrition: use its references, not its numbers.** 64 % of its everyday
+   foods name the databases behind them, and those can be looked up directly.
+   But the numbers shown are a model's mix of these sources, and gaps are filled.
 6. **Nobody here links a branded product to a generic food** (B3). If we build
    it, it is our own design. The closest models are BLS and Open Food Facts.
+7. **The Danish database may suit `d-11` as well as BLS, or better.** CC BY 4.0, a
+   reference for every single value, and it has iodine and selenium.
+8. **Selenium must not come from USDA for cereals.** American flour has eight times
+   the selenium of Danish flour.
 
 ### The three ideas that would help most
 
@@ -60,7 +72,8 @@ releases ([decision 4][y3-d4]). Version 3 gets fixes only
 | `d-11`, "first check how complete the USDA data is" | Done here: 93 to 100 % for most (B1) | Remove the open check |
 | `d-5`, "older entries stay not known" | Too pessimistic. An entry keeps its food, amount and the food's revision. If the food was not edited since, the missing values can be calculated exactly | Fill those entries in the data step; the rest stays unknown |
 | Recipe rule Q26 (`recipeNutrients`) | One gap turns the whole value to `null`, "however small the ingredient" | Keep the known part next to it. Macros can stay as they are |
-| `repo-search.md`, BLS as best source for `d-11` | True, but not as a direct import | See *How to use BLS* |
+| `repo-search.md`, BLS as best source for `d-11` | Not as a direct import, and the Danish database was never compared | See *How to use BLS* and *Two more databases* |
+| This review, first version: "selenium stays USDA only" | Wrong for flour, pasta and bread | Take it from a European database, or leave it unknown |
 
 ### Decided by Kuba, 2026-12-23
 
@@ -267,6 +280,85 @@ method in part of BLS, so it can be higher there.
 5. **Prefer to wait for 4.1.** It should repair the errata at the source. The
    incomplete totals need rule 3 above in any case.
 
+## Two more databases: Denmark and Australia
+
+Found through OpenNutrition's references (Kuba, 2026-12-24). No data from them is
+in our repository.
+
+### Danish database (FCDB 6.1, May 2026)
+
+By the National Food Institute of DTU. The old name is Frida. Read on the
+[website][dk]: peanut butter, polished rice, wheat flour, boiled pasta.
+
+- **Every value has its own reference.** In the four foods, all 105 to 171 values
+  have one, and it can be opened: a lab report, a book, "calculated from a
+  recipe", or the similar food it was taken from.
+- **A nutrient without a value is simply not listed.** Biotin is missing for
+  peanut butter, for example. That fits rule 3.
+- **It has iodine, biotin and selenium.** USDA lacks the first two, BLS the third.
+- **Its flour, rice and pasta show no enrichment** (table below).
+- English names, and some portion weights.
+
+**Weak points:** some values are old. For peanut butter most minerals come from a
+British book of 1978, and iodine from an article of 1982. For wheat flour most
+come from DTU's own report of 2019. The website says that data is partly
+borrowed from other countries. So the age of a value should be shown or checked.
+
+**The file:** Excel, 12 MB, with a table that has one row per value and its
+source ([data page][dk-data]). The documents next to it are not CC BY, so we use
+the data and copy no text.
+
+### AUSNUT 2023 (Food Standards Australia New Zealand)
+
+Made for the Australian nutrition survey. Counted in the file: 3,741 foods × 58
+nutrients.
+
+| How most values of a food were found | Share of the foods |
+| --- | --- |
+| Calculated from a recipe | 53 % |
+| Analysed | 28 % |
+| From the label | 10 % |
+| Borrowed, imputed or estimated | 8 % |
+
+- **Good:** it has iodine and selenium, and plain flour, rice and pasta are there
+  without added vitamins.
+- **Weak for us:** the origin is given per food, not per value. **No cell is
+  empty,** so a guess cannot be told from a measurement in this file. 470 foods
+  contain added folic acid, mostly breads and cereals from the Australian market.
+- Its sister [AFCD][afcd] (1,588 foods) says its data is mainly lab analysis. If we
+  ever want Australian data, that is the better one.
+
+### The same foods in three countries
+
+Per 100 g, dry or raw. USDA is the enriched version from our starter set.
+
+| Food | Nutrient | USDA | Denmark | Australia |
+| --- | --- | --- | --- | --- |
+| White flour | Folate (equivalent, for USDA and Australia) | 291 µg | 31 µg | 11 µg |
+| | Iron | 4.6 mg | 1.2 mg | 1.2 mg |
+| | **Selenium** | **34 µg** | **4 µg** | **12 µg** |
+| White rice | Folate (as above) | 387 µg | 31 µg | 20 µg |
+| | Iron | 4.3 mg | 1.2 mg | 0.2 mg |
+| | Selenium | 15 µg | 6 µg | 14 µg |
+
+Folate and iron confirm the enrichment problem. **Selenium is not added to flour,**
+so this is a different problem: it depends on the country, and leaving out the
+enriched foods does not solve it. The same is likely for iodine.
+
+### What this changes
+
+BLS and the Danish database should be compared on Kuba's usual foods before the
+second step of `d-11` is built.
+
+| | BLS 4.0 | Denmark 6.1 |
+| --- | --- | --- |
+| Foods | 7,140, many of them dishes | Not counted |
+| Origin | A kind per value, plus a reference | A reference per value |
+| Known problems | Errata, incomplete totals | Old values |
+| Selenium | No | Yes |
+| Names | German, English | Danish, English |
+| Close to Czech food | Yes: quark, dumplings, goulash | Less |
+
 ## Answers
 
 ### B1 Micronutrients: units, "not known", incomplete totals
@@ -351,13 +443,49 @@ distort every day.
 | Licence | ODbL, share-alike. Credit on every screen that shows a value; one place in the app is not enough ([download][on-dl]) |
 | Size | 326,759 foods: 313,442 packaged (all with a barcode), 5,299 everyday, 4,182 from restaurants, 3,836 prepared. 63 MB zipped |
 | Lab data or a model? | **A language model wrote the final values,** using USDA, the Danish, Australian and Canadian databases and web pages as input, and filled the gaps "by reasoning" ([about][on-about]) |
-| Origin of each value | **Not given.** There is a list of sources per food, and only 3,389 everyday foods have one. The other 99 % have none |
+| Origin | **Per food, not per value.** 3,389 of the 5,299 everyday foods (64 %) name their references, with the food's number in each database. Packaged, prepared and restaurant foods name none in the download |
 | Micronutrients | 5,279 of the 5,299 everyday foods have all 90 nutrients filled. Real databases do not look like that. The first food, chicken breast, has iodine, biotin and chromium at exactly 0 |
 | Packaged foods | 14 values in the middle; about 4 % have magnesium |
-| What it adds for us | Almost nothing. No barcode starts with the Czech 859. The good part is USDA, which we have |
+| What it adds for us | Its references, as a table of matching foods between USDA, Canada, Denmark and Australia. Its numbers add nothing we can trust more than the originals. No barcode starts with the Czech 859 |
 
-**Verdict: leave it out.** The first check had the same result; now it is
-measured.
+**Correction.** The first version of this review said that 99 % of the foods name
+no source. That is true for the whole file, but misleading: the 99 % are almost
+all packaged foods. The everyday foods, the part that matters, mostly have
+references. Kuba found this with [peanut butter][on-pb].
+
+**Can we use its numbers, then?** I compared them with the references they name.
+
+*Peanut butter, per 100 g.* The numbers match none of the sources exactly:
+
+| | OpenNutrition | USDA | Denmark | Australia |
+| --- | --- | --- | --- | --- |
+| Magnesium, mg | 176.5 | 168 | 180 | 190 |
+| Selenium, µg | 7.2 | 4.1 | 6.9 | 13.8 |
+| Iodine, µg | 5.3 | not given | 0.5 | 10 |
+
+The fourth reference, the Canadian database, was not looked up. A mix can be
+reasonable, but the page does not say that it is one, or how it was made. For
+iodine the sources differ by a factor of 20, and the page shows one number.
+
+*The 269 everyday foods with USDA SR Legacy as their only reference.* Here every
+number should equal USDA's:
+
+- In 161 foods (60 %) all 16 compared values are within 5 % of USDA.
+- In 89 foods (33 %) four or more values are further off. "Turkey luncheon meat"
+  has 22 g protein, its reference has 13.5 g.
+- Where USDA has no value, a number appears anyway: magnesium in 22 foods,
+  selenium in 24.
+
+*Iodine.* 413 foods can only have USDA as a source, and USDA has no iodine. 323 of
+them show 0, and 90 show a number.
+
+This fits what its About page says: a model reconciles the sources, fills gaps by
+reasoning and writes the final value.
+
+**Verdict: use the references, not the numbers.** They are a good way to find the
+right food in the original databases, and the values then come from there. If we
+copy its matching table into our app, the ODbL applies to that part; looking
+things up by hand is free of this.
 
 **Compared with USDA and NutriDatabáze,** BLS adds iodine, biotin, European
 versions of rice, flour and pasta, prepared Central European dishes, and the
@@ -375,7 +503,7 @@ Three neighbours do something similar:
 | --- | --- | --- |
 | BLS 4.0 | Takes single values from a similar food | **Yes, per value** |
 | Open Food Facts | Sorts products into categories with a code of the French database CIQUAL. It also estimates nutrients from the ingredients list, in a separate block `nutriments_estimated`. Seen in one [API answer][off-api] | Yes, kept apart from the label |
-| OpenNutrition | A model fills the gaps | No |
+| OpenNutrition | A model mixes the references and fills the gaps | Per food, not per value |
 
 Our adapter does not ask for Open Food Facts' estimated block, and should not:
 it is a guess from a guessed recipe.
@@ -411,7 +539,7 @@ it is a guess from a guessed recipe.
 | 4 | Fill sugars, saturated fat and salt in old entries when the food is unchanged | Our own, from this review | Exact, not guessed | `d-5` | No | — |
 | 5 | List the gaps for one nutrient only | **Adapt** | FoodYou's list is always full | `d-7` | No | [check][y3-facts] |
 | 6 | USDA vitamins for the starter foods | **Adapt** | 93 to 100 % complete; without the ten enriched foods | `d-11`, first step | No | [USDA][usda] |
-| 7 | BLS as a reference list | **Adapt** | Licence is fine, data needs cleaning | `d-11`, second step | No | [BLS][bls-dl] |
+| 7 | A European reference list: BLS, the Danish database, or both | **Adapt** | Both licences are fine. BLS needs cleaning; the Danish one has some old values | `d-11`, second step | No | [BLS][bls-dl], [Denmark][dk-data] |
 | 8 | Link to a generic food | **Adapt** from BLS's "taken over" | Only way to cover Czech labels | `d-11`, second step | Convention for the quality | [handbook][bls-doc] |
 | 9 | Origin per value | **Adapt** | In the reference list only, as a short code. Our foods keep one source | `d-11`, second step | No | [handbook][bls-doc] |
 | 10 | Trace and "below detection" as own states | **Adapt** | Kept in the reference list, counted as 0 | `d-11` | Convention | [handbook][bls-doc] |
@@ -423,7 +551,9 @@ it is a guess from a guessed recipe.
 | 16 | Order and hide nutrients | Wait | Nice with 15 or more rows, not before | Later | No | [settings][y3-order] |
 | 17 | Swiss database | Reserve | Has selenium and densities, but only 1,216 foods | — | No | [data][y4-swissdir] |
 | 18 | BLS foods in the food search | **Skip** | German names bury the own foods | — | — | — |
-| 19 | OpenNutrition | **Skip** | B2 | — | — | [about][on-about] |
+| 19 | OpenNutrition's numbers | **Skip** | A mix that cannot be traced, with filled gaps (B2) | — | — | [about][on-about] |
+| 21 | OpenNutrition's references, to find the same food in the original databases | **Adapt** | Saves searching when foods are linked | `d-11`, second step | No | [example][on-pb] |
+| 22 | AUSNUT | **Skip** | Recipes and filled cells; a cross-check at most | — | — | [AUSNUT][aus] |
 | 20 | Nutrients estimated from an ingredients list | **Skip** | A guess that looks like data | — | — | [API answer][off-api] |
 
 **Order I propose:** `d-5` with ideas 1 and 4 → `d-7` → `d-11` first step with
@@ -431,8 +561,9 @@ USDA (6) → `d-11` second step with BLS and links (7, 8), ideally with BLS 4.1.
 
 **Nutrients for the first `d-11` page** (part of decision 44): magnesium,
 potassium, calcium, iron, zinc, vitamin D, B12, folate, C, EPA + DHA. USDA has
-about 95 % or more of each for our starter foods. Iodine comes with BLS, selenium stays
-USDA only.
+about 95 % or more of each for our starter foods. Iodine and selenium wait for the
+second step. Selenium for cereals must not come from USDA (see *The same foods in
+three countries*).
 
 ## Not checked
 
@@ -449,6 +580,13 @@ USDA only.
 - **Whether Czech flour, rice or pasta is ever enriched.** I assume it is not
   usual; the package tells.
 - **The three starter foods from USDA's Foundation list** are not in the counts.
+- **The full Danish file.** Its server uses a port that this session cannot reach.
+  So the number of foods, the gaps and the share of old values are not counted.
+- **OpenNutrition against Canada and Denmark** in bulk. Its Australian references
+  were compared with the 2023 file, but it may have used an older one, so the
+  counts above use USDA only.
+- **Why selenium differs so much** between countries. Only the numbers were
+  compared, no study was read.
 - **Whether MRI adds up incomplete parts on purpose.** Worth an email to MRI before we rely on
   the vitamin A and D totals.
 
@@ -486,4 +624,10 @@ USDA only.
 [usda]: https://fdc.nal.usda.gov/download-datasets
 [on-dl]: https://www.opennutrition.app/download
 [on-about]: https://www.opennutrition.app/about
+[on-pb]: https://www.opennutrition.app/search/peanut-butter-uhMGuoSb2jmW
+[dk]: https://fcdb.fooddata.dk/search
+[dk-data]: https://doi.org/10.11583/DTU.32312844
+[aus]: https://www.foodstandards.gov.au/science-data/food-nutrient-databases/ausnut
+[aus-cc]: https://www.foodstandards.gov.au/copyright
+[afcd]: https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd/data-files
 [off-api]: https://world.openfoodfacts.org/api/v2/product/3017620422003?fields=nutriments_estimated,categories_properties

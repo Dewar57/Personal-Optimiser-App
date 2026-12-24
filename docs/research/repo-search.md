@@ -131,8 +131,9 @@ not reachable on GitHub).
 | [BLS 4.0](https://blsdb.de/bls), Germany | CC BY 4.0, **confirmed** on the [download page](https://blsdb.de/download) (`repos/food-data.md`; [DOI](https://doi.org/10.25826/Data20251217-134202-0)) | 7,140 foods, 138 components | **Best candidate for `d-11`.** Foods close to Czech ones, origin given per value. Unlike NutriDatabáze it may be bundled, but it needs cleaning first (errata, incomplete totals) |
 | [Swiss database](https://naehrwertdaten.ch/en/) 7.1 | Free with the source named; an older legal page asks for permission to reproduce | 1,246 foods | Reserve |
 | [CIQUAL](https://ciqual.anses.fr/) 2025, France | Open data; licence of the 2025 version not read | 3,484 foods | Reserve |
-| Frida, Denmark | Page not readable from here | — | Not checked |
-| [OpenNutrition](https://www.opennutrition.app/about) 2025.1 | ODbL | 326,759 foods, 96 % packaged US products | **Leave out:** values filled in by language models |
+| [Danish database](https://fcdb.fooddata.dk/search) 6.1 (before: Frida) | [CC BY 4.0](https://doi.org/10.11583/DTU.32312844) | Not counted | **Strong candidate for `d-11`** next to BLS: a reference for every value, with iodine and selenium; some values are old (`repos/food-data.md`) |
+| [AUSNUT 2023](https://www.foodstandards.gov.au/science-data/food-nutrient-databases/ausnut), Australia | CC BY 4.0 (website) | 3,741 foods, 58 nutrients | Cross-check at most: half are recipes, no gaps shown |
+| [OpenNutrition](https://www.opennutrition.app/about) 2025.1 | ODbL | 326,759 foods, 96 % packaged US products | **Use its references, not its numbers:** 64 % of the everyday foods name their databases, but a model mixes them and fills gaps |
 | USDA FDC, Open Food Facts, NutriDatabáze | — | — | Already in the app |
 | [OpenExerciseDB](https://github.com/rfivesix/OpenExerciseDB) | CC BY-SA 4.0 | 868 exercises, 51 muscle values in use | **Best candidate for `e-23` and the muscle mapping.** Share-alike: our changed copy of the list stays CC BY-SA. Who assigned the muscles, and how, is to be checked |
 | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) | Text public domain; **pictures unclear** | 897 exercises, 17 muscles | Names and instructions only. 25 forearm exercises, but one value for the whole forearm |
