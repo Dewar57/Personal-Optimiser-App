@@ -21,13 +21,17 @@ foods, chosen and matched by hand.
 **Decided by Kuba, 2026-12-24:** European values first. This differs from my proposal
 below, so read *Decided by Kuba* before the ranking and the proposed order.
 
+**Added later the same day:** the Dutch database (NEVO), sent by Kuba. All comparisons
+were counted again with it. The conclusions did not change, but USDA's vitamins D and E
+look weaker than before.
+
 ## Summary
 
 1. **USDA does not need to be left out.** For plain foods it differs from the
    European databases as much as they differ from each other: typically by a
-   factor of 1.17, against 1.16 to 1.22 between European countries.
-2. **Selenium is the exception.** USDA is about 11 times higher for flour and pasta,
-   3 times for beef and pork, and twice as high over an example day. Never take
+   factor of 1.16, against 1.15 to 1.20 between European countries.
+2. **Selenium is the exception.** USDA is 10 to 13 times higher for flour, pasta and
+   oats, 3 times for beef and pork, and twice as high over an example day. Never take
    selenium from USDA, not only for cereals.
 3. **The ten enriched foods have a simple fix.** USDA also lists each of them
    *without* added vitamins, with the same calories and protein. No European
@@ -61,7 +65,8 @@ below, so read *Decided by Kuba* before the ranking and the proposed order.
 | [Canada][ca], CNF | 2026 | [Open Government Licence – Canada][ca] | Yes |
 | [USA][us], USDA | SR Legacy, April 2018; Foundation, October 2026 | Public domain (CC0) | **Yes, already bundled** |
 | [Czechia][cz], NutriDatabáze | 11.26 | The registered user may not pass the file on | **No** |
-| [Netherlands][nl], NEVO | 2025/9.0 | [CC BY 4.0][nl] (docs) | Yes, but not downloaded |
+| [Netherlands][nl], NEVO | 2025/9.0 | CC BY 4.0, in the file that comes with the data | **Yes** |
+| [Finland][fi], Fineli | Website 21.2, December 2026; open data still release 20, June 2019 | [CC BY 4.0][fi] (docs, page text sent by Kuba) | Yes, but not downloaded |
 
 **Others found on [EuroFIR's list][eurofir]:**
 
@@ -69,13 +74,13 @@ below, so read *Decided by Kuba* before the ranking and the proposed order.
 | --- | --- |
 | [New Zealand][nz] | Free, but the terms forbid changing the data and pass their conditions on to our users. Not suitable |
 | [Slovakia][sk], [Spain][es], [Latvia][lv] | Online only, "all rights reserved". Slovakia would be the closest to Czech food, but would need written permission |
-| Finland (Fineli) | The site refuses this session. Licence not checked |
 | Italy, Estonia, Poland, Portugal, Iceland, Belgium, Austria, Slovenia, Turkey | Licence not found, or the page did not open |
 | [Japan][jp] | Files to download; not relevant for Czech food |
 
 **[EFSA][efsa] (EU).** A new open European database, built from national ones. Czechia
 is among the [partners][euopen]. EFSA links it as "Food composition data 2026", but
-the page said "currently unavailable". I found no download and no licence. Its
+the page said "currently unavailable", also when Kuba opened it. I found no download and
+no licence. Its
 older file of 2013 is open, but has seven countries and 15 nutrients (docs).
 
 ### What is in them (counted)
@@ -92,6 +97,7 @@ selenium and iodine; EPA and DHA.
 | Sweden | 2,606 | 100 % | 98 % | K1, B5, biotin, copper, manganese |
 | Switzerland | 1,216 plain | 72 % | 97 % | K1, biotin, copper, manganese |
 | France | 3,484 | 60 % | 61 % | Biotin |
+| Netherlands | 2,328 | 89 % | 79 % | B5, biotin, manganese |
 | UK | 2,886 | 76 % | 59 % | — |
 | Australia | 1,588 | 100 % | 100 % | K1 |
 | Canada | 5,993 | 88 % | **0 %** | Iodine; biotin 2 % |
@@ -117,6 +123,7 @@ selenium and iodine; EPA and DHA.
 | Sweden | Per value, very detailed | 34 % recipes, about 24 % laboratories; 12 % without origin | 3 % | Year known for 24 % |
 | Switzerland | Per value | 46 % calculated from ingredients, 12 % estimated | 1 % | Year known for 25 % |
 | France | Per value, **with a quality grade A to D** | 41 % own analyses; half the values have grade A, a quarter the lowest grade | **21 %** | Year known for 86 %, half from 2014 or later |
+| Netherlands | Per value, with a source code | 26 % recipes, 15 % formulas, 12 % taken from a similar food, 9 % other tables, 6 % labels or producers; most of the rest are its own analyses, some from 2022 to 2025 | 3 % | Year known for 33 %; of these 41 % from 2010 or later, 16 % before 1990 |
 | UK | Per food | Reports from the 1990s to 2013 | Not counted | Per food |
 | Australia | Per food | 66 % of the foods analysed, 26 % recipes | 14 % of the foods mention it | Sampling years in a text |
 | Canada | Per value | **69 % copied unchanged from USDA** | 69 % or more | — |
@@ -139,6 +146,7 @@ values for our nutrients have none.
 | Sweden | The nutrient is absent | A value type, for example "below limit of detection" |
 | Switzerland | "n.d." | "tr.", "<0.5" |
 | France | "-" | "traces", "< 0,5" |
+| Netherlands | Empty cell | "TR" in a separate column, value 0 |
 | UK | "N": present, but the amount is not known | "Tr" |
 | Australia | Empty cell | No mark |
 | USDA | The row is absent | No mark. Some zeros say "assumed zero" |
@@ -158,6 +166,7 @@ value of this kind, and 62 % of those limits are 20 µg or more. Chicken breast
 | Sweden | Yoghurt and many spreads are marked as fortified. Poppy seeds have a sixth of the usual magnesium, probably a mistake |
 | Switzerland | Pasta has 51 µg of selenium, other European countries 1 to 22 |
 | France | Selenium in potatoes (23 µg) and white cabbage (20 µg) does not fit: other countries have at most 1 µg |
+| Netherlands | **Marks every added nutrient,** in 256 foods. Most bread is baked with iodised salt. Some values do not fit: vitamin C in raw spinach 1 mg (others 11 to 57), vitamin A in lean beef 143 µg (others at most 6) |
 | UK | **White flour is enriched:** 96 mg of calcium, elsewhere 11 to 23. Milk products have much iodine. One food code is used twice |
 | Australia | Rolled oats have 74 µg of iodine, others at most 7 |
 | USDA | Selenium. Dry lentils in SR Legacy (food 172420, **in our starter set**) have half the usual magnesium and four times the usual folate. USDA's newer Foundation list has a normal magnesium value |
@@ -167,7 +176,7 @@ I searched for official error lists only on the pages above and found one, for B
 ### Languages
 
 Names are in English everywhere, plus the national language in Denmark, Germany,
-Norway and Sweden (counted or docs), and French, German and Italian for
+the Netherlands, Norway and Sweden (counted or docs), and French, German and Italian for
 Switzerland (docs). **Only NutriDatabáze has Czech names.**
 
 ## The same foods compared
@@ -176,7 +185,8 @@ Switzerland (docs). **Only NutriDatabáze has Czech names.**
 
 - 31 foods: 7 animal foods (meat, fish, egg, liver), 5 dairy, 4 cereal products, 11
   vegetables and fruit, 4 pulses, nuts and seeds. All plain and not enriched.
-- 7 European databases: Denmark, Switzerland, UK, France, Germany, Norway, Sweden.
+- 8 European databases: Denmark, Switzerland, UK, France, Germany, the Netherlands,
+  Norway, Sweden.
 - For each food and nutrient I took the middle value (median) of the other
   databases and asked how far one database is from it. A factor of 1.2 means 20 %
   higher or lower.
@@ -190,38 +200,43 @@ Switzerland (docs). **Only NutriDatabáze has Czech names.**
 
 | Database | Values compared | Typical factor | More than twice off |
 | --- | --- | --- | --- |
-| **USDA SR Legacy** | 282 | **1.17** | **7 %** |
-| USDA Foundation | 140 | 1.10 | 6 % |
-| Denmark | 272 | 1.16 | 10 % |
-| Norway | 270 | 1.16 | 13 % |
-| France | 169 | 1.17 | 8 % |
-| Switzerland | 248 | 1.18 | 6 % |
-| Sweden | 240 | 1.19 | 12 % |
-| Germany | 285 | 1.21 | 10 % |
-| UK | 283 | 1.22 | 13 % |
-| Australia | 282 | 1.23 | 16 % |
+| **USDA SR Legacy** | 298 | **1.16** | **8 %** |
+| USDA Foundation | 142 | 1.11 | 5 % |
+| Sweden | 247 | 1.15 | 12 % |
+| France | 172 | 1.16 | 9 % |
+| Norway | 270 | 1.16 | 11 % |
+| Denmark | 276 | 1.17 | 11 % |
+| Switzerland | 244 | 1.18 | 6 % |
+| UK | 298 | 1.18 | 10 % |
+| Netherlands | 286 | 1.19 | 10 % |
+| Germany | 300 | 1.20 | 12 % |
+| Australia | 291 | 1.23 | 14 % |
 
 **No, it is not.** The result stays the same without selenium, with a stricter or
 looser limit for "amounts that matter", and without removing the borrowed
 values. When I drew the foods at random 600 times (without selenium), USDA's factor
-was between 4 % smaller and 1 % larger than the European average.
+was between 4 % smaller and 2 % larger than the European average.
 
 **By nutrient:**
 
 | Nutrients | USDA against Europe | Europe against itself |
 | --- | --- | --- |
-| Potassium, calcium, magnesium, phosphorus, iron, zinc | 1.06–1.12 | 1.06–1.14 |
-| Copper, manganese | 1.12–1.18 | 1.14–1.28 |
-| B2, B3, B5, B6 | 1.13–1.23 | 1.13–1.34 |
-| B1, folate, B12, vitamin C | 1.34–1.38 | 1.30–1.43 |
-| Vitamins A, E | 1.21–1.22 | 1.27–1.34 |
-| Vitamin D (5 foods only) | 1.69 | 1.39 |
-| **Selenium** (10 foods) | **3.23** | 1.27 |
-| Iodine | no data | 1.78 |
+| Potassium, calcium, magnesium, phosphorus, iron, zinc | 1.06–1.14 | 1.07–1.15 |
+| Copper, manganese | 1.12–1.14 | 1.19–1.28 |
+| B2, B3, B5, B6 | 1.13–1.27 | 1.20–1.34 |
+| B1, folate, B12, vitamin C | 1.27–1.35 | 1.28–1.41 |
+| Vitamin A (8 foods), K1 (7 foods) | 1.21, 1.32 | 1.27, 1.22 |
+| **Vitamin E** (11 foods) | **1.59** | 1.40 |
+| **Vitamin D** (6 foods only) | **2.92** | 1.45 |
+| **Selenium** (10 foods) | **2.36** | 1.18 |
+| Iodine | no data | 1.46 |
 
 So minerals are quite certain, and several vitamins are uncertain in *every*
-database. The page should not suggest more precision than that. USDA's folate is
-somewhat low in this comparison (0.76 of the European middle), not high.
+database. The page should not suggest more precision than that.
+
+**USDA is low for vitamins D and E:** 0.57 and 0.63 of the European middle. This rests
+on few foods, but it speaks for taking these two from Europe. Folate is somewhat low as
+well (0.78), not high.
 
 ### One example day
 
@@ -231,16 +246,17 @@ no value there, so some rows rest on two or three countries.
 
 | Nutrient | USDA | Europe: middle (lowest–highest) |
 | --- | --- | --- |
-| Magnesium, mg | 445 | 451 (383–485) |
-| Iron, mg | 14.6 | 14.3 (12.5–15.7) |
+| Magnesium, mg | 445 | 454 (383–485) |
+| Iron, mg | 14.6 | 14.2 (12.5–15.7) |
 | Zinc, mg | 14.3 | 13.4 (13.1–15.8) |
-| Calcium, mg | 1,135 | 1,114 (742–1,380) |
-| Vitamin C, mg | 197 | 192 (178–236) |
-| Vitamin B12, µg | 4.0 | 5.3 (3.0–6.6) |
-| Folate, µg | **523** | 448 (404–462) |
-| Vitamin E, mg | **6.3** | 11.1 (6.5–14.5) |
-| **Selenium, µg** | **169** | 88 (64–112), only Norway and the UK |
-| Iodine, µg | no data | 212 (158–266), only Norway and the UK |
+| Calcium, mg | 1,135 | 1,168 (742–1,380) |
+| Vitamin C, mg | 197 | 198 (178–236) |
+| Vitamin B12, µg | 4.0 | 4.9 (3.0–6.6) |
+| Folate, µg | **523** | 444 (377–462) |
+| Vitamin D, µg | **2.6** | 4.2 (1.9–5.9) |
+| Vitamin E, mg | **6.3** | 11.7 (6.5–14.5) |
+| **Selenium, µg** | **169** | 82 (64–112), only the Netherlands, Norway and the UK |
+| Iodine, µg | no data | 158 (129–266), same three countries |
 
 - Folate is high only because of lentils (food 172420, see above).
 - Eggs are one reason for the low vitamin E: 4 to 6 mg in Denmark, Norway and Sweden,
@@ -258,13 +274,13 @@ no value there, so some rows rest on two or three countries.
 | Pasta, dry | 63 | 1–51 |
 | Beef | 29 | 6–10 |
 | Pork | 36 | 7–21 |
-| Eggs | 31 | 20–24 |
+| Eggs | 31 | 17–24 |
 
 French values "below detection" are not in these ranges.
 
 **A Czech study fits Europe:** 135 samples of Czech pork had [8.7 µg per
 100 g][se-pork] on average (abstract read). Denmark has 6.9, Norway 9, USDA 36.
-Closest to the European middle are Denmark (1.14) and Sweden (1.15).
+Closest to the European middle are Denmark (1.11) and Sweden (1.15).
 
 ### Iodine
 
@@ -272,11 +288,14 @@ Closest to the European middle are Denmark (1.14) and Sweden (1.15).
 | --- | --- | --- |
 | Milk, about 1.5 % fat | 3 (Germany; 9.5 after its errata) | 30 (UK) |
 | Semi-white bread, Switzerland | 1 with normal salt | **44 with iodised salt** |
-| Bread, middle value of each country | 0 (France), 3 (Norway, Switzerland, Germany) | 25 (Denmark) |
+| Bread, middle value of each country | 0 (France), 3 (Norway, Switzerland, Germany) | 25 (Denmark), **54 (Netherlands)** |
 
 - **Czech milk has more iodine than its neighbours' tables say.** Samples from Czech
   farms had [231 µg per litre in 2018][i-milk], about 23 per 100 g, and twice that
   in 2010 (abstract and table read). Denmark has 10, Switzerland 9.
+- **Dutch bread shows the effect of the salt:** bakers there use salt with 50 to 65 mg of
+  iodine per kg (docs). Wholemeal rye bread without this mark has 2 µg, other bread
+  about 54. Whether this fits any Czech bread is not known.
 - So a total for iodine could easily be wrong by a factor of two. The label "salt"
   or "iodised salt" on the bread matters more than the choice of database.
 
@@ -316,13 +335,14 @@ those.
 | 1 | **Denmark** | All 25 nutrients; source per value; close to Europe, to NutriDatabáze and to Czech pork | Some old values; no skinless chicken breast, no carp, few Central European dishes |
 | 2 | **USDA** | Already in the app under the same food number, nothing to link; as close as any European one | Selenium, iodine, biotin, enriched foods |
 | 3 | **Germany (BLS)** | Quark (85 names), dumplings (75), goulash (48), mixed rye breads, carp | No selenium; errata, better to wait for 4.1 |
-| 4 | Norway | Hardly any gaps, easy to read, good for selenium | Many recipes; no B5, biotin, K1; added vitamin D |
-| 5 | Switzerland | Quark, sausages, bread with and without iodised salt | Selenium in wheat products; 72 % have selenium |
-| 6 | Sweden | Detailed origin, up to date | Fortified dairy; five nutrients missing; one request per food |
-| 7 | France | Best quality marks (A to D) | Many gaps, much USDA inside, high detection limits |
-| 8 | UK | Broad | Enriched flour, iodine in dairy, from 2021 |
-| 9 | Australia | Good laboratory data | Far away, furthest from Europe |
-| 10 | Canada | — | Mostly a copy of USDA |
+| 4 | **Netherlands (NEVO)** | Selenium and iodine, new analyses, marks every added nutrient, has skinless chicken breast | No B5, biotin, manganese; some odd values; no carp or dumplings; its bread has much iodine |
+| 5 | Norway | Hardly any gaps, easy to read, good for selenium | Many recipes; no B5, biotin, K1; added vitamin D |
+| 6 | Switzerland | Quark, sausages, bread with and without iodised salt | Selenium in wheat products; 72 % have selenium |
+| 7 | Sweden | Detailed origin, up to date | Fortified dairy; five nutrients missing; one request per food |
+| 8 | France | Best quality marks (A to D) | Many gaps, much USDA inside, high detection limits |
+| 9 | UK | Broad | Enriched flour, iodine in dairy, from 2021 |
+| 10 | Australia | Good laboratory data | Far away, furthest from Europe |
+| 11 | Canada | — | Mostly a copy of USDA |
 
 NutriDatabáze is outside the ranking, because it cannot be bundled and lacks
 three nutrients. It stays Kuba's own import.
@@ -334,7 +354,8 @@ three nutrients. It stays Kuba's own import.
 | Potassium, calcium, magnesium, phosphorus, iron, zinc, copper, manganese | USDA | Denmark, else BLS |
 | B1, B2, B3, B5, B6, B12, folate, C | USDA, version without additions | Denmark, else BLS |
 | A | USDA (RAE) | Denmark gives another unit (RE); recalculate from retinol and beta-carotene |
-| D, E, K1 | USDA, shown as uncertain | Denmark, else BLS |
+| D, E | Better Denmark than USDA (USDA is low), shown as uncertain | Denmark, else BLS |
+| K1 | USDA, shown as uncertain | Denmark, else BLS |
 | EPA, DHA | USDA | Denmark, else BLS |
 | **Selenium** | **Denmark, else not known** | Denmark, else not known |
 | **Iodine** | Not known for now | Not known for now (decision below) |
@@ -397,7 +418,8 @@ iron and the added vitamins differ. USDA food numbers:
 3. **Selenium is there from the start,** from Denmark, in the folded part.
 4. **One food, one source** still holds. The page names the source of each food.
 5. The plan first counts how many starter foods Denmark lacks. That number decides
-   whether BLS is needed.
+   whether BLS is needed. NEVO is worth a look then too: BLS has no selenium, NEVO has.
+   All its 2,328 foods take about 85 kB compressed (counted).
 6. Calories and macros stay with USDA, so a linked food has its macros from one source
    and its vitamins and minerals from another.
 
@@ -421,10 +443,10 @@ iron and the added vitamins differ. USDA food numbers:
 ## Not checked
 
 - **Kuba's usual foods.** The list was not attached. The 31 foods are my choice.
-- **EFSA's new database:** page unavailable, licence and countries not seen.
-- **NEVO (Netherlands):** the download asks to accept conditions of use. I left that to
-  Kuba. It has selenium and iodine (docs).
-- **Fineli (Finland):** the site refuses this session.
+- **EFSA's new database:** page unavailable, for Kuba as well; licence and countries not
+  seen. Try again before step 1 of `d-11`.
+- **Fineli (Finland):** the site refuses this session, the download links included. Its open
+  data is from 2019, so it would add little.
 - **The Danish documentation** could not be downloaded. I found no error list for it.
 - **Whether the matched foods are really the same.** Water content agrees for most of
   them. Norwegian lentils, almonds and walnuts are wetter than the others.
@@ -457,6 +479,7 @@ iron and the added vitamins differ. USDA food numbers:
 [cz]: https://www.nutridatabaze.cz/en/about-database/
 [cz-dl]: https://www.nutridatabaze.cz/en/download-data/
 [nl]: https://www.rivm.nl/en/dutch-food-composition-database/use-of-nevo-online/copyright-and-disclaimer
+[fi]: https://fineli.fi/fineli/en/index
 [eurofir]: https://www.eurofir.org/food-information/food-composition-databases/
 [nz]: https://www.foodcomposition.co.nz/terms/
 [sk]: http://www.pbd-online.sk/en
