@@ -28,8 +28,10 @@ constants from other people's code are leads, not evidence (D26).
    but language models assigned all its muscles and nobody is named as reviewer
    (corrected 2026-12-24, `repos/strength.md`). It helps as a checklist of names.
 5. **Sleep rules exist as open code:** Train Libre joins the parts of a split
-   night and computes a sleep regularity index. That is our problem with
-   the 78 split nights (`h-1`).
+   night, FreeReps chooses one source per night. That is our problem with
+   the 78 split nights (`h-1`), but neither solves it fully. Train Libre does
+   **not** compute a sleep regularity index: the function is there and unused
+   (corrected 2026-12-24, `repos/sleep-and-import.md`).
 6. **No open climbing logbook is worth copying.** Grade tables are (sandbag,
    MIT). The logbook stays our own design, from the Redpoint notes.
 7. **No project shows a backtest of its TDEE.** Our plan for M6 (backtest
@@ -56,9 +58,9 @@ Data has its own licence, separate from the code (table *Open data*).
 
 | Project | Licence | Last commit | Stack | What it has that we lack | Conflicts | Depth |
 | --- | --- | --- | --- | --- | --- | --- |
-| [Train Libre](https://github.com/rfivesix/train-libre) | GPL-3.0 | 2026-12-21 | Flutter, offline first | Weekly Kalman filter for TDEE with a range, history of its own noise, and a "prediction only" week when data is missing; joined split nights, sleep regularity; progression rules in plain words; supplement stack with weekdays; every method documented with its limits | Sleep score, recovery model, 7700 kcal/kg fixed | C |
+| [Train Libre](https://github.com/rfivesix/train-libre) | GPL-3.0 | 2026-12-21 | Flutter, offline first | Weekly Kalman filter for TDEE with a range, history of its own noise, and a "prediction only" week when data is missing; joined split nights, spread of mid-sleep (not a regularity index); progression rules in plain words; supplement stack with weekdays; every method documented with its limits | Sleep score, recovery model, 7700 kcal/kg fixed | C |
 | [SparkyFitness](https://github.com/CodeWithCJ/SparkyFitness) | non-commercial | 2026-12-23 | TypeScript, PostgreSQL | TDEE with the states *learning, adaptive, held, fading, fallback*; day marks *complete*, *none* and *partial* per food, drinks, medication and supplements; caffeine curve and "last coffee" time; plate inventory; double progression | Scores, blood alcohol, cycle module, AI | C |
-| [FreeReps](https://github.com/meltforce/freereps) | MIT | 2026-12-22 | Go server, iOS app | Apple Health, Hevy and Alpha Progression in one store; source priority against duplicates; correlations with a time lag; usual-range band | Oura scores shown | R |
+| [FreeReps](https://github.com/meltforce/freereps) | MIT | 2026-12-22 | Go server, iOS app | Apple Health, Hevy and Alpha Progression in one store; source priority against duplicates, one source per night; a public log of its import mistakes; free iOS app with a Shortcuts action; correlations with a time lag; usual-range band | Oura scores shown; needs PostgreSQL with TimescaleDB | C |
 
 ### Food and nutrition (B)
 
@@ -91,7 +93,7 @@ Data has its own licence, separate from the code (table *Open data*).
 | Project | Licence | Last commit | What to look at | Depth |
 | --- | --- | --- | --- | --- |
 | [circadian](https://github.com/Arcascope/circadian) | MIT | 2025-09-12 | Published body-clock models (Forger 1999, Hannay 2019, Jewett 1999), a sleep model, phase tools and sample data. In Python: usable to make test data for M4, as was done for the TDEE | R |
-| [openhealth](https://github.com/jonnonz1/openhealth) | MIT | 2026-07-10 | Apple Health export read in the browser as a stream, in TypeScript (D1). Uses the package `saxes`, a new dependency (rule 10) | R |
+| [openhealth](https://github.com/jonnonz1/openhealth) | MIT | 2026-07-10 | Apple Health export read in the browser as a stream, in TypeScript (D1). Uses the packages `saxes` and `fflate`; we need neither (measured, `repos/sleep-and-import.md`). It cuts nights at 06:00 and reads clock times with the wrong offset: do not copy its rules | C |
 | [medTimer](https://github.com/Futsch1/medTimer) | MIT | 2026-12-22 | Dose events have states such as *taken* and *skipped* (`g-3`) | C |
 | [openScale](https://github.com/oliexdev/openScale) | GPL-3.0 | 2026-12-23 | Body metrics and Bluetooth scales, for when Kuba buys one | R |
 | [apple-health-ingester](https://github.com/irvinlim/apple-health-ingester) | MIT | 2026-10-18 | Receives data from the paid part of the *Health Auto Export* app: a fallback if the Shortcuts spike fails | R |
@@ -158,7 +160,8 @@ From the data models read so far; to be confirmed in step 5.
   plan. The blood-alcohol curve is not for us.
 - **A4 Inbox.** Use an outside id per source against duplicates (wger); file
   a night under the day it ends (FreeReps, as in D34); keep all sources and
-  choose one by priority when reading (FreeReps).
+  choose one by priority when reading (FreeReps). Answered in
+  `repos/body-and-logging.md` and `repos/sleep-and-import.md`.
 
 ## How the open trackers estimate TDEE (E1, read in the code 2026-12-23)
 
