@@ -23,9 +23,10 @@ constants from other people's code are leads, not evidence (D26).
    7,140 foods, 138 components, free since December 2025, and every value says
    where it comes from (analysed, calculated, literature …). Two projects
    that use it state CC BY 4.0; the licence text itself still has to be read.
-4. **Training data: OpenExerciseDB is better than the lists we had.** It is a
-   fork of the wger data with 868 exercises and a muscle tree that separates
-   wrist flexors and extensors, as D29 does. CC BY-SA 4.0.
+4. **Training data: no list is good enough for the muscle mapping.** OpenExerciseDB
+   looked best (1,018 exercises, wrist flexors and extensors apart, CC BY-SA 4.0),
+   but language models assigned all its muscles and nobody is named as reviewer
+   (corrected 2026-12-24, `repos/strength.md`). It helps as a checklist of names.
 5. **Sleep rules exist as open code:** Train Libre joins the parts of a split
    night and computes a sleep regularity index. That is our problem with
    the 78 split nights (`h-1`).
@@ -134,7 +135,7 @@ not reachable on GitHub).
 | Frida, Denmark | Page not readable from here | — | Not checked |
 | [OpenNutrition](https://www.opennutrition.app/about) 2025.1 | ODbL | 326,759 foods, 96 % packaged US products | **Leave out:** values filled in by language models |
 | USDA FDC, Open Food Facts, NutriDatabáze | — | — | Already in the app |
-| [OpenExerciseDB](https://github.com/rfivesix/OpenExerciseDB) | CC BY-SA 4.0 | 868 exercises, 51 muscle values in use | **Best candidate for `e-23` and the muscle mapping.** Share-alike: our changed copy of the list stays CC BY-SA. Who assigned the muscles, and how, is to be checked |
+| [OpenExerciseDB](https://github.com/rfivesix/OpenExerciseDB) | CC BY-SA 4.0 | 1,018 active exercises, 59 muscle values in use | **Not for the muscle mapping:** assigned by language models, not reviewed (`repos/strength.md`, C4). A checklist of names for `e-23`. Share-alike |
 | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) | Text public domain; **pictures unclear** | 897 exercises, 17 muscles | Names and instructions only. 25 forearm exercises, but one value for the whole forearm |
 | [exercemus](https://github.com/exercemus/exercises), [exercises.json](https://github.com/wrkout/exercises.json) | Mixed; public domain | 872; not counted | Older relatives of the two above |
 | [OpenSupplementDB](https://github.com/rfivesix/OpenSupplementDB) | CC BY 4.0 | 40 substances | **Leave out:** text written by AI and not reviewed; efficacy claims are out of scope (D16) |
