@@ -14,7 +14,7 @@ in our repository.
 | [Danish database][dk] (FCDB, before: Frida) | 6.1, May 2026; single foods only | **[CC BY 4.0][dk-data]** | The data, with the source named |
 | [AUSNUT 2023][aus], Australia | The nutrient file, attached by Kuba | [CC BY 4.0][aus-cc] for the website; third-party parts excluded | A cross-check at most |
 
-**Corrected 2026-12-24** after Kuba checked OpenNutrition himself: its everyday
+**Corrected 2026-12-24** after Kuba checked OpenNutrition's website: its everyday
 foods do name their references. B2 was rewritten, and *Two more databases* is new.
 
 FoodYou stopped open development in March 2026 and only publishes the code of
@@ -85,6 +85,24 @@ The food follow-ups are planned with these in step 8 of the search plan.
 | A food may be linked to a similar BLS food, for vitamins and minerals only, picked by hand; `assumed` for branded products | `d-11`, second step |
 | Old entries get sugars, saturated fat and salt when the food was not edited since; the others stay unknown | `d-5` |
 | Recipes show the known part as "at least" for sugars, saturated fat, salt and vitamins and minerals. Protein, fat, carbohydrate and fibre keep rule Q26 | `d-5`, `d-11` |
+
+**Changed by Kuba, 2026-12-24:**
+
+- **Before `d-11`, compare the national and other free food databases,** because
+  the Czech one lacks detail. This is session 2b of the search plan. It replaces
+  the order "USDA, then BLS" above; BLS is one candidate among several, and links
+  may point to whichever database wins.
+- **Open: should USDA be left out for vitamins and minerals?** Kuba asked this,
+  because American food rules differ from European ones. What is known so far:
+  - Only the ten enriched foods have added folic acid. For the other 339
+    starter foods from SR Legacy, USDA lists no added folic acid, vitamin E or B12
+    (checked by value, not by name). The three from Foundation were not checked.
+  - Rules on enrichment change flour, rice and pasta. They do not change what a
+    carrot or an egg contains; soil, feed and variety do, as selenium shows.
+  - So the proposal is: European values first, USDA only for plain foods that no
+    European database has, and never for selenium in cereals. Session 2b
+    measures how far USDA is from Europe for plain foods, then Kuba decides.
+- Our calories and macros from USDA are a separate matter and stay as they are.
 
 ## FoodYou
 
@@ -300,9 +318,9 @@ By the National Food Institute of DTU. The old name is Frida. Read on the
 - English names, and some portion weights.
 
 **Weak points:** some values are old. For peanut butter most minerals come from a
-British book of 1978, and iodine from an article of 1982. For wheat flour most
-come from DTU's own report of 2019. The website says that data is partly
-borrowed from other countries. So the age of a value should be shown or checked.
+British book of 1978, and iodine from an article of 1982. For wheat flour most of
+the values I looked at come from DTU's own report of 2019. The website says that
+data is partly borrowed from other countries. So the age of a value should be shown or checked.
 
 **The file:** Excel, 12 MB, with a table that has one row per value and its
 source ([data page][dk-data]). The documents next to it are not CC BY, so we use
@@ -324,7 +342,8 @@ nutrients.
   without added vitamins.
 - **Weak for us:** the origin is given per food, not per value. **No cell is
   empty,** so a guess cannot be told from a measurement in this file. 470 foods
-  contain added folic acid, mostly breads and cereals from the Australian market.
+  contain added folic acid, mostly breads, breakfast cereals and dishes made
+  with bread.
 - Its sister [AFCD][afcd] (1,588 foods) says its data is mainly lab analysis. If we
   ever want Australian data, that is the better one.
 
@@ -343,12 +362,13 @@ Per 100 g, dry or raw. USDA is the enriched version from our starter set.
 
 Folate and iron confirm the enrichment problem. **Selenium is not added to flour,**
 so this is a different problem: it depends on the country, and leaving out the
-enriched foods does not solve it. The same is likely for iodine.
+enriched foods does not solve it. Iodine differs too: 1.4 µg in Danish and 7.5 µg
+in Australian flour.
 
 ### What this changes
 
-BLS and the Danish database should be compared on Kuba's usual foods before the
-second step of `d-11` is built.
+BLS and the Danish database should be compared on Kuba's usual foods. Kuba widened
+this on 2026-12-24 to other national databases (*Decided by Kuba* above).
 
 | | BLS 4.0 | Denmark 6.1 |
 | --- | --- | --- |
@@ -470,13 +490,14 @@ iodine the sources differ by a factor of 20, and the page shows one number.
 *The 269 everyday foods with USDA SR Legacy as their only reference.* Here every
 number should equal USDA's:
 
-- In 161 foods (60 %) all 16 compared values are within 5 % of USDA.
+- In 161 foods (60 %) all compared values (up to 16) are within 5 % of
+  USDA.
 - In 89 foods (33 %) four or more values are further off. "Turkey luncheon meat"
   has 22 g protein, its reference has 13.5 g.
 - Where USDA has no value, a number appears anyway: magnesium in 22 foods,
   selenium in 24.
 
-*Iodine.* 413 foods can only have USDA as a source, and USDA has no iodine. 323 of
+*Iodine.* 413 foods name only USDA SR Legacy, which has no iodine. 323 of
 them show 0, and 90 show a number.
 
 This fits what its About page says: a model reconciles the sources, fills gaps by
@@ -556,8 +577,9 @@ it is a guess from a guessed recipe.
 | 22 | AUSNUT | **Skip** | Recipes and filled cells; a cross-check at most | — | — | [AUSNUT][aus] |
 | 20 | Nutrients estimated from an ingredients list | **Skip** | A guess that looks like data | — | — | [API answer][off-api] |
 
-**Order I propose:** `d-5` with ideas 1 and 4 → `d-7` → `d-11` first step with
-USDA (6) → `d-11` second step with BLS and links (7, 8), ideally with BLS 4.1.
+**Order I propose** (changed 2026-12-24): `d-5` with ideas 1 and 4 → `d-7` →
+comparison of the databases (session 2b) → `d-11` with the chosen ones and links
+(6, 7, 8).
 
 **Nutrients for the first `d-11` page** (part of decision 44): magnesium,
 potassium, calcium, iron, zinc, vitamin D, B12, folate, C, EPA + DHA. USDA has

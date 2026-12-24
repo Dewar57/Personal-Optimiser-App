@@ -19,6 +19,7 @@ constants from other people's code are leads, not evidence (D26).
 2. **OpenNutrition should not be a data source.** Its own About page says
    language models fill gaps in the nutrient values, and that attribution of
    values is incomplete. We could not tell which values are real (rule 3).
+   Its everyday foods do name references, and those are useful (2026-12-24).
 3. **The German BLS 4.0 is the better find for micronutrients** (B1, B2):
    7,140 foods, 138 components, free since December 2025, and every value says
    where it comes from (analysed, calculated, literature …). Two projects

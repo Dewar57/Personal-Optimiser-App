@@ -547,7 +547,7 @@ otherwise.
 - `d-8` Amount screen: the day after this entry for energy and protein, the three values of d-5, favourite. Quick add shows the energy summed from the macros
 - `d-9` A food shows its barcode and the date its values were last checked
 - `d-10` Recipes that make N portions, next to weighing (wanted by Kuba, 2026-12-23), with values per portion; create and log in one go
-- `d-11` Vitamins and minerals on their own page with the share of kcal that has data, no targets (agreed 2026-12-23 as a second step). First from USDA (93 to 100 % complete for most, checked 2026-12-23) without the ten US-enriched starter foods; then the German BLS, ideally 4.1, with foods linked by hand to a similar one (decided 2026-12-23, `research/repos/food-data.md`)
+- `d-11` Vitamins and minerals on their own page with the share of kcal that has data, no targets (agreed 2026-12-23 as a second step). First compare the free national food databases (Kuba, 2026-12-24; search plan, session 2b), then choose; open whether USDA is used at all here. Foods can be linked by hand to a similar one (decided 2026-12-23, `research/repos/food-data.md`)
 - `d-12` "Nothing eaten" as an optional mark, small and out of the way (Kuba, 2026-12-23)
 - `d-13` Later: move, copy or delete several entries; duplicate a food; split a logged recipe into its foods and save a meal as a recipe; enter kcal and get the amount; ingredients text on own foods; own dishes grouped by restaurant; salt from sodium for 14 imported foods
 - `d-14` For the local-model spike (D35): text of up to 500 characters, result reviewed first; a photographed label only on Kuba's own machine, confirmed by hand
