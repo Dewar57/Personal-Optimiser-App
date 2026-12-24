@@ -3,8 +3,9 @@
 Sources for the circadian engine (M4: chronotype, DLMO window, alignment),
 the caffeine model (§5.3), the light and sleep inputs (D20) and D17's
 caffeine copy. Levels follow `README.md`. Citations were verified on
-2026-12-16 against PubMed. "Read" says how far each one was read; unless
-stated, the abstract.
+2026-12-16 against PubMed; the watch-sleep batch on 2026-12-24 on the articles'
+own PMC pages. "Read" says how far each one was read; unless stated, the
+abstract.
 
 This register also answers the spec's open question "DLMO offset constant
 and its uncertainty (D21): short literature pass before M4".
@@ -19,13 +20,63 @@ and its uncertainty (D21): short literature pass before M4".
 | Social jetlag | Shown as a descriptive number (work-day vs free-day mid-sleep), with no health claim attached | low (associations are observational) | roenneberg-2012 |
 | Sleep regularity | Optional descriptive metric; irregular sleep goes with later circadian timing | low | phillips-2017 |
 | Sleep duration reference | 7 or more hours per night for adults, as a reference line | high (consensus statement built on systematic reviews) | watson-2015 |
+| Watch sleep (M3g) | Bedtime, wake and time asleep from a watch are `estimated`. Copy may say that a watch tends to count quiet time awake as sleep, so time asleep comes out too long on average. No correction is subtracted, and no stage minutes are shown as fact | moderate (direction, Apple Watch time asleep); low (the size for one night, bedtime and wake, and every AutoSleep value) | miller-2022, schyvens-2025 |
 | Evening light (D20) | Categorical input only (bright / dim / filtered). Copy may say that ordinary room light in the hours before bed delays melatonin onset and shortens melatonin duration, and that light-emitting screens before bed delay sleep and circadian timing. No lux numbers | moderate (room light); low (screens) | gooley-2011, chang-2015 |
 | Morning outdoor light | Minutes outdoors in the morning as an input; copy may say that light after the body-clock low point shifts the clock earlier and that more daylight goes with earlier sleep timing | moderate (direction of the light response); low (the size of any personal shift) | khalsa-2003, roenneberg-2003 |
 | Caffeine half-life | Default 5 h is an `assumed` constant, shown as a range. Copy may say that clearance varies widely between people, that smoking speeds it up and oral contraceptives slow it down | moderate (that variation is large and these two factors matter); unknown (the 5 h value itself) | nehlig-2018, grzegorzewski-2021 |
 | Caffeine and sleep (D17) | Keep the residual curve rather than one fixed cutoff, and add the measured guidance: about 107 mg (a cup of coffee) at least ~9 h before bed and about 220 mg (a pre-workout serving) at least ~13 h before bed to avoid losing sleep time; 400 mg still disturbed sleep when taken 6 h before bed | moderate | gardiner-2023, drake-2013 |
 | Caffeine dose notes (D17) | 400 mg/day and 200 mg single-dose references; a note when one dose exceeds 200 mg; the ~100 mg near-bedtime finding | see `nutrition.md` | efsa-2015-caffeine, guest-2021 |
 
+## Watch sleep: wording for M3g commit 14
+
+Two sleep-laboratory comparisons agree on the direction and differ on the size:
+
+| | Apple Watch S6 (miller-2022) | Apple Watch S8 (schyvens-2025) |
+| --- | --- | --- |
+| People with watch data | 53 healthy adults, mean age 25; one night, 9 h in bed | 20 of 62 adults, a sample that includes sleep apnea; one night, 8 h |
+| Sleep read from | a third-party app (Sleep Watch), in 5-minute steps | the watch, default settings |
+| Time asleep | 39.5 min too long on average (SD 41.5) | 19.6 min too long on average (95 % limits −38 to +78) |
+| Restless against sound nights | from about 105 min too long (most time awake) down to about 10 min (least) | the authors suggest the same direction, no numbers |
+| Time awake | 38.7 min too short (SD 33.2) | 20.2 min too short |
+| Time to fall asleep | not reported | 1.9 min too long on average, but limits −46 to +50 |
+| Sleep recognised as sleep | 97 % | 96 % |
+| Waking recognised as waking | 26 % | 52 % |
+| Clock time of bedtime and final wake | **not reported** | **not reported** |
+
+- **Suggested copy:** "Estimated by your watch. Watches tend to count quiet
+  time awake as sleep: in two lab studies, time asleep came out about 20 to 40
+  minutes too long on average, and more on restless nights. A single night can
+  also be off in the other direction."
+- **Do not correct** the value by 20 or 40 minutes: the two averages differ by
+  a factor of two, single nights scatter far more, and the error grows with the
+  time awake, so a fixed correction would be most wrong on the worst nights.
+- **What this does not cover:** AutoSleep (no validation found; it uses its own
+  rules), Kuba's Apple Watch Ultra 2 (neither study tested it), and the clock
+  times the night record stores. Those stay `estimated`, level `low`.
+
+## Conventions: data state and imported data
+
+App rules, not findings: no study was looked for, level `unknown`
+(`README.md`). They are kept here because sleep is the first imported metric;
+they hold for every metric. Codes: `docs/research/feature-matrix.md`.
+
+| Waits | Rule | Status |
+| --- | --- | --- |
+| M3g | "Enough data?" (E19, `g-6`): every limit for "not enough yet" sits in one object that also returns the reason: what is missing and how many days are left | App convention. Each limit gets its number and its own line when its metric is built; none is set here |
+| M3h | Steps and distance from iPhone and watch (H13, `h-10`): per hour the source with more, then the hours are added | App convention (Kuba, 2026-12-24), to be checked against the Health app's daily total on about ten days |
+| M3p | Silent inbox (H18): an alert after a number of hours without new data | App convention. The number of hours is set in the M3p plan |
+
 ## Sources
+
+### miller-2022, schyvens-2025
+- Miller DJ, Sargent C, Roach GD. A Validation of Six Wearable Devices for Estimating Sleep, Heart Rate and Heart Rate Variability in Healthy Adults. *Sensors (Basel)* 2022;22(16):6317. doi:10.3390/s22166317. PMID 36016077. PMC9412437.
+- Schyvens AM, Peters B, Van Oost NC, et al. A performance validation of six commercial wrist-worn wearable sleep-tracking devices for sleep stage scoring compared to polysomnography. *Sleep Adv* 2025;6(2):zpaf021. doi:10.1093/sleepadvances/zpaf021. PMID 40303381. PMC12038347.
+- Type: Validation studies against polysomnography, one laboratory night each. Miller: 53 healthy young adults, Apple Watch S6. Schyvens: 62 adults (52 men), Apple Watch Series 8, data of 20 people used.
+- Found: Both watches overestimated time asleep and missed much of the time awake (table above). Agreement beyond chance was only fair for sleep or wake with the S6 (kappa 0.30) and moderate for the stages with the S8 (kappa 0.53; S6 0.20). The S8 gave 25 min too little deep sleep and 59 min too much light sleep.
+- Limits: one night in a laboratory; 15 of 35 Apple Watch recordings in Schyvens were missing or partial; the makers change their algorithms. Miller's group receives research support from WHOOP; Schyvens declares no conflicts.
+- Supports: quality `estimated` for a night from the watch, and the copy above. Not the accuracy of bedtime or final wake, which neither reports.
+- Level: moderate (direction of the error in time asleep: two validation studies agree); low (AutoSleep, the Ultra 2, clock times, one single night). Read: full text, checked 2026-12-24 for every number above.
+- Leads, seen only as search results: a comparison of Oura, Fitbit and Apple Watch Series 8 in healthy adults (PMC11511193, 2024) and one of 11 sleep trackers (JMIR mHealth uHealth 2023, e50983), which reports a small average error for the time to fall asleep.
 
 ### roenneberg-2003, kantermann-2015, kantermann-2018
 - Roenneberg T, Wirz-Justice A, Merrow M. Life between clocks: daily temporal patterns of human chronotypes. *J Biol Rhythms* 2003;18(1):80-90. doi:10.1177/0748730402239679. PMID 12568247.

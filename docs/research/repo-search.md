@@ -19,6 +19,7 @@ constants from other people's code are leads, not evidence (D26).
 2. **OpenNutrition should not be a data source.** Its own About page says
    language models fill gaps in the nutrient values, and that attribution of
    values is incomplete. We could not tell which values are real (rule 3).
+   Its everyday foods do name references, and those are useful (2026-12-24).
 3. **The German BLS 4.0 is the better find for micronutrients** (B1, B2):
    7,140 foods, 138 components, free since December 2025, and every value says
    where it comes from (analysed, calculated, literature …). Two projects
@@ -141,8 +142,9 @@ not reachable on GitHub).
 | [BLS 4.0](https://blsdb.de/bls), Germany | CC BY 4.0, **confirmed** on the [download page](https://blsdb.de/download) (`repos/food-data.md`; [DOI](https://doi.org/10.25826/Data20251217-134202-0)) | 7,140 foods, 138 components | **Best candidate for `d-11`.** Foods close to Czech ones, origin given per value. Unlike NutriDatabáze it may be bundled, but it needs cleaning first (errata, incomplete totals) |
 | [Swiss database](https://naehrwertdaten.ch/en/) 7.1 | Free with the source named; an older legal page asks for permission to reproduce | 1,246 foods | Reserve |
 | [CIQUAL](https://ciqual.anses.fr/) 2025, France | Open data; licence of the 2025 version not read | 3,484 foods | Reserve |
-| Frida, Denmark | Page not readable from here | — | Not checked |
-| [OpenNutrition](https://www.opennutrition.app/about) 2025.1 | ODbL | 326,759 foods, 96 % packaged US products | **Leave out:** values filled in by language models |
+| [Danish database](https://fcdb.fooddata.dk/search) 6.1 (before: Frida) | [CC BY 4.0](https://doi.org/10.11583/DTU.32312844) | Not counted | **Strong candidate for `d-11`** next to BLS: a reference for every value, with iodine and selenium; some values are old (`repos/food-data.md`) |
+| [AUSNUT 2023](https://www.foodstandards.gov.au/science-data/food-nutrient-databases/ausnut), Australia | CC BY 4.0 (website) | 3,741 foods, 58 nutrients | Cross-check at most: half are recipes, no gaps shown |
+| [OpenNutrition](https://www.opennutrition.app/about) 2025.1 | ODbL | 326,759 foods, 96 % packaged US products | **Use its references, not its numbers:** 64 % of the everyday foods name their databases, but a model mixes them and fills gaps |
 | USDA FDC, Open Food Facts, NutriDatabáze | — | — | Already in the app |
 | [OpenExerciseDB](https://github.com/rfivesix/OpenExerciseDB) | CC BY-SA 4.0 | 1,018 active exercises, 59 muscle values in use | **Not for the muscle mapping:** assigned by language models, not reviewed (`repos/strength.md`, C4). A checklist of names for `e-23`. Share-alike |
 | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) | Text public domain; **pictures unclear** | 897 exercises, 17 muscles | Names and instructions only. 25 forearm exercises, but one value for the whole forearm |
@@ -234,6 +236,7 @@ their milestones are near.
 - B3 (branded product linked to a generic food), F2 (climb model), F3 (runs)
   and G1 (sync conflicts) need the in-depth step.
 - User complaints: not read for any project.
-- Licence text of CIQUAL 2025. (BLS 4.0 and B3: answered in `repos/food-data.md`.)
+- Nothing left on food data. (CIQUAL 2025 is CC BY 4.0: `repos/food-databases.md`. BLS 4.0
+  and B3: answered in `repos/food-data.md`.)
 - The Open Food Facts wiki page *Nutrition tracking* blocks automated reading.
   Kuba could paste its list of apps.

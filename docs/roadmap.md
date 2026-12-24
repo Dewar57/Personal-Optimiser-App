@@ -75,8 +75,10 @@ commits of its §10, PRs #45 to #73; demo note
   tried with a real camera or package.
 
 Next (order set by Kuba, 2026-12-23): the search of similar open-source
-projects, then an evidence run on the ideas that matter
-(`docs/plans/2026-12-23-repo-search.md`), then building.
+projects (done), then an evidence run on the ideas that matter (done
+2026-12-24 for M3g, M3e and M3f; result in `docs/research/repo-merge.md`),
+then the kept ideas go into the milestone plans, M3g first (step 8 of
+`docs/plans/2026-12-23-repo-search.md`), then building.
 
 The first milestone built after that is M3g, the log refit (D33, below), by
 its plan `docs/plans/2026-12-22-m3g.md`. Kuba's iPhone
@@ -212,7 +214,8 @@ tables are still empty.
 - `g-3` Supplement log: *taken*, *skipped* and *not logged* are three different states
 - `g-4` Alcohol: a field in quick add, and grams for the 12 imported NutriDatabáze alcoholic drinks, derived from the energy the macros do not explain (÷ 7 kcal/g). Derived, so `estimated` at most, and for drinks only
 - `g-5` Watch quick-log menu: three or four large rows, each with one line of text and one of detail
-- `g-6` **Three shared pieces, built with the measurements page** (Kuba, 2026-12-24, from `research/repos/energy-and-body-clock.md`): a "how is this computed" sheet whose technical half loads the matching file in `docs/` so the maths on screen cannot drift from the register (`t-8`); the state of a metric's data as a type — loading, empty, not enough yet, error, ready — with one place that renders each (`t-3`); and every sufficiency threshold in one object that returns the reason, so no screen invents its own. The "not enough yet" text names what is missing and how many days are left, which Train Libre's does not
+- `g-7` **Split in two** (Kuba, 2026-12-24, `research/repo-merge.md`): first commits 3–11 with the dated goals and the data state; then the inbox, commits 12–15, after the spike
+- `g-6` *Changed 2026-12-24:* only the data state and the limits stay in M3g; the "how is this computed" sheet moves to M5 as a short text next to each engine, not the file from `docs/` (`research/repo-merge.md`). **Three shared pieces, built with the measurements page** (Kuba, 2026-12-24, from `research/repos/energy-and-body-clock.md`): a "how is this computed" sheet whose technical half loads the matching file in `docs/` so the maths on screen cannot drift from the register (`t-8`); the state of a metric's data as a type — loading, empty, not enough yet, error, ready — with one place that renders each (`t-3`); and every sufficiency threshold in one object that returns the reason, so no screen invents its own. The "not enough yet" text names what is missing and how many days are left, which Train Libre's does not
 
 ## M3p — Notifications (D35, decided 2026-12-21)
 
@@ -279,7 +282,7 @@ Windred 2024 and Phillips 2017 before M4 and M5 use them.
 - `h-2` Separate fields for sleeping, waking and daytime heart rate and HRV, each with its source. `measured.restingHr` and `hrvMs` hold one number each and would mix them. Show the time of a waking reading; one source per metric
 - `h-3` A night can be corrected with two time fields: stored as entered by hand, the imported value kept, never overwritten by a later import. A night can also be left out of averages, with the reason, and stays visible
 - `h-4` Breaks in the data as timeline notes: the new watch in February 2025, and every change of AutoSleep's mode or calibration. Baselines restart at a new watch
-- `h-5` One metric page as a shared component for sleep, weight, tape sites, TDEE and intake: headline with dates, chart, range, a table (last, 7, previous 7 and 28 days, each with its number of days), one line of definition, sources, then the entries by month with source, quality and edit. Useful already for the measurements in M3g. **Frame decided 2026-12-24** (Kuba, `research/repos/energy-and-body-clock.md`): day / week / month chips with arrows and a tappable date, each period its own page, as in Train Libre, *plus* the table and definition above; the Energy screen's four range buttons give way to it. Each metric also declares what its window means — chosen, fixed, capped or all data — so the page can say why it shows this stretch (`h-8`, `h-12`)
+- `h-5` One metric page as a shared component for sleep, weight, tape sites, TDEE and intake: headline with dates, chart, range, a table (last, 7, previous 7 and 28 days, each with its number of days), one line of definition, sources, then the entries by month with source, quality and edit. *Changed 2026-12-24:* the period pages come in M5, and tape sites get one chart of their whole history (`research/repo-merge.md`). **Frame decided 2026-12-24** (Kuba, `research/repos/energy-and-body-clock.md`): day / week / month chips with arrows and a tappable date, each period its own page, as in Train Libre, *plus* the table and definition above; the Energy screen's four range buttons give way to it. Each metric also declares what its window means — chosen, fixed, capped or all data — so the page can say why it shows this stretch (`h-8`, `h-12`)
 - `h-6` Sleep charts: one bar per night on a clock axis with average bedtime and wake; medians per weekday (social jetlag); the shift of bedtime in minutes, no percentage
 - `h-7` Month calendar with the value of one metric per day and a day panel under it that carries its own date. "No data", "not worked out for this night" and "filled in" look different
 - `h-8` Chart rules for every metric: no line across a gap, no smoothing past the points, duration bars start at zero, missing is never 0, print "6 of 7 nights", find "same weekday" by date
@@ -305,7 +308,7 @@ dips, plate calculator, warm-up generator, body map. The rows marked
 | Body map | Front/back figure shaded by average weekly hard sets over a chosen window (direct 1, indirect 0.5), per-muscle bar list with the ≥ 10 sets/week reference line; no recovery colours. Design reference: MacroFactor Workouts "Set Levels" (`research/ui-patterns.md` §6). | SL, MF |
 | Exercise detail metric chips *(proposed)* | e1RM range, heaviest load, best set volume, session volume, total reps; best-load-per-rep-count table. Keep the range band. | SL |
 | PR tiers, per-row previous value, finish summary *(proposed)* | Banner for headline PRs only; quiet set records (medal on the row); a grey previous "load × reps" per set row, as in Hevy; finish summary with session RPE prompt. | SL |
-| Session RPE at finish *(proposed)* | Completes sRPE load (duration × RPE) for logged workouts. | BW |
+| Session RPE at finish (decided 2026-12-24) | The session RPE (1–10, for the whole session) is stored in M3e's one storage step, and the sRPE load (duration × RPE, 7 and 28 days) is built here, because no code calculates it yet (`research/repo-merge.md`). | BW |
 | From Ben Galper's programs (approved 2026-12-19) | % of a tested max in routine items (on system load for pull-ups and dips, showing the added or assisting load); time on / time off per rep; eccentric tempo; eccentric + concentric reps in one set; drop sets with a % drop; tutorial link per exercise. Needs list: `research/coaching/ben-galper-programs.md`. | BG |
 | Programs as multi-week blocks (approved 2026-12-19) | Weeks × days with week-specific prescriptions and "next session" on the Train tab. In M3e (D29 amended). | BG |
 | Forearm flexors and extensors (approved 2026-12-19) | `forearms` split in two for the body map and volume; `MuscleGroup` change with a migration. | BG |
@@ -317,7 +320,7 @@ dips, plate calculator, warm-up generator, body map. The rows marked
 | `e-2` Alternatives in one slot (approved 2026-12-23) | Two or more exercises listed, one picked in the session; records stay separate. | DIG |
 | `e-3` Repeat a block with more load (approved 2026-12-23) | At the end of a block offer "repeat with + x kg", typed by Kuba, rounded to loadable plates. | DIG |
 | `e-4` Added load to assistance inside one exercise (approved 2026-12-23) | A signed load on body weight. | DIG |
-| `e-5` Myo-rep match sets (approved 2026-12-23) | A set type or tag. One matched set counts as one hard set, a convention (decision 43). | DIG |
+| `e-5` Myo-rep match sets (approved 2026-12-23) | A set type or tag. One matched set counts as one hard set, a convention (decision 43); the basis text says that this may be too low (Kuba, 2026-12-24). | DIG |
 | `e-6` Timed block (approved 2026-12-23) | A block with minutes ("abs 10 minutes"); *proposed:* the next item starts by itself when a timed item ends, as a setting. | DIG |
 | `e-7` Warm-up list (approved 2026-12-23) | Kuba's own moves with optional reps or seconds, ticked off before the first lift; outside hard sets, records and e1RM. Not the warm-up *set* generator. *Proposed:* the same list for a cool-down at the end. | DIG |
 | `e-8` Reps per side (approved 2026-12-23) | In a plan and in the logger, for reps and holds. | DIG |
@@ -345,7 +348,7 @@ typed in as a routine or program and logged without writing the plan into a note
 - `e-23` Seed exercises missing for Kuba's programs (lists in `kuba-notes.md` §3 and `ben-galper.md` §4), with a proposed muscle mapping for wrist and grip work
 - `e-24` Optional "one set" view with large targets for chalky hands; the list stays the default (decision 40)
 - `e-25` Before the Hevy history is imported: dumbbell loads were logged both ways, so the import needs "halve these loads" per exercise and workout, and the load convention has to come first; a preview that can skip an exercise; a warning when a long note is cut
-- `e-26` Calculators: the plate button sits by the load field of barbell lifts, says "per side", takes own bars and plates, and offers the nearest possible load. The warm-up ramp may end near 80 % of the working load (two small trials, `low`)
+- `e-26` Calculators: the plate button sits by the load field of barbell lifts, says "per side", takes own bars and plates, and offers a possible load, rounded to the easier side: less load, or more assistance (Kuba, 2026-12-24). The warm-up ramp may end near 80 % of the working load (two small trials, `low`)
 
 ## M3f — Climbing (D30, approved 2026-12-18)
 
@@ -359,8 +362,8 @@ Climbing is Kuba's main sport. Design inputs from
    search; results go into a new register `docs/evidence/climbing.md`.
 2. **Climbing session** as a training type with duration × session RPE
    (sRPE load, spec §3), so climbing counts in training load next to
-   lifting. *Checked 2026-12-24:* the load is only in the spec; no code
-   calculates it yet, so M3f or M5 (`t-10`) has to build it.
+   lifting. *Decided 2026-12-24:* the load is only in the spec so far;
+   M3e builds it, M3f and M5 (`t-10`) use it (`research/repo-merge.md`).
 3. **Logbook**: each climb with the grade in its own scale (Font, V, UIAA,
    French or the gym's colour circuit) plus an ordinal index for charts;
    style (boulder / lead / top rope); attempts; send or not; optional
@@ -504,7 +507,7 @@ As in the spec, plus:
 - `t-7` Nutrient bars with a tick for the target and a shaded zone for a range
 - `t-8` A "how is this computed" sheet for TDEE, targets, e1RM and load: formula, inputs, link to edit them, evidence level, range. Short help next to the setting it explains; tips can be hidden, with where to turn them back on
 - `t-9` Weekly review: "before → now" in neutral colour, a 7-day over a 28-day line, averages per weekday, time and load by sport
-- `t-10` Training load, 7 days against 28: both numbers, per sport from a minimum number of sessions, days left until it can be shown; no verdict word
+- `t-10` Training load, 7 days against 28: both numbers, per sport plus a sum labelled a convention (Kuba, 2026-12-24), from a minimum number of sessions, days left until it can be shown; no verdict word
 - `t-11` Sleep ledger in hours against the stated need, with the number of nights
 
 ## M6 — Energy v1
@@ -515,7 +518,7 @@ with v0 (rule 5).
 
 1. **Backtest harness first** (`tools/`): 30-day weight-change prediction error and day-to-day stability of the estimate, on the golden fixtures and later on Kuba's export (kept out of the repo, D22). Constants are chosen on that frontier. **Extended 2026-12-24** (`research/repos/energy-and-body-clock.md`, review 5): add a simulated world with a known true maintenance and weight, scored week by week with named metrics (error half-life, settling week, overshoot, crossings of the truth, recovery weeks after a water spike, a refeed, an illness or a run of sparse logging), and — which no reviewed project does — a check that the truth falls inside the stated range as often as the range claims.
 2. **Missing intake:** use logged days only; hold the estimate below 4 of 7 logged days; never start from a missing value (§6.1, §6.6).
-3. **Calendar-day regression window (14–28 days) with a range** (§6.3, §6.5). **Kuba, 2026-12-24:** items 2, 3 and `n-1` are three descriptions of what one scalar filter does (review 5). Build both behind one interface — the regression with an explicit hold, and a filter whose observation is that regression — and let item 1's numbers choose. Whichever wins, a window refreshed more often than its own length makes consecutive estimates share their data: say so in the range or step the window by its length.
+3. **Calendar-day regression window (14–28 days) with a range** (§6.3, §6.5). **Kuba, 2026-12-24:** items 2, 3 and `n-1` are three descriptions of what one scalar filter does (review 5). Build both behind one interface — the regression with an explicit hold, and a filter whose observation is that regression — and let item 1's numbers choose. Whichever wins, a window refreshed more often than its own length makes consecutive estimates share their data: say so in the range or step the window by its length. *Changed 2026-12-24:* the harness also picks the window, 14, 21 or 28 days (`research/repo-merge.md`).
 4. **Partial-logging flag:** a day under 50 % of the week's other logged days is offered to Kuba as "incomplete" and becomes missing if confirmed.
 5. **Robust weight update for water spikes** (§6.2).
 6. **Symmetric energy density:** if 7700 kcal/kg is revisited, use the same value for gain and loss; it stays `assumed`.
@@ -530,7 +533,7 @@ with v0 (rule 5).
 - `n-2` Missing data never reads as "0 kcal", "balance" or "at target"; words follow the rounded number; incomplete days stay out or are marked
 - `n-3` Trend over calendar days: gaps filled on a straight line, capped in length, marked, and kept out of confidence. Filling plus factor 0.1 per day reproduces MacroFactor's simple trend, a private test case for `ewma-v1`. If past values may move (decision 12), the TDEE of a day keeps the value it used
 - `n-4` Weekly check-in (decision 11): short steps shown only when needed, then the new targets with one sentence and the reason per change, *accept* or *not this week*; a quiet badge when one is due. After a long gap the targets are held and it says what is missing
-- `n-5` Store the targets, TDEE, weight and goal that were used on a day (`TargetSnapshot`; storage change). Today a changed goal rewrites old days (decision 46)
+- `n-5` *Decided 2026-12-24:* only accepted weekly targets are stored, one record per week (`research/repo-merge.md`). Before: store the targets, TDEE, weight and goal that were used on a day (`TargetSnapshot`; storage change). Today a changed goal rewrites old days (decision 46)
 - `n-6` Body goals with a history (wanted by Kuba, 2026-12-23): target weight, start, rate in % of body weight, end date as a range; *closed* and *reached* are different; the effect on kcal is shown while choosing, next to own averages. Placement: decision 45
 - `n-7` Weight changes over 7, 14, 30 and 90 days, a weekly rate over three weeks, steps per month towards the goal, a 30-day projection as a range; energy from the rate is `assumed`
 - `n-8` A fixed TDEE for illness or travel, shown as `assumed`, and a start date that leaves old, poor data out
@@ -553,7 +556,7 @@ otherwise.
 - `d-8` Amount screen: the day after this entry for energy and protein, the three values of d-5, favourite. Quick add shows the energy summed from the macros
 - `d-9` A food shows its barcode and the date its values were last checked
 - `d-10` Recipes that make N portions, next to weighing (wanted by Kuba, 2026-12-23), with values per portion; create and log in one go
-- `d-11` Vitamins and minerals on their own page with the share of kcal that has data, no targets (agreed 2026-12-23 as a second step). First from USDA (93 to 100 % complete for most, checked 2026-12-23) without the ten US-enriched starter foods; then the German BLS, ideally 4.1, with foods linked by hand to a similar one (decided 2026-12-23, `research/repos/food-data.md`)
+- `d-11` Vitamins and minerals on their own page with the share of kcal that has data, no targets (agreed 2026-12-23 as a second step). Decided 2026-12-24 (`research/repos/food-databases.md`): European values first, from the Danish, Dutch (NEVO) and German (BLS) databases, in that order; which of the three stay is decided later; USDA only for starter foods without a European match, never for selenium, enriched foods in the version without additions. Ten nutrients on top, the rest behind "show all"; no iodine for now. Foods can be linked by hand to a similar one (decided 2026-12-23, `research/repos/food-data.md`)
 - `d-12` "Nothing eaten" as an optional mark, small and out of the way (Kuba, 2026-12-23)
 - `d-13` Later: move, copy or delete several entries; duplicate a food; split a logged recipe into its foods and save a meal as a recipe; enter kcal and get the amount; ingredients text on own foods; own dishes grouped by restaurant; salt from sodium for 14 imported foods
 - `d-14` For the local-model spike (D35): text of up to 500 characters, result reviewed first; a photographed label only on Kuba's own machine, confirmed by hand
@@ -742,7 +745,9 @@ Grouped by when they are needed. The M3d questions were answered on
 11. *Decided 2026-12-24* (`research/repos/energy-and-body-clock.md`): weekly.
     One observation per due week on a fixed check-in weekday, the window frozen
     for that week, and the pre-update prior stored so a refresh inside the week
-    is not a second update. Targets move once a week (`n-4`).
+    is not a second update. Targets move once a week (`n-4`). *Changed the same
+    day* (`research/repo-merge.md`): the harness picks the window (14, 21 or 28 days),
+    and the prior is not stored, because the weeks are replayed from the logs.
 12. Is it OK that past trend values shift slightly when new weigh-ins arrive?
 13. Band around the target weight for maintain mode.
 
@@ -817,14 +822,17 @@ Grouped by when they are needed. The M3d questions were answered on
 42. Do his explosive pulls carry the same load as the lowerings? The linked video may show it.
 43. *Decided 2026-12-24:* a myo-rep match set counts as one hard set, mini sets included; a
     stated convention, not evidence (`research/repos/strength.md`).
-44. *Partly decided 2026-12-23:* `d-2` and then `d-1` are built right after M3g. Open: the
-    order of the rest, and which nutrients come in the second step (`d-11`; proposal in
-    `research/repos/food-data.md`).
+44. *Partly decided 2026-12-23:* `d-2` and then `d-1` are built right after M3g. *Decided
+    2026-12-24:* the sources and nutrients of `d-11`
+    (`research/repos/food-databases.md`). Open: the order of the rest.
 45. Body goals with a history (`n-6`): in M6 or earlier?
 46. *Decided 2026-12-23:* past days keep the goal they had then. M3g stores the goal offset
-    and protein range with a start date (`research/repos/body-and-logging.md`, E2). Whether
-    a `TargetSnapshot` (`n-5`) is still needed is decided in M6.
+    and protein range with a start date (`research/repos/body-and-logging.md`, E2).
+    *Decided 2026-12-24:* no daily `TargetSnapshot` (`n-5`); only accepted weekly targets
+    are stored.
 47. A second MacroFactor export for the food-by-food log, or leave it behind (proposed)?
 48. A test before M3h: switch AutoSleep's mode, export one week again and compare. Does the
     export follow the mode for old nights?
 49. Use *Lights Off* in the evening to get the time to fall asleep (proposed: no)?
+50. *Decided 2026-12-24:* the list of review ideas to drop is accepted, and a goal change
+    counts at once (`research/repo-merge.md`, *Review of steps 6 and 7*).

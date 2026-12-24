@@ -1,7 +1,7 @@
 # Plan: search for open-source projects with similar goals
 
-Date: 2026-12-23. Status: **approved by Kuba; steps 1–4 done 2026-12-23, step 5 done 2026-12-24** (results:
-`docs/research/repo-search.md`; reviews: `docs/research/repos/`; next is step 6), after his
+Date: 2026-12-23. Status: **approved by Kuba; steps 1–4 done 2026-12-23, steps 5 to 7 done 2026-12-24** (results:
+`docs/research/repo-search.md`; reviews: `docs/research/repos/`; merge: `docs/research/repo-merge.md`; next is step 8), after his
 digest (`docs/research/screens/README.md`, PR #77). Research only, no app code.
 
 **Order set by Kuba (2026-12-23):** digest (done) → this search → evidence
@@ -20,8 +20,8 @@ reviewed). Approach: wide and shallow first, then deep on a few projects.
 | 3 | Quick check of each candidate (below) | Comparison tables in `repo-search.md` | Opus, medium | 2026-12-23 |
 | 4 | Kuba picks about 5–8 from the table | Kuba asked for the in-depth review of the proposed picks | — | 2026-12-23 |
 | 5 | In-depth review of the picks, one area per fresh session | One file per area in `docs/research/` | Opus, high | 2026-12-24 |
-| 6 | Merge the results: useful ideas into `feature-matrix.md`; Kuba decides what reaches the roadmap | Updated matrix, open decisions | Opus, medium | |
-| 7 | Evidence run: for each idea Kuba keeps that contains a rule, formula, constant or health claim, find and read the primary study, then write the register entry with its level (D26). Pure interface and data-model ideas skip this step | Register entries; ideas without support are dropped or labelled a convention | Opus, high | |
+| 6 | Merge the results: useful ideas into `feature-matrix.md`; Kuba decides what reaches the roadmap | Updated matrix; contradictions, evidence list and drops in `docs/research/repo-merge.md` | Opus, medium | 2026-12-24 |
+| 7 | Evidence run: for each idea Kuba keeps that contains a rule, formula, constant or health claim, find and read the primary study, then write the register entry with its level (D26). Pure interface and data-model ideas skip this step | Register entries; ideas without support are dropped or labelled a convention. List: `docs/research/repo-merge.md`, *For the evidence run*; outcome: *Result of the evidence run* there. Done for rows 1 to 4 and part B, as Kuba decided; row 4 was read in the review of 2026-12-24 (*Review of steps 6 and 7* there); rows 5 to 12 are read with their milestones | Opus, high | 2026-12-24 |
 | 8 | Put the kept ideas into the milestone plans, M3g first; then build and test commit by commit | Amended plans | Opus, high | |
 
 **Areas:** nutrition; weightlifting; training load; sleep and circadian;
@@ -42,6 +42,7 @@ One session each, Opus, high. The file goes into `docs/research/repos/`.
 | --- | --- | --- | --- | --- |
 | 1 | SparkyFitness; measurements in wger | A1–A4, B4, E2; TDEE only where `repo-search.md` leaves gaps | `body-and-logging.md` | 2026-12-23 |
 | 2 | FoodYou, BLS 4.0 | B1–B3 | `food-data.md` | 2026-12-23 |
+| 2b | National and other free food databases (added by Kuba 2026-12-24): BLS, Denmark, Switzerland, CIQUAL, UK, AFCD, NutriDatabáze, USDA and others found on the way | B5 | `food-databases.md` | 2026-12-24 |
 | 3 | Liftosaur, MyFit set types, wger, OpenExerciseDB | C1–C5 | `strength.md` | 2026-12-24 |
 | 4 | openhealth, FreeReps, Train Libre sleep | A4, D1, D2 | `sleep-and-import.md` | 2026-12-24 |
 | 5 | Train Libre energy and page design, circadian | D3, E1, G2 | `energy-and-body-clock.md` | 2026-12-24 |
@@ -82,6 +83,9 @@ Look first: wger, SparkyFitness, Energize, waistline.
   how is such a value marked? By rule 3 it could be `estimated` at best.
 - B4 Fast logging of several foods, portions and serving names (`d-1`, `d-2`,
   `d-6`, `d-10`).
+- B5 Which free food databases fit `d-11` best for food eaten in Czechia:
+  licence, origin per value, age, gaps, enrichment, iodine and selenium? Does
+  USDA differ enough from Europe for plain foods to leave it out?
 
 Look first: nutritrace, FoodYou, waistline, SparkyFitness, macrotrackr,
 Privacy Friendly Food Tracker, Open Food Facts, OpenNutrition, Foodvisor.

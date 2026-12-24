@@ -87,6 +87,19 @@ Only the label tolerances and the Atwater factors have a source (ec-2012-toleran
 | Current day | intake missing until the day is over or marked complete | Owner decision Q11, an app convention. |
 | Food total over manual value | the food total wins when both exist | App convention (plan §4 rule 4). |
 
+## Conventions: alcohol from energy, vitamins and minerals (M3g, `d-11`)
+
+Added 2026-12-24 by the evidence run. App rules, not findings, level `unknown`
+(`README.md`). No study was looked for. A limit without a number here gets it
+in its milestone plan.
+
+| Waits | Rule | Status |
+| --- | --- | --- |
+| M3g | Alcohol of the imported NutriDatabáze drinks (`g-4`): (kcal − kcal of the known macros) ÷ 7 kcal/g; drinks only | App convention. The factors are those of reg-1169-2011-annex-xiv; that the whole rest is alcohol is an assumption, so `estimated` at most |
+| `d-11` | Vitamins and minerals of a day (F3): shown with the share of the day's kcal that has data, and below a limit as "not enough" | App convention; the limit is not set |
+| `d-11` | A food linked by hand to a similar one (F8): the linked vitamins and minerals are `assumed` | App convention (rule 3; linking decided by Kuba 2026-12-23) |
+| `d-11` | "Below detection" (F10): counts as 0 only when the detection limit is small, otherwise not known; trace is its own state | App convention; "small" is not set |
+
 ## Conventions: body measurements (M3g)
 
 Plan: `docs/plans/2026-12-22-m3g.md` (§4.1). The app's rules are choices, so

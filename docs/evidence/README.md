@@ -5,7 +5,7 @@ Status: adopted as spec decision D26 (2026-12-13).
 Every rule, constant or recommendation in the app that makes a claim about
 physiology or training carries an **evidence level** (AGENTS rule 7). This
 file says how that level is assigned. The source registers next to it
-(`strength.md`, `nutrition.md`, `injury-recovery.md`, `circadian.md`) list the sources;
+(`strength.md`, `nutrition.md`, `injury-recovery.md`, `circadian.md`, `climbing.md`) list the sources;
 `feature-summary.md` gives one line per app feature.
 
 ## Two different things
@@ -42,6 +42,9 @@ raised above what the best source supports.
 - **Every citation is verified** against PubMed, Crossref or arXiv (title,
   authors, journal, year, DOI). The register records how far it was read:
   `abstract` or `full text`. No claim is taken from a summary of a summary.
+  "By extracts" (since 2026-12-24) means that a page reader answered questions
+  about the text and the text itself was not seen: check a number against the
+  paper before it becomes a constant in code.
 - **Books** live in the private library repo
   (`Dewar57/personal-optimiser-library`). This public repo cites them by
   author, year, title, edition and page, and never copies more than a
