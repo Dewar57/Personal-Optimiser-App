@@ -24,16 +24,24 @@ constants from other people's code are leads, not evidence (D26).
    7,140 foods, 138 components, free since December 2025, and every value says
    where it comes from (analysed, calculated, literature …). Two projects
    that use it state CC BY 4.0; the licence text itself still has to be read.
-4. **Training data: OpenExerciseDB is better than the lists we had.** It is a
-   fork of the wger data with 868 exercises and a muscle tree that separates
-   wrist flexors and extensors, as D29 does. CC BY-SA 4.0.
+4. **Training data: no list is good enough for the muscle mapping.** OpenExerciseDB
+   looked best (1,018 exercises, wrist flexors and extensors apart, CC BY-SA 4.0),
+   but language models assigned all its muscles and nobody is named as reviewer
+   (corrected 2026-12-24, `repos/strength.md`). It helps as a checklist of names.
 5. **Sleep rules exist as open code:** Train Libre joins the parts of a split
-   night and computes a sleep regularity index. That is our problem with
-   the 78 split nights (`h-1`).
+   night, FreeReps chooses one source per night. That is our problem with
+   the 78 split nights (`h-1`), but neither solves it fully. Train Libre does
+   **not** compute a sleep regularity index: the function is there and unused
+   (corrected 2026-12-24, `repos/sleep-and-import.md`).
 6. **No open climbing logbook is worth copying.** Grade tables are (sandbag,
    MIT). The logbook stays our own design, from the Redpoint notes.
-7. **No project shows a backtest of its TDEE.** Our plan for M6 (backtest
-   first) would go further than any of them.
+7. **One project does backtest its TDEE** (corrected 2026-12-24,
+   `repos/energy-and-body-clock.md`): Train Libre simulates a world with a known
+   true maintenance and weight and scores its estimate week by week in its test
+   suite. What no project does is backtest against real data, score a prediction
+   of the coming weeks, or check whether the range it shows covers the truth as
+   often as it claims. Our M6 plan is stricter only on those three points; the
+   harness itself is worth copying.
 
 ## Licences: what we may do
 
@@ -56,9 +64,9 @@ Data has its own licence, separate from the code (table *Open data*).
 
 | Project | Licence | Last commit | Stack | What it has that we lack | Conflicts | Depth |
 | --- | --- | --- | --- | --- | --- | --- |
-| [Train Libre](https://github.com/rfivesix/train-libre) | GPL-3.0 | 2026-12-21 | Flutter, offline first | Weekly Kalman filter for TDEE with a range, history of its own noise, and a "prediction only" week when data is missing; joined split nights, sleep regularity; progression rules in plain words; supplement stack with weekdays; every method documented with its limits | Sleep score, recovery model, 7700 kcal/kg fixed | C |
+| [Train Libre](https://github.com/rfivesix/train-libre) | GPL-3.0 | 2026-12-21 | Flutter, offline first | Weekly Kalman filter for TDEE with a range, history of its own noise, and a "prediction only" week when data is missing; joined split nights, spread of mid-sleep (not a regularity index); progression rules in plain words; supplement stack with weekdays; every method documented with its limits | Sleep score, recovery model, 7700 kcal/kg fixed | C |
 | [SparkyFitness](https://github.com/CodeWithCJ/SparkyFitness) | non-commercial | 2026-12-23 | TypeScript, PostgreSQL | TDEE with the states *learning, adaptive, held, fading, fallback*; day marks *complete*, *none* and *partial* per food, drinks, medication and supplements; caffeine curve and "last coffee" time; plate inventory; double progression | Scores, blood alcohol, cycle module, AI | C |
-| [FreeReps](https://github.com/meltforce/freereps) | MIT | 2026-12-22 | Go server, iOS app | Apple Health, Hevy and Alpha Progression in one store; source priority against duplicates; correlations with a time lag; usual-range band | Oura scores shown | R |
+| [FreeReps](https://github.com/meltforce/freereps) | MIT | 2026-12-22 | Go server, iOS app | Apple Health, Hevy and Alpha Progression in one store; source priority against duplicates, one source per night; a public log of its import mistakes; free iOS app with a Shortcuts action; correlations with a time lag; usual-range band | Oura scores shown; needs PostgreSQL with TimescaleDB | C |
 
 ### Food and nutrition (B)
 
@@ -90,8 +98,8 @@ Data has its own licence, separate from the code (table *Open data*).
 
 | Project | Licence | Last commit | What to look at | Depth |
 | --- | --- | --- | --- | --- |
-| [circadian](https://github.com/Arcascope/circadian) | MIT | 2025-09-12 | Published body-clock models (Forger 1999, Hannay 2019, Jewett 1999), a sleep model, phase tools and sample data. In Python: usable to make test data for M4, as was done for the TDEE | R |
-| [openhealth](https://github.com/jonnonz1/openhealth) | MIT | 2026-07-10 | Apple Health export read in the browser as a stream, in TypeScript (D1). Uses the package `saxes`, a new dependency (rule 10) | R |
+| [circadian](https://github.com/Arcascope/circadian) | MIT | 2025-09-12 | Published body-clock models (Forger 1999, Hannay 2019, Jewett 1999, St Hilaire 2007, Skeldon 2023), an unfinished sleep model, phase and circular-time tools. **Corrected 2026-12-24** (`repos/energy-and-body-clock.md`): every model needs lux per timestep, which D20 rules out for us; its sample data cannot serve as fixtures (all-zero wake column, dates stripped, a person's actigraphy); and it has no caffeine model. The circular-time helpers are the reusable part | C |
+| [openhealth](https://github.com/jonnonz1/openhealth) | MIT | 2026-07-10 | Apple Health export read in the browser as a stream, in TypeScript (D1). Uses the packages `saxes` and `fflate`; we need neither (measured, `repos/sleep-and-import.md`). It cuts nights at 06:00 and reads clock times with the wrong offset: do not copy its rules | C |
 | [medTimer](https://github.com/Futsch1/medTimer) | MIT | 2026-12-22 | Dose events have states such as *taken* and *skipped* (`g-3`) | C |
 | [openScale](https://github.com/oliexdev/openScale) | GPL-3.0 | 2026-12-23 | Body metrics and Bluetooth scales, for when Kuba buys one | R |
 | [apple-health-ingester](https://github.com/irvinlim/apple-health-ingester) | MIT | 2026-10-18 | Receives data from the paid part of the *Health Auto Export* app: a fallback if the Shortcuts spike fails | R |
@@ -136,7 +144,7 @@ not reachable on GitHub).
 | [AUSNUT 2023](https://www.foodstandards.gov.au/science-data/food-nutrient-databases/ausnut), Australia | CC BY 4.0 (website) | 3,741 foods, 58 nutrients | Cross-check at most: half are recipes, no gaps shown |
 | [OpenNutrition](https://www.opennutrition.app/about) 2025.1 | ODbL | 326,759 foods, 96 % packaged US products | **Use its references, not its numbers:** 64 % of the everyday foods name their databases, but a model mixes them and fills gaps |
 | USDA FDC, Open Food Facts, NutriDatabáze | — | — | Already in the app |
-| [OpenExerciseDB](https://github.com/rfivesix/OpenExerciseDB) | CC BY-SA 4.0 | 868 exercises, 51 muscle values in use | **Best candidate for `e-23` and the muscle mapping.** Share-alike: our changed copy of the list stays CC BY-SA. Who assigned the muscles, and how, is to be checked |
+| [OpenExerciseDB](https://github.com/rfivesix/OpenExerciseDB) | CC BY-SA 4.0 | 1,018 active exercises, 59 muscle values in use | **Not for the muscle mapping:** assigned by language models, not reviewed (`repos/strength.md`, C4). A checklist of names for `e-23`. Share-alike |
 | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) | Text public domain; **pictures unclear** | 897 exercises, 17 muscles | Names and instructions only. 25 forearm exercises, but one value for the whole forearm |
 | [exercemus](https://github.com/exercemus/exercises), [exercises.json](https://github.com/wrkout/exercises.json) | Mixed; public domain | 872; not counted | Older relatives of the two above |
 | [OpenSupplementDB](https://github.com/rfivesix/OpenSupplementDB) | CC BY 4.0 | 40 substances | **Leave out:** text written by AI and not reviewed; efficacy claims are out of scope (D16) |
@@ -159,7 +167,8 @@ From the data models read so far; to be confirmed in step 5.
   plan. The blood-alcohol curve is not for us.
 - **A4 Inbox.** Use an outside id per source against duplicates (wger); file
   a night under the day it ends (FreeReps, as in D34); keep all sources and
-  choose one by priority when reading (FreeReps).
+  choose one by priority when reading (FreeReps). Answered in
+  `repos/body-and-logging.md` and `repos/sleep-and-import.md`.
 
 ## How the open trackers estimate TDEE (E1, read in the code 2026-12-23)
 
@@ -172,14 +181,16 @@ projects' own choices, not evidence (D26).
 | macrotrackr, `shared/expenditure.ts` | 21 days | EWMA 0.1 per day, first against last | 7700 | 14 complete days, 3 weigh-ins, 14-day span | day skipped; says what is missing |
 | NutriTrace, `server/lib/adaptive-tdee.js` | 35 days | linear fit | 7700 | 21 days with intake and weight | weight interpolated, days without food skipped |
 | SparkyFitness, `utils/adaptiveTdeeStability.ts` | 28 days, then a 28-day mean | linear fit; intake weighted to match it | 6000 | 14 food days, 2 weigh-ins 14 days apart | held 14 days, then fades to a formula in 7; capped at ±500 kcal from the formula |
-| Train Libre, `documentation/features/bayesian_tdee_estimator.md` | 14 days, weekly | EWMA 0.35, then linear fit | 7700 | a weight trend and one food day | Kalman filter: prediction only, the range (±1 SD) grows |
+| Train Libre, `documentation/features/bayesian_tdee_estimator.md` | 14 calendar days, ending the day before the check-in weekday, once a week | EWMA 0.35, then a line over the real day offsets | 7700 | a weight trend and one day with a positive intake | Kalman filter: prediction only, the range (±1 posterior SD) grows. Days marked incomplete in the diary are left out before the average (read in the code 2026-12-24, `repos/energy-and-body-clock.md`) |
 
 - OpenNutriTracker, wger and waistline use a formula only.
 - NutriTrace fits over the index of the valid days, not the calendar, so gaps
   seem to make the weight change look faster. Compare spec §6.5.
 - SparkyFitness gives a reason for 6000 (water and glycogen in short windows).
   A question for the evidence run; do not adopt it before that.
-- No backtest was found in these four.
+- No backtest was found in these four at this depth. **Corrected 2026-12-24:**
+  Train Libre has one in its tests, against a simulated truth
+  (`repos/energy-and-body-clock.md`).
 - Idea for `ewma-v1`: linear fit over 21–28 calendar days, no imputed intake, a
   range that grows without data, and a visible "held" state; backtest against
   the current method.
