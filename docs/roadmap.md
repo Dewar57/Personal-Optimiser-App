@@ -77,12 +77,16 @@ commits of its §10, PRs #45 to #73; demo note
 Next (order set by Kuba, 2026-12-23): the search of similar open-source
 projects (done), then an evidence run on the ideas that matter (done
 2026-12-24 for M3g, M3e and M3f; result in `docs/research/repo-merge.md`),
-then the kept ideas go into the milestone plans, M3g first (step 8 of
-`docs/plans/2026-12-23-repo-search.md`), then building.
+then the kept ideas go into the milestone plans (step 8 of
+`docs/plans/2026-12-23-repo-search.md`; done for M3g part 1 on 2026-12-24), then
+building.
 
 The first milestone built after that is M3g, the log refit (D33, below), by
-its plan `docs/plans/2026-12-22-m3g.md`. Kuba's iPhone
-checks of M3d and the Shortcuts spike (plan §6) can run during the search. The register rows (commit 2) are done.
+its plan `docs/plans/2026-12-22-m3g.md`, in two parts. **Now:** Kuba's iPhone
+checks of M3d; what they find is fixed first (Kuba, 2026-12-24). **Then** part 1,
+from commit 3 on; its register rows (commit 2) are done. After it the faster food
+logging (`d-2`, `d-1`), then part 2 (the inbox), then M3p. The Shortcuts spike
+(plan §6) can run at any time before part 2.
 
 Feedback from daily use (2026-12-21, `docs/plans/2026-12-21-owner-feedback.md`,
 spec D33): the Log tab keeps only what Kuba measures himself; training,
@@ -102,7 +106,9 @@ milestones below; a local model is spiked after M3d.
 | --- | --- | --- | --- |
 | 1 | M3s (D28) | Self-hosted sync on Kuba's Pi | L |
 | 2 | M3d (D32) | Food log | L |
-| 3 | M3g (D33) | Log refit: Shortcuts spike, derived training day, body measurements, drinks, supplement log, Trenda import removed | L |
+| 3 | M3g part 1 (D33) | Log refit: derived training day, dated goals, body measurements, drinks, supplement log, Trenda import removed | L |
+| 3a | Food follow-ups `d-2`, `d-1` | "+" on recent foods, then several foods at once | S |
+| 3b | M3g part 2 (D33) | Shortcuts inbox: sleep and watch quick logs; only if the spike passes | M |
 | 4 | M3p (D35) | Notifications: Web Push from the Pi to the iPhone and the watch | M |
 | 5 | M3h (D34) | History import: AutoSleep CSV, then the Apple Health export as daily aggregates; timeline notes | L |
 | 6 | M3e (D29) | Logger additions: holds, body weight as load, plate and warm-up calculators, body map | M |
@@ -181,7 +187,9 @@ Spec: D25, D31, D32, §7 M3d. Kuba's answers are in the plan's §11. Research in
 
 From Kuba's feedback after a few days of use; details and answers in
 `docs/plans/2026-12-21-owner-feedback.md` (§9 decisions, §10 commits). Plan
-with Kuba's answers: `docs/plans/2026-12-22-m3g.md`. In short:
+with Kuba's answers: `docs/plans/2026-12-22-m3g.md`, amended 2026-12-24. **Part
+1** is items 3 to 6 and 8 plus dated goals and the data state; **part 2** is items
+1 and 2. In short:
 
 1. Shortcuts spike on Kuba's iPhone: sleep (AutoSleep) posted to an inbox on
    the Pi. It also checks weight, Time in Daylight, workouts, and a quick log
@@ -211,15 +219,15 @@ tables are still empty.
 
 - `g-1` AutoSleep's *Time Asleep* action gives `Start`, `Until` and `Sleep` as display text: no time zone, decimal comma, AM/PM. The Shortcut turns the times into ISO dates with the zone before sending; the parser takes comma and point and rejects what it does not know. The four sleep-bank values are not sent (rule 6). `SleepNight` needs a `sessions` field from the start, `null` when the source does not say
 - `g-2` Show how fresh the inbox is: "last night received today at 07:10", or since when nothing came
-- `g-3` Supplement log: *taken*, *skipped* and *not logged* are three different states
-- `g-4` Alcohol: a field in quick add, and grams for the 12 imported NutriDatabáze alcoholic drinks, derived from the energy the macros do not explain (÷ 7 kcal/g). Derived, so `estimated` at most, and for drinks only
+- `g-3` *(part 1, commit 11a)* Supplement log: *taken*, *skipped* and *not logged* are three different states
+- `g-4` *(approved 2026-12-24, part 1, commit 10a: a button per food, not automatic)* Alcohol: a field in quick add, and grams for the 12 imported NutriDatabáze alcoholic drinks, derived from the energy the macros do not explain (÷ 7 kcal/g). Derived, so `estimated` at most, and for drinks only
 - `g-5` Watch quick-log menu: three or four large rows, each with one line of text and one of detail
-- `g-7` **Split in two** (Kuba, 2026-12-24, `research/repo-merge.md`): first commits 3–11 with the dated goals and the data state; then the inbox, commits 12–15, after the spike
+- `g-7` **Split in two** (Kuba, 2026-12-24, `research/repo-merge.md`): first commits 3–11 with the dated goals and the data state; then the inbox, commits 12–15, after the spike. Commit 16 (tap budget, demo note) closes part 1
 - `g-6` *Changed 2026-12-24:* only the data state and the limits stay in M3g; the "how is this computed" sheet moves to M5 as a short text next to each engine, not the file from `docs/` (`research/repo-merge.md`). **Three shared pieces, built with the measurements page** (Kuba, 2026-12-24, from `research/repos/energy-and-body-clock.md`): a "how is this computed" sheet whose technical half loads the matching file in `docs/` so the maths on screen cannot drift from the register (`t-8`); the state of a metric's data as a type — loading, empty, not enough yet, error, ready — with one place that renders each (`t-3`); and every sufficiency threshold in one object that returns the reason, so no screen invents its own. The "not enough yet" text names what is missing and how many days are left, which Train Libre's does not
 
 ## M3p — Notifications (D35, decided 2026-12-21)
 
-Right after M3g, with its own plan first (gap-ideas plan §2 and §W.2). Web
+After M3g part 2 (or after `d-1` if the spike fails; Kuba, 2026-12-24), with its own plan first (gap-ideas plan §2 and §W.2). Web
 Push to the app on the Home Screen (iOS 16.4 or later); notifications also
 reach the paired watch. Every use is off by default and switched on one by
 one.
@@ -549,7 +557,7 @@ with v0 (rule 5).
 - `n-11` Suspicious days listed once a week for confirmation (item 4)
 - `n-12` (Kuba, 2026-12-25) An option for who sets the targets: the app, the app and Kuba together, or Kuba alone. The weekly check-in (`n-4`) has to follow it; details in the M6 plan
 
-## Food follow-ups (`d-2` and `d-1` right after M3g; the rest open **[decision 44]**)
+## Food follow-ups (`d-2` and `d-1` right after M3g part 1; the rest open **[decision 44]**)
 
 Small steps after M3d, from the screens digest (2026-12-23). Proposed unless a line says
 otherwise.
@@ -835,12 +843,12 @@ Grouped by when they are needed. The M3d questions were answered on
 42. Do his explosive pulls carry the same load as the lowerings? The linked video may show it.
 43. *Decided 2026-12-24:* a myo-rep match set counts as one hard set, mini sets included; a
     stated convention, not evidence (`research/repos/strength.md`).
-44. *Partly decided 2026-12-23:* `d-2` and then `d-1` are built right after M3g. *Decided
+44. *Partly decided 2026-12-23:* `d-2` and then `d-1` are built right after M3g (*2026-12-24:* after its part 1, before part 2). *Decided
     2026-12-24:* the sources and nutrients of `d-11`
     (`research/repos/food-databases.md`). Open: the order of the rest.
 45. Body goals with a history (`n-6`): in M6 or earlier?
 46. *Decided 2026-12-23:* past days keep the goal they had then. M3g stores the goal offset
-    and protein range with a start date (`research/repos/body-and-logging.md`, E2).
+    and protein range with a start date (`research/repos/body-and-logging.md`, E2; plan §4.5, commit 6a).
     *Decided 2026-12-24:* no daily `TargetSnapshot` (`n-5`); only accepted weekly targets
     are stored.
 47. A second MacroFactor export for the food-by-food log, or leave it behind (proposed)?

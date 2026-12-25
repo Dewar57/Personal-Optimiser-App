@@ -62,7 +62,7 @@ they hold for every metric. Codes: `docs/research/feature-matrix.md`.
 
 | Waits | Rule | Status |
 | --- | --- | --- |
-| M3g | "Enough data?" (E19, `g-6`): every limit for "not enough yet" sits in one object that also returns the reason: what is missing and how many days are left | App convention. Each limit gets its number and its own line when its metric is built; none is set here |
+| M3g | "Enough data?" (E19, `g-6`): every limit for "not enough yet" sits in one object that also returns the reason: what is missing and how many days are left | App convention. Each limit gets its number and its own line when its metric is planned; none is set here. The first ones (TDEE, tape) are in `nutrition.md` |
 | M3h | Steps and distance from iPhone and watch (H13, `h-10`): per hour the source with more, then the hours are added | App convention (Kuba, 2026-12-24), to be checked against the Health app's daily total on about ten days |
 | M3p | Silent inbox (H18): an alert after a number of hours without new data | App convention. The number of hours is set in the M3p plan |
 
