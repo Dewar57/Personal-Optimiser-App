@@ -220,6 +220,8 @@ tables are still empty.
 - `g-1` AutoSleep's *Time Asleep* action gives `Start`, `Until` and `Sleep` as display text: no time zone, decimal comma, AM/PM. The Shortcut turns the times into ISO dates with the zone before sending; the parser takes comma and point and rejects what it does not know. The four sleep-bank values are not sent (rule 6). `SleepNight` needs a `sessions` field from the start, `null` when the source does not say
 - `g-2` Show how fresh the inbox is: "last night received today at 07:10", or since when nothing came
 - `g-3` *(part 1, commit 11a)* Supplement log: *taken*, *skipped* and *not logged* are three different states
+- `g-8` *(Kuba, 2026-12-25, D36, part 1, commit 9)* Generic **caffeine** drinks beside the alcoholic ones: espresso, filter coffee, black tea, energy drink and cola from the EFSA serving figures, plus yerba mate by the gram of dry leaf (`caffeineMgPerG`, a filling spread over the session). Green tea and matcha are not seeded, for want of a source. Register: `nutrition.md`, *Conventions: caffeine drinks* and *Conventions: yerba mate*
+- `g-9` *(Kuba, 2026-12-25, D36, part 1, commit 11)* A supplement may carry ingredient doses, L-theanine first, so single substances can replace a combined pill such as Madmonq. The dose and its time are logged and shown; nothing about it changes the caffeine curve or the bedtime copy (`circadian.md`). The copy carries its evidence level as the creatine note does
 - `g-4` *(approved 2026-12-24, part 1, commit 10a: a button per food, not automatic)* Alcohol: a field in quick add, and grams for the 12 imported NutriDatabáze alcoholic drinks, derived from the energy the macros do not explain (÷ 7 kcal/g). Derived, so `estimated` at most, and for drinks only
 - `g-5` Watch quick-log menu: three or four large rows, each with one line of text and one of detail
 - `g-7` **Split in two** (Kuba, 2026-12-24, `research/repo-merge.md`): first commits 3–11 with the dated goals and the data state; then the inbox, commits 12–15, after the spike. Commit 16 (tap budget, demo note) closes part 1
@@ -526,6 +528,7 @@ As in the spec. Research inputs:
 
 **From the screens digest (2026-12-23, proposed unless a line says otherwise):**
 
+- `c-4` *(D36)* The caffeine timeline names the source of every dose (drink, supplement, mate filling) with its quality, and draws a theanine dose as its own mark next to the curve, never inside it. A mate filling is spread evenly over the session, which the chart says; the measured shape is front-loaded
 - `c-1` Preview a setting on Kuba's own last evening, for example caffeine left at a half-life of 3, 5 and 7 hours, with the one in use framed
 - `c-2` The few inputs of the engine asked one per card
 - `c-3` A bedtime from the usual wake time minus the chosen sleep need, both `assumed`, starting from real recent bedtimes; the latest bedtime for 7 hours; "in 7 h 20 min" under a chosen time
@@ -835,6 +838,7 @@ advice, content we may not copy, or defaults that our registers contradict, and 
 | Sync (2026-12-19) | Own PocketBase server on the Pi over Tailscale; M3s before M3d | spec D28, `plans/2026-12-19-m3s-sync.md` |
 | Food log (2026-12-19) | Times and meals; complete unless marked; Czech names with optional English; snapshots; USDA starter set, NutriDatabáze local import, Open Food Facts barcode lookup with product facts; `zxing-wasm` approved | spec D32, `plans/2026-12-18-m3d.md` §11 |
 | Logger, from Ben Galper's programs (2026-12-19) | Multi-week programs in M3e; forearms split into flexors and extensors | spec D29 (amended) |
+| Caffeine sources and supplement ingredients (2026-12-25) | Generic caffeine drinks from the EFSA servings; yerba mate per gram of dry leaf, a filling spread over the session; supplement ingredient doses (L-theanine) shown beside the caffeine curve and never inside it | spec D36, `evidence/nutrition.md`, `evidence/circadian.md` |
 | Log refit (2026-12-21) | Log keeps self-measured values; training day derived from Train with an override; sleep and weight via a Shortcuts inbox (spike); caffeine and alcohol from foods; drinks, not units; measurement sites; supplement log; Trenda import removed; new milestone M3g | spec D33, `plans/2026-12-21-owner-feedback.md` |
 | History import and training areas (2026-12-21) | AutoSleep CSV and Apple Health history before M4 (M3h); AutoSleep values kept as listed; climbing logbook everywhere; running milestone M3r after M3f | spec D34, `research/apps/autosleep.md` |
 | Recipe import strategy (2026-12-19) | Paste first, then links fetched by the Pi; Cook4Me only as manual-mode steps | `research/recipe-import.md` |

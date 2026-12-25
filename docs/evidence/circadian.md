@@ -1,8 +1,8 @@
 # Evidence register: circadian and caffeine timing
 
 Sources for the circadian engine (M4: chronotype, DLMO window, alignment),
-the caffeine model (§5.3), the light and sleep inputs (D20) and D17's
-caffeine copy. Levels follow `README.md`. Citations were verified on
+the caffeine model (§5.3), the light and sleep inputs (D20), D17's
+caffeine copy and the caffeine sources of D36. Levels follow `README.md`. Citations were verified on
 2026-12-16 against PubMed; the watch-sleep batch on 2026-12-24 on the articles'
 own PMC pages. "Read" says how far each one was read; unless stated, the
 abstract.
@@ -25,6 +25,8 @@ and its uncertainty (D21): short literature pass before M4".
 | Morning outdoor light | Minutes outdoors in the morning as an input; copy may say that light after the body-clock low point shifts the clock earlier and that more daylight goes with earlier sleep timing | moderate (direction of the light response); low (the size of any personal shift) | khalsa-2003, roenneberg-2003 |
 | Caffeine half-life | Default 5 h is an `assumed` constant, shown as a range. Copy may say that clearance varies widely between people, that smoking speeds it up and oral contraceptives slow it down | moderate (that variation is large and these two factors matter); unknown (the 5 h value itself) | nehlig-2018, grzegorzewski-2021 |
 | Caffeine and sleep (D17) | Keep the residual curve rather than one fixed cutoff, and add the measured guidance: about 107 mg (a cup of coffee) at least ~9 h before bed and about 220 mg (a pre-workout serving) at least ~13 h before bed to avoid losing sleep time; 400 mg still disturbed sleep when taken 6 h before bed | moderate | gardiner-2023, drake-2013 |
+| Caffeine sources (D36) | Every caffeine dose the model gets carries its own quality: a drink seeded from EFSA's serving figures is `assumed`, a label value `measured`, a mate filling `assumed` and spread over the session. The timeline says where each dose came from | low (the serving figures); see `nutrition.md` | efsa-2015-caffeine, fragale-2026 |
+| L-theanine with caffeine (D36) | A theanine dose is drawn on the caffeine timeline as its own mark and changes nothing: not the curve, not the residual, not the bedtime copy. Copy may say that one small trial found less night-time waking when theanine was taken with caffeine, that sleep onset was unchanged, and that no study was found on caffeine clearance or on a “crash” | low (the sleep trial); unknown (clearance, crash) | baba-2021, haskell-2008 |
 | Caffeine dose notes (D17) | 400 mg/day and 200 mg single-dose references; a note when one dose exceeds 200 mg; the ~100 mg near-bedtime finding | see `nutrition.md` | efsa-2015-caffeine, guest-2021 |
 
 ## Watch sleep: wording for M3g commit 14
