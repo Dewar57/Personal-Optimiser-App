@@ -195,7 +195,7 @@ Added from the old note, checked in the pictures:
 
 - **One chart layout for every metric: adopt as one component** (weight, intake, TDEE, sleep). Confirmed: Macros (5249) and Scale Weight (5264) share the same page.
 - **Source icon and edit button on every entry: adopt**, as it makes our `source` and `quality` visible. Confirmed in 5264.
-- **Food icons: skip**, cost without much use. Icons are in 5268, 5276 and 5277; many foods only get the general cutlery icon anyway.
+- **Food icons: skip**, cost without much use. Icons are in 5268, 5276 and 5277; many foods only get the general cutlery icon anyway. **Back 2026-12-25 (Kuba): `d-25`.**
 
 From the old note, not confirmed here:
 

@@ -84,8 +84,8 @@ building.
 The first milestone built after that is M3g, the log refit (D33, below), by
 its plan `docs/plans/2026-12-22-m3g.md`, in two parts. **Now:** Kuba's iPhone
 checks of M3d; what they find is fixed first (Kuba, 2026-12-24). **Then** part 1,
-from commit 3 on; its register rows (commit 2) are done. After it the faster food
-logging (`d-2`, `d-1`), then part 2 (the inbox), then M3p. The Shortcuts spike
+from commit 3 on; its register rows (commit 2) are done; the sync fixes `y-1` to `y-3` come before commit 6. After it the faster food
+logging (`d-2`, then the small steps `d-17` to `d-20`), then part 2 (the inbox), then M3p. The Shortcuts spike
 (plan §6) can run at any time before part 2.
 
 Feedback from daily use (2026-12-21, `docs/plans/2026-12-21-owner-feedback.md`,
@@ -107,21 +107,26 @@ milestones below; a local model is spiked after M3d.
 | 1 | M3s (D28) | Self-hosted sync on Kuba's Pi | L |
 | 2 | M3d (D32) | Food log | L |
 | 3 | M3g part 1 (D33) | Log refit: derived training day, dated goals, body measurements, drinks, supplement log, Trenda import removed | L |
-| 3a | Food follow-ups `d-2`, `d-1` | "+" on recent foods, then several foods at once | S |
+| any time | Small fix `e-34` | The logger stops copying last time's RIR; best before many more workouts are logged | XS |
+| before M3g commit 6 | Small fix `y-1` to `y-3` | Sync: open forms no longer overwrite a synced change, "needs a newer app" stays visible, the server waits for the right time | S |
+| 3a | Food follow-ups `d-2`, `d-17` to `d-20` | "+" on recent foods, then small steps without storage | S |
+| 3a | Sync check `y-4` | Weekly comparison with the server, repairs missing records; after M3g part 1 | S |
 | 3b | M3g part 2 (D33) | Shortcuts inbox: sleep and watch quick logs; only if the spike passes | M |
 | 4 | M3p (D35) | Notifications: Web Push from the Pi to the iPhone and the watch | M |
 | 5 | M3h (D34) | History import: AutoSleep CSV, then the Apple Health export as daily aggregates; timeline notes | L |
-| 6 | M3e (D29) | Logger additions: holds, body weight as load, plate and warm-up calculators, body map | M |
-| 7 | M3f (D30) | Climbing: sessions, logbook, progress views, pain log, benchmark tests | L |
+| 6 | M3e part 1 (D29) | Logger additions: one storage step with the updated Hevy importer, programs, set rows, holds, body weight as load | L |
+| 6a | M3f part 1 (D30) | Climbing logbook: sessions for climbing and other sports, venues, scales, climbs, routes, simple list | M |
+| 6b | M3e part 2 (D29) | Plate and warm-up calculators, existing loads per exercise, body map, exercise pages | M |
+| 7 | M3f part 2 (D30) | Climbing: literature pass, progress views, route page, pain log, benchmark tests, warm-up list | L |
 | 8 | M3r (D34) | Running: literature pass, runs from Apple Health, pace and distance trends, VO2max and progression suggestions with evidence levels, drills | L |
 | 9 | M4 | Circadian engine | L |
 | 10 | M5 | Timeline and Today view, weekly review | L |
 | 11 | M6 | Energy v1 | L |
 | 12 | M7 | Live use (3–4 weeks) | — |
 | 13 | 1.1 | Strength planning and analytics, Apple Health import, recovery view, … | XL |
-| 14 | 1.2 | Meal planner and grocery list | L |
+| 14 | 1.2 part 1 | Recipes: steps, portions, import by paste and link, cook mode. May move forward any time after the storage step of `d-5` and `d-6` | L |
+| 14a | 1.2 part 2 | Week plan by hand and shopping list; a generator only if missed | L |
 | Spike | Local model (D35) | Food text to entries on Kuba's desktop, after M3d | S |
-| — | Recipe import | Paste, then link import through the Pi server; strategy agreed 2026-12-19, placement open **[decision]** | M |
 | — | Body measurements and goals | Tape measurements per site go into M3g (D33); goals with a direction and a start value and time to goal as a date range: placement open **[decision]** | M |
 | — | Occasional measurements | Lab values (with time of day, fasted or not, lab, unit and its own range; HbA1c in mmol/mol: `b-38`), blood pressure, VO2max test (D35); own small commit group after M3h | M |
 | — | Analysis export | One table per day with a data dictionary (D35); any time | S |
@@ -132,8 +137,8 @@ milestones below; a local model is spiked after M3d.
 Order set by Kuba: M3s first (sync plan `docs/plans/2026-12-19-m3s-sync.md`,
 "before M3d"), then M3d (plan `docs/plans/2026-12-18-m3d.md`, approved
 2026-12-19), then M3g (D33, 2026-12-21), M3p (D35) and M3h (D34), with M3r after
-M3f. The order of M3e and M3f is still open
-**[decision]**.
+M3f. *Decided 2026-12-25:* M3f is split, and its part 1 (the logbook) comes right after
+M3e part 1 (`research/repos/climbing-sessions.md`).
 
 ## M3s — Self-hosted sync (D28, done 2026-12-20)
 
@@ -156,6 +161,17 @@ backups and restore drill are set up and sync runs with real data (see
 Deferred: field-level merge. Record-level last-write-wins was chosen on
 purpose (sync plan Q2), and the losing side is kept, not dropped. Revisit if
 conflicts show up in daily use (review-fixes plan §7).
+
+**Follow-ups from the sync review (decided by Kuba 2026-12-25, `research/repos/sync.md`).** The
+design holds. The gaps were found by testing our own code.
+
+- `y-1` **Small fix, before M3g commit 6.** A form that was open while the same record changed on another device asks at *Save*: save mine (the other version goes to the conflict list) or take the other one. Routines, workouts, exercises, settings, food entries; the new forms of M3g from the start. The workout form is filled when *Edit* is tapped, not when the page opens. Text typed in the Log form survives a sync. Foods and recipes refuse to save today; the same two buttons there are a detail for the plan. Look also at what an open form does when the app updates itself
+- `y-2` With `y-1`: while records are skipped, "3 records need a newer app" with *Reload* stays, and the mark never says *synced*. A change that waits for the same reason says so
+- `y-3` With `y-1`: the server on the Pi starts only when its clock is right. Kuba installs the changed service file once
+- `y-4` After M3g part 1: once a week the app compares ids and time stamps with the server and repairs both sides. Also covers a restored server where "Send everything again" was not pressed
+- `y-5` Open conflicts go into the JSON backup, with version 5 (M3g commit 6)
+- `y-6` Old food entries for `d-5` and `d-6` are filled after a sync, as recipes are recomputed, not in the storage migration. A fill never counts as an edit and never makes a conflict
+- `y-7` First commit of M3e part 1: an old record is brought up to date before it is checked. One chain of steps for the database, a backup and sync; `schemaVersion` goes up when a shape changes; finished steps are never edited. Test: one made-up old database, updated in place, restored and received by sync, gives the same records
 
 ## M3d — Food log (D32, done 2026-12-22)
 
@@ -221,13 +237,15 @@ tables are still empty.
 - `g-2` Show how fresh the inbox is: "last night received today at 07:10", or since when nothing came
 - `g-3` *(part 1, commit 11a)* Supplement log: *taken*, *skipped* and *not logged* are three different states
 - `g-4` *(approved 2026-12-24, part 1, commit 10a: a button per food, not automatic)* Alcohol: a field in quick add, and grams for the 12 imported NutriDatabáze alcoholic drinks, derived from the energy the macros do not explain (÷ 7 kcal/g). Derived, so `estimated` at most, and for drinks only
+- `g-8` *(decided 2026-12-25, part 1, commit 11a; `research/repos/supplements-and-caffeine.md`)* One dose is logged once, as a food **or** as a supplement, never both: a convention line in the register and one sentence in the supplement library, so the same caffeine cannot reach the M4 model twice. Train Libre links the two records and still has to warn in words
+- `g-9` *(decided 2026-12-25, part 1, commit 11a)* Say when the typed dose multiplies the usual dose ("2 × the label amount"), under the caffeine figure: the tablet-versus-serving mix-up
 - `g-5` Watch quick-log menu: three or four large rows, each with one line of text and one of detail
 - `g-7` **Split in two** (Kuba, 2026-12-24, `research/repo-merge.md`): first commits 3–11 with the dated goals and the data state; then the inbox, commits 12–15, after the spike. Commit 16 (tap budget, demo note) closes part 1
 - `g-6` *Changed 2026-12-24:* only the data state and the limits stay in M3g; the "how is this computed" sheet moves to M5 as a short text next to each engine, not the file from `docs/` (`research/repo-merge.md`). **Three shared pieces, built with the measurements page** (Kuba, 2026-12-24, from `research/repos/energy-and-body-clock.md`): a "how is this computed" sheet whose technical half loads the matching file in `docs/` so the maths on screen cannot drift from the register (`t-8`); the state of a metric's data as a type — loading, empty, not enough yet, error, ready — with one place that renders each (`t-3`); and every sufficiency threshold in one object that returns the reason, so no screen invents its own. The "not enough yet" text names what is missing and how many days are left, which Train Libre's does not
 
 ## M3p — Notifications (D35, decided 2026-12-21)
 
-After M3g part 2 (or after `d-1` if the spike fails; Kuba, 2026-12-24), with its own plan first (gap-ideas plan §2 and §W.2). Web
+After M3g part 2 (or after the food steps of row 3a if the spike fails; Kuba, 2026-12-24), with its own plan first (gap-ideas plan §2 and §W.2). Web
 Push to the app on the Home Screen (iOS 16.4 or later); notifications also
 reach the paired watch. Every use is off by default and switched on one by
 one.
@@ -296,7 +314,7 @@ Windred 2024 and Phillips 2017 before M4 and M5 use them.
 - `h-6` Sleep charts: one bar per night on a clock axis with average bedtime and wake; medians per weekday (social jetlag); the shift of bedtime in minutes, no percentage
 - `h-7` Month calendar with the value of one metric per day and a day panel under it that carries its own date. "No data", "not worked out for this night" and "filled in" look different
 - `h-8` Chart rules for every metric: no line across a gap, no smoothing past the points, duration bars start at zero, missing is never 0, print "6 of 7 nights", find "same weekday" by date
-- `h-9` Workouts in Apple Health and in Train or the Hevy import are the same session twice: match by overlapping time; ours stays, Health adds average and maximum heart rate and the source app. Say which one counts. An unknown type stays unknown
+- `h-9` Workouts in Apple Health and in Train or the Hevy import are the same session twice: match by overlapping time; ours stays, Health adds average and maximum heart rate and the source app. Say which one counts. An unknown type stays unknown. *Proposed 2026-12-25:* store the link once a pair is matched; the same for climbing sessions (`research/repos/climbing-sessions.md`)
 - `h-10` Steps and distance recorded by both iPhone and watch: per hour the source with more, then add the hours (Kuba, 2026-12-24; a convention), checked against the Health app's daily total on about ten days. One weigh-in per time and source. After the import, compare its dates with MacroFactor's 61 weigh-ins; a small one-time import only if days are missing
 - `h-11` A night is named by both days ("Mon → Tue"); the source stands beside the chart and can be switched; an empty SpO₂ or respiration chart says what to switch on in the Watch app
 - `h-12` Slow trend page: last 90 days against the last 365 with both averages and the days with data, averages per weekday, and a third state "no clear change"
@@ -383,7 +401,37 @@ typed in as a routine or program and logged without writing the plan into a note
 - `b-25` Library: high-bar and low-bar squat, sumo deadlift, the exercises missing for his programs, other names for a lift, a movement tag
 - `b-26`, `b-27` *Details for the plan, not asked:* one rest number for the timer, a range stays text, no rest inside a superset; rare set shapes stay a note
 
+**From the second strength review (decided by Kuba 2026-12-25, `research/repos/strength-2.md`):**
+
+M3e is built **in two parts**. *Part 1:* first sync learns to read old records (`y-7`, 2026-12-25), then the storage step with the updated Hevy importer, programs, set rows, holds
+and the finish screen. *Part 2:* plate and warm-up calculators, existing loads, body map, exercise pages. The M3e plan
+sorts every line above into one of them and updates the spec (D29, §4). Until part 2, loads calculated in part 1
+(% of max, back-off, drops) are rounded with today's load step, to the easier side.
+
+- `e-34` **Small fix, before M3e:** RIR is never copied from last time. Load and reps still are. Last time's RIR is shown in grey; not tapped means unknown. Changes M3c Q2. The sooner the better, because stored workouts cannot be repaired
+- `e-35` The one storage step also keeps: the program run (start, end, place in it), the planned exercise when another was done, how the load was written (on the workout entry), a workout note, the time each set was ticked, and a second number when the two sides differ (one hard set, one rest; `e-8`)
+- `e-36` Next session = the one after the latest workout of the run or the latest move by hand. Skipping, repeating a week and jumping are then one action. *(Detail, not asked)*
+- `e-37` In a program the set shows this week's target, with last time's values in grey; no load in the program means last time's load. Last time's values come from the same type of set *(this half: detail, not asked)*
+- `e-38` The Hevy history is imported after the storage step, with an importer that also keeps holds, distance, titles and descriptions. A second import skips workouts already there. Extends `e-25`
+- `e-39` Part 2: existing loads per exercise, optional (plates, a dumbbell row, the steps of a stack); ± and suggestions use only those, empty means as today. *Details, not asked:* the plate search respects how many plates there are and shows the load below and above
+- `e-40` A mark on a set: stopped by pain, or by the equipment, next to `e-31`; stored in the same storage step. Not counted as a failed set
+- `e-41` At the end of a program the app asks: repeat, repeat with more load (`e-3`), or finish. It never starts again by itself
+- `e-42` *Details, not asked:* typing `130` gives 1:30; *Copy week* is active only when it would change something; warm-up steps are never under the bar, always climb and round down (conventions)
+
+**From the climbing review (decided by Kuba 2026-12-25, `research/repos/climbing-sessions.md`).** All four belong to the one storage step of part 1:
+
+- `e-43` A hang can carry its **edge depth (mm) and grip type**, both optional, in the workout and in the routine. Records and "last time" compare only the same edge and grip
+- `e-44` The workout's start and end can be corrected, with a mark whether they are confirmed. After a forgotten *Finish* the app offers the last ticked set (`e-35`) as the end
+- `e-45` The training load takes any session (sport, minutes, session RPE), not only a workout. Time that two sessions share counts once; which RPE counts is a labelled convention for the plan
+- `e-46` A program day may have no exercises: climbing, another sport or rest. The counter of the next session (`e-36`) knows it
+
 ## M3f — Climbing (D30, approved 2026-12-18)
+
+**Built in two parts (Kuba, 2026-12-25, `research/repos/climbing-sessions.md`).** *Part 1*, right after M3e part 1, because climbs that
+are not logged are lost: sessions, venues, scales, climbs, routes, shoes and a simple list (items 2, 3, 3b, 5b, 12, `f-1` to `f-3`, `f-5`,
+`f-7` to `f-12`). *Part 2*, after the literature pass (item 1): views, rough range, pain log, benchmark tests, warm-up list (items 4, 5, 10, 11,
+`f-4`, `f-6`, `f-13`, `b-31` to `b-35`). Part 1 waits for no study. The M3f plan updates the spec (D30, §3), which still names an
+ordinal index and an existing load.
 
 Climbing is Kuba's main sport. Design inputs from
 `research/apps/bodyweight-and-climbing.md` (TopLogger, Redpoint, Boulderama):
@@ -449,10 +497,21 @@ Climbing is Kuba's main sport. Design inputs from
 
 - `f-1` Grade scales: a default per venue first (Kuba's gyms differ, colours or grades), then per discipline; own scales as an ordered list of labels with a colour and an optional Font range as a rough guide; sample grades under each scale name. Start with Font, V, UIAA, French and own; no Saxon. **Decided 2026-12-24** (`research/repos/climbing-grades.md`): a colour's range is what the gym says, or "not known", or Kuba's guess marked as one. *Proposed there:* a grade's place in its scale is worked out, never stored; a used label is hidden, not deleted; changed colours make a new scale
 - `f-2` Session form, the same for new and edited: venue (last used first), start and end, default discipline, session RPE, note, shoes. The duration is the span of the session. A prefilled time counts as not confirmed until touched
-- `f-3` Climb form: two big buttons, *sent* and *not sent*, none preset; then the grade, opened at the last one used; the rest optional, also after the climb. Store three facts (sent, first try, repeat) plus tries, time, an optional project mark, and the scale and grade text with every climb. Boulder, lead and top rope per climb, room for more
+- `f-3` *(Changed 2026-12-25: `f-7` replaces the project mark, `f-8` the three facts)* Climb form: two big buttons, *sent* and *not sent*, none preset; then the grade, opened at the last one used; the rest optional, also after the climb. Store three facts (sent, first try, repeat) plus tries, time, an optional project mark, and the scale and grade text with every climb. Boulder, lead and top rope per climb, room for more
 - `f-4` Views: top sent, top attempted and top flash as three facts; sessions under month headings with a count
 - `f-5` Anything detected or imported can be hidden or corrected
 - `f-6` A short warm-up list at the start of a session, sharing e-7, behind a link. Its content waits for the literature pass
+
+**From the climbing review (decided by Kuba 2026-12-25 unless a line says otherwise, `research/repos/climbing-sessions.md`):**
+
+- `f-7` **Route record**, optional: venue, sector, name or short description, discipline, grade, project yes or no, gone since. Climbs of several sessions point to it. Never needed for logging; a climb can become a route later. *Proposed:* the climb keeps its own copy of the grade, so a new grade never changes the past
+- `f-8` The form asks **what came before today: new, tried, sent, or not known**. The app works out flash, repeat and flash rate. One entry holds the tries up to and including the send; a lap after it is a new entry. Empty tries mean "not counted", never 1
+- `f-9` *Proposed:* **one kind of session** for climbing and the other sports of item 5b, with session RPE and confirmed times; the climbs are stored inside it. Every climb belongs to a session, and the length never comes from the climbs
+- `f-10` **Kuba's idea:** a session starts with *bouldering or rope* and *indoors or outdoors*, and the form shows only the matching fields. One tap switches a single climb; an evening with both is one session. Venues: gym, LED board (board and angle), spray wall, outdoors (crag, sector, conditions such as dry or damp, typed). No partner, no number of pitches
+- `f-11` Climbs logged live get their time by themselves; typed later, the time stays empty and the order is kept *(proposed)*. A forgotten end: the app offers the last climb, not confirmed until tapped
+- `f-12` Optional under "more": top reached with rests (rope), felt easier or harder than the grade. *Proposed:* time since the last try on the live screen, without a target
+- `f-13` *Proposed, part 2:* a route page ("sent on day 4 after 23 tries"), a list "tried, not sent" per venue, gone routes hidden and never deleted; the pyramid counts climbs, never tries
+- *Not wanted:* guided blocks, "climb later" list, stars, session goal, on-sight, sessions found from gaps, import from board apps
 
 **From Kuba's books (chosen by Kuba 2026-12-25; `b-` codes in *From the books* below):**
 
@@ -507,6 +566,15 @@ As in the spec. Research inputs:
 - `c-1` Preview a setting on Kuba's own last evening, for example caffeine left at a half-life of 3, 5 and 7 hours, with the one in use framed
 - `c-2` The few inputs of the engine asked one per card
 - `c-3` A bedtime from the usual wake time minus the chosen sleep need, both `assumed`, starting from real recent bedtimes; the latest bedtime for 7 hours; "in 7 h 20 min" under a chosen time
+
+**From part 1 of the missed repository reviews (2026-12-25,
+`research/repos/supplements-and-caffeine.md`; Kuba's decisions the same day):**
+
+- `c-4` *(decided)* "Last coffee by" in four states — any time, by HH:mm, too late for another, already over — computed from the room left under the bedtime threshold **after** the caffeine already in the body. The naive version, which uses the whole threshold, makes the answer a constant (bedtime minus five hours on every day, dry or not). The threshold, the dose it assumes and the evidence level are named on screen, so it reads as arithmetic and not as a cutoff rule (register: ~100 mg near bedtime, `low`)
+- `c-5` *(decided)* The bedtime threshold becomes a stored setting beside the caffeine half-life and the target bedtime, all three together in M4, not in M3g
+- `c-6` **Before `residualCaffeine` is written:** our `caffeineDoses()` returns `{ time: 'HH:mm' | null }` with no date and no time zone (`src/engines/nutrition/foodMath.ts`), so it cannot look back across midnight and the bedtime residual would miss every evening dose. The dose type grows a date and a zone in M4
+- `c-7` *(deferred to the M4 plan, Kuba 2026-12-25)* The other structural points of that review: a bounded look-back (48 h), a plot window tied to the day on screen rather than to "now", the threshold crossing solved analytically instead of scanned, a curve sampled at each dose instant and the moment before it, and a bedtime before noon counted as the next calendar day
+- Not adopted, with the reason: an absorption phase and a peak time (no source for the absorption half-life in any of the three projects), sleep-impact bands and a "sleep readiness" number (rule 6, and two of the three cuts have no source), caffeine guessed from a product name (rule 3), supplement dosing templates and catalogs (D16)
 
 ## M5 — Timeline and Today view
 
@@ -588,6 +656,7 @@ with v0 (rule 5).
 - `n-10` A comparison view of two algorithm versions, the new one marked experimental, instead of a choice
 - `n-11` Suspicious days listed once a week for confirmation (item 4)
 - `n-12` (Kuba, 2026-12-25) An option for who sets the targets: the app, the app and Kuba together, or Kuba alone. The weekly check-in (`n-4`) has to follow it; details in the M6 plan
+- `n-13` (Kuba, 2026-12-25) Look at whether targets should differ on very hard days. Exercise never goes into the food log as negative kcal: the TDEE already contains the usual training (`research/repos/food-logging.md`, idea 28)
 
 **From Kuba's books (chosen by Kuba 2026-12-25; `b-` codes in *From the books* below):**
 
@@ -596,27 +665,42 @@ with v0 (rule 5).
 - `b-46`, `b-47` Goal picker that explains recomposition and also shows a goal as % of maintenance; the way back to maintenance as a visible phase
 - `b-68` A mode without a food log for busy weeks, with only the weight trend. The TDEE is held (`n-1`) and intake stays missing
 
-## Food follow-ups (`d-2` and `d-1` right after M3g part 1; the rest open **[decision 44]**)
+## Food follow-ups (`d-2` and `d-17` to `d-20` right after M3g part 1; then **[decision 44]**)
 
 Small steps after M3d, from the screens digest (2026-12-23). Proposed unless a line says
-otherwise.
+otherwise. Lines marked *L* were decided by Kuba on 2026-12-25, from the review of five food
+apps (`research/repos/food-logging.md`); *R* the same day, from the review of recipes
+(`research/repos/recipes.md`).
 
-- `d-1` Pick several foods, then log them together (Kuba prefers it, 2026-12-23); optional, so one food stays as quick as now
-- `d-2` Recent rows show the last amount with its kcal and macros, and a "+" logs it without opening the food
-- `d-3` Search field on the day view; *most frequent* next to *recent*, counted per meal; try search at the bottom on the iPhone
+**Order** (Kuba, 2026-12-25): `d-2` → `d-17` to `d-20` and the barcode part of `d-3`, none with a
+storage change → M3g part 2 and M3p → one storage step with `d-5` and `d-6`, and with the
+fields of `d-10`, `d-23`, `d-24` and `d-25` → the rest, open.
+
+- `d-1` Pick several foods, then log them together (Kuba prefers it, 2026-12-23); optional, so one food stays as quick as now. *L:* waits. Decided after some weeks with `d-2`, which saves about the same taps. If built: one review screen with a total, last amounts, one save for all, and a scanned food joins it
+- `d-2` Recent rows show the last amount with its kcal and macros, and a "+" logs it without opening the food. *L:* the list stays open and offers *Undo*; *Save and next* on the amount screen goes back to the list; the last amount from the same meal comes first; no "+" on a food never logged
+- `d-3` Search field on the day view; *most frequent* next to *recent*, counted per meal; try search at the bottom on the iPhone. *L:* a barcode number typed or pasted into the search finds the food
 - `d-4` Day view: kcal and protein in each meal heading, a "+" on every meal, "back to today", a thin totals line while scrolling
 - `d-5` Day totals for sugars, saturated fat and salt (wanted by Kuba, 2026-12-23); storage change. Older entries are filled when their food was not edited since, the others stay "not known"; recipes with a gap show "at least" (decided 2026-12-23, `research/repos/food-data.md`)
-- `d-6` Entries show the serving used, "piece (150 g)"; new optional field
-- `d-7` Tap a nutrient to see the day's foods sorted by how much they gave, unknown ones listed too
+- `d-6` Entries show the serving used, "piece (150 g)"; new optional field. *L:* in one storage step with `d-5`. The entry keeps the serving's name and the size of one; the count comes from the amount. Half servings are possible (changes M3d Q37). Old entries are filled when the food is unchanged and exactly one serving fits. The filling happens after a sync, not in the migration (`y-6`, Kuba, 2026-12-25)
+- `d-7` Tap a nutrient to see the day's foods sorted by how much they gave, unknown ones listed too. *L:* also for one meal, from the kcal in its heading (`d-4`)
 - `d-8` Amount screen: the day after this entry for energy and protein, the three values of d-5, favourite. Quick add shows the energy summed from the macros
-- `d-9` A food shows its barcode and the date its values were last checked
-- `d-10` Recipes that make N portions, next to weighing (wanted by Kuba, 2026-12-23), with values per portion; create and log in one go
+- `d-9` A food shows its barcode and the date its values were last checked. *L:* "check again" compares it with Open Food Facts, and Kuba accepts each changed value
+- `d-10` Recipes that make N portions, next to weighing (wanted by Kuba, 2026-12-23), with values per portion; create and log in one go. *R:* the number and its word ("portions", "pieces") go into the storage step of `d-5` and `d-6`
 - `d-11` Vitamins and minerals on their own page with the share of kcal that has data, no targets (agreed 2026-12-23 as a second step). Decided 2026-12-24 (`research/repos/food-databases.md`): European values first, from the Danish, Dutch (NEVO) and German (BLS) databases, in that order; which of the three stay is decided later; USDA only for starter foods without a European match, never for selenium, enriched foods in the version without additions. Ten nutrients on top, the rest behind "show all"; no iodine for now. Foods can be linked by hand to a similar one (decided 2026-12-23, `research/repos/food-data.md`)
 - `d-12` "Nothing eaten" as an optional mark, small and out of the way (Kuba, 2026-12-23)
-- `d-13` Later: move, copy or delete several entries; duplicate a food; split a logged recipe into its foods and save a meal as a recipe; enter kcal and get the amount; ingredients text on own foods; own dishes grouped by restaurant; salt from sodium for 14 imported foods
+- `d-13` Later: move, copy or delete several entries, or change their time, each with *Undo* (*L*); duplicate a food; split a logged recipe into its foods and save a meal as a recipe; enter kcal and get the amount; ingredients text on own foods; own dishes grouped by restaurant; salt from sodium for 14 imported foods
 - `d-14` For the local-model spike (D35): text of up to 500 characters, result reviewed first; a photographed label only on Kuba's own machine, confirmed by hand
-- `d-15` (Kuba, 2026-12-25) Foods of the German BLS in the food search, with translated names. BLS brings English names of its own; Czech ones would be ours. Own foods stay first; the errata are handled before the import; CC BY 4.0 asks us to name the source and our changes. Needs its own plan and a line in spec D32
+- `d-15` (Kuba, 2026-12-25) Foods of the German BLS in the food search, with translated names. BLS brings English names of its own; Czech ones would be ours. Own foods stay first; the errata are handled before the import; CC BY 4.0 asks us to name the source and our changes. Needs its own plan and a line in spec D32. *L:* BLS foods show only when searched, below the own foods, not in the library list; the search folds ß, æ, ø and ł
 - `d-16` (Kuba, 2026-12-25) EFSA reference values next to the vitamins and minerals, as a step after `d-11`, whose first version has none. The values go into the evidence register first
+- `d-17` *L* The last such meal as one row on the add screen: "Breakfast yesterday · 4 foods · 520 kcal · Add". Uses the copy that exists
+- `d-18` *L* The amount field takes "450-120", a jar weighed before and after
+- `d-19` *L* The barcode lookup reads the values "as sold". Today most products that also have values "as prepared" come back empty (six of seven tested 2026-12-25). If only prepared values exist, the app says so
+- `d-20` *L* One serving from Open Food Facts as a chip, next to the whole package
+- `d-21` *L* The search forgives one wrong letter, only when nothing else is found; with `d-15`
+- `d-22` *L* Time since the last food, worked out from the entries that have a time. No timer, goal, streak or health claim
+- `d-23` *R* The source link of a recipe as its own field, in the storage step of `d-5` and `d-6`. Until then the link and "for 4" fit in the recipe's note
+- `d-24` *R* `d-6` for recipe ingredients too: serving name, size of one, and weighed, serving or guess, in the same storage step. The recipe editor gets the serving chips. Old ingredients stay "not known"
+- `d-25` *R* An own set of simple icons for foods, as in MacroFactor (whose icons may not be used). First step: look for a set with a free licence, or draw one. The icon's name is one optional field, in the same storage step
 - `b-59` (Kuba, 2026-12-25, from his books) Household measures next to grams, `estimated`; "raw", "dry" or "cooked" in a food's name
 
 ## M7 — Live use
@@ -662,6 +746,9 @@ The spec's list stays; the research adds detail and suggests this order.
 - `a-5` A home and a gym version of the same routine, by equipment
 - `a-6` Planning help: average logged RIR beside the target, sets per muscle inside the routine editor, a note when the load step is what blocks progress, a lower prefill after a long break, a last set to failure that adjusts the next load, an occasional check of the RIR estimate
 - `a-7` (Kuba, 2026-12-25) A suggested load for a swapped exercise, from the old one, as a weight or a range (`low`, or a convention). Kuba will test it in the gym; how it is calibrated on his own logs is worked out in the 1.1 plan. Nothing is suggested without enough data
+- `a-8` (Kuba, 2026-12-25) More weight is suggested only when **all** working sets reach the top of the range at the target RIR or easier; each set has its own next target. `low` until studies are read (`research/repos/strength-2.md`, *Proposed rule*)
+- `a-9` (Kuba, 2026-12-25) When the next existing load is a big jump, first some reps more than the range. What counts as big is a convention
+- `a-10` (Kuba, 2026-12-25) "The same load felt harder" as one plain fact in the stall help (`b-50`); no score. A study first
 
 **From Kuba's books (chosen by Kuba 2026-12-25; `b-` codes in *From the books* below):**
 
@@ -673,23 +760,32 @@ The spec's list stays; the research adds detail and suggests this order.
 
 ## 1.2 — Meals and planner (D24)
 
-- **Planner:** own foods only; lock a meal and regenerate the rest; shuffle one meal; objective switch (least waste / most variety / tightest macros); deterministic seeded engine for tests. NR
-- **Grocery list:** in base units with pack-size rounding, aisle grouping and pantry flags. NR
-- **Recipe import:** may come earlier as its own milestone; see `research/recipe-import.md` (paste first, then links through the Pi server; Cook4Me only as manual-mode steps). NR
+**In two parts** (Kuba, 2026-12-25, `research/repos/recipes.md`). *Part 1, recipes:* fields and steps, paste import, the spike with
+Kuba's links, link import, cook mode (`m-1` to `m-4`, `m-8`, `m-9`, `m-13`, `b-56`, `b-57`). It may move forward any time after the storage step of `d-5` and `d-6`.
+*Part 2, week plan and shopping list:* the rest. The plan is made by hand first; the generator below comes only if it is
+missed in use. The 1.2 plan updates spec D24. Lines marked *R* were decided in that review. Plan, list, things at home and the log of cooks are own
+tables; a planned meal is never a food entry.
+
+- **Planner:** (generator, only if missed) own foods only; lock a meal and regenerate the rest; shuffle one meal; objective switch (least waste / most variety / tightest macros); deterministic seeded engine for tests. NR
+- **Grocery list:** in base units, aisle grouping and pantry flags. No pack-size rounding in the first version (*R*). NR
+- **Recipe import:** in part 1; see `research/recipe-import.md` (paste first, then links through the Pi server; Cook4Me only as manual-mode steps). NR
 - **Cook mode:** wake lock and step timers. NR
 
 **From the screens digest (2026-12-23, proposed unless a line says otherwise):**
 
 - `m-1` Recipe fields: steps as a list with optional headers, reorder, one total time, source link, a short note per ingredient, "dry" or "cooked" in the food's name, an optional cooker step with setting and time
-- `m-2` Cook mode: one step per screen in large type, "n of N", ingredients one tap away, timers from a step. Ingredients per step only when set by hand
-- `m-3` After cooking: ask for the cooked weight, offer to log a portion, keep a note for next time
+- `m-2` Cook mode: one step per screen in large type, "n of N", ingredients one tap away, timers from a step. Ingredients per step only when set by hand. *R:* several timers at once, stored as an end time so they survive a sleeping phone; a sound on a locked iPhone needs M3p
+- `m-3` After cooking: ask for the cooked weight, offer to log a portion, keep a note for next time. *R:* a log of cooks with date, portions, cooked weight and note
 - `m-4` A portion stepper rescales the ingredients, and the shopping list uses the same number
 - `m-5` Week plan: days with recipes, single foods or a note (energy unknown, not 0); move, remove, lock; add from the recipe; copy an earlier week; energy and protein against the target; one tap turns a planned meal into an entry
-- `m-6` Shopping list: the same food merged and scaled, a review before adding with the count on the button, shop sections, free text, recent items
+- `m-6` Shopping list: the same food merged and scaled, a review before adding with the count on the button, shop sections, free text, recent items. *R:* each row knows its planned meal and portions, so a changed or dropped meal corrects the list and ticked rows stay; amounts that cannot be converted stand side by side ("2 pcs + 150 g"); "not today" on a row
 - `m-7` A short list of what is at home; staples count as present but keep their nutrients; filter own recipes by "one ingredient missing", ingredient, meal and time
-- `m-8` Import: one row per ingredient beside its original line, a matched food stays `assumed` until confirmed, spoons and pieces converted to g or ml, lines easy to delete, nothing saved before the review
+- `m-8` Import: one row per ingredient beside its original line, a matched food stays `assumed` until confirmed, spoons and pieces converted to g or ml, lines easy to delete, nothing saved before the review. *R:* the original line is kept; corrections are remembered and can be deleted; an unclear range or yield is asked. Proposed: a line without an amount or a food stays as "not counted", with the reason; the reader copes with the Czech and Slovak forms listed in the review
 - `m-9` A few own tags; a variant is a copy
-- `m-10` (Kuba, 2026-12-25) To look into later: a queue of recipes waiting for a day, seen by name only in Samsung Food
+- `m-10` *R* A meal planned for "some time this week", without a day. This is also the queue of recipes seen by name in Samsung Food
+- `m-11` (Kuba, 2026-12-25) Saved meals: "my breakfast" opens into its foods when it is logged; a recipe stays one entry with a cooked weight
+- `m-12` (Kuba, 2026-12-25) Log a share of a planned or copied meal, such as 80 %; a meal heading shows planned and eaten kcal (widens `m-5`)
+- `m-13` (proposed) Link import: repair broken recipe data before giving up; say when a link is already in the library; the Pi's route takes only HTML, with a size and time limit, and refuses private and Tailscale addresses, also after a redirect
 
 **From Kuba's books (chosen by Kuba 2026-12-25; `b-` codes in *From the books* below):**
 
@@ -702,7 +798,7 @@ The spec's list stays; the research adds detail and suggests this order.
 From the screens digest (2026-12-23), proposed:
 
 - `x-1` Analysis export: one tap for everything plus groups, one sentence on what is inside, no identity data
-- `x-2` (Kuba, 2026-12-25) "Delete all data". It must offer an export first and, with sync on, say clearly whether it empties this device or all of them
+- `x-2` (Kuba, 2026-12-25) "Delete all data". It must offer an export first and, with sync on, say clearly whether it empties this device or all of them. *Detail:* and how many changes are not sent yet
 - `w-1` Native app, if ever built: log a climb, grade and result with the Action button; one task per screen; height detection with the altimeter that can be hidden or corrected
 
 ## Evidence track (parallel, no app code)
@@ -826,17 +922,17 @@ Grouped by when they are needed. The M3d questions were answered on
 
 **Before M3e and M3f**
 
-1. Order of M3e and M3f after M3s, M3d and M3g.
+1. *Decided 2026-12-25:* M3e part 1, M3f part 1 (logbook), M3e part 2, M3f part 2 (`research/repos/climbing-sessions.md`).
 2. Gym bar and plate set for the plate calculator; a warm-up scheme preference?
 3. Which calisthenics skills are you training (for progression chains, 1.1)?
 4. Climbing: which grade scales do your gyms and crags use (Font, V, French, UIAA, colour circuits)? *Answered 2026-12-21 (D34): rope too (top rope), outdoor as well, logbook in every venue.* *Partly answered 2026-12-23:* the gyms differ, some use colours and some grades; no Saxon scale. *2026-12-24:* start with Font, V, UIAA, French and own scales (`research/repos/climbing-grades.md`). Still open: which gym uses which, the order of its colours, and whether it publishes a range for them.
-5. TopLogger has no export: bring your history in through a Strava export or a GDPR request to TopLogger, or start fresh? Do you climb on a Boulderama spray wall?
+5. TopLogger has no export: bring your history in through a Strava export or a GDPR request to TopLogger, or start fresh? *2026-12-25:* Kuba also climbs on LED boards and spray walls, and brings nothing in from a board app. Open: TopLogger, which boards, and whether their grades are Font or V.
 6. *Decided 2026-12-19:* split `forearms` into flexors and extensors (D29 amended).
 7. *Decided 2026-12-19:* multi-week programs go in M3e (D29 amended).
 
 **Recipes and food history**
 
-8. *Strategy agreed 2026-12-19* (paste first, then links through the Pi, Cook4Me as manual-mode steps; Kuba can create his own recipes in the Tefal app). Still open: its own milestone after M3d, or part of 1.2?
+8. *Decided:* the strategy on 2026-12-19 (paste first, then links through the Pi, Cook4Me as manual-mode steps); the place on 2026-12-25: part 1 of 1.2, which may move forward after the storage step of `d-5` and `d-6` (`research/repos/recipes.md`).
 9. Your Kalorické Tabulky diary: a GDPR data-portability request, then an import adapter (kept as a suggestion, 2026-12-19).
 
 **Before M5 and M6**
@@ -899,7 +995,7 @@ Grouped by when they are needed. The M3d questions were answered on
 31. *Decided 2026-12-21:* timeline notes, with the automatic categories as
     proposed (D35). *Moved from M3g to M3h 2026-12-22* (M3g plan §5).
 32. *Decided 2026-12-21:* pain log in M3f, body areas as proposed (D35).
-33. Benchmark tests: which tests, and how often? (Before M3f.)
+33. Benchmark tests: which tests, and how often? (Before M3f part 2.)
 34. *Decided 2026-12-21:* occasional measurements are their own small commit
     group after M3h, not part of M3g (D35).
 35. *Decided 2026-12-21:* spike food-text parsing on the desktop after M3d.
@@ -916,7 +1012,8 @@ Grouped by when they are needed. The M3d questions were answered on
 
 40. *Partly decided 2026-12-24* (`research/repos/strength.md`): M3e starts with one storage
     step (set lines, routine link, set targets), then `e-9`, `e-10`, `e-1`, `e-11`, `e-13`.
-    Open: is the "one set" view (`e-24`) wanted?
+    *Decided 2026-12-25* (`research/repos/strength-2.md`): M3e in two parts, and what the
+    storage step also keeps (`e-35`). Open: is the "one set" view (`e-24`) wanted?
 41. "% of max" on pull-ups in Ben Galper's program: of the added weight, or of body weight
     plus added weight? The pages do not say. Proposed: store the basis per set line.
 42. Do his explosive pulls carry the same load as the lowerings? The linked video may show it.
@@ -924,7 +1021,11 @@ Grouped by when they are needed. The M3d questions were answered on
     stated convention, not evidence (`research/repos/strength.md`).
 44. *Partly decided 2026-12-23:* `d-2` and then `d-1` are built right after M3g (*2026-12-24:* after its part 1, before part 2). *Decided
     2026-12-24:* the sources and nutrients of `d-11`
-    (`research/repos/food-databases.md`). Open: the order of the rest.
+    (`research/repos/food-databases.md`). *Decided 2026-12-25*
+    (`research/repos/food-logging.md`): `d-1` waits; after `d-2` come `d-17` to `d-20`, and
+    `d-5` with `d-6` as one storage step after M3p, with four small recipe and
+    food fields (`research/repos/recipes.md`). Open: the order of the rest, and `d-1`
+    after some weeks with `d-2`.
 45. Body goals with a history (`n-6`): in M6 or earlier?
 46. *Decided 2026-12-23:* past days keep the goal they had then. M3g stores the goal offset
     and protein range with a start date (`research/repos/body-and-logging.md`, E2; plan §4.5, commit 6a).

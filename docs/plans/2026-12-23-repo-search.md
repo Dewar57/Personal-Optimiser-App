@@ -53,6 +53,54 @@ its formulas with constants, the answers to the questions, and a table of
 ideas (*adopt*, *adapt*, *skip*) with the reason, the milestone, whether it
 needs evidence (step 7), and a link to the file at a fixed commit.
 
+## Missed repository reviews (added 2026-12-25)
+
+Projects from the table that step 5 never reviewed, split into six parts by
+Kuba. One session each, Opus, high; the file goes into `docs/research/repos/`.
+The rules of step 5 apply: licence first, formulas are leads only, nothing
+skipped silently, every idea ends as adopt, adapt or skip, and the skipped ones
+are put to Kuba too.
+
+| # | Part | Projects | For | File | Done |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Supplements and caffeine | Train Libre's supplement tracking; SparkyFitness's caffeine curve and "last coffee" time; HalfLife | M3g commits 6, 11 and 11a; M4 | `supplements-and-caffeine.md` | 2026-12-25 |
+| 2 | Food logging | wger's food section (server and phone app), NutriTrace, macrotrackr, waistline, Energize | `d-1`, `d-2` and the other food follow-ups; the 1.2 planner | `food-logging.md` | 2026-12-25 |
+| 3 | Strength | Train Libre's progression rules; SparkyFitness's training part (plates, double progression); LiftTrace (program weeks, repeating a week, importers) | M3e; 1.1 | `strength-2.md` | 2026-12-25 |
+| 4 | Sync (question G1) | Conflicts, deletions and migrations in wger (PowerSync), FoodYou 4 and LiftLog, against our D28 | D28 | `sync.md` | 2026-12-25 |
+| 5 | Climbing sessions (question F2) | boardsesh, climbing_notebook | M3f | `climbing-sessions.md` | 2026-12-25 |
+| 6 | Recipes (question G3) | CookTrace, Mealie, Tandoor, recipe-scrapers | 1.2 | `recipes.md` | 2026-12-25 |
+
+Part 1's answer to its own first question: **nothing has to change in the M3g
+storage before commit 6** (`repos/supplements-and-caffeine.md`).
+
+Part 2's answer to its own first question: **`d-2` before `d-1` is right and neither
+needs a storage change**, but `d-1` waits until `d-2` has been used for some weeks,
+and `d-5` and `d-6` share one storage step (`repos/food-logging.md`).
+
+Part 3's answer to its own first question: **M3e's one storage step holds, with six small
+additions** (`e-35`). M3e is split in two parts, RIR is no longer copied from last time
+(`e-34`), and the Hevy history waits for the step (`e-38`) (`repos/strength-2.md`).
+
+Part 4's answer to its own first question: **yes, our sync can lose an edit silently**, when a
+form is open while another device's change arrives; and an older app says *synced* while records
+are missing. Both are repaired before M3g commit 6 (`y-1` to `y-3`). M3g's storage holds. Old food
+entries are filled after a sync, not in the migration (`y-6`), and M3e part 1 starts by
+teaching sync to read old records (`y-7`) (`repos/sync.md`).
+
+Part 5's answer to its own first question: **the climb and session model of M3f holds, with four
+corrections**: a route that climbs point to, one entry up to the send, "new, tried or sent before"
+instead of three loose facts, and one kind of session for climbing and other sports (`f-7` to `f-9`).
+M3f is split, and its logbook comes right after M3e part 1. Four small things go into M3e's storage step
+(`e-43` to `e-46`) (`repos/climbing-sessions.md`).
+
+Part 6's answer to its own first question: **today's recipe record cannot carry 1.2, but it only needs
+additions**. Portions, the source link and how each ingredient's amount was known are lost if they are not stored early, so
+they go into the storage step of `d-5` and `d-6` (`d-10`, `d-23`, `d-24`). Steps, times and groups can wait. 1.2 is
+split: recipes with import first, then the week plan by hand and the shopping list (`repos/recipes.md`).
+
+**All six parts are done.** What is left of the whole search: step 8 for each milestone after M3g part 1, when it
+is planned, and the evidence rows 5 to 12, read with their milestones.
+
 ## Questions (step 1)
 
 What the search should answer. Codes such as `e-10` are the digest's lines in

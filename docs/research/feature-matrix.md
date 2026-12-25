@@ -55,9 +55,9 @@ the market version conflicts with AGENTS rules, we build the variant named;
 | Generic food database | MFP, MacroFactor, Kalorické Tabulky (proprietary) | no | decision: own + USDA FDC subset + Open Food Facts lookup | M3d |
 | Recipes with cooked yield weight | MFP, My Tefal | no | fits | M3d |
 | Logging-speed acceptance test (tap budget) | MacroFactor (speed index) | M3c has a tap budget | fits | M3d |
-| Recipe import from URL | Samsung Food, MFP, MacroFactor | no | honest variant: paste ingredients and parse locally; links fetched by Kuba's own server (D28), not a third party (`recipe-import.md`) | decision |
-| Meal planner (lock, regenerate, shuffle, objective) | Eat This Much, Samsung Food | planned D24 | fits | 1.2 |
-| Grocery list with pack-size rounding | Samsung Food, Eat This Much | planned D24 | fits | 1.2 |
+| Recipe import from URL | Samsung Food, MFP, MacroFactor | no | honest variant: paste ingredients and parse locally; links fetched by Kuba's own server (D28), not a third party (`recipe-import.md`) | 1.2 part 1 |
+| Meal planner (lock, regenerate, shuffle, objective) | Eat This Much, Samsung Food | planned D24 | fits; by hand first, generator only if missed (2026-12-25) | 1.2 part 2 |
+| Grocery list with pack-size rounding | Samsung Food, Eat This Much | planned D24 | fits; without pack sizes at first (2026-12-25) | 1.2 part 2 |
 | Pantry-based recipe search | Supercook | no | decision | later |
 | AI photo / voice logging | MacroFactor, MFP | no | no (needs external service, D2) | — |
 | Food "health scores", additive danger ratings | FÉR, Samsung Food | no | honest variant: show facts (ingredients, allergens) | later |
@@ -125,7 +125,11 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 - **Review** gives the file and its idea numbers: **B** [body-and-logging](repos/body-and-logging.md),
   **F** [food-data](repos/food-data.md), **N** [food-databases](repos/food-databases.md),
   **S** [strength](repos/strength.md), **H** [sleep-and-import](repos/sleep-and-import.md),
-  **E** [energy-and-body-clock](repos/energy-and-body-clock.md), **C** [climbing-grades](repos/climbing-grades.md).
+  **E** [energy-and-body-clock](repos/energy-and-body-clock.md), **C** [climbing-grades](repos/climbing-grades.md),
+  **K** [supplements-and-caffeine](repos/supplements-and-caffeine.md) and **L** [food-logging](repos/food-logging.md)
+  (parts 1 and 2 of the missed reviews, 2026-12-25), **P** [strength-2](repos/strength-2.md) (part 3),
+  **Y** [sync](repos/sync.md) (part 4), **V** [climbing-sessions](repos/climbing-sessions.md) (part 5)
+  and **R** [recipes](repos/recipes.md) (part 6).
   The link to the source code is in the review.
 - **Verdict:** *adopt*, *adapt*, *own* (our idea, from the review) or *wait*. "**Decided**" = Kuba
   decided it in the review session. The rest is a proposal.
@@ -143,6 +147,9 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | Send the last nights again on every run | Already planned, confirmed | M3g | no | B7 |
 | A night keeps its parts (naps too) and clock times with their offset | Adapt, **decided** | M3g, commit 13, before v14 | no | H2, H3 |
 | Choose one sleep source first, then calculate; the mistakes of FreeReps as test cases | Adopt | M3g commit 14, M3h | no | H4, H5, B18 |
+| One dose is logged once, as a food or as a supplement; a convention line and one sentence in the library copy, so the same caffeine cannot count twice | Adapt, **decided** 2026-12-25 | M3g, commit 11a; register line | convention | K6 |
+| Say when the typed dose multiplies the usual dose ("2 × the label amount"), under the caffeine figure | Adapt, **decided** 2026-12-25 | M3g, commit 11a | no | K10 |
+| No supplement storage change before commit 6: the four models of plan §2 hold | Own, **confirmed** 2026-12-25 | M3g, commit 6 | no | K (opening) |
 | Shortcut triggers "alarm stopped" and "app closed" | Adopt | Spike, now | no | H16 |
 | State of a metric's data as a type; all "enough data?" limits in one object that gives the reason | Adopt, **decided** | M3g, `g-6`, `t-3` | convention | E18, E19 |
 | "How is this computed" sheet | Adopt, **decided**: a short text next to each engine, not the file from `docs/` | M5, `t-8` | no | E17 |
@@ -152,8 +159,18 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 
 | Idea | Verdict | Where | Study | Review |
 | --- | --- | --- | --- | --- |
-| "+" with the last amount on recent rows, then a basket for several foods | Adapt, **decided** | Right after M3g, `d-2`, `d-1` | no | B8, B9 |
-| Number of portions on a recipe | Adopt | `d-10` | no | B10 |
+| "+" with the last amount on recent rows; stays on the list with *Undo*, *Save and next*, same meal first, none on new foods | Adapt, **decided** | Right after M3g part 1, `d-2` | no | B8, L1, L2, L3, L4 |
+| Basket for several foods: one review screen, one save, scanned foods join | Wait, **decided** 2026-12-25: after some weeks with `d-2` | `d-1` | no | B9, L5, L6 |
+| The last such meal as one row on the add screen; "450-120" in the amount field | Adapt, **decided** | After `d-2`, `d-17`, `d-18` | no | L9, L10 |
+| Values "as sold" and one serving from Open Food Facts; check a stored food again | Adapt, **decided** | `d-19`, `d-20`, `d-9` | no | L11, L12, L13 |
+| Serving name and size on the entry, half servings, in one storage step with `d-5` | Adapt, **decided** | After M3p, `d-5`, `d-6` | no | L7, L8 |
+| Barcode number in the search; frequent foods counted from the log | Adapt; the barcode **decided** | `d-3` | no | L14, L17 |
+| Nutrients of one meal; *Undo* and a new time for several entries | Adapt, **decided** | `d-7`, `d-13` | no | L15, L16 |
+| BLS foods only when searched, letters such as ß folded, one wrong letter forgiven | Adapt, **decided** | `d-15`, `d-21` | no | L18, L19, L23 |
+| Time since the last food, worked out from the log | Adapt, **decided** | `d-22` | no | L29 |
+| Saved meals that open into their foods; a share of a meal; planned next to eaten | Adapt, **decided** | 1.2, `m-11`, `m-12` | no | L20, L21, L22 |
+| Number of portions or pieces and the source link on a recipe; serving and "weighed or guessed" per ingredient; all in the storage step of `d-5` and `d-6` | Adapt and own, **decided** 2026-12-25 | After M3p, `d-10`, `d-23`, `d-24` | no | B10, R1, R2, R3 |
+| Own set of simple food icons | Own (Kuba), **decided** 2026-12-25 | After M3p, `d-25` | no | R40 |
 | Keep the known part of an incomplete total as "at least", in recipes too | Adapt, **decided** | `d-5`, `d-11` | no | F1 |
 | Fill sugars, saturated fat and salt in old entries whose food is unchanged | Own, **decided** | `d-5` | no | F4 |
 | Foods sorted by one nutrient, gaps listed for that nutrient only | Adapt | `d-7` | no | F5 |
@@ -162,6 +179,20 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | Link a food to a generic one by hand, for vitamins and minerals only; references of OpenNutrition help to find it | Adapt, **decided** | `d-11` | convention (the quality) | F8, F21 |
 | Trace and "below detection" as own states; counted as 0 only when the limit is small | Adapt | `d-11`, script | convention | F10 |
 | Script checks: number together with its unit; values more than twice away from another database | Adopt | `d-11`, script | no | F11, N5 |
+
+### 1.2 recipes, week plan and shopping list
+
+| Idea | Verdict | Where | Study | Review |
+| --- | --- | --- | --- | --- |
+| Recipes and import first, week plan and list second | Own, **decided** 2026-12-25 | 1.2 | no | R4 |
+| Original line kept, corrections remembered, unclear ranges and yields asked | Adopt and own, **decided** 2026-12-25 (the original line: proposed) | Part 1, `m-8` | no | R5, R9, R11 |
+| "8 of 9 counted" with a reason per gap; lines without an amount or food; Czech and Slovak forms of a line | Adapt | Part 1, `m-8` | convention (spoons, pieces) | R6, R7, R8 |
+| Broken recipe data repaired, duplicate link noticed, a route that cannot reach the own network | Adapt | Part 1, `m-13` | no | R10, R12, R13 |
+| Steps that point to ingredients by id, groups, total and active time | Adapt | Part 1, `m-1` | no | R14, R15, R16 |
+| Several timers stored as an end time; a log of cooks | Adapt, **decided** 2026-12-25 | Part 1, `m-2`, `m-3` | no | R17, R18 |
+| Plan by hand first; a planned meal has its own portions; "some time this week" | Adapt and own; the first and last **decided** 2026-12-25 | Part 2, `m-5`, `m-10` | no | R19, R20, R25 |
+| List rows that know their planned meal; units side by side; "not today" | Adapt, **decided** 2026-12-25 | Part 2, `m-6` | no | R21, R22, R24 |
+| Foods at home unticked in the review; no pack sizes at first | Adopt and own; the second **decided** 2026-12-25 | Part 2, `m-6`, `m-7` | no | R23, R26 |
 
 ### M3p and M3h
 
@@ -173,6 +204,7 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | Leave out the unfinished day; importing a newer CSV repairs missed mornings | Adapt | M3h | no | H15, H17 |
 | The longest part of a night leads, near parts join it | Adapt | M3h | convention (how near) | H10 |
 | Steps and distance: per hour the source with more, then add the hours | Adapt, **decided** | M3h, `h-10` | convention, checked against the Health app | H13 |
+| Store the link between our session and the Health workout | Adapt | M3h, `h-9` | no | V18 |
 | Clock maths: averages on a circle, signed and wrapped differences, axis cut at noon | Adopt | M3h `h-6`, M4 | no | H19, E25, E26 |
 
 ### M3e and 1.1 strength
@@ -190,6 +222,21 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | Names of OpenExerciseDB as a checklist, our own muscle mapping | Adopt, **decided** | M3e, `e-23` | no | S18 |
 | Next load calculated from the rule and the logs, shown with its reason, accepted or skipped; unknown RIR gives no suggestion | Adopt, **decided** | 1.1, item 0 | yes, or label `low` | S9, S10, S11 |
 | Equipment per place (home, gym) | Wait: start with one set of plates | after M3e, `a-5` | no | S7 |
+| RIR never copied from last time | Own, **decided** 2026-12-25 | small fix before M3e, `e-34` | no | P8 |
+| The storage step also keeps the program run, the planned exercise, how the load was written, a workout note, the time of each set, and both sides | Adopt, **decided** 2026-12-25 | M3e part 1, `e-35` | no | P1, P3 to P7 |
+| Next session after the latest workout or the latest move by hand | Adapt | M3e part 1, `e-36` | no | P2 |
+| In a program this week's target wins, last time's values in grey | Adopt, **decided** 2026-12-25 | M3e part 1, `e-37` | no | P9, P10 |
+| Hevy history after the storage step, with an importer that keeps holds, titles and descriptions | Own, **decided** 2026-12-25 | M3e part 1, `e-38` | no | P11 |
+| Existing loads per exercise; a plate search that respects the number of plates | Adapt, **decided** 2026-12-25 | M3e part 2, `e-39` | no | P12, P13 |
+| Mark "stopped by pain or gear"; a question at the end of a program | Adopt, **decided** 2026-12-25 | M3e part 1, `e-40`, `e-41` | no | P16, P21 |
+| Warm-up rows that always climb, `130` for 1:30, *Copy week* only when it changes something | Adopt | M3e, `e-42` | convention | P14, P15, P17 |
+| Edge depth and grip type of a hang | Own, **decided** 2026-12-25 | M3e part 1, `e-43` | no | V15 |
+| Times of a workout can be corrected and confirmed; the last ticked set is offered as the end | Adapt, **decided** 2026-12-25 | M3e part 1, `e-44` | convention | V7 |
+| Load from any session, shared time counts once | Own, **decided** 2026-12-25 | M3e part 1, `e-45` | convention | V16 |
+| Program day without exercises: climbing, other sport, rest | Adapt, **decided** 2026-12-25 | M3e part 1, `e-46` | no | V17 |
+| More weight only when all working sets reach the top at the target RIR | Adopt, **decided** 2026-12-25 | 1.1, `a-8` | yes, or label `low` | P19 |
+| More reps before a big jump in load | Adapt, **decided** 2026-12-25 | 1.1, `a-9` | convention | P20 |
+| "The same load felt harder" as a fact in the stall help | Adapt, **decided** 2026-12-25 | 1.1, `a-10` | yes | P22 |
 
 ### M3f climbing
 
@@ -198,7 +245,15 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | A scale is an ordered list; picker and charts use the same list; one chart per scale; "between two grades" allowed | Adapt, **decided** | M3f, `f-1`, `f-3`, `f-4` | convention | C1, C5, C6, C7 |
 | A gym colour may carry a Font range: "the gym says", "my guess" or not known | Own, **decided** | M3f, `f-1` | no | C2 |
 | An unreadable grade stays not known; a test reads every grade back | Own | M3f | no | C3, C4 |
-| Another scale as a rough range, only as a hint | Adapt, **decided** | M3f, after the logbook | read 2026-12-24: `low` | C8 |
+| Another scale as a rough range, only as a hint | Adapt, **decided** | M3f part 2 | read 2026-12-24: `low` | C8 |
+| M3f in two parts, the logbook right after M3e part 1 | Own, **decided** 2026-12-25 | M3f | no | V19 |
+| Route record that climbs of several sessions point to; a project is a route with a mark | Adapt, **decided** 2026-12-25 | M3f part 1, `f-7` | no | V1, V9 |
+| New, tried or sent before; one entry up to the send; empty tries mean "not counted" | Adapt and own, **decided** 2026-12-25 | M3f part 1, `f-8` | no | V2, V3, V4 |
+| One kind of session for climbing and other sports; every climb belongs to one | Own | M3f part 1, `f-9` | no | V6, V8 |
+| Bouldering or rope, indoors or outdoors first; only the matching fields | Own (Kuba), **decided** 2026-12-25 | M3f part 1, `f-10` | no | V30 |
+| A time only when it is real; a forgotten end is offered, not assumed | Adapt, the end **decided** 2026-12-25 | M3f part 1, `f-11` | convention | V5, V7 |
+| Top reached with rests; felt easier or harder; time since the last try | Adapt, the first two **decided** 2026-12-25 | M3f part 1, `f-12` | no | V13, V14 |
+| Route page, "tried, not sent", a pyramid that counts climbs and not tries | Adapt | M3f part 2, `f-13` | no | V10, V11, V12 |
 
 ### M4 and M5
 
@@ -206,6 +261,10 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | --- | --- | --- | --- | --- |
 | Model tests by property: move the schedule by N hours, the phase moves by N | Adapt | M4 | no | E27 |
 | An implausible result gives `null` with a reason | Adapt | M4 | no | E28 |
+| "Last coffee by" in four states (any time / by HH:mm / too late for another / already over), counting the caffeine already in the body; the threshold, the assumed dose and the evidence level named on screen | Adapt, **decided** 2026-12-25 | M4 | no (100 mg is registered, `low`) | K2 |
+| The bedtime threshold as a stored setting beside the half-life and the target bedtime | Adopt, **decided** 2026-12-25 | M4 settings, not M3g | no | K2 |
+| Our `caffeineDoses()` carries no date and no zone, so it cannot cross midnight: the dose type changes in M4 | Own, **noted** 2026-12-25 | M4 | no | K1 |
+| Doses as instants, a 48 h look-back, the window tied to the day on screen, the threshold crossing solved exactly, a curve that steps at each dose, a bedtime before noon counted as the next day | Adopt, **deferred to the M4 plan** (Kuba, 2026-12-25) | M4 | no | K1, K3, K4, K5, K7 |
 | Each metric declares its window: chosen, fixed, capped or all data | Adapt | M5, `h-8`, `h-12` | no | E20 |
 | Say what a range is not; name the cause in every warning | Adopt | M5, M6 | no | E22, E24 |
 | Regularity of sleep as a plain number | Wait | M5 | yes | H20 |
@@ -225,6 +284,19 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | After a goal change: wider range; limit how fast targets move | Wait for the harness | M6 | yes for water, else convention | E11, E14 |
 | Confirm a goal change after some days | **Dropped by Kuba 2026-12-24:** it counts at once | — | no | E12 |
 | Plateau rule | Wait | M6 | yes | B17 |
+| Targets on very hard days: look at it in the plan; never exercise as negative kcal in the food log | Wait, **decided** | M6, `n-13` | yes, if it changes a target | L28 |
+
+### Sync and storage steps
+
+| Idea | Verdict | Where | Study | Review |
+| --- | --- | --- | --- | --- |
+| A form asks at *Save* when the record changed on another device meanwhile | Own, **decided** 2026-12-25 | small fix before M3g commit 6, `y-1` | no | Y1 |
+| "Needs a newer app" stays visible while records are skipped | Adapt, **decided** 2026-12-25 | with `y-1`, `y-2` | no | Y2 |
+| The server waits for the right time after a start | Own, **decided** 2026-12-25 | with `y-1`, `y-3` | no | Y4 |
+| Weekly comparison of ids and time stamps with the server, repairing both ways | Adapt, **decided** 2026-12-25 | after M3g part 1, `y-4` | no | Y3 |
+| Open conflicts in the JSON backup | Own, **decided** 2026-12-25 | M3g commit 6, `y-5` | no | Y8 |
+| Old food entries filled after a sync, not in the migration | Adapt, **decided** 2026-12-25 | with `d-5` and `d-6`, `y-6` | no | Y5 |
+| Old records brought up to date before they are checked; one old database tested on three ways | Adapt, **decided** 2026-12-25 | first commit of M3e part 1, `y-7` | no | Y6, Y7, Y10 |
 
 ### Later, or only a habit
 
