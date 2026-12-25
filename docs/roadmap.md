@@ -115,8 +115,9 @@ milestones below; a local model is spiked after M3d.
 | 4 | M3p (D35) | Notifications: Web Push from the Pi to the iPhone and the watch | M |
 | 5 | M3h (D34) | History import: AutoSleep CSV, then the Apple Health export as daily aggregates; timeline notes | L |
 | 6 | M3e part 1 (D29) | Logger additions: one storage step with the updated Hevy importer, programs, set rows, holds, body weight as load | L |
-| 6a | M3e part 2 (D29) | Plate and warm-up calculators, existing loads per exercise, body map, exercise pages | M |
-| 7 | M3f (D30) | Climbing: sessions, logbook, progress views, pain log, benchmark tests | L |
+| 6a | M3f part 1 (D30) | Climbing logbook: sessions for climbing and other sports, venues, scales, climbs, routes, simple list | M |
+| 6b | M3e part 2 (D29) | Plate and warm-up calculators, existing loads per exercise, body map, exercise pages | M |
+| 7 | M3f part 2 (D30) | Climbing: literature pass, progress views, route page, pain log, benchmark tests, warm-up list | L |
 | 8 | M3r (D34) | Running: literature pass, runs from Apple Health, pace and distance trends, VO2max and progression suggestions with evidence levels, drills | L |
 | 9 | M4 | Circadian engine | L |
 | 10 | M5 | Timeline and Today view, weekly review | L |
@@ -136,8 +137,8 @@ milestones below; a local model is spiked after M3d.
 Order set by Kuba: M3s first (sync plan `docs/plans/2026-12-19-m3s-sync.md`,
 "before M3d"), then M3d (plan `docs/plans/2026-12-18-m3d.md`, approved
 2026-12-19), then M3g (D33, 2026-12-21), M3p (D35) and M3h (D34), with M3r after
-M3f. The order of M3e and M3f is still open
-**[decision]**.
+M3f. *Decided 2026-12-25:* M3f is split, and its part 1 (the logbook) comes right after
+M3e part 1 (`research/repos/climbing-sessions.md`).
 
 ## M3s — Self-hosted sync (D28, done 2026-12-20)
 
@@ -313,7 +314,7 @@ Windred 2024 and Phillips 2017 before M4 and M5 use them.
 - `h-6` Sleep charts: one bar per night on a clock axis with average bedtime and wake; medians per weekday (social jetlag); the shift of bedtime in minutes, no percentage
 - `h-7` Month calendar with the value of one metric per day and a day panel under it that carries its own date. "No data", "not worked out for this night" and "filled in" look different
 - `h-8` Chart rules for every metric: no line across a gap, no smoothing past the points, duration bars start at zero, missing is never 0, print "6 of 7 nights", find "same weekday" by date
-- `h-9` Workouts in Apple Health and in Train or the Hevy import are the same session twice: match by overlapping time; ours stays, Health adds average and maximum heart rate and the source app. Say which one counts. An unknown type stays unknown
+- `h-9` Workouts in Apple Health and in Train or the Hevy import are the same session twice: match by overlapping time; ours stays, Health adds average and maximum heart rate and the source app. Say which one counts. An unknown type stays unknown. *Proposed 2026-12-25:* store the link once a pair is matched; the same for climbing sessions (`research/repos/climbing-sessions.md`)
 - `h-10` Steps and distance recorded by both iPhone and watch: per hour the source with more, then add the hours (Kuba, 2026-12-24; a convention), checked against the Health app's daily total on about ten days. One weigh-in per time and source. After the import, compare its dates with MacroFactor's 61 weigh-ins; a small one-time import only if days are missing
 - `h-11` A night is named by both days ("Mon → Tue"); the source stands beside the chart and can be switched; an empty SpO₂ or respiration chart says what to switch on in the Watch app
 - `h-12` Slow trend page: last 90 days against the last 365 with both averages and the days with data, averages per weekday, and a third state "no clear change"
@@ -417,7 +418,20 @@ sorts every line above into one of them and updates the spec (D29, §4). Until p
 - `e-41` At the end of a program the app asks: repeat, repeat with more load (`e-3`), or finish. It never starts again by itself
 - `e-42` *Details, not asked:* typing `130` gives 1:30; *Copy week* is active only when it would change something; warm-up steps are never under the bar, always climb and round down (conventions)
 
+**From the climbing review (decided by Kuba 2026-12-25, `research/repos/climbing-sessions.md`).** All four belong to the one storage step of part 1:
+
+- `e-43` A hang can carry its **edge depth (mm) and grip type**, both optional, in the workout and in the routine. Records and "last time" compare only the same edge and grip
+- `e-44` The workout's start and end can be corrected, with a mark whether they are confirmed. After a forgotten *Finish* the app offers the last ticked set (`e-35`) as the end
+- `e-45` The training load takes any session (sport, minutes, session RPE), not only a workout. Time that two sessions share counts once; which RPE counts is a labelled convention for the plan
+- `e-46` A program day may have no exercises: climbing, another sport or rest. The counter of the next session (`e-36`) knows it
+
 ## M3f — Climbing (D30, approved 2026-12-18)
+
+**Built in two parts (Kuba, 2026-12-25, `research/repos/climbing-sessions.md`).** *Part 1*, right after M3e part 1, because climbs that
+are not logged are lost: sessions, venues, scales, climbs, routes, shoes and a simple list (items 2, 3, 3b, 5b, 12, `f-1` to `f-3`, `f-5`,
+`f-7` to `f-12`). *Part 2*, after the literature pass (item 1): views, rough range, pain log, benchmark tests, warm-up list (items 4, 5, 10, 11,
+`f-4`, `f-6`, `f-13`, `b-31` to `b-35`). Part 1 waits for no study. The M3f plan updates the spec (D30, §3), which still names an
+ordinal index and an existing load.
 
 Climbing is Kuba's main sport. Design inputs from
 `research/apps/bodyweight-and-climbing.md` (TopLogger, Redpoint, Boulderama):
@@ -483,10 +497,21 @@ Climbing is Kuba's main sport. Design inputs from
 
 - `f-1` Grade scales: a default per venue first (Kuba's gyms differ, colours or grades), then per discipline; own scales as an ordered list of labels with a colour and an optional Font range as a rough guide; sample grades under each scale name. Start with Font, V, UIAA, French and own; no Saxon. **Decided 2026-12-24** (`research/repos/climbing-grades.md`): a colour's range is what the gym says, or "not known", or Kuba's guess marked as one. *Proposed there:* a grade's place in its scale is worked out, never stored; a used label is hidden, not deleted; changed colours make a new scale
 - `f-2` Session form, the same for new and edited: venue (last used first), start and end, default discipline, session RPE, note, shoes. The duration is the span of the session. A prefilled time counts as not confirmed until touched
-- `f-3` Climb form: two big buttons, *sent* and *not sent*, none preset; then the grade, opened at the last one used; the rest optional, also after the climb. Store three facts (sent, first try, repeat) plus tries, time, an optional project mark, and the scale and grade text with every climb. Boulder, lead and top rope per climb, room for more
+- `f-3` *(Changed 2026-12-25: `f-7` replaces the project mark, `f-8` the three facts)* Climb form: two big buttons, *sent* and *not sent*, none preset; then the grade, opened at the last one used; the rest optional, also after the climb. Store three facts (sent, first try, repeat) plus tries, time, an optional project mark, and the scale and grade text with every climb. Boulder, lead and top rope per climb, room for more
 - `f-4` Views: top sent, top attempted and top flash as three facts; sessions under month headings with a count
 - `f-5` Anything detected or imported can be hidden or corrected
 - `f-6` A short warm-up list at the start of a session, sharing e-7, behind a link. Its content waits for the literature pass
+
+**From the climbing review (decided by Kuba 2026-12-25 unless a line says otherwise, `research/repos/climbing-sessions.md`):**
+
+- `f-7` **Route record**, optional: venue, sector, name or short description, discipline, grade, project yes or no, gone since. Climbs of several sessions point to it. Never needed for logging; a climb can become a route later. *Proposed:* the climb keeps its own copy of the grade, so a new grade never changes the past
+- `f-8` The form asks **what came before today: new, tried, sent, or not known**. The app works out flash, repeat and flash rate. One entry holds the tries up to and including the send; a lap after it is a new entry. Empty tries mean "not counted", never 1
+- `f-9` *Proposed:* **one kind of session** for climbing and the other sports of item 5b, with session RPE and confirmed times; the climbs are stored inside it. Every climb belongs to a session, and the length never comes from the climbs
+- `f-10` **Kuba's idea:** a session starts with *bouldering or rope* and *indoors or outdoors*, and the form shows only the matching fields. One tap switches a single climb; an evening with both is one session. Venues: gym, LED board (board and angle), spray wall, outdoors (crag, sector, conditions such as dry or damp, typed). No partner, no number of pitches
+- `f-11` Climbs logged live get their time by themselves; typed later, the time stays empty and the order is kept *(proposed)*. A forgotten end: the app offers the last climb, not confirmed until tapped
+- `f-12` Optional under "more": top reached with rests (rope), felt easier or harder than the grade. *Proposed:* time since the last try on the live screen, without a target
+- `f-13` *Proposed, part 2:* a route page ("sent on day 4 after 23 tries"), a list "tried, not sent" per venue, gone routes hidden and never deleted; the pyramid counts climbs, never tries
+- *Not wanted:* guided blocks, "climb later" list, stars, session goal, on-sight, sessions found from gaps, import from board apps
 
 **From Kuba's books (chosen by Kuba 2026-12-25; `b-` codes in *From the books* below):**
 
@@ -885,11 +910,11 @@ Grouped by when they are needed. The M3d questions were answered on
 
 **Before M3e and M3f**
 
-1. Order of M3e and M3f after M3s, M3d and M3g.
+1. *Decided 2026-12-25:* M3e part 1, M3f part 1 (logbook), M3e part 2, M3f part 2 (`research/repos/climbing-sessions.md`).
 2. Gym bar and plate set for the plate calculator; a warm-up scheme preference?
 3. Which calisthenics skills are you training (for progression chains, 1.1)?
 4. Climbing: which grade scales do your gyms and crags use (Font, V, French, UIAA, colour circuits)? *Answered 2026-12-21 (D34): rope too (top rope), outdoor as well, logbook in every venue.* *Partly answered 2026-12-23:* the gyms differ, some use colours and some grades; no Saxon scale. *2026-12-24:* start with Font, V, UIAA, French and own scales (`research/repos/climbing-grades.md`). Still open: which gym uses which, the order of its colours, and whether it publishes a range for them.
-5. TopLogger has no export: bring your history in through a Strava export or a GDPR request to TopLogger, or start fresh? Do you climb on a Boulderama spray wall?
+5. TopLogger has no export: bring your history in through a Strava export or a GDPR request to TopLogger, or start fresh? *2026-12-25:* Kuba also climbs on LED boards and spray walls, and brings nothing in from a board app. Open: TopLogger, which boards, and whether their grades are Font or V.
 6. *Decided 2026-12-19:* split `forearms` into flexors and extensors (D29 amended).
 7. *Decided 2026-12-19:* multi-week programs go in M3e (D29 amended).
 
@@ -958,7 +983,7 @@ Grouped by when they are needed. The M3d questions were answered on
 31. *Decided 2026-12-21:* timeline notes, with the automatic categories as
     proposed (D35). *Moved from M3g to M3h 2026-12-22* (M3g plan §5).
 32. *Decided 2026-12-21:* pain log in M3f, body areas as proposed (D35).
-33. Benchmark tests: which tests, and how often? (Before M3f.)
+33. Benchmark tests: which tests, and how often? (Before M3f part 2.)
 34. *Decided 2026-12-21:* occasional measurements are their own small commit
     group after M3h, not part of M3g (D35).
 35. *Decided 2026-12-21:* spike food-text parsing on the desktop after M3d.

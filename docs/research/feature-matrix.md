@@ -127,8 +127,8 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
   **S** [strength](repos/strength.md), **H** [sleep-and-import](repos/sleep-and-import.md),
   **E** [energy-and-body-clock](repos/energy-and-body-clock.md), **C** [climbing-grades](repos/climbing-grades.md),
   **K** [supplements-and-caffeine](repos/supplements-and-caffeine.md) and **L** [food-logging](repos/food-logging.md)
-  (parts 1 and 2 of the missed reviews, 2026-12-25), **P** [strength-2](repos/strength-2.md) (part 3)
-  and **Y** [sync](repos/sync.md) (part 4).
+  (parts 1 and 2 of the missed reviews, 2026-12-25), **P** [strength-2](repos/strength-2.md) (part 3),
+  **Y** [sync](repos/sync.md) (part 4) and **V** [climbing-sessions](repos/climbing-sessions.md) (part 5).
   The link to the source code is in the review.
 - **Verdict:** *adopt*, *adapt*, *own* (our idea, from the review) or *wait*. "**Decided**" = Kuba
   decided it in the review session. The rest is a proposal.
@@ -188,6 +188,7 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | Leave out the unfinished day; importing a newer CSV repairs missed mornings | Adapt | M3h | no | H15, H17 |
 | The longest part of a night leads, near parts join it | Adapt | M3h | convention (how near) | H10 |
 | Steps and distance: per hour the source with more, then add the hours | Adapt, **decided** | M3h, `h-10` | convention, checked against the Health app | H13 |
+| Store the link between our session and the Health workout | Adapt | M3h, `h-9` | no | V18 |
 | Clock maths: averages on a circle, signed and wrapped differences, axis cut at noon | Adopt | M3h `h-6`, M4 | no | H19, E25, E26 |
 
 ### M3e and 1.1 strength
@@ -213,6 +214,10 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | Existing loads per exercise; a plate search that respects the number of plates | Adapt, **decided** 2026-12-25 | M3e part 2, `e-39` | no | P12, P13 |
 | Mark "stopped by pain or gear"; a question at the end of a program | Adopt, **decided** 2026-12-25 | M3e part 1, `e-40`, `e-41` | no | P16, P21 |
 | Warm-up rows that always climb, `130` for 1:30, *Copy week* only when it changes something | Adopt | M3e, `e-42` | convention | P14, P15, P17 |
+| Edge depth and grip type of a hang | Own, **decided** 2026-12-25 | M3e part 1, `e-43` | no | V15 |
+| Times of a workout can be corrected and confirmed; the last ticked set is offered as the end | Adapt, **decided** 2026-12-25 | M3e part 1, `e-44` | convention | V7 |
+| Load from any session, shared time counts once | Own, **decided** 2026-12-25 | M3e part 1, `e-45` | convention | V16 |
+| Program day without exercises: climbing, other sport, rest | Adapt, **decided** 2026-12-25 | M3e part 1, `e-46` | no | V17 |
 | More weight only when all working sets reach the top at the target RIR | Adopt, **decided** 2026-12-25 | 1.1, `a-8` | yes, or label `low` | P19 |
 | More reps before a big jump in load | Adapt, **decided** 2026-12-25 | 1.1, `a-9` | convention | P20 |
 | "The same load felt harder" as a fact in the stall help | Adapt, **decided** 2026-12-25 | 1.1, `a-10` | yes | P22 |
@@ -224,7 +229,15 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | A scale is an ordered list; picker and charts use the same list; one chart per scale; "between two grades" allowed | Adapt, **decided** | M3f, `f-1`, `f-3`, `f-4` | convention | C1, C5, C6, C7 |
 | A gym colour may carry a Font range: "the gym says", "my guess" or not known | Own, **decided** | M3f, `f-1` | no | C2 |
 | An unreadable grade stays not known; a test reads every grade back | Own | M3f | no | C3, C4 |
-| Another scale as a rough range, only as a hint | Adapt, **decided** | M3f, after the logbook | read 2026-12-24: `low` | C8 |
+| Another scale as a rough range, only as a hint | Adapt, **decided** | M3f part 2 | read 2026-12-24: `low` | C8 |
+| M3f in two parts, the logbook right after M3e part 1 | Own, **decided** 2026-12-25 | M3f | no | V19 |
+| Route record that climbs of several sessions point to; a project is a route with a mark | Adapt, **decided** 2026-12-25 | M3f part 1, `f-7` | no | V1, V9 |
+| New, tried or sent before; one entry up to the send; empty tries mean "not counted" | Adapt and own, **decided** 2026-12-25 | M3f part 1, `f-8` | no | V2, V3, V4 |
+| One kind of session for climbing and other sports; every climb belongs to one | Own | M3f part 1, `f-9` | no | V6, V8 |
+| Bouldering or rope, indoors or outdoors first; only the matching fields | Own (Kuba), **decided** 2026-12-25 | M3f part 1, `f-10` | no | V30 |
+| A time only when it is real; a forgotten end is offered, not assumed | Adapt, the end **decided** 2026-12-25 | M3f part 1, `f-11` | convention | V5, V7 |
+| Top reached with rests; felt easier or harder; time since the last try | Adapt, the first two **decided** 2026-12-25 | M3f part 1, `f-12` | no | V13, V14 |
+| Route page, "tried, not sent", a pyramid that counts climbs and not tries | Adapt | M3f part 2, `f-13` | no | V10, V11, V12 |
 
 ### M4 and M5
 

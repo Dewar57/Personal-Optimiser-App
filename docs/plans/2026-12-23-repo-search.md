@@ -67,7 +67,7 @@ are put to Kuba too.
 | 2 | Food logging | wger's food section (server and phone app), NutriTrace, macrotrackr, waistline, Energize | `d-1`, `d-2` and the other food follow-ups; the 1.2 planner | `food-logging.md` | 2026-12-25 |
 | 3 | Strength | Train Libre's progression rules; SparkyFitness's training part (plates, double progression); LiftTrace (program weeks, repeating a week, importers) | M3e; 1.1 | `strength-2.md` | 2026-12-25 |
 | 4 | Sync (question G1) | Conflicts, deletions and migrations in wger (PowerSync), FoodYou 4 and LiftLog, against our D28 | D28 | `sync.md` | 2026-12-25 |
-| 5 | Climbing sessions (question F2) | boardsesh, climbing_notebook | M3f | `climbing-sessions.md` | |
+| 5 | Climbing sessions (question F2) | boardsesh, climbing_notebook | M3f | `climbing-sessions.md` | 2026-12-25 |
 | 6 | Recipes (question G3) | CookTrace, Mealie, Tandoor, recipe-scrapers | 1.2 | `recipes.md` | |
 
 Part 1's answer to its own first question: **nothing has to change in the M3g
@@ -86,6 +86,12 @@ form is open while another device's change arrives; and an older app says *synce
 are missing. Both are repaired before M3g commit 6 (`y-1` to `y-3`). M3g's storage holds. Old food
 entries are filled after a sync, not in the migration (`y-6`), and M3e part 1 starts by
 teaching sync to read old records (`y-7`) (`repos/sync.md`).
+
+Part 5's answer to its own first question: **the climb and session model of M3f holds, with four
+corrections**: a route that climbs point to, one entry up to the send, "new, tried or sent before"
+instead of three loose facts, and one kind of session for climbing and other sports (`f-7` to `f-9`).
+M3f is split, and its logbook comes right after M3e part 1. Four small things go into M3e's storage step
+(`e-43` to `e-46`) (`repos/climbing-sessions.md`).
 
 ## Questions (step 1)
 
