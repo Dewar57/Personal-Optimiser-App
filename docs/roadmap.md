@@ -416,6 +416,28 @@ Climbing is Kuba's main sport. Design inputs from
    cycling and others as a Train session (sport, start, duration, session
    RPE, optional distance), counted in sRPE load and the training-day
    derivation, built next to climbing sessions.
+   *Rules added 2026-12-25* (Kuba; the defaults are conventions, not
+   physiology):
+   - **Sports** also include skiing, snowboarding, paragliding and yard work
+     (such as splitting logs). A hike up to a launch is its own session.
+   - **Active time** is an optional field next to the total time, for sports
+     with long breaks (ski lifts). The load uses it when it is known, else the
+     total time, and says which one it used.
+   - **"Counts as training"** is a switch per session with a default per sport:
+     on for skiing, snowboarding and log splitting, off for paragliding and
+     light yard work. Only sessions with it on make the day a training day.
+     This narrows D33, where every logged session does, so the M3f plan amends
+     D33 and `training-day-v1` (rule 4). The load counts every session.
+   - **Yard work** counts in the load, never as strength sets or e1RM. An
+     optional "grip/forearms tired" tag on any session is shown next to the
+     next climbing session, as a note and not as advice.
+   - **Watch:** sessions are recorded in Apple's Workout app ("Other" where
+     there is no type) and matched by M3h items 2 and 7. Watch calories are
+     never added to the TDEE.
+   - **To check:** whether the watch's 1–10 effort rating is in the Health
+     export and can prefill the session RPE; the paragliding study
+     (Wilkes 2017, about 1.7 MET in flight, 4 pilots; only the abstract seen)
+     before any register entry cites it.
 6. **TopLogger**: no sync; Kuba uses it on its own. TopLogger has no
    user export or public API (checked 2026-12-18). It does push sessions to
    Strava automatically, so history could come in through a Strava account
