@@ -36,23 +36,27 @@ interface NutrientField {
   unit: 'g' | 'mg';
 }
 
-export const MAIN_NUTRIENTS = [
-  { key: 'proteinG', label: 'Protein', unit: 'g' },
+/** After the energy, in the order of a label (Reg. (EU) 1169/2011), so it can be typed from top to bottom. */
+export const LABEL_NUTRIENTS = [
   { key: 'fatG', label: 'Fat', unit: 'g' },
+  { key: 'saturatedFatG', label: 'Saturated fat', unit: 'g' },
   { key: 'carbsG', label: 'Carbohydrate', unit: 'g' },
+  { key: 'sugarsG', label: 'Sugars', unit: 'g' },
   { key: 'fibreG', label: 'Fibre', unit: 'g' },
+  { key: 'proteinG', label: 'Protein', unit: 'g' },
+  { key: 'saltG', label: 'Salt', unit: 'g' },
 ] as const satisfies readonly NutrientField[];
 
-/** Left out of a food when empty; caffeine and alcohol only here, not in the quick add (Q43). */
-export const MORE_NUTRIENTS = [
-  { key: 'sugarsG', label: 'Sugars', unit: 'g' },
-  { key: 'saturatedFatG', label: 'Saturated fat', unit: 'g' },
-  { key: 'saltG', label: 'Salt', unit: 'g' },
+/** Not on every label; only here, not in the quick add (Q43). */
+export const OTHER_NUTRIENTS = [
   { key: 'caffeineMg', label: 'Caffeine', unit: 'mg' },
   { key: 'alcoholG', label: 'Alcohol', unit: 'g' },
 ] as const satisfies readonly NutrientField[];
 
-const ALL_NUTRIENTS: readonly NutrientField[] = [...MAIN_NUTRIENTS, ...MORE_NUTRIENTS];
+const ALL_NUTRIENTS: readonly NutrientField[] = [...LABEL_NUTRIENTS, ...OTHER_NUTRIENTS];
+
+/** Always stored, null when not known; the others are left out of a food when empty. */
+const isAlwaysStored = (key: NullableNutrient): boolean => ['proteinG', 'fatG', 'carbsG', 'fibreG'].includes(key);
 
 export interface ServingRow {
   label: string;
@@ -257,20 +261,19 @@ function parseNutrients(form: FoodForm, base: FoodBase | null): Parsed {
     );
     return null;
   };
-  const [proteinG, fatG, carbsG, fibreG] = MAIN_NUTRIENTS.map((f) => read(f.key, f.label));
-  const more = MORE_NUTRIENTS.flatMap(({ key, label }) => {
-    const value = read(key, label);
-    // Absent and null both mean not known; a stored food keeps the one it has.
-    return value === null && base?.nutrients[key] === undefined ? [] : [[key, value] as const];
-  });
+  const values = new Map(ALL_NUTRIENTS.map(({ key, label }) => [key, read(key, label)] as const));
+  // Absent and null both mean not known; a stored food keeps the one it has.
+  const more = [...values].filter(
+    ([key, value]) => !isAlwaysStored(key) && (value !== null || base?.nutrients[key] !== undefined),
+  );
   if (typeof kcal !== 'number' || errors.length > 0) return { nutrients: null, errors };
   return {
     nutrients: {
       kcal,
-      proteinG: proteinG ?? null,
-      fatG: fatG ?? null,
-      carbsG: carbsG ?? null,
-      fibreG: fibreG ?? null,
+      proteinG: values.get('proteinG') ?? null,
+      fatG: values.get('fatG') ?? null,
+      carbsG: values.get('carbsG') ?? null,
+      fibreG: values.get('fibreG') ?? null,
       ...Object.fromEntries(more),
     },
     errors: [],
