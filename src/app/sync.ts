@@ -1,6 +1,6 @@
 // The app's sync (M3s plan §4): one scheduler for the app's database, started
-// once in main.tsx. It syncs on start, when the app becomes visible, 5 s
-// after local writes and every 15 min; signed out, each sync is a no-op.
+// once in main.tsx. It syncs on start, when the app becomes visible, focused
+// or online, 5 s after local writes and every 15 min; signed out, each sync is a no-op.
 import { liveQuery } from 'dexie';
 import { getDb, type PoeDb } from '../storage/db.ts';
 import { syncNow, type SyncDeps } from '../storage/sync/engine.ts';
@@ -51,16 +51,21 @@ export function watchLocalWrites(db: PoeDb, onChange: () => void): () => void {
 
 /** Starts the app's sync triggers. Returns a function that stops them. */
 export function startSync(db: PoeDb, scheduler: SyncScheduler): () => void {
-  const onVisibility = () => {
-    if (isVisible()) scheduler.becameVisible();
+  const wake = () => {
+    if (isVisible()) scheduler.wake();
   };
-  document.addEventListener('visibilitychange', onVisibility);
+  document.addEventListener('visibilitychange', wake);
+  // Another window on a desktop: this one stays visible, only the focus changes.
+  window.addEventListener('focus', wake);
+  window.addEventListener('online', wake);
   const stopWatching = watchLocalWrites(db, () => {
     scheduler.localChange();
   });
   scheduler.start();
   return () => {
-    document.removeEventListener('visibilitychange', onVisibility);
+    document.removeEventListener('visibilitychange', wake);
+    window.removeEventListener('focus', wake);
+    window.removeEventListener('online', wake);
     stopWatching();
     scheduler.stop();
   };

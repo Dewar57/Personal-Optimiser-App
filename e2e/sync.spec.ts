@@ -45,11 +45,13 @@ test('a day logged offline reaches a second device after sync', async ({ page, c
   // The sync 5 s after the write fails offline; the change stays queued.
   await expect(page.getByText('· offline')).toBeVisible({ timeout: 15_000 });
 
+  // Back online it syncs by itself, well before the 15 minutes (M3d demo note, check 5).
   await context.setOffline(false);
-  await page.goto('/#/data');
-  await page.getByRole('button', { name: 'Sync now' }).click();
-  await expect(page.getByText('Synced: received 0 changes, sent 1 change.')).toBeVisible();
   await expect(page.getByText('· synced')).toBeVisible();
+  await page.goto('/#/data');
+  await expect(page.getByText('Changes waiting to be sent: 0')).toBeVisible();
+  await page.getByRole('button', { name: 'Sync now' }).click();
+  await expect(page.getByText('Synced: received 0 changes, sent 0 changes.')).toBeVisible();
 
   const second = await browser.newContext();
   const other = await second.newPage();

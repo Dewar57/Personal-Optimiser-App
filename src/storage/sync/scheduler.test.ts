@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SyncOutcome } from './engine.ts';
-import { DEBOUNCE_MS, INTERVAL_MS, SyncScheduler, type Timers } from './scheduler.ts';
+import { DEBOUNCE_MS, INTERVAL_MS, RETRY_MS, SyncScheduler, type Timers } from './scheduler.ts';
 
 const OK: SyncOutcome = { status: 'ok', pulled: 0, pushed: 0, conflicts: 0, problems: [] };
 
@@ -114,10 +114,63 @@ describe('SyncScheduler', () => {
     const seen: boolean[] = [];
     const s = new SyncScheduler({ run: () => Promise.reject(new Error('boom')), timers });
     s.subscribe(() => seen.push(s.getStatus().running));
-    s.becameVisible();
+    s.wake();
     await new Promise((r) => setTimeout(r, 0));
     expect(s.getStatus().last).toEqual({ status: 'error', message: 'boom' });
     expect(seen).toEqual([true, false]);
+  });
+
+  it('tries again a few times while the server is not reachable, and from the start after waking', async () => {
+    const { timers, advance } = manualTimers();
+    let calls = 0;
+    let outcome: SyncOutcome = { status: 'offline', message: 'x' };
+    const run = () => {
+      calls += 1;
+      return Promise.resolve(outcome);
+    };
+    const settled = () => new Promise((r) => setTimeout(r, 0));
+    const s = new SyncScheduler({ run, timers });
+    s.start();
+    await settled();
+    for (const wait of RETRY_MS) {
+      const before = calls;
+      advance(wait - 1);
+      expect(calls).toBe(before);
+      advance(1);
+      expect(calls).toBe(before + 1);
+      await settled();
+    }
+    const tried = calls;
+    advance(RETRY_MS[2]);
+    expect(calls).toBe(tried); // the 15 minutes take over
+    s.wake();
+    await settled();
+    outcome = OK;
+    advance(RETRY_MS[0]);
+    expect(calls).toBe(tried + 2);
+    await settled();
+    advance(RETRY_MS[2]);
+    expect(calls).toBe(tried + 2);
+    s.stop();
+  });
+
+  it('waking twice at once gives one sync', async () => {
+    const { timers } = manualTimers();
+    const { run, calls, release } = gatedRun();
+    const s = new SyncScheduler({ run, timers });
+    s.wake();
+    s.wake();
+    await release();
+    expect(calls.started).toBe(1);
+  });
+
+  it('stop during a sync leaves no try behind', async () => {
+    const { timers, pending } = manualTimers();
+    const s = new SyncScheduler({ run: () => Promise.resolve({ status: 'offline', message: 'x' }), timers });
+    s.start();
+    s.stop();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(pending()).toBe(0);
   });
 
   it('stop clears its timers', () => {

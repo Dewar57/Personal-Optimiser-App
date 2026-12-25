@@ -1,4 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
+import { row } from '../format.ts';
+import { cameraExtras, SCAN_ZOOM, setCameraExtras, stopCamera, takeCamera } from './camera.ts';
 import { loadDecoder } from './decoder.ts';
 import { BOX, photoPixels, VIEW_ASPECT, videoBox } from './frame.ts';
 
@@ -29,6 +31,43 @@ function onVisibility(changed: () => void) {
 }
 const isPageVisible = () => document.visibilityState === 'visible';
 
+interface OpenCamera {
+  track: MediaStreamTrack;
+  hasLight: boolean;
+  hasZoom: boolean;
+  /** Zoomed in from the start, if the camera can. */
+  isZoomed: boolean;
+}
+
+/** Light and zoom, each only where the camera offers it. */
+function CameraControls({ camera: { track, hasLight, hasZoom, isZoomed } }: { camera: OpenCamera }) {
+  const [light, setLight] = useState(false);
+  const [zoomed, setZoomed] = useState(isZoomed);
+  // Together, because constraints replace the ones set before.
+  const set = async (nextLight: boolean, nextZoomed: boolean) => {
+    const extras = { ...(hasLight && { torch: nextLight }), ...(hasZoom && { zoom: nextZoomed ? SCAN_ZOOM : 1 }) };
+    if (await setCameraExtras(track, extras)) {
+      setLight(nextLight);
+      setZoomed(nextZoomed);
+    }
+  };
+  if (!hasLight && !hasZoom) return null;
+  return (
+    <p style={row}>
+      {hasLight && (
+        <button type="button" className="chip" aria-pressed={light} onClick={() => void set(!light, zoomed)}>
+          Light
+        </button>
+      )}
+      {hasZoom && (
+        <button type="button" className="chip" aria-pressed={zoomed} onClick={() => void set(light, !zoomed)}>
+          Zoom {SCAN_ZOOM}×
+        </button>
+      )}
+    </p>
+  );
+}
+
 interface ViewProps {
   onCode: (code: string) => void;
   onProblem: (problem: string) => void;
@@ -37,6 +76,7 @@ interface ViewProps {
 /** The camera is on while this is on the screen, until the first barcode. */
 function CameraView({ onCode, onProblem }: ViewProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [camera, setCamera] = useState<OpenCamera | null>(null);
   const report = useEffectEvent(onCode);
   const fail = useEffectEvent(onProblem);
 
@@ -48,13 +88,10 @@ function CameraView({ onCode, onProblem }: ViewProps) {
     const isClosed = () => signal.aborted;
 
     const openCamera = async () => {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-      });
+      const stream = await takeCamera();
       const tracks = stream.getTracks();
       const stop = () => {
-        for (const track of tracks) track.stop();
+        stopCamera(stream);
       };
       // The answer to the permission prompt can come after leaving the screen.
       if (isClosed()) {
@@ -73,6 +110,11 @@ function CameraView({ onCode, onProblem }: ViewProps) {
       }
       video.srcObject = stream;
       await video.play();
+      const [track] = tracks;
+      if (track === undefined || isClosed()) return;
+      const extras = cameraExtras(track);
+      const isZoomed = extras.hasZoom && (await setCameraExtras(track, { zoom: SCAN_ZOOM }));
+      if (!isClosed()) setCamera({ track, ...extras, isZoomed });
     };
 
     const scan = async () => {
@@ -135,7 +177,8 @@ function CameraView({ onCode, onProblem }: ViewProps) {
           }}
         />
       </div>
-      <p className="muted">Hold the barcode inside the box.</p>
+      {camera !== null && <CameraControls camera={camera} />}
+      <p className="muted">Hold the barcode inside the box. If it is blurred, move the package away a little.</p>
     </>
   );
 }

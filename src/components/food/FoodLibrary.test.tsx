@@ -107,6 +107,18 @@ describe('food editor', () => {
     expect(screen.queryByRole('link', { name: 'NutriDatabaze.cz' })).toBeNull();
   });
 
+  it('has the nutrients in the order of a label', async () => {
+    const { user } = await setup();
+    await user.click(button('Library'));
+    await library();
+    await user.click(button('New food'));
+    await field('Name');
+    const labels = ['Energy', 'Fat', 'Saturated fat', 'Carbohydrate', 'Sugars', 'Fibre', 'Protein', 'Salt'];
+    const inputs = await Promise.all(labels.map(field));
+    expect(inputs).toEqual([...document.querySelectorAll('fieldset input')].slice(0, labels.length));
+    expect(inputs.every((i) => i.closest('details') === null)).toBe(true);
+  });
+
   it('adds a food from the library, and keeps the search after it', async () => {
     const { db, user } = await setup();
     await user.click(button('Library'));
@@ -168,6 +180,7 @@ describe('food editor', () => {
     await user.type(energy, '50');
     await user.click(screen.getByLabelText('Also update 1 past entry'));
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
+    expect(screen.getByText('Logged before, so it cannot be deleted. Archive it in the library to hide it.')).toBeTruthy();
     await user.click(button('Save'));
     await library();
     expect(await db.foodEntries.get(milkEntry.id)).toMatchObject({ amount: 250, nutrients: { kcal: 125 }, foodRevision: 3 });

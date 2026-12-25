@@ -10,7 +10,7 @@ import { AMOUNT_UNITS, BASIS_UNIT } from '../../types/food.ts';
 import { fmtInt } from '../energy/format.ts';
 import { Chips, DensityQualityChips, Field, PastEntries, RecipeUpdates, Servings } from './EditorFields.tsx';
 import { FormEnd } from './EntryFields.tsx';
-import { entriesToUpdate, issueText, MAIN_NUTRIENTS, MORE_NUTRIENTS } from './foodEditorModel.ts';
+import { entriesToUpdate, issueText, LABEL_NUTRIENTS, OTHER_NUTRIENTS } from './foodEditorModel.ts';
 import { fmtAmount, row } from './format.ts';
 import {
   buildRecipe,
@@ -34,7 +34,7 @@ const MAX_RESULTS = 10;
 
 function Nutrients({ values, foods }: { values: NonNullable<RecipePreview['values']>; foods: FoodsById }) {
   const { fields, unknownIn } = values;
-  const line = ({ key, label, unit }: (typeof MAIN_NUTRIENTS | typeof MORE_NUTRIENTS)[number]) => {
+  const line = ({ key, label, unit }: (typeof LABEL_NUTRIENTS | typeof OTHER_NUTRIENTS)[number]) => {
     const value = fields.nutrients[key];
     const lacking = (unknownIn[key] ?? []).map((id) => foods.get(id)?.name ?? id);
     return (
@@ -51,10 +51,10 @@ function Nutrients({ values, foods }: { values: NonNullable<RecipePreview['value
           · {fields.quality} · divided by the {fields.recipe.cookedYieldG === undefined ? 'raw' : 'cooked'} weight
         </span>
       </p>
-      <ul>{MAIN_NUTRIENTS.map(line)}</ul>
+      <ul>{LABEL_NUTRIENTS.map(line)}</ul>
       <details>
-        <summary style={{ padding: '0.75rem 0' }}>Sugars, saturated fat, salt, caffeine, alcohol</summary>
-        <ul>{MORE_NUTRIENTS.map(line)}</ul>
+        <summary style={{ padding: '0.75rem 0' }}>Caffeine, alcohol</summary>
+        <ul>{OTHER_NUTRIENTS.map(line)}</ul>
       </details>
     </>
   );

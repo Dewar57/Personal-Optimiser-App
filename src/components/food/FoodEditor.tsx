@@ -18,9 +18,9 @@ import {
   foodForm,
   issueText,
   kcalWarning,
-  MAIN_NUTRIENTS,
-  MORE_NUTRIENTS,
+  LABEL_NUTRIENTS,
   newFoodForm,
+  OTHER_NUTRIENTS,
   recipesToUpdate,
   sourceChoices,
   withAlcoholUnit,
@@ -91,6 +91,7 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone }
   const picksAlcoholUnit = form.basis === '100ml' || form.alcoholUnit === 'vol';
   const asEdited = base && { ...base, basis: form.basis, densityGPerMl: densityOf(form) };
   const logged = asEdited === null ? { updatable: 0, other: 0 } : entriesToUpdate(entries, asEdited);
+  const isLogged = logged.updatable + logged.other > 0;
   const recipes = asEdited === null ? { updatable: 0, kept: [] } : recipesToUpdate(foods, [asEdited]);
   const title = base?.name ?? 'New food';
   return (
@@ -164,7 +165,7 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone }
           />
           {kcal !== null && <span className="muted">= {fmtAmount(kcal)} kcal</span>}
         </Field>
-        {MAIN_NUTRIENTS.map((f) => (
+        {LABEL_NUTRIENTS.map((f) => (
           <Field
             key={f.key}
             label={f.label}
@@ -176,9 +177,9 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone }
           />
         ))}
         {warning !== null && <p role="status">{warning}</p>}
-        <details open={MORE_NUTRIENTS.some((f) => initial.nutrients[f.key] !== '')}>
-          <summary style={{ padding: '0.75rem 0' }}>Sugars, saturated fat, salt, caffeine, alcohol</summary>
-          {MORE_NUTRIENTS.map((f) => (
+        <details open={OTHER_NUTRIENTS.some((f) => initial.nutrients[f.key] !== '')}>
+          <summary style={{ padding: '0.75rem 0' }}>Caffeine, alcohol</summary>
+          {OTHER_NUTRIENTS.map((f) => (
             <Field
               key={f.key}
               label={f.label}
@@ -296,11 +297,16 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone }
         <PastEntries counts={logged} unit={unit} checked={updateEntries} onChange={setUpdateEntries} />
       )}
       <RecipeUpdates updates={recipes} />
+      {isLogged && (
+        <p className="muted">
+          Logged before, so it cannot be deleted. {base?.archived ? 'It is archived.' : 'Archive it in the library to hide it.'}
+        </p>
+      )}
       <FormEnd
         errors={errors}
         // A food with entries can only be archived, so it shows no Delete.
         onDelete={
-          base !== null && logged.updatable + logged.other === 0 ? () => void run(() => createFoodRepo(db).delete(id)) : null
+          base !== null && !isLogged ? () => void run(() => createFoodRepo(db).delete(id)) : null
         }
         back={back}
       />

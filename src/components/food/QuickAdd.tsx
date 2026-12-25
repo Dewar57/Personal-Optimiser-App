@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { PoeDb } from '../../storage/db.ts';
 import type { FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
-import { FormEnd, TimeAndMeal } from './EntryFields.tsx';
+import { FormEnd, FormErrors, TimeAndMeal } from './EntryFields.tsx';
 import { row } from './format.ts';
 import {
   buildQuickAdd,
@@ -59,8 +59,11 @@ function QuickAddFields({ db, day, initial, logged, settings, onDone }: FormProp
             />
             {unit}
           </label>
+          {/* Up here, because the keypad of a phone covers the end of the form. */}
+          {key === 'kcal' && <button type="submit">Save</button>}
         </p>
       ))}
+      <FormErrors errors={errors} />
       <p style={row}>
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
           <span style={{ minWidth: '7rem' }}>Name (optional)</span>
@@ -77,7 +80,7 @@ function QuickAddFields({ db, day, initial, logged, settings, onDone }: FormProp
         </label>
       </p>
       <TimeAndMeal settings={settings} form={form} onChange={change} />
-      <FormEnd errors={errors} onDelete={logged && remove} />
+      <FormEnd errors={null} onDelete={logged && remove} />
     </form>
   );
 }

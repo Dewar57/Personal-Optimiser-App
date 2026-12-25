@@ -5,6 +5,19 @@ async function noHorizontalOverflow(page: Page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
+/**
+ * The keypad of a phone covers the end of a form, but never the field typed in
+ * (M3d demo note, check 2): so Save is on the line of the first number.
+ */
+async function saveBeside(page: Page, label: RegExp) {
+  const middle = async (target: ReturnType<Page['locator']>) => {
+    const box = await target.boundingBox();
+    if (box === null) throw new Error('Not on the screen');
+    return box.y + box.height / 2;
+  };
+  expect(Math.abs((await middle(button(page, 'Save'))) - (await middle(page.getByLabel(label))))).toBeLessThan(10);
+}
+
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const logged = (page: Page, name: RegExp) => page.getByRole('region', { name: 'Lunch' }).getByRole('link', { name });
 
@@ -44,6 +57,7 @@ test('logs a recent food again (T1) and a quick add (T4) offline, and keeps them
   await tap(page.getByRole('region', { name: 'Recent' }).getByRole('link', { name: /ovesné/i }));
   await expect(page.getByLabel(/^Amount/)).toHaveValue('80');
   await noHorizontalOverflow(page);
+  await saveBeside(page, /^Amount/);
   await tap(button(page, 'Save'));
   await expect(logged(page, /ovesné/i)).toHaveCount(2);
   expect(taps).toBeLessThanOrEqual(3);
@@ -54,6 +68,7 @@ test('logs a recent food again (T1) and a quick add (T4) offline, and keeps them
   await typeInto(/^Energy/, '250');
   await typeInto(/^Protein/, '10');
   await noHorizontalOverflow(page);
+  await saveBeside(page, /^Energy/);
   await tap(button(page, 'Save'));
   await expect(logged(page, /Quick add/)).toHaveCount(1);
   expect(taps).toBeLessThanOrEqual(4);
