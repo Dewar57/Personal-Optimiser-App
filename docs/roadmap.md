@@ -72,8 +72,7 @@ commits of its §10, PRs #45 to #73; demo note
 - The tap budget (3 to 5 taps per task) is tested, and two of its tasks also in
   the production build, offline.
 - Checked on Kuba's iPhone on 2026-12-25, with a real camera and packages; the
-  problems found are fixed. Still open: trying the fixes there (F1 to F8 in the
-  demo note).
+  problems found are fixed, and the fixes work there (F1 to F8 in the demo note).
 
 Next (order set by Kuba, 2026-12-23): the search of similar open-source
 projects (done), then an evidence run on the ideas that matter (done
