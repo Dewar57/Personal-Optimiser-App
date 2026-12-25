@@ -278,7 +278,7 @@ treat them as indicative. Nothing here is legal advice.
 | Czech-first food names with diacritic-insensitive, word-prefix search ("rohl pol" → "Rohlík … polotučný") | Nutrition | S | fits |
 | Label-entry form in the order of an EU nutrition label (energy kJ and kcal, fat, of which saturates, carbohydrate, of which sugars, fibre, protein, salt) per 100 g, with kJ→kcal check; quality `measured from label` | Nutrition | S | fits (D24/D25 "values from a label") |
 | Edit any food in our library at any time, with the edit versioned so past logs keep the values used at the time (snapshot nutrients into the log entry) | Nutrition | M | fits (rule 4 spirit: changes must not rewrite history) |
-| Import adapter for Kalorické Tabulky diary history once Kuba receives his GDPR data-portability export | Nutrition / Energy | M | needs owner decision (format unknown until the export arrives; import his entries as logged intake with `source: 'kt-export'`, quality `assumed` for nutrient values; the export is his personal data, but it must not be used to rebuild their food database beyond the foods he actually logged) |
+| ~~Import adapter for Kalorické Tabulky diary history~~ **Dropped (Kuba, 2026-12-25, M3d Q9): he does not use the app and will not use it or MacroFactor once ours is finished.** The format below is kept only as reference | Nutrition / Energy | M | not planned (format unknown until the export arrives; import his entries as logged intake with `source: 'kt-export'`, quality `assumed` for nutrient values; the export is his personal data, but it must not be used to rebuild their food database beyond the foods he actually logged) |
 | Work fully offline (library local in Dexie) | Nutrition | M | fits (D2, D3) |
 
 - **Sources**:
