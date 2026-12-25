@@ -569,10 +569,10 @@ it is a guess from a guessed recipe.
 | 12 | "Delete entries or keep them" when a food is deleted | **Skip** | We archive foods in use | — | — | [version 4][y4-sync] |
 | 13 | Entry keeps all ingredients of a recipe | Wait | Would make past vitamin pages exact, but entries grow a lot. Only if idea 2 disappoints | Later | No | [`FoodSnapshot.kt`][y4-snap] |
 | 14 | Diary follows edited foods by itself | **Skip** | Changes the past silently | — | — | [version 4][y4-offsync] |
-| 15 | Default goals for all nutrients | **Skip** | No source; `d-11` has no targets. EFSA values would need step 7 | — | Yes | [goals][y3-goal] |
+| 15 | Default goals for all nutrients | **Skip**; EFSA values back 2026-12-25 (Kuba, `d-16`) | No source; `d-11` has no targets. EFSA values would need step 7 | — | Yes | [goals][y3-goal] |
 | 16 | Order and hide nutrients | Wait | Nice with 15 or more rows, not before | Later | No | [settings][y3-order] |
 | 17 | Swiss database | Reserve | Has selenium and densities, but only 1,216 foods | — | No | [data][y4-swissdir] |
-| 18 | BLS foods in the food search | **Skip** | German names bury the own foods | — | — | — |
+| 18 | BLS foods in the food search | **Skip**; back 2026-12-25 (Kuba, `d-15`) | German names bury the own foods. Wrong: BLS also has English names | — | — | — |
 | 19 | OpenNutrition's numbers | **Skip** | A mix that cannot be traced, with filled gaps (B2) | — | — | [about][on-about] |
 | 21 | OpenNutrition's references, to find the same food in the original databases | **Adapt** | Saves searching when foods are linked | `d-11`, second step | No | [example][on-pb] |
 | 22 | AUSNUT | **Skip** | Recipes and filled cells; a cross-check at most | — | — | [AUSNUT][aus] |

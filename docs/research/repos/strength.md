@@ -435,7 +435,7 @@ do not copy them. Import would also bring share-alike and a list of [248 authors
 | 16 | Label for ranges of weeks | Adapt | A simple name per week is enough | M3e | No | [wger][w-routine] |
 | 17 | Muscles from OpenExerciseDB | Skip | AI, not reviewed | – | – | [schema][o-schema] |
 | 18 | Its names as a checklist | Adopt | Finds gaps in our list; copies nothing | M3e, `e-23` | No | [data][o-json] |
-| 19 | Load for a swapped exercise from e1RM | Skip | Guesses from another lift. Show the history of the new one | – | Yes | [Liftosaur][l-swap] |
+| 19 | Load for a swapped exercise from e1RM | Skip; back 2026-12-25 (Kuba, `a-7`) | Guesses from another lift. Show the history of the new one | – | Yes | [Liftosaur][l-swap] |
 | 20 | Program as text, scripts | Skip | Too hard for one user, and a lot of code | – | – | [Liftosaur][l-lang] |
 | 21 | Change rules per field and week, calendar plan | Skip | Too many parts | – | – | [wger][w-cfg] |
 | 22 | More sets each week by itself | Skip | Hidden thresholds, no source | – | Yes | [MyFit][m-util] |

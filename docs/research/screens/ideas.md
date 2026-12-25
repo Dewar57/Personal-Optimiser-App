@@ -5,39 +5,41 @@ Tracker check, with the place it got. A code such as `e-1` is a line in `docs/ro
 the roadmap had it before. Ideas a note marked "skip" are explained in that note and not repeated here.
 
 492 ideas: 430 in new roadmap lines, 33 already covered, 28 dropped, 1 asked as a question.
+The reasons for dropping were written without asking Kuba, except for the progress photos. He went through
+them on 2026-12-25: 11 of the 28 came back (marked below), 17 stay dropped.
 
 ## Dropped, with the reason
 
 | Idea | Note | Reason |
 | --- | --- | --- |
-| Hevy's muscle list | hevy-2 | forearms are split already and no program needs neck or abductors yet |
+| Hevy's muscle list | hevy-2 | forearms are split already and no program needs neck or abductors yet **Back 2026-12-25: `e-32`** |
 | Own measures with a free name (5174) | kaloricke-tabulky | only if Kuba misses a site; the M3g list is fixed |
 | Whole-day entry (kcal and macros) with "incomplete" | macrofactor-1 | quick add and the day status cover it, and intake left the Log form on purpose |
-| Restore a deleted session | redpoint | backup and undo cover it; the note itself sees no new work |
-| Queue | samsung-food | the screen was never opened, so its purpose is a guess |
+| Restore a deleted session | redpoint | backup and undo cover it; the note itself sees no new work **Back 2026-12-25: `e-30`** |
+| Queue | samsung-food | the screen was never opened, so its purpose is a guess **Back 2026-12-25: `m-10`** |
 | Height for rope routes, `assumed` | redpoint | no engine uses height, and the old and the new note both leave it for later |
-| 2. Rest preset per set | performance-tracker | rest per exercise plus no full rest after a warm-up (e-15) is enough |
+| 2. Rest preset per set | performance-tracker | rest per exercise plus no full rest after a warm-up (e-15) is enough **Back 2026-12-25: `e-27`** |
 | 3. Progress photos by workout or date | performance-tracker | Kuba decided on 2026-12-23: no progress photos |
-| 9. Estimated duration of a routine | performance-tracker | the real duration of the last session (e-18) answers it better |
-| 11. Partial reps | performance-tracker | a note covers it; no rule for counting them is in our register |
-| 13. Warm-up suggestion from the routine's muscles | performance-tracker | Kuba's own list (e-7) instead; no source for automatic picks |
-| 14. Finer muscle groups | performance-tracker | the forearm split is enough for the programs |
+| 9. Estimated duration of a routine | performance-tracker | the real duration of the last session (e-18) answers it better **Back 2026-12-25: `e-29`** |
+| 11. Partial reps | performance-tracker | a note covers it; no rule for counting them is in our register **Back 2026-12-25: `e-28`** |
+| 13. Warm-up suggestion from the routine's muscles | performance-tracker | Kuba's own list (e-7) instead; no source for automatic picks **Back 2026-12-25: `e-33`** |
+| 14. Finer muscle groups | performance-tracker | the forearm split is enough for the programs **Back 2026-12-25: `e-32`** |
 | 15. Czech exercise names | performance-tracker | the interface is in English, and own exercises can have any name |
 | 16. Partial credit for a half-finished session | performance-tracker | what was logged counts as it is; credit is a score |
 | 17. Push/pull and upper/lower balance | performance-tracker | the sets per muscle show it; no source for a right ratio |
 | 18. Volume chart shaded by amount of data | performance-tracker | the evidence level already says how sure the rule is |
 | 20. Self-chosen training age for the stall window | performance-tracker | no source ties the number to training age |
-| 21. Sticking-point tag | performance-tracker | a note covers it |
+| 21. Sticking-point tag | performance-tracker | a note covers it **Back 2026-12-25: `e-31`** |
 | 27. Placeholder entry, filled in later | performance-tracker | quick add and the "incomplete" mark cover it |
 | 29. Import of a MyFitnessPal export | performance-tracker | MyFitnessPal is not used as a source (roadmap, M3d) |
-| 33. Coached, collaborative and manual targets | performance-tracker | one check-in that Kuba accepts or declines (n-4) replaces the modes |
+| 33. Coached, collaborative and manual targets | performance-tracker | one check-in that Kuba accepts or declines (n-4) replaces the modes **Back 2026-12-25: `n-12`** |
 | 35. Lower starting estimate for a cut | performance-tracker | would bias the number; the start is shown with ±10 % instead (n-9) |
 | 36. Protein on fat-free mass; carbohydrate note for hard days | performance-tracker | fat-free mass is not measured, and two reviews show no gain from more carbohydrate |
 | 40. Heart rate from raw samples | performance-tracker | M3h keeps no raw samples (D34) |
 | 43. Naps as their own episodes | performance-tracker | the export does not give the times of the other sessions |
 | 46. Hevy's measurements CSV | performance-tracker | weight comes from Apple Health and tape sites from M3g |
 | 47. Accept a file shared to the app | performance-tracker | iPhone web apps cannot be a share target (general knowledge, not checked here) |
-| 49. "Delete all data" | performance-tracker | one user, and with sync on it could wipe every device |
+| 49. "Delete all data" | performance-tracker | one user, and with sync on it could wipe every device **Back 2026-12-25: `x-2`** |
 
 ## apple-kondice
 
@@ -272,7 +274,7 @@ the roadmap had it before. Ideas a note marked "skip" are explained in that note
 | Front and back figure with a table under it | adopt | M3e, proposed: `e-20` |
 | One week with arrows, or last 7 days | adapt | M3e, proposed: `e-20` |
 | Plain set count per muscle | adapt | M3e, proposed: `e-20` |
-| Hevy's muscle list | adapt | **Dropped:** forearms are split already and no program needs neck or abductors yet |
+| Hevy's muscle list | adapt | **Dropped:** forearms are split already and no program needs neck or abductors yet **Back 2026-12-25: `e-32`** |
 | Current against previous period | adapt | M3e, proposed: `e-20` |
 | Tiles: workouts, duration, sets | adapt | M3e, proposed: `e-18` |
 | Main exercises list | adapt | M3e, proposed: `e-21` |
@@ -465,26 +467,26 @@ the roadmap had it before. Ideas a note marked "skip" are explained in that note
 | Look again at the excluded cardio studies | – | M3r: `r-4` |
 | Seven broken links in the research files | – | Already in the app |
 | 1. A pinned cue per exercise | – | M3e, proposed: `e-9` |
-| 2. Rest preset per set | – | **Dropped:** rest per exercise plus no full rest after a warm-up (e-15) is enough |
+| 2. Rest preset per set | – | **Dropped:** rest per exercise plus no full rest after a warm-up (e-15) is enough **Back 2026-12-25: `e-27`** |
 | 3. Progress photos by workout or date | – | **Dropped:** Kuba decided on 2026-12-23: no progress photos |
 | 4. Average logged RIR beside the target | – | 1.1: `a-6` |
 | 5. Library filters and sorting | – | M3e, proposed: `e-16` |
 | 6. Equipment tags and profile | – | 1.1: `a-5` |
 | 7. Prefill after a long break | – | 1.1: `a-6` |
 | 8. Weekly sets per muscle in the routine editor | – | 1.1: `a-6` |
-| 9. Estimated duration of a routine | – | **Dropped:** the real duration of the last session (e-18) answers it better |
+| 9. Estimated duration of a routine | – | **Dropped:** the real duration of the last session (e-18) answers it better **Back 2026-12-25: `e-29`** |
 | 10. Message when the load step blocks progression | – | 1.1: `a-6` |
-| 11. Partial reps | – | **Dropped:** a note covers it; no rule for counting them is in our register |
+| 11. Partial reps | – | **Dropped:** a note covers it; no rule for counting them is in our register **Back 2026-12-25: `e-28`** |
 | 12. Auto-advance when a timed item ends | – | M3e, approved: `e-6` |
-| 13. Warm-up suggestion from the routine's muscles | – | **Dropped:** Kuba's own list (e-7) instead; no source for automatic picks |
-| 14. Finer muscle groups | – | **Dropped:** the forearm split is enough for the programs |
+| 13. Warm-up suggestion from the routine's muscles | – | **Dropped:** Kuba's own list (e-7) instead; no source for automatic picks **Back 2026-12-25: `e-33`** |
+| 14. Finer muscle groups | – | **Dropped:** the forearm split is enough for the programs **Back 2026-12-25: `e-32`** |
 | 15. Czech exercise names | – | **Dropped:** the interface is in English, and own exercises can have any name |
 | 16. Partial credit for a half-finished session | – | **Dropped:** what was logged counts as it is; credit is a score |
 | 17. Push/pull and upper/lower balance | – | **Dropped:** the sets per muscle show it; no source for a right ratio |
 | 18. Volume chart shaded by amount of data | – | **Dropped:** the evidence level already says how sure the rule is |
 | 19. RIR check with a set to failure | – | 1.1: `a-6` |
 | 20. Self-chosen training age for the stall window | – | **Dropped:** no source ties the number to training age |
-| 21. Sticking-point tag | – | **Dropped:** a note covers it |
+| 21. Sticking-point tag | – | **Dropped:** a note covers it **Back 2026-12-25: `e-31`** |
 | 22. Last set to failure adjusts the load | – | 1.1: `a-6` |
 | 23. "For time" benchmark | – | M3f (already there) |
 | 24. Plate and multi-add | – | Food follow-ups: `d-1` |
@@ -496,7 +498,7 @@ the roadmap had it before. Ideas a note marked "skip" are explained in that note
 | 30. "Can make now" filter | – | 1.2: `m-7` |
 | 31. Mark a planned meal as eaten (without the price limit) | – | 1.2: `m-5` |
 | 32. Cooking-appliance tag | – | 1.2: `m-1` |
-| 33. Coached, collaborative and manual targets | – | **Dropped:** one check-in that Kuba accepts or declines (n-4) replaces the modes |
+| 33. Coached, collaborative and manual targets | – | **Dropped:** one check-in that Kuba accepts or declines (n-4) replaces the modes **Back 2026-12-25: `n-12`** |
 | 34. Goal rates, caps and body-fat thresholds | – | M6: `n-6` |
 | 35. Lower starting estimate for a cut | – | **Dropped:** would bias the number; the start is shown with ±10 % instead (n-9) |
 | 36. Protein on fat-free mass; carbohydrate note for hard days | – | **Dropped:** fat-free mass is not measured, and two reviews show no gain from more carbohydrate |
@@ -512,7 +514,7 @@ the roadmap had it before. Ideas a note marked "skip" are explained in that note
 | 46. Hevy's measurements CSV | – | **Dropped:** weight comes from Apple Health and tape sites from M3g |
 | 47. Accept a file shared to the app | – | **Dropped:** iPhone web apps cannot be a share target (general knowledge, not checked here) |
 | 48. Customisable dashboard | – | M5: `t-1` |
-| 49. "Delete all data" | – | **Dropped:** one user, and with sync on it could wipe every device |
+| 49. "Delete all data" | – | **Dropped:** one user, and with sync on it could wipe every device **Back 2026-12-25: `x-2`** |
 | 50. One question per screen for profile inputs | – | M4: `c-2` |
 | 51. "Experimental" label; effect sizes as percentages | – | M6: `n-10` |
 
@@ -538,7 +540,7 @@ the roadmap had it before. Ideas a note marked "skip" are explained in that note
 | Months as headings with a session count | adopt | M3f: `f-4` |
 | Warm Up and Be Safe page before the start | adapt | M3f: `f-6` |
 | Nearest place attached to a session, with a switch | adapt | M3f: `f-2` |
-| Restore a deleted session | adapt | **Dropped:** backup and undo cover it; the note itself sees no new work |
+| Restore a deleted session | adapt | **Dropped:** backup and undo cover it; the note itself sees no new work **Back 2026-12-25: `e-30`** |
 | Grade details after the climb, two big buttons | – | M3f: `f-3` |
 | Gym colours with an optional Font range | – | M3f: `f-1` |
 | Scale can change on a single climb | – | M3f: `f-3` |
@@ -573,7 +575,7 @@ the roadmap had it before. Ideas a note marked "skip" are explained in that note
 | Tick on a planned meal | adapt | 1.2: `m-5` |
 | Use a saved plan / start empty | adopt | 1.2: `m-5` |
 | Personalised plan | adapt | 1.2 planner (already there) |
-| Queue | adapt | **Dropped:** the screen was never opened, so its purpose is a guess |
+| Queue | adapt | **Dropped:** the screen was never opened, so its purpose is a guess **Back 2026-12-25: `m-10`** |
 | Add to plan straight from a recipe | adopt | 1.2: `m-5` |
 | Meal tag and total time on recipe cards | adapt | 1.2: `m-7` |
 | Review sheet before adding to the list | adopt | 1.2: `m-6` |

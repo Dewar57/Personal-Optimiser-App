@@ -349,6 +349,13 @@ typed in as a routine or program and logged without writing the plan into a note
 - `e-24` Optional "one set" view with large targets for chalky hands; the list stays the default (decision 40)
 - `e-25` Before the Hevy history is imported: dumbbell loads were logged both ways, so the import needs "halve these loads" per exercise and workout, and the load convention has to come first; a preview that can skip an exercise; a warning when a long note is cut
 - `e-26` Calculators: the plate button sits by the load field of barbell lifts, says "per side", takes own bars and plates, and offers a possible load, rounded to the easier side: less load, or more assistance (Kuba, 2026-12-24). The warm-up ramp may end near 80 % of the working load (two small trials, `low`)
+- `e-27` (Kuba, 2026-12-25) Rest time per set line, for example longer after a top set than after back-off sets. Goes into the one storage step of M3e
+- `e-28` (Kuba, 2026-12-25) Partial reps next to full reps ("8 + 3"), in the same storage step. How they count in volume, e1RM and records is a convention, set in the M3e plan
+- `e-29` (Kuba, 2026-12-25) Estimated duration of a routine, shown before it starts; next to the real duration of the last session (`e-18`)
+- `e-30` (Kuba, 2026-12-25) Restore a deleted workout. Today *Delete workout* has a confirmation and no undo
+- `e-31` (Kuba, 2026-12-25) Sticking-point tag on a hard or missed set, so it can be counted, unlike a note
+- `e-32` (Kuba, 2026-12-25) More muscle groups than today, on top of the forearm split. Which ones is open (decision 51); needs a new volume version
+- `e-33` (Kuba, 2026-12-25) Warm-up mobility suggested from the routine's muscles, next to Kuba's own list (`e-7`). No source found: a convention, evidence `unknown`, no promise about injuries
 
 ## M3f — Climbing (D30, approved 2026-12-18)
 
@@ -540,6 +547,7 @@ with v0 (rule 5).
 - `n-9` A starting target from Mifflin–St Jeor with ±10 %, labelled "from equation", until there is a TDEE
 - `n-10` A comparison view of two algorithm versions, the new one marked experimental, instead of a choice
 - `n-11` Suspicious days listed once a week for confirmation (item 4)
+- `n-12` (Kuba, 2026-12-25) An option for who sets the targets: the app, the app and Kuba together, or Kuba alone. The weekly check-in (`n-4`) has to follow it; details in the M6 plan
 
 ## Food follow-ups (`d-2` and `d-1` right after M3g; the rest open **[decision 44]**)
 
@@ -560,6 +568,8 @@ otherwise.
 - `d-12` "Nothing eaten" as an optional mark, small and out of the way (Kuba, 2026-12-23)
 - `d-13` Later: move, copy or delete several entries; duplicate a food; split a logged recipe into its foods and save a meal as a recipe; enter kcal and get the amount; ingredients text on own foods; own dishes grouped by restaurant; salt from sodium for 14 imported foods
 - `d-14` For the local-model spike (D35): text of up to 500 characters, result reviewed first; a photographed label only on Kuba's own machine, confirmed by hand
+- `d-15` (Kuba, 2026-12-25) Foods of the German BLS in the food search, with translated names. BLS brings English names of its own; Czech ones would be ours. Own foods stay first; the errata are handled before the import; CC BY 4.0 asks us to name the source and our changes. Needs its own plan and a line in spec D32
+- `d-16` (Kuba, 2026-12-25) EFSA reference values next to the vitamins and minerals, as a step after `d-11`, whose first version has none. The values go into the evidence register first
 
 ## M7 — Live use
 
@@ -603,6 +613,7 @@ The spec's list stays; the research adds detail and suggests this order.
 - `a-4` Hydration from the drinks in the food log, no second list
 - `a-5` A home and a gym version of the same routine, by equipment
 - `a-6` Planning help: average logged RIR beside the target, sets per muscle inside the routine editor, a note when the load step is what blocks progress, a lower prefill after a long break, a last set to failure that adjusts the next load, an occasional check of the RIR estimate
+- `a-7` (Kuba, 2026-12-25) A suggested load for a swapped exercise, from the old one, as a weight or a range (`low`, or a convention). Kuba will test it in the gym; how it is calibrated on his own logs is worked out in the 1.1 plan. Nothing is suggested without enough data
 
 ## 1.2 — Meals and planner (D24)
 
@@ -622,12 +633,14 @@ The spec's list stays; the research adds detail and suggests this order.
 - `m-7` A short list of what is at home; staples count as present but keep their nutrients; filter own recipes by "one ingredient missing", ingredient, meal and time
 - `m-8` Import: one row per ingredient beside its original line, a matched food stays `assumed` until confirmed, spoons and pieces converted to g or ml, lines easy to delete, nothing saved before the review
 - `m-9` A few own tags; a variant is a copy
+- `m-10` (Kuba, 2026-12-25) To look into later: a queue of recipes waiting for a day, seen by name only in Samsung Food
 
 ## Export and native app
 
 From the screens digest (2026-12-23), proposed:
 
 - `x-1` Analysis export: one tap for everything plus groups, one sentence on what is inside, no identity data
+- `x-2` (Kuba, 2026-12-25) "Delete all data". It must offer an export first and, with sync on, say clearly whether it empties this device or all of them
 - `w-1` Native app, if ever built: log a climb, grade and result with the Action button; one task per screen; height detection with the altimeter that can be hidden or corrected
 
 ## Evidence track (parallel, no app code)
@@ -836,3 +849,7 @@ Grouped by when they are needed. The M3d questions were answered on
 49. Use *Lights Off* in the evening to get the time to fall asleep (proposed: no)?
 50. *Decided 2026-12-24:* the list of review ideas to drop is accepted, and a goal change
     counts at once (`research/repo-merge.md`, *Review of steps 6 and 7*).
+    *Changed 2026-12-25:* Kuba went through the dropped ideas in groups; what came back is in
+    `research/repo-merge.md`, *Second look at the dropped ideas*.
+51. Which muscle groups should be added (`e-32`): neck, hip abductors, or a finer split of the
+    ones we have? (Before the M3e storage step.)
