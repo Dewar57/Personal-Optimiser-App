@@ -1,11 +1,14 @@
 // When to sync (M3s plan §4): on start, when the app becomes visible, 5 s
 // after a local write (debounced), every 15 min while open, and on "Sync
-// now". One sync at a time; a request during a sync runs one more sync
+// now"; also when the network or the window's focus comes back, and a few
+// times after the server was not reachable (Tailscale needs a moment). One sync at a time; a request during a sync runs one more sync
 // right after it, so a change made mid-sync is not left waiting.
 import type { SyncOutcome } from './engine.ts';
 
 export const DEBOUNCE_MS = 5_000;
 export const INTERVAL_MS = 15 * 60_000;
+/** Waits before the tries after an unreachable server; then the interval goes on. */
+export const RETRY_MS = [5_000, 15_000, 60_000] as const;
 
 export interface Timers {
   setTimeout: (fn: () => void, ms: number) => unknown;
@@ -35,6 +38,8 @@ export class SyncScheduler {
   private next: Promise<SyncOutcome> | null = null;
   private debounce: unknown = null;
   private interval: unknown = null;
+  private retry: unknown = null;
+  private retries = 0;
   private status: SchedulerStatus = { running: false, last: null };
   private readonly listeners = new Set<() => void>();
 
@@ -66,6 +71,7 @@ export class SyncScheduler {
     if (this.debounce !== null) this.opts.timers.clearTimeout(this.debounce);
     this.interval = null;
     this.debounce = null;
+    this.clearRetry();
   }
 
   /** A local write: sync once writes have paused for 5 s. */
@@ -77,9 +83,10 @@ export class SyncScheduler {
     }, this.opts.debounceMs ?? DEBOUNCE_MS);
   }
 
-  /** The app became visible again. */
-  becameVisible(): void {
-    void this.request();
+  /** The app is visible, focused or online again. Several of these can come at once: one sync is enough. */
+  wake(): void {
+    this.retries = 0;
+    if (this.current === null) void this.request();
   }
 
   getStatus = (): SchedulerStatus => this.status;
@@ -92,6 +99,7 @@ export class SyncScheduler {
   };
 
   private begin(): Promise<SyncOutcome> {
+    this.clearRetry();
     this.setStatus({ ...this.status, running: true });
     const run = this.opts
       .run()
@@ -99,10 +107,28 @@ export class SyncScheduler {
       .then((outcome) => {
         this.current = null;
         this.setStatus({ running: false, last: outcome });
+        if (outcome.status === 'offline') this.retryLater();
+        else this.retries = 0;
         return outcome;
       });
     this.current = run;
     return run;
+  }
+
+  private retryLater(): void {
+    const wait = RETRY_MS[this.retries];
+    // Only between start and stop.
+    if (this.interval === null || wait === undefined) return;
+    this.retries += 1;
+    this.retry = this.opts.timers.setTimeout(() => {
+      this.retry = null;
+      if (this.opts.isVisible?.() ?? true) void this.request();
+    }, wait);
+  }
+
+  private clearRetry(): void {
+    if (this.retry !== null) this.opts.timers.clearTimeout(this.retry);
+    this.retry = null;
   }
 
   private setStatus(status: SchedulerStatus): void {
