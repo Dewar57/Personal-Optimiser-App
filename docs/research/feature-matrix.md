@@ -55,9 +55,9 @@ the market version conflicts with AGENTS rules, we build the variant named;
 | Generic food database | MFP, MacroFactor, Kalorické Tabulky (proprietary) | no | decision: own + USDA FDC subset + Open Food Facts lookup | M3d |
 | Recipes with cooked yield weight | MFP, My Tefal | no | fits | M3d |
 | Logging-speed acceptance test (tap budget) | MacroFactor (speed index) | M3c has a tap budget | fits | M3d |
-| Recipe import from URL | Samsung Food, MFP, MacroFactor | no | honest variant: paste ingredients and parse locally; links fetched by Kuba's own server (D28), not a third party (`recipe-import.md`) | decision |
-| Meal planner (lock, regenerate, shuffle, objective) | Eat This Much, Samsung Food | planned D24 | fits | 1.2 |
-| Grocery list with pack-size rounding | Samsung Food, Eat This Much | planned D24 | fits | 1.2 |
+| Recipe import from URL | Samsung Food, MFP, MacroFactor | no | honest variant: paste ingredients and parse locally; links fetched by Kuba's own server (D28), not a third party (`recipe-import.md`) | 1.2 part 1 |
+| Meal planner (lock, regenerate, shuffle, objective) | Eat This Much, Samsung Food | planned D24 | fits; by hand first, generator only if missed (2026-12-25) | 1.2 part 2 |
+| Grocery list with pack-size rounding | Samsung Food, Eat This Much | planned D24 | fits; without pack sizes at first (2026-12-25) | 1.2 part 2 |
 | Pantry-based recipe search | Supercook | no | decision | later |
 | AI photo / voice logging | MacroFactor, MFP | no | no (needs external service, D2) | — |
 | Food "health scores", additive danger ratings | FÉR, Samsung Food | no | honest variant: show facts (ingredients, allergens) | later |
@@ -128,7 +128,8 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
   **E** [energy-and-body-clock](repos/energy-and-body-clock.md), **C** [climbing-grades](repos/climbing-grades.md),
   **K** [supplements-and-caffeine](repos/supplements-and-caffeine.md) and **L** [food-logging](repos/food-logging.md)
   (parts 1 and 2 of the missed reviews, 2026-12-25), **P** [strength-2](repos/strength-2.md) (part 3),
-  **Y** [sync](repos/sync.md) (part 4) and **V** [climbing-sessions](repos/climbing-sessions.md) (part 5).
+  **Y** [sync](repos/sync.md) (part 4), **V** [climbing-sessions](repos/climbing-sessions.md) (part 5)
+  and **R** [recipes](repos/recipes.md) (part 6).
   The link to the source code is in the review.
 - **Verdict:** *adopt*, *adapt*, *own* (our idea, from the review) or *wait*. "**Decided**" = Kuba
   decided it in the review session. The rest is a proposal.
@@ -168,7 +169,8 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | BLS foods only when searched, letters such as ß folded, one wrong letter forgiven | Adapt, **decided** | `d-15`, `d-21` | no | L18, L19, L23 |
 | Time since the last food, worked out from the log | Adapt, **decided** | `d-22` | no | L29 |
 | Saved meals that open into their foods; a share of a meal; planned next to eaten | Adapt, **decided** | 1.2, `m-11`, `m-12` | no | L20, L21, L22 |
-| Number of portions on a recipe | Adopt | `d-10` | no | B10 |
+| Number of portions or pieces and the source link on a recipe; serving and "weighed or guessed" per ingredient; all in the storage step of `d-5` and `d-6` | Adapt and own, **decided** 2026-12-25 | After M3p, `d-10`, `d-23`, `d-24` | no | B10, R1, R2, R3 |
+| Own set of simple food icons | Own (Kuba), **decided** 2026-12-25 | After M3p, `d-25` | no | R40 |
 | Keep the known part of an incomplete total as "at least", in recipes too | Adapt, **decided** | `d-5`, `d-11` | no | F1 |
 | Fill sugars, saturated fat and salt in old entries whose food is unchanged | Own, **decided** | `d-5` | no | F4 |
 | Foods sorted by one nutrient, gaps listed for that nutrient only | Adapt | `d-7` | no | F5 |
@@ -177,6 +179,20 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | Link a food to a generic one by hand, for vitamins and minerals only; references of OpenNutrition help to find it | Adapt, **decided** | `d-11` | convention (the quality) | F8, F21 |
 | Trace and "below detection" as own states; counted as 0 only when the limit is small | Adapt | `d-11`, script | convention | F10 |
 | Script checks: number together with its unit; values more than twice away from another database | Adopt | `d-11`, script | no | F11, N5 |
+
+### 1.2 recipes, week plan and shopping list
+
+| Idea | Verdict | Where | Study | Review |
+| --- | --- | --- | --- | --- |
+| Recipes and import first, week plan and list second | Own, **decided** 2026-12-25 | 1.2 | no | R4 |
+| Original line kept, corrections remembered, unclear ranges and yields asked | Adopt and own, **decided** 2026-12-25 (the original line: proposed) | Part 1, `m-8` | no | R5, R9, R11 |
+| "8 of 9 counted" with a reason per gap; lines without an amount or food; Czech and Slovak forms of a line | Adapt | Part 1, `m-8` | convention (spoons, pieces) | R6, R7, R8 |
+| Broken recipe data repaired, duplicate link noticed, a route that cannot reach the own network | Adapt | Part 1, `m-13` | no | R10, R12, R13 |
+| Steps that point to ingredients by id, groups, total and active time | Adapt | Part 1, `m-1` | no | R14, R15, R16 |
+| Several timers stored as an end time; a log of cooks | Adapt, **decided** 2026-12-25 | Part 1, `m-2`, `m-3` | no | R17, R18 |
+| Plan by hand first; a planned meal has its own portions; "some time this week" | Adapt and own; the first and last **decided** 2026-12-25 | Part 2, `m-5`, `m-10` | no | R19, R20, R25 |
+| List rows that know their planned meal; units side by side; "not today" | Adapt, **decided** 2026-12-25 | Part 2, `m-6` | no | R21, R22, R24 |
+| Foods at home unticked in the review; no pack sizes at first | Adopt and own; the second **decided** 2026-12-25 | Part 2, `m-6`, `m-7` | no | R23, R26 |
 
 ### M3p and M3h
 

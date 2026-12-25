@@ -124,9 +124,9 @@ milestones below; a local model is spiked after M3d.
 | 11 | M6 | Energy v1 | L |
 | 12 | M7 | Live use (3–4 weeks) | — |
 | 13 | 1.1 | Strength planning and analytics, Apple Health import, recovery view, … | XL |
-| 14 | 1.2 | Meal planner and grocery list | L |
+| 14 | 1.2 part 1 | Recipes: steps, portions, import by paste and link, cook mode. May move forward any time after the storage step of `d-5` and `d-6` | L |
+| 14a | 1.2 part 2 | Week plan by hand and shopping list; a generator only if missed | L |
 | Spike | Local model (D35) | Food text to entries on Kuba's desktop, after M3d | S |
-| — | Recipe import | Paste, then link import through the Pi server; strategy agreed 2026-12-19, placement open **[decision]** | M |
 | — | Body measurements and goals | Tape measurements per site go into M3g (D33); goals with a direction and a start value and time to goal as a date range: placement open **[decision]** | M |
 | — | Occasional measurements | Lab values (with time of day, fasted or not, lab, unit and its own range; HbA1c in mmol/mol: `b-38`), blood pressure, VO2max test (D35); own small commit group after M3h | M |
 | — | Analysis export | One table per day with a data dictionary (D35); any time | S |
@@ -669,10 +669,12 @@ with v0 (rule 5).
 
 Small steps after M3d, from the screens digest (2026-12-23). Proposed unless a line says
 otherwise. Lines marked *L* were decided by Kuba on 2026-12-25, from the review of five food
-apps (`research/repos/food-logging.md`).
+apps (`research/repos/food-logging.md`); *R* the same day, from the review of recipes
+(`research/repos/recipes.md`).
 
 **Order** (Kuba, 2026-12-25): `d-2` → `d-17` to `d-20` and the barcode part of `d-3`, none with a
-storage change → M3g part 2 and M3p → one storage step with `d-5` and `d-6` → the rest, open.
+storage change → M3g part 2 and M3p → one storage step with `d-5` and `d-6`, and with the
+fields of `d-10`, `d-23`, `d-24` and `d-25` → the rest, open.
 
 - `d-1` Pick several foods, then log them together (Kuba prefers it, 2026-12-23); optional, so one food stays as quick as now. *L:* waits. Decided after some weeks with `d-2`, which saves about the same taps. If built: one review screen with a total, last amounts, one save for all, and a scanned food joins it
 - `d-2` Recent rows show the last amount with its kcal and macros, and a "+" logs it without opening the food. *L:* the list stays open and offers *Undo*; *Save and next* on the amount screen goes back to the list; the last amount from the same meal comes first; no "+" on a food never logged
@@ -683,7 +685,7 @@ storage change → M3g part 2 and M3p → one storage step with `d-5` and `d-6` 
 - `d-7` Tap a nutrient to see the day's foods sorted by how much they gave, unknown ones listed too. *L:* also for one meal, from the kcal in its heading (`d-4`)
 - `d-8` Amount screen: the day after this entry for energy and protein, the three values of d-5, favourite. Quick add shows the energy summed from the macros
 - `d-9` A food shows its barcode and the date its values were last checked. *L:* "check again" compares it with Open Food Facts, and Kuba accepts each changed value
-- `d-10` Recipes that make N portions, next to weighing (wanted by Kuba, 2026-12-23), with values per portion; create and log in one go
+- `d-10` Recipes that make N portions, next to weighing (wanted by Kuba, 2026-12-23), with values per portion; create and log in one go. *R:* the number and its word ("portions", "pieces") go into the storage step of `d-5` and `d-6`
 - `d-11` Vitamins and minerals on their own page with the share of kcal that has data, no targets (agreed 2026-12-23 as a second step). Decided 2026-12-24 (`research/repos/food-databases.md`): European values first, from the Danish, Dutch (NEVO) and German (BLS) databases, in that order; which of the three stay is decided later; USDA only for starter foods without a European match, never for selenium, enriched foods in the version without additions. Ten nutrients on top, the rest behind "show all"; no iodine for now. Foods can be linked by hand to a similar one (decided 2026-12-23, `research/repos/food-data.md`)
 - `d-12` "Nothing eaten" as an optional mark, small and out of the way (Kuba, 2026-12-23)
 - `d-13` Later: move, copy or delete several entries, or change their time, each with *Undo* (*L*); duplicate a food; split a logged recipe into its foods and save a meal as a recipe; enter kcal and get the amount; ingredients text on own foods; own dishes grouped by restaurant; salt from sodium for 14 imported foods
@@ -696,6 +698,9 @@ storage change → M3g part 2 and M3p → one storage step with `d-5` and `d-6` 
 - `d-20` *L* One serving from Open Food Facts as a chip, next to the whole package
 - `d-21` *L* The search forgives one wrong letter, only when nothing else is found; with `d-15`
 - `d-22` *L* Time since the last food, worked out from the entries that have a time. No timer, goal, streak or health claim
+- `d-23` *R* The source link of a recipe as its own field, in the storage step of `d-5` and `d-6`. Until then the link and "for 4" fit in the recipe's note
+- `d-24` *R* `d-6` for recipe ingredients too: serving name, size of one, and weighed, serving or guess, in the same storage step. The recipe editor gets the serving chips. Old ingredients stay "not known"
+- `d-25` *R* An own set of simple icons for foods, as in MacroFactor (whose icons may not be used). First step: look for a set with a free licence, or draw one. The icon's name is one optional field, in the same storage step
 - `b-59` (Kuba, 2026-12-25, from his books) Household measures next to grams, `estimated`; "raw", "dry" or "cooked" in a food's name
 
 ## M7 — Live use
@@ -755,25 +760,32 @@ The spec's list stays; the research adds detail and suggests this order.
 
 ## 1.2 — Meals and planner (D24)
 
-- **Planner:** own foods only; lock a meal and regenerate the rest; shuffle one meal; objective switch (least waste / most variety / tightest macros); deterministic seeded engine for tests. NR
-- **Grocery list:** in base units with pack-size rounding, aisle grouping and pantry flags. NR
-- **Recipe import:** may come earlier as its own milestone; see `research/recipe-import.md` (paste first, then links through the Pi server; Cook4Me only as manual-mode steps). NR
+**In two parts** (Kuba, 2026-12-25, `research/repos/recipes.md`). *Part 1, recipes:* fields and steps, paste import, the spike with
+Kuba's links, link import, cook mode (`m-1` to `m-4`, `m-8`, `m-9`, `m-13`, `b-56`, `b-57`). It may move forward any time after the storage step of `d-5` and `d-6`.
+*Part 2, week plan and shopping list:* the rest. The plan is made by hand first; the generator below comes only if it is
+missed in use. The 1.2 plan updates spec D24. Lines marked *R* were decided in that review. Plan, list, things at home and the log of cooks are own
+tables; a planned meal is never a food entry.
+
+- **Planner:** (generator, only if missed) own foods only; lock a meal and regenerate the rest; shuffle one meal; objective switch (least waste / most variety / tightest macros); deterministic seeded engine for tests. NR
+- **Grocery list:** in base units, aisle grouping and pantry flags. No pack-size rounding in the first version (*R*). NR
+- **Recipe import:** in part 1; see `research/recipe-import.md` (paste first, then links through the Pi server; Cook4Me only as manual-mode steps). NR
 - **Cook mode:** wake lock and step timers. NR
 
 **From the screens digest (2026-12-23, proposed unless a line says otherwise):**
 
 - `m-1` Recipe fields: steps as a list with optional headers, reorder, one total time, source link, a short note per ingredient, "dry" or "cooked" in the food's name, an optional cooker step with setting and time
-- `m-2` Cook mode: one step per screen in large type, "n of N", ingredients one tap away, timers from a step. Ingredients per step only when set by hand
-- `m-3` After cooking: ask for the cooked weight, offer to log a portion, keep a note for next time
+- `m-2` Cook mode: one step per screen in large type, "n of N", ingredients one tap away, timers from a step. Ingredients per step only when set by hand. *R:* several timers at once, stored as an end time so they survive a sleeping phone; a sound on a locked iPhone needs M3p
+- `m-3` After cooking: ask for the cooked weight, offer to log a portion, keep a note for next time. *R:* a log of cooks with date, portions, cooked weight and note
 - `m-4` A portion stepper rescales the ingredients, and the shopping list uses the same number
 - `m-5` Week plan: days with recipes, single foods or a note (energy unknown, not 0); move, remove, lock; add from the recipe; copy an earlier week; energy and protein against the target; one tap turns a planned meal into an entry
-- `m-6` Shopping list: the same food merged and scaled, a review before adding with the count on the button, shop sections, free text, recent items
+- `m-6` Shopping list: the same food merged and scaled, a review before adding with the count on the button, shop sections, free text, recent items. *R:* each row knows its planned meal and portions, so a changed or dropped meal corrects the list and ticked rows stay; amounts that cannot be converted stand side by side ("2 pcs + 150 g"); "not today" on a row
 - `m-7` A short list of what is at home; staples count as present but keep their nutrients; filter own recipes by "one ingredient missing", ingredient, meal and time
-- `m-8` Import: one row per ingredient beside its original line, a matched food stays `assumed` until confirmed, spoons and pieces converted to g or ml, lines easy to delete, nothing saved before the review
+- `m-8` Import: one row per ingredient beside its original line, a matched food stays `assumed` until confirmed, spoons and pieces converted to g or ml, lines easy to delete, nothing saved before the review. *R:* the original line is kept; corrections are remembered and can be deleted; an unclear range or yield is asked. Proposed: a line without an amount or a food stays as "not counted", with the reason; the reader copes with the Czech and Slovak forms listed in the review
 - `m-9` A few own tags; a variant is a copy
-- `m-10` (Kuba, 2026-12-25) To look into later: a queue of recipes waiting for a day, seen by name only in Samsung Food
+- `m-10` *R* A meal planned for "some time this week", without a day. This is also the queue of recipes seen by name in Samsung Food
 - `m-11` (Kuba, 2026-12-25) Saved meals: "my breakfast" opens into its foods when it is logged; a recipe stays one entry with a cooked weight
 - `m-12` (Kuba, 2026-12-25) Log a share of a planned or copied meal, such as 80 %; a meal heading shows planned and eaten kcal (widens `m-5`)
+- `m-13` (proposed) Link import: repair broken recipe data before giving up; say when a link is already in the library; the Pi's route takes only HTML, with a size and time limit, and refuses private and Tailscale addresses, also after a redirect
 
 **From Kuba's books (chosen by Kuba 2026-12-25; `b-` codes in *From the books* below):**
 
@@ -920,7 +932,7 @@ Grouped by when they are needed. The M3d questions were answered on
 
 **Recipes and food history**
 
-8. *Strategy agreed 2026-12-19* (paste first, then links through the Pi, Cook4Me as manual-mode steps; Kuba can create his own recipes in the Tefal app). Still open: its own milestone after M3d, or part of 1.2?
+8. *Decided:* the strategy on 2026-12-19 (paste first, then links through the Pi, Cook4Me as manual-mode steps); the place on 2026-12-25: part 1 of 1.2, which may move forward after the storage step of `d-5` and `d-6` (`research/repos/recipes.md`).
 9. Your Kalorické Tabulky diary: a GDPR data-portability request, then an import adapter (kept as a suggestion, 2026-12-19).
 
 **Before M5 and M6**
@@ -1011,7 +1023,8 @@ Grouped by when they are needed. The M3d questions were answered on
     2026-12-24:* the sources and nutrients of `d-11`
     (`research/repos/food-databases.md`). *Decided 2026-12-25*
     (`research/repos/food-logging.md`): `d-1` waits; after `d-2` come `d-17` to `d-20`, and
-    `d-5` with `d-6` as one storage step after M3p. Open: the order of the rest, and `d-1`
+    `d-5` with `d-6` as one storage step after M3p, with four small recipe and
+    food fields (`research/repos/recipes.md`). Open: the order of the rest, and `d-1`
     after some weeks with `d-2`.
 45. Body goals with a history (`n-6`): in M6 or earlier?
 46. *Decided 2026-12-23:* past days keep the goal they had then. M3g stores the goal offset
