@@ -9,6 +9,7 @@ import { fmtInt } from '../energy/format.ts';
 import { mealForTime } from './amountModel.ts';
 import { MealChips } from './EntryFields.tsx';
 import { foodSummary, NO_MEAL, row } from './format.ts';
+import { openCameraForScan } from './scan/camera.ts';
 
 /** Most search results shown at once, so a one-letter query stays fast on a phone. */
 const MAX_RESULTS = 30;
@@ -124,6 +125,7 @@ export function AddFood({ db, entries, settings, date, today, time, picked }: Pr
         <button
           type="button"
           onClick={() => {
+            openCameraForScan();
             navigate(withMeal('#/food/scan', picked));
           }}
         >

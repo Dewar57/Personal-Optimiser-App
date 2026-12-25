@@ -179,6 +179,37 @@ describe('scan screen', () => {
     await field('Amount');
   });
 
+  it('zooms in and has a light, where the camera offers them', async () => {
+    const { track } = stubCamera(null);
+    const applyConstraints = vi.fn(() => Promise.resolve());
+    Object.assign(track, { getCapabilities: () => ({ torch: true, zoom: { min: 0.5, max: 10 } }), applyConstraints });
+    const { user } = await setup();
+    goTo('#/food/scan');
+    const zoom = await button('Zoom 2×');
+    expect(zoom.getAttribute('aria-pressed')).toBe('true');
+    expect(applyConstraints).toHaveBeenLastCalledWith({ advanced: [{ zoom: 2 }] });
+    await user.click(await button('Light'));
+    expect(applyConstraints).toHaveBeenLastCalledWith({ advanced: [{ torch: true, zoom: 2 }] });
+    expect((await button('Light')).getAttribute('aria-pressed')).toBe('true');
+    await user.click(zoom);
+    expect(applyConstraints).toHaveBeenLastCalledWith({ advanced: [{ torch: true, zoom: 1 }] });
+    applyConstraints.mockRejectedValueOnce(new Error('refused'));
+    await user.click(await button('Light'));
+    expect((await button('Light')).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('has no light or zoom button where the camera has none', async () => {
+    stubCamera(null);
+    await setup();
+    goTo('#/food/scan');
+    await waitFor(() => {
+      expect(play).toHaveBeenCalled();
+    });
+    await settle();
+    expect(screen.queryByRole('button', { name: 'Light' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Zoom/ })).toBeNull();
+  });
+
   it('says when a photo has no barcode', async () => {
     const { getUserMedia } = stubCamera(null);
     getUserMedia.mockRejectedValueOnce(new DOMException('none', 'NotFoundError'));
