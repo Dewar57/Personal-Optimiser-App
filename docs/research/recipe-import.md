@@ -2,8 +2,10 @@
 
 Status: research note and proposal, 2026-12-19. Kuba agreed with the
 strategy below on 2026-12-19 (paste first, then links through the Pi,
-Cook4Me as manual-mode steps). Its placement (own milestone after M3d, or
-part of 1.2) is still open (roadmap, *Open decisions*). Builds on the M3d recipe model (ingredients in grams, cooked
+Cook4Me as manual-mode steps). Its place was decided on 2026-12-25: part 1 of 1.2.
+Corrections from the review of four recipe projects (recipe data that is not valid
+JSON, amounts at the end of a line, addresses the route must refuse) are in
+[`repos/recipes.md`](repos/recipes.md). Builds on the M3d recipe model (ingredients in grams, cooked
 yield weight) and the M3s server (D28).
 
 ## What Kuba asked

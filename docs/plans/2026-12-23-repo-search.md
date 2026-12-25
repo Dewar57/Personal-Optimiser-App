@@ -68,7 +68,7 @@ are put to Kuba too.
 | 3 | Strength | Train Libre's progression rules; SparkyFitness's training part (plates, double progression); LiftTrace (program weeks, repeating a week, importers) | M3e; 1.1 | `strength-2.md` | 2026-12-25 |
 | 4 | Sync (question G1) | Conflicts, deletions and migrations in wger (PowerSync), FoodYou 4 and LiftLog, against our D28 | D28 | `sync.md` | 2026-12-25 |
 | 5 | Climbing sessions (question F2) | boardsesh, climbing_notebook | M3f | `climbing-sessions.md` | 2026-12-25 |
-| 6 | Recipes (question G3) | CookTrace, Mealie, Tandoor, recipe-scrapers | 1.2 | `recipes.md` | |
+| 6 | Recipes (question G3) | CookTrace, Mealie, Tandoor, recipe-scrapers | 1.2 | `recipes.md` | 2026-12-25 |
 
 Part 1's answer to its own first question: **nothing has to change in the M3g
 storage before commit 6** (`repos/supplements-and-caffeine.md`).
@@ -92,6 +92,14 @@ corrections**: a route that climbs point to, one entry up to the send, "new, tri
 instead of three loose facts, and one kind of session for climbing and other sports (`f-7` to `f-9`).
 M3f is split, and its logbook comes right after M3e part 1. Four small things go into M3e's storage step
 (`e-43` to `e-46`) (`repos/climbing-sessions.md`).
+
+Part 6's answer to its own first question: **today's recipe record cannot carry 1.2, but it only needs
+additions**. Portions, the source link and how each ingredient's amount was known are lost if they are not stored early, so
+they go into the storage step of `d-5` and `d-6` (`d-10`, `d-23`, `d-24`). Steps, times and groups can wait. 1.2 is
+split: recipes with import first, then the week plan by hand and the shopping list (`repos/recipes.md`).
+
+**All six parts are done.** What is left of the whole search: step 8 for each milestone after M3g part 1, when it
+is planned, and the evidence rows 5 to 12, read with their milestones.
 
 ## Questions (step 1)
 
