@@ -46,11 +46,12 @@ interface EditorProps {
   /** The library, for the recipes that use this food (Q49). */
   foods: readonly Food[];
   back: { href: string; label: string };
-  /** After saving or deleting. */
+  /** After saving, and after deleting without `onDeleted`. */
   onDone: () => void;
+  onDeleted?: () => void;
 }
 
-function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone }: EditorProps) {
+function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone, onDeleted = onDone }: EditorProps) {
   // As opened: a version that sync brings in meanwhile must not be overwritten unseen.
   const [base] = useState(food);
   // A found product fills in the form like a stored food, but nothing is stored yet.
@@ -64,14 +65,14 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone }
     setForm({ ...form, ...next });
     setErrors([]);
   };
-  const run = async (action: () => Promise<unknown>) => {
+  const run = async (action: () => Promise<unknown>, after = onDone) => {
     try {
       await action();
     } catch (error) {
       setErrors(error instanceof ValidationError ? error.issues.map(issueText) : [String(error)]);
       return;
     }
-    onDone();
+    after();
   };
   const save = (event: SyntheticEvent) => {
     event.preventDefault();
@@ -306,7 +307,7 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone }
         errors={errors}
         // A food with entries can only be archived, so it shows no Delete.
         onDelete={
-          base !== null && !isLogged ? () => void run(() => createFoodRepo(db).delete(id)) : null
+          base !== null && !isLogged ? () => void run(() => createFoodRepo(db).delete(id), onDeleted) : null
         }
         back={back}
       />
