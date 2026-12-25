@@ -71,8 +71,21 @@ export function TimeAndMeal<Form extends { time: string; meal: string | null }>(
   );
 }
 
+/** Why the entry was not saved. */
+export function FormErrors({ errors }: { errors: readonly string[] }) {
+  if (errors.length === 0) return null;
+  return (
+    <ul role="alert">
+      {errors.map((e) => (
+        <li key={e}>{e}</li>
+      ))}
+    </ul>
+  );
+}
+
 interface FormEndProps {
-  errors: readonly string[];
+  /** Null when Save and its errors are higher up, where the keypad does not cover them. */
+  errors: readonly string[] | null;
   /** Deletes a logged entry; null for a new one, which shows no Delete. */
   onDelete: (() => void) | null;
   /** The way back; the day view when left out. */
@@ -86,15 +99,9 @@ export function FormEnd({ errors, onDelete, back = DAY_VIEW }: FormEndProps) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <>
-      {errors.length > 0 && (
-        <ul role="alert">
-          {errors.map((e) => (
-            <li key={e}>{e}</li>
-          ))}
-        </ul>
-      )}
+      {errors !== null && <FormErrors errors={errors} />}
       <p style={{ ...row, marginTop: '1rem' }}>
-        <button type="submit">Save</button>
+        {errors !== null && <button type="submit">Save</button>}
         {onDelete && (
           <button
             type="button"

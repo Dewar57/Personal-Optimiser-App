@@ -12,7 +12,7 @@ import {
   type AmountItem,
   type AmountPreview,
 } from './amountModel.ts';
-import { FormEnd, TimeAndMeal } from './EntryFields.tsx';
+import { FormEnd, FormErrors, TimeAndMeal } from './EntryFields.tsx';
 import { fmtAmount, row } from './format.ts';
 import { useEntryForm } from './useEntryForm.ts';
 
@@ -81,7 +81,7 @@ export function AmountPicker({ db, item, food, initial, settings, note, isLogged
             inputMode="decimal"
             autoComplete="off"
             size={6}
-            // With an amount filled in, the keypad would only cover the Save button.
+            // With an amount filled in, the keypad would only be in the way.
             autoFocus={initial.amount === ''}
             value={form.amount}
             onFocus={(e) => {
@@ -93,6 +93,8 @@ export function AmountPicker({ db, item, food, initial, settings, note, isLogged
           />{' '}
           {unit}
         </label>
+        {/* Up here, because the keypad of a phone covers the end of the form. */}
+        <button type="submit">Save</button>
         <label style={{ display: 'inline-flex', alignItems: 'center', minHeight: '44px', gap: '0.25rem' }}>
           <input
             type="checkbox"
@@ -104,6 +106,7 @@ export function AmountPicker({ db, item, food, initial, settings, note, isLogged
           Estimated
         </label>
       </p>
+      <FormErrors errors={errors} />
       {ediblePortion < 1 && (
         <p className="muted">
           Enter only the part you eat, without peel, bones or stones (about {fmtInt(ediblePortion * 100)} % of the whole
@@ -160,7 +163,7 @@ export function AmountPicker({ db, item, food, initial, settings, note, isLogged
       <Preview preview={amountPreview(item, form)} />
 
       <TimeAndMeal settings={settings} form={form} onChange={change} />
-      <FormEnd errors={errors} onDelete={isLogged ? remove : null} />
+      <FormEnd errors={null} onDelete={isLogged ? remove : null} />
     </form>
   );
 }
