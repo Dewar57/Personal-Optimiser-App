@@ -53,6 +53,26 @@ its formulas with constants, the answers to the questions, and a table of
 ideas (*adopt*, *adapt*, *skip*) with the reason, the milestone, whether it
 needs evidence (step 7), and a link to the file at a fixed commit.
 
+## Missed repository reviews (added 2026-12-25)
+
+Projects from the table that step 5 never reviewed, split into six parts by
+Kuba. One session each, Opus, high; the file goes into `docs/research/repos/`.
+The rules of step 5 apply: licence first, formulas are leads only, nothing
+skipped silently, every idea ends as adopt, adapt or skip, and the skipped ones
+are put to Kuba too.
+
+| # | Part | Projects | For | File | Done |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Supplements and caffeine | Train Libre's supplement tracking; SparkyFitness's caffeine curve and "last coffee" time; HalfLife | M3g commits 6, 11 and 11a; M4 | `supplements-and-caffeine.md` | 2026-12-25 |
+| 2 | Food logging | wger's food section (server and phone app), NutriTrace, macrotrackr, waistline, Energize | `d-1`, `d-2` and the other food follow-ups; the 1.2 planner | `food-logging.md` | |
+| 3 | Strength | Train Libre's progression rules; SparkyFitness's training part (plates, double progression); LiftTrace (program weeks, repeating a week, importers) | M3e; 1.1 | `strength-2.md` | |
+| 4 | Sync (question G1) | Conflicts, deletions and migrations in wger (PowerSync), FoodYou 4 and LiftLog, against our D28 | D28 | `sync.md` | |
+| 5 | Climbing sessions (question F2) | boardsesh, climbing_notebook | M3f | `climbing-sessions.md` | |
+| 6 | Recipes (question G3) | CookTrace, Mealie, Tandoor, recipe-scrapers | 1.2 | `recipes.md` | |
+
+Part 1's answer to its own first question: **nothing has to change in the M3g
+storage before commit 6** (`repos/supplements-and-caffeine.md`).
+
 ## Questions (step 1)
 
 What the search should answer. Codes such as `e-10` are the digest's lines in

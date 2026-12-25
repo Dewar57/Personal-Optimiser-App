@@ -221,6 +221,8 @@ tables are still empty.
 - `g-2` Show how fresh the inbox is: "last night received today at 07:10", or since when nothing came
 - `g-3` *(part 1, commit 11a)* Supplement log: *taken*, *skipped* and *not logged* are three different states
 - `g-4` *(approved 2026-12-24, part 1, commit 10a: a button per food, not automatic)* Alcohol: a field in quick add, and grams for the 12 imported NutriDatabáze alcoholic drinks, derived from the energy the macros do not explain (÷ 7 kcal/g). Derived, so `estimated` at most, and for drinks only
+- `g-8` *(decided 2026-12-25, part 1, commit 11a; `research/repos/supplements-and-caffeine.md`)* One dose is logged once, as a food **or** as a supplement, never both: a convention line in the register and one sentence in the supplement library, so the same caffeine cannot reach the M4 model twice. Train Libre links the two records and still has to warn in words
+- `g-9` *(decided 2026-12-25, part 1, commit 11a)* Say when the typed dose multiplies the usual dose ("2 × the label amount"), under the caffeine figure: the tablet-versus-serving mix-up
 - `g-5` Watch quick-log menu: three or four large rows, each with one line of text and one of detail
 - `g-7` **Split in two** (Kuba, 2026-12-24, `research/repo-merge.md`): first commits 3–11 with the dated goals and the data state; then the inbox, commits 12–15, after the spike. Commit 16 (tap budget, demo note) closes part 1
 - `g-6` *Changed 2026-12-24:* only the data state and the limits stay in M3g; the "how is this computed" sheet moves to M5 as a short text next to each engine, not the file from `docs/` (`research/repo-merge.md`). **Three shared pieces, built with the measurements page** (Kuba, 2026-12-24, from `research/repos/energy-and-body-clock.md`): a "how is this computed" sheet whose technical half loads the matching file in `docs/` so the maths on screen cannot drift from the register (`t-8`); the state of a metric's data as a type — loading, empty, not enough yet, error, ready — with one place that renders each (`t-3`); and every sufficiency threshold in one object that returns the reason, so no screen invents its own. The "not enough yet" text names what is missing and how many days are left, which Train Libre's does not
@@ -507,6 +509,15 @@ As in the spec. Research inputs:
 - `c-1` Preview a setting on Kuba's own last evening, for example caffeine left at a half-life of 3, 5 and 7 hours, with the one in use framed
 - `c-2` The few inputs of the engine asked one per card
 - `c-3` A bedtime from the usual wake time minus the chosen sleep need, both `assumed`, starting from real recent bedtimes; the latest bedtime for 7 hours; "in 7 h 20 min" under a chosen time
+
+**From part 1 of the missed repository reviews (2026-12-25,
+`research/repos/supplements-and-caffeine.md`; Kuba's decisions the same day):**
+
+- `c-4` *(decided)* "Last coffee by" in four states — any time, by HH:mm, too late for another, already over — computed from the room left under the bedtime threshold **after** the caffeine already in the body. The naive version, which uses the whole threshold, makes the answer a constant (bedtime minus five hours on every day, dry or not). The threshold, the dose it assumes and the evidence level are named on screen, so it reads as arithmetic and not as a cutoff rule (register: ~100 mg near bedtime, `low`)
+- `c-5` *(decided)* The bedtime threshold becomes a stored setting beside the caffeine half-life and the target bedtime, all three together in M4, not in M3g
+- `c-6` **Before `residualCaffeine` is written:** our `caffeineDoses()` returns `{ time: 'HH:mm' | null }` with no date and no time zone (`src/engines/nutrition/foodMath.ts`), so it cannot look back across midnight and the bedtime residual would miss every evening dose. The dose type grows a date and a zone in M4
+- `c-7` *(deferred to the M4 plan, Kuba 2026-12-25)* The other structural points of that review: a bounded look-back (48 h), a plot window tied to the day on screen rather than to "now", the threshold crossing solved analytically instead of scanned, a curve sampled at each dose instant and the moment before it, and a bedtime before noon counted as the next calendar day
+- Not adopted, with the reason: an absorption phase and a peak time (no source for the absorption half-life in any of the three projects), sleep-impact bands and a "sleep readiness" number (rule 6, and two of the three cuts have no source), caffeine guessed from a product name (rule 3), supplement dosing templates and catalogs (D16)
 
 ## M5 — Timeline and Today view
 

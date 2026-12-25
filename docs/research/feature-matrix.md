@@ -125,7 +125,8 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 - **Review** gives the file and its idea numbers: **B** [body-and-logging](repos/body-and-logging.md),
   **F** [food-data](repos/food-data.md), **N** [food-databases](repos/food-databases.md),
   **S** [strength](repos/strength.md), **H** [sleep-and-import](repos/sleep-and-import.md),
-  **E** [energy-and-body-clock](repos/energy-and-body-clock.md), **C** [climbing-grades](repos/climbing-grades.md).
+  **E** [energy-and-body-clock](repos/energy-and-body-clock.md), **C** [climbing-grades](repos/climbing-grades.md),
+  **K** [supplements-and-caffeine](repos/supplements-and-caffeine.md) (part 1 of the missed reviews, 2026-12-25).
   The link to the source code is in the review.
 - **Verdict:** *adopt*, *adapt*, *own* (our idea, from the review) or *wait*. "**Decided**" = Kuba
   decided it in the review session. The rest is a proposal.
@@ -143,6 +144,9 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | Send the last nights again on every run | Already planned, confirmed | M3g | no | B7 |
 | A night keeps its parts (naps too) and clock times with their offset | Adapt, **decided** | M3g, commit 13, before v14 | no | H2, H3 |
 | Choose one sleep source first, then calculate; the mistakes of FreeReps as test cases | Adopt | M3g commit 14, M3h | no | H4, H5, B18 |
+| One dose is logged once, as a food or as a supplement; a convention line and one sentence in the library copy, so the same caffeine cannot count twice | Adapt, **decided** 2026-12-25 | M3g, commit 11a; register line | convention | K6 |
+| Say when the typed dose multiplies the usual dose ("2 × the label amount"), under the caffeine figure | Adapt, **decided** 2026-12-25 | M3g, commit 11a | no | K10 |
+| No supplement storage change before commit 6: the four models of plan §2 hold | Own, **confirmed** 2026-12-25 | M3g, commit 6 | no | K (opening) |
 | Shortcut triggers "alarm stopped" and "app closed" | Adopt | Spike, now | no | H16 |
 | State of a metric's data as a type; all "enough data?" limits in one object that gives the reason | Adopt, **decided** | M3g, `g-6`, `t-3` | convention | E18, E19 |
 | "How is this computed" sheet | Adopt, **decided**: a short text next to each engine, not the file from `docs/` | M5, `t-8` | no | E17 |
@@ -206,6 +210,10 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | --- | --- | --- | --- | --- |
 | Model tests by property: move the schedule by N hours, the phase moves by N | Adapt | M4 | no | E27 |
 | An implausible result gives `null` with a reason | Adapt | M4 | no | E28 |
+| "Last coffee by" in four states (any time / by HH:mm / too late for another / already over), counting the caffeine already in the body; the threshold, the assumed dose and the evidence level named on screen | Adapt, **decided** 2026-12-25 | M4 | no (100 mg is registered, `low`) | K2 |
+| The bedtime threshold as a stored setting beside the half-life and the target bedtime | Adopt, **decided** 2026-12-25 | M4 settings, not M3g | no | K2 |
+| Our `caffeineDoses()` carries no date and no zone, so it cannot cross midnight: the dose type changes in M4 | Own, **noted** 2026-12-25 | M4 | no | K1 |
+| Doses as instants, a 48 h look-back, the window tied to the day on screen, the threshold crossing solved exactly, a curve that steps at each dose, a bedtime before noon counted as the next day | Adopt, **deferred to the M4 plan** (Kuba, 2026-12-25) | M4 | no | K1, K3, K4, K5, K7 |
 | Each metric declares its window: chosen, fixed, capped or all data | Adapt | M5, `h-8`, `h-12` | no | E20 |
 | Say what a range is not; name the cause in every warning | Adopt | M5, M6 | no | E22, E24 |
 | Regularity of sleep as a plain number | Wait | M5 | yes | H20 |
