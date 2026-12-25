@@ -538,6 +538,21 @@ As in the spec. Research inputs:
 
 ## M5 — Timeline and Today view
 
+**Layout on the iPad and the notebook** (Kuba, 2026-12-25): one adapting layout,
+never a phone build and a desktop build. The content cap (`#root`, 50 rem,
+centred) is already in; this milestone adds the wide-screen part, because the
+24h timeline and the weekly review are what need the width:
+
+- Two columns only where a page is already a list and a detail: history and the
+  workout, the food day and the amount screen, a measurement chart and its
+  table. Everything else stays one column at every width.
+- Container queries on those pages, not media queries on the app, so one
+  component tree and one set of tests serve both.
+- The 44 px touch targets stay at every width (they cost nothing with a mouse
+  and matter on the iPad), and the tap budget is still measured on the phone.
+- Not planned: phone-only navigation, a separate route tree, or a desktop-only
+  screen.
+
 As in the spec, plus:
 
 - **Recommendation fields to weigh when M5 is planned** (from the external

@@ -36,6 +36,10 @@
         }
       }
       body { background: var(--surface-1); color: var(--text-primary); }
+      /* One layout for every device (Kuba, 2026-12-25): phone first, with the content
+         capped and centred so a notebook window does not stretch a line of text across
+         it. Wide-screen two-column pages come with M5; no phone-only components. */
+      #root { max-width: 50rem; margin: 0 auto; padding: 0 0.75rem; }
       table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
       th, td { padding: 0.25rem 0.5rem; text-align: right; border-bottom: 1px solid var(--grid); }
       td, tbody th { white-space: nowrap; }
