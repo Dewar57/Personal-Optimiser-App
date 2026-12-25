@@ -4,6 +4,7 @@ import type { Exercise, Workout } from '../../storage/schema/strength.ts';
 import { RANGE_KIND_TEXT } from '../rangeKind.ts';
 import { e1rmRows } from './exerciseData.ts';
 import { LOAD_TYPE_LABELS, loadText, MUSCLE_LABELS } from './labels.ts';
+import { dayText } from '../dateText.ts';
 
 const E1rmChart = lazy(() => import('./E1rmChart.tsx'));
 
@@ -54,7 +55,7 @@ export function ExerciseDetail({ exercise, workouts, today }: Props) {
               {best.estimate.range &&
                 ` (${best.estimate.range[0].toFixed(1)}–${best.estimate.range[1].toFixed(1)} kg, ${RANGE_KIND_TEXT[best.estimate.rangeKind]})`}
               {best.isLowerBound && ' · lower bound'} · confidence {best.estimate.confidence} · evidence{' '}
-              {best.estimate.evidence} · {best.date}{' '}
+              {best.estimate.evidence} · {dayText(best.date)}{' '}
               <span className="muted">({best.estimate.algorithmVersion})</span>
               <br />
               <span className="muted">Basis: {best.estimate.basis}</span>
@@ -85,7 +86,7 @@ export function ExerciseDetail({ exercise, workouts, today }: Props) {
                     <tbody>
                       {rows.map((r) => (
                         <tr key={`${r.date}-${r.setText}`}>
-                          <td>{r.date}</td>
+                          <td>{dayText(r.date)}</td>
                           <td>{r.setText}</td>
                           <td>
                             {r.isLowerBound ? '≥ ' : ''}
@@ -119,7 +120,7 @@ export function ExerciseDetail({ exercise, workouts, today }: Props) {
                   <tr key={r.reps}>
                     <td>{r.reps}</td>
                     <td>{loadText(loadType, r.loadKg)}</td>
-                    <td>{r.date}</td>
+                    <td>{dayText(r.date)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -138,7 +139,7 @@ export function ExerciseDetail({ exercise, workouts, today }: Props) {
                 <tr key={r.loadKg}>
                   <td>{loadText(loadType, r.loadKg)}</td>
                   <td>{r.reps}</td>
-                  <td>{r.date}</td>
+                  <td>{dayText(r.date)}</td>
                 </tr>
               ))}
             </tbody>

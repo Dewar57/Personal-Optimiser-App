@@ -13,4 +13,5 @@ export const TOOLTIP_PROPS = {
   cursor: { stroke: 'var(--axis)', strokeWidth: 1 },
 } as const;
 
-export const tickDate = (d: string) => d.slice(5);
+/** Axis tick for an ISO `YYYY-MM-DD` day: `25.12.`, the day-first order Kuba uses. */
+export const tickDate = (d: string) => `${Number(d.slice(8, 10))}.${Number(d.slice(5, 7))}.`;

@@ -19,8 +19,11 @@ coverage/
 
 # Personal health data: never commit (docs/spec.md §11, D22)
 *.csv
+*.xls
+*.xlsx
 backup*.json
 data/
+/exports/
 # Public-domain USDA data, not personal (M3d plan §5); nothing else in src/data/
 !src/data/
 src/data/*
@@ -31,6 +34,9 @@ src/data/*
 # Copyrighted reference books: local only (see reference/books/README.md)
 reference/books/*
 !reference/books/README.md
+
+# Copyrighted study PDFs: local only
+/studies/
 
 # Playwright output
 test-results/

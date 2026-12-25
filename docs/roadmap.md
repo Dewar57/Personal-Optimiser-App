@@ -236,12 +236,16 @@ tables are still empty.
 - `g-1` AutoSleep's *Time Asleep* action gives `Start`, `Until` and `Sleep` as display text: no time zone, decimal comma, AM/PM. The Shortcut turns the times into ISO dates with the zone before sending; the parser takes comma and point and rejects what it does not know. The four sleep-bank values are not sent (rule 6). `SleepNight` needs a `sessions` field from the start, `null` when the source does not say
 - `g-2` Show how fresh the inbox is: "last night received today at 07:10", or since when nothing came
 - `g-3` *(part 1, commit 11a)* Supplement log: *taken*, *skipped* and *not logged* are three different states
+- `g-8` *(Kuba, 2026-12-25, D36, part 1, commit 9)* Generic **caffeine** drinks beside the alcoholic ones: espresso, filter coffee, black tea, energy drink and cola from the EFSA serving figures, plus yerba mate by the gram of dry leaf (`caffeineMgPerG`, a filling spread over the session). Green tea and matcha are not seeded, for want of a source. Register: `nutrition.md`, *Conventions: caffeine drinks* and *Conventions: yerba mate*
+- `g-9` *(Kuba, 2026-12-25, D36, part 1, commit 11)* A supplement may carry ingredient doses, L-theanine first, so single substances can replace a combined pill such as Madmonq. The dose and its time are logged and shown; nothing about it changes the caffeine curve or the bedtime copy (`circadian.md`). The copy carries its evidence level as the creatine note does
 - `g-4` *(approved 2026-12-24, part 1, commit 10a: a button per food, not automatic)* Alcohol: a field in quick add, and grams for the 12 imported NutriDatabáze alcoholic drinks, derived from the energy the macros do not explain (÷ 7 kcal/g). Derived, so `estimated` at most, and for drinks only
 - `g-8` *(decided 2026-12-25, part 1, commit 11a; `research/repos/supplements-and-caffeine.md`)* One dose is logged once, as a food **or** as a supplement, never both: a convention line in the register and one sentence in the supplement library, so the same caffeine cannot reach the M4 model twice. Train Libre links the two records and still has to warn in words
 - `g-9` *(decided 2026-12-25, part 1, commit 11a)* Say when the typed dose multiplies the usual dose ("2 × the label amount"), under the caffeine figure: the tablet-versus-serving mix-up
 - `g-5` Watch quick-log menu: three or four large rows, each with one line of text and one of detail
 - `g-7` **Split in two** (Kuba, 2026-12-24, `research/repo-merge.md`): first commits 3–11 with the dated goals and the data state; then the inbox, commits 12–15, after the spike. Commit 16 (tap budget, demo note) closes part 1
 - `g-6` *Changed 2026-12-24:* only the data state and the limits stay in M3g; the "how is this computed" sheet moves to M5 as a short text next to each engine, not the file from `docs/` (`research/repo-merge.md`). **Three shared pieces, built with the measurements page** (Kuba, 2026-12-24, from `research/repos/energy-and-body-clock.md`): a "how is this computed" sheet whose technical half loads the matching file in `docs/` so the maths on screen cannot drift from the register (`t-8`); the state of a metric's data as a type — loading, empty, not enough yet, error, ready — with one place that renders each (`t-3`); and every sufficiency threshold in one object that returns the reason, so no screen invents its own. The "not enough yet" text names what is missing and how many days are left, which Train Libre's does not
+
+- `g-10` *(Kuba, 2026-12-25, part 1)* **Freshness line in place of pull-to-refresh.** A quiet "synced 2 min ago" line in the header of the main tabs, tappable to sync, with a spinner while it runs and the reason when the last sync failed. Pull-to-refresh was considered and dropped: sync already runs at start, on becoming visible, 5 s after a change, every 15 min and from "Sync now" (`storage/sync/scheduler.ts`), so the gesture would add no behaviour, and custom touch handling can fire by accident in the gym. The line is what M3p's failure notice reads from
 
 ## M3p — Notifications (D35, decided 2026-12-21)
 
@@ -337,6 +341,7 @@ dips, plate calculator, warm-up generator, body map. The rows marked
 | Exercise detail metric chips *(proposed)* | e1RM range, heaviest load, best set volume, session volume, total reps; best-load-per-rep-count table. Keep the range band. | SL |
 | PR tiers, per-row previous value, finish summary *(proposed)* | Banner for headline PRs only; quiet set records (medal on the row); a grey previous "load × reps" per set row, as in Hevy; finish summary with session RPE prompt. | SL |
 | Session RPE at finish (decided 2026-12-24) | The session RPE (1–10, for the whole session) is stored in M3e's one storage step, and the sRPE load (duration × RPE, 7 and 28 days) is built here, because no code calculates it yet (`research/repo-merge.md`). | BW |
+| Load: Apple's effort as a fallback, total plus per area (Kuba, 2026-12-25) | Compared with Apple's own training load (`research/screens/apple-kondice.md`): same arithmetic, but ours states its basis. **Apple's effort rating fills in only a session Kuba never rated**, stored `estimated` with its source, and the load says how many of its sessions rest on an estimated rating; Kuba's own rating always wins. Whether the rating is in the Health export is checked in M3h. **Figures: one total plus one per area** (climbing, lifting, everything else), each saying how many sessions it rests on and hidden below a minimum, as Apple hides a type filter under 6 workouts in 28 days. **Not copied:** a verdict word or target band, an estimated effort that looks rated, all-day load from move calories (M6 item 8), an arrow without a "no clear change" state. The evidence level is shown with the number (`moderate` endurance, `low` lifting and climbing). Needs the active-time rule of M3f item 5b, so a lift day is not scored as skiing hours. | DIG |
 | From Ben Galper's programs (approved 2026-12-19) | % of a tested max in routine items (on system load for pull-ups and dips, showing the added or assisting load); time on / time off per rep; eccentric tempo; eccentric + concentric reps in one set; drop sets with a % drop; tutorial link per exercise. Needs list: `research/coaching/ben-galper-programs.md`. | BG |
 | Programs as multi-week blocks (approved 2026-12-19) | Weeks × days with week-specific prescriptions and "next session" on the Train tab. In M3e (D29 amended). | BG |
 | Forearm flexors and extensors (approved 2026-12-19) | `forearms` split in two for the body map and volume; `MuscleGroup` change with a migration. | BG |
@@ -464,6 +469,28 @@ Climbing is Kuba's main sport. Design inputs from
    cycling and others as a Train session (sport, start, duration, session
    RPE, optional distance), counted in sRPE load and the training-day
    derivation, built next to climbing sessions.
+   *Rules added 2026-12-25* (Kuba; the defaults are conventions, not
+   physiology):
+   - **Sports** also include skiing, snowboarding, paragliding and yard work
+     (such as splitting logs). A hike up to a launch is its own session.
+   - **Active time** is an optional field next to the total time, for sports
+     with long breaks (ski lifts). The load uses it when it is known, else the
+     total time, and says which one it used.
+   - **"Counts as training"** is a switch per session with a default per sport:
+     on for skiing, snowboarding and log splitting, off for paragliding and
+     light yard work. Only sessions with it on make the day a training day.
+     This narrows D33, where every logged session does, so the M3f plan amends
+     D33 and `training-day-v1` (rule 4). The load counts every session.
+   - **Yard work** counts in the load, never as strength sets or e1RM. An
+     optional "grip/forearms tired" tag on any session is shown next to the
+     next climbing session, as a note and not as advice.
+   - **Watch:** sessions are recorded in Apple's Workout app ("Other" where
+     there is no type) and matched by M3h items 2 and 7. Watch calories are
+     never added to the TDEE.
+   - **To check:** whether the watch's 1–10 effort rating is in the Health
+     export and can prefill the session RPE; the paragliding study
+     (Wilkes 2017, about 1.7 MET in flight, 4 pilots; only the abstract seen)
+     before any register entry cites it.
 6. **TopLogger**: no sync; Kuba uses it on its own. TopLogger has no
    user export or public API (checked 2026-12-18). It does push sessions to
    Strava automatically, so history could come in through a Strava account
@@ -563,6 +590,7 @@ As in the spec. Research inputs:
 
 **From the screens digest (2026-12-23, proposed unless a line says otherwise):**
 
+- `c-4` *(D36)* The caffeine timeline names the source of every dose (drink, supplement, mate filling) with its quality, and draws a theanine dose as its own mark next to the curve, never inside it. A mate filling is spread evenly over the session, which the chart says; the measured shape is front-loaded
 - `c-1` Preview a setting on Kuba's own last evening, for example caffeine left at a half-life of 3, 5 and 7 hours, with the one in use framed
 - `c-2` The few inputs of the engine asked one per card
 - `c-3` A bedtime from the usual wake time minus the chosen sleep need, both `assumed`, starting from real recent bedtimes; the latest bedtime for 7 hours; "in 7 h 20 min" under a chosen time
@@ -577,6 +605,21 @@ As in the spec. Research inputs:
 - Not adopted, with the reason: an absorption phase and a peak time (no source for the absorption half-life in any of the three projects), sleep-impact bands and a "sleep readiness" number (rule 6, and two of the three cuts have no source), caffeine guessed from a product name (rule 3), supplement dosing templates and catalogs (D16)
 
 ## M5 — Timeline and Today view
+
+**Layout on the iPad and the notebook** (Kuba, 2026-12-25): one adapting layout,
+never a phone build and a desktop build. The content cap (`#root`, 50 rem,
+centred) is already in; this milestone adds the wide-screen part, because the
+24h timeline and the weekly review are what need the width:
+
+- Two columns only where a page is already a list and a detail: history and the
+  workout, the food day and the amount screen, a measurement chart and its
+  table. Everything else stays one column at every width.
+- Container queries on those pages, not media queries on the app, so one
+  component tree and one set of tests serve both.
+- The 44 px touch targets stay at every width (they cost nothing with a mouse
+  and matter on the iPad), and the tap budget is still measured on the phone.
+- Not planned: phone-only navigation, a separate route tree, or a desktop-only
+  screen.
 
 As in the spec, plus:
 
@@ -909,6 +952,8 @@ advice, content we may not copy, or defaults that our registers contradict, and 
 | Sync (2026-12-19) | Own PocketBase server on the Pi over Tailscale; M3s before M3d | spec D28, `plans/2026-12-19-m3s-sync.md` |
 | Food log (2026-12-19) | Times and meals; complete unless marked; Czech names with optional English; snapshots; USDA starter set, NutriDatabáze local import, Open Food Facts barcode lookup with product facts; `zxing-wasm` approved | spec D32, `plans/2026-12-18-m3d.md` §11 |
 | Logger, from Ben Galper's programs (2026-12-19) | Multi-week programs in M3e; forearms split into flexors and extensors | spec D29 (amended) |
+| Kalorické Tabulky import dropped (2026-12-25) | No import is built (M3d Q9 closed): Kuba does not use the app, prefers MacroFactor, and will use neither once this app is finished. Its one-day `.xls` export format is recorded as reference only | `research/apps/nutrition-and-recipes.md` |
+| Caffeine sources and supplement ingredients (2026-12-25) | Generic caffeine drinks from the EFSA servings; yerba mate per gram of dry leaf, a filling spread over the session; supplement ingredient doses (L-theanine) shown beside the caffeine curve and never inside it | spec D36, `evidence/nutrition.md`, `evidence/circadian.md` |
 | Log refit (2026-12-21) | Log keeps self-measured values; training day derived from Train with an override; sleep and weight via a Shortcuts inbox (spike); caffeine and alcohol from foods; drinks, not units; measurement sites; supplement log; Trenda import removed; new milestone M3g | spec D33, `plans/2026-12-21-owner-feedback.md` |
 | History import and training areas (2026-12-21) | AutoSleep CSV and Apple Health history before M4 (M3h); AutoSleep values kept as listed; climbing logbook everywhere; running milestone M3r after M3f | spec D34, `research/apps/autosleep.md` |
 | Recipe import strategy (2026-12-19) | Paste first, then links fetched by the Pi; Cook4Me only as manual-mode steps | `research/recipe-import.md` |

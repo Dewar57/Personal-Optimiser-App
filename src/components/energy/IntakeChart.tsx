@@ -10,6 +10,7 @@ import {
   TOOLTIP_PROPS,
 } from './chartTheme.ts';
 import { ChartLegend } from './ChartLegend.tsx';
+import { dayText } from '../dateText.ts';
 
 const fmtKcal = (v: unknown) => (typeof v === 'number' ? `${Math.round(v).toLocaleString('en')} kcal` : '–');
 const kcal = (v: number | null) => (v === null ? '–' : Math.round(v).toLocaleString('en'));
@@ -117,7 +118,7 @@ export function IntakeChart({ rows }: { rows: IntakeRow[] }) {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.date}>
-                  <td>{r.date}</td>
+                  <td>{dayText(r.date)}</td>
                   <td>{intakeCell(r)}</td>
                   <td>{tdeeCell(r)}</td>
                   <td>{r.tdeeEvidence ?? '–'}</td>

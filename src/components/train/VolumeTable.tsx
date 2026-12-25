@@ -3,6 +3,7 @@ import { DEFAULT_VOLUME_CONFIG, weeklyVolume } from '../../engines/strength/inde
 import type { StrengthSettings } from '../../storage/schema/settings.ts';
 import type { Exercise, Workout } from '../../storage/schema/strength.ts';
 import { MUSCLE_GROUPS } from '../../types/strength.ts';
+import { dayText } from '../dateText.ts';
 import { MUSCLE_LABELS } from './labels.ts';
 
 interface Props {
@@ -43,7 +44,7 @@ export function VolumeTable({ workouts, exercises, settings, today }: Props) {
               <th scope="col">Muscle</th>
               {weeks.map((w) => (
                 <th scope="col" key={w.weekStart}>
-                  {w.weekStart.slice(5)}
+                  {dayText(w.weekStart)}
                 </th>
               ))}
               <th scope="col">No effort logged (8 wk)</th>

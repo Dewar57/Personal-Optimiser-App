@@ -2,7 +2,7 @@
 
 Sources for nutrition targets (`nutrition-targets-v6`, D13, D15), the energy
 engine, goal presets, the food log and planner (D24, D25), the caffeine and
-supplement rules (D16, D17), body measurements and generic drinks (D33). Levels follow `README.md`. Citations were
+supplement rules (D16, D17, D36), body measurements, generic drinks (D33) and caffeine drinks (D36). Levels follow `README.md`. Citations were
 verified on 2026-12-16 against PubMed or Crossref, and the sources for the
 adaptive TDEE estimate (dejonge-2007 to seale-1997) on 2026-12-20, and the M3g
 sources (verweij-2013 to iba-cuba-libre) on 2026-12-22. "Read"
@@ -30,6 +30,9 @@ says how far each one was read; unless stated, the abstract.
 | Creatine (supplement log, D16) | Evidence tag only, no recommendation: with resistance training, creatine adds lean mass (≈ 1 kg, clearer in men) and upper-body strength; 3–5 g/day, optional loading at 0.3 g/kg/day for 5–7 days; safe in healthy adults | high (effect with RT); moderate (dosing, safety) | delpino-2022, lanhers-2017, kreider-2017 |
 | Creatine and body water (M3g) | One factual note: body weight can rise after starting creatine (just under 1 kg on average across trials of different lengths). In the first weeks part of the rise is water, and the rise is not body fat. Not everyone gains. Whether the extra water lasts beyond the first weeks is disputed. No claim about effect, no advice | moderate (weight rises; water rises in the first weeks); low (size and timing for one person) | pashayee-khamene-2024, deminice-2016, powers-2003, antonio-2021 |
 | Caffeine (D17) | Reference line: habitual intake up to 400 mg/day is of no safety concern for healthy non-pregnant adults (200 mg/day in pregnancy). Single doses up to 200 mg (≈ 3 mg/kg) are of no concern, also within 2 h before hard exercise; the performance range of 3–6 mg/kg goes above that single-dose level and can reach 400 mg on its own | high (400 mg/day and 200 mg single-dose references); moderate (performance dose) | efsa-2015-caffeine, guest-2021 |
+| Caffeine drinks (D36, M3g) | Generic drinks carry caffeine per 100 ml from EFSA's serving figures (filter coffee 200 ml 90 mg, espresso 60 ml 80 mg, black tea 220 ml 50 mg, energy drink 250 ml 80 mg, cola 355 ml 40 mg), all `assumed`; a label or a weighed brew replaces them. Values and arithmetic: *Conventions: caffeine drinks* | low (a serving figure stands for a wide range; brewing decides more than the drink's name) | efsa-2015-caffeine, eufic-2015-caffeine |
+| Yerba mate (D36, M3g) | Caffeine is taken from the grams of dry leaf in the gourd, about 8–9 mg/g (243 mg with stems, 273 mg stem-free from 30 g over 15 successive servings), spread over the session, not from the volume drunk. The first four servings hold about as much as one espresso, and later ones much less | low (one HPLC study, two Argentine brands, a simulated gourd) | fragale-2026 |
+| Supplement ingredients (D36, amends D16) | A supplement may carry ingredient doses (L-theanine first). The log shows the dose and its time, with no efficacy claim. For L-theanine with caffeine the measured effect is on blood pressure, which the app does not track; jitteriness findings disagree; the clearest cognitive finding is short-term attention and task switching in the first two hours. No human study of caffeine clearance with and without L-theanine was found, and no study measured a “crash” | moderate (blood pressure); low (attention with caffeine); unknown (jitteriness, crash, any effect on caffeine clearance) | haskell-2008, dodd-2015, baba-2021 |
 | Caffeine and sleep (D17, circadian) | About 100 mg taken close to bedtime can lengthen sleep latency and shorten sleep in some adults; supports showing bedtime residual from the half-life model. Using 100 mg as a residual threshold would be an extrapolation (EFSA describes a dose taken near bedtime, not a residual) | moderate (dose near bedtime); low (as a residual threshold) | efsa-2015-caffeine |
 | Glycaemic index | No GI rule in the food log or planner | low | ludwig-1999, reynolds-2019 |
 | Hormone claims | No "anabolic hormone" claims in copy | low | morton-2016-hormones |
@@ -175,6 +178,60 @@ Nothing here comes from NutriDatabáze.
 - Check (again on 2026-12-24): the Atwater sum of every row is within 6 % of its
   rounded kcal (beer 10° 5.3 %, or 4 % of the unrounded 34.4 kcal; all others
   under 5 %), so none triggers the label check.
+
+## Conventions: caffeine drinks (M3g, D36)
+
+Per 100 ml, quality `assumed`, source `own`, like the generic alcoholic
+drinks. The caffeine of a serving is EFSA's figure for that serving
+(efsa-2015-caffeine, as listed by eufic-2015-caffeine); the per-100-ml value is
+that figure divided by the serving volume and rounded to one decimal.
+
+| Drink | EFSA serving | Caffeine of the serving | Caffeine mg per 100 ml | Serving in the app |
+| --- | --- | --- | --- | --- |
+| Espresso | 60 ml | 80 mg | 133.3 | 0.06 l |
+| Filter coffee | 200 ml | 90 mg | 45.0 | 0.2 l |
+| Black tea | 220 ml | 50 mg | 22.7 | 0.22 l |
+| Energy drink | 250 ml | 80 mg | 32.0 | 0.25 l |
+| Cola | 355 ml | 40 mg | 11.3 | 0.33 l (a Czech can) |
+
+- **These are one figure for a wide range.** EFSA itself says the
+  concentration depends on the beans and the preparation. A double espresso,
+  a long black or a strong home brew can be far from the row, so any of these
+  is a starting point until Kuba measures or reads a label. The note on each
+  food says so.
+- **kcal and macros** are not in these rows: coffee and tea are taken as
+  negligible and stay not known, while cola and the energy drink need their
+  own label, which differs per product. Only caffeine is seeded.
+- **Green tea and matcha have no row.** EFSA's list does not hold them and no
+  other source was read, so they are not seeded; a value typed from a package
+  is `measured` as usual.
+- **Cocoa powder** already carries 230 mg per 100 g from the USDA starter set
+  (*Conventions: food log*), so no drink row repeats it.
+
+## Conventions: yerba mate (M3g, D36)
+
+Mate is drunk as many refills of one filling of leaf, each weaker than the
+last, so a value per 100 ml of the drink would be wrong twice over: the first
+refills are stronger and the leaf runs out.
+
+- **Per gram of dry leaf:** 8.1 mg/g with stems and 9.1 mg/g stem-free, from
+  fragale-2026: 30 g of yerba in a gourd gave 243 mg (with stems) and 273 mg
+  (stem-free) over 15 successive servings of 50 ml. The app offers
+  **8 mg/g with stems and 9 mg/g stem-free**, `assumed`, and one filling of
+  50 g is then about 400 to 450 mg, above EFSA's 400 mg daily reference on its
+  own.
+- **One study, two brands.** The study used a simulated gourd (a straw under
+  vacuum, water in a thermos, 20 s of contact per serving) and two Argentine
+  brands. Czech or Brazilian leaf, colder water, a longer soak or a bigger
+  gourd would all change the number.
+- **Timing:** the filling is logged once, at the time the session starts, and
+  the dose is spread evenly over the session for the M4 residual, which is a
+  convention. The measured shape is front-loaded: the first four servings held
+  about as much caffeine as one espresso, so the real curve starts higher than
+  the even spread. The app says it spreads the dose.
+- **What is not known:** the filling's extraction stops when Kuba stops
+  drinking, so a filling left half-drunk gives less than the rows say. The log
+  takes the leaf weighed in, and the note says it counts the whole filling.
 
 ## Conventions: supplement log (M3g)
 
@@ -412,6 +469,35 @@ Plan: `docs/plans/2026-12-22-m3g.md` (§2, §4.3). App rules, not findings, leve
 - Found: 3–6 mg/kg caffeine, typically 60 min before exercise, improves many kinds of performance; about 9 mg/kg adds side effects without more benefit; responses vary, including effects on sleep.
 - Supports: a D17 note that one pre-training dose of 3–6 mg/kg can reach the 400 mg/day reference.
 - Level: moderate. Read: abstract.
+
+### eufic-2015-caffeine
+- European Food Information Council (EUFIC). EFSA opinion on the safety of caffeine. 2015 (updated page; read 2026-12-25). https://www.eufic.org/en/whats-in-food/article/efsa-opinion-on-the-safety-of-caffeine
+- Read: the whole page.
+- Found: the per-serving figures used above (tea 220 ml 50 mg, filter coffee 200 ml 90 mg, espresso 60 ml 80 mg, energy drink 250 ml 80 mg, cola 355 ml 40 mg, plain chocolate 50 g 25 mg, milk chocolate 50 g 10 mg), presented as EFSA's. The same figures are the bar chart of EFSA's own *EFSA explains caffeine* leaflet, whose text does not carry the numbers, which is why the secondary page is cited.
+- Supports: the generic caffeine drinks. A summary of EFSA's opinion, not a measurement of its own.
+
+### fragale-2026
+- Fragale DJ, Ghirardelli I, Simon M, Villarreal M, Santana Smersu C, Verta M, Cirio M. Comparison of Caffeine Content in Coffee and Yerba Mate Prepared According to Traditional Consumption Methods in Argentina. *Beverages* 2026;12(112). (MDPI, open access; read 2026-12-25.)
+- Read: highlights, abstract, methods (the gourd simulation) and the servings table.
+- Found: 30 g of yerba in a gourd, 50 ml of water per serving at a standardised 20 s of contact, 15 successive servings; total caffeine 243 mg with stems and 273 mg stem-free. The first four servings gave about as much as a single espresso, and the concentration fell with each serving (*mate lavado*).
+- Supports: caffeine per gram of dry leaf, and logging a filling rather than a refill. Limits: two Argentine brands, a laboratory rig rather than a person drinking.
+
+### haskell-2008
+- Haskell CF, Kennedy DO, Milne AL, Wesnes KA, Scholey AB. The effects of L-theanine, caffeine and their combination on cognition and mood. *Biol Psychol* 2008;77(2):113-22. PMID 18006208.
+- Read: abstract (search result), 2026-12-25. **Not verified against PubMed.**
+- Found: 250 mg L-theanine and 150 mg caffeine, alone and together, in 48 adults, randomised placebo-controlled crossover. The combination improved several measures that neither alone did; theanine did not significantly change jitteriness or alertness, and it antagonised caffeine's effect on blood pressure. The trial drinks were donated by a tea company.
+- Supports: showing the dose beside caffeine with no claim on alertness or jitteriness. Does not report caffeine clearance.
+
+### dodd-2015
+- Dodd FL, Kennedy DO, Riby LM, Haskell-Ramsay CF. A double-blind, placebo-controlled study evaluating the effects of caffeine and L-theanine both alone and in combination on cerebral blood flow, cognition and mood. *Psychopharmacology* 2015;232(14):2563-76. PMID 25761837.
+- Read: abstract (search result), 2026-12-25. **Not verified against PubMed.** It is reported to have recorded salivary caffeine, which would bear on clearance; the full text is not read.
+- Found: caffeine's effects on blood flow and alertness, with theanine attenuating part of the vascular effect.
+- Supports: the same row. Flagged for the evidence track: read the full text for the salivary caffeine data, which is the closest thing found to a clearance measurement.
+
+### baba-2021
+- Baba Y, Takihara T, Okamura N. Theanine maintains sleep quality in healthy young women by suppressing the increase in caffeine-induced wakefulness after sleep onset. (Crossover trial of theanine 50 mg, caffeine 30 mg, both, and placebo.) Citation taken from a search result on 2026-12-25; **journal, year and PMID are not verified and the abstract alone was read.**
+- Found: no difference in sleep-onset latency or the number of awakenings; with theanine, only the caffeine-related rise in wake time after sleep onset was suppressed.
+- Supports: nothing in the app beyond one sentence of context. Small, one sex, doses far below what Kuba would take, and the measurement method is not confirmed. **The bedtime caffeine copy is not softened by a theanine dose.**
 
 ### efsa-2015-caffeine
 - EFSA Panel on Dietetic Products, Nutrition and Allergies (NDA). Scientific Opinion on the safety of caffeine. *EFSA Journal* 2015;13(5):4102. doi:10.2903/j.efsa.2015.4102.

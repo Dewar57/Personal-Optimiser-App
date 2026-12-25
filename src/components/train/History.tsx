@@ -6,6 +6,7 @@ import type { Exercise, Workout } from '../../storage/schema/strength.ts';
 import { SET_TYPES, type Effort, type SetType } from '../../types/strength.ts';
 import { buildEditedWorkout, toForm, type SetForm } from './historyForm.ts';
 import { loadText } from './labels.ts';
+import { dayTimeText } from '../dateText.ts';
 
 const TYPE_TEXT: Record<SetType, string> = { working: 'Working', warmup: 'Warm-up', drop: 'Drop' };
 
@@ -28,10 +29,7 @@ export function History({ workouts, exercises }: { workouts: readonly Workout[];
           return (
             <li key={w.id} style={{ borderBottom: '1px solid var(--grid)', padding: '0.5rem 0' }}>
               <a href={`#/train/history/${w.id}`}>
-                <strong>
-                  {w.date}
-                  {w.startTime && ` ${w.startTime}`}
-                </strong>
+                <strong>{dayTimeText(w.date, w.startTime)}</strong>
               </a>{' '}
               <span className="muted">
                 · {sets} set{sets === 1 ? '' : 's'}
@@ -91,8 +89,7 @@ export function WorkoutDetail({ db, workout, exercises }: DetailProps) {
   return (
     <article aria-label={`Workout ${w.date}`}>
       <h3>
-        {w.date}
-        {w.startTime && ` ${w.startTime}`}
+        {dayTimeText(w.date, w.startTime)}
         {w.endTime && `–${w.endTime}`}
       </h3>
       {w.source === 'hevy-csv' && <p className="muted">Imported from Hevy.</p>}
