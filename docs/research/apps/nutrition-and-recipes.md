@@ -44,8 +44,8 @@ treat them as indicative. Nothing here is legal advice.
    below) allow a registered user to use the export file but not to pass it
    on, so it can be imported on Kuba's own devices but not bundled in the
    public app or the repo.
-3. **Kalorické Tabulky: no API and no export feature found, and a protected
-   database.**
+3. **Kalorické Tabulky: no API, a one-day diary export (`.xls`, seen
+   2026-12-25), and a protected database.**
    Their terms give users only a personal, non-commercial licence to use the
    service, and anything a user uploads is licensed to Dine4Fit (free,
    worldwide, sublicensable, auto-renewing). On top of the contract, the EU
@@ -242,6 +242,20 @@ treat them as indicative. Nothing here is legal advice.
     licence was found (site, sitemap of static pages, web search). Their B2B
     product Dinelytics sells anonymised eating-habit analytics to food
     makers (Forbes CZ: from about 30,000 CZK), not composition data.
+  - **Corrected 2026-12-25: a diary export exists.** Kuba exported one day as a
+    file. Format, from that file and an empty day: old binary Excel (`.xls`,
+    not `.xlsx`), one day per file, every cell text. The **date stands only in
+    the sheet name** ("Pátek 25.12.2026"). Six meal headings with their kcal,
+    then per food: name, time (empty in the sample), amount ("1 x krajíc
+    (50 g)"), kcal, protein, carbohydrate, sugars, fat, saturated and trans
+    fat, cholesterol, fibre, sodium (mg), calcium, PHE; then activities, day
+    totals and drinks. Decimal comma, a space between thousands. An empty cell
+    differs from 0 and stays missing. Values are for the amount eaten, rounded,
+    not per 100 g. An empty day reads "0 kcal" and must become missing
+    (rule 3), never a day of 0 kcal. Whether several days can be exported at
+    once is not known. Reading `.xls` in the browser needs a new library
+    (rule 10) or a conversion to CSV first. The import stays a suggestion
+    (M3d Q9). The rest of this item is as found on 2026-12-18.
   - *Own data and export*: no in-app or web export of the diary was found in
     the terms, the Premium list or by search. The privacy policy (§ 9)
     lists the GDPR rights of access with a copy and of data portability
