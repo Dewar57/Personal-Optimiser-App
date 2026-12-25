@@ -35,14 +35,12 @@ interface OpenCamera {
   track: MediaStreamTrack;
   hasLight: boolean;
   hasZoom: boolean;
-  /** Zoomed in from the start, if the camera can. */
-  isZoomed: boolean;
 }
 
 /** Light and zoom, each only where the camera offers it. */
-function CameraControls({ camera: { track, hasLight, hasZoom, isZoomed } }: { camera: OpenCamera }) {
+function CameraControls({ camera: { track, hasLight, hasZoom } }: { camera: OpenCamera }) {
   const [light, setLight] = useState(false);
-  const [zoomed, setZoomed] = useState(isZoomed);
+  const [zoomed, setZoomed] = useState(false);
   // Together, because constraints replace the ones set before.
   const set = async (nextLight: boolean, nextZoomed: boolean) => {
     const extras = { ...(hasLight && { torch: nextLight }), ...(hasZoom && { zoom: nextZoomed ? SCAN_ZOOM : 1 }) };
@@ -112,9 +110,7 @@ function CameraView({ onCode, onProblem }: ViewProps) {
       await video.play();
       const [track] = tracks;
       if (track === undefined || isClosed()) return;
-      const extras = cameraExtras(track);
-      const isZoomed = extras.hasZoom && (await setCameraExtras(track, { zoom: SCAN_ZOOM }));
-      if (!isClosed()) setCamera({ track, ...extras, isZoomed });
+      setCamera({ track, ...cameraExtras(track) });
     };
 
     const scan = async () => {

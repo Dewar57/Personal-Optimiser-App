@@ -179,15 +179,18 @@ describe('scan screen', () => {
     await field('Amount');
   });
 
-  it('zooms in and has a light, where the camera offers them', async () => {
+  it('has a light and a zoom, where the camera offers them', async () => {
     const { track } = stubCamera(null);
     const applyConstraints = vi.fn(() => Promise.resolve());
     Object.assign(track, { getCapabilities: () => ({ torch: true, zoom: { min: 0.5, max: 10 } }), applyConstraints });
     const { user } = await setup();
     goTo('#/food/scan');
     const zoom = await button('Zoom 2×');
-    expect(zoom.getAttribute('aria-pressed')).toBe('true');
-    expect(applyConstraints).toHaveBeenLastCalledWith({ advanced: [{ zoom: 2 }] });
+    // Not zoomed in at first (Kuba, 2026-12-25).
+    expect(zoom.getAttribute('aria-pressed')).toBe('false');
+    expect(applyConstraints).not.toHaveBeenCalled();
+    await user.click(zoom);
+    expect(applyConstraints).toHaveBeenLastCalledWith({ advanced: [{ torch: false, zoom: 2 }] });
     await user.click(await button('Light'));
     expect(applyConstraints).toHaveBeenLastCalledWith({ advanced: [{ torch: true, zoom: 2 }] });
     expect((await button('Light')).getAttribute('aria-pressed')).toBe('true');

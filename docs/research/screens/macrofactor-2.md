@@ -75,6 +75,7 @@ MacroFactor did not have Kuba's latest data: Apple Health was not allowed to sha
 
 **Scan** (5269–5271)
 - Switch between **Barcode** and **Label**. Barcode: a frame, a keyboard button to type the number, a torch. Label: a shutter button to photograph a nutrition table, an upload button for a stored photo, a torch. The result of a label scan is not shown.
+- *Tried by Kuba, 2026-12-25:* the label photo is uploaded and the values of a Czech label (*výživové hodnoty*) are read from it. The barcode view has a torch but no zoom. Deleting a food also removes its entries from the log.
 
 **AI** (5272–5273)
 - Switch between **Snap** (one photo, or an upload) and **Describe** (up to 3 photos and up to 500 characters of text, then Analyze). The result is not shown.

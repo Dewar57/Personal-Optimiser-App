@@ -44,6 +44,8 @@ interface Props {
   settings: FoodSettings;
   /** Where the filled-in values come from, in plain words. */
   note: string | null;
+  /** The food's editor, which comes back here; null when there is none to open. */
+  editHref: string | null;
   /** Shows Delete: the entry is already logged. */
   isLogged: boolean;
   /** After saving or deleting. */
@@ -51,7 +53,7 @@ interface Props {
 }
 
 /** Amount, time and meal of one food entry, new or already logged (M3d plan §1; Q33, Q35, Q37). */
-export function AmountPicker({ db, item, food, initial, settings, note, isLogged, onDone }: Props) {
+export function AmountPicker({ db, item, food, initial, settings, note, editHref, isLogged, onDone }: Props) {
   const { id, date, name, unit } = item.base;
   const { form, change, errors, save, remove } = useEntryForm({
     db,
@@ -71,6 +73,12 @@ export function AmountPicker({ db, item, food, initial, settings, note, isLogged
       <p className="muted" style={{ marginTop: 0 }}>
         {food?.brand && `${food.brand} · `}
         {date}
+        {editHref !== null && (
+          <>
+            {' · '}
+            <a href={editHref}>Edit food</a>
+          </>
+        )}
       </p>
       {note && <p className="muted">{note}</p>}
 

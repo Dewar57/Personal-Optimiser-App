@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useFood } from '../../hooks/useStore.ts';
 import type { PoeDb } from '../../storage/db.ts';
-import type { FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
+import type { Food, FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
 import { AmountPicker } from './AmountPicker.tsx';
 import {
   isFoodAmountEntry,
@@ -29,6 +29,10 @@ function NotFound({ what }: { what: string }) {
     </p>
   );
 }
+
+/** A typo is fixed without a way through the library (Kuba, 2026-12-25). `from`: where the editor goes back to. */
+const editHrefOf = (food: Food | null, from: string): string | null =>
+  food?.kind === 'food' ? `#/food/edit/${food.id}/${from}` : null;
 
 const DB_ERROR = <p role="alert">Could not read the database.</p>;
 
@@ -63,6 +67,7 @@ export function NewFoodEntry({ db, foodId, date, timeZone, time, meal, newId, en
       initial={newAmountForm(item, last, time, meal)}
       settings={settings}
       note={last && `Last time: ${fmtAmount(last.amount)} ${last.unit} on ${last.date}`}
+      editHref={editHrefOf(food.value, meal === null ? 'amount' : `amount/${meal}`)}
       isLogged={false}
       onDone={onDone}
     />
@@ -88,6 +93,7 @@ function LoggedEntry({ db, entry, settings, onDone }: Omit<Shared, 'entries'> & 
       initial={loggedAmountForm(item, entry)}
       settings={settings}
       note={note}
+      editHref={editHrefOf(food.value, `entry/${entry.id}`)}
       isLogged
       onDone={onDone}
     />

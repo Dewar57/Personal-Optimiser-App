@@ -170,6 +170,42 @@ describe('food editor', () => {
     expect(await db.foodEntries.toArray()).toEqual([milkEntry]);
   });
 
+  it('opens from the amount of a new entry, and goes back there with the meal', async () => {
+    const { db, user } = await setup({ foods: [labelMilk], entries: [] });
+    const goTo = (hash: string) => {
+      window.location.hash = hash;
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    };
+    goTo(`#/food/amount/${labelMilk.id}/dinner`);
+    await user.click(await screen.findByRole('link', { name: 'Edit food' }));
+    const energy = await field('Energy');
+    await user.clear(energy);
+    await user.type(energy, '50');
+    await user.click(button('Save'));
+    await field('Amount');
+    expect(window.location.hash).toBe(`#/food/amount/${labelMilk.id}/dinner`);
+    expect((await db.foods.get(labelMilk.id))?.nutrients.kcal).toBe(50);
+
+    await user.click(screen.getByRole('link', { name: 'Edit food' }));
+    await field('Energy');
+    await user.click(button('Delete'));
+    await user.click(button('Confirm delete'));
+    await screen.findByRole('searchbox', { name: 'Search foods' });
+    expect(await db.foods.get(labelMilk.id)).toBeUndefined();
+  });
+
+  it('opens from a logged entry, and goes back to it', async () => {
+    const { user } = await setup();
+    window.location.hash = `#/food/entry/${milkEntry.id}`;
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    await user.click(await screen.findByRole('link', { name: 'Edit food' }));
+    await field('Energy');
+    await user.click(screen.getByLabelText('Also update 1 past entry'));
+    await user.click(button('Save'));
+    await field('Amount');
+    expect(window.location.hash).toBe(`#/food/entry/${milkEntry.id}`);
+  });
+
   it('updates past entries when ticked (Q6)', async () => {
     const { db, user } = await setup();
     await user.click(button('Library'));

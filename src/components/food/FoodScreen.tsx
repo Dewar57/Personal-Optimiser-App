@@ -32,6 +32,13 @@ interface Props {
   seed?: (db: PoeDb) => Promise<unknown>;
 }
 
+/** Where `#/food/edit/<id>/amount[/<meal>]` and `#/food/edit/<id>/entry/<entryId>` go back to; null: the library. */
+function callerOfEditor(foodId: string, from: string | undefined, entryId: string | undefined, meal: string | null) {
+  if (from === 'amount') return { href: `#/food/amount/${foodId}${meal === null ? '' : `/${meal}`}`, label: 'Back to the amount' };
+  if (from === 'entry' && entryId !== undefined) return { href: `#/food/entry/${entryId}`, label: 'Back to the entry' };
+  return null;
+}
+
 const randomId = () => crypto.randomUUID();
 
 /** The Food tab (M3d plan §1): the day view, the add screen, the scanner, the amount picker, the quick add, the copy screen, the library and the food and recipe editors; the other views come with their commits. */
@@ -226,6 +233,8 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
     const fromAdd = mealId !== undefined;
     const meal = mealFrom(mealId);
     const mealPath = meal === null ? '' : `/${meal}`;
+    // From the amount of a new entry or from a logged one: back there.
+    const caller = id === 'new' ? null : callerOfEditor(id, mealId, rest[0], mealFrom(rest[0]));
     return (
       <section className="food">
         <h2>Food</h2>
@@ -241,7 +250,19 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
             }}
           />
         ) : (
-          <EditFood key={id} db={db} id={id} entries={food.value.entries} back={library} onDone={toLibrary} />
+          <EditFood
+            key={id}
+            db={db}
+            id={id}
+            entries={food.value.entries}
+            back={caller ?? library}
+            onDone={() => {
+              navigateReplacing((caller ?? library).href);
+            }}
+            onDeleted={() => {
+              navigateReplacing(caller === null ? library.href : '#/food/add');
+            }}
+          />
         )}
       </section>
     );
