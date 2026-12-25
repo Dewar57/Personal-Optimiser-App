@@ -5,6 +5,7 @@ import { HevyImport } from './data-management/HevyImport.tsx';
 import { NutriDatabazeImport } from './data-management/NutriDatabazeImport.tsx';
 import { Status } from './data-management/Status.tsx';
 import { SyncSection } from './data-management/SyncSection.tsx';
+import { Version } from './data-management/Version.tsx';
 
 /** Import, export, backup (M2) and sync (M3s). Unstyled by design (decision C6). */
 export function DataScreen() {
@@ -20,6 +21,7 @@ export function DataScreen() {
       <NutriDatabazeImport />
       <Backup onChanged={changed} />
       <SyncSection />
+      <Version />
     </>
   );
 }
