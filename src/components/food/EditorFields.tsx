@@ -204,6 +204,17 @@ interface RecipeUpdatesProps {
   byDensity?: boolean;
 }
 
+/** What Delete does to a food or recipe that is still used (Q47). */
+export function DeleteNote({ isUsed }: { isUsed: boolean }) {
+  if (!isUsed) return null;
+  return (
+    <p className="muted">
+      Delete takes it out of the library and the search. Your log and the recipes that use it stay as they are, and
+      logging it again brings it back.
+    </p>
+  );
+}
+
 /** What saving does to the recipes that use a food (Q49); shows nothing without one. */
 export function RecipeUpdates({ updates: { updatable, kept }, byDensity = false }: RecipeUpdatesProps) {
   const recipes = `${String(updatable)} ${byDensity ? 'other ' : ''}${updatable === 1 ? 'recipe' : 'recipes'}`;

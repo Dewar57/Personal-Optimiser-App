@@ -64,7 +64,7 @@ export interface FoodRepo {
   /** Not an edit of the food's values, so `revision` stays. */
   setFavourite(id: string, favourite: boolean): Promise<void>;
   setArchived(id: string, archived: boolean): Promise<void>;
-  /** Deletes a food that no entry and no recipe uses; a used one can only be archived (plan §2). */
+  /** Deletes a food; one that an entry or a recipe uses is archived instead, so both stay whole (Q47). */
   delete(id: string): Promise<void>;
 }
 
@@ -81,8 +81,6 @@ function editedPart({ id, name, nameEn, note, servings, recipe }: RecipeContent 
 
 /** An error about the food as a whole, not one of its fields. */
 const refusal = (what: string, message: string) => new ValidationError(what, [{ path: '', message }]);
-
-const count = (n: number, one: string, many: string): string => `${String(n)} ${n === 1 ? one : many}`;
 
 export function createFoodRepo(db: PoeDb): FoodRepo {
   const mark = async (id: string, change: Partial<Pick<Food, 'favourite' | 'archived'>>): Promise<void> => {
@@ -196,14 +194,8 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
       db.transaction('rw', db.foods, db.foodEntries, async () => {
         const entries = await db.foodEntries.where('foodId').equals(id).count();
         const recipes = await db.foods.filter((f) => usesFood(f, id)).count();
-        const users = [
-          ...(entries > 0 ? [count(entries, 'log entry', 'log entries')] : []),
-          ...(recipes > 0 ? [count(recipes, 'recipe', 'recipes')] : []),
-        ];
-        if (users.length > 0) {
-          throw refusal('Food', `used by ${users.join(' and ')}; archive it instead`);
-        }
-        await db.foods.delete(id);
+        if (entries + recipes > 0) await mark(id, { archived: true });
+        else await db.foods.delete(id);
       }),
   };
 }

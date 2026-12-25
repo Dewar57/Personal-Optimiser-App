@@ -260,7 +260,8 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
               navigateReplacing((caller ?? library).href);
             }}
             onDeleted={() => {
-              navigateReplacing(caller === null ? library.href : '#/food/add');
+              // The amount of a deleted food would bring it back.
+              navigateReplacing(mealId === 'amount' ? '#/food/add' : (caller ?? library).href);
             }}
           />
         )}

@@ -471,10 +471,15 @@ describe('foodRepo', () => {
     expect((await early.repo.get(fdcOats.id))?.updatedAt).toBe(fdcOats.createdAt);
   });
 
-  it('deletes only a food that no entry and no recipe uses', async () => {
+  it('deletes a food that nothing uses, and archives one that an entry or a recipe uses (Q47)', async () => {
     const { db, repo } = await seeded();
-    await expect(repo.delete(labelMilk.id)).rejects.toThrow(/used by 2 log entries and 1 recipe; archive it instead/);
-    await expect(repo.delete(fdcOats.id)).rejects.toThrow(/used by 1 recipe/);
+    const entries = await db.foodEntries.toArray();
+    await repo.delete(labelMilk.id);
+    await repo.delete(fdcOats.id); // only in the recipe
+    expect(await repo.get(labelMilk.id)).toMatchObject({ archived: true, nutrients: labelMilk.nutrients, revision: labelMilk.revision });
+    expect((await repo.get(fdcOats.id))?.archived).toBe(true);
+    expect(await db.foodEntries.toArray()).toEqual(entries);
+    expect(await repo.get(porridge.id)).toEqual(porridge);
     await repo.delete(porridge.id);
     await repo.delete(fdcOats.id);
     expect(await db.foods.toCollection().primaryKeys()).toEqual([labelMilk.id]);

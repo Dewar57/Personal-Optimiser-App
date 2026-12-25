@@ -59,6 +59,10 @@ export function NewFoodEntry({ db, foodId, date, timeZone, time, meal, newId, en
 
   const item = newAmountItem(food.value, { id, date, timeZone });
   const last = lastEntryOf(entries, foodId, item.base.unit);
+  const notes = [
+    ...(food.value.archived ? ['Not in your library now; saving brings it back.'] : []),
+    ...(last ? [`Last time: ${fmtAmount(last.amount)} ${last.unit} on ${last.date}`] : []),
+  ];
   return (
     <AmountPicker
       db={db}
@@ -66,7 +70,7 @@ export function NewFoodEntry({ db, foodId, date, timeZone, time, meal, newId, en
       food={food.value}
       initial={newAmountForm(item, last, time, meal)}
       settings={settings}
-      note={last && `Last time: ${fmtAmount(last.amount)} ${last.unit} on ${last.date}`}
+      note={notes.length > 0 ? notes.join(' ') : null}
       editHref={editHrefOf(food.value, meal === null ? 'amount' : `amount/${meal}`)}
       isLogged={false}
       onDone={onDone}
