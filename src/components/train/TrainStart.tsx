@@ -4,6 +4,7 @@ import { createDraftRepo } from '../../storage/repos/draftRepo.ts';
 import type { Exercise, Routine, Workout, WorkoutDraft } from '../../storage/schema/strength.ts';
 import { localDate, localTime } from '../log/parseNumber.ts';
 import { startDraft } from './loggerModel.ts';
+import { dayTimeText } from '../dateText.ts';
 
 interface Props {
   db: PoeDb;
@@ -75,8 +76,7 @@ export function TrainStart({ db, draft, exercises, workouts, routines, now, time
           {recent.map((w) => (
             <li key={w.id}>
               <a href={`#/train/history/${w.id}`}>
-                {w.date}
-                {w.startTime && ` ${w.startTime}`}
+                {dayTimeText(w.date, w.startTime)}
               </a>{' '}
               <span className="muted">{w.entries.map((e) => names.get(e.exerciseId) ?? '?').join(', ')}</span>
             </li>

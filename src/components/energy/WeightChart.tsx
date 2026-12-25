@@ -2,6 +2,7 @@ import { CartesianGrid, ComposedChart, Line, ResponsiveContainer, Scatter, Toolt
 import { kgTicks, weightSummary, type WeightRow } from './chartData.ts';
 import { AXIS_LINE, AXIS_TICK, GRID_STROKE, tickDate, TOOLTIP_PROPS } from './chartTheme.ts';
 import { ChartLegend } from './ChartLegend.tsx';
+import { dayText } from '../dateText.ts';
 
 const fmtKg = (v: unknown) => (typeof v === 'number' ? `${v.toFixed(1)} kg` : '–');
 const kg = (v: number | null) => (v === null ? '–' : v.toFixed(1));
@@ -72,7 +73,7 @@ export function WeightChart({ rows }: { rows: WeightRow[] }) {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.date}>
-                  <td>{r.date}</td>
+                  <td>{dayText(r.date)}</td>
                   <td>{kg(r.rawKg)}</td>
                   <td>{kg(r.trendKg)}</td>
                 </tr>

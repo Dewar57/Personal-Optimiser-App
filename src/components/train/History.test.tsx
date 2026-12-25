@@ -53,13 +53,13 @@ async function setup(path: string) {
 describe('History', () => {
   it('lists workouts newest first with the source', async () => {
     await setup('history');
-    expect((await screen.findByRole('link', { name: '2026-12-10 18:00' })).getAttribute('href')).toBe('#/train/history/w1');
+    expect((await screen.findByRole('link', { name: '10.12.2026 18:00' })).getAttribute('href')).toBe('#/train/history/w1');
     expect(screen.getByText(/1 set · imported from Hevy/)).toBeTruthy();
   });
 
   it('shows a workout with load by type and effort as typed', async () => {
     await setup('history/w1');
-    expect(await screen.findByRole('heading', { name: '2026-12-10 18:00–19:05' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: '10.12.2026 18:00–19:05' })).toBeTruthy();
     expect(screen.getByText('assist − 25 kg')).toBeTruthy();
     expect(screen.getByText('RPE 8.5')).toBeTruthy();
     expect(screen.getByText('Warm-up')).toBeTruthy();
