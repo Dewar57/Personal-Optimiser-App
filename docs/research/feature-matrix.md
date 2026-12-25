@@ -126,7 +126,8 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
   **F** [food-data](repos/food-data.md), **N** [food-databases](repos/food-databases.md),
   **S** [strength](repos/strength.md), **H** [sleep-and-import](repos/sleep-and-import.md),
   **E** [energy-and-body-clock](repos/energy-and-body-clock.md), **C** [climbing-grades](repos/climbing-grades.md),
-  **K** [supplements-and-caffeine](repos/supplements-and-caffeine.md) (part 1 of the missed reviews, 2026-12-25).
+  **K** [supplements-and-caffeine](repos/supplements-and-caffeine.md) and **L** [food-logging](repos/food-logging.md)
+  (parts 1 and 2 of the missed reviews, 2026-12-25).
   The link to the source code is in the review.
 - **Verdict:** *adopt*, *adapt*, *own* (our idea, from the review) or *wait*. "**Decided**" = Kuba
   decided it in the review session. The rest is a proposal.
@@ -156,7 +157,16 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 
 | Idea | Verdict | Where | Study | Review |
 | --- | --- | --- | --- | --- |
-| "+" with the last amount on recent rows, then a basket for several foods | Adapt, **decided** | Right after M3g, `d-2`, `d-1` | no | B8, B9 |
+| "+" with the last amount on recent rows; stays on the list with *Undo*, *Save and next*, same meal first, none on new foods | Adapt, **decided** | Right after M3g part 1, `d-2` | no | B8, L1, L2, L3, L4 |
+| Basket for several foods: one review screen, one save, scanned foods join | Wait, **decided** 2026-12-25: after some weeks with `d-2` | `d-1` | no | B9, L5, L6 |
+| The last such meal as one row on the add screen; "450-120" in the amount field | Adapt, **decided** | After `d-2`, `d-17`, `d-18` | no | L9, L10 |
+| Values "as sold" and one serving from Open Food Facts; check a stored food again | Adapt, **decided** | `d-19`, `d-20`, `d-9` | no | L11, L12, L13 |
+| Serving name and size on the entry, half servings, in one storage step with `d-5` | Adapt, **decided** | After M3p, `d-5`, `d-6` | no | L7, L8 |
+| Barcode number in the search; frequent foods counted from the log | Adapt; the barcode **decided** | `d-3` | no | L14, L17 |
+| Nutrients of one meal; *Undo* and a new time for several entries | Adapt, **decided** | `d-7`, `d-13` | no | L15, L16 |
+| BLS foods only when searched, letters such as ß folded, one wrong letter forgiven | Adapt, **decided** | `d-15`, `d-21` | no | L18, L19, L23 |
+| Time since the last food, worked out from the log | Adapt, **decided** | `d-22` | no | L29 |
+| Saved meals that open into their foods; a share of a meal; planned next to eaten | Adapt, **decided** | 1.2, `m-11`, `m-12` | no | L20, L21, L22 |
 | Number of portions on a recipe | Adopt | `d-10` | no | B10 |
 | Keep the known part of an incomplete total as "at least", in recipes too | Adapt, **decided** | `d-5`, `d-11` | no | F1 |
 | Fill sugars, saturated fat and salt in old entries whose food is unchanged | Own, **decided** | `d-5` | no | F4 |
@@ -233,6 +243,7 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | After a goal change: wider range; limit how fast targets move | Wait for the harness | M6 | yes for water, else convention | E11, E14 |
 | Confirm a goal change after some days | **Dropped by Kuba 2026-12-24:** it counts at once | — | no | E12 |
 | Plateau rule | Wait | M6 | yes | B17 |
+| Targets on very hard days: look at it in the plan; never exercise as negative kcal in the food log | Wait, **decided** | M6, `n-13` | yes, if it changes a target | L28 |
 
 ### Later, or only a habit
 

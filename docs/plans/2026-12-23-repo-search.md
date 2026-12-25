@@ -64,7 +64,7 @@ are put to Kuba too.
 | # | Part | Projects | For | File | Done |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Supplements and caffeine | Train Libre's supplement tracking; SparkyFitness's caffeine curve and "last coffee" time; HalfLife | M3g commits 6, 11 and 11a; M4 | `supplements-and-caffeine.md` | 2026-12-25 |
-| 2 | Food logging | wger's food section (server and phone app), NutriTrace, macrotrackr, waistline, Energize | `d-1`, `d-2` and the other food follow-ups; the 1.2 planner | `food-logging.md` | |
+| 2 | Food logging | wger's food section (server and phone app), NutriTrace, macrotrackr, waistline, Energize | `d-1`, `d-2` and the other food follow-ups; the 1.2 planner | `food-logging.md` | 2026-12-25 |
 | 3 | Strength | Train Libre's progression rules; SparkyFitness's training part (plates, double progression); LiftTrace (program weeks, repeating a week, importers) | M3e; 1.1 | `strength-2.md` | |
 | 4 | Sync (question G1) | Conflicts, deletions and migrations in wger (PowerSync), FoodYou 4 and LiftLog, against our D28 | D28 | `sync.md` | |
 | 5 | Climbing sessions (question F2) | boardsesh, climbing_notebook | M3f | `climbing-sessions.md` | |
@@ -72,6 +72,10 @@ are put to Kuba too.
 
 Part 1's answer to its own first question: **nothing has to change in the M3g
 storage before commit 6** (`repos/supplements-and-caffeine.md`).
+
+Part 2's answer to its own first question: **`d-2` before `d-1` is right and neither
+needs a storage change**, but `d-1` waits until `d-2` has been used for some weeks,
+and `d-5` and `d-6` share one storage step (`repos/food-logging.md`).
 
 ## Questions (step 1)
 

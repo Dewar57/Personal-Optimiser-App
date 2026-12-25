@@ -85,7 +85,7 @@ The first milestone built after that is M3g, the log refit (D33, below), by
 its plan `docs/plans/2026-12-22-m3g.md`, in two parts. **Now:** Kuba's iPhone
 checks of M3d; what they find is fixed first (Kuba, 2026-12-24). **Then** part 1,
 from commit 3 on; its register rows (commit 2) are done. After it the faster food
-logging (`d-2`, `d-1`), then part 2 (the inbox), then M3p. The Shortcuts spike
+logging (`d-2`, then the small steps `d-17` to `d-20`), then part 2 (the inbox), then M3p. The Shortcuts spike
 (plan §6) can run at any time before part 2.
 
 Feedback from daily use (2026-12-21, `docs/plans/2026-12-21-owner-feedback.md`,
@@ -107,7 +107,7 @@ milestones below; a local model is spiked after M3d.
 | 1 | M3s (D28) | Self-hosted sync on Kuba's Pi | L |
 | 2 | M3d (D32) | Food log | L |
 | 3 | M3g part 1 (D33) | Log refit: derived training day, dated goals, body measurements, drinks, supplement log, Trenda import removed | L |
-| 3a | Food follow-ups `d-2`, `d-1` | "+" on recent foods, then several foods at once | S |
+| 3a | Food follow-ups `d-2`, `d-17` to `d-20` | "+" on recent foods, then small steps without storage | S |
 | 3b | M3g part 2 (D33) | Shortcuts inbox: sleep and watch quick logs; only if the spike passes | M |
 | 4 | M3p (D35) | Notifications: Web Push from the Pi to the iPhone and the watch | M |
 | 5 | M3h (D34) | History import: AutoSleep CSV, then the Apple Health export as daily aggregates; timeline notes | L |
@@ -229,7 +229,7 @@ tables are still empty.
 
 ## M3p — Notifications (D35, decided 2026-12-21)
 
-After M3g part 2 (or after `d-1` if the spike fails; Kuba, 2026-12-24), with its own plan first (gap-ideas plan §2 and §W.2). Web
+After M3g part 2 (or after the food steps of row 3a if the spike fails; Kuba, 2026-12-24), with its own plan first (gap-ideas plan §2 and §W.2). Web
 Push to the app on the Home Screen (iOS 16.4 or later); notifications also
 reach the paired watch. Every use is off by default and switched on one by
 one.
@@ -599,6 +599,7 @@ with v0 (rule 5).
 - `n-10` A comparison view of two algorithm versions, the new one marked experimental, instead of a choice
 - `n-11` Suspicious days listed once a week for confirmation (item 4)
 - `n-12` (Kuba, 2026-12-25) An option for who sets the targets: the app, the app and Kuba together, or Kuba alone. The weekly check-in (`n-4`) has to follow it; details in the M6 plan
+- `n-13` (Kuba, 2026-12-25) Look at whether targets should differ on very hard days. Exercise never goes into the food log as negative kcal: the TDEE already contains the usual training (`research/repos/food-logging.md`, idea 28)
 
 **From Kuba's books (chosen by Kuba 2026-12-25; `b-` codes in *From the books* below):**
 
@@ -607,27 +608,37 @@ with v0 (rule 5).
 - `b-46`, `b-47` Goal picker that explains recomposition and also shows a goal as % of maintenance; the way back to maintenance as a visible phase
 - `b-68` A mode without a food log for busy weeks, with only the weight trend. The TDEE is held (`n-1`) and intake stays missing
 
-## Food follow-ups (`d-2` and `d-1` right after M3g part 1; the rest open **[decision 44]**)
+## Food follow-ups (`d-2` and `d-17` to `d-20` right after M3g part 1; then **[decision 44]**)
 
 Small steps after M3d, from the screens digest (2026-12-23). Proposed unless a line says
-otherwise.
+otherwise. Lines marked *L* were decided by Kuba on 2026-12-25, from the review of five food
+apps (`research/repos/food-logging.md`).
 
-- `d-1` Pick several foods, then log them together (Kuba prefers it, 2026-12-23); optional, so one food stays as quick as now
-- `d-2` Recent rows show the last amount with its kcal and macros, and a "+" logs it without opening the food
-- `d-3` Search field on the day view; *most frequent* next to *recent*, counted per meal; try search at the bottom on the iPhone
+**Order** (Kuba, 2026-12-25): `d-2` → `d-17` to `d-20` and the barcode part of `d-3`, none with a
+storage change → M3g part 2 and M3p → one storage step with `d-5` and `d-6` → the rest, open.
+
+- `d-1` Pick several foods, then log them together (Kuba prefers it, 2026-12-23); optional, so one food stays as quick as now. *L:* waits. Decided after some weeks with `d-2`, which saves about the same taps. If built: one review screen with a total, last amounts, one save for all, and a scanned food joins it
+- `d-2` Recent rows show the last amount with its kcal and macros, and a "+" logs it without opening the food. *L:* the list stays open and offers *Undo*; *Save and next* on the amount screen goes back to the list; the last amount from the same meal comes first; no "+" on a food never logged
+- `d-3` Search field on the day view; *most frequent* next to *recent*, counted per meal; try search at the bottom on the iPhone. *L:* a barcode number typed or pasted into the search finds the food
 - `d-4` Day view: kcal and protein in each meal heading, a "+" on every meal, "back to today", a thin totals line while scrolling
 - `d-5` Day totals for sugars, saturated fat and salt (wanted by Kuba, 2026-12-23); storage change. Older entries are filled when their food was not edited since, the others stay "not known"; recipes with a gap show "at least" (decided 2026-12-23, `research/repos/food-data.md`)
-- `d-6` Entries show the serving used, "piece (150 g)"; new optional field
-- `d-7` Tap a nutrient to see the day's foods sorted by how much they gave, unknown ones listed too
+- `d-6` Entries show the serving used, "piece (150 g)"; new optional field. *L:* in one storage step with `d-5`. The entry keeps the serving's name and the size of one; the count comes from the amount. Half servings are possible (changes M3d Q37). Old entries are filled when the food is unchanged and exactly one serving fits
+- `d-7` Tap a nutrient to see the day's foods sorted by how much they gave, unknown ones listed too. *L:* also for one meal, from the kcal in its heading (`d-4`)
 - `d-8` Amount screen: the day after this entry for energy and protein, the three values of d-5, favourite. Quick add shows the energy summed from the macros
-- `d-9` A food shows its barcode and the date its values were last checked
+- `d-9` A food shows its barcode and the date its values were last checked. *L:* "check again" compares it with Open Food Facts, and Kuba accepts each changed value
 - `d-10` Recipes that make N portions, next to weighing (wanted by Kuba, 2026-12-23), with values per portion; create and log in one go
 - `d-11` Vitamins and minerals on their own page with the share of kcal that has data, no targets (agreed 2026-12-23 as a second step). Decided 2026-12-24 (`research/repos/food-databases.md`): European values first, from the Danish, Dutch (NEVO) and German (BLS) databases, in that order; which of the three stay is decided later; USDA only for starter foods without a European match, never for selenium, enriched foods in the version without additions. Ten nutrients on top, the rest behind "show all"; no iodine for now. Foods can be linked by hand to a similar one (decided 2026-12-23, `research/repos/food-data.md`)
 - `d-12` "Nothing eaten" as an optional mark, small and out of the way (Kuba, 2026-12-23)
-- `d-13` Later: move, copy or delete several entries; duplicate a food; split a logged recipe into its foods and save a meal as a recipe; enter kcal and get the amount; ingredients text on own foods; own dishes grouped by restaurant; salt from sodium for 14 imported foods
+- `d-13` Later: move, copy or delete several entries, or change their time, each with *Undo* (*L*); duplicate a food; split a logged recipe into its foods and save a meal as a recipe; enter kcal and get the amount; ingredients text on own foods; own dishes grouped by restaurant; salt from sodium for 14 imported foods
 - `d-14` For the local-model spike (D35): text of up to 500 characters, result reviewed first; a photographed label only on Kuba's own machine, confirmed by hand
-- `d-15` (Kuba, 2026-12-25) Foods of the German BLS in the food search, with translated names. BLS brings English names of its own; Czech ones would be ours. Own foods stay first; the errata are handled before the import; CC BY 4.0 asks us to name the source and our changes. Needs its own plan and a line in spec D32
+- `d-15` (Kuba, 2026-12-25) Foods of the German BLS in the food search, with translated names. BLS brings English names of its own; Czech ones would be ours. Own foods stay first; the errata are handled before the import; CC BY 4.0 asks us to name the source and our changes. Needs its own plan and a line in spec D32. *L:* BLS foods show only when searched, below the own foods, not in the library list; the search folds ß, æ, ø and ł
 - `d-16` (Kuba, 2026-12-25) EFSA reference values next to the vitamins and minerals, as a step after `d-11`, whose first version has none. The values go into the evidence register first
+- `d-17` *L* The last such meal as one row on the add screen: "Breakfast yesterday · 4 foods · 520 kcal · Add". Uses the copy that exists
+- `d-18` *L* The amount field takes "450-120", a jar weighed before and after
+- `d-19` *L* The barcode lookup reads the values "as sold". Today most products that also have values "as prepared" come back empty (six of seven tested 2026-12-25). If only prepared values exist, the app says so
+- `d-20` *L* One serving from Open Food Facts as a chip, next to the whole package
+- `d-21` *L* The search forgives one wrong letter, only when nothing else is found; with `d-15`
+- `d-22` *L* Time since the last food, worked out from the entries that have a time. No timer, goal, streak or health claim
 - `b-59` (Kuba, 2026-12-25, from his books) Household measures next to grams, `estimated`; "raw", "dry" or "cooked" in a food's name
 
 ## M7 — Live use
@@ -701,6 +712,8 @@ The spec's list stays; the research adds detail and suggests this order.
 - `m-8` Import: one row per ingredient beside its original line, a matched food stays `assumed` until confirmed, spoons and pieces converted to g or ml, lines easy to delete, nothing saved before the review
 - `m-9` A few own tags; a variant is a copy
 - `m-10` (Kuba, 2026-12-25) To look into later: a queue of recipes waiting for a day, seen by name only in Samsung Food
+- `m-11` (Kuba, 2026-12-25) Saved meals: "my breakfast" opens into its foods when it is logged; a recipe stays one entry with a cooked weight
+- `m-12` (Kuba, 2026-12-25) Log a share of a planned or copied meal, such as 80 %; a meal heading shows planned and eaten kcal (widens `m-5`)
 
 **From Kuba's books (chosen by Kuba 2026-12-25; `b-` codes in *From the books* below):**
 
@@ -935,7 +948,10 @@ Grouped by when they are needed. The M3d questions were answered on
     stated convention, not evidence (`research/repos/strength.md`).
 44. *Partly decided 2026-12-23:* `d-2` and then `d-1` are built right after M3g (*2026-12-24:* after its part 1, before part 2). *Decided
     2026-12-24:* the sources and nutrients of `d-11`
-    (`research/repos/food-databases.md`). Open: the order of the rest.
+    (`research/repos/food-databases.md`). *Decided 2026-12-25*
+    (`research/repos/food-logging.md`): `d-1` waits; after `d-2` come `d-17` to `d-20`, and
+    `d-5` with `d-6` as one storage step after M3p. Open: the order of the rest, and `d-1`
+    after some weeks with `d-2`.
 45. Body goals with a history (`n-6`): in M6 or earlier?
 46. *Decided 2026-12-23:* past days keep the goal they had then. M3g stores the goal offset
     and protein range with a start date (`research/repos/body-and-logging.md`, E2; plan §4.5, commit 6a).
