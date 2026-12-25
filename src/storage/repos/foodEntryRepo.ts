@@ -1,5 +1,6 @@
 import type { PoeDb } from '../db.ts';
 import { copyEntry } from '../foodEntryUpdate.ts';
+import { updatedAtFor } from '../recipeUpdate.ts';
 import { FoodEntrySchema, type FoodEntry } from '../schema/food.ts';
 import { parseOrThrow, ValidationError } from '../validation.ts';
 
@@ -9,7 +10,8 @@ export interface FoodEntryRepo {
   /**
    * Validates, then inserts or replaces. The food must be in the library,
    * unless the stored entry already points to it: an entry can outlive its
-   * food (Q16) and stays editable.
+   * food (Q16) and stays editable. A new entry brings an archived food back
+   * to the library (Q47); a changed one does not.
    */
   put(entry: FoodEntry): Promise<void>;
   /**
@@ -29,10 +31,14 @@ export function createFoodEntryRepo(db: PoeDb): FoodEntryRepo {
       const valid = parseOrThrow(FoodEntrySchema, entry, what);
       await db.transaction('rw', db.foods, db.foodEntries, async () => {
         const { id, foodId } = valid;
-        if (foodId !== null && (await db.foods.get(foodId)) === undefined) {
-          const stored = await db.foodEntries.get(id);
-          if (stored?.foodId !== foodId) {
+        if (foodId !== null) {
+          const food = await db.foods.get(foodId);
+          const isNewUse = (await db.foodEntries.get(id))?.foodId !== foodId;
+          if (food === undefined && isNewUse) {
             throw new ValidationError(what, [{ path: 'foodId', message: `unknown food ${foodId}` }]);
+          }
+          if (food?.archived && isNewUse) {
+            await db.foods.put({ ...food, archived: false, updatedAt: updatedAtFor(db, food.createdAt) });
           }
         }
         await db.foodEntries.put(valid);

@@ -204,7 +204,7 @@ describe('recipe editor', () => {
     await user.click(button('Discard changes'));
     expect((await field('Cooked weight')).value).toBe('360');
     expect(screen.queryByText('Not saved yet.')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
+    expect(screen.getByText(/^Delete takes it out of the library/)).toBeTruthy();
 
     await retype(user, 'Cooked weight', '400');
     await user.click(button('Save'));

@@ -2,11 +2,12 @@ import { useState, type SyntheticEvent } from 'react';
 import type { OffLookup } from '../../adapters/food/openFoodFacts.ts';
 import { useFood, useFoods } from '../../hooks/useStore.ts';
 import type { PoeDb } from '../../storage/db.ts';
+import { usesFood } from '../../storage/recipeUpdate.ts';
 import { createFoodRepo } from '../../storage/repos/foodRepo.ts';
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { ValidationError } from '../../storage/validation.ts';
 import { BASIS_UNIT, NUTRIENT_BASES } from '../../types/food.ts';
-import { Chips, DensityQualityChips, Field, PastEntries, RecipeUpdates, Servings } from './EditorFields.tsx';
+import { Chips, DeleteNote, DensityQualityChips, Field, PastEntries, RecipeUpdates, Servings } from './EditorFields.tsx';
 import { FormEnd } from './EntryFields.tsx';
 import {
   buildFood,
@@ -92,7 +93,7 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone, 
   const picksAlcoholUnit = form.basis === '100ml' || form.alcoholUnit === 'vol';
   const asEdited = base && { ...base, basis: form.basis, densityGPerMl: densityOf(form) };
   const logged = asEdited === null ? { updatable: 0, other: 0 } : entriesToUpdate(entries, asEdited);
-  const isLogged = logged.updatable + logged.other > 0;
+  const isUsed = logged.updatable + logged.other > 0 || foods.some((f) => usesFood(f, id));
   const recipes = asEdited === null ? { updatable: 0, kept: [] } : recipesToUpdate(foods, [asEdited]);
   const title = base?.name ?? 'New food';
   return (
@@ -298,16 +299,12 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone, 
         <PastEntries counts={logged} unit={unit} checked={updateEntries} onChange={setUpdateEntries} />
       )}
       <RecipeUpdates updates={recipes} />
-      {isLogged && (
-        <p className="muted">
-          Logged before, so it cannot be deleted. {base?.archived ? 'It is archived.' : 'Archive it in the library to hide it.'}
-        </p>
-      )}
+      {!base?.archived && <DeleteNote isUsed={isUsed} />}
       <FormEnd
         errors={errors}
-        // A food with entries can only be archived, so it shows no Delete.
+        // Archived and still used: there is nothing left to delete.
         onDelete={
-          base !== null && !isLogged ? () => void run(() => createFoodRepo(db).delete(id), onDeleted) : null
+          base !== null && !(base.archived && isUsed) ? () => void run(() => createFoodRepo(db).delete(id), onDeleted) : null
         }
         back={back}
       />

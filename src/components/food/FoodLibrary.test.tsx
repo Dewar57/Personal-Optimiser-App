@@ -215,8 +215,6 @@ describe('food editor', () => {
     await user.clear(energy);
     await user.type(energy, '50');
     await user.click(screen.getByLabelText('Also update 1 past entry'));
-    expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
-    expect(screen.getByText('Logged before, so it cannot be deleted. Archive it in the library to hide it.')).toBeTruthy();
     await user.click(button('Save'));
     await library();
     expect(await db.foodEntries.get(milkEntry.id)).toMatchObject({ amount: 250, nutrients: { kcal: 125 }, foodRevision: 3 });
@@ -288,19 +286,51 @@ describe('food editor', () => {
     expect(await db.foods.get(labelMilk.id)).toMatchObject({ nutrients: labelMilk.nutrients, densityQuality: 'assumed', revision: 3 });
   });
 
-  it('deletes an unused food after a second tap, and says why a used one stays', async () => {
-    const { db, user } = await setup({ entries: [] });
+  it('deletes an unused food after a second tap', async () => {
+    const { db, user } = await setup({ foods: [fdcOats, labelMilk], entries: [] });
     await user.click(button('Library'));
     await library();
     await user.click(await screen.findByRole('link', { name: 'Ovesné vločky' }));
     await field('Energy');
+    expect(screen.queryByText(/^Delete takes it out of the library/)).toBeNull();
     await user.click(button('Delete'));
-    await user.click(button('Confirm delete'));
-    expect((await screen.findByRole('alert')).textContent).toBe('Used by 1 recipe; archive it instead.');
-    await db.foods.delete(porridge.id);
     await user.click(button('Confirm delete'));
     await library();
     expect(await db.foods.toCollection().primaryKeys()).toEqual([labelMilk.id]);
+  });
+
+  it('deletes a logged food from the library only; logging it again brings it back', async () => {
+    const { db, user } = await setup();
+    await user.click(button('Library'));
+    await library();
+    await user.click(await screen.findByRole('link', { name: 'Mléko polotučné' }));
+    await field('Energy');
+    expect(screen.getByText(/^Delete takes it out of the library/)).toBeTruthy();
+    await user.click(button('Delete'));
+    await user.click(button('Confirm delete'));
+    await library();
+    await waitFor(() => {
+      expect(names()).toEqual(['Ovesná kaše', 'Ovesné vločky']);
+    });
+    expect(await db.foodEntries.toArray()).toEqual([milkEntry]);
+
+    const goTo = (hash: string) => {
+      window.location.hash = hash;
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    };
+    // The old entry still opens and can be changed, which is no new use.
+    goTo(`#/food/entry/${milkEntry.id}`);
+    await field('Amount');
+    await user.click(button('Save'));
+    await screen.findByRole('heading', { name: 'Totals' });
+    expect((await db.foods.get(labelMilk.id))?.archived).toBe(true);
+    // As after a scan of its barcode.
+    goTo(`#/food/amount/${labelMilk.id}`);
+    expect(await screen.findByText(/^Not in your library now; saving brings it back\./)).toBeTruthy();
+    await user.click(button('Save'));
+    await waitFor(async () => {
+      expect((await db.foods.get(labelMilk.id))?.archived).toBe(false);
+    });
   });
 });
 

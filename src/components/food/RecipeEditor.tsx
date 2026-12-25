@@ -8,7 +8,7 @@ import type { DensityQuality, Food, FoodEntry } from '../../storage/schema/food.
 import { ValidationError } from '../../storage/validation.ts';
 import { AMOUNT_UNITS, BASIS_UNIT } from '../../types/food.ts';
 import { fmtInt } from '../energy/format.ts';
-import { Chips, DensityQualityChips, Field, PastEntries, RecipeUpdates, Servings } from './EditorFields.tsx';
+import { Chips, DeleteNote, DensityQualityChips, Field, PastEntries, RecipeUpdates, Servings } from './EditorFields.tsx';
 import { FormEnd } from './EntryFields.tsx';
 import { entriesToUpdate, issueText, LABEL_NUTRIENTS, OTHER_NUTRIENTS } from './foodEditorModel.ts';
 import { fmtAmount, row } from './format.ts';
@@ -206,6 +206,8 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
   const typed = query.trim();
   const results = typed === '' ? [] : searchFoods(index, typed, use);
   const logged = base === null ? { updatable: 0, other: 0 } : entriesToUpdate(entries, base);
+  // Recipes hold only foods (Q50), so no recipe uses this one.
+  const isUsed = logged.updatable + logged.other > 0;
   const title = base?.name ?? 'New recipe';
   return (
     <form aria-label={title} onSubmit={save} noValidate>
@@ -404,11 +406,12 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
         }}
       />
       <RecipeUpdates updates={recipesOfDensities(current, byId)} byDensity />
+      {!base?.archived && <DeleteNote isUsed={isUsed} />}
       <FormEnd
         errors={errors}
-        // A recipe with entries can only be archived, so it shows no Delete.
+        // Archived and still used: there is nothing left to delete.
         onDelete={
-          base !== null && logged.updatable + logged.other === 0 ? () => void run(() => createFoodRepo(db).delete(id)) : null
+          base !== null && !(base.archived && isUsed) ? () => void run(() => createFoodRepo(db).delete(id)) : null
         }
         back={back}
       />
