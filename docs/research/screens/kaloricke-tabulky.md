@@ -71,6 +71,11 @@ The amount screen after "+" was not photographed.
   weight** is visible. *Save* stays pinned at the bottom, grey while the form is empty.
 - **Categories (5197):** 34 fixed tags in four groups: course, diet, food, other. No own tags visible.
 
+- **Food detail and deleting** (*tried by Kuba, 2026-12-25*): an "i" on each food opens its values,
+  a Log button and a pencil; the pencil opens the editor, with a bin at the top right that asks
+  before it deletes. Entries logged with a deleted food keep only kcal and nutrients, and tapping
+  one says that the food does not exist.
+
 ### Progress (5174–5176, 5191–5195)
 - **Statistics:** weight, energy, drinks. Each card has the average, the target, the dates, a chart
   and its own range switch: day, week, month, 6 months, year, or a custom range. A further screen
