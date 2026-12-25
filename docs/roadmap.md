@@ -84,7 +84,8 @@ building.
 The first milestone built after that is M3g, the log refit (D33, below), by
 its plan `docs/plans/2026-12-22-m3g.md`, in two parts. The iPhone
 checks of M3d and their fixes are done (2026-12-25). **Now:** part 1,
-from commit 3 on; its register rows (commit 2) are done; the sync fixes `y-1` to `y-3` come before commit 6. After it the faster food
+from commit 3 on; its register rows (commit 2) are done; the sync fixes `y-1` to `y-3` come before commit 6. After it a short
+design step (decision 52), the faster food
 logging (`d-2`, then the small steps `d-17` to `d-20`), then part 2 (the inbox), then M3p. The Shortcuts spike
 (plan §6) can run at any time before part 2.
 
@@ -109,6 +110,7 @@ milestones below; a local model is spiked after M3d.
 | 3 | M3g part 1 (D33) | Log refit: derived training day, dated goals, body measurements, drinks, supplement log, Trenda import removed | L |
 | any time | Small fix `e-34` | The logger stops copying last time's RIR; best before many more workouts are logged | XS |
 | before M3g commit 6 | Small fix `y-1` to `y-3` | Sync: open forms no longer overwrite a synced change, "needs a newer app" stays visible, the server waits for the right time | S |
+| 3a | Design step (decision 52) | The look of the app: colours, type, spacing, tab bar, shared parts; Food tab first, before the food follow-ups | S–M |
 | 3a | Food follow-ups `d-2`, `d-17` to `d-20` | "+" on recent foods, then small steps without storage | S |
 | 3a | Sync check `y-4` | Weekly comparison with the server, repairs missing records; after M3g part 1 | S |
 | 3b | M3g part 2 (D33) | Shortcuts inbox: sleep and watch quick logs; only if the spike passes | M |
@@ -744,7 +746,7 @@ fields of `d-10`, `d-23`, `d-24` and `d-25` → the rest, open.
 - `d-23` *R* The source link of a recipe as its own field, in the storage step of `d-5` and `d-6`. Until then the link and "for 4" fit in the recipe's note
 - `d-24` *R* `d-6` for recipe ingredients too: serving name, size of one, and weighed, serving or guess, in the same storage step. The recipe editor gets the serving chips. Old ingredients stay "not known"
 - `d-25` *R* An own set of simple icons for foods, as in MacroFactor (whose icons may not be used). First step: look for a set with a free licence, or draw one. The icon's name is one optional field, in the same storage step
-- `d-26` (wanted by Kuba, 2026-12-25) Read a nutrition label from a photo, as MacroFactor does. *Proposed:* first a field for text that the iPhone read from the label (Live Text, which lists Czech), sorted into the nutrient fields by our own code and checked by hand before saving; no new dependency, and the photo never reaches the app. If that is too clumsy, text recognition inside the app (a new dependency, rule 10) or the model of `d-14`. Test first with a few real labels
+- `d-26` (wanted by Kuba, 2026-12-25) Read a nutrition label from a photo, as MacroFactor does. *Proposed:* first a field for text that the iPhone read from the label (Live Text, which lists Czech), sorted into the nutrient fields by our own code and checked by hand before saving; no new dependency, and the photo never reaches the app. If that is too clumsy, text recognition inside the app (a new dependency, rule 10) or the model of `d-14`. *First test, 2026-12-25 (Pilos Camembert, Czech and Slovak, dim light, iPhone 14 Pro):* all nine numbers came out right and in the order of the label. What the reader has to take: the number on the line after its name, empty lines, names in two languages, a name split over two lines, lost diacritics ("Bilkoviny"), wrong letters ("z tono cukry")
 - `b-59` (Kuba, 2026-12-25, from his books) Household measures next to grams, `estimated`; "raw", "dry" or "cooked" in a food's name
 
 ## M7 — Live use
@@ -1087,8 +1089,7 @@ Grouped by when they are needed. The M3d questions were answered on
     `research/repo-merge.md`, *Second look at the dropped ideas*.
 51. Which muscle groups should be added (`e-32`)? *Neck: decided 2026-12-23* (`b-2`). Open: hip
     abductors, or a finer split of the ones we have? (Before the M3e storage step.)
-52. When is the look of the app designed (asked by Kuba, 2026-12-25)? Only the wide-screen
-    layout and the chart polish have a place (M5). *Proposed:* a short design step after M3g
-    part 1, before the food follow-ups, because `d-2` to `d-4` rebuild the same screens:
-    colours, type, spacing, the tab bar and shared parts, tried on the Food tab first. The
-    Today screen stays in M5.
+52. *Decided 2026-12-25:* the look of the app gets a short design step after M3g part 1, before
+    the food follow-ups, because `d-2` to `d-4` rebuild the same screens: colours, type,
+    spacing, the tab bar and shared parts, tried on the Food tab first. The wide-screen layout
+    and the Today screen stay in M5.
