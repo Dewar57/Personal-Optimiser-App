@@ -110,7 +110,7 @@ milestones below; a local model is spiked after M3d.
 | 3 | M3g part 1 (D33) | Log refit: derived training day, dated goals, body measurements, drinks, supplement log, Trenda import removed | L |
 | any time | Small fix `e-34` | The logger stops copying last time's RIR; best before many more workouts are logged | XS |
 | before M3g commit 6 | Small fix `y-1` to `y-3` | Sync: open forms no longer overwrite a synced change, "needs a newer app" stays visible, the server waits for the right time | S |
-| 3a | Design step (decision 52) | The look of the app: colours, type, spacing, tab bar, shared parts; Food tab first, before the food follow-ups | S–M |
+| 3a | Design step (decision 52) | The look of the app: colours, type, spacing, tab bar, shared parts; Food tab first, before the food follow-ups. Proposal for the whole app, with five questions for Kuba: `plans/2026-12-25-ui-design.md` | S–M |
 | 3a | Food follow-ups `d-2`, `d-17` to `d-20` | "+" on recent foods, then small steps without storage | S |
 | 3a | Sync check `y-4` | Weekly comparison with the server, repairs missing records; after M3g part 1 | S |
 | 3b | M3g part 2 (D33) | Shortcuts inbox: sleep and watch quick logs; only if the spike passes | M |
