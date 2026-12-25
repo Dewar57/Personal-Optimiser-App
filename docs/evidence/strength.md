@@ -68,6 +68,7 @@ App rules, not findings, unless the last column names a source.
 | Rule | Status |
 | --- | --- |
 | A myo-rep match set counts as **one** hard set | App convention (Kuba, 2026-12-24), level `unknown`. In bradshaw-2026 one series replaced three straight sets per exercise without a clear difference, which points to more than one. But 11 men per group cannot show that they are equal, so no other number follows from it either. Its protocol also differs from ours: mini-sets of 2 to 5 reps until the target was missed, at most five; ours go on until the first set's reps are matched. The basis text says that the count may be too low (confirmed by Kuba, 2026-12-24) |
+| A set with partial reps counts as **one**, a whole cluster set as **one**, a stretch as **zero** | App conventions (Kuba, 2026-12-23 for partials and stretches, 2026-12-25 for clusters), level `unknown`. No study was found that says how to count them |
 | Load = minutes × session RPE | Method of foster-2001, who rates 0 to 10. The app keeps 1 to 10, as the spec and the stored records do, because 0 means rest (Kuba, 2026-12-24). Rated for the whole session. **Not** the RPE of a set, where 10 means 0 RIR: two different questions, so the form must not mix or prefill them |
 | When it is asked: at the finish | App convention. The method asks about 30 minutes later (foster-2001, mcguigan-2004). In one study of high-intensity functional training, ratings given 0 to 20 minutes after were higher than at 30 (tibana-2018). Always asking at the same moment keeps the numbers comparable; the value stays editable |
 | Minutes or RPE missing: no load | Rule 3; never filled in from an average |
@@ -410,7 +411,7 @@ doi:10.1007/s40279-015-0304-0. PMID 25601394.
 - Found: similar growth with rep durations of 0.5–8 s; very slow reps
   (> 10 s) probably inferior; few controlled studies.
 - Supports: no tempo default. Lead: Nippard, *Powerbuilding Technique
-  Handbook* (2020), p11.
+  Handbook* (2020), p13.
 - Level: moderate. Read: abstract.
 
 ### wolf-2023
@@ -590,7 +591,7 @@ blood pressure during heavy weight lifting. *Arch Phys Med Rehabil.*
 - Type: acute study, 10 male athletes, intra-arterial pressure, leg press.
 - Found: mean 311/284 mmHg at 1RM with Valsalva vs 198/175 when exhaling.
 - Supports: a caution note for users reporting high blood pressure; no
-  treatment claim. Lead: Nippard, *Powerbuilding Technique Handbook*, p14.
+  treatment claim. Lead: Nippard, *Powerbuilding Technique Handbook*, p15.
 - Level: low. Read: abstract.
 
 ### Recovery and cue sources (low, optional tips only)

@@ -123,7 +123,7 @@ milestones below; a local model is spiked after M3d.
 | Spike | Local model (D35) | Food text to entries on Kuba's desktop, after M3d | S |
 | — | Recipe import | Paste, then link import through the Pi server; strategy agreed 2026-12-19, placement open **[decision]** | M |
 | — | Body measurements and goals | Tape measurements per site go into M3g (D33); goals with a direction and a start value and time to goal as a date range: placement open **[decision]** | M |
-| — | Occasional measurements | Lab values, blood pressure, VO2max test (D35); own small commit group after M3h | M |
+| — | Occasional measurements | Lab values (with time of day, fasted or not, lab, unit and its own range; HbA1c in mmol/mol: `b-38`), blood pressure, VO2max test (D35); own small commit group after M3h | M |
 | — | Analysis export | One table per day with a data dictionary (D35); any time | S |
 | — | Native iPhone and watch app | Deferred 2026-12-21: no paid Apple account, and a rebuild every 7 days is not workable; route kept in the gap-ideas plan §N | L–XL |
 | Parallel | Evidence track | Register updates from SBS, MF and the study triage | ongoing |
@@ -199,8 +199,8 @@ with Kuba's answers: `docs/plans/2026-12-22-m3g.md`, amended 2026-12-24. **Part
    Apple Health.
 3. Training day derived from Train (`training-day-v1`), with a manual mark; a
    past day without either counts as rest, shown as assumed.
-4. Body measurements: waist, chest, shoulders, and left and right upper arm,
-   forearm, thigh and calf, two readings each; how-to and frequency notes
+4. Body measurements: waist, chest, shoulders, and left and right upper arm
+   (relaxed, and flexed: Kuba, 2026-12-25), forearm, thigh and calf, two readings each; how-to and frequency notes
    labelled as conventions.
 5. Alcohol from drinks in the food log, in grams, replacing units; generic
    drinks added to the library.
@@ -238,6 +238,8 @@ one.
 2. Later: the morning summary (M5) and caffeine left at bedtime (M4, with the
    model's range).
 3. Retest reminders for the M3f benchmark tests were not named; the plan asks.
+4. `b-36` A reminder to take progress photos, with a short how-to (same light, place, angle and time of day).
+   The app stores no photo (Kuba, 2026-12-23).
 4. Not a rest timer: push delivery has no timing guarantee.
 
 The sender runs on the Pi. It needs payload encryption (RFC 8291) and VAPID
@@ -358,12 +360,28 @@ typed in as a routine or program and logged without writing the plan into a note
 - `e-25` Before the Hevy history is imported: dumbbell loads were logged both ways, so the import needs "halve these loads" per exercise and workout, and the load convention has to come first; a preview that can skip an exercise; a warning when a long note is cut
 - `e-26` Calculators: the plate button sits by the load field of barbell lifts, says "per side", takes own bars and plates, and offers a possible load, rounded to the easier side: less load, or more assistance (Kuba, 2026-12-24). The warm-up ramp may end near 80 % of the working load (two small trials, `low`)
 - `e-27` (Kuba, 2026-12-25) Rest time per set line, for example longer after a top set than after back-off sets. Goes into the one storage step of M3e
-- `e-28` (Kuba, 2026-12-25) Partial reps next to full reps ("8 + 3"), in the same storage step. How they count in volume, e1RM and records is a convention, set in the M3e plan
+- `e-28` (Kuba, 2026-12-25) Partial reps next to full reps ("8 + 3"), in the same storage step. A set with partials counts as one hard set and feeds neither e1RM nor rep records (`b-1`)
 - `e-29` (Kuba, 2026-12-25) Estimated duration of a routine, shown before it starts; next to the real duration of the last session (`e-18`)
 - `e-30` (Kuba, 2026-12-25) Restore a deleted workout. Today *Delete workout* has a confirmation and no undo
 - `e-31` (Kuba, 2026-12-25) Sticking-point tag on a hard or missed set, so it can be counted, unlike a note
-- `e-32` (Kuba, 2026-12-25) More muscle groups than today, on top of the forearm split. Which ones is open (decision 51); needs a new volume version
+- `e-32` (Kuba, 2026-12-25) More muscle groups than today, on top of the forearm split. The neck is decided (`b-2`), hip abductors or a finer split are open (decision 51); needs a new volume version
 - `e-33` (Kuba, 2026-12-25) Warm-up mobility suggested from the routine's muscles, next to Kuba's own list (`e-7`). No source found: a convention, evidence `unknown`, no promise about injuries
+
+**From Kuba's books (chosen by Kuba 2026-12-25; `b-` codes in *From the books* below):**
+
+- `b-1` Counting of special sets: a set with partials, a myo-rep set with its mini-sets and a whole cluster set each count as 1, a stretch as 0. A convention
+- `b-2` Neck becomes a muscle group, in the same migration as the forearm split (Kuba, 2026-12-23)
+- `b-3`, `b-4` Effort and reps for each set line, the last set apart from the early ones; reps, load or effort may stay empty; "work up to 3 reps at RPE 9"; AMRAP with an effort cap
+- `b-7`, `b-8`, `b-30` Loads as a % (also a range) of any rep max or of a max typed by hand, or of the parent lift's max; say when rounding cancels a step; a guided rep-max test, and Kuba confirms the new max. A planning number, never shown as our e1RM
+- `b-10`, `b-13` Clusters, all-partial sets, a loaded stretch after a set; holds with a load, several holds in one set, carries by time
+- `b-67` Distance in metres as a set value, for wall walks and carries
+- `b-14`, `b-15` Number of warm-up sets per exercise with a few ramps to choose from (all conventions); warm-up lists with sets, reps or seconds and side, picked by type of day
+- `b-16` Substitutes per exercise in order of preference, swapped for today or for the block; the prescription stays. Meets `a-7`
+- `b-18`, `b-19` A cycle of any length, by order and not by weekday; one template for several weeks, or two that alternate
+- `b-22` A program's own easy, test or intro week is followed and marked. The app schedules none itself
+- `b-24` Exercises marked as mobility or activation stay out of hard sets, records and "sets without effort"
+- `b-25` Library: high-bar and low-bar squat, sumo deadlift, the exercises missing for his programs, other names for a lift, a movement tag
+- `b-26`, `b-27` *Details for the plan, not asked:* one rest number for the timer, a range stays text, no rest inside a superset; rare set shapes stay a note
 
 ## M3f — Climbing (D30, approved 2026-12-18)
 
@@ -435,6 +453,12 @@ Climbing is Kuba's main sport. Design inputs from
 - `f-4` Views: top sent, top attempted and top flash as three facts; sessions under month headings with a count
 - `f-5` Anything detected or imported can be hidden or corrected
 - `f-6` A short warm-up list at the start of a session, sharing e-7, behind a link. Its content waits for the literature pass
+
+**From Kuba's books (chosen by Kuba 2026-12-25; `b-` codes in *From the books* below):**
+
+- `b-31`, `b-32` Pain 0–10 during the session and about 24 h later, with optional trigger, side and the load where it starts; "worse, same or better than last time" next to the last load. Any limit is a labelled convention
+- `b-34` Self-tests chosen by Kuba among the benchmark tests (knee-to-wall in cm, heel raises per side), with a retest date. Never a diagnosis
+- `b-35` Passive, active and stronger active hang as separate exercises
 
 ## M3r — Running (D34, decided 2026-12-21)
 
@@ -525,6 +549,14 @@ As in the spec, plus:
 - `t-10` Training load, 7 days against 28: both numbers, per sport plus a sum labelled a convention (Kuba, 2026-12-24), from a minimum number of sessions, days left until it can be shown; no verdict word
 - `t-11` Sleep ledger in hours against the stated need, with the number of nights
 
+**From Kuba's books (chosen by Kuba 2026-12-25; `b-` codes in *From the books* below):**
+
+- `b-39` Weight, waist and strength over a month, side by side, next to the goal
+- `b-40`, `b-41`, `b-43` Hard training, short sleep and a deficit shown together as facts (after the sleep studies are read); one change at a time; steps against Kuba's own usual level
+- `b-42` A target is a band, for example ±10 % for energy and protein (a convention); no text asks to make up for yesterday
+- `b-65` An easier session offered after poor sleep, and rest when unwell. It names the facts behind it, uses no readiness score (rule 6), and Kuba decides. Evidence `unknown` until a source is read
+- `b-66` A walk or a light session suggested between hard days, without a claim that it speeds recovery. Evidence `unknown`
+
 ## M6 — Energy v1
 
 The MF review maps their published method onto spec §6. Every formula change
@@ -557,6 +589,13 @@ with v0 (rule 5).
 - `n-11` Suspicious days listed once a week for confirmation (item 4)
 - `n-12` (Kuba, 2026-12-25) An option for who sets the targets: the app, the app and Kuba together, or Kuba alone. The weekly check-in (`n-4`) has to follow it; details in the M6 plan
 
+**From Kuba's books (chosen by Kuba 2026-12-25; `b-` codes in *From the books* below):**
+
+- `b-44` Before a target changes: is the goal moving, is strength moving, were enough days logged? The reason is stored with the change (widens `n-4`)
+- `b-45` An option for about 20 % less carbohydrate on rest days, so the day's energy falls too; off by default, in a deficit or at maintenance only. A convention
+- `b-46`, `b-47` Goal picker that explains recomposition and also shows a goal as % of maintenance; the way back to maintenance as a visible phase
+- `b-68` A mode without a food log for busy weeks, with only the weight trend. The TDEE is held (`n-1`) and intake stays missing
+
 ## Food follow-ups (`d-2` and `d-1` right after M3g part 1; the rest open **[decision 44]**)
 
 Small steps after M3d, from the screens digest (2026-12-23). Proposed unless a line says
@@ -578,6 +617,7 @@ otherwise.
 - `d-14` For the local-model spike (D35): text of up to 500 characters, result reviewed first; a photographed label only on Kuba's own machine, confirmed by hand
 - `d-15` (Kuba, 2026-12-25) Foods of the German BLS in the food search, with translated names. BLS brings English names of its own; Czech ones would be ours. Own foods stay first; the errata are handled before the import; CC BY 4.0 asks us to name the source and our changes. Needs its own plan and a line in spec D32
 - `d-16` (Kuba, 2026-12-25) EFSA reference values next to the vitamins and minerals, as a step after `d-11`, whose first version has none. The values go into the evidence register first
+- `b-59` (Kuba, 2026-12-25, from his books) Household measures next to grams, `estimated`; "raw", "dry" or "cooked" in a food's name
 
 ## M7 — Live use
 
@@ -623,6 +663,14 @@ The spec's list stays; the research adds detail and suggests this order.
 - `a-6` Planning help: average logged RIR beside the target, sets per muscle inside the routine editor, a note when the load step is what blocks progress, a lower prefill after a long break, a last set to failure that adjusts the next load, an occasional check of the RIR estimate
 - `a-7` (Kuba, 2026-12-25) A suggested load for a swapped exercise, from the old one, as a weight or a range (`low`, or a convention). Kuba will test it in the gym; how it is calibrated on his own logs is worked out in the 1.1 plan. Nothing is suggested without enough data
 
+**From Kuba's books (chosen by Kuba 2026-12-25; `b-` codes in *From the books* below):**
+
+- `b-48`, `b-49` Progression rules stored with the exercise or program, always a suggestion with its reason; a check of the effort estimate after a set to failure
+- `b-50`, `b-51` Stall help that first asks whether Kuba is tired, with an easy week he can edit; own weekly sets next to progress per muscle
+- `b-52`, `b-53` Lighter starting loads after about a month off (numbers from one author); a shorter version of a workout
+- `b-54`, `b-55` Ladders of variations with a "move up when" rule; set marks for belt, sleeves, wraps, straps and paused reps (decision 18)
+- `b-64` "How sore do you feel?" in the morning, one or two days after a workout (Kuba, 2026-12-23). Shown next to that workout; it changes nothing until studies are read. Open: which day, whole body or per muscle, the scale
+
 ## 1.2 — Meals and planner (D24)
 
 - **Planner:** own foods only; lock a meal and regenerate the rest; shuffle one meal; objective switch (least waste / most variety / tightest macros); deterministic seeded engine for tests. NR
@@ -642,6 +690,12 @@ The spec's list stays; the research adds detail and suggests this order.
 - `m-8` Import: one row per ingredient beside its original line, a matched food stays `assumed` until confirmed, spoons and pieces converted to g or ml, lines easy to delete, nothing saved before the review
 - `m-9` A few own tags; a variant is a copy
 - `m-10` (Kuba, 2026-12-25) To look into later: a queue of recipes waiting for a day, seen by name only in Samsung Food
+
+**From Kuba's books (chosen by Kuba 2026-12-25; `b-` codes in *From the books* below):**
+
+- `b-56` Active and total time, yield in pieces, season, a base dish with variations (widens `m-1`)
+- `b-57` On import: flag a printed kcal far from ours, ask raw or cooked, never take a diet label from the source (widens `m-8`)
+- `b-58` Planner: swaps at equal energy, portion sizes, cooking days, meals out, Czech season
 
 ## Export and native app
 
@@ -689,10 +743,16 @@ Verify per `docs/evidence/README.md` before any level changes:
   shoulder load, extensor work.
 - **Monthly literature watch:** three saved PubMed queries (in `research/literature/journals.md`), run by hand or as a `tools/` script **[decision]**.
 
+- **From Kuba's books** (`b-61`): the claims to check are listed in the private library repo, `notes/books/README.md`.
+  First those that a chosen line waits for: short sleep in a deficit (`b-40`), soreness (`b-64`), pain limits (`b-32`),
+  the knee-to-wall test (`b-34`), and easy sessions or walks as recovery (`b-65`, `b-66`).
+
 ## Content track (parallel)
 
 - Short technique notes per main lift in our own words (what is individual vs what to avoid), with no injury-risk numbers. SBS **[decision]**
 - Glossary of estimate terms.
+
+- `b-60` One layout for technique notes: what is individual (stance, grip, depth) and what to check. *Not asked, from the books.*
 
 ## Deferred, no milestone
 
@@ -700,6 +760,25 @@ From the review-fixes plan §7; each comes back only when its condition is met:
 
 - **Property-based tests:** would need a new dependency (fast-check), so Kuba approves it first (rule 10). Ask when an engine would clearly benefit.
 - **Licence:** only needed if the code is meant for reuse by others.
+
+## From the books (2026-12-23, chosen 2026-12-25)
+
+The digest of Kuba's books proposed 64 lines, `b-1` to `b-64`, and nine questions. They stood only in his private library
+repo (`notes/books/roadmap-proposal.md`, with the full text of each code) and were missing here until 2026-12-25.
+Kuba chose in groups; the chosen lines are in the milestones above. The programs are paid and stay out of this repo.
+`b-65` to `b-68` are ideas that the book notes had dropped or advised against, and Kuba brought in.
+
+**Offered and not chosen; comes back only if Kuba asks:** a total to reach and back-off rules (`b-5`, `b-9`), targets from
+an earlier set (`b-6`), full tempo (`b-11`), clock sets (`b-12`), a free-choice slot (`b-17`), a program that bends (`b-20`),
+add-on sessions and the program view (`b-21`, `b-23`), bands as a level (`b-28`), effort help text (`b-29`), warning signs per
+area (`b-33`), a meal or symptom note (`b-37`), a food-and-symptom test, a morning and evening checklist, energy moved
+between days, neck and hips as tape sites, a program with fewer days, a depth mark, mood or hunger per meal, skinfold,
+counting portions, a movement-pattern view.
+
+Only if program sheets are ever imported: Excel turned rep ranges into dates in them (`b-63`).
+The book notes also skipped 108 ideas themselves, with the reasons there. Kuba was asked about five of them (flexed arm and
+glutes as tape sites, depth mark, mood or hunger per meal, skinfold, counting portions); the rest are unsafe or unsupported
+advice, content we may not copy, or defaults that our registers contradict, and a few small tags.
 
 ## Not planned (conflicts or impossible)
 
@@ -793,7 +872,7 @@ Grouped by when they are needed. The M3d questions were answered on
 **From the Hevy posts and Kuba's ideas (2026-12-19)**
 
 23. *Answered 2026-12-21 (D33):* sites are waist, upper arm, forearm,
-    thigh, calf, chest and shoulders, in M3g. Still open: where goals per
+    thigh, calf, chest and shoulders, in M3g; the flexed upper arm added 2026-12-25. Still open: where goals per
     site go.
 24. *Decided 2026-12-19:* logging conventions as proposed, with the bar
     included for barbells (`research/apps/hevy-community.md` §4). Still
@@ -859,5 +938,5 @@ Grouped by when they are needed. The M3d questions were answered on
     counts at once (`research/repo-merge.md`, *Review of steps 6 and 7*).
     *Changed 2026-12-25:* Kuba went through the dropped ideas in groups; what came back is in
     `research/repo-merge.md`, *Second look at the dropped ideas*.
-51. Which muscle groups should be added (`e-32`): neck, hip abductors, or a finer split of the
-    ones we have? (Before the M3e storage step.)
+51. Which muscle groups should be added (`e-32`)? *Neck: decided 2026-12-23* (`b-2`). Open: hip
+    abductors, or a finer split of the ones we have? (Before the M3e storage step.)
