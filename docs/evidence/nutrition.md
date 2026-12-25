@@ -57,6 +57,7 @@ kept unchanged for golden parity. Values are in
 | `baselineCals` (starting intake before data) | 2500 kcal | Trenda convention. |
 | `alpha` (trend-weight smoothing) | 0.1 | Trenda convention. |
 | Outlier threshold and its smoothing | 1.5 % of trend weight, with alpha 0.02 | Trenda convention (the 0.02 is hard-coded in Trenda). |
+| First TDEE value | 8 weigh-in records | Follows from the lookback in the next row: the 8th record is the first with one 7 records before it. One of the "enough data?" limits (M3g plan §4.6). |
 | TDEE lookback | 7 records (not days) | Trenda convention. The TDEE-estimate row above covers the method's evidence. |
 | Moderate TDEE confidence from 28 records | 28 records | App rule: an internal check on synthetic golden scenarios, not on real people. It sets confidence only, never evidence. |
 
@@ -122,6 +123,8 @@ not a finding.
 | Frequency | waist 7 days; limbs, chest and shoulders 14 to 28 days | App convention. Reasoning, not a finding: untrained people gained 7.9 % in upper-arm circumference in 16 weeks (cureton-1988), which on a 33 cm arm is about 0.7 cm in 4 weeks, less than the error in larsen-2025. A trained person's change is expected to be smaller. |
 | "Measure again?", waist, chest, shoulders | difference above 1.0 cm | For the waist, WHO's rule (within 1 cm: take the mean; above: measure both again). Used for chest and shoulders by analogy. |
 | "Measure again?", limbs | difference above 0.5 cm | App convention (plan §11 Q11, Kuba 2026-12-22): about the same share of a 35 to 60 cm limb as 1 cm is of a 90 cm waist. The ISAK manual was not available, so no rule of it is cited. |
+| Usual difference between two readings, per site | shown from the 3rd day with two readings | App convention (M3g plan §4.6): one of the "enough data?" limits. An average of one or two differences says little; 3 is the smallest number that is more than a pair, not a finding. |
+| Change since the first reading | from the 2nd measuring day | Arithmetic, not a finding. |
 
 How often the question appears (own calculation, normally distributed errors):
 with a technical error of 0.5 cm, two readings differ by more than 1.0 cm in
@@ -164,8 +167,24 @@ Nothing here comes from NutriDatabáze.
   Kuba's own bottle.
 - **Fat** is 0 g in the USDA wine and spirit entries and "negligible" in beer
   (olsovska-2019); fibre, saturated fat, sugars and salt are left not known.
-- Check: the Atwater sum of every row is within 5 % of its kcal, so none
-  triggers the label check.
+- **Servings** (M3g plan §4.2): beer and cider 0.3 and 0.5 l, wine 0.2 l,
+  spirits 0.04 l. Usual glass sizes, an app convention without a source. Cuba
+  Libre 0.18 l and gin and tonic 0.22 l are the volumes of the recipes above,
+  rounded, without ice.
+- Check (again on 2026-12-24): the Atwater sum of every row is within 6 % of its
+  rounded kcal (beer 10° 5.3 %, or 4 % of the unrounded 34.4 kcal; all others
+  under 5 %), so none triggers the label check.
+
+## Conventions: supplement log (M3g)
+
+Plan: `docs/plans/2026-12-22-m3g.md` (§2, §4.3). App rules, not findings, level
+`unknown` (`README.md`).
+
+| Rule | Value | Status |
+| --- | --- | --- |
+| Quality of a dose | weighed or counted `measured`; a scoop `estimated` | App convention, like the portion rule of the food log. It is about the amount, not about what the product really contains |
+| Caffeine of a dose | caffeine per unit from the label × dose, with the quality of the dose; empty = not known | App convention; a label value counts as `measured`, as in the food log |
+| Three states | *taken* and *skipped* are entries; *not logged* is no entry and is never counted as skipped or missed | App convention (rule 3; Kuba 2026-12-23) |
 
 ## Sources
 
