@@ -81,7 +81,21 @@ A list of possible loads per exercise is a setting and can also come later.
 
 ### Decided by Kuba, 2026-12-25
 
-The questions are open; the answers follow in the next commit.
+| Decision | Goes into |
+| --- | --- |
+| RIR is never copied from last time; last time's value is shown in grey. A small fix soon, not only in M3e (idea 8) | `e-34` |
+| The storage step also keeps the program run, the planned exercise, how the load was written, a workout note, and the time each set was ticked (ideas 1, 3, 4, 5, 7) | `e-35` |
+| One set with two numbers when the sides differ; one hard set, one rest (idea 6) | `e-35`, `e-8` |
+| In a program the set shows this week's target, last time's values in grey (idea 9) | `e-37` |
+| **M3e in two parts** (idea 18): 1 storage step, programs, set rows, holds; 2 calculators, body map, exercise pages | M3e |
+| Existing loads per exercise, optional, with the plate calculator (idea 12) | `e-39` |
+| The Hevy history comes in after the storage step, with an updated importer (idea 11) | `e-38` |
+| More weight only when **all** working sets reach the top at the target RIR or easier (idea 19) | `a-8` |
+| More reps before a big jump; a mark for "stopped by pain or gear"; "the same load felt harder"; a question at the end of a program (ideas 20, 21, 22, 16) | `a-9`, `e-40`, `a-10`, `e-41` |
+| Confirmed as skipped: ideas 23 to 34 | — |
+
+**Not asked, because they are only details of something already chosen:** ideas 2, 10, 13, 14, 15 and 17 (`e-36`, `e-37`,
+`e-39`, `e-42`). They can be refused in the M3e plan.
 
 ## What I read and what I did not
 
@@ -308,6 +322,16 @@ Double progression, as a draft. Evidence stays `low` until the study run.
 5. If the next existing load is a big jump: first go over the range by some reps. What counts as big is a convention.
 6. Everything is calculated from the logs. Nothing is stored except what Kuba accepted.
 
+## Not checked
+
+- **User complaints:** GitHub issues cannot be read from here. Only issue numbers in code comments and changelogs were seen.
+- **How the screens feel.** No app was run.
+- **Tests:** mostly only their names, see the table above.
+- **LiftTrace's workout merge** and its sync. Useful for part 4.
+- **SparkyFitness:** the server half of the CSV history import, and the second half of the program file.
+- **Real export files** of Strong, FitNotes and Jefit. What the importers do badly is read from their code, not tried.
+- **Studies:** none was read for this review.
+
 ## Ideas
 
 "Settled" means Kuba decided it before; the row only adds detail.
@@ -354,16 +378,6 @@ plans (S21), a lighter start after a break (`b-52`), suggestions that can be acc
 
 For the study run: idea 19 with `plotkin-2022` and `chaves-2024` (already in `kuba-notes.md`), and idea 22. None of
 the constants above should be used.
-
-## Not checked
-
-- **User complaints:** GitHub issues cannot be read from here. Only issue numbers in code comments and changelogs were seen.
-- **How the screens feel.** No app was run.
-- **Tests:** mostly only their names, see the table above.
-- **LiftTrace's workout merge** and its sync. Useful for part 4.
-- **SparkyFitness:** the server half of the CSV history import, and the second half of the program file.
-- **Real export files** of Strong, FitNotes and Jefit. What the importers do badly is read from their code, not tried.
-- **Studies:** none was read for this review.
 
 [t-lic]: https://github.com/rfivesix/train-libre/blob/876cb77be9034ff983fa52c8b22f3b734093f74a/LICENSE
 [t-svc]: https://github.com/rfivesix/train-libre/blob/876cb77be9034ff983fa52c8b22f3b734093f74a/lib/features/workout/domain/services/workout_progression_service.dart#L74

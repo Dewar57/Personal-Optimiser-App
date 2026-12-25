@@ -127,7 +127,7 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
   **S** [strength](repos/strength.md), **H** [sleep-and-import](repos/sleep-and-import.md),
   **E** [energy-and-body-clock](repos/energy-and-body-clock.md), **C** [climbing-grades](repos/climbing-grades.md),
   **K** [supplements-and-caffeine](repos/supplements-and-caffeine.md) and **L** [food-logging](repos/food-logging.md)
-  (parts 1 and 2 of the missed reviews, 2026-12-25).
+  (parts 1 and 2 of the missed reviews, 2026-12-25), and **P** [strength-2](repos/strength-2.md) (part 3).
   The link to the source code is in the review.
 - **Verdict:** *adopt*, *adapt*, *own* (our idea, from the review) or *wait*. "**Decided**" = Kuba
   decided it in the review session. The rest is a proposal.
@@ -204,6 +204,17 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | Names of OpenExerciseDB as a checklist, our own muscle mapping | Adopt, **decided** | M3e, `e-23` | no | S18 |
 | Next load calculated from the rule and the logs, shown with its reason, accepted or skipped; unknown RIR gives no suggestion | Adopt, **decided** | 1.1, item 0 | yes, or label `low` | S9, S10, S11 |
 | Equipment per place (home, gym) | Wait: start with one set of plates | after M3e, `a-5` | no | S7 |
+| RIR never copied from last time | Own, **decided** 2026-12-25 | small fix before M3e, `e-34` | no | P8 |
+| The storage step also keeps the program run, the planned exercise, how the load was written, a workout note, the time of each set, and both sides | Adopt, **decided** 2026-12-25 | M3e part 1, `e-35` | no | P1, P3 to P7 |
+| Next session after the latest workout or the latest move by hand | Adapt | M3e part 1, `e-36` | no | P2 |
+| In a program this week's target wins, last time's values in grey | Adopt, **decided** 2026-12-25 | M3e part 1, `e-37` | no | P9, P10 |
+| Hevy history after the storage step, with an importer that keeps holds, titles and descriptions | Own, **decided** 2026-12-25 | M3e part 1, `e-38` | no | P11 |
+| Existing loads per exercise; a plate search that respects the number of plates | Adapt, **decided** 2026-12-25 | M3e part 2, `e-39` | no | P12, P13 |
+| Mark "stopped by pain or gear"; a question at the end of a program | Adopt, **decided** 2026-12-25 | M3e part 1, `e-40`, `e-41` | no | P16, P21 |
+| Warm-up rows that always climb, `130` for 1:30, *Copy week* only when it changes something | Adopt | M3e, `e-42` | convention | P14, P15, P17 |
+| More weight only when all working sets reach the top at the target RIR | Adopt, **decided** 2026-12-25 | 1.1, `a-8` | yes, or label `low` | P19 |
+| More reps before a big jump in load | Adapt, **decided** 2026-12-25 | 1.1, `a-9` | convention | P20 |
+| "The same load felt harder" as a fact in the stall help | Adapt, **decided** 2026-12-25 | 1.1, `a-10` | yes | P22 |
 
 ### M3f climbing
 

@@ -107,11 +107,13 @@ milestones below; a local model is spiked after M3d.
 | 1 | M3s (D28) | Self-hosted sync on Kuba's Pi | L |
 | 2 | M3d (D32) | Food log | L |
 | 3 | M3g part 1 (D33) | Log refit: derived training day, dated goals, body measurements, drinks, supplement log, Trenda import removed | L |
+| any time | Small fix `e-34` | The logger stops copying last time's RIR; best before many more workouts are logged | XS |
 | 3a | Food follow-ups `d-2`, `d-17` to `d-20` | "+" on recent foods, then small steps without storage | S |
 | 3b | M3g part 2 (D33) | Shortcuts inbox: sleep and watch quick logs; only if the spike passes | M |
 | 4 | M3p (D35) | Notifications: Web Push from the Pi to the iPhone and the watch | M |
 | 5 | M3h (D34) | History import: AutoSleep CSV, then the Apple Health export as daily aggregates; timeline notes | L |
-| 6 | M3e (D29) | Logger additions: holds, body weight as load, plate and warm-up calculators, body map | M |
+| 6 | M3e part 1 (D29) | Logger additions: one storage step with the updated Hevy importer, programs, set rows, holds, body weight as load | L |
+| 6a | M3e part 2 (D29) | Plate and warm-up calculators, existing loads per exercise, body map, exercise pages | M |
 | 7 | M3f (D30) | Climbing: sessions, logbook, progress views, pain log, benchmark tests | L |
 | 8 | M3r (D34) | Running: literature pass, runs from Apple Health, pace and distance trends, VO2max and progression suggestions with evidence levels, drills | L |
 | 9 | M4 | Circadian engine | L |
@@ -384,6 +386,23 @@ typed in as a routine or program and logged without writing the plan into a note
 - `b-24` Exercises marked as mobility or activation stay out of hard sets, records and "sets without effort"
 - `b-25` Library: high-bar and low-bar squat, sumo deadlift, the exercises missing for his programs, other names for a lift, a movement tag
 - `b-26`, `b-27` *Details for the plan, not asked:* one rest number for the timer, a range stays text, no rest inside a superset; rare set shapes stay a note
+
+**From the second strength review (decided by Kuba 2026-12-25, `research/repos/strength-2.md`):**
+
+M3e is built **in two parts**. *Part 1:* the storage step with the updated Hevy importer, programs, set rows, holds
+and the finish screen. *Part 2:* plate and warm-up calculators, existing loads, body map, exercise pages. The M3e plan
+sorts every line above into one of them and updates the spec (D29, §4). Until part 2, loads calculated in part 1
+(% of max, back-off, drops) are rounded with today's load step, to the easier side.
+
+- `e-34` **Small fix, before M3e:** RIR is never copied from last time. Load and reps still are. Last time's RIR is shown in grey; not tapped means unknown. Changes M3c Q2. The sooner the better, because stored workouts cannot be repaired
+- `e-35` The one storage step also keeps: the program run (start, end, place in it), the planned exercise when another was done, how the load was written (on the workout entry), a workout note, the time each set was ticked, and a second number when the two sides differ (one hard set, one rest; `e-8`)
+- `e-36` Next session = the one after the latest workout of the run or the latest move by hand. Skipping, repeating a week and jumping are then one action. *(Detail, not asked)*
+- `e-37` In a program the set shows this week's target, with last time's values in grey; no load in the program means last time's load. Last time's values come from the same type of set *(this half: detail, not asked)*
+- `e-38` The Hevy history is imported after the storage step, with an importer that also keeps holds, distance, titles and descriptions. A second import skips workouts already there. Extends `e-25`
+- `e-39` Part 2: existing loads per exercise, optional (plates, a dumbbell row, the steps of a stack); ± and suggestions use only those, empty means as today. *Details, not asked:* the plate search respects how many plates there are and shows the load below and above
+- `e-40` A mark on a set: stopped by pain, or by the equipment, next to `e-31`; stored in the same storage step. Not counted as a failed set
+- `e-41` At the end of a program the app asks: repeat, repeat with more load (`e-3`), or finish. It never starts again by itself
+- `e-42` *Details, not asked:* typing `130` gives 1:30; *Copy week* is active only when it would change something; warm-up steps are never under the bar, always climb and round down (conventions)
 
 ## M3f — Climbing (D30, approved 2026-12-18)
 
@@ -684,6 +703,9 @@ The spec's list stays; the research adds detail and suggests this order.
 - `a-5` A home and a gym version of the same routine, by equipment
 - `a-6` Planning help: average logged RIR beside the target, sets per muscle inside the routine editor, a note when the load step is what blocks progress, a lower prefill after a long break, a last set to failure that adjusts the next load, an occasional check of the RIR estimate
 - `a-7` (Kuba, 2026-12-25) A suggested load for a swapped exercise, from the old one, as a weight or a range (`low`, or a convention). Kuba will test it in the gym; how it is calibrated on his own logs is worked out in the 1.1 plan. Nothing is suggested without enough data
+- `a-8` (Kuba, 2026-12-25) More weight is suggested only when **all** working sets reach the top of the range at the target RIR or easier; each set has its own next target. `low` until studies are read (`research/repos/strength-2.md`, *Proposed rule*)
+- `a-9` (Kuba, 2026-12-25) When the next existing load is a big jump, first some reps more than the range. What counts as big is a convention
+- `a-10` (Kuba, 2026-12-25) "The same load felt harder" as one plain fact in the stall help (`b-50`); no score. A study first
 
 **From Kuba's books (chosen by Kuba 2026-12-25; `b-` codes in *From the books* below):**
 
@@ -940,7 +962,8 @@ Grouped by when they are needed. The M3d questions were answered on
 
 40. *Partly decided 2026-12-24* (`research/repos/strength.md`): M3e starts with one storage
     step (set lines, routine link, set targets), then `e-9`, `e-10`, `e-1`, `e-11`, `e-13`.
-    Open: is the "one set" view (`e-24`) wanted?
+    *Decided 2026-12-25* (`research/repos/strength-2.md`): M3e in two parts, and what the
+    storage step also keeps (`e-35`). Open: is the "one set" view (`e-24`) wanted?
 41. "% of max" on pull-ups in Ben Galper's program: of the added weight, or of body weight
     plus added weight? The pages do not say. Proposed: store the basis per set line.
 42. Do his explosive pulls carry the same load as the lowerings? The linked video may show it.
