@@ -84,7 +84,7 @@ building.
 The first milestone built after that is M3g, the log refit (D33, below), by
 its plan `docs/plans/2026-12-22-m3g.md`, in two parts. **Now:** Kuba's iPhone
 checks of M3d; what they find is fixed first (Kuba, 2026-12-24). **Then** part 1,
-from commit 3 on; its register rows (commit 2) are done. After it the faster food
+from commit 3 on; its register rows (commit 2) are done; the sync fixes `y-1` to `y-3` come before commit 6. After it the faster food
 logging (`d-2`, then the small steps `d-17` to `d-20`), then part 2 (the inbox), then M3p. The Shortcuts spike
 (plan §6) can run at any time before part 2.
 
@@ -108,7 +108,9 @@ milestones below; a local model is spiked after M3d.
 | 2 | M3d (D32) | Food log | L |
 | 3 | M3g part 1 (D33) | Log refit: derived training day, dated goals, body measurements, drinks, supplement log, Trenda import removed | L |
 | any time | Small fix `e-34` | The logger stops copying last time's RIR; best before many more workouts are logged | XS |
+| before M3g commit 6 | Small fix `y-1` to `y-3` | Sync: open forms no longer overwrite a synced change, "needs a newer app" stays visible, the server waits for the right time | S |
 | 3a | Food follow-ups `d-2`, `d-17` to `d-20` | "+" on recent foods, then small steps without storage | S |
+| 3a | Sync check `y-4` | Weekly comparison with the server, repairs missing records; after M3g part 1 | S |
 | 3b | M3g part 2 (D33) | Shortcuts inbox: sleep and watch quick logs; only if the spike passes | M |
 | 4 | M3p (D35) | Notifications: Web Push from the Pi to the iPhone and the watch | M |
 | 5 | M3h (D34) | History import: AutoSleep CSV, then the Apple Health export as daily aggregates; timeline notes | L |
@@ -158,6 +160,17 @@ backups and restore drill are set up and sync runs with real data (see
 Deferred: field-level merge. Record-level last-write-wins was chosen on
 purpose (sync plan Q2), and the losing side is kept, not dropped. Revisit if
 conflicts show up in daily use (review-fixes plan §7).
+
+**Follow-ups from the sync review (decided by Kuba 2026-12-25, `research/repos/sync.md`).** The
+design holds. The gaps were found by testing our own code.
+
+- `y-1` **Small fix, before M3g commit 6.** A form that was open while the same record changed on another device asks at *Save*: save mine (the other version goes to the conflict list) or take the other one. Routines, workouts, exercises, settings, food entries; the new forms of M3g from the start. The workout form is filled when *Edit* is tapped, not when the page opens. Text typed in the Log form survives a sync. Foods and recipes refuse to save today; the same two buttons there are a detail for the plan. Look also at what an open form does when the app updates itself
+- `y-2` With `y-1`: while records are skipped, "3 records need a newer app" with *Reload* stays, and the mark never says *synced*. A change that waits for the same reason says so
+- `y-3` With `y-1`: the server on the Pi starts only when its clock is right. Kuba installs the changed service file once
+- `y-4` After M3g part 1: once a week the app compares ids and time stamps with the server and repairs both sides. Also covers a restored server where "Send everything again" was not pressed
+- `y-5` Open conflicts go into the JSON backup, with version 5 (M3g commit 6)
+- `y-6` Old food entries for `d-5` and `d-6` are filled after a sync, as recipes are recomputed, not in the storage migration. A fill never counts as an edit and never makes a conflict
+- `y-7` First commit of M3e part 1: an old record is brought up to date before it is checked. One chain of steps for the database, a backup and sync; `schemaVersion` goes up when a shape changes; finished steps are never edited. Test: one made-up old database, updated in place, restored and received by sync, gives the same records
 
 ## M3d — Food log (D32, done 2026-12-22)
 
@@ -389,7 +402,7 @@ typed in as a routine or program and logged without writing the plan into a note
 
 **From the second strength review (decided by Kuba 2026-12-25, `research/repos/strength-2.md`):**
 
-M3e is built **in two parts**. *Part 1:* the storage step with the updated Hevy importer, programs, set rows, holds
+M3e is built **in two parts**. *Part 1:* first sync learns to read old records (`y-7`, 2026-12-25), then the storage step with the updated Hevy importer, programs, set rows, holds
 and the finish screen. *Part 2:* plate and warm-up calculators, existing loads, body map, exercise pages. The M3e plan
 sorts every line above into one of them and updates the spec (D29, §4). Until part 2, loads calculated in part 1
 (% of max, back-off, drops) are rounded with today's load step, to the easier side.
@@ -641,7 +654,7 @@ storage change → M3g part 2 and M3p → one storage step with `d-5` and `d-6` 
 - `d-3` Search field on the day view; *most frequent* next to *recent*, counted per meal; try search at the bottom on the iPhone. *L:* a barcode number typed or pasted into the search finds the food
 - `d-4` Day view: kcal and protein in each meal heading, a "+" on every meal, "back to today", a thin totals line while scrolling
 - `d-5` Day totals for sugars, saturated fat and salt (wanted by Kuba, 2026-12-23); storage change. Older entries are filled when their food was not edited since, the others stay "not known"; recipes with a gap show "at least" (decided 2026-12-23, `research/repos/food-data.md`)
-- `d-6` Entries show the serving used, "piece (150 g)"; new optional field. *L:* in one storage step with `d-5`. The entry keeps the serving's name and the size of one; the count comes from the amount. Half servings are possible (changes M3d Q37). Old entries are filled when the food is unchanged and exactly one serving fits
+- `d-6` Entries show the serving used, "piece (150 g)"; new optional field. *L:* in one storage step with `d-5`. The entry keeps the serving's name and the size of one; the count comes from the amount. Half servings are possible (changes M3d Q37). Old entries are filled when the food is unchanged and exactly one serving fits. The filling happens after a sync, not in the migration (`y-6`, Kuba, 2026-12-25)
 - `d-7` Tap a nutrient to see the day's foods sorted by how much they gave, unknown ones listed too. *L:* also for one meal, from the kcal in its heading (`d-4`)
 - `d-8` Amount screen: the day after this entry for energy and protein, the three values of d-5, favourite. Quick add shows the energy summed from the macros
 - `d-9` A food shows its barcode and the date its values were last checked. *L:* "check again" compares it with Open Food Facts, and Kuba accepts each changed value
@@ -748,7 +761,7 @@ The spec's list stays; the research adds detail and suggests this order.
 From the screens digest (2026-12-23), proposed:
 
 - `x-1` Analysis export: one tap for everything plus groups, one sentence on what is inside, no identity data
-- `x-2` (Kuba, 2026-12-25) "Delete all data". It must offer an export first and, with sync on, say clearly whether it empties this device or all of them
+- `x-2` (Kuba, 2026-12-25) "Delete all data". It must offer an export first and, with sync on, say clearly whether it empties this device or all of them. *Detail:* and how many changes are not sent yet
 - `w-1` Native app, if ever built: log a climb, grade and result with the Action button; one task per screen; height detection with the altimeter that can be hidden or corrected
 
 ## Evidence track (parallel, no app code)

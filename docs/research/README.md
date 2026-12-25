@@ -37,6 +37,7 @@ split into seven parts, then combined into the summaries below.
 | `repos/supplements-and-caffeine.md` | — | 2026-12-25: review 7 (missed reviews, part 1): Train Libre's supplements, SparkyFitness's caffeine curve and HalfLife, for M3g and M4 |
 | `repos/food-logging.md` | — | 2026-12-25: review 8 (part 2): food logging in wger, NutriTrace, macrotrackr, waistline and Energize, for the food follow-ups and 1.2 |
 | `repos/strength-2.md` | — | 2026-12-25: review 9 (part 3): Train Libre's progression, SparkyFitness's plates and double progression, LiftTrace's program weeks and importers, 34 ideas, and what M3e's storage step has to keep |
+| `repos/sync.md` | — | 2026-12-25: review 10 (part 4): sync in wger (PowerSync), LiftLog, FoodYou 4 and LiftTrace against D28; seven gaps in our own sync, all tested, 18 ideas, and what M3g, `d-5`/`d-6` and M3e need first |
 | `repo-merge.md` | — | 2026-12-24: the reviews merged: contradictions with the spec and roadmap, the list for the evidence run, dropped ideas, where the plan is too complicated. The kept ideas are in `feature-matrix.md` |
 | `screens/README.md` | — | 2026-12-23: digest of Kuba's screenshots, watch photos and data exports, 22 notes; summary, questions, and `screens/ideas.md` with the place of every idea |
 | `notes/kuba-notes.md` | — | 2026-12-23: Kuba's own notes on programs, training and diet: 100 claims with a verdict, the programs as structure, new studies (abstracts) |

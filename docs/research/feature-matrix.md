@@ -127,7 +127,8 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
   **S** [strength](repos/strength.md), **H** [sleep-and-import](repos/sleep-and-import.md),
   **E** [energy-and-body-clock](repos/energy-and-body-clock.md), **C** [climbing-grades](repos/climbing-grades.md),
   **K** [supplements-and-caffeine](repos/supplements-and-caffeine.md) and **L** [food-logging](repos/food-logging.md)
-  (parts 1 and 2 of the missed reviews, 2026-12-25), and **P** [strength-2](repos/strength-2.md) (part 3).
+  (parts 1 and 2 of the missed reviews, 2026-12-25), **P** [strength-2](repos/strength-2.md) (part 3)
+  and **Y** [sync](repos/sync.md) (part 4).
   The link to the source code is in the review.
 - **Verdict:** *adopt*, *adapt*, *own* (our idea, from the review) or *wait*. "**Decided**" = Kuba
   decided it in the review session. The rest is a proposal.
@@ -255,6 +256,18 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | Confirm a goal change after some days | **Dropped by Kuba 2026-12-24:** it counts at once | — | no | E12 |
 | Plateau rule | Wait | M6 | yes | B17 |
 | Targets on very hard days: look at it in the plan; never exercise as negative kcal in the food log | Wait, **decided** | M6, `n-13` | yes, if it changes a target | L28 |
+
+### Sync and storage steps
+
+| Idea | Verdict | Where | Study | Review |
+| --- | --- | --- | --- | --- |
+| A form asks at *Save* when the record changed on another device meanwhile | Own, **decided** 2026-12-25 | small fix before M3g commit 6, `y-1` | no | Y1 |
+| "Needs a newer app" stays visible while records are skipped | Adapt, **decided** 2026-12-25 | with `y-1`, `y-2` | no | Y2 |
+| The server waits for the right time after a start | Own, **decided** 2026-12-25 | with `y-1`, `y-3` | no | Y4 |
+| Weekly comparison of ids and time stamps with the server, repairing both ways | Adapt, **decided** 2026-12-25 | after M3g part 1, `y-4` | no | Y3 |
+| Open conflicts in the JSON backup | Own, **decided** 2026-12-25 | M3g commit 6, `y-5` | no | Y8 |
+| Old food entries filled after a sync, not in the migration | Adapt, **decided** 2026-12-25 | with `d-5` and `d-6`, `y-6` | no | Y5 |
+| Old records brought up to date before they are checked; one old database tested on three ways | Adapt, **decided** 2026-12-25 | first commit of M3e part 1, `y-7` | no | Y6, Y7, Y10 |
 
 ### Later, or only a habit
 
