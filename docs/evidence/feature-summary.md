@@ -52,11 +52,12 @@ used only to find studies and are cited in the registers.
 | Food log: recipes (M3d) | Nutrients per 100 g of the dish from the ingredients and the cooked weight (or the raw total); only the change in weight is counted, not cooking losses; a nutrient one ingredient lacks is not known; 1 g/ml is never assumed for a drink; a weighed raw total below the known ingredient weights is refused | unknown (convention) |
 | Food log: quality (M3d) | Quality by food source and by portion (weighed, serving, guess); a recipe is its weakest ingredient capped at `estimated`; a typed density has its own quality (weighed or estimate), which counts where values are converted with it; the day total is capped at `estimated` (`nutrition.md`, Conventions: food log) | unknown (convention) |
 | Food log: day rules `food-intake-v1` (M3d) | Complete unless marked incomplete; incomplete and current days have intake missing; the food total wins over a manual value; logged food adds no evidence or confidence | unknown (convention) |
-| Body measurements: how to (M3g) | WHO place for the waist, NHANES places for upper arm, thigh and calf, app conventions for forearm, chest and shoulders; two readings and their mean; morning, before eating and training | unknown (convention); low (effect of eating and training) |
+| Body measurements: how to (M3g) | WHO place for the waist, NHANES places for upper arm, thigh and calf, app conventions for forearm, flexed upper arm, chest and shoulders; two readings and their mean; morning, before eating and training | unknown (convention); low (effect of eating and training) |
 | Body measurements: tape error (M3g) | The error can be as large as a month's change; the difference between two readings shows only part of it; no change is called real or not real | low |
 | Body measurements: how often (M3g) | Waist weekly; limbs, chest and shoulders every 2 to 4 weeks | unknown (convention) |
 | Body measurements: "measure again?" (M3g) | Two readings more than 1.0 cm apart (waist, chest, shoulders) or 0.5 cm (limbs); never blocks saving. The waist limit is WHO's rule | unknown (convention) |
 | Generic drinks (M3g) | Typical % vol and kcal, `assumed`: Czech beer and cider from laboratory means, wine and spirits from USDA, Cuba Libre and gin and tonic from a cited recipe (`nutrition.md`, Conventions: generic drinks) | low; unknown (recipes, convention) |
+| Supplement log (M3g) | *Taken*, *skipped* and *not logged* are three states; a weighed or counted dose is `measured`, a scoop `estimated`; no efficacy claim, no streaks (`nutrition.md`, Conventions: supplement log) | unknown (convention) |
 | Alcohol from unexplained energy (M3g) | For imported alcoholic drinks: kcal the macros do not explain ÷ 7 kcal/g; `estimated` at most | unknown (convention) |
 | Vitamins and minerals: share with data (`d-11`) | Shown with the share of the day's kcal that has data; "not enough" below a limit still to be set | unknown (convention) |
 | Vitamins and minerals: linked food (`d-11`) | Values taken from a similar food linked by hand are `assumed` | unknown (convention) |
@@ -88,7 +89,7 @@ used only to find studies and are cited in the registers.
 
 | Feature | Rule | Level |
 | --- | --- | --- |
-| "Enough data?" (M3g) | Every limit in one object that gives the reason; numbers are set per metric | unknown (convention) |
+| "Enough data?" (M3g) | Every limit in one object that gives the reason. Set so far: first TDEE from 8 weigh-in records; change at a tape site from 2 measuring days; usual difference of two readings from 3 days (`nutrition.md`) | unknown (convention) |
 | Steps and distance (M3h) | Per hour the source with more, then the hours are added | unknown (convention) |
 | Silent inbox (M3p) | Alert after a number of hours, still to be set | unknown (convention) |
 

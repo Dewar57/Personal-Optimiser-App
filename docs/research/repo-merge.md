@@ -129,7 +129,8 @@ Not read, as decided: rows 5 to 12, and the heavier last warm-up set.
 
 ## Drop
 
-**Accepted by Kuba (2026-12-24).** Nothing here is built unless he asks for it.
+**Accepted by Kuba (2026-12-24).** Nothing here is built unless he asks for it. *Changed 2026-12-25:* S19, F15 and
+F18 came back, see *Second look at the dropped ideas* at the end.
 
 | What | Why | Review |
 | --- | --- | --- |
@@ -212,3 +213,31 @@ forrer-2024, and the food values in `repos/food-databases.md`.
 | Goal change counts only after some days (E12) | **No,** it counts at once, from its start date | M6 |
 | Session RPE scale | **1–10 stays** | M3e |
 | Next | Step 8 for M3g part 1: commits 3–11 with dated goals and the data state | M3g |
+
+## Second look at the dropped ideas
+
+2026-12-25. Kuba had accepted the list above in one click, and the 28 ideas dropped from his screenshots and
+app list (`screens/ideas.md`) had never been put to him. He went through them in groups.
+
+| Came back | Goes into |
+| --- | --- |
+| Rest time per set, partial reps, estimated routine duration, restoring a deleted workout, sticking-point tag, more muscle groups, warm-up mobility from the routine's muscles | M3e, `e-27` to `e-33` |
+| Load for a swapped exercise (S19), as a weight or a range, calibrated on his own logs | 1.1, `a-7` |
+| Choosing who sets the targets | M6, `n-12` |
+| BLS foods in the food search (F18), with translated names | Food follow-ups, `d-15` |
+| Reference values for vitamins and minerals (F15), from EFSA | After `d-11`, `d-16` |
+| "Delete all data" | `x-2` |
+| Recipe queue: only a note to look into it later | 1.2, `m-10` |
+
+**Correction:** F18 was dropped because "German names bury the own foods". BLS also has English names
+(`repos/food-data.md`), so that reason was wrong.
+
+**Confirmed as dropped:** the other ideas he was shown, among them scores, streaks, good/bad colours,
+OpenNutrition's numbers, calendar-based programs, body fat and BMI, own measurement types, supplement schedules
+and the blood-alcohol curve.
+
+**Not asked one by one:** technical points (night rules H11 and H12, sample data E33, stored copies B25, the
+delete-or-keep question F12, several sources inside one food N8, the button E38, invented preview numbers E35,
+confidence as a bar E34, the lux-only models' details E31 and E32); AUSNUT (F22) and sandbag's tables (C11);
+sandstone grades (C12) and OpenExerciseDB's muscles (S17), which he had already decided; naps as episodes, now
+covered by the parts of a night; and a file shared to the app, which iPhone web apps are not known to support.

@@ -37,10 +37,10 @@ says how far each one was read; unless stated, the abstract.
 | Food log: Atwater kcal check (M3d) | The editor warns when 4 × protein + 4 × carbohydrate + 9 × fat + 2 × fibre, plus 7 × alcohol when it is known (kcal per g, the factors of Reg. (EU) 1169/2011 Annex XIV; Q23), differs from the label kcal by more than 15 % of it and by more than 10 kcal per 100 g or ml (Q25). With protein, fat or carbohydrate not known, it warns only when the known ones exceed the label kcal by that much (Q24). Both limits are conventions; the warning never changes the label value | unknown (convention) | reg-1169-2011-annex-xiv |
 | Food log: quality of an entry and of a day (M3d) | Food quality by source (label `measured`; USDA FDC and NutriDatabáze `estimated`; own estimate, quick add and an unchecked Open Food Facts product `assumed`; a product ticked "checked against the label" `measured`; a recipe, computed from its ingredients, the weakest ingredient capped at `estimated`, never `measured`, Q13; a density has its own quality, which counts where values are converted with it, Q60). Entry quality is the lower of the food and the portion (`weighed` keeps it, `serving` caps at `estimated`, `guess` caps at `assumed`). The day total is capped at `estimated` (M2 Q3) | unknown (convention) | none (convention) |
 | Food log: day rules `food-intake-v1` (M3d) | A day with food entries counts as complete unless marked incomplete (Q3). An incomplete day and the current day (until it is over or marked complete, Q11) have intake missing, never a partial total. With both a manual value and food entries, the food total wins. Logged food stays an input (a `Reading`): it adds no evidence or confidence, and the TDEE keeps its own level (row *Adaptive TDEE estimate*) | unknown (convention) | none (convention); the TDEE row cites burrows-2019, seale-1997 for under-reported self-logged intake |
-| Body measurements: how to measure (M3g) | Waist halfway between the lowest rib and the top of the hip bone, standing relaxed, at the end of a normal breath out, tape level and snug but not pressing in; upper arm at its midpoint, hanging relaxed; thigh at its midpoint; calf at its widest. Two readings, their mean is shown. In the morning, before eating and before training. Forearm, chest and shoulders have no protocol that was read. Details per site: *Conventions: body measurements* | unknown (measuring protocol, convention); low (eating and training change the reading) | who-2011-waist, nhanes-anthropometry, agarwal-2009, freitas-2017, marchetti-2020 |
+| Body measurements: how to measure (M3g) | Waist halfway between the lowest rib and the top of the hip bone, standing relaxed, at the end of a normal breath out, tape level and snug but not pressing in; upper arm at its midpoint, hanging relaxed; thigh at its midpoint; calf at its widest. Two readings, their mean is shown. In the morning, before eating and before training. Forearm, flexed upper arm, chest and shoulders have no protocol that was read. Details per site: *Conventions: body measurements* | unknown (measuring protocol, convention); low (eating and training change the reading) | who-2011-waist, nhanes-anthropometry, agarwal-2009, freitas-2017, marchetti-2020 |
 | Body measurements: tape error (M3g) | A tape reading is off by an amount that can hide a month's change. Waist, same person measuring: 0.7 to 9.2 cm between studies. Men measuring their own legs on two days: a change had to exceed 2.1 to 7.4 cm, depending on the site, to be more than error. Two readings in a row agree better than readings on two days, so the difference the app shows is only part of the error. The app never calls a change real or not real | low (size of the error when a healthy adult self-measures) | verweij-2013, larsen-2025, gomezcabello-2012, carranza-leon-2016 |
 | Body measurements: how often (M3g) | Waist weekly; limbs, chest and shoulders every 2 to 4 weeks. No study that was read tests a frequency. Weekly waist gives more points for the chart; one week's change is not expected to stand out from the error | unknown (convention) | none for the frequency; verweij-2013, larsen-2025, cureton-1988 for the reasoning |
-| Body measurements: "measure again?" (M3g) | Shown when two readings differ by more than 1.0 cm (waist, chest, shoulders) or more than 0.5 cm (upper arm, forearm, thigh, calf). Never blocks saving. The 1 cm for the waist is the WHO expert consultation's rule; the other sites are app choices | unknown (convention) | who-2011-waist (waist only) |
+| Body measurements: "measure again?" (M3g) | Shown when two readings differ by more than 1.0 cm (waist, chest, shoulders) or more than 0.5 cm (upper arm relaxed or flexed, forearm, thigh, calf). Never blocks saving. The 1 cm for the waist is the WHO expert consultation's rule; the other sites are app choices | unknown (convention) | who-2011-waist (waist only) |
 | Generic drinks (M3g) | Typical % vol and kcal per 100 ml of beer 10° and 12°, wine, spirits, cider and mixed drinks, all `assumed`; a label value replaces them. Values and sources: *Conventions: generic drinks* | low (how close a typical value is to the drink in the glass); unknown (mixed-drink recipes, convention) | olsovska-2019, eu-2008-ceske-pivo, usda-fdc-drinks, iba-cuba-libre |
 
 ## Conventions: legacy energy constants
@@ -57,6 +57,7 @@ kept unchanged for golden parity. Values are in
 | `baselineCals` (starting intake before data) | 2500 kcal | Trenda convention. |
 | `alpha` (trend-weight smoothing) | 0.1 | Trenda convention. |
 | Outlier threshold and its smoothing | 1.5 % of trend weight, with alpha 0.02 | Trenda convention (the 0.02 is hard-coded in Trenda). |
+| First TDEE value | 8 weigh-in records | Follows from the lookback in the next row: the 8th record is the first with one 7 records before it. One of the "enough data?" limits (M3g plan §4.6). |
 | TDEE lookback | 7 records (not days) | Trenda convention. The TDEE-estimate row above covers the method's evidence. |
 | Moderate TDEE confidence from 28 records | 28 records | App rule: an internal check on synthetic golden scenarios, not on real people. It sets confidence only, never evidence. |
 
@@ -111,6 +112,7 @@ not a finding.
 | --- | --- | --- |
 | Waist | Halfway between the lowest rib and the top of the hip bone; feet together, arms at the sides, belly relaxed; end of a normal breath out; tape level | WHO protocol (who-2011-waist). NHANES measures at the top of the hip bone instead (nhanes-anthropometry). Different places give different values (agarwal-2009), so the place must stay the same. **Where the old `waistCm` values were measured is not known** (plan §11 Q10), so the chart marks where the method changed. |
 | Upper arm | Halfway between the bony tip of the shoulder and the tip of the elbow; arm hanging, not flexed | NHANES protocol (right arm there). |
+| Upper arm, flexed | The thickest place, elbow bent, muscle tensed as hard as possible; the same position every time | App convention: no protocol was read. Added by Kuba on 2026-12-25. |
 | Thigh | Halfway between the groin crease and the top of the kneecap; weight on the other leg, knee slightly bent | NHANES protocol, 2005 manual. |
 | Calf | The widest place; NHANES measures it sitting | NHANES protocol, 2005 manual. |
 | Forearm | The widest place below the elbow, arm relaxed | App convention: no protocol was read. |
@@ -122,6 +124,8 @@ not a finding.
 | Frequency | waist 7 days; limbs, chest and shoulders 14 to 28 days | App convention. Reasoning, not a finding: untrained people gained 7.9 % in upper-arm circumference in 16 weeks (cureton-1988), which on a 33 cm arm is about 0.7 cm in 4 weeks, less than the error in larsen-2025. A trained person's change is expected to be smaller. |
 | "Measure again?", waist, chest, shoulders | difference above 1.0 cm | For the waist, WHO's rule (within 1 cm: take the mean; above: measure both again). Used for chest and shoulders by analogy. |
 | "Measure again?", limbs | difference above 0.5 cm | App convention (plan §11 Q11, Kuba 2026-12-22): about the same share of a 35 to 60 cm limb as 1 cm is of a 90 cm waist. The ISAK manual was not available, so no rule of it is cited. |
+| Usual difference between two readings, per site | shown from the 3rd day with two readings | App convention (M3g plan §4.6): one of the "enough data?" limits. An average of one or two differences says little; 3 is the smallest number that is more than a pair, not a finding. |
+| Change since the first reading | from the 2nd measuring day | Arithmetic, not a finding. |
 
 How often the question appears (own calculation, normally distributed errors):
 with a technical error of 0.5 cm, two readings differ by more than 1.0 cm in
@@ -164,8 +168,24 @@ Nothing here comes from NutriDatabáze.
   Kuba's own bottle.
 - **Fat** is 0 g in the USDA wine and spirit entries and "negligible" in beer
   (olsovska-2019); fibre, saturated fat, sugars and salt are left not known.
-- Check: the Atwater sum of every row is within 5 % of its kcal, so none
-  triggers the label check.
+- **Servings** (M3g plan §4.2): beer and cider 0.3 and 0.5 l, wine 0.2 l,
+  spirits 0.04 l. Usual glass sizes, an app convention without a source. Cuba
+  Libre 0.18 l and gin and tonic 0.22 l are the volumes of the recipes above,
+  rounded, without ice.
+- Check (again on 2026-12-24): the Atwater sum of every row is within 6 % of its
+  rounded kcal (beer 10° 5.3 %, or 4 % of the unrounded 34.4 kcal; all others
+  under 5 %), so none triggers the label check.
+
+## Conventions: supplement log (M3g)
+
+Plan: `docs/plans/2026-12-22-m3g.md` (§2, §4.3). App rules, not findings, level
+`unknown` (`README.md`).
+
+| Rule | Value | Status |
+| --- | --- | --- |
+| Quality of a dose | weighed or counted `measured`; a scoop `estimated` | App convention, like the portion rule of the food log. It is about the amount, not about what the product really contains |
+| Caffeine of a dose | caffeine per unit from the label × dose, with the quality of the dose; empty = not known | App convention; a label value counts as `measured`, as in the food log |
+| Three states | *taken* and *skipped* are entries; *not logged* is no entry and is never counted as skipped or missed | App convention (rule 3; Kuba 2026-12-23) |
 
 ## Sources
 

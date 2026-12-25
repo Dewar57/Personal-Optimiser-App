@@ -238,4 +238,4 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | FreeReps app as the sender, if the spike fails | Reserve | no | H21 |
 
 The dropped ideas are listed with their reasons in [`repo-merge.md`](repo-merge.md).
-Kuba accepted that list on 2026-12-24.
+Kuba accepted that list on 2026-12-24 and brought some of it back on 2026-12-25 (*Second look at the dropped ideas* there).
