@@ -71,8 +71,9 @@ commits of its §10, PRs #45 to #73; demo note
 - Logged totals feed the TDEE (`food-intake-v1`).
 - The tap budget (3 to 5 taps per task) is tested, and two of its tasks also in
   the production build, offline.
-- Still open: the demo note's checks on the iPhone. The scanner has not been
-  tried with a real camera or package.
+- Checked on Kuba's iPhone on 2026-12-25, with a real camera and packages; the
+  problems found are fixed. Still open: trying the fixes there (F1 to F8 in the
+  demo note).
 
 Next (order set by Kuba, 2026-12-23): the search of similar open-source
 projects (done), then an evidence run on the ideas that matter (done
@@ -82,8 +83,8 @@ then the kept ideas go into the milestone plans (step 8 of
 building.
 
 The first milestone built after that is M3g, the log refit (D33, below), by
-its plan `docs/plans/2026-12-22-m3g.md`, in two parts. **Now:** Kuba's iPhone
-checks of M3d; what they find is fixed first (Kuba, 2026-12-24). **Then** part 1,
+its plan `docs/plans/2026-12-22-m3g.md`, in two parts. The iPhone
+checks of M3d and their fixes are done (2026-12-25). **Now:** part 1,
 from commit 3 on; its register rows (commit 2) are done; the sync fixes `y-1` to `y-3` come before commit 6. After it the faster food
 logging (`d-2`, then the small steps `d-17` to `d-20`), then part 2 (the inbox), then M3p. The Shortcuts spike
 (plan §6) can run at any time before part 2.
