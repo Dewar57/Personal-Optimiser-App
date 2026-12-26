@@ -11,19 +11,20 @@ with barcodes (M0 to M3d). Checked on the iPhone on 2026-12-25. More in [done](r
 **Settled 2026-12-26:** the design of the whole app (`plans/2026-12-25-ui-design.md`, spec D37). The main idea stays; details may
 change while it is built.
 
-**Now:** the data commits of M3g part 1 are finished, and design step 1 is being built (`plans/2026-12-26-design-step-1.md`, 10 commits). Commits 1 and 2
+**Now:** the data commits of M3g part 1 are finished, and design step 1 is being built (`plans/2026-12-26-design-step-1.md`, 10 commits). Commits 1 to 3
 are done: every colour has a name, for white, beige, grey, black and red (the app follows the phone; choosing comes with commit 8), and Settings and
-Data are one list with pages, with the goal on its own page behind *Energy → Goal*. Commit 3 comes next: the tab bar and the header. New: the 1RM estimate on the leg press
+Data are one list with pages, with the goal on its own page behind *Body → Goal*, and the app has a tab bar at the
+bottom (Today, Food, Train, Body), a line with the sync state under the title, and icons. Commit 4 comes next: one shared day and the week strip. New: the 1RM estimate on the leg press
 has evidence `low` above 5 reps to failure and says why (`e1rm-v7`, decision 53); the numbers are unchanged. Also new: in a cut, the
 protein target and its note on the goal page say "aim for the upper part of the range" (`nutrition-targets-v7`). Also new: a goal has a
-start date (*Energy → Goal*, *Valid from*), so past days keep the goal they had, and the list of goals leaves out those too fast for your
+start date (*Body → Goal*, *Valid from*), so past days keep the goal they had, and the list of goals leaves out those too fast for your
 weight (decision 16). Measurements and supplements have their storage (Dexie v13, JSON
 backup version 5), still without a screen.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
 1. If the app still has the tab *Data* and shows a version from before 26.12.2026 there: first a JSON backup (Data).
-2. Open the app with internet, close it, and open it again. *Energy → Goal* must now show *Valid from*.
+2. Open the app with internet, close it, and open it again. *Body → Goal* must now show *Valid from*.
 3. Settings → Sync → *Sync now*, with Tailscale on.
 
 When all of them show *Valid from*, you may change the goal. A device with an older version ignores the new goals, and a goal changed there
@@ -35,7 +36,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 8 | Design step 1: tab bar, Today, cards, themes, icon; 10 commits, one session each. **Next: commit 3**, tab bar, header with the sync line, icons, new addresses, safe areas, tabs from memory | `plans/2026-12-26-design-step-1.md` §9 | medium; commits 5 and 6 high |
+| 8 | Design step 1: tab bar, Today, cards, themes, icon; 10 commits, one session each. **Next: commit 4**, shared day, header date, week strip with pyramids on Today and Food | `plans/2026-12-26-design-step-1.md` §9 | medium; commits 5 and 6 high |
 | 9 | The rest of M3g part 1, in the new look: 5, 7 to 11a, 16 | `plans/2026-12-22-m3g.md` | from the plan |
 
 **Kuba, once, soon:** install the changed service file on the Pi (`y-3`, `server/README.md` part 4).

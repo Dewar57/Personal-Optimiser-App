@@ -535,7 +535,7 @@ and password from the password manager → **Sign in**. If the browser asks
 to allow access to devices on the local network, allow it for this drill.
 
 **4. Check the data appears:** Settings → Backup shows the number of day logs,
-the Log screen shows recent days, Train → History the workouts. Compare a
+Body shows the weight of the last weeks, Train → History the workouts. Compare a
 few with the iPhone: the same days and workouts, up to last night's
 backup.
 

@@ -38,7 +38,7 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 /** Opens the app at a fixed time, and waits until it has made its database. */
 async function openApp(page: Page) {
   await page.clock.setFixedTime(NOW);
-  await page.goto('/#/log');
+  await page.goto('/#/today');
   await expect(page.getByLabel(/Weight/)).toBeVisible();
 }
 
@@ -119,9 +119,9 @@ async function restore(page: Page, file: Parameters<ReturnType<Page['locator']>[
 
 /** The day, the goal, the workout and the food entry, each on its own screen. */
 async function expectOnScreens(page: Page, shown: { weight: string; goalKcal: string; load: string; food: RegExp }) {
-  await page.goto('/#/log');
+  await page.goto('/#/today');
   await expect(page.getByLabel(/Weight/)).toHaveValue(shown.weight);
-  await page.goto('/#/energy/goal');
+  await page.goto('/#/body/goal');
   await expect(page.getByLabel(/^Daily target/)).toHaveValue(shown.goalKcal);
   await page.goto('/#/train/history');
   await page.getByRole('link', { name: '20.12.2026' }).click();
@@ -167,7 +167,7 @@ test('a JSON backup brings everything back into an empty browser', async ({ page
     await button(page, 'Mark complete').click();
     await expect(button(page, 'Not complete yet')).toBeVisible();
 
-    await page.goto('/#/energy/goal');
+    await page.goto('/#/body/goal');
     await page.getByLabel(/^Daily target/).selectOption('-275');
     await button(page, 'Save goal').click();
     await expect(page.getByText('Goal saved, valid from 20.12.2026.')).toBeVisible();

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { navigate, navigateReplacing, useHashSubPath } from '../../app/useHashRoute.ts';
 import { buildFoodDayView } from '../../adapters/food/day-view.ts';
 import { useDayLogs, useEnergyGoals, useEnergySettings, useFoodLog, useFoodSettings, useWorkoutDates } from '../../hooks/useStore.ts';
+import { isRemembered } from '../../hooks/useLiveQuery.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { createFoodDayRepo } from '../../storage/repos/foodDayRepo.ts';
 import { seedStarterFoods } from '../../storage/seed/foods.ts';
@@ -60,7 +61,8 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
   const energySettings = useEnergySettings(db);
   const goals = useEnergyGoals(db);
 
-  if ([logs, food, workoutDates, foodSettings, energySettings, goals].some((r) => r.status === 'error')) {
+  const all = [logs, food, workoutDates, foodSettings, energySettings, goals];
+  if (all.some((r) => r.status === 'error')) {
     return <p role="alert">Could not read the database.</p>;
   }
   if (
@@ -69,7 +71,9 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
     workoutDates.status !== 'ready' ||
     foodSettings.status !== 'ready' ||
     energySettings.status !== 'ready' ||
-    goals.status !== 'ready'
+    goals.status !== 'ready' ||
+    // The forms of the sub-pages copy their record once.
+    (view !== '' && isRemembered(all))
   ) {
     return <p>Loading…</p>;
   }
@@ -90,7 +94,6 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
   if (view === 'add') {
     return (
       <section className="food">
-        <h2>Food</h2>
         <AddFood
           db={db}
           entries={food.value.entries}
@@ -108,7 +111,6 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
     const mealPath = meal === null ? '' : `/${meal}`;
     return (
       <section className="food">
-        <h2>Food</h2>
         <Suspense fallback={<p>Loading…</p>}>
           <ScanFood
             db={db}
@@ -126,7 +128,6 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
   if (view === 'quick') {
     return (
       <section className="food">
-        <h2>Food</h2>
         <NewQuickAdd
           db={db}
           settings={shared.settings}
@@ -143,7 +144,6 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
   if (view === 'copy') {
     return (
       <section className="food">
-        <h2>Food</h2>
         <CopyEntries key={date} date={date} today={today} timeZone={timeZone} newId={newId} {...shared} />
       </section>
     );
@@ -151,7 +151,6 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
   if (view === 'amount' && id !== undefined) {
     return (
       <section className="food">
-        <h2>Food</h2>
         <NewFoodEntry
           key={id}
           foodId={id}
@@ -168,7 +167,6 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
   if (view === 'entry' && id !== undefined) {
     return (
       <section className="food">
-        <h2>Food</h2>
         <EditFoodEntry key={id} entryId={id} {...shared} />
       </section>
     );
@@ -176,7 +174,6 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
   if (view === 'library') {
     return (
       <section className="food">
-        <h2>Food</h2>
         <FoodLibrary db={db} entries={food.value.entries} today={today} query={libraryQuery} onQuery={setLibraryQuery} />
       </section>
     );
@@ -196,7 +193,6 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
     const href = `#/food/recipe/${id}`;
     return (
       <section className="food">
-        <h2>Food</h2>
         {mealId === 'food' ? (
           // A new food for this recipe, with the typed name, which can hold a "/".
           <NewFood
@@ -241,7 +237,6 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
     const caller = id === 'new' ? null : callerOfEditor(id, mealId, rest[0], mealFrom(rest[0]));
     return (
       <section className="food">
-        <h2>Food</h2>
         {id === 'new' ? (
           <NewFood
             db={db}
@@ -286,7 +281,6 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
 
   return (
     <section className="food">
-      <h2>Food</h2>
       <p>
         <DateSwitcher
           date={date}

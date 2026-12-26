@@ -84,7 +84,7 @@ export function FoodTotals({ view }: { view: FoodDayView }) {
         {targets !== null &&
           (isToday ? (
             <>
-              The basis of each target is on the <a href="#/energy">Energy tab</a>.
+              The basis of each target is on the <a href="#/body">Body tab</a>.
             </>
           ) : (
             `Targets are for ${dayText(date)}, from what was logged up to then and the goal of that day.`

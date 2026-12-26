@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSync } from '../../app/sync.ts';
-import { SyncMark } from '../../app/SyncMark.tsx';
+import { SyncLine } from '../../app/SyncLine.tsx';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { recordId } from '../../storage/sync/api.ts';
@@ -35,10 +35,7 @@ async function setup(reload?: () => Promise<void>) {
   const user = userEvent.setup();
   render(
     <>
-      <p>
-        Data
-        <SyncMark db={db} scheduler={scheduler} />
-      </p>
+      <SyncLine db={db} scheduler={scheduler} />
       <SyncSection db={db} scheduler={scheduler} fetchFn={pb.fetch} {...(reload && { reload })} />
     </>,
   );
@@ -56,25 +53,37 @@ async function signInAs(user: ReturnType<typeof userEvent.setup>, password: stri
 }
 
 describe('SyncSection', () => {
-  it('signs in, runs the first sync and shows the state; the tab mark follows', async () => {
+  it('signs in, runs the first sync and shows the state; the sync line follows', async () => {
     const { db, pb, user } = await setup();
-    expect(screen.queryByText(/synced|pending/)).toBeNull();
+    expect(screen.queryByText(/^synced|waiting$/)).toBeNull();
     await signInAs(user, 'correct horse');
     expect(await screen.findByText('Synced: received 0 changes, sent 2 changes.')).toBeTruthy();
     expect(screen.getByText('Signed in as kuba@example.com to https://pi.example.ts.net.')).toBeTruthy();
     expect(screen.getByText('Changes waiting to be sent: 0')).toBeTruthy();
     expect(screen.getByText('Conflicts to look at: 0')).toBeTruthy();
     expect(await screen.findByText(/Last sync: \d\d\.\d\d\.\d{4} \d\d:\d\d/)).toBeTruthy();
-    expect(await screen.findByText('· synced')).toBeTruthy();
+    expect(await screen.findByText('synced just now')).toBeTruthy();
     expect(pb.log).toContain('POST /api/batch');
     // The password is not kept anywhere.
     expect(JSON.stringify(await db.syncState.toArray())).not.toContain('correct horse');
 
     await createDayLogRepo(db).put(day('2026-12-20'));
-    expect(await screen.findByText('· 1 pending')).toBeTruthy();
+    expect(await screen.findByText('1 change waiting')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Sync now' }));
     expect(await screen.findByText('Synced: received 0 changes, sent 1 change.')).toBeTruthy();
-    expect(await screen.findByText('· synced')).toBeTruthy();
+    expect(await screen.findByText('synced just now')).toBeTruthy();
+  });
+
+  it('a tap on the sync line syncs', async () => {
+    const { db, pb, user } = await setup();
+    await signInAs(user, 'correct horse');
+    await screen.findByText(/^Synced:/);
+    await createDayLogRepo(db).put(day('2026-12-20'));
+    await user.click(await screen.findByRole('button', { name: '1 change waiting' }));
+    expect(await screen.findByRole('button', { name: 'synced just now' })).toBeTruthy();
+    await waitFor(() => {
+      expect(pb.backup()).toHaveLength(3);
+    });
   });
 
   it('after a server restore, "Send everything again" puts the records back', async () => {
@@ -98,7 +107,7 @@ describe('SyncSection', () => {
     pb.putRow({ ...newer, id: 'a'.repeat(15), tbl: 'climbs', key: 'c1', data: { id: 'c1' } });
     await signInAs(user, 'correct horse');
     expect(await screen.findByText('Synced only in part: received 0 changes, sent 2 changes. 1 record needs a newer app.')).toBeTruthy();
-    expect(await screen.findByText('· needs an update')).toBeTruthy();
+    expect(await screen.findByText('needs an update')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toContain('1 record needs a newer app.');
     expect(screen.queryByText(/for the same reason/)).toBeNull();
 
@@ -110,7 +119,7 @@ describe('SyncSection', () => {
       await user.click(screen.getByRole('button', { name: 'Sync now' }));
       expect(await screen.findByText(/^Synced only in part: .* 2 records need a newer app\.$/)).toBeTruthy();
     }
-    expect(screen.queryByText('· synced')).toBeNull();
+    expect(screen.queryByText('synced just now')).toBeNull();
     expect(screen.getByRole('alert').textContent).toContain('2 records need a newer app.');
     expect(screen.getByText('1 change made here waits for the same reason.')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Reload' }));
@@ -132,7 +141,7 @@ describe('SyncSection', () => {
     pb.online = false;
     await user.click(screen.getByRole('button', { name: 'Sync now' }));
     expect(await screen.findByText(`Last error: ${OFFLINE_TEXT}`)).toBeTruthy();
-    expect(await screen.findByText('· offline')).toBeTruthy();
+    expect(await screen.findByText('server not reached')).toBeTruthy();
   });
 
   it('an expired sign-in asks for the password again, with the address and email kept', async () => {
@@ -144,7 +153,7 @@ describe('SyncSection', () => {
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', SIGN_IN_AGAIN_TEXT);
     expect(screen.getByLabelText<HTMLInputElement>('Server address').value).toBe('https://pi.example.ts.net');
     expect(screen.getByLabelText<HTMLInputElement>('Email').value).toBe('kuba@example.com');
-    expect(await screen.findByText('· sign in again')).toBeTruthy();
+    expect((await screen.findByRole('link', { name: 'sign in again' })).getAttribute('href')).toBe('#/settings/sync');
     await user.type(screen.getByLabelText('Password'), 'correct horse');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText(/Synced:/)).toBeTruthy();

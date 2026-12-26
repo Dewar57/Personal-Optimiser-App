@@ -1,4 +1,4 @@
-// What the tab bar's sync mark and the page Settings → Sync show
+// What the sync line under a title, the row Sync in Settings and its page show
 // (M3s plan §5): synced / pending / offline / error / needs an update, from the
 // stored sync state, the outbox and whether a sync is running.
 import type { OutboxItem, SyncState } from '../schema/sync.ts';
@@ -11,8 +11,6 @@ export type SyncMarkKind = 'off' | 'syncing' | 'synced' | 'pending' | 'offline' 
 
 export interface SyncView {
   kind: SyncMarkKind;
-  /** Short text for the tab bar; '' when sync is off. */
-  mark: string;
   /** The server and account last signed in to, if any. */
   serverUrl: string | null;
   email: string | null;
@@ -26,6 +24,8 @@ export interface SyncView {
   /** Waiting changes of such records: the server keeps its version, so they wait for the update too. */
   pendingUnread: number;
   lastSyncAt: number | null;
+  /** "2 min ago": when the last successful sync was, if there was one. */
+  lastSyncAgo: string | null;
   /** Whole days since the last successful sync, if there was one. */
   daysSinceSync: number | null;
   /** Signed in, and the last successful sync is more than 7 days old. */
@@ -40,6 +40,15 @@ export interface SyncViewInput {
   openConflicts: number;
   running: boolean;
   nowMs: number;
+}
+
+/** "just now", "2 min ago", "3 h ago", "2 days ago". A clock that was set back gives "just now". */
+export function agoText(thenMs: number, nowMs: number): string {
+  const minutes = Math.floor((nowMs - thenMs) / 60_000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${String(minutes)} min ago`;
+  const hours = Math.floor(minutes / 60);
+  return hours < 24 ? `${String(hours)} h ago` : `${plural(Math.floor(hours / 24), 'day')} ago`;
 }
 
 export function syncView({ state, outbox, openConflicts, running, nowMs }: SyncViewInput): SyncView {
@@ -63,18 +72,8 @@ export function syncView({ state, outbox, openConflicts, running, nowMs }: SyncV
   else if (pending > 0) kind = 'pending';
   else kind = 'synced';
 
-  const mark: Record<SyncMarkKind, string> = {
-    off: '',
-    syncing: 'syncing…',
-    synced: 'synced',
-    pending: `${String(pending)} pending`,
-    offline: 'offline',
-    error: signInAgain ? 'sign in again' : 'sync error',
-    outdated: 'needs an update',
-  };
   return {
     kind,
-    mark: mark[kind],
     serverUrl: state?.serverUrl ?? null,
     email: state?.email ?? null,
     signedIn,
@@ -84,6 +83,7 @@ export function syncView({ state, outbox, openConflicts, running, nowMs }: SyncV
     unread,
     pendingUnread,
     lastSyncAt,
+    lastSyncAgo: lastSyncAt === null ? null : agoText(lastSyncAt, nowMs),
     daysSinceSync,
     stale: signedIn && daysSinceSync !== null && daysSinceSync > STALE_AFTER_DAYS,
     error,
@@ -92,10 +92,51 @@ export function syncView({ state, outbox, openConflicts, running, nowMs }: SyncV
 
 const plural = (n: number, word: string) => `${String(n)} ${word}${n === 1 ? '' : 's'}`;
 
-/** The value of the row Sync in Settings. Conflicts wait for the owner, so they show once nothing keeps sync from working. */
-export function syncRowText({ kind, mark, openConflicts }: SyncView): string {
-  if (openConflicts > 0 && (kind === 'off' || kind === 'synced')) return plural(openConflicts, 'conflict');
-  return kind === 'off' ? 'off' : mark;
+/** An error in a few words; Settings → Sync has all of it. */
+function shortReason(error: string | null): string {
+  const http = /HTTP \d+/.exec(error ?? '')?.[0];
+  if (http !== undefined) return `sync failed: ${http}`;
+  const first = (error ?? '').split('. ')[0] ?? '';
+  return `sync failed: ${first.length > 48 ? `${first.slice(0, 47)}…` : first}`;
+}
+
+export interface SyncLine {
+  text: string;
+  /** What a tap does: a sync, nothing while one runs, or it opens Settings → Sync, where only the owner can go on. */
+  tap: 'sync' | 'none' | 'open';
+}
+
+/** The line under the title of a tab (`g-10`); null when sync is off. Conflicts show once nothing keeps sync from working. */
+export function syncLine(view: SyncView): SyncLine | null {
+  const { kind, pending, openConflicts, lastSyncAgo } = view;
+  const waiting = `${plural(pending, 'change')} waiting`;
+  const withWaiting = (reason: string) => (pending > 0 ? `${reason} · ${waiting}` : reason);
+  switch (kind) {
+    case 'off':
+      return null;
+    case 'syncing':
+      return { text: 'syncing…', tap: 'none' };
+    case 'offline':
+      return { text: withWaiting('server not reached'), tap: 'sync' };
+    case 'error':
+      if (view.signInAgain) return { text: 'sign in again', tap: 'open' };
+      return { text: withWaiting(shortReason(view.error)), tap: 'sync' };
+    case 'outdated':
+      return { text: 'needs an update', tap: 'open' };
+    case 'pending':
+      return { text: waiting, tap: 'sync' };
+    case 'synced':
+      if (openConflicts > 0) return { text: plural(openConflicts, 'conflict'), tap: 'open' };
+      return { text: lastSyncAgo === null ? 'not synced yet' : `synced ${lastSyncAgo}`, tap: 'sync' };
+  }
+}
+
+/** The value of the row Sync in Settings: the same words, and only the time when all is well. */
+export function syncRowText(view: SyncView): string {
+  const { kind, openConflicts, lastSyncAgo } = view;
+  if (kind === 'off') return openConflicts > 0 ? plural(openConflicts, 'conflict') : 'off';
+  if (kind === 'synced' && openConflicts === 0 && lastSyncAgo !== null) return lastSyncAgo;
+  return syncLine(view)?.text ?? '';
 }
 
 /** "3 records need a newer app". */

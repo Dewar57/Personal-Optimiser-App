@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { Icon, type IconName } from './icons.tsx';
 
 interface CardProps {
   title?: ReactNode;
@@ -34,9 +35,14 @@ export function RowList({ children }: { children: ReactNode }) {
 }
 
 /** One line of a list with its present value. With `href` the whole row leads there and ends in ›. */
-export function Row({ title, value, href }: { title: string; value?: ReactNode; href?: string }) {
+export function Row({ title, icon, value, href }: { title: string; icon?: IconName; value?: ReactNode; href?: string }) {
   const content = (
     <>
+      {icon && (
+        <span className="icon-tile">
+          <Icon name={icon} size={20} />
+        </span>
+      )}
       <span>{title}</span> <span className="row-value">{value}</span>
     </>
   );
@@ -47,9 +53,7 @@ export function Row({ title, value, href }: { title: string; value?: ReactNode; 
       ) : (
         <a className="row" href={href}>
           {content}
-          <span className="chevron" aria-hidden="true">
-            ›
-          </span>
+          <Icon name="chevron" size={20} />
         </a>
       )}
     </li>
