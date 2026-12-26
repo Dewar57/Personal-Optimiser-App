@@ -1,9 +1,12 @@
 import { Dexie, type EntityTable, type Table } from 'dexie';
 import { SCHEMA_STEPS, type SchemaStep } from './migrations.ts';
+import type { BodyMeasurement } from './schema/body.ts';
 import type { DayLog } from './schema/dayLog.ts';
+import type { EnergyGoal } from './schema/energyGoal.ts';
 import type { Food, FoodDay, FoodEntry } from './schema/food.ts';
 import type { AnySettings } from './schema/settings.ts';
 import type { Exercise, Routine, Workout, WorkoutDraft } from './schema/strength.ts';
+import type { Supplement, SupplementEntry } from './schema/supplement.ts';
 import type { OutboxItem, SyncConflict, SyncedTable, SyncMeta, SyncState } from './schema/sync.ts';
 import { createCaptureMiddleware, type CaptureOptions } from './sync/capture.ts';
 
@@ -23,6 +26,10 @@ export class PoeDb extends Dexie {
   declare readonly foods: EntityTable<Food, 'id'>;
   declare readonly foodEntries: EntityTable<FoodEntry, 'id'>;
   declare readonly foodDays: EntityTable<FoodDay, 'date'>;
+  declare readonly energyGoals: EntityTable<EnergyGoal, 'date'>;
+  declare readonly bodyMeasurements: EntityTable<BodyMeasurement, 'date'>;
+  declare readonly supplements: EntityTable<Supplement, 'id'>;
+  declare readonly supplementEntries: EntityTable<SupplementEntry, 'id'>;
   declare readonly syncMeta: Table<SyncMeta, SyncKey>;
   declare readonly outbox: Table<OutboxItem, SyncKey>;
   declare readonly syncConflicts: EntityTable<SyncConflict, 'id'>;

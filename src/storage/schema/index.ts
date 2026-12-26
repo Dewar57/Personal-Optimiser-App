@@ -1,4 +1,6 @@
+export { BODY_MEASUREMENT_SCHEMA_VERSION, BodyMeasurementSchema, type BodyMeasurement } from './body.ts';
 export { DAY_LOG_SCHEMA_VERSION, DayLogSchema, DayLogV1Schema, LegacyStrengthSchema, IntakeKcalSchema, WaistCmSchema, WeightKgSchema, type DayLog, type DayLogV1 } from './dayLog.ts';
+export { ENERGY_GOAL_SCHEMA_VERSION, EnergyGoalSchema, type EnergyGoal } from './energyGoal.ts';
 export {
   AmountUnitSchema,
   BarcodeSchema,
@@ -69,6 +71,17 @@ export {
   type WorkoutDraft,
   type WorkoutEntry,
 } from './strength.ts';
+export {
+  dailyEntryId,
+  DOSE_UNITS,
+  INGREDIENT_UNITS,
+  SUPPLEMENT_ENTRY_SCHEMA_VERSION,
+  SUPPLEMENT_SCHEMA_VERSION,
+  SupplementEntrySchema,
+  SupplementSchema,
+  type Supplement,
+  type SupplementEntry,
+} from './supplement.ts';
 export {
   CONFLICT_REASONS,
   OutboxItemSchema,

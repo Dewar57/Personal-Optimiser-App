@@ -5,6 +5,7 @@
 // as the server, and the losing versions are in the conflict lists.
 import { describe, expect, it } from 'vitest';
 import { fdcOats, incompleteDay, labelMilk, milkEntry, porridge, quickAdd } from '../../test/foodFixtures.ts';
+import { focusPill, focusSkipped, focusTaken, maintain, tapeDay } from '../../test/logRefitFixtures.ts';
 import { ndbFood } from '../../test/nutriDatabazeFixture.ts';
 import { FakePocketBase } from '../../test/fakePocketBase.ts';
 import { PoeDb } from '../db.ts';
@@ -671,6 +672,40 @@ const SCENARIOS: Scenario[] = [
         ['ndb-902', 'ndb', 150],
       ]);
       expect(conflicts.map((c) => [c.key, (sides(c).lost as Food).nutrients.kcal])).toEqual([['ndb-901', 150]]);
+    },
+  },
+  {
+    name: 'goals changed on both devices for one day, measurements and supplements on one',
+    edits: async ({ a, b }) => {
+      at(a, 1 * MINUTE);
+      await a.db.energyGoals.put(maintain);
+      await a.db.bodyMeasurements.put(tapeDay);
+      at(b, 2 * MINUTE);
+      await b.db.energyGoals.put({ ...maintain, goalOffsetKcal: 250 });
+      await b.db.supplements.put(focusPill);
+      await b.db.supplementEntries.put(focusSkipped);
+    },
+    check: async ({ a }, conflicts) => {
+      expect((await a.db.energyGoals.toArray()).map((goal) => goal.goalOffsetKcal)).toEqual([250]);
+      expect(conflicts.map((c) => [c.table, sides(c).lost])).toEqual([['energyGoals', maintain]]);
+      expect(await a.db.bodyMeasurements.toArray()).toEqual([tapeDay]);
+      expect(await a.db.supplementEntries.toArray()).toEqual([focusSkipped]);
+    },
+  },
+  {
+    name: 'a supplement deleted on one device and logged on the other: archived, the entry stays',
+    shared: async ({ a }) => {
+      await a.db.supplements.put(focusPill);
+    },
+    edits: async ({ a, b }) => {
+      at(a, 1 * MINUTE);
+      await a.db.supplements.delete(focusPill.id);
+      at(b, 2 * MINUTE);
+      await b.db.supplementEntries.put(focusTaken);
+    },
+    check: async ({ a }) => {
+      expect(await a.db.supplementEntries.toArray()).toEqual([focusTaken]);
+      expect(await a.db.supplements.toArray()).toEqual([{ ...focusPill, archived: true }]);
     },
   },
   {

@@ -3,8 +3,9 @@
 // aside writes that version back as a new local edit (captured, so it is
 // stamped newer and reaches the other devices), under the same rules as any
 // edit: valid record, unique exercise names, exercises that exist, and an
-// exercise or food in use is never deleted. A food entry or recipe whose food
-// is gone can be kept: it holds its own nutrients (M3d Q16, Q20). Keeping
+// exercise, food or supplement in use is never deleted. A food entry or recipe
+// whose food is gone can be kept: it holds its own nutrients (M3d Q16, Q20). So
+// can a supplement entry, which holds its own dose. Keeping
 // another version of a food recomputes the recipes that use it (M3d Q49), and
 // keeping a version of a recipe recomputes that recipe from its foods here.
 // Recomputing alone is no edit, so a recipe edit from another device wins (Q62).
@@ -86,6 +87,9 @@ async function writeBack(
     }
     if (table === 'foods' && (await foodUsed(db, key))) {
       return 'This food is used by log entries or recipes here, so it cannot be deleted. Archive it instead.';
+    }
+    if (table === 'supplements' && (await db.supplementEntries.where('supplementId').equals(key).count()) > 0) {
+      return 'This supplement is used by log entries here, so it cannot be deleted. Archive it instead.';
     }
     await store.delete(key);
     return null;

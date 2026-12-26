@@ -4,6 +4,7 @@ import { SCHEMA_STEPS } from '../migrations.ts';
 import { createDayLogRepo } from '../repos/dayLogRepo.ts';
 import { createExerciseRepo } from '../repos/exerciseRepo.ts';
 import { fdcOats, incompleteDay, labelMilk, milkEntry, porridge, quickAdd } from '../../test/foodFixtures.ts';
+import { focusPill, focusSkipped, focusTaken, maintain, tapeDay } from '../../test/logRefitFixtures.ts';
 import type { DayLog } from '../schema/dayLog.ts';
 import type { Food } from '../schema/food.ts';
 import type { Exercise, Workout } from '../schema/strength.ts';
@@ -583,6 +584,63 @@ describe('applyRemote: foods', () => {
     const summary = await applyRemote(db, [remote('foods', theirs.id, theirs, 5_000)], ctx);
     expect(summary.conflicts).toBe(0);
     expect(await db.foods.orderBy('id').toArray()).toEqual([labelMilk, theirs]);
+  });
+});
+
+describe('applyRemote: goals, measurements and supplements (M3g)', () => {
+  const deleted = async (db: PoeDb, table: SyncedTable, key: string) => remote(table, key, null, 5_000, 'dev-remote', await seen(db, table, key));
+  async function withSupplement() {
+    const { db, ctx } = testDb();
+    await db.supplements.add(focusPill);
+    await db.supplementEntries.add(focusTaken);
+    await db.outbox.clear();
+    return { db, ctx };
+  }
+
+  it('applies them all in one page, a supplement before its entries', async () => {
+    const { db, ctx } = testDb();
+    const page = [
+      remote('supplementEntries', focusSkipped.id, focusSkipped, 5_000),
+      remote('supplements', focusPill.id, focusPill, 5_001),
+      remote('bodyMeasurements', tapeDay.date, tapeDay, 5_002),
+      remote('energyGoals', maintain.date, maintain, 5_003),
+    ];
+    expect(sortForApply(page).map((r) => r.table)).toEqual(['energyGoals', 'bodyMeasurements', 'supplements', 'supplementEntries']);
+    expect(await applyRemote(db, page, ctx)).toEqual({ applied: 4, keptLocal: 0, conflicts: 0, skipped: [] });
+    expect(await db.energyGoals.toArray()).toEqual([maintain]);
+    expect(await db.bodyMeasurements.toArray()).toEqual([tapeDay]);
+    expect(await db.supplements.toArray()).toEqual([focusPill]);
+    expect(await db.supplementEntries.toArray()).toEqual([focusSkipped]);
+  });
+
+  it('skips a goal or measurement whose key is not its date', async () => {
+    const { db, ctx } = testDb();
+    const page = [remote('energyGoals', '2026-12-01', maintain, 5_000), remote('bodyMeasurements', '2026-12-01', tapeDay, 5_000)];
+    const { skipped } = await applyRemote(db, page, ctx);
+    expect(skipped.map((s) => s.reason)).toEqual(Array(2).fill('key does not match the record'));
+  });
+
+  it('a deleted supplement with entries here is archived instead, and pushed', async () => {
+    const { db, ctx } = await withSupplement();
+    await applyRemote(db, [await deleted(db, 'supplements', focusPill.id)], ctx);
+    expect(await db.supplements.get(focusPill.id)).toEqual({ ...focusPill, archived: true });
+    expect(await db.outbox.toArray()).toEqual([
+      { table: 'supplements', key: focusPill.id, updatedAt: 5_001, base: { updatedAt: 5_000, deviceId: 'dev-remote' } },
+    ]);
+    expect(await db.syncConflicts.toArray()).toMatchObject([
+      { table: 'supplements', reason: 'referencedDelete', kept: 'local', local: focusPill, remote: null },
+    ]);
+  });
+
+  it('a supplement deleted together with its last entry is deleted; one used by an entry in the same page is not', async () => {
+    const { db, ctx } = await withSupplement();
+    const gone = [await deleted(db, 'supplements', focusPill.id), await deleted(db, 'supplementEntries', focusTaken.id)];
+    await applyRemote(db, [...gone, remote('supplementEntries', focusSkipped.id, focusSkipped, 5_001)], ctx);
+    expect((await db.supplements.get(focusPill.id))?.archived).toBe(true);
+
+    const second = await withSupplement();
+    await applyRemote(second.db, [await deleted(second.db, 'supplements', focusPill.id), await deleted(second.db, 'supplementEntries', focusTaken.id)], second.ctx);
+    expect([await second.db.supplements.count(), await second.db.syncConflicts.count()]).toEqual([0, 0]);
   });
 });
 

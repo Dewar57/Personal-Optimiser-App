@@ -9,6 +9,7 @@ import { differOnlyInValues } from '../recipeUpdate.ts';
 import { exerciseNameKey } from '../repos/exerciseRepo.ts';
 import type { Food } from '../schema/food.ts';
 import type { Exercise } from '../schema/strength.ts';
+import type { Supplement } from '../schema/supplement.ts';
 import {
   isSyncedTable,
   SYNC_STATE_ID,
@@ -184,15 +185,22 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
     /**
      * A record deleted elsewhere but still used here is archived instead, so
      * the rule "in use → archive only" holds across devices (M3s plan §4,
-     * M3d plan §2). The archiving is a local edit, to push.
+     * M3d and M3g plans §2). The archiving is a local edit, to push.
      */
     const archiveInstead = async ({ table, key, local, remote }: Winner) => {
-      await write(table, key, { ...(local as Exercise | Food), archived: true }, own(), { base: stampOf(remote) });
+      await write(table, key, { ...(local as Exercise | Food | Supplement), archived: true }, own(), { base: stampOf(remote) });
       await conflict({ table, key, local, remote: null, kept: 'local', reason: 'referencedDelete' });
     };
 
     const exerciseDeletes: Winner[] = [];
     const foodDeletes: Winner[] = [];
+    const supplementDeletes: Winner[] = [];
+    /** Tables whose records others use: a delete is decided after the records that may use it are in (below). */
+    const deletesOf: Partial<Record<SyncedTable, Winner[]>> = {
+      exercises: exerciseDeletes,
+      foods: foodDeletes,
+      supplements: supplementDeletes,
+    };
     /** Exercises written from remote in this page, with their remote stamps. */
     const writtenExercises = new Map<string, Stamp>();
 
@@ -263,9 +271,9 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
         localUpdatedAt: localStamp.updatedAt,
         concurrent: concurrent || overwritten,
       };
-      if ((table === 'exercises' || table === 'foods') && data === null && local !== null) {
-        // Decided after the records that may use it are in (below).
-        (table === 'exercises' ? exerciseDeletes : foodDeletes).push(winner);
+      const deletes = deletesOf[table];
+      if (deletes !== undefined && data === null && local !== null) {
+        deletes.push(winner);
         continue;
       }
       await accept(winner);
@@ -279,6 +287,11 @@ export async function applyRemote(db: PoeDb, records: readonly RemoteRecord[], c
         (await db.workouts.filter((w) => w.entries.some(uses)).count()) > 0 ||
         (await db.routines.filter((r) => r.items.some(uses)).count()) > 0 ||
         (await db.drafts.filter((d) => d.entries.some(uses)).count()) > 0;
+      await (used ? archiveInstead(winner) : accept(winner));
+    }
+
+    for (const winner of supplementDeletes) {
+      const used = (await db.supplementEntries.where('supplementId').equals(winner.key).count()) > 0;
       await (used ? archiveInstead(winner) : accept(winner));
     }
 

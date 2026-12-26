@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { freshDb } from '../test/db.ts';
 import { energyDrink, energyDrinkEntry, fdcOats, incompleteDay, labelMilk, milkEntry, porridge, quickAdd } from '../test/foodFixtures.ts';
+import { focusPill, focusSkipped, focusTaken, maintain, tapeDay } from '../test/logRefitFixtures.ts';
 import { starter326 } from '../test/starterV10.ts';
 import starter from '../data/fdc-starter.json';
 import { backupFileName, createBackup, exportBackup, parseBackup, restoreBackup, summarizeBackup } from './backup.ts';
@@ -17,6 +18,8 @@ import type { Exercise, Routine, Workout } from './schema/strength.ts';
 import type { DayLog } from './schema/dayLog.ts';
 import { DEFAULT_FOOD_SETTINGS } from './schema/food.ts';
 import { DEFAULT_ENERGY_SETTINGS, DEFAULT_STRENGTH_SETTINGS } from './schema/settings.ts';
+import type { SyncConflict } from './schema/sync.ts';
+import { keepVersion } from './sync/resolve.ts';
 import { seedStarterFoods, starterFoods, type FdcStarter } from './seed/foods.ts';
 import { ValidationError } from './validation.ts';
 
@@ -85,8 +88,27 @@ async function seeded() {
   await db.foods.bulkPut([fdcOats, labelMilk, porridge]);
   await db.foodEntries.bulkPut([milkEntry, quickAdd]);
   await db.foodDays.put(incompleteDay);
+  await db.energyGoals.put(maintain);
+  await db.bodyMeasurements.put(tapeDay);
+  await db.supplements.put(focusPill);
+  await db.supplementEntries.bulkPut([focusTaken, focusSkipped]);
   return db;
 }
+
+/** The database as version 4 of the backup held it. */
+async function v4Text(db: PoeDb, dbSchemaVersion: number): Promise<string> {
+  const { tables, openConflicts, ...rest } = await createBackup(db, NOW);
+  const { energyGoals, bodyMeasurements, supplements, supplementEntries, ...v4Tables } = tables;
+  expect([openConflicts, energyGoals, bodyMeasurements, supplements, supplementEntries]).not.toContain(undefined);
+  return JSON.stringify({ ...rest, backupVersion: 4, dbSchemaVersion, tables: v4Tables });
+}
+
+const newTables = async (db: PoeDb) => [
+  await db.energyGoals.toArray(),
+  await db.bodyMeasurements.toArray(),
+  await db.supplements.toArray(),
+  await db.supplementEntries.orderBy('id').toArray(),
+];
 
 describe('JSON backup', () => {
   it('round-trips: export → restore into an empty DB → export is identical', async () => {
@@ -103,11 +125,12 @@ describe('JSON backup', () => {
     expect(await target.foods.orderBy('id').toArray()).toEqual([fdcOats, labelMilk, porridge]);
     expect(await target.foodEntries.orderBy('id').toArray()).toEqual([milkEntry, quickAdd]);
     expect(await target.foodDays.toArray()).toEqual([incompleteDay]);
+    expect(await newTables(target)).toEqual([[maintain], [tapeDay], [focusPill], [focusTaken, focusSkipped]]);
   });
 
-  it('writes backup version 4 with the current schema version', async () => {
+  it('writes backup version 5 with the current schema version', async () => {
     const backup = parseBackup(await exportBackup(await seeded(), NOW));
-    expect([backup.backupVersion, backup.dbSchemaVersion]).toEqual([4, DB_SCHEMA_VERSION]);
+    expect([backup.backupVersion, backup.dbSchemaVersion]).toEqual([5, DB_SCHEMA_VERSION]);
   });
 
   it('keeps caffeine and alcohol of foods and entries (D33)', async () => {
@@ -123,9 +146,11 @@ describe('JSON backup', () => {
   });
 
   it('reads a version 4 file from schema 5, before caffeine and alcohol', async () => {
-    const text = (await exportBackup(await seeded(), NOW)).replace(`"dbSchemaVersion": ${DB_SCHEMA_VERSION}`, '"dbSchemaVersion": 5');
-    const backup = parseBackup(text);
-    expect(backup.dbSchemaVersion).toBe(5);
+    const { deletedStarterFoods, ...v4 } = JSON.parse(await v4Text(await seeded(), 5)) as Record<string, unknown>;
+    expect(deletedStarterFoods).toEqual([]);
+    const backup = parseBackup(JSON.stringify(v4));
+    expect([backup.backupVersion, backup.dbSchemaVersion]).toEqual([5, DB_SCHEMA_VERSION]);
+    expect(backup).not.toHaveProperty('deletedStarterFoods');
     const target = freshDb();
     await restoreBackup(target, backup);
     expect(await target.foods.orderBy('id').toArray()).toEqual([fdcOats, labelMilk, porridge]);
@@ -193,6 +218,7 @@ describe('JSON backup', () => {
     expect(await target.foods.toArray()).toEqual([fdcOats]);
     expect(await target.foodEntries.count()).toBe(0);
     expect(await target.foodDays.count()).toBe(0);
+    expect(await newTables(target)).toEqual([[], [], [], []]);
     expect(await createSettingsRepo(target).getFood()).toEqual(DEFAULT_FOOD_SETTINGS);
   });
 
@@ -210,9 +236,9 @@ describe('restore and the starter foods (Q79)', () => {
     const db = freshDb();
     await seedStarterFoods(db, load(starter326));
     await change(db);
-    const { deletedStarterFoods, ...backup } = await createBackup(db, NOW);
+    const { deletedStarterFoods, ...backup } = JSON.parse(await v4Text(db, 10)) as Record<string, unknown>;
     expect(deletedStarterFoods).toBeDefined();
-    return JSON.stringify({ ...backup, dbSchemaVersion: 10 });
+    return JSON.stringify(backup);
   }
   const isDeleted = async (db: PoeDb, id: string) => (await db.syncMeta.get(['foods', id]))?.deleted;
 
@@ -291,7 +317,7 @@ describe('JSON backup: version 1 files (before M3b)', () => {
 
   it('restores, with empty strength and food tables', async () => {
     const backup = parseBackup(v1(days));
-    expect(backup.backupVersion).toBe(4);
+    expect(backup.backupVersion).toBe(5);
     expect([backup.tables.foods, backup.tables.foodEntries, backup.tables.foodDays]).toEqual([[], [], []]);
     expect(backup.tables.dayLogs).toEqual(days);
     const target = await seeded();
@@ -327,7 +353,7 @@ describe('JSON backup: version 2 files (M3b)', () => {
 
   it('restores, with no routines and default strength settings', async () => {
     const backup = parseBackup(v2);
-    expect(backup.backupVersion).toBe(4);
+    expect(backup.backupVersion).toBe(5);
     expect(backup.tables.routines).toEqual([]);
     expect([backup.tables.foods, backup.tables.foodEntries, backup.tables.foodDays]).toEqual([[], [], []]);
     const target = await seeded();
@@ -355,7 +381,7 @@ describe('JSON backup: version 3 files (M3c, M3s)', () => {
 
   it.each([3, 4])('restores a file from schema %i, without own foods or entries, and default food settings', async (dbVersion) => {
     const backup = parseBackup(v3(dbVersion));
-    expect([backup.backupVersion, backup.dbSchemaVersion]).toEqual([4, DB_SCHEMA_VERSION]);
+    expect([backup.backupVersion, backup.dbSchemaVersion]).toEqual([5, DB_SCHEMA_VERSION]);
     expect(backup.exportedAt).toBe('2026-12-20T10:00:00.000Z');
     const target = await seeded();
     await restoreBackup(target, backup);
@@ -379,6 +405,92 @@ describe('JSON backup: version 3 files (M3c, M3s)', () => {
 
   it('rejects a version 3 file that claims schema 5', () => {
     expect(() => parseBackup(v3(5))).toThrow(/dbSchemaVersion/);
+  });
+});
+
+describe('JSON backup: version 4 files (M3d to M3g commit 5a)', () => {
+  it.each([11, 12])('restores a file from schema %i, and leaves no goals, measurements or supplements behind', async (dbVersion) => {
+    const source = await seeded();
+    const backup = parseBackup(await v4Text(source, dbVersion));
+    expect(backup.openConflicts).toEqual([]);
+    const target = await seeded();
+    await target.dayLogs.clear();
+    await restoreBackup(target, backup);
+    expect(await newTables(target)).toEqual([[], [], [], []]);
+    // The goal is where it always was.
+    expect((await createSettingsRepo(target).getEnergy()).goalOffsetKcal).toBe(-400);
+    // Everything else came back.
+    const { tables } = await createBackup(source, NOW);
+    const none = { energyGoals: [], bodyMeasurements: [], supplements: [], supplementEntries: [] };
+    expect((await createBackup(target, NOW)).tables).toEqual({ ...tables, ...none });
+  });
+
+  it('keeps the list of deleted starter foods', async () => {
+    const db = freshDb();
+    await seedStarterFoods(db);
+    await createFoodRepo(db).delete('fdc-172420');
+    expect(parseBackup(await v4Text(db, 12)).deletedStarterFoods).toEqual(['fdc-172420']);
+  });
+
+  it('rejects goals, which version 4 did not have, and a schema it was never written with', async () => {
+    const text = await v4Text(await seeded(), 12);
+    expect(() => parseBackup(text.replace('"foodDays":[', '"energyGoals":[],"foodDays":['))).toThrow(/energyGoals/);
+    expect(() => parseBackup(text.replace('"dbSchemaVersion":12', '"dbSchemaVersion":13'))).toThrow(/dbSchemaVersion/);
+  });
+});
+
+describe('JSON backup: open conflicts (y-5)', () => {
+  const [day] = days as [DayLog, DayLog];
+  const lost: DayLog = { ...day, weightKg: { value: 81.5, quality: 'measured', source: 'manual' } };
+  const open: SyncConflict = {
+    id: 'c-open',
+    table: 'dayLogs',
+    key: day.date,
+    local: lost,
+    remote: day,
+    kept: 'remote',
+    reason: 'concurrentEdit',
+    detectedAt: 1_000,
+    resolvedAt: null,
+  };
+  const resolved: SyncConflict = { ...open, id: 'c-resolved', resolvedAt: 2_000 };
+
+  it('holds the open ones only, and the version set aside can be kept after a restore on a new device', async () => {
+    const source = await seeded();
+    await source.syncConflicts.bulkPut([open, resolved]);
+    const text = await exportBackup(source, NOW);
+    expect(parseBackup(text).openConflicts).toEqual([open]);
+    const target = freshDb();
+    await restoreBackup(target, parseBackup(text));
+    expect(await target.syncConflicts.toArray()).toEqual([open]);
+    expect(await exportBackup(target, NOW)).toBe(text);
+    expect(await keepVersion(target, open.id, 'local')).toEqual({ ok: true });
+    expect(await target.dayLogs.get(day.date)).toEqual(lost);
+  });
+
+  it('a deleted side stays a deletion', async () => {
+    const source = await seeded();
+    await source.syncConflicts.put({ ...open, local: null });
+    expect(parseBackup(await exportBackup(source, NOW)).openConflicts[0]?.local).toBeNull();
+  });
+
+  it('a restore keeps the ones found here since, and opens again the ones that were open then', async () => {
+    const db = await seeded();
+    await db.syncConflicts.put(open);
+    const text = await exportBackup(db, NOW);
+    await keepVersion(db, open.id, 'local');
+    const later = { ...open, id: 'c-later', detectedAt: 3_000 };
+    await db.syncConflicts.put(later);
+    await restoreBackup(db, parseBackup(text));
+    expect(await db.dayLogs.get(day.date)).toEqual(day);
+    expect(await db.syncConflicts.orderBy('id').toArray()).toEqual([later, open]);
+  });
+
+  it('refuses a resolved one, and one listed twice', async () => {
+    const backup = await createBackup(await seeded(), NOW);
+    const withConflicts = (...openConflicts: SyncConflict[]) => JSON.stringify({ ...backup, openConflicts });
+    expect(() => parseBackup(withConflicts(resolved))).toThrow(/openConflicts\.0\.resolvedAt/);
+    expect(() => parseBackup(withConflicts(open, open))).toThrow(/duplicate conflict ids/);
   });
 });
 
@@ -429,7 +541,7 @@ describe('JSON backup: rejected input leaves the DB untouched', () => {
   it('a quality on a missing reading', () =>
     rejects((t) => t.replace('"value": null,\n', '"value": null,\n"quality": "assumed",\n'), /intakeKcal/));
   it('duplicate dates', () => rejects((t) => t.replace('"2026-01-06"', '"2026-01-05"'), /duplicate dates/));
-  it('a newer backup version', () => rejects((t) => t.replace('"backupVersion": 4', '"backupVersion": 5'), /newer app/));
+  it('a newer backup version', () => rejects((t) => t.replace('"backupVersion": 5', '"backupVersion": 6'), /newer app/));
   it('a routine with an unknown exercise', () =>
     rejects((t) => {
       const key = '"exerciseId": "seed-barbell-bench-press"';
@@ -448,7 +560,18 @@ describe('JSON backup: rejected input leaves the DB untouched', () => {
   it('a duplicate food entry id', () =>
     rejects((t) => t.replace('"foodEntries": [', `"foodEntries": [${JSON.stringify(quickAdd)},`), /duplicate food entry id entry-quick/));
   it('duplicate food days', () =>
-    rejects((t) => t.replace('"foodDays": [', `"foodDays": [${JSON.stringify({ ...incompleteDay, status: 'complete' })},`), /duplicate dates in foodDays/));
+    rejects((t) => t.replace('"foodDays": [', `"foodDays": [${JSON.stringify({ ...incompleteDay, status: 'complete' })},`), /duplicate date 2026-12-19 in foodDays/));
+  it('an invalid goal', () => rejects((t) => t.replace('"goalOffsetKcal": 0', '"goalOffsetKcal": 9000'), /energyGoals\.0\.goalOffsetKcal/));
+  it.each([
+    ['energyGoals', { ...maintain, goalOffsetKcal: 100 }, /duplicate date 2026-12-20 in energyGoals/],
+    ['bodyMeasurements', tapeDay, /duplicate date 2026-12-20 in bodyMeasurements/],
+    ['supplements', focusPill, /duplicate supplement id supplement-focus/],
+    ['supplementEntries', focusSkipped, /duplicate supplement entry id 2026-12-21-supplement-focus/],
+  ])('two records of %s with the same key', (table, record, message) =>
+    rejects((t) => t.replace(`"${table}": [`, `"${table}": [${JSON.stringify(record)},`), message),
+  );
+  it('a version 5 file that claims schema 12', () =>
+    rejects((t) => t.replace(`"dbSchemaVersion": ${DB_SCHEMA_VERSION}`, '"dbSchemaVersion": 12'), /dbSchemaVersion/));
   it('invalid food settings', () => rejects((t) => t.replace('"defaultMealId": "lunch"', '"defaultMealId": "brunch"'), /defaultMealId/));
   it('a duplicate exercise name', () =>
     rejects((t) => t.replace('"exercises": [', `"exercises": [${JSON.stringify({ ...bench, id: 'x' })},`), /duplicate exercise name/));

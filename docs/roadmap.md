@@ -11,9 +11,9 @@ with barcodes (M0 to M3d). Checked on the iPhone on 2026-12-25. More in [done](r
 **Settled 2026-12-26:** the design of the whole app (`plans/2026-12-25-ui-design.md`, spec D37). The main idea stays; details may
 change while it is built.
 
-**Now:** M3g part 1, commit 6 next. New: a logged workout makes a day a training day, and a past day without a workout or a mark counts
-as rest (assumed); the targets, the weekly table and the CSV use it. A form asks before it overwrites a change from another device, and
-the app says when it is too old to read a record.
+**Now:** M3g part 1, commit 6a next (dated goals). New: the storage for goals, measurements and supplements is there, still without a
+screen (Dexie v13). The JSON backup is version 5 and also holds the open sync conflicts; older backups still import. Before this update:
+a JSON backup, then open the app once on every device.
 
 ## Next steps
 
@@ -21,10 +21,9 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 4a | End-to-end test of the backup: log a day, export, wipe, import, check that everything came back. Before commit 6 changes the backup format | [Working with Claude](working-with-claude.md), *Habits*, point 4 | medium |
+| 4a | End-to-end test of the backup: log a day, export, wipe, import, check that everything came back. With backup version 5 | [Working with Claude](working-with-claude.md), *Habits*, point 4 | medium |
 | 4b | Reading pass for what is already live: protein (decision 14) and the 1RM check. Docs only; a changed default gets its own commit | [Evidence](roadmap/evidence-and-content.md) | high |
-| 5 | M3g commit 6: storage for goals, measurements, supplements | `plans/2026-12-22-m3g.md` | high |
-| 6 | M3g commit 6a: dated goals | same | high |
+| 6 | M3g commit 6a: dated goals | `plans/2026-12-22-m3g.md` | high |
 | 7 | Plan of design step 1. Docs only, so it can be written any time before step 8 | [Design](roadmap/design.md) | high |
 | 8 | Design step 1: tab bar, Today, cards, themes, icon; several commits | its plan | from the plan |
 | 9 | The rest of M3g part 1, in the new look: 5, 7 to 11a, 16 | `plans/2026-12-22-m3g.md` | from the plan |

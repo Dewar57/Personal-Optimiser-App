@@ -11,10 +11,10 @@ import {
   BackupV1Schema,
   BackupV2Schema,
   BackupV3Schema,
+  BackupV4Schema,
   type Backup,
   type BackupV1,
-  type BackupV2,
-  type BackupV3,
+  type BackupV4,
 } from './schema/backup.ts';
 import { isStarterFoodId, type Food } from './schema/food.ts';
 import { upgradeLibrary } from './seed/foodsV11.ts';
@@ -30,6 +30,10 @@ const backupTables = (db: PoeDb) => [
   db.foods,
   db.foodEntries,
   db.foodDays,
+  db.energyGoals,
+  db.bodyMeasurements,
+  db.supplements,
+  db.supplementEntries,
 ];
 
 /** Ids of the starter foods deleted here. */
@@ -39,7 +43,7 @@ async function deletedStarterFoods(db: PoeDb): Promise<string[]> {
 }
 
 export async function createBackup(db: PoeDb, now: Date): Promise<Backup> {
-  return db.transaction('r', [...backupTables(db), db.syncMeta], async () => ({
+  return db.transaction('r', [...backupTables(db), db.syncMeta, db.syncConflicts], async () => ({
     format: BACKUP_FORMAT,
     backupVersion: BACKUP_VERSION,
     dbSchemaVersion: DB_SCHEMA_VERSION,
@@ -54,8 +58,13 @@ export async function createBackup(db: PoeDb, now: Date): Promise<Backup> {
       foods: await db.foods.orderBy('id').toArray(),
       foodEntries: await db.foodEntries.orderBy('id').toArray(),
       foodDays: await db.foodDays.orderBy('date').toArray(),
+      energyGoals: await db.energyGoals.orderBy('date').toArray(),
+      bodyMeasurements: await db.bodyMeasurements.orderBy('date').toArray(),
+      supplements: await db.supplements.orderBy('id').toArray(),
+      supplementEntries: await db.supplementEntries.orderBy('id').toArray(),
     },
     deletedStarterFoods: await deletedStarterFoods(db),
+    openConflicts: await db.syncConflicts.orderBy('id').filter((c) => c.resolvedAt === null).toArray(),
   }));
 }
 
@@ -87,65 +96,52 @@ export function parseBackup(text: string): Backup {
     ]);
   }
   if (backupVersion === 1) return upgradeV1(parseOrThrow(BackupV1Schema, json, 'Backup'));
-  if (backupVersion === 2) return upgradeV2(parseOrThrow(BackupV2Schema, json, 'Backup'));
-  if (backupVersion === 3) return upgradeV3(parseOrThrow(BackupV3Schema, json, 'Backup'));
+  if (backupVersion === 2 || backupVersion === 3) {
+    const { exportedAt, tables } = parseOrThrow(backupVersion === 2 ? BackupV2Schema : BackupV3Schema, json, 'Backup');
+    return asCurrent(exportedAt, tables);
+  }
+  if (backupVersion === 4) return upgradeV4(parseOrThrow(BackupV4Schema, json, 'Backup'));
   return parseOrThrow(BackupSchema, json, 'Backup');
 }
 
-/** Empty food tables for a backup made before M3d. */
-const NO_FOOD = { foods: [], foodEntries: [], foodDays: [] } as const;
+/** Tables that older versions did not have yet. */
+const LATER_TABLES = {
+  routines: [],
+  foods: [],
+  foodEntries: [],
+  foodDays: [],
+  energyGoals: [],
+  bodyMeasurements: [],
+  supplements: [],
+  supplementEntries: [],
+} as const;
+
+/** An older backup as this app writes it; tables it did not have are empty, and it lists no conflicts. */
+const asCurrent = (exportedAt: string, tables: object, rest: Partial<Pick<Backup, 'deletedStarterFoods'>> = {}): Backup =>
+  parseOrThrow(
+    BackupSchema,
+    {
+      format: BACKUP_FORMAT,
+      backupVersion: BACKUP_VERSION,
+      dbSchemaVersion: DB_SCHEMA_VERSION,
+      exportedAt,
+      tables: { ...LATER_TABLES, ...tables },
+      openConflicts: [],
+      ...rest,
+    },
+    'Backup',
+  );
 
 /** Version 1 → current: DayLog.strength moves into exercises and workouts. */
-function upgradeV1(v1: BackupV1): Backup {
-  const split = splitLegacyStrength(v1.tables.dayLogs, [], () => crypto.randomUUID());
-  return parseOrThrow(
-    BackupSchema,
-    {
-      format: BACKUP_FORMAT,
-      backupVersion: BACKUP_VERSION,
-      dbSchemaVersion: DB_SCHEMA_VERSION,
-      exportedAt: v1.exportedAt,
-      tables: {
-        dayLogs: split.dayLogs,
-        settings: v1.tables.settings,
-        exercises: split.exercises,
-        workouts: split.workouts,
-        routines: [],
-        ...NO_FOOD,
-      },
-    },
-    'Backup',
-  );
+function upgradeV1({ exportedAt, tables }: BackupV1): Backup {
+  const { dayLogs, exercises, workouts } = splitLegacyStrength(tables.dayLogs, [], () => crypto.randomUUID());
+  return asCurrent(exportedAt, { dayLogs, settings: tables.settings, exercises, workouts });
 }
 
-/** Version 2 → current: no routines, strength settings or food yet. */
-function upgradeV2(v2: BackupV2): Backup {
-  return parseOrThrow(
-    BackupSchema,
-    {
-      format: BACKUP_FORMAT,
-      backupVersion: BACKUP_VERSION,
-      dbSchemaVersion: DB_SCHEMA_VERSION,
-      exportedAt: v2.exportedAt,
-      tables: { ...v2.tables, routines: [], ...NO_FOOD },
-    },
-    'Backup',
-  );
-}
-
-/** Version 3 → current: no food tables or food settings yet. */
-function upgradeV3(v3: BackupV3): Backup {
-  return parseOrThrow(
-    BackupSchema,
-    {
-      format: BACKUP_FORMAT,
-      backupVersion: BACKUP_VERSION,
-      dbSchemaVersion: DB_SCHEMA_VERSION,
-      exportedAt: v3.exportedAt,
-      tables: { ...v3.tables, ...NO_FOOD },
-    },
-    'Backup',
-  );
+/** Version 4 → current: starter foods from before schema 11 are brought up to date, as the migration does (M3d Q80, Q81). */
+function upgradeV4({ exportedAt, dbSchemaVersion, tables, deletedStarterFoods }: BackupV4): Backup {
+  const foods = dbSchemaVersion < 11 ? upgradeLibrary(tables.foods) : tables.foods;
+  return asCurrent(exportedAt, { ...tables, foods }, deletedStarterFoods === undefined ? {} : { deletedStarterFoods });
 }
 
 /** What a backup holds, for the restore prompt and the import summary. */
@@ -199,21 +195,27 @@ async function restoreFoods(db: PoeDb, foods: Food[], deletedInBackup: readonly 
 /**
  * Replaces all data with the backup, in one transaction; only starter foods
  * newer than the backup stay. A workout in progress is discarded too: it may
- * name exercises the backup does not have.
+ * name exercises the backup does not have. Conflicts open in the backup are
+ * open again; ones found here since stay, because the version not in use
+ * exists nowhere else.
  */
 export async function restoreBackup(db: PoeDb, backup: Backup): Promise<void> {
   const valid = parseOrThrow(BackupSchema, backup, 'Backup');
-  const { foods } = valid.tables;
-  await db.transaction('rw', [...backupTables(db), db.drafts, db.syncMeta], async () => {
+  await db.transaction('rw', [...backupTables(db), db.drafts, db.syncMeta, db.syncConflicts], async () => {
     await Promise.all([db.drafts, ...backupTables(db)].filter((t) => t !== db.foods).map((t) => t.clear()));
     await db.dayLogs.bulkPut(valid.tables.dayLogs);
     await db.settings.bulkPut(valid.tables.settings);
     await db.exercises.bulkPut(valid.tables.exercises);
     await db.workouts.bulkPut(valid.tables.workouts);
     await db.routines.bulkPut(valid.tables.routines);
-    await restoreFoods(db, valid.dbSchemaVersion < 11 ? upgradeLibrary(foods) : foods, valid.deletedStarterFoods ?? []);
+    await restoreFoods(db, valid.tables.foods, valid.deletedStarterFoods ?? []);
     await db.foodEntries.bulkPut(valid.tables.foodEntries);
     await db.foodDays.bulkPut(valid.tables.foodDays);
+    await db.energyGoals.bulkPut(valid.tables.energyGoals);
+    await db.bodyMeasurements.bulkPut(valid.tables.bodyMeasurements);
+    await db.supplements.bulkPut(valid.tables.supplements);
+    await db.supplementEntries.bulkPut(valid.tables.supplementEntries);
+    await db.syncConflicts.bulkPut(valid.openConflicts);
   });
 }
 

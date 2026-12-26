@@ -172,6 +172,22 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
         });
     },
   },
+  {
+    version: 13,
+    stores: {
+      // Goal changes, one per day on which the goal changed (M3g commit 6). The
+      // goal before the first change stays in the energy settings.
+      energyGoals: 'date',
+      // Tape readings, one record per day.
+      bodyMeasurements: 'date',
+      // Supplements, by name for the library, and their log: by date for a day,
+      // by supplement for "is it used".
+      supplements: 'id, name',
+      supplementEntries: 'id, date, supplementId',
+    },
+    // No data changes: new tables only. An app at schema 12 skips their records
+    // from sync, and the bump makes it pull them again after the update.
+  },
 ];
 
 export const DB_SCHEMA_VERSION = SCHEMA_STEPS.at(-1)?.version ?? 0;

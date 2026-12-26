@@ -4,6 +4,7 @@ import { SCHEMA_STEPS } from '../migrations.ts';
 import { createDayLogRepo } from '../repos/dayLogRepo.ts';
 import { createExerciseRepo } from '../repos/exerciseRepo.ts';
 import { fdcOats, labelMilk, milkEntry, porridge } from '../../test/foodFixtures.ts';
+import { focusPill, focusTaken } from '../../test/logRefitFixtures.ts';
 import type { DayLog } from '../schema/dayLog.ts';
 import type { Exercise, Workout } from '../schema/strength.ts';
 import type { SyncConflict } from '../schema/sync.ts';
@@ -166,6 +167,31 @@ describe('keepVersion: foods', () => {
     expect(await keepVersion(db, 'b', 'local')).toEqual({ ok: true });
     expect(await db.foodEntries.toArray()).toEqual([milkEntry]);
     expect(await db.foods.toArray()).toEqual([porridge]);
+  });
+});
+
+describe('keepVersion: supplements (M3g)', () => {
+  const base = { kept: 'remote', reason: 'concurrentEdit', detectedAt: 1, resolvedAt: null } as const;
+
+  it('one with entries is never deleted; an unused one is', async () => {
+    const { db } = testDb();
+    await db.supplements.add(focusPill);
+    await db.supplementEntries.add(focusTaken);
+    await db.syncConflicts.put({ id: 'a', table: 'supplements', key: focusPill.id, local: null, remote: focusPill, ...base });
+    expect(await keepVersion(db, 'a', 'local')).toEqual({
+      ok: false,
+      message: 'This supplement is used by log entries here, so it cannot be deleted. Archive it instead.',
+    });
+    await db.supplementEntries.clear();
+    expect(await keepVersion(db, 'a', 'local')).toEqual({ ok: true });
+    expect(await db.supplements.count()).toBe(0);
+  });
+
+  it('an entry whose supplement is gone can be kept: it has its own dose', async () => {
+    const { db } = testDb();
+    await db.syncConflicts.put({ id: 'a', table: 'supplementEntries', key: focusTaken.id, local: focusTaken, remote: null, ...base });
+    expect(await keepVersion(db, 'a', 'local')).toEqual({ ok: true });
+    expect(await db.supplementEntries.toArray()).toEqual([focusTaken]);
   });
 });
 
