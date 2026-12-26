@@ -22,6 +22,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
 | 4a | End-to-end test of the backup: log a day, export, wipe, import, check that everything came back. Before commit 6 changes the backup format | [Working with Claude](working-with-claude.md), *Habits*, point 4 | medium |
+| 4b | Reading pass for what is already live: protein (decision 14) and the 1RM check. Docs only; a changed default gets its own commit | [Evidence](roadmap/evidence-and-content.md) | high |
 | 5 | M3g commit 6: storage for goals, measurements, supplements | `plans/2026-12-22-m3g.md` | high |
 | 6 | M3g commit 6a: dated goals | same | high |
 | 7 | Plan of design step 1. Docs only, so it can be written any time before step 8 | [Design](roadmap/design.md) | high |

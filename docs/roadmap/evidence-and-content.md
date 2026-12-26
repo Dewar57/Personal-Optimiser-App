@@ -9,11 +9,12 @@ milestone is written. The rest of the list below has no fixed place.
 
 | Pass | Before | What it has to answer |
 | --- | --- | --- |
+| Protein and 1RM, both live | M3g commit 6 (step 4b) | Tagawa 2020, Nunes 2022, Refalo 2025: does the default of 1.6–2.0 g/kg stay (decision 14)? Full text of reynolds-2006: were Epley and Brzycki among the equations tested? |
 | Climbing | M3f part 2 | `m3f-climbing.md` item 1, and *Climbing pass* below |
 | Running | M3r | `m3r-running.md` item 1, `r-1`, `r-3`, `r-4` |
 | Body clock | M4 | The DLMO offset and its uncertainty (spec §8), watson-2015, the half-life values of grzegorzewski-2021, light timing for time-zone changes |
 | Dieting and hard training | M5 | Low energy availability in men who train, short sleep in a deficit (`b-40`), easy sessions and walks as recovery (`b-65`, `b-66`) |
-| Energy | M6 | Protein update (decision 14), diet breaks, a source that validates trend-based TDEE |
+| Energy | M6 | Diet breaks, a source that validates trend-based TDEE |
 | Strength planning | 1.1 | The SBS leads for 1.1 below |
 
 Verify per `docs/evidence/README.md` before any level changes:
