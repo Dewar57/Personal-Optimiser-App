@@ -53,6 +53,9 @@ commits of its §10, PRs #45 to #73; demo note
   the production build, offline.
 - Checked on Kuba's iPhone on 2026-12-25, with a real camera and packages; the
   problems found are fixed, and the fixes work there (F1 to F8 in the demo note).
+- NutriDatabáze and Hevy imports checked by Kuba on 2026-12-26. All 1,136 foods of
+  the NutriDatabáze file came in; 14 sugar values and one edible portion were left
+  out, because the file contradicts itself there.
 
 ## How the order came about
 

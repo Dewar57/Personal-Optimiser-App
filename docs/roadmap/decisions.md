@@ -148,7 +148,9 @@ Grouped by when they are needed. The M3d questions were answered on
     (`research/repos/food-logging.md`): `d-1` waits; after `d-2` come `d-17` to `d-20`, and
     `d-5` with `d-6` as one storage step after M3p, with four small recipe and
     food fields (`research/repos/recipes.md`). Open: the order of the rest, and `d-1`
-    after some weeks with `d-2`.
+    after some weeks with `d-2`. *Decided 2026-12-26:* quarter and half portions
+    (`d-27`), spoons weighed once per food (`b-59`) and the portions offered after a
+    scan (`d-20`), all with design step 2.
 45. Body goals with a history (`n-6`): in M6 or earlier?
 46. *Decided 2026-12-23:* past days keep the goal they had then. M3g stores the goal offset
     and protein range with a start date (`research/repos/body-and-logging.md`, E2; plan §4.5, commit 6a).
