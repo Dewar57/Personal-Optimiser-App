@@ -1,0 +1,89 @@
+/* Layout and the browser's own controls. Colours only by name (themes.css). */
+
+html { background: var(--page); }
+body {
+  /* What the content stands on; a card or a dialog sets it to its own colour. */
+  --surface: var(--page);
+  color: var(--ink);
+}
+/* One layout for every device (Kuba, 2026-12-25): phone first, with the content
+   capped and centred so a notebook window does not stretch a line of text across
+   it. Wide-screen two-column pages come with M5; no phone-only components. */
+#root { max-width: 50rem; margin: 0 auto; padding: 0 0.75rem; }
+
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.muted { color: var(--ink-2); }
+.error { display: block; color: var(--danger); }
+
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 0.25rem 0.5rem; text-align: right; border-bottom: 1px solid var(--line); }
+td, tbody th { white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+
+/* The browser would draw these in its own grey, which no theme but black and white matches. */
+button, select, textarea, input, ::file-selector-button {
+  color: var(--ink);
+  border: 1px solid var(--field);
+  border-radius: 6px;
+}
+button, ::file-selector-button { background: var(--quiet); }
+select, textarea, input { background: var(--card); }
+button:disabled, select:disabled, textarea:disabled, input:disabled { opacity: 0.5; }
+input[type='file'] { border: none; background: none; }
+input, textarea { caret-color: var(--accent); }
+::placeholder { color: var(--ink-2); opacity: 1; }
+fieldset { border: 1px solid var(--line); }
+
+/* Drawn here, because the browser's own empty box is white or grey in the red theme too. */
+input[type='checkbox'], input[type='radio'] {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0.15rem 0.25rem;
+  vertical-align: middle;
+}
+input[type='checkbox'] { border-radius: 4px; }
+input[type='radio'] { border-radius: 50%; }
+input[type='checkbox']:checked, input[type='radio']:checked { background: var(--button); border-color: var(--button); }
+input[type='checkbox']:checked::before {
+  content: '';
+  width: 0.3rem;
+  height: 0.6rem;
+  margin-top: -0.15rem;
+  border: solid var(--on-button);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+input[type='radio']:checked::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--on-button);
+}
+
+dialog { --surface: var(--card); background: var(--card); color: var(--ink); border: 1px solid var(--field); border-radius: 8px; }
+
+/* DateField: our text, with the invisible native field on top of it. */
+.date-field { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--field); border-radius: 6px; background: var(--card); vertical-align: middle; font-variant-numeric: tabular-nums; }
+.date-field input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.date-field:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.chip[aria-pressed='true'] { background: var(--button); color: var(--on-button); border-color: var(--button); }
+
+.food button, .food input { min-height: 44px; min-width: 40px; font-size: 1rem; }
+.food .chip { padding: 0 0.75rem; }
+
+/* Train tab: gym use with wet or gloved hands needs large targets (M3c risks). */
+.train button, .train select { min-height: 44px; min-width: 40px; font-size: 1rem; }
+.train .chip { min-width: 34px; padding: 0 4px; }
+.train .stepper button { padding: 0 6px; }
+/* Same width for "1", "W" and "D", so changing the set type never re-wraps the row (iOS pads buttons more). */
+.train .set-type { width: 40px; padding: 0; font-variant-numeric: tabular-nums; }
+.train .stepper { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 2px; }
+.train .set-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; flex-basis: 100%; }
+.train input:not([type='checkbox']) { min-height: 36px; font-size: 1rem; }
+.train .superset { border-left: 4px solid var(--train); padding-left: 0.5rem; }

@@ -30,7 +30,7 @@ export function History({ workouts, exercises }: { workouts: readonly Workout[];
         {list.map((w) => {
           const sets = w.entries.reduce((n, e) => n + e.sets.filter((s) => s.type !== 'warmup').length, 0);
           return (
-            <li key={w.id} style={{ borderBottom: '1px solid var(--grid)', padding: '0.5rem 0' }}>
+            <li key={w.id} style={{ borderBottom: '1px solid var(--line)', padding: '0.5rem 0' }}>
               <a href={`#/train/history/${w.id}`}>
                 <strong>{dayTimeText(w.date, w.startTime)}</strong>
               </a>{' '}

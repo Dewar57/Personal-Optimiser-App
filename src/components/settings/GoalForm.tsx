@@ -169,7 +169,7 @@ export function GoalForm({ before, changes, today, energyDensity, weight, onSave
 
   const error = (field: string) =>
     errors[field] ? (
-      <span role="alert" style={{ color: 'crimson', display: 'block' }}>
+      <span role="alert" className="error">
         {errors[field]}
       </span>
     ) : null;

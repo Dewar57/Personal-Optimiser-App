@@ -1,6 +1,6 @@
 # Plan: design step 1 (the new shell)
 
-Status: **written 2026-12-26 with Kuba's answers** (§13); approved when its PR is merged. Nothing is built.
+Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. Commit 1 is built.
 Base: `main` after PR #100. Spec D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `docs/roadmap/design.md`,
 `2026-12-22-m3g.md` (the screens that come right after), and the code on `main`.
 
@@ -124,7 +124,7 @@ read from the design's pictures (`field` and `danger` are new), and the contrast
 | `danger` | `#B3261E` | `#B3261E` | `#FF6B6B` | `#FF6B6B` | `#FF0000` |
 
 Beside them stand the colours that a set or Kuba decides: `food`, `train`, `sleep`, `body`, `accent` (the button colour as text or line),
-`button` and `on-button`, and `done`. Each area colour is one of seven, in three versions:
+`button` and `on-button`, and `done` (the filled tick) with `on-done`. Each area colour is one of seven, in three versions:
 
 | | blue | teal | green | amber | orange | pink | violet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -142,10 +142,17 @@ Beside them stand the colours that a set or Kuba decides: `food`, `train`, `slee
 - **Coloured text stands on cards only.** All seven reach 4.5 : 1 on every card, but on the page itself they do not all: teal has 4.0 : 1 on
   beige and 4.45 : 1 on white. This corrects the sentence "on all four backgrounds" in the design §5.
 - **A filled button** keeps the deep colour with white text also on grey and black; in Neon the text is black. On a grey card these
-  fills have 2.6 to 2.9 : 1, just under 3 : 1, so on grey each is a little lighter, with white text still at 4.5 : 1 (blue `#2574CE`: 3.1 and 4.7).
+  fills have 2.6 to 2.9 : 1, just under 3 : 1, so on grey each is a little lighter, with white text still at 4.5 : 1 (blue `#2774CB`: 3.0 and 4.7).
 - **The tile behind an icon** is the area colour at 15 % over the card, worked out by the style sheet, so it needs no name.
 - **Exceptions:** the camera picture of the scanner, and the numbers inside the icon files.
 - **Values may still move a little** while it is built. The tests below decide, not this table.
+- **Decided in commit 1** (`src/styles/themes.css` has every value):
+  - In the red theme all seven colours are `#F50000`, so every set is red too. The pictures use `#D80000`, which is too dark for text.
+  - `surface` is no colour of its own: it is what the content stands on, the page now, and later the card. A card sets it, and the dots and gaps in a
+    chart follow. Until the cards come, buttons have an edge in `field`, because `quiet` is almost the colour of the page.
+  - Charts use the colour of their area: weight pink, food teal, 1RM orange. The TDEE line is `ink`, with a gap around it, so it shows on the bars in red.
+  - Tick boxes are drawn by the app, because the phone's own are white or grey in the red theme.
+  - On beige, blue links on the page itself have 4.1 : 1. So commit 7 (cards) should come before commit 8 (choosing beige), or commit 8 looks at the links.
 
 **Which theme is shown** is one pure function: mode (Automatic, Light, Dark, Red), the two chosen backgrounds, the hours of the red theme,
 whether the phone is dark, and the time. A short script in the head of `index.html` does the same before the first paint. A test runs both
@@ -301,7 +308,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 
 | # | Commit | Model | Effort | Done |
 | --- | --- | --- | --- | --- |
-| 1 | Named colours: `src/styles/`, five backgrounds, area colours, the theme function and the script before the first paint, contrast and raw-colour tests (§4). Looks almost as before | Opus | medium | |
+| 1 | Named colours: `src/styles/`, five backgrounds, area colours, the theme function and the script before the first paint, contrast and raw-colour tests (§4). Looks almost as before | Opus | medium | 26.12.2026, PR #102 |
 | 2 | Settings and Data become one list with pages; card, row and page header with `‹`; goal on its own page; `#/data` leads there (§3) | Opus | medium | |
 | 3 | Tab bar, header with the sync line, icons, new addresses, safe areas, tabs from memory (§5). Today still holds the Log form | Opus | medium | |
 | 4 | Shared day, header date, week strip with pyramids on Today and Food (§5) | Opus | medium | |

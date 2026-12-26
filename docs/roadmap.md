@@ -11,8 +11,9 @@ with barcodes (M0 to M3d). Checked on the iPhone on 2026-12-25. More in [done](r
 **Settled 2026-12-26:** the design of the whole app (`plans/2026-12-25-ui-design.md`, spec D37). The main idea stays; details may
 change while it is built.
 
-**Now:** the data commits of M3g part 1 are finished, and design step 1 has its plan (`plans/2026-12-26-design-step-1.md`, 10 commits). Its first
-commit comes next: names for all colours. New: the 1RM estimate on the leg press
+**Now:** the data commits of M3g part 1 are finished, and design step 1 is being built (`plans/2026-12-26-design-step-1.md`, 10 commits). Commit 1 is
+done: every colour has a name, for white, beige, grey, black and red. The app follows the phone with white and black; choosing comes with commit 8. Commit 2
+comes next: Settings and Data become one list. New: the 1RM estimate on the leg press
 has evidence `low` above 5 reps to failure and says why (`e1rm-v7`, decision 53); the numbers are unchanged. Also new: in a cut, the
 protein target and its note in Settings say "aim for the upper part of the range" (`nutrition-targets-v7`). Also new: a goal has a
 start date (Settings, *Valid from*), so past days keep the goal they had, and the list of goals leaves out those too fast for your
@@ -34,7 +35,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 8 | Design step 1: tab bar, Today, cards, themes, icon; 10 commits, one session each. **Next: commit 1**, named colours | `plans/2026-12-26-design-step-1.md` §9 | medium; commits 5 and 6 high |
+| 8 | Design step 1: tab bar, Today, cards, themes, icon; 10 commits, one session each. **Next: commit 2**, Settings and Data as one list, the goal on its own page | `plans/2026-12-26-design-step-1.md` §9 | medium; commits 5 and 6 high |
 | 9 | The rest of M3g part 1, in the new look: 5, 7 to 11a, 16 | `plans/2026-12-22-m3g.md` | from the plan |
 
 **Kuba, once, soon:** install the changed service file on the Pi (`y-3`, `server/README.md` part 4).

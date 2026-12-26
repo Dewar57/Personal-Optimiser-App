@@ -164,7 +164,7 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
             key={`${entry.exerciseId}-${String(ei)}`}
             aria-label={name}
             className={inSuperset ? 'superset' : undefined}
-            style={{ margin: '1rem 0', paddingBottom: '0.5rem', borderBottom: '1px solid var(--grid)' }}
+            style={{ margin: '1rem 0', paddingBottom: '0.5rem', borderBottom: '1px solid var(--line)' }}
           >
             {groupStart && (
               <p className="muted" style={{ margin: 0 }}>
@@ -199,7 +199,7 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
                     gap: '0.25rem',
                     padding: '0.25rem',
                     margin: '0.25rem 0',
-                    outline: focused ? '2px solid var(--series-1)' : undefined,
+                    outline: focused ? '2px solid var(--accent)' : undefined,
                     opacity: set.done ? 0.75 : 1,
                   }}
                 >

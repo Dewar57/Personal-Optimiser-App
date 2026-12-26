@@ -1,6 +1,6 @@
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ChartLegend } from '../energy/ChartLegend.tsx';
-import { AXIS_LINE, AXIS_TICK, GRID_STROKE, tickDate, TOOLTIP_PROPS } from '../energy/chartTheme.ts';
+import { ACTIVE_DOT, AXIS_LINE, AXIS_TICK, GRID_STROKE, tickDate, TOOLTIP_PROPS } from '../energy/chartTheme.ts';
 import { e1rmDomain, type E1rmRow } from './exerciseData.ts';
 
 interface DotProps {
@@ -18,9 +18,9 @@ function E1rmDot({ cx, cy, payload }: DotProps) {
   const weak = (level: string) => level === 'low' || level === 'unknown';
   const hollow = weak(payload.confidence) || weak(payload.evidence);
   return hollow ? (
-    <circle cx={cx} cy={cy} r={4.5} fill="var(--surface-1)" stroke="var(--series-1)" strokeWidth={2} />
+    <circle cx={cx} cy={cy} r={4.5} fill="var(--surface)" stroke="var(--train)" strokeWidth={2} />
   ) : (
-    <circle cx={cx} cy={cy} r={5} fill="var(--series-1)" stroke="var(--surface-1)" strokeWidth={2} />
+    <circle cx={cx} cy={cy} r={5} fill="var(--train)" stroke="var(--surface)" strokeWidth={2} />
   );
 }
 
@@ -34,9 +34,9 @@ export default function E1rmChart({ rows }: { rows: E1rmRow[] }) {
       </figcaption>
       <ChartLegend
         items={[
-          { label: 'e1RM', key: { kind: 'line', stroke: 'var(--series-1)' } },
-          { label: 'Range', key: { kind: 'band', fill: 'var(--series-1)' } },
-          { label: 'Low confidence or evidence', key: { kind: 'hollow-dot', stroke: 'var(--series-1)' } },
+          { label: 'e1RM', key: { kind: 'line', stroke: 'var(--train)' } },
+          { label: 'Range', key: { kind: 'band', fill: 'var(--train)' } },
+          { label: 'Low confidence or evidence', key: { kind: 'hollow-dot', stroke: 'var(--train)' } },
         ]}
       />
       <div style={{ width: '100%', height: 260 }}>
@@ -55,7 +55,7 @@ export default function E1rmChart({ rows }: { rows: E1rmRow[] }) {
               name="Range"
               dataKey="bandKg"
               stroke="none"
-              fill="var(--series-1)"
+              fill="var(--train)"
               fillOpacity={0.15}
               isAnimationActive={false}
               activeDot={false}
@@ -63,11 +63,12 @@ export default function E1rmChart({ rows }: { rows: E1rmRow[] }) {
             <Line
               name="e1RM"
               dataKey="e1rmKg"
-              stroke="var(--series-1)"
+              stroke="var(--train)"
               strokeWidth={2}
               strokeLinecap="round"
               strokeLinejoin="round"
               dot={<E1rmDot />}
+              activeDot={ACTIVE_DOT}
               isAnimationActive={false}
             />
           </ComposedChart>

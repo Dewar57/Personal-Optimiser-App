@@ -1,6 +1,6 @@
 import { CartesianGrid, ComposedChart, Line, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis } from 'recharts';
 import { kgTicks, weightSummary, type WeightRow } from './chartData.ts';
-import { AXIS_LINE, AXIS_TICK, GRID_STROKE, tickDate, TOOLTIP_PROPS } from './chartTheme.ts';
+import { ACTIVE_DOT, AXIS_LINE, AXIS_TICK, GRID_STROKE, tickDate, TOOLTIP_PROPS } from './chartTheme.ts';
 import { ChartLegend } from './ChartLegend.tsx';
 import { dayText } from '../dateText.ts';
 
@@ -16,8 +16,8 @@ export function WeightChart({ rows }: { rows: WeightRow[] }) {
       </figcaption>
       <ChartLegend
         items={[
-          { label: 'Trend', key: { kind: 'line', stroke: 'var(--series-1)' } },
-          { label: 'Weigh-in', key: { kind: 'dot', fill: 'var(--de-emphasis)' } },
+          { label: 'Trend', key: { kind: 'line', stroke: 'var(--body)' } },
+          { label: 'Weigh-in', key: { kind: 'dot', fill: 'var(--field)' } },
         ]}
       />
       <div style={{ width: '100%', height: 280 }}>
@@ -38,8 +38,8 @@ export function WeightChart({ rows }: { rows: WeightRow[] }) {
             <Scatter
               name="Weigh-in"
               dataKey="rawKg"
-              fill="var(--de-emphasis)"
-              stroke="var(--surface-1)"
+              fill="var(--field)"
+              stroke="var(--surface)"
               strokeWidth={2}
               isAnimationActive={false}
             />
@@ -47,11 +47,12 @@ export function WeightChart({ rows }: { rows: WeightRow[] }) {
               name="Trend"
               type="monotone"
               dataKey="trendKg"
-              stroke="var(--series-1)"
+              stroke="var(--body)"
               strokeWidth={2}
               strokeLinecap="round"
               strokeLinejoin="round"
               dot={false}
+              activeDot={ACTIVE_DOT}
               connectNulls={false}
               isAnimationActive={false}
             />

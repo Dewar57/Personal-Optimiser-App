@@ -22,7 +22,7 @@ function FoodLinks({ foods, meal }: { foods: readonly Food[]; meal: string | nul
   return (
     <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
       {foods.map((f) => (
-        <li key={f.id} style={{ borderBottom: '1px solid var(--grid)' }}>
+        <li key={f.id} style={{ borderBottom: '1px solid var(--line)' }}>
           <a
             href={withMeal(`#/food/amount/${f.id}`, meal)}
             style={{

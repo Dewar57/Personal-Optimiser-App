@@ -74,7 +74,7 @@ function RoutineEditor({ initial, isNew, exercises, settings, onSave, onDone, on
     q === '' ? [] : exercises.filter((e) => !e.archived && e.name.toLocaleLowerCase('en').includes(q)).slice(0, 8);
   const err = (key: string) =>
     errors[key] && (
-      <span role="alert" style={{ display: 'block', color: 'crimson' }}>
+      <span role="alert" className="error">
         {errors[key]}
       </span>
     );
@@ -318,7 +318,7 @@ export function Routines({ db, routines, exercises, settings, newId }: Props) {
       {routines.length === 0 && <p className="muted">No routines yet.</p>}
       <ul style={{ listStyle: 'none', padding: 0 }}>
         {routines.map((r) => (
-          <li key={r.id} style={{ borderBottom: '1px solid var(--grid)', padding: '0.5rem 0' }}>
+          <li key={r.id} style={{ borderBottom: '1px solid var(--line)', padding: '0.5rem 0' }}>
             <strong>{r.name}</strong>
             {r.archived && <span className="muted"> · archived</span>}
             <br />
