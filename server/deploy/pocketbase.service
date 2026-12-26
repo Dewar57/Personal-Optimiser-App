@@ -7,11 +7,19 @@
 #   --automigrate=false  collections change only through server/pb_migrations in the repo
 #   GOMEMLIMIT           soft memory limit (PocketBase docs); the Pi Zero 2 W has 512 MB
 #                        and other services, so keep it well below what `free -h` shows available
+#
+# Starts only once the clock is right (y-3). The Pi has no clock battery: after a
+# power cut its clock is behind until it reaches a time server. A record stored in
+# those minutes gets an old time, and the other devices never ask for it.
+#   systemd-time-wait-sync   part of systemd; done once the time is synchronized since
+#                            boot. `Wants` starts it, so nothing else has to be enabled.
+#   time-sync.target         reached after it
+# Without Internet after a boot the server therefore waits, and the app says "offline".
 
 [Unit]
 Description=PocketBase (Personal Optimiser sync)
-After=network-online.target
-Wants=network-online.target
+After=network-online.target systemd-time-wait-sync.service time-sync.target
+Wants=network-online.target systemd-time-wait-sync.service
 
 [Service]
 Type=simple
