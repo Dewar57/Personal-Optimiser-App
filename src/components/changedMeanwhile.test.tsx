@@ -233,11 +233,16 @@ describe.each(forms)('$name open while another device changes it', ({ table, ope
         await new Promise((resolve) => setTimeout(resolve, 20));
       });
     };
-    return { db, user, arrive, stored: () => store.get(key) };
+    /** A saved food form goes to another address after the write; if a test ends before that, the next one is moved there. */
+    const left = () =>
+      waitFor(() => {
+        if (hash !== '') expect(window.location.hash).not.toBe(hash);
+      });
+    return { db, user, arrive, left, stored: () => store.get(key) };
   }
 
   it('asks at Save, and "Save mine" keeps the other version in the conflict list', async () => {
-    const { db, user, arrive, stored } = await setup();
+    const { db, user, arrive, left, stored } = await setup();
     await edit(user);
     await arrive(other);
     await user.click(button(save));
@@ -247,7 +252,11 @@ describe.each(forms)('$name open while another device changes it', ({ table, ope
     await waitFor(async () => {
       expect(await stored()).toMatchObject(mine);
     });
-    expect(screen.queryByRole('dialog')).toBeNull();
+    // The dialog closes after the write, so the record can be stored first.
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    await left();
     expect(await db.syncConflicts.toArray()).toMatchObject([{ table, key, local: mine, remote: other, kept: 'local' }]);
   });
 
@@ -265,7 +274,7 @@ describe.each(forms)('$name open while another device changes it', ({ table, ope
   });
 
   it('saves without a question when nothing changed', async () => {
-    const { db, user, stored } = await setup();
+    const { db, user, left, stored } = await setup();
     await edit(user);
     await user.click(button(save));
     await waitFor(async () => {
@@ -273,6 +282,7 @@ describe.each(forms)('$name open while another device changes it', ({ table, ope
       const edited = Object.entries(mine).filter(([field]) => field !== 'revision');
       expect(await stored()).toMatchObject(Object.fromEntries(edited));
     });
+    await left();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(await db.syncConflicts.count()).toBe(0);
   });
