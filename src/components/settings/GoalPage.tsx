@@ -36,11 +36,11 @@ function GoalContent({ db, now, timeZone }: Required<Props>) {
   );
 }
 
-/** `#/energy/goal`: the goal and the protein range, opened from the row on Energy. */
+/** `#/body/goal`: the goal and the protein range, opened from the row on Body. */
 export function GoalPage({ db = getDb(), now = new Date(), timeZone = deviceTimeZone() }: Props) {
   return (
     <section>
-      <PageHeader title="Goal" back={{ href: '#/energy', label: 'Energy' }} />
+      <PageHeader title="Goal" back={{ href: '#/body', label: 'Body' }} />
       <GoalContent db={db} now={now} timeZone={timeZone} />
     </section>
   );

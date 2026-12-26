@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useHashSubPath } from '../../app/useHashRoute.ts';
 import { useDraft, useExercises, useRoutines, useStrengthSettings, useWorkouts } from '../../hooks/useStore.ts';
+import { isRemembered } from '../../hooks/useLiveQuery.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { seedExercisesIfEmpty } from '../../storage/seed/exercises.ts';
 import { deviceTimeZone } from '../download.ts';
@@ -67,7 +68,6 @@ export function TrainScreen({ db = getDb(), now = realNow, timeZone = deviceTime
   if (all.some((r) => r.status === 'error')) {
     return (
       <section className="train">
-        <h2>Train</h2>
         <p role="alert">Could not read the database.</p>
       </section>
     );
@@ -77,11 +77,12 @@ export function TrainScreen({ db = getDb(), now = realNow, timeZone = deviceTime
     exercises.status !== 'ready' ||
     workouts.status !== 'ready' ||
     routines.status !== 'ready' ||
-    settings.status !== 'ready'
+    settings.status !== 'ready' ||
+    // The logger and the editors copy their record once.
+    (view !== '' && isRemembered(all))
   ) {
     return (
       <section className="train">
-        <h2>Train</h2>
         <p>Loading…</p>
       </section>
     );
@@ -154,7 +155,6 @@ export function TrainScreen({ db = getDb(), now = realNow, timeZone = deviceTime
 
   return (
     <section className="train">
-      <h2>Train</h2>
       {nav}
       {body}
     </section>

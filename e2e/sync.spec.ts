@@ -31,23 +31,24 @@ async function signIn(page: Page) {
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText(/^Synced:/)).toBeVisible();
-  await expect(page.getByText('· synced')).toBeVisible();
+  await page.goto('/#/today');
+  await expect(page.getByRole('button', { name: /^synced / })).toBeVisible();
 }
 
 test('a day logged offline reaches a second device after sync', async ({ page, context, browser }) => {
   await signIn(page);
 
   await context.setOffline(true);
-  await page.goto('/#/log');
+  await page.goto('/#/today');
   await page.getByLabel(/Weight/).fill('80.4');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText(/^Saved \d\d\.\d\d\.\d{4}/)).toBeVisible();
   // The sync 5 s after the write fails offline; the change stays queued.
-  await expect(page.getByText('· offline')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('button', { name: 'server not reached · 1 change waiting' })).toBeVisible({ timeout: 15_000 });
 
   // Back online it syncs by itself, well before the 15 minutes (M3d demo note, check 5).
   await context.setOffline(false);
-  await expect(page.getByText('· synced')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^synced / })).toBeVisible();
   await page.goto('/#/settings/sync');
   await expect(page.getByText('Changes waiting to be sent: 0')).toBeVisible();
   await page.getByRole('button', { name: 'Sync now' }).click();
@@ -56,7 +57,7 @@ test('a day logged offline reaches a second device after sync', async ({ page, c
   const second = await browser.newContext();
   const other = await second.newPage();
   await signIn(other);
-  await other.goto('/#/log');
+  await other.goto('/#/today');
   await expect(other.getByLabel(/Weight/)).toHaveValue('80.4');
   await second.close();
 });

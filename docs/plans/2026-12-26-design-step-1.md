@@ -1,6 +1,6 @@
 # Plan: design step 1 (the new shell)
 
-Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. Commits 1 and 2 are built.
+Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. Commits 1 to 3 are built.
 Base: `main` after PR #100. Spec D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `docs/roadmap/design.md`,
 `2026-12-22-m3g.md` (the screens that come right after), and the code on `main`.
 
@@ -179,6 +179,7 @@ green and no blue part in any value; no file in `src/components` and `src/app` h
 
 - **The bar is on** the main page of each tab, on the sections of Train, and on the workout in progress, because switching to Food between sets must stay
   one tap until step 4 brings the folded workout. **All other sub-pages** have `‹` instead, as drawn, which leaves room for Save above the keypad.
+- **Until commit 7** the sub-pages of Food and Train keep the bar and their own links back; a page has either the bar or a `‹`, never neither.
 - `‹` goes to the same parent page as today's links "Back to the day", "Back to the library" and so on. Those links then go (rule 1 of the design, one way for
   one thing).
 - **Settings** opens with the icon on Today and has `‹` back to Today.
@@ -195,7 +196,7 @@ green and no blue part in any value; no file in `src/components` and `src/app` h
 | Synced | "synced 2 min ago" | Syncs |
 | Running | "syncing…" with a turning mark | Nothing |
 | Changes wait | "3 changes waiting" | Syncs |
-| Offline or an error | The reason, short: "server not reached · 3 changes waiting" | Syncs |
+| Offline or an error | The reason, short: "server not reached · 3 changes waiting", "sync failed: HTTP 500" | Syncs |
 | Sign in again, a newer app is needed, open conflicts | "sign in again", "needs an update", "2 conflicts" | Opens `#/settings/sync` |
 
 The text comes from `storage/sync/status.ts`, where today's mark is made, so the order of importance stays in one tested place.
@@ -204,6 +205,8 @@ The text comes from `storage/sync/status.ts`, where today's mark is made, so the
 
 - `useLiveQuery` remembers the last result of each query while the app is open, and starts with it instead of "Loading…". The live query
   corrects it at once. Forms are safe: an untouched form follows the stored record (`useLiveForm`).
+- **Decided in commit 3:** a form that copies its record once must not start from memory, because the old copy could be saved. So single foods, the food
+  library and all sub-pages of Food and Train wait for the fresh read, and Start on Train looks for a workout in progress before it makes one.
 - After the start, when the phone has nothing to do, the app loads the code of the other tabs, so the first visit does not wait either.
 
 ### The shared day (commit 4)
@@ -310,7 +313,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | --- | --- | --- | --- | --- |
 | 1 | Named colours: `src/styles/`, five backgrounds, area colours, the theme function and the script before the first paint, contrast and raw-colour tests (§4). Looks almost as before | Opus | medium | 26.12.2026, PR #102 |
 | 2 | Settings and Data become one list with pages; card, row and page header with `‹`; goal on its own page; `#/data` leads there (§3) | Opus | medium | 26.12.2026, PR #103 |
-| 3 | Tab bar, header with the sync line, icons, new addresses, safe areas, tabs from memory (§5). Today still holds the Log form | Opus | medium | |
+| 3 | Tab bar, header with the sync line, icons, new addresses, safe areas, tabs from memory (§5). Today still holds the Log form | Opus | medium | 26.12.2026, PR TBD |
 | 4 | Shared day, header date, week strip with pyramids on Today and Food (§5) | Opus | medium | |
 | 5 | Sheet and Undo; every delete without a question (§6) | Opus | high | |
 | 6 | Today: cards instead of the Log form, saving one value of a day (§7), spec §3 | Opus | high | |
@@ -335,7 +338,7 @@ Settings).
 | Commit | In the running app (session) | On the iPhone (Kuba) |
 | --- | --- | --- |
 | 1 | All present screens in the five backgrounds, forced by the test; charts included | **P1** Phone in dark mode, app closed: opening it shows no white flash. **P2** Phone in light mode: is the clock readable? Tell what you see |
-| 2 | Every old address; backup and restore; sign in to a test server; goal saved | **P3** Settings: all parts of Data are there, *Sync now* works, the goal opens from Energy |
+| 2 | Every old address; backup and restore; sign in to a test server; goal saved | **P3** Settings: all parts of Data are there, *Sync now* works, the goal opens from Energy. **Answer (Kuba, 26.12.2026): yes, all of it is fine** |
 | 3 | The four tabs offline; each state of the sync line; second visit to a tab without "Loading…" | **P4** The bar stands above the home line and does not jump with the keypad open; the clock does not cover the title. **P5** A tap on the sync line syncs; with Tailscale off it says why |
 | 4 | A day picked on Today shows on Food; Back; midnight with a set clock; a week across New Year | **P6** Swipe the strip to last week without the phone going back a page; pick a day by the date; *Today* returns |
 | 5 | Each row of the table in §6, then Undo; also after changing the page; two tabs open | **P7** Delete a test food entry, Undo, it is back. **P8** Do the same with sync on and look at the notebook |
@@ -387,7 +390,8 @@ and clock changes (4), Undo when the record exists again (5), one value of a day
   installed apps no longer reach behind the clock, and the space is reported as 0; that [bug][ios261] was still open on 2026-12-09. Then the strip
   has no height and iOS decides the colour. So P2 looks first at how it is on Kuba's phone, and commit 3 follows that. Asking iOS for its own bar
   instead is no plan: our themes, above all the red one, would have no say in its colour.
-  **Answer to P2 (Kuba, 26.12.2026, after commit 1): yes, the clock is readable in light mode.**
+  **Answer to P2 (Kuba, 26.12.2026, after commit 1): yes, the clock is readable in light mode.** So the strip has the colour of the page, as it was when Kuba
+  looked, and not a dark one; it only keeps scrolled text from showing behind the clock.
 - **White flash at the start.** Our own page is dark from the first paint (commit 1). Before that iOS shows a [white screen][clock] when the app brings no start
   picture, and a [report][flash], still open, says that a short white frame stays in dark mode whatever the page does; it does not say whether a start
   picture was tried. If P1 fails, commit 10 adds a black start picture for Kuba's iPhone and iPad (the session needs their models). If the flash is

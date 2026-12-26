@@ -14,6 +14,7 @@ interface Props {
   timeZone?: string;
 }
 
+/** The Today tab: still the form of the day log, until commit 6 of design step 1. */
 export function LogScreen({ db = getDb(), now = new Date(), timeZone = deviceTimeZone() }: Props) {
   const today = localDate(now, timeZone);
   const [date, setDateState] = useState(today);
@@ -31,7 +32,6 @@ export function LogScreen({ db = getDb(), now = new Date(), timeZone = deviceTim
   const existing = logs.value.find((l) => l.date === date);
   return (
     <section>
-      <h2>Log</h2>
       <p>
         <DateSwitcher date={date} today={today} onChange={setDate} />{' '}
         {date === today ? 'Today' : existing ? 'Editing a logged day' : 'Not logged yet'}

@@ -28,6 +28,7 @@ interface Props {
   timeZone?: string;
 }
 
+/** The Body tab. It shows the former Energy screen until design step 3. */
 export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = deviceTimeZone() }: Props) {
   const [range, setRange] = useState<(typeof RANGES)[number]['days']>(56);
   const logs = useDayLogs(db);
@@ -54,16 +55,15 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
   const goal = (
     <Card label="Goal">
       <RowList>
-        <Row title="Goal" value={goalText(goalOn(today, goals.value, settings.value))} href="#/energy/goal" />
+        <Row title="Goal" value={goalText(goalOn(today, goals.value, settings.value))} href="#/body/goal" />
       </RowList>
     </Card>
   );
   if (view.weighIns.length === 0) {
     return (
       <section>
-        <h2>Energy</h2>
         {goal}
-        <p>No weigh-ins yet. Log your weight on the Log tab.</p>
+        <p>No weigh-ins yet. Log your weight on Today.</p>
       </section>
     );
   }
@@ -71,7 +71,6 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
 
   return (
     <section>
-      <h2>Energy</h2>
       {goal}
       <TdeeHeadline tdee={view.current} records={view.series.length} />
       <TargetsCard

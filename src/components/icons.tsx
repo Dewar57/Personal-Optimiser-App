@@ -1,0 +1,46 @@
+// The app's line icons, drawn for it on a 24 × 24 grid (design step 1, §8). They take the colour of the text.
+const PATHS = {
+  back: ['M15 5l-7 7 7 7'],
+  chevron: ['M9 5l7 7-7 7'],
+  /** Today: a house. */
+  today: ['M3.5 11.5L12 4l8.5 7.5', 'M6 9.5V20h4v-5.5h4V20h4V9.5'],
+  /** Food: fork and knife. */
+  food: ['M8 3v18', 'M5 3v5a3 3 0 0 0 6 0V3', 'M17 21V3c-2 1.5-3 4-3 7v3.5h3'],
+  /** Train: a dumbbell. */
+  train: ['M8 12h8', 'M8 7v10', 'M16 7v10', 'M4.5 9.5v5', 'M19.5 9.5v5', 'M2.5 12h2', 'M19.5 12h2'],
+  /** Body: a bathroom scale. */
+  body: ['M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 'M8 9.5a5.5 5.5 0 0 1 8 0L14 12h-4z'],
+  /** Settings: two sliders. */
+  sliders: ['M3 8h9', 'M17 8h4', 'M14.5 5.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z', 'M3 16h4', 'M12 16h9', 'M9.5 13.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z'],
+  /** Sync: two arrows in a circle. */
+  sync: ['M4.5 10.5A8 8 0 0 1 19 8', 'M19.5 3.5V8H15', 'M19.5 13.5A8 8 0 0 1 5 16', 'M4.5 20.5V16H9'],
+  /** Backup: a box with a lid. */
+  backup: ['M4 4h16v5H4z', 'M5.5 9v11h13V9', 'M10 13h4'],
+  /** Import: an arrow into a tray. */
+  import: ['M12 3v12', 'M7.5 10.5L12 15l4.5-4.5', 'M4 15v5h16v-5'],
+  info: ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z', 'M12 11v5.5', 'M12 7.5v.01'],
+} as const satisfies Record<string, readonly string[]>;
+
+export type IconName = keyof typeof PATHS;
+
+/** Decoration only: the word stands beside it, or on its link as `aria-label`. */
+export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
+  return (
+    <svg
+      className="icon"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {PATHS[name].map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
+  );
+}

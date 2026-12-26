@@ -152,7 +152,7 @@ describe('raw colours', () => {
     const c = namesOf('white', 'standard');
     const used = files.flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/var\(--([\w-]+)/g)].map(([, name = '']) => name));
     expect(used.length).toBeGreaterThan(30);
-    // `surface` is set in base.css: the page, or the card or dialog the content stands on.
-    for (const name of new Set(used)) if (name !== 'surface') expect(() => c(name)).not.toThrow();
+    // Set in base.css: `surface` is the page, or the card or dialog the content stands on; `tab-bar` is a height.
+    for (const name of new Set(used)) if (!['surface', 'tab-bar'].includes(name)) expect(() => c(name)).not.toThrow();
   });
 });

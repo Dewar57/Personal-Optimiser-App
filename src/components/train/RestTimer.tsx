@@ -55,7 +55,8 @@ export function RestTimer({ rest, now, onChange }: Props) {
       aria-label="Rest timer"
       style={{
         position: 'sticky',
-        top: 0,
+        // Below the clock.
+        top: 'env(safe-area-inset-top)',
         zIndex: 1,
         display: 'flex',
         alignItems: 'center',

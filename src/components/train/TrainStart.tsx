@@ -22,9 +22,13 @@ export function TrainStart({ db, draft, exercises, workouts, routines, now, time
 
   async function start(routine?: Routine) {
     const t = now();
-    await createDraftRepo(db).save(
-      startDraft({ date: localDate(t, timeZone), startTime: localTime(t, timeZone), timeZone, history: workouts, routine }),
-    );
+    const repo = createDraftRepo(db);
+    // `draft` can be remembered from the last visit: never write over a workout in progress.
+    if ((await repo.get()) === undefined) {
+      await repo.save(
+        startDraft({ date: localDate(t, timeZone), startTime: localTime(t, timeZone), timeZone, history: workouts, routine }),
+      );
+    }
     navigate('#/train/workout');
   }
 

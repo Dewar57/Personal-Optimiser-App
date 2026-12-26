@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 import { followPhone } from './app/appearance.ts';
 import { reloadOnMissingFile } from './app/reload.ts';
+import { preloadScreens } from './app/screens.ts';
 import { getAppSync, startSync } from './app/sync.ts';
 import { getDb } from './storage/db.ts';
 import { persistenceOnStart } from './storage/persist.ts';
@@ -21,3 +22,4 @@ createRoot(rootElement).render(
     <App />
   </StrictMode>,
 );
+preloadScreens();

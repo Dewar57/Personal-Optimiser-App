@@ -24,28 +24,29 @@ export function SettingsList({ db, now, timeZone }: { db: PoeDb; now: Date; time
   const lastBackup = readLastBackupAt();
   return (
     <section>
-      <PageHeader title="Settings" />
+      <PageHeader title="Settings" back={{ href: '#/today', label: 'Today' }} />
       <Card label="App">
         <RowList>
-          <Row title="Training" value={shown(strength, trainingValue)} href="#/settings/training" />
+          <Row title="Training" icon="train" value={shown(strength, trainingValue)} href="#/settings/training" />
         </RowList>
       </Card>
       <Card label="Data">
         <RowList>
-          <Row title="Sync" value={sync === null ? '' : syncRowText(sync)} href="#/settings/sync" />
+          <Row title="Sync" icon="sync" value={sync === null ? '' : syncRowText(sync)} href="#/settings/sync" />
           <Row
             title="Backup"
+            icon="backup"
             value={backupValue(lastBackup === null ? null : localDate(lastBackup, timeZone), localDate(now, timeZone))}
             href="#/settings/backup"
           />
-          <Row title="Import" value="Hevy, NutriDatabáze" href="#/settings/import" />
+          <Row title="Import" icon="import" value="Hevy, NutriDatabáze" href="#/settings/import" />
         </RowList>
       </Card>
       <Card label="More">
         <RowList>
-          <Row title="Advanced" value={shown(energy, advancedValue)} href="#/settings/advanced" />
+          <Row title="Advanced" icon="sliders" value={shown(energy, advancedValue)} href="#/settings/advanced" />
           {/* To compare devices (Kuba, 2026-12-25). */}
-          <Row title="Version" value={versionText(import.meta.env.VITE_VERSION)} />
+          <Row title="Version" icon="info" value={versionText(import.meta.env.VITE_VERSION)} />
         </RowList>
       </Card>
     </section>

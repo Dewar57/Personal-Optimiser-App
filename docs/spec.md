@@ -116,8 +116,11 @@ produce "consider reducing the deficit or training load", not "good".
 
 *D37 (2026-12-26): these parts move into five tabs, step by step; the design file says where each one goes.*
 
+- Frame (design step 1, commit 3): a tab bar at the bottom with Today, Food, Train and Body (Sleep joins with the first night). Under the title of a tab
+  stands the sync state, a tap on it syncs. Settings opens from Today. Old addresses (`#/log`, `#/energy`, `#/data`) lead to the new places. A tab
+  opens with the last data read; the forms that copy a record wait for the fresh one
 - Today: log form, today's targets with ranges, top 3 actions with evidence level
-- Energy: weight raw vs. trend, intake, TDEE estimate with band, weekly table (avg kcal, TDEE, balance, logged days x/7, training vs rest averages)
+- Body (was Energy): weight raw vs. trend, intake, TDEE estimate with band, weekly table (avg kcal, TDEE, balance, logged days x/7, training vs rest averages)
 - Strength : session logger, exercise history, weekly volume
 - 24h timeline: daylight, sleep, light exposure, DLMO window, caffeine curve, meals
 - Data quality panel: per metric, measured / estimated / assumed
@@ -344,7 +347,7 @@ Goals, measurements and supplements (M3g part 1, D33, D36) have four synced tabl
 since Dexie schema v13: `energyGoals` and `bodyMeasurements`, keyed by date, and
 `supplements` and `supplementEntries`, keyed by id. There is no data step: the
 energy settings keep the goal before the first change, and old waist values stay
-in `DayLog.waistCm`. The goal page (`#/energy/goal`) writes `energyGoals`, never the goal in
+in `DayLog.waistCm`. The goal page (`#/body/goal`) writes `energyGoals`, never the goal in
 the energy settings, because that would change all days before the first change.
 No screen uses the other three yet (M3g commits 7, 11 and 11a). Zod models in `src/storage/schema/energyGoal.ts`, `body.ts` and
 `supplement.ts`; decisions in `docs/plans/2026-12-22-m3g.md` §2. Schema v14 will

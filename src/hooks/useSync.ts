@@ -5,6 +5,7 @@ import type { SyncConflict } from '../storage/schema/sync.ts';
 import { readSyncState } from '../storage/sync/engine.ts';
 import type { SyncScheduler } from '../storage/sync/scheduler.ts';
 import { syncView, type SyncView } from '../storage/sync/status.ts';
+import { useNowMs } from './useNow.ts';
 import { useLiveQuery, type LiveResult } from './useLiveQuery.ts';
 
 /** Sync state, pending changes and open conflicts, kept live; null while loading. */
@@ -14,13 +15,13 @@ export function useSyncView(db: PoeDb = getDb(), scheduler: SyncScheduler = getA
       state: await readSyncState(db),
       outbox: await db.outbox.toArray(),
       openConflicts: await db.syncConflicts.filter((c) => c.resolvedAt === null).count(),
-      nowMs: Date.now(),
     }),
     `sync:${db.name}`,
   );
   const { running } = useSyncExternalStore(scheduler.subscribe, scheduler.getStatus);
+  const nowMs = useNowMs();
   if (live.status !== 'ready') return null;
-  return syncView({ ...live.value, running });
+  return syncView({ ...live.value, running, nowMs });
 }
 
 

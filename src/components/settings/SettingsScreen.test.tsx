@@ -35,7 +35,8 @@ describe('The list', () => {
     // The version is the last row and has no page.
     const rows = screen.getAllByRole('listitem').map((li) => li.textContent);
     expect(rows.at(-1)).toMatch(/^Version /);
-    expect(screen.getAllByRole('link')).toHaveLength(5);
+    expect(screen.getAllByRole('link')).toHaveLength(6);
+    expect(screen.getByRole('link', { name: 'Back to Today' }).getAttribute('href')).toBe('#/today');
   });
 
   it('follows what is stored', async () => {
