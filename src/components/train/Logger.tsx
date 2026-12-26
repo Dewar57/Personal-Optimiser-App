@@ -3,6 +3,7 @@ import { E1RM_DEADLIFT_EXERCISE_IDS, E1RM_VALIDATED_EXERCISE_IDS, previousSets }
 import type { PoeDb } from '../../storage/db.ts';
 import { createDraftRepo } from '../../storage/repos/draftRepo.ts';
 import type { StrengthSettings } from '../../storage/schema/settings.ts';
+import type { Effort } from '../../types/strength.ts';
 import type { DraftSet, Exercise, Routine, Workout, WorkoutDraft } from '../../storage/schema/strength.ts';
 import { navigate } from '../../app/useHashRoute.ts';
 import { useWakeLock } from '../../hooks/useWakeLock.ts';
@@ -18,6 +19,7 @@ import {
   draftSummary,
   effortChips,
   isRecordSet,
+  lastEffort,
   leaveSuperset,
   moveExercise,
   removeExercise,
@@ -50,9 +52,12 @@ interface Props {
 const TYPE_LABEL = { working: '', warmup: 'W', drop: 'D' } as const;
 const TYPE_NAME = { working: 'working set', warmup: 'warm-up', drop: 'drop set' } as const;
 
-function effortText(set: DraftSet): string {
-  if (set.effort === null) return '';
-  return set.effort.kind === 'rir' ? ` @ RIR ${String(set.effort.value)}` : ` @ RPE ${String(set.effort.value)}`;
+const effortLabel = (e: NonNullable<Effort>): string => `${e.kind.toUpperCase()} ${String(e.value)}`;
+
+/** Effort of a done set: `?` when it was not tapped, so unknown is visible. Warm-ups need none. */
+function effortText(set: DraftSet, input: StrengthSettings['effortInput']): string {
+  if (set.effort !== null) return ` @ ${effortLabel(set.effort)}`;
+  return set.type === 'warmup' ? '' : ` @ ${input.toUpperCase()} ?`;
 }
 
 function planText(routine: Routine | undefined, exerciseId: string, settings: StrengthSettings): string | null {
@@ -179,6 +184,7 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
             {entry.sets.map((set, si) => {
               const at = { entry: ei, set: si };
               const label = `set ${String(si + 1)}, ${name}`;
+              const last = lastEffort(prev, si);
               const focused = focus?.entry === ei && focus.set === si;
               return (
                 <div
@@ -375,8 +381,13 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
                     )}
                     {isRecordSet(set, events) && <strong aria-label={`Record, ${label}`}>record</strong>}
                     <span className="muted" style={{ fontSize: '0.85rem' }}>
-                      {set.done ? `${loadText(loadType, set.loadKg)} × ${String(set.reps)}${effortText(set)}` : ''}
+                      {set.done ? `${loadText(loadType, set.loadKg)} × ${String(set.reps)}${effortText(set, settings.effortInput)}` : ''}
                     </span>
+                    {last !== null && (
+                      <span className="muted" style={{ fontSize: '0.85rem' }}>
+                        last {effortLabel(last)}
+                      </span>
+                    )}
                   </span>
                 </div>
               );

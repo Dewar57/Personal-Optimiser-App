@@ -19,7 +19,6 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 1 | `e-34`: the logger stops copying last time's RIR. Small, and first, because stored workouts cannot be repaired | [M3e](roadmap/m3e-logger.md) | medium |
 | 2 | M3g commit 3: Trenda import out, CSV export from the food log | `plans/2026-12-22-m3g.md` | medium |
 | 3 | M3g commit 4: training day from Train | same | high |
 | 4 | M3g commit 5a: sync fixes `y-1` to `y-3` | same | high |
