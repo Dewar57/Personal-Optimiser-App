@@ -1,6 +1,6 @@
 // Builds everything the Energy screen shows, so components only render.
 // DayLogs + food log → food-intake-v1 → legacy-ewma-v0 → targets →
-// nutrition-targets-v6, plus the weekly table and data coverage. The type of a
+// nutrition-targets-v7, plus the weekly table and data coverage. The type of a
 // day (training or rest) comes from training-day-v1, its goal from the dated
 // goal changes (M3g plan §4.5).
 import { goalOn } from '../engines/energy/goalHistory.ts';
@@ -14,7 +14,7 @@ import {
   calculateNutritionTargets,
   NUTRITION_TARGETS_DEFAULT_CONFIG,
   type NutritionTargets,
-} from '../engines/nutrition/targets-v6.ts';
+} from '../engines/nutrition/targets-v7.ts';
 import { coverage, type Coverage } from '../engines/quality/coverage.ts';
 import { trainingDay } from '../engines/training/trainingDay.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
@@ -221,6 +221,7 @@ export function buildEnergyView(
             weightKg: latestTrendWeightKg,
             targetKcal: target.kcal.value,
             isBulking,
+            isCutting: goal.goalOffsetKcal < 0,
             isTrainingDay: dayType.value ?? false,
             tdeeConfidence: current.confidence,
             lastWeighInDate,

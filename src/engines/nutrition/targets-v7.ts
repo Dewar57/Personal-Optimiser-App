@@ -1,4 +1,4 @@
-// nutrition-targets-v6: daily nutrition targets with ranges, evidence levels
+// nutrition-targets-v7: daily nutrition targets with ranges, evidence levels
 // and confidence (spec D13, D15; review-fixes plan §4, Q2). Builds on the
 // legacy macro split (legacy-ewma-v0); fibre and water constants come from
 // Trenda's coach modal (reference/trenda/Trenda_final.html, updateCoachModalUI).
@@ -24,13 +24,23 @@
 // v6 changes the fibre and water basis text only (review-fixes plan §9 F14):
 // the EFSA references (fibre 25 g/day; total water 2.5 L/day men, 2.0 L/day
 // women, counting water in food) are named next to the rules.
+// v7 changes the protein basis text only (roadmap decision 14): in a cut it adds
+// PROTEIN_CUT_NOTE. The note has its own evidence level, `low`; the level of the
+// range stays `moderate`.
 import type { Confidence, Estimate, EvidenceLevel } from '../../types/quality.ts';
 import { utcDays } from '../calendar.ts';
 import { calculateMacros } from '../energy/legacy-ewma-v0/calculateMacros.ts';
 import { LEGACY_DEFAULT_CONFIG } from '../energy/legacy-ewma-v0/config.ts';
 import type { LegacyConfig } from '../energy/legacy-ewma-v0/types.ts';
 
-export const NUTRITION_TARGETS_VERSION = 'nutrition-targets-v6';
+export const NUTRITION_TARGETS_VERSION = 'nutrition-targets-v7';
+
+/**
+ * Added to the protein basis in a cut, and to the protein note in Settings.
+ * Evidence `low`: lean mass held on average near 1.9 g/kg, imprecisely
+ * (docs/evidence/nutrition.md, "Protein in cut mode").
+ */
+export const PROTEIN_CUT_NOTE = 'In a cut, aim for the upper part of the range (evidence: low).';
 
 export interface NutritionTargetsConfig {
   /** Spec D13 default 1.6–2.0 g/kg of trend weight. */
@@ -61,6 +71,8 @@ export interface NutritionTargetsInput {
   weightKg: number;
   targetKcal: number;
   isBulking: boolean;
+  /** The goal of the day is below the TDEE. False with `isBulking` false means maintain. */
+  isCutting: boolean;
   isTrainingDay: boolean;
   /** Confidence of the TDEE estimate the kcal target comes from. */
   tdeeConfidence: Confidence;
@@ -156,9 +168,10 @@ export function calculateNutritionTargets(
   input: NutritionTargetsInput,
   cfg: Readonly<NutritionTargetsConfig>,
 ): NutritionTargets {
-  const { weightKg, targetKcal, isBulking, isTrainingDay, tdeeConfidence } = input;
+  const { weightKg, targetKcal, isBulking, isCutting, isTrainingDay, tdeeConfidence } = input;
   assertPositiveFinite('weightKg', weightKg);
   assertPositiveFinite('targetKcal', targetKcal);
+  if (isBulking && isCutting) throw new RangeError('a day cannot be both a bulk and a cut');
   assertRange('proteinGPerKgRange', cfg.proteinGPerKgRange);
   assertRange('waterLPerKgRange', cfg.waterLPerKgRange);
   assertPositiveFinite('fibreGPer1000Kcal', cfg.fibreGPer1000Kcal);
@@ -201,7 +214,7 @@ export function calculateNutritionTargets(
       `${proteinLowPerKg}–${proteinHighPerKg} g/kg of trend weight (spec D13). ` +
         '1.6 g/kg is where the average benefit levelled off, imprecisely; the range allows for individual variation' +
         (proteinReduced ? '; reduced by the kcal target' : '') +
-        `. ${proteinReduced ? fromBoth : fromWeight}`,
+        `. ${isCutting ? `${PROTEIN_CUT_NOTE} ` : ''}${proteinReduced ? fromBoth : fromWeight}`,
     ),
     fatG: target(
       'fatG',
