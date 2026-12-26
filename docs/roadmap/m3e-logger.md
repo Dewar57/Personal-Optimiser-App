@@ -97,7 +97,7 @@ sorts every line above into one of them and updates the spec (D29, §4). Until p
 (% of max, back-off, drops) are rounded with today's load step, to the easier side.
 
 - `e-34` **Small fix, before M3e, done 2026-12-26:** RIR is never copied from last time. Load and reps still are. Last time's RIR is shown in grey; not tapped means unknown. Changes M3c Q2. The sooner the better, because stored workouts cannot be repaired
-- `e-35` The one storage step also keeps: the program run (start, end, place in it), the planned exercise when another was done, how the load was written (on the workout entry), a workout note, the time each set was ticked, and a second number when the two sides differ (one hard set, one rest; `e-8`)
+- `e-35` The one storage step also keeps: the program run (start, end, place in it), the planned exercise when another was done, how the load was written (on the workout entry), a workout note, the time each set was ticked, and a second number when the two sides differ (one hard set, one rest; `e-8`). The plan checks that reps **and** load can differ per side, because the left and right comparison (`a-11`, 1.1) reads them
 - `e-36` Next session = the one after the latest workout of the run or the latest move by hand. Skipping, repeating a week and jumping are then one action. *(Detail, not asked)*
 - `e-37` In a program the set shows this week's target, with last time's values in grey; no load in the program means last time's load. Last time's values come from the same type of set *(this half: detail, not asked)*
 - `e-38` The Hevy history is imported after the storage step, with an importer that also keeps holds, distance, titles and descriptions. A second import skips workouts already there. Extends `e-25`
