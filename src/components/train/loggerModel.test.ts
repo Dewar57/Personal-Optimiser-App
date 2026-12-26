@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { E1RM_DEADLIFT_EXERCISE_IDS, E1RM_VALIDATED_EXERCISE_IDS, type HistoryWorkoutInput } from '../../engines/strength/index.ts';
+import { E1RM_DEADLIFT_EXERCISE_IDS, E1RM_VALIDATED_EXERCISE_IDS, previousSets, type HistoryWorkoutInput } from '../../engines/strength/index.ts';
 import { DEFAULT_STRENGTH_SETTINGS } from '../../storage/schema/settings.ts';
 import type { Routine, WorkoutDraft } from '../../storage/schema/strength.ts';
 import {
@@ -10,6 +10,7 @@ import {
   draftRecords,
   draftSummary,
   effortChips,
+  lastEffort,
   leaveSuperset,
   moveExercise,
   normalizeGroups,
@@ -59,12 +60,22 @@ const start = (r?: Routine): WorkoutDraft =>
   startDraft({ date: '2026-12-16', startTime: '17:00', timeZone: 'Europe/Prague', history, routine: r });
 
 describe('prefill (M3c Q2)', () => {
-  it('copies set n of the last workout with the exercise, not done', () => {
+  it('copies load, reps and type of set n of the last workout, never the effort (e-34)', () => {
     expect(prefillSets(history, 'bench', { date: '2026-12-16', startTime: '17:00' })).toEqual([
       { type: 'warmup', loadKg: 60, reps: 8, effort: null, done: false },
-      { type: 'working', loadKg: 80, reps: 8, effort: rir(2), done: false },
-      { type: 'working', loadKg: 80, reps: 7, effort: rir(1), done: false },
+      { type: 'working', loadKg: 80, reps: 8, effort: null, done: false },
+      { type: 'working', loadKg: 80, reps: 7, effort: null, done: false },
     ]);
+  });
+
+  it('a routine start leaves every effort unknown, also with a target RIR', () => {
+    expect(start(routine).entries.flatMap((e) => e.sets.map((s) => s.effort))).toEqual(Array(8).fill(null));
+  });
+
+  it('last effort is a hint for the same set number only', () => {
+    const prev = previousSets(history, 'bench', { date: '2026-12-16', startTime: '17:00' });
+    expect([0, 1, 2, 3].map((i) => lastEffort(prev, i))).toEqual([null, rir(2), rir(1), null]);
+    expect(lastEffort(null, 0)).toBeNull();
   });
 
   it('with a routine: its set count; extra sets repeat the last one; no history uses the plan', () => {
@@ -117,7 +128,7 @@ describe('set edits', () => {
 
   it('effort chips toggle; RIR 0–5+, or RPE 6–10 in halves', () => {
     expect(toggleEffort(d, at, rir(3)).entries[0]?.sets[1]?.effort).toEqual(rir(3));
-    expect(toggleEffort(d, at, rir(2)).entries[0]?.sets[1]?.effort).toBeNull();
+    expect(toggleEffort(toggleEffort(d, at, rir(2)), at, rir(2)).entries[0]?.sets[1]?.effort).toBeNull();
     expect(effortChips('rir').map((c) => c.label)).toEqual(['0', '1', '2', '3', '4', '5+']);
     expect(effortChips('rpe').map((c) => c.effort.value)).toEqual([6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10]);
   });
@@ -128,9 +139,9 @@ describe('set edits', () => {
     expect([once, twice, cycleSetType(twice, at)].map((x) => x.entries[0]?.sets[1]?.type)).toEqual(['warmup', 'drop', 'working']);
   });
 
-  it('add set copies the last set, not done', () => {
-    const done = completeSet(d, { entry: 0, set: 2 }, 0, 120).draft;
-    expect(addSet(done, 0).entries[0]?.sets[3]).toEqual({ type: 'working', loadKg: 80, reps: 7, effort: rir(1), done: false });
+  it('add set copies the last set, not done and with the effort unknown', () => {
+    const done = completeSet(toggleEffort(d, { entry: 0, set: 2 }, rir(1)), { entry: 0, set: 2 }, 0, 120).draft;
+    expect(addSet(done, 0).entries[0]?.sets[3]).toEqual({ type: 'working', loadKg: 80, reps: 7, effort: null, done: false });
   });
 });
 

@@ -1,7 +1,7 @@
 // Workout logger state changes (M3c plan §1). Pure functions on the draft:
 // no React, no Dexie, no clock. The Logger component calls them and saves
 // the result after every change.
-import { exerciseRecords, previousSets, type HistoryWorkoutInput, type PrEvent } from '../../engines/strength/index.ts';
+import { exerciseRecords, previousSets, type HistoryWorkoutInput, type PreviousSets, type PrEvent } from '../../engines/strength/index.ts';
 import type { StrengthSettings } from '../../storage/schema/settings.ts';
 import {
   DRAFT_ID,
@@ -27,8 +27,9 @@ const blankSet = (): DraftSet => ({ type: 'working', loadKg: 0, reps: 0, effort:
 
 /**
  * Rows for an exercise (M3c Q2): set n is prefilled from set n of the last
- * workout with the exercise (load, reps, effort, type); with no history, from
- * the routine's plan (reps at the bottom of the range, load empty); else empty.
+ * workout with the exercise (load, reps, type); with no history, from the
+ * routine's plan (reps at the bottom of the range, load empty); else empty.
+ * Effort is never copied (e-34): not tapped means unknown, so it stays null.
  * A routine fixes the number of rows; otherwise last time's count, or one.
  */
 export function prefillSets(
@@ -41,10 +42,15 @@ export function prefillSets(
   const count = item?.sets ?? Math.max(prev?.sets.length ?? 0, 1);
   return Array.from({ length: count }, (_, i): DraftSet => {
     const from = prev?.sets[i] ?? prev?.sets.at(-1);
-    if (from !== undefined) return { type: from.type, loadKg: from.loadKg, reps: from.reps, effort: from.effort, done: false };
+    if (from !== undefined) return { type: from.type, loadKg: from.loadKg, reps: from.reps, effort: null, done: false };
     if (item !== undefined) return { ...blankSet(), reps: item.repsMin };
     return blankSet();
   });
+}
+
+/** Effort of the same set number last time, shown as a hint only; null when there was no such set or it was not logged. */
+export function lastEffort(prev: PreviousSets | null, set: number): Effort {
+  return prev?.sets[set]?.effort ?? null;
 }
 
 interface StartInput {
@@ -108,14 +114,14 @@ export function moveExercise(draft: WorkoutDraft, entry: number, dir: -1 | 1): W
   return withEntries(draft, rest);
 }
 
-/** "Add set" copies the last set, not yet done. */
+/** "Add set" copies the last set, not yet done and with its effort unknown (e-34). */
 export function addSet(draft: WorkoutDraft, entry: number): WorkoutDraft {
   return withEntries(
     draft,
     draft.entries.map((e, i) => {
       if (i !== entry) return e;
       const last = e.sets.at(-1);
-      return { ...e, sets: [...e.sets, last === undefined ? blankSet() : { ...last, done: false }] };
+      return { ...e, sets: [...e.sets, last === undefined ? blankSet() : { ...last, effort: null, done: false }] };
     }),
   );
 }

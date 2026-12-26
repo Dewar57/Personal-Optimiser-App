@@ -121,7 +121,7 @@ describe('Logger: tap budget (≤ 3 edits plus ✓)', () => {
     await t.click(screen.getByRole('button', { name: 'Log set 1, Barbell bench press' }));
     expect(t.taps).toBe(1);
     await waitFor(async () => {
-      expect(await done(db)).toEqual([{ type: 'working', loadKg: 80, reps: 8, effort: { kind: 'rir', value: 2 }, done: true }]);
+      expect(await done(db)).toEqual([{ type: 'working', loadKg: 80, reps: 8, effort: null, done: true }]);
     });
   });
 
@@ -139,7 +139,7 @@ describe('Logger: tap budget (≤ 3 edits plus ✓)', () => {
     expect(t.taps).toBe(6);
     await waitFor(async () => {
       expect((await done(db)).map((s) => [s.loadKg, s.reps, s.effort?.value])).toEqual([
-        [80, 9, 2],
+        [80, 9, undefined],
         [82.5, 7, 0],
       ]);
     });
@@ -174,6 +174,26 @@ describe('Logger: tap budget (≤ 3 edits plus ✓)', () => {
     await waitFor(async () => {
       expect((await done(db)).map((s) => s.reps)).toEqual([12, 8]);
     });
+  });
+});
+
+describe('Logger: effort is never copied (e-34)', () => {
+  it('shows last time in grey with no chip pressed; unknown until tapped', async () => {
+    const { user, db } = await setup();
+    await startUpper(user);
+    const row = within(screen.getByRole('group', { name: 'Set 1, Barbell bench press' }));
+    expect(row.getByText('last RIR 2').className).toBe('muted');
+    expect(row.queryByRole('button', { pressed: true })).toBeNull();
+    await user.click(row.getByRole('button', { name: /^Log set 1/ }));
+    expect(row.getByText('80 kg × 8 @ RIR ?')).toBeTruthy();
+    // Tapped during the rest, after the tick.
+    await user.click(row.getByRole('button', { name: /^RIR 3/ }));
+    expect(row.getByText('80 kg × 8 @ RIR 3')).toBeTruthy();
+    await waitFor(async () => {
+      expect((await done(db))[0]?.effort).toEqual({ kind: 'rir', value: 3 });
+    });
+    const push = within(screen.getByRole('group', { name: 'Set 1, Push-up' }));
+    expect(push.queryByText(/^last/)).toBeNull();
   });
 });
 
@@ -278,7 +298,7 @@ describe('Logger: draft and finish', () => {
     expect(workouts).toHaveLength(2);
     expect(workouts[1]).toMatchObject({ date: '2026-12-16', startTime: '17:00', endTime: '17:45', source: 'manual' });
     expect(workouts[1]?.entries).toEqual([
-      { exerciseId: BENCH, supersetGroup: null, sets: [{ type: 'working', loadKg: 80, reps: 9, effort: { kind: 'rir', value: 2 } }] },
+      { exerciseId: BENCH, supersetGroup: null, sets: [{ type: 'working', loadKg: 80, reps: 9, effort: null }] },
     ]);
     expect(await createDraftRepo(db).get()).toBeUndefined();
     clock.ms -= 45 * 60_000;
