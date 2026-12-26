@@ -11,7 +11,8 @@ with barcodes (M0 to M3d). Checked on the iPhone on 2026-12-25. More in [done](r
 **Settled 2026-12-26:** the design of the whole app (`plans/2026-12-25-ui-design.md`, spec D37). The main idea stays; details may
 change while it is built.
 
-**Now:** M3g part 1, from commit 4 on. The Trenda import is gone, and "Download CSV" takes its calories from the food log.
+**Now:** M3g part 1, commit 4 next. Done: the Trenda import is gone (3), and the sync fixes `y-1` to `y-3` (5a): a form asks before it
+overwrites a change from another device, and the app says when it is too old to read a record.
 
 ## Next steps
 
@@ -20,12 +21,13 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
 | 3 | M3g commit 4: training day from Train | `plans/2026-12-22-m3g.md` | high |
-| 4 | M3g commit 5a: sync fixes `y-1` to `y-3` | same | high |
 | 5 | M3g commit 6: storage for goals, measurements, supplements | same | high |
 | 6 | M3g commit 6a: dated goals | same | high |
 | 7 | Plan of design step 1. Docs only, so it can be written any time before step 8 | [Design](roadmap/design.md) | high |
 | 8 | Design step 1: tab bar, Today, cards, themes, icon; several commits | its plan | from the plan |
 | 9 | The rest of M3g part 1, in the new look: 5, 7 to 11a, 16 | `plans/2026-12-22-m3g.md` | from the plan |
+
+**Kuba, once, soon:** install the changed service file on the Pi (`y-3`, `server/README.md` part 4).
 
 **Kuba, any time before phase 2:** the Shortcuts test on the iPhone (M3g plan §6). Until commit 6a is on every device, please do not
 change the goal, or write the date down.
@@ -36,7 +38,7 @@ change the goal, or write the date down.
 
 | Milestone | What it brings | Size |
 | --- | --- | --- |
-| [M3g](roadmap/m3g-log-refit.md) part 1, data | Training day from Train, sync fixes, dated goals, new tables | M |
+| [M3g](roadmap/m3g-log-refit.md) part 1, data | Training day from Train, dated goals, new tables | M |
 | [Design](roadmap/design.md) step 1 | The new shell: five tabs, Today, cards, themes, icon | M |
 | M3g part 1, screens | Measurements, drinks and alcohol, supplements | M |
 | [Food follow-ups](roadmap/food-follow-ups.md) with design step 2 | New Food day; "+" on recent foods and meals (`d-2`, `d-4`, `d-17` to `d-20`, barcode part of `d-3`) | M |
