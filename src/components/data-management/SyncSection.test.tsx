@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSync } from '../../app/sync.ts';
 import { SyncMark } from '../../app/SyncMark.tsx';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
+import { recordId } from '../../storage/sync/api.ts';
 import { OFFLINE_TEXT, SIGN_IN_AGAIN_TEXT } from '../../storage/sync/engine.ts';
 import { freshDb } from '../../test/db.ts';
 import { FakePocketBase } from '../../test/fakePocketBase.ts';
@@ -25,10 +26,10 @@ const day = (date: string): DayLog => ({
   schemaVersion: 1,
 });
 
-async function setup() {
+async function setup(reload?: () => Promise<void>) {
   const db = freshDb();
   const pb = new FakePocketBase();
-  pb.addUser('kuba@example.com', 'correct horse');
+  const owner = pb.addUser('kuba@example.com', 'correct horse');
   const scheduler = createSync(db, { fetchFn: pb.fetch, sleep: () => Promise.resolve() });
   await createDayLogRepo(db).putMany([day('2026-12-18'), day('2026-12-19')]);
   const user = userEvent.setup();
@@ -38,10 +39,10 @@ async function setup() {
         Data
         <SyncMark db={db} scheduler={scheduler} />
       </p>
-      <SyncSection db={db} scheduler={scheduler} fetchFn={pb.fetch} />
+      <SyncSection db={db} scheduler={scheduler} fetchFn={pb.fetch} {...(reload && { reload })} />
     </>,
   );
-  return { db, pb, user };
+  return { db, pb, owner, user };
 }
 
 async function signInAs(user: ReturnType<typeof userEvent.setup>, password: string) {
@@ -87,6 +88,33 @@ describe('SyncSection', () => {
       expect(pb.backup()).toHaveLength(2);
     });
     expect(await screen.findByText('Synced: received 0 changes, sent 2 changes.')).toBeTruthy();
+  });
+
+  it('says as long as it is true that records need a newer app, and which change waits for it (y-2)', async () => {
+    const reload = vi.fn(() => Promise.resolve());
+    const { db, pb, owner, user } = await setup(reload);
+    // Written by a newer app.
+    const newer = { owner, updatedAt: Date.now(), deviceId: 'dev-b', deleted: false };
+    pb.putRow({ ...newer, id: 'a'.repeat(15), tbl: 'climbs', key: 'c1', data: { id: 'c1' } });
+    await signInAs(user, 'correct horse');
+    expect(await screen.findByText('Synced only in part: received 0 changes, sent 2 changes. 1 record needs a newer app.')).toBeTruthy();
+    expect(await screen.findByText('· needs an update')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain('1 record needs a newer app.');
+    expect(screen.queryByText(/for the same reason/)).toBeNull();
+
+    // It stays after another sync, which receives nothing new.
+    // This one is newer than the change made here, so the server keeps it.
+    pb.putRow({ ...newer, updatedAt: Date.now() + 86_400_000, id: await recordId(owner, 'dayLogs', '2026-12-19'), tbl: 'dayLogs', key: '2026-12-19', data: { ...day('2026-12-19'), steps: 1 } });
+    await createDayLogRepo(db).put({ ...day('2026-12-19'), isTrainingDay: true });
+    for (let i = 0; i < 2; i += 1) {
+      await user.click(screen.getByRole('button', { name: 'Sync now' }));
+      expect(await screen.findByText(/^Synced only in part: .* 2 records need a newer app\.$/)).toBeTruthy();
+    }
+    expect(screen.queryByText('· synced')).toBeNull();
+    expect(screen.getByRole('alert').textContent).toContain('2 records need a newer app.');
+    expect(screen.getByText('1 change made here waits for the same reason.')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Reload' }));
+    expect(reload).toHaveBeenCalledOnce();
   });
 
   it('a wrong password says so and stores nothing', async () => {

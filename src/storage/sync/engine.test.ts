@@ -328,32 +328,105 @@ describe('syncNow', () => {
     expect(pb.rowsOf(userId).map((r) => r.key).sort()).toEqual(['2026-12-18', '2026-12-19']);
   });
 
-  it('skips records it cannot read, says so, and pulls them again after an app update', async () => {
-    const { db } = setup();
-    const { deps, pb, userId } = server();
-    pb.putRow({
-      id: await recordId(userId, 'foods', 'f1'),
+  describe('records this app cannot read (y-2)', () => {
+    const row = async (userId: string, tbl: string, key: string, data: unknown, updatedAt = 5) => ({
+      id: await recordId(userId, tbl, key),
       owner: userId,
-      tbl: 'foods',
-      key: 'f1',
-      data: { id: 'f1' },
-      updatedAt: 5,
+      tbl,
+      key,
+      data,
+      updatedAt,
       deviceId: 'dev-b',
       deleted: false,
     });
-    await signIn(db, deps, login);
-    const outcome = await syncNow(db, deps);
-    expect(outcome.status).toBe('ok');
-    const state = await readSyncState(db);
-    expect(state?.lastError).toMatch(/1 record from the server could not be read/);
-    expect(state?.skippedAtSchema).toBe(DB_SCHEMA_VERSION);
-    // As if the skip happened under an older app version.
-    await db.syncState.update('sync', { skippedAtSchema: DB_SCHEMA_VERSION - 1 });
-    pb.log.length = 0;
-    await syncNow(db, deps);
-    const list = pb.log.find((l) => l.startsWith('GET /api/collections/records/records'));
-    expect(list).toBeDefined();
-    expect((await readSyncState(db))?.skippedAtSchema).toBe(DB_SCHEMA_VERSION);
+    const unreadKeys = async (db: PoeDb) => (await readSyncState(db))?.unread.map((r) => `${r.table}/${r.key}`).sort();
+
+    it('stay listed after every further sync, and are pulled again after an app update', async () => {
+      const { db } = setup();
+      const { deps, pb, userId } = server();
+      pb.putRow(await row(userId, 'foods', 'f1', { id: 'f1' }));
+      pb.putRow(await row(userId, 'climbs', 'c1', { id: 'c1' }));
+      await signIn(db, deps, login);
+      expect(await syncNow(db, deps)).toMatchObject({ status: 'ok', unread: 2, problems: [] });
+      // The cursor moves on, so later syncs no longer receive the two.
+      for (const date of ['2026-12-18', '2026-12-19']) {
+        pb.putRow(await row(userId, 'dayLogs', date, day(date)));
+        expect(await syncNow(db, deps)).toMatchObject({ status: 'ok', pulled: 1, unread: 2 });
+      }
+      expect(await unreadKeys(db)).toEqual(['climbs/c1', 'foods/f1']);
+      const state = await readSyncState(db);
+      expect([state?.lastError, state?.skippedAtSchema]).toEqual([null, DB_SCHEMA_VERSION]);
+
+      // As if they were skipped by an older version of the app, which could not read the milk either.
+      pb.putRow(await row(userId, 'foods', labelMilk.id, labelMilk));
+      await db.syncState.update('sync', { skippedAtSchema: DB_SCHEMA_VERSION - 1 });
+      pb.log.length = 0;
+      await syncNow(db, deps);
+      expect(pb.log.find((l) => l.startsWith('GET /api/collections/records/records'))).toBeDefined();
+      expect(await unreadKeys(db)).toEqual(['climbs/c1', 'foods/f1']);
+      expect((await readSyncState(db))?.skippedAtSchema).toBe(DB_SCHEMA_VERSION);
+    });
+
+    it('leave the list once they are written again in a readable way', async () => {
+      const { db } = setup();
+      const { deps, pb, userId } = server();
+      pb.putRow(await row(userId, 'foods', labelMilk.id, { ...labelMilk, vitaminC: 3 }));
+      await signIn(db, deps, login);
+      expect(await syncNow(db, deps)).toMatchObject({ unread: 1 });
+      pb.putRow(await row(userId, 'foods', labelMilk.id, labelMilk, 6));
+      expect(await syncNow(db, deps)).toMatchObject({ unread: 0, pulled: 1 });
+      expect(await readSyncState(db)).toMatchObject({ unread: [], skippedAtSchema: null });
+    });
+
+    it('leave the list when a restored server no longer has them', async () => {
+      const { db } = setup();
+      const { deps, pb, userId } = server();
+      await signIn(db, deps, login);
+      pb.putRow(await row(userId, 'climbs', 'c1', { id: 'c1' }));
+      expect(await syncNow(db, deps)).toMatchObject({ unread: 1 });
+      pb.restore([]);
+      await resendAll(db);
+      expect(await syncNow(db, deps)).toMatchObject({ unread: 0 });
+      expect((await readSyncState(db))?.unread).toEqual([]);
+    });
+
+    it('a row without a readable table or key is listed too', async () => {
+      const { db } = setup();
+      const { deps, pb, userId } = server();
+      pb.putRow({ ...(await row(userId, 'dayLogs', '2026-12-19', day('2026-12-19'))), updatedAt: -1 });
+      await signIn(db, deps, login);
+      expect(await syncNow(db, deps)).toMatchObject({ unread: 1, pulled: 0 });
+    });
+
+    it('a change here that waits for such a record stays queued, and goes once the app can read it', async () => {
+      const { db } = setup();
+      const { deps, pb, userId } = server();
+      await signIn(db, deps, login);
+      await createDayLogRepo(db).put(day('2026-12-19'));
+      const newer = Date.UTC(2026, 11, 20);
+      pb.putRow(await row(userId, 'dayLogs', '2026-12-19', { ...day('2026-12-19', 82), steps: 9000 }, newer));
+      for (let i = 0; i < 2; i += 1) {
+        expect(await syncNow(db, deps)).toMatchObject({ status: 'ok', pushed: 0, unread: 1, problems: [] });
+        expect(await db.outbox.count()).toBe(1);
+      }
+      expect(await unreadKeys(db)).toEqual(['dayLogs/2026-12-19']);
+
+      pb.putRow(await row(userId, 'dayLogs', '2026-12-19', day('2026-12-19', 82), newer + 1));
+      expect(await syncNow(db, deps)).toMatchObject({ unread: 0, conflicts: 1 });
+      expect(await db.outbox.count()).toBe(0);
+      expect((await db.dayLogs.get('2026-12-19'))?.weightKg.value).toBe(82);
+    });
+
+    it('a newer change here replaces such a record on the server, so nothing is missing any more', async () => {
+      const { db } = setup();
+      const { deps, pb, userId } = server();
+      await signIn(db, deps, login);
+      pb.putRow(await row(userId, 'dayLogs', '2026-12-19', { ...day('2026-12-19', 82), steps: 9000 }));
+      expect(await syncNow(db, deps)).toMatchObject({ unread: 1 });
+      await createDayLogRepo(db).put(day('2026-12-19'));
+      expect(await syncNow(db, deps)).toMatchObject({ pushed: 1, unread: 0 });
+      expect((await readSyncState(db))?.unread).toEqual([]);
+    });
   });
 
   it('pulls the food records an app from before food sync (schema 6) skipped', async () => {

@@ -72,6 +72,18 @@ export const SyncConflictSchema = z.strictObject({
 });
 export type SyncConflict = z.infer<typeof SyncConflictSchema>;
 
+/**
+ * A server record this app cannot read, usually made by a newer app version.
+ * It stays on the server; `table` and `key` are '' when even those cannot be read.
+ */
+export const UnreadRecordSchema = z.strictObject({
+  /** The record's id on the server. */
+  id: z.string(),
+  table: z.string(),
+  key: z.string(),
+});
+export type UnreadRecord = z.infer<typeof UnreadRecordSchema>;
+
 export const SYNC_STATE_ID = 'sync';
 
 /** Device-local sync settings and progress; one row. */
@@ -96,6 +108,8 @@ export const SyncStateSchema = z.strictObject({
    * (made by a newer app). Once this app is newer, it pulls everything again.
    */
   skippedAtSchema: z.number().int().min(1).nullable(),
+  /** The records skipped and still not readable (roadmap `y-2`); empty when `skippedAtSchema` is null. */
+  unread: z.array(UnreadRecordSchema),
   /** Highest updatedAt seen here or remotely (hybrid clock). */
   clock: z.number().int().min(0),
 });

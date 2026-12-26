@@ -5,7 +5,7 @@
 // works on IndexedDB first, and a failed sync leaves the outbox for the next.
 import type { PoeDb } from '../db.ts';
 import { DB_SCHEMA_VERSION } from '../migrations.ts';
-import { SYNC_STATE_ID, SYNCED_TABLES, type OutboxItem, type SyncMeta, type SyncState } from '../schema/sync.ts';
+import { SYNC_STATE_ID, SYNCED_TABLES, type OutboxItem, type SyncMeta, type SyncState, type UnreadRecord } from '../schema/sync.ts';
 import { normalizeServerUrl } from './probe.ts';
 import {
   authRefresh,
@@ -22,7 +22,7 @@ import {
   type RecordBody,
   type ServerRecord,
 } from './api.ts';
-import { applyRemote, sortForApply, type RemoteRecord } from './apply.ts';
+import { applyRemote, sortForApply, type ApplySummary, type RemoteRecord } from './apply.ts';
 import { initialSyncState, markTransaction } from './capture.ts';
 import { recomputeRecipes } from './recipes.ts';
 import { syncedTable } from './records.ts';
@@ -40,7 +40,8 @@ export interface SyncDeps {
 }
 
 export type SyncOutcome =
-  | { status: 'ok'; pulled: number; pushed: number; conflicts: number; problems: string[] }
+  /** `unread`: server records this app cannot read, from this sync or an earlier one. */
+  | { status: 'ok'; pulled: number; pushed: number; conflicts: number; unread: number; problems: string[] }
   | { status: 'signedOut' }
   | { status: 'authExpired' }
   | { status: 'offline'; message: string }
@@ -175,7 +176,7 @@ export async function signIn(
       email,
       token,
       lastError: null,
-      ...(same ? {} : { pullCursor: null, lastSyncAt: null, skippedAtSchema: null }),
+      ...(same ? {} : { pullCursor: null, lastSyncAt: null, skippedAtSchema: null, unread: [] }),
     });
     return !same;
   });
@@ -230,15 +231,20 @@ async function syncOnce(db: PoeDb, deps: SyncDeps): Promise<SyncOutcome> {
     const pulled = await pull(db, opts, state, deps.pageSize ?? PAGE_SIZE, newId);
     // With records it could not read, this app may hold outdated foods: it leaves
     // the recipes to the newer app, or the two would correct each other forever.
-    const recipeProblems = pulled.isComplete ? await recomputeRecipes(db) : [];
-    const pushed = await push(db, opts, state.userId, deps.batchSize ?? BATCH_SIZE, newId);
-    const problems = [...pulled.problems, ...recipeProblems, ...pushed.problems];
-    await updateState(db, { lastSyncAt: db.nowMs(), lastError: problems.length > 0 ? problems.join(' ') : null });
+    const recipeProblems = pulled.unread.size === 0 ? await recomputeRecipes(db) : [];
+    const pushed = await push(db, opts, state.userId, deps.batchSize ?? BATCH_SIZE, pulled.unread, newId);
+    const problems = [...recipeProblems, ...pushed.problems];
+    await updateState(db, {
+      ...unreadState(pulled.unread),
+      lastSyncAt: db.nowMs(),
+      lastError: problems.length > 0 ? problems.join(' ') : null,
+    });
     return {
       status: 'ok',
       pulled: pulled.applied,
       pushed: pushed.accepted,
       conflicts: pulled.conflicts + pushed.conflicts,
+      unread: pulled.unread.size,
       problems,
     };
   } catch (error) {
@@ -252,53 +258,63 @@ async function syncOnce(db: PoeDb, deps: SyncDeps): Promise<SyncOutcome> {
   }
 }
 
+/** The server records this app cannot read, by their id on the server. */
+type Unread = Map<string, UnreadRecord>;
+
+/** What `syncState` keeps of them: an app with a newer schema pulls everything again. */
+const unreadState = (unread: Unread): Pick<SyncState, 'unread' | 'skippedAtSchema'> => ({
+  unread: [...unread.values()],
+  skippedAtSchema: unread.size === 0 ? null : DB_SCHEMA_VERSION,
+});
+
+/** Applies server rows; those that cannot be read join `unread`, and those that can be read again leave it. */
+async function applyRows(db: PoeDb, rows: readonly ServerRecord[], unread: Unread, newId: () => string): Promise<ApplySummary> {
+  const text = (value: unknown): string => (typeof value === 'string' ? value : '');
+  const skip = ({ id, tbl, key }: ServerRecord) => unread.set(id, { id, table: text(tbl), key: text(key) });
+  const records: RemoteRecord[] = [];
+  for (const row of rows) {
+    const record = toRemote(row);
+    if (record === null) {
+      skip(row);
+      continue;
+    }
+    unread.delete(row.id);
+    records.push(record);
+  }
+  const summary = await applyRemote(db, records, { newId });
+  const skipped = new Set(summary.skipped.map(({ table, key }) => `${table}/${key}`));
+  for (const row of rows) if (skipped.has(`${row.tbl}/${row.key}`)) skip(row);
+  return summary;
+}
+
 interface PullTotals {
   applied: number;
   conflicts: number;
-  problems: string[];
-  /** This app has read every record; false until an update when it skipped some, now or in an earlier sync. */
-  isComplete: boolean;
+  /** Skipped now or in an earlier sync. */
+  unread: Unread;
 }
 
 async function pull(db: PoeDb, opts: ApiOptions, state: SyncState, pageSize: number, newId: () => string): Promise<PullTotals> {
-  const totals: PullTotals = { applied: 0, conflicts: 0, problems: [], isComplete: true };
-  let cursor = state.pullCursor;
-  let skippedAtSchema = state.skippedAtSchema;
   // An older app skipped records it could not read; this one may: pull all again.
-  if (skippedAtSchema !== null && skippedAtSchema < DB_SCHEMA_VERSION) {
-    cursor = null;
-    skippedAtSchema = null;
-    await updateState(db, { pullCursor: null, skippedAtSchema: null });
-  }
+  const isUpdated = state.skippedAtSchema !== null && state.skippedAtSchema < DB_SCHEMA_VERSION;
+  let cursor = isUpdated ? null : state.pullCursor;
+  if (isUpdated) await updateState(db, { pullCursor: null, skippedAtSchema: null, unread: [] });
+  // Pulling everything finds the unreadable ones again, and forgets those the server no longer has.
+  const unread: Unread = new Map(cursor === null ? [] : state.unread.map((r) => [r.id, r]));
+  const totals: PullTotals = { applied: 0, conflicts: 0, unread };
   const since = cursor === null ? null : overlapStart(cursor);
   let from: PullFrom = since === null ? { kind: 'all' } : { kind: 'since', updated: since };
-  let skipped = 0;
   for (;;) {
     const rows = await listRecords(opts, from, pageSize);
-    if (rows.length === 0) break;
-    const records: RemoteRecord[] = [];
-    for (const row of rows) {
-      const record = toRemote(row);
-      if (record === null) skipped += 1;
-      else records.push(record);
-    }
-    const summary = await applyRemote(db, records, { newId });
+    const last = rows.at(-1);
+    if (last === undefined) break;
+    const summary = await applyRows(db, rows, unread, newId);
     totals.applied += summary.applied;
     totals.conflicts += summary.conflicts;
-    skipped += summary.skipped.length;
-    if (summary.skipped.length > 0 || records.length < rows.length) skippedAtSchema = DB_SCHEMA_VERSION;
-    const last = rows[rows.length - 1];
-    if (last === undefined) break;
     if (cursor === null || last.updated > cursor) cursor = last.updated;
-    await updateState(db, { pullCursor: cursor, skippedAtSchema });
+    await updateState(db, { pullCursor: cursor, ...unreadState(unread) });
     if (rows.length < pageSize) break;
     from = { kind: 'after', updated: last.updated, id: last.id };
-  }
-  totals.isComplete = skippedAtSchema === null;
-  if (skipped > 0) {
-    totals.problems.push(
-      `${String(skipped)} record${skipped === 1 ? '' : 's'} from the server could not be read and ${skipped === 1 ? 'was' : 'were'} skipped (made by a newer app version? Update the app on every device).`,
-    );
   }
   return totals;
 }
@@ -364,23 +380,35 @@ async function settle(db: PoeDb, items: readonly PushItem[]): Promise<void> {
   });
 }
 
-async function push(db: PoeDb, opts: ApiOptions, owner: string, batchSize: number, newId: () => string): Promise<PushTotals> {
+async function push(
+  db: PoeDb,
+  opts: ApiOptions,
+  owner: string,
+  batchSize: number,
+  unread: Unread,
+  newId: () => string,
+): Promise<PushTotals> {
   const totals: PushTotals = { accepted: 0, conflicts: 0, problems: [] };
   // Table order, so references reach the server (and the other devices) first.
   const rows = sortForApply(await db.outbox.toArray());
   let batches = true;
 
+  const accepted = async (items: readonly PushItem[]) => {
+    await settle(db, items);
+    totals.accepted += items.length;
+    // The server now has our version, which this app can read.
+    for (const { body } of items) unread.delete(body.id);
+  };
   const single = async (item: PushItem) => {
     const result = await pushOne(opts, item.body);
     if (result.kind === 'accepted') {
-      await settle(db, [item]);
-      totals.accepted += 1;
+      await accepted([item]);
       return;
     }
     if (result.kind === 'stale') {
       // The server keeps a newer version: take it, and keep ours as a conflict.
-      const remote = toRemote(result.server);
-      if (remote !== null) totals.conflicts += (await applyRemote(db, [remote], { newId })).conflicts;
+      // One this app cannot read leaves ours waiting until the app is updated.
+      totals.conflicts += (await applyRows(db, [result.server], unread, newId)).conflicts;
       return;
     }
     totals.problems.push(`The server refused ${item.row.table} ${item.row.key} (${result.message}); it stays queued here.`);
@@ -398,8 +426,7 @@ async function push(db: PoeDb, opts: ApiOptions, owner: string, batchSize: numbe
         pending.map((p) => p.body),
       );
       if (result.kind === 'accepted') {
-        await settle(db, pending);
-        totals.accepted += pending.length;
+        await accepted(pending);
         break;
       }
       if (result.kind === 'unavailable') {

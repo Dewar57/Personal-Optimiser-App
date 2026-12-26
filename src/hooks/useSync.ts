@@ -12,7 +12,7 @@ export function useSyncView(db: PoeDb = getDb(), scheduler: SyncScheduler = getA
   const live = useLiveQuery(
     async () => ({
       state: await readSyncState(db),
-      pending: await db.outbox.count(),
+      outbox: await db.outbox.toArray(),
       openConflicts: await db.syncConflicts.filter((c) => c.resolvedAt === null).count(),
       nowMs: Date.now(),
     }),

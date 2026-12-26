@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { SyncOutcome } from './engine.ts';
 import { DEBOUNCE_MS, INTERVAL_MS, RETRY_MS, SyncScheduler, type Timers } from './scheduler.ts';
 
-const OK: SyncOutcome = { status: 'ok', pulled: 0, pushed: 0, conflicts: 0, problems: [] };
+const OK: SyncOutcome = { status: 'ok', pulled: 0, pushed: 0, conflicts: 0, unread: 0, problems: [] };
 
 /** Manual timers: `advance` fires what is due, in order. */
 function manualTimers() {

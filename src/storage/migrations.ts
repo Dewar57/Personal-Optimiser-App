@@ -156,6 +156,22 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
       await tx.table('foods').bulkPut(changed);
     },
   },
+  {
+    version: 12,
+    // No table or index changes. The device's sync state lists the server records
+    // it could not read (M3g commit 5a, `y-2`). A state that had skipped some knows
+    // only that; the bump makes the next sync pull everything again, which lists
+    // those still not readable.
+    stores: {},
+    upgrade: async (tx) => {
+      await tx
+        .table('syncState')
+        .toCollection()
+        .modify((state: SyncState) => {
+          state.unread = [];
+        });
+    },
+  },
 ];
 
 export const DB_SCHEMA_VERSION = SCHEMA_STEPS.at(-1)?.version ?? 0;
