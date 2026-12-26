@@ -60,6 +60,7 @@ typed in as a routine or program and logged without writing the plan into a note
 - `e-19` Engine rules: sets with a hold, a long lowering, joined lowerings or a pause do not feed e1RM, and the reason is shown; lowerings never become a record; a week full of grip work says that its count is not comparable with the 10-set line
 - `e-20` Body map: the table under the figure; the chosen week and the average; sets without an effort shown next to it (about three quarters of the Hevy history); "before → now" in neutral colour
 - `e-21` Exercise page: pinned note first, then the metric chips with a range picker and "how to log" at the question; a list of exercises by number of workouts
+  - One consistent column order in the tables of this page: now the date is first in the 1RM table and last in the two Records tables (Kuba, 2026-12-26)
 - `e-22` Routine page to read before starting: plan line "3 sets · 10–12 reps", notes, last done, sets and e1RM per exercise
 - `e-23` Seed exercises missing for Kuba's programs (lists in `kuba-notes.md` §3 and `ben-galper.md` §4), with a proposed muscle mapping for wrist and grip work
 - `e-24` Optional "one set" view with large targets for chalky hands; the list stays the default (decision 40)
