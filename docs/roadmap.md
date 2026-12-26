@@ -11,7 +11,7 @@ with barcodes (M0 to M3d). Checked on the iPhone on 2026-12-25. More in [done](r
 **Settled 2026-12-26:** the design of the whole app (`plans/2026-12-25-ui-design.md`, spec D37). The main idea stays; details may
 change while it is built.
 
-**Now:** M3g part 1, from commit 3 on.
+**Now:** M3g part 1, from commit 4 on. The Trenda import is gone, and "Download CSV" takes its calories from the food log.
 
 ## Next steps
 
@@ -19,8 +19,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 2 | M3g commit 3: Trenda import out, CSV export from the food log | `plans/2026-12-22-m3g.md` | medium |
-| 3 | M3g commit 4: training day from Train | same | high |
+| 3 | M3g commit 4: training day from Train | `plans/2026-12-22-m3g.md` | high |
 | 4 | M3g commit 5a: sync fixes `y-1` to `y-3` | same | high |
 | 5 | M3g commit 6: storage for goals, measurements, supplements | same | high |
 | 6 | M3g commit 6a: dated goals | same | high |

@@ -97,7 +97,7 @@ sorts every line above into one of them and updates the spec (D29, §4). Until p
 (% of max, back-off, drops) are rounded with today's load step, to the easier side.
 
 - `e-34` **Small fix, before M3e, done 2026-12-26:** RIR is never copied from last time. Load and reps still are. Last time's RIR is shown in grey; not tapped means unknown. Changes M3c Q2. The sooner the better, because stored workouts cannot be repaired
-- `e-35` The one storage step also keeps: the program run (start, end, place in it), the planned exercise when another was done, how the load was written (on the workout entry), a workout note, the time each set was ticked, and a second number when the two sides differ (one hard set, one rest; `e-8`)
+- `e-35` The one storage step also keeps: the program run (start, end, place in it), the planned exercise when another was done, how the load was written (on the workout entry), a workout note, the time each set was ticked, and a second number when the two sides differ (one hard set, one rest; `e-8`). The plan checks that reps **and** load can differ per side, because `e-47` reads them
 - `e-36` Next session = the one after the latest workout of the run or the latest move by hand. Skipping, repeating a week and jumping are then one action. *(Detail, not asked)*
 - `e-37` In a program the set shows this week's target, with last time's values in grey; no load in the program means last time's load. Last time's values come from the same type of set *(this half: detail, not asked)*
 - `e-38` The Hevy history is imported after the storage step, with an importer that also keeps holds, distance, titles and descriptions. A second import skips workouts already there. Extends `e-25`
@@ -112,3 +112,7 @@ sorts every line above into one of them and updates the spec (D29, §4). Until p
 - `e-44` The workout's start and end can be corrected, with a mark whether they are confirmed. After a forgotten *Finish* the app offers the last ticked set (`e-35`) as the end
 - `e-45` The training load takes any session (sport, minutes, session RPE), not only a workout. Time that two sessions share counts once; which RPE counts is a labelled convention for the plan
 - `e-46` A program day may have no exercises: climbing, another sport or rest. The counter of the next session (`e-36`) knows it
+
+**Idea from Kuba (2026-12-26), part 2, with the exercise pages:**
+
+- `e-47` **Left and right strength.** Show per exercise when one side is stronger, for example one arm on a one-arm lift. *Details, not asked:* only from sets logged per side (`e-8`, `e-35`), because a barbell lift cannot show it; a plain difference over several sessions, with "no clear difference" as an answer and no score (rule 6). Help to even it out comes in 1.1 (`a-11`)

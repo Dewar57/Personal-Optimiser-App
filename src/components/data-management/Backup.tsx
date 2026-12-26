@@ -1,28 +1,43 @@
 import { useState, type ChangeEvent } from 'react';
-import { exportTrendaCsv, trendaCsvFileName } from '../../adapters/trenda-csv/export.ts';
+import { csvFileName, exportCsv } from '../../adapters/csv-export.ts';
 import { backupFileName, exportBackup, parseBackup, restoreBackup } from '../../storage/backup.ts';
 import { useSyncView } from '../../hooks/useSync.ts';
-import { getDb } from '../../storage/db.ts';
+import { getDb, type PoeDb } from '../../storage/db.ts';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
+import { createFoodDayRepo } from '../../storage/repos/foodDayRepo.ts';
+import { createFoodEntryRepo } from '../../storage/repos/foodEntryRepo.ts';
 import type { Backup as BackupData } from '../../storage/schema/backup.ts';
-import { downloadText, writeLastBackupAt } from '../download.ts';
+import { deviceTimeZone, downloadText, writeLastBackupAt } from '../download.ts';
+import { localDate } from '../log/parseNumber.ts';
 
-export function Backup({ onChanged }: { onChanged: () => void }) {
+interface Props {
+  onChanged: () => void;
+  db?: PoeDb;
+  now?: () => Date;
+  timeZone?: string;
+}
+
+export function Backup({ onChanged, db = getDb(), now: clock = () => new Date(), timeZone = deviceTimeZone() }: Props) {
   const [pending, setPending] = useState<{ fileName: string; backup: BackupData } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const synced = useSyncView()?.signedIn === true;
 
   async function onExportJson() {
-    const now = new Date();
-    downloadText(backupFileName(now), await exportBackup(getDb(), now), 'application/json');
+    const now = clock();
+    downloadText(backupFileName(now), await exportBackup(db, now), 'application/json');
     writeLastBackupAt(now);
     onChanged();
   }
 
   async function onExportCsv() {
-    const { text, skippedDates } = exportTrendaCsv(await createDayLogRepo(getDb()).all());
-    downloadText(trendaCsvFileName(new Date()), text, 'text/csv');
-    setMessage(skippedDates.length ? `CSV saved; ${skippedDates.length} days without weight left out.` : 'CSV saved.');
+    const today = localDate(clock(), timeZone);
+    const [logs, entries, days] = await Promise.all([
+      createDayLogRepo(db).all(),
+      createFoodEntryRepo(db).all(),
+      createFoodDayRepo(db).all(),
+    ]);
+    downloadText(csvFileName(today), exportCsv(logs, { entries, days }, today), 'text/csv');
+    setMessage('CSV saved.');
   }
 
   async function onRestoreFile(event: ChangeEvent<HTMLInputElement>) {
@@ -39,7 +54,7 @@ export function Backup({ onChanged }: { onChanged: () => void }) {
 
   async function onRestore() {
     if (!pending) return;
-    await restoreBackup(getDb(), pending.backup);
+    await restoreBackup(db, pending.backup);
     const { dayLogs, workouts } = pending.backup.tables;
     setMessage(`Restored ${dayLogs.length} days and ${workouts.length} workouts from ${pending.fileName}.`);
     setPending(null);
@@ -57,7 +72,7 @@ export function Backup({ onChanged }: { onChanged: () => void }) {
         Download JSON backup
       </button>{' '}
       <button type="button" onClick={() => void onExportCsv()}>
-        Download CSV (Trenda format)
+        Download CSV
       </button>
       <h3>Restore</h3>
       <input

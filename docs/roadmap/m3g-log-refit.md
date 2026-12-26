@@ -30,8 +30,8 @@ with Kuba's answers: `docs/plans/2026-12-22-m3g.md`, amended 2026-12-24. **Part
 6. Supplement log (D16: no efficacy claims), one tap a day.
 7. Done early (2026-12-21): intake, sleep, caffeine and training sessions
    left the Log form, without a manual fallback.
-8. Trenda import removed from the Data tab; the CSV export stays and takes its
-   kcal from the food log.
+8. Done 2026-12-26 (commit 3): Trenda import removed from the Data tab; the CSV
+   export stays and takes its kcal from the food log.
 
 The timeline notes (D35) moved to M3h (plan §5).
 

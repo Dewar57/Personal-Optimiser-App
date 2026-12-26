@@ -66,7 +66,7 @@ building.
 The first milestone built after that is M3g, the log refit (D33, below), by
 its plan `docs/plans/2026-12-22-m3g.md`, in two parts. The iPhone
 checks of M3d and their fixes are done (2026-12-25). **Now:** part 1,
-from commit 3 on; its register rows (commit 2) are done; the sync fixes `y-1` to `y-3` come before commit 6. After it a short
+from commit 4 on; its register rows (commit 2) and the Trenda import removal (commit 3) are done; the sync fixes `y-1` to `y-3` come before commit 6. After it a short
 design step (decision 52), the faster food
 logging (`d-2`, then the small steps `d-17` to `d-20`), then part 2 (the inbox), then M3p. The Shortcuts spike
 (plan §6) can run at any time before part 2.
