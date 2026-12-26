@@ -244,7 +244,7 @@ export function Library({ db, newId = () => crypto.randomUUID() }: LibraryProps)
       {message && <p role="status">{message}</p>}
       <ul style={{ listStyle: 'none', padding: 0 }}>
         {shown.map((e) => (
-          <li key={e.id} style={{ borderBottom: '1px solid var(--grid)', padding: '0.5rem 0' }}>
+          <li key={e.id} style={{ borderBottom: '1px solid var(--line)', padding: '0.5rem 0' }}>
             <a href={`#/train/exercise/${e.id}`}>
               <strong>{e.name}</strong>
             </a>

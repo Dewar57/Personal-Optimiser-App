@@ -24,7 +24,7 @@ function Row({ label, unit, digits = 0, e }: { label: string; unit: string; digi
       <td style={{ verticalAlign: 'top' }}>
         {fmtTarget(e, unit, digits)}
         {e.rangeKind && showsRange(e, digits) && (
-          <span className="muted" style={{ display: 'block', fontSize: '0.85rem' }}>
+          <span className="muted" style={{ display: 'block', fontSize: '0.85rem', whiteSpace: 'normal' }}>
             {RANGE_KIND_TEXT[e.rangeKind]}
           </span>
         )}
@@ -69,23 +69,25 @@ export function TargetsCard({ tdee, target, nutrition, trainingDay }: Props) {
         </p>
       )}
       {nutrition && (
-        <table style={{ width: '100%' }}>
-          <thead>
-            <tr>
-              <th scope="col">Nutrient and basis</th>
-              <th scope="col">Target</th>
-              <th scope="col">Evidence</th>
-              <th scope="col">Confidence</th>
-            </tr>
-          </thead>
-          <tbody>
-            <Row label="Protein" unit="g" e={nutrition.proteinG} />
-            <Row label="Fat" unit="g" e={nutrition.fatG} />
-            <Row label="Carbohydrate" unit="g" e={nutrition.carbsG} />
-            <Row label="Fibre" unit="g" e={nutrition.fibreG} />
-            <Row label="Water" unit="L" digits={1} e={nutrition.waterL} />
-          </tbody>
-        </table>
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%' }}>
+            <thead>
+              <tr>
+                <th scope="col">Nutrient and basis</th>
+                <th scope="col">Target</th>
+                <th scope="col">Evidence</th>
+                <th scope="col">Confidence</th>
+              </tr>
+            </thead>
+            <tbody>
+              <Row label="Protein" unit="g" e={nutrition.proteinG} />
+              <Row label="Fat" unit="g" e={nutrition.fatG} />
+              <Row label="Carbohydrate" unit="g" e={nutrition.carbsG} />
+              <Row label="Fibre" unit="g" e={nutrition.fibreG} />
+              <Row label="Water" unit="L" digits={1} e={nutrition.waterL} />
+            </tbody>
+          </table>
+        </div>
       )}
       {nutrition && (
         <p className="muted" style={{ fontSize: '0.85rem' }}>

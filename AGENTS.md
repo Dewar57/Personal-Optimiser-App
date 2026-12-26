@@ -40,6 +40,7 @@ src/storage/     Dexie schema, repositories, migrations, import/export
 src/storage/sync/ change capture, sync client (plain fetch), conflicts (D28)
 src/adapters/    convert sources (manual form, CSV, Apple Health XML) to engine inputs
 src/components/  React UI; renders engine output, never computes physiology
+src/styles/      every colour by name (themes.css) and base styles; no raw colour elsewhere
 src/types/       shared types, including Reading / Estimate
 fixtures/        golden data; never edit by hand
 server/          PocketBase migrations, hooks, deploy notes; not deployed by CI

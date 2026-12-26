@@ -1,6 +1,7 @@
 import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { intakeSummary, kcalTicks, type IntakeRow } from './chartData.ts';
 import {
+  ACTIVE_DOT,
   AXIS_LINE,
   AXIS_TICK,
   BAR_MAX_PX,
@@ -36,10 +37,10 @@ export function IntakeChart({ rows }: { rows: IntakeRow[] }) {
       </figcaption>
       <ChartLegend
         items={[
-          { label: 'Logged intake', key: { kind: 'bar', fill: 'var(--series-1)' } },
-          { label: 'Filled in by the engine', key: { kind: 'hollow-bar', stroke: 'var(--series-1)' } },
-          { label: 'TDEE, low confidence', key: { kind: 'line', stroke: 'var(--series-2)', dashed: true } },
-          { label: 'TDEE, moderate confidence', key: { kind: 'line', stroke: 'var(--series-2)' } },
+          { label: 'Logged intake', key: { kind: 'bar', fill: 'var(--food)' } },
+          { label: 'Filled in by the engine', key: { kind: 'hollow-bar', stroke: 'var(--food)' } },
+          { label: 'TDEE, low confidence', key: { kind: 'line', stroke: 'var(--ink)', dashed: true } },
+          { label: 'TDEE, moderate confidence', key: { kind: 'line', stroke: 'var(--ink)' } },
         ]}
       />
       <div style={{ width: '100%', height: 280 }}>
@@ -63,7 +64,7 @@ export function IntakeChart({ rows }: { rows: IntakeRow[] }) {
               name="Logged intake"
               dataKey="loggedKcal"
               stackId="intake"
-              fill="var(--series-1)"
+              fill="var(--food)"
               maxBarSize={BAR_MAX_PX}
               radius={BAR_RADIUS}
               isAnimationActive={false}
@@ -72,30 +73,46 @@ export function IntakeChart({ rows }: { rows: IntakeRow[] }) {
               name="Filled in by the engine"
               dataKey="imputedKcal"
               stackId="intake"
-              fill="var(--surface-1)"
-              stroke="var(--series-1)"
+              fill="var(--surface)"
+              stroke="var(--food)"
               strokeWidth={1.5}
               maxBarSize={BAR_MAX_PX}
               radius={BAR_RADIUS}
               isAnimationActive={false}
             />
+            {/* A gap around the line, so it stays visible on the bars when both are red. */}
+            {(['tdeeLow', 'tdeeModerate'] as const).map((key) => (
+              <Line
+                key={key}
+                dataKey={key}
+                stroke="var(--surface)"
+                strokeWidth={6}
+                dot={false}
+                activeDot={false}
+                tooltipType="none"
+                connectNulls={false}
+                isAnimationActive={false}
+              />
+            ))}
             <Line
               name="TDEE, low confidence"
               dataKey="tdeeLow"
-              stroke="var(--series-2)"
+              stroke="var(--ink)"
               strokeWidth={2}
               strokeDasharray="6 4"
               dot={false}
+              activeDot={ACTIVE_DOT}
               connectNulls={false}
               isAnimationActive={false}
             />
             <Line
               name="TDEE, moderate confidence"
               dataKey="tdeeModerate"
-              stroke="var(--series-2)"
+              stroke="var(--ink)"
               strokeWidth={2}
               strokeLinecap="round"
               dot={false}
+              activeDot={ACTIVE_DOT}
               connectNulls={false}
               isAnimationActive={false}
             />

@@ -26,7 +26,7 @@ function FoodRow({ food, onFavourite, onArchive }: RowProps) {
     ...(food.archived ? ['archived'] : []),
   ];
   return (
-    <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.4rem 0', borderBottom: '1px solid var(--grid)' }}>
+    <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.4rem 0', borderBottom: '1px solid var(--line)' }}>
       <span style={{ flex: '1 1 0', minWidth: 0, overflowWrap: 'anywhere' }}>
         <a
           href={`#/food/${food.kind === 'recipe' ? 'recipe' : 'edit'}/${food.id}`}

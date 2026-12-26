@@ -29,7 +29,7 @@ export function FlagsSection({ flags, onChange, error }: Props) {
         </label>
       </div>
       {error && (
-        <span role="alert" style={{ color: 'crimson', display: 'block' }}>
+        <span role="alert" className="error">
           {error}
         </span>
       )}

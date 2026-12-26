@@ -1,0 +1,218 @@
+/*
+ * Every colour of the app, by name (docs/plans/2026-12-26-design-step-1.md §4).
+ * Screens use only the names; no other file holds a raw colour except the camera
+ * picture of the scanner and the icons. src/styles/themes.test.ts checks the contrast.
+ *
+ * <html data-background="white|beige|grey|black|red" data-set="standard|neon|warm|cool">
+ * is set by the script in index.html before the first paint, then by src/app/appearance.ts.
+ */
+
+/* ---- Backgrounds ---- */
+
+[data-background='white'] {
+  color-scheme: light;
+  --page: #f1f3f5;
+  --card: #ffffff;
+  --bar: #ffffff;
+  --line: #e2e5e8;
+  --field: #767b82;
+  --track: #e3e6ea;
+  --band: #b3b6ba;
+  --quiet: #eceff2;
+  --ink: #191919;
+  --ink-2: #5c6066;
+  --danger: #b3261e;
+}
+
+[data-background='beige'] {
+  color-scheme: light;
+  --page: #efe6d6;
+  --card: #fbf6ec;
+  --bar: #fbf6ec;
+  --line: #e3d9c6;
+  --field: #857962;
+  --track: #e9dfcd;
+  --band: #c0b6aa;
+  --quiet: #efe6d6;
+  --ink: #2b2419;
+  --ink-2: #625743;
+  --danger: #b3261e;
+}
+
+[data-background='grey'] {
+  color-scheme: dark;
+  --page: #1e2024;
+  --card: #272a2f;
+  --bar: #24272b;
+  --line: #40434a;
+  --field: #7f848c;
+  --track: #444851;
+  --band: #7a7c7e;
+  --quiet: #3d4149;
+  --ink: #f1f1f1;
+  --ink-2: #b8bbc0;
+  --danger: #ff6b6b;
+}
+
+[data-background='black'] {
+  color-scheme: dark;
+  --page: #000000;
+  --card: #131313;
+  --bar: #0c0c0c;
+  --line: #2a2b2d;
+  --field: #6e6e6e;
+  --track: #2e2e2e;
+  --band: #65686c;
+  --quiet: #282828;
+  --ink: #efefef;
+  --ink-2: #a3a3a3;
+  --danger: #ff6b6b;
+}
+
+/* For the night: no green and no blue part in any value. */
+[data-background='red'] {
+  color-scheme: dark;
+  --page: #000000;
+  --card: #140000;
+  --bar: #000000;
+  --line: #5a0000;
+  --field: #c80000;
+  --track: #4f0000;
+  --band: #7a0000;
+  --quiet: #140000;
+  --ink: #ff0000;
+  --ink-2: #f50000;
+  --danger: #ff0000;
+}
+
+/* ---- The seven colours: as text, line or data, and as the fill of a button ---- */
+
+[data-background='white'],
+[data-background='beige'] {
+  --blue: #1f6fc9;
+  --teal: #007f69;
+  --green: #117a1f;
+  --amber: #8f6000;
+  --orange: #c2470a;
+  --pink: #c2306d;
+  --violet: #6a4ce2;
+}
+
+[data-background='grey'],
+[data-background='black'] {
+  --blue: #4a9bf0;
+  --teal: #00b090;
+  --green: #2bb841;
+  --amber: #d99a1c;
+  --orange: #ec7436;
+  --pink: #ea6299;
+  --violet: #9887ef;
+}
+
+[data-background='white'],
+[data-background='beige'],
+[data-background='black'] {
+  --blue-fill: #1f6fc9;
+  --teal-fill: #007f69;
+  --green-fill: #117a1f;
+  --amber-fill: #8f6000;
+  --orange-fill: #c2470a;
+  --pink-fill: #c2306d;
+  --violet-fill: #6a4ce2;
+  --on-button: #ffffff;
+  --done: #0b7f1b;
+  --on-done: #ffffff;
+}
+
+/* A little lighter, so that a button stands out from a grey card. */
+[data-background='grey'] {
+  --blue-fill: #2774cb;
+  --teal-fill: #06826d;
+  --green-fill: #248531;
+  --amber-fill: #976b12;
+  --orange-fill: #c44e14;
+  --pink-fill: #c74078;
+  --violet-fill: #775ce5;
+  --on-button: #ffffff;
+  --done: #248531;
+  --on-done: #ffffff;
+}
+
+/* Neon only on dark: on white and beige nobody could read it, so there it stays deep. */
+[data-set='neon'][data-background='grey'],
+[data-set='neon'][data-background='black'] {
+  --blue: #5c8dff;
+  --teal: #00f0ff;
+  --green: #39ff14;
+  --amber: #f6ff00;
+  --orange: #ff8a1f;
+  --pink: #ff3db8;
+  --violet: #b985ff;
+  --blue-fill: var(--blue);
+  --teal-fill: var(--teal);
+  --green-fill: var(--green);
+  --amber-fill: var(--amber);
+  --orange-fill: var(--orange);
+  --pink-fill: var(--pink);
+  --violet-fill: var(--violet);
+  --on-button: #000000;
+}
+
+/* All seven are red here, so every set and every own colour is red too. */
+[data-background='red'] {
+  --blue: #f50000;
+  --teal: #f50000;
+  --green: #f50000;
+  --amber: #f50000;
+  --orange: #f50000;
+  --pink: #f50000;
+  --violet: #f50000;
+  --blue-fill: #ff0000;
+  --teal-fill: #ff0000;
+  --green-fill: #ff0000;
+  --amber-fill: #ff0000;
+  --orange-fill: #ff0000;
+  --pink-fill: #ff0000;
+  --violet-fill: #ff0000;
+  --on-button: #000000;
+  --done: #ff0000;
+  --on-done: #000000;
+}
+
+/* ---- Ready sets: which area has which colour. `accent` is the button colour as text or line. ---- */
+
+[data-set='standard'] {
+  --food: var(--teal);
+  --train: var(--orange);
+  --sleep: var(--violet);
+  --body: var(--pink);
+  --accent: var(--blue);
+  --button: var(--blue-fill);
+}
+
+[data-set='neon'] {
+  --food: var(--green);
+  --train: var(--orange);
+  --sleep: var(--violet);
+  --body: var(--pink);
+  --accent: var(--amber);
+  --button: var(--amber-fill);
+}
+
+[data-set='warm'] {
+  --food: var(--amber);
+  --train: var(--orange);
+  --sleep: var(--pink);
+  --body: var(--violet);
+  --accent: var(--blue);
+  --button: var(--blue-fill);
+}
+
+[data-set='cool'] {
+  --food: var(--green);
+  --train: var(--blue);
+  --sleep: var(--violet);
+  --body: var(--teal);
+  --accent: var(--orange);
+  --button: var(--orange-fill);
+}

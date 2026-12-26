@@ -12,7 +12,7 @@ function EntryRow({ entry }: { entry: FoodEntry }) {
     quality,
   ];
   return (
-    <li style={{ borderBottom: '1px solid var(--grid)' }}>
+    <li style={{ borderBottom: '1px solid var(--line)' }}>
       <a
         href={`#/food/entry/${id}`}
         style={{

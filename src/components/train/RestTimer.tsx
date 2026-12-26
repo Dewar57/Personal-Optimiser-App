@@ -61,8 +61,9 @@ export function RestTimer({ rest, now, onChange }: Props) {
         alignItems: 'center',
         gap: '0.5rem',
         padding: '0.5rem',
-        background: flash ? 'var(--series-2)' : 'var(--surface-1)',
-        borderBottom: '1px solid var(--grid)',
+        background: flash ? 'var(--button)' : 'var(--surface)',
+        color: flash ? 'var(--on-button)' : undefined,
+        borderBottom: '1px solid var(--line)',
       }}
     >
       <strong style={{ fontSize: '1.5rem', fontVariantNumeric: 'tabular-nums' }}>

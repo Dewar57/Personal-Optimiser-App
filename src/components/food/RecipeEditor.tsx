@@ -88,7 +88,7 @@ function Ingredient({
   const name = food?.name ?? 'Food no longer in the library';
   const unit = ingredientUnit(ingredient, foods);
   return (
-    <li style={{ padding: '0.4rem 0', borderBottom: '1px solid var(--grid)' }}>
+    <li style={{ padding: '0.4rem 0', borderBottom: '1px solid var(--line)' }}>
       <span style={{ overflowWrap: 'anywhere' }}>{name}</span>
       <span style={{ ...row, margin: 0 }}>
         {food && (
