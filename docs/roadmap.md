@@ -1097,5 +1097,5 @@ Grouped by when they are needed. The M3d questions were answered on
     step; its actions and the 24h timeline stay in M5. The metric page (`h-5`) and "how is this
     computed" (`t-8`) come before M3h. Sleep gets its own tab once there is data. No global "+"
     (replaces `t-4`); a "+" on every meal and card instead. *2026-12-26:* themes are part of this
-    step: white, beige, grey or black, a colour per area from a fixed set, neon, and a theme for the
-    iPhone's red filter (§5 there); so are hiding and moving cards (§3) and a new app icon (§11).
+    step: white, beige, grey or black, a colour per area from a fixed set, neon, and a red theme for
+    the night (§5 there); so are hiding and moving cards (§3) and the pyramid as app icon (§11).
