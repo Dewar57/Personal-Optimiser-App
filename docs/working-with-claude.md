@@ -172,9 +172,10 @@ bug can copy a bad edit or a deletion to every device.
    It needs a pull request with `check`, `e2e` and `server` green, and blocks
    force pushes and deletion.
 4. **End-to-end tests for flows that can lose data.** Playwright runs in CI and
-   covers a workout, food, the scanner and sync between two devices. Still
-   missing: log a day, export a backup, wipe the data, import it, and check that
-   everything came back.
+   covers a workout, food, the scanner, sync between two devices and the JSON
+   backup (`e2e/backup.spec.ts`): fill the app, export, restore into an empty
+   browser, compare every table. An older version 4 file is restored too. A new
+   table makes that test fail until it is in the backup or listed as left out.
 5. **Skim diffs in `src/engines/` and `src/storage/` yourself.** Tests show
    that the code does what the tests say, not that the tests check the
    right thing. A wrong formula or a bad migration shows up there.
