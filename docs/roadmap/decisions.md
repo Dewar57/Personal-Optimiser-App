@@ -78,12 +78,12 @@ Grouped by when they are needed. The M3d questions were answered on
     (`low`), which is inside the range, so the app adds "in a cut, aim for the upper part" (basis text and
     Settings note). *Built 2026-12-26:* `nutrition-targets-v7`.
 15. Fat floor: keep 0.8 g/kg or consider SBS's height-based minimum?
-16. Bulk rate: keep up to 0.5 %/week, or cap at 0.25 %?
-    - Related (review-fixes plan §9 F1, open since 2026-12-20): offer the
-      goal presets as % of body weight per week instead of fixed kcal
-      offsets? The register gives a cut of 0.5–1 %/week (default near
-      0.7 %) and a bulk of 0.25–0.5 %/week (`nutrition.md`, goal-rate
-      presets, `low`); at 80 kg the −1100 kcal preset is about 1.25 %/week.
+16. Bulk rate: keep up to 0.5 %/week, or cap at 0.25 %? Goal presets as % of body weight per week?
+    *Decided 2026-12-26* (Kuba): goals stay kcal offsets, but the list shows their % of the trend weight per week
+    and holds only goals up to 1 % loss or 0.5 % gain (`goal-rate-v1`; `nutrition.md`, goal-rate presets, `low`).
+    The goal a day already has stays. Lead for the evidence track, not in the register yet: Helms et al. 2023,
+    *Sports Med Open*, doi:10.1186/s40798-023-00651-y (17 lifters, 8 weeks: faster gain went with more skinfold
+    growth), which speaks against raising the 0.5 %.
 17. PR noise band (stall-v2)?
 18. Set modifiers: do you use a belt or straps? *Straps: yes, answered 2026-12-22.* The belt is open.
 19. Rename `hrvMs` to `hrvSdnnMs` (field exists in storage; needs a migration)?

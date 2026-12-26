@@ -13,7 +13,8 @@ change while it is built.
 
 **Now:** the data commits of M3g part 1 are finished; the small text step 6c comes next, then design step 1. New: in a cut, the
 protein target and its note in Settings say "aim for the upper part of the range" (`nutrition-targets-v7`). Also new: a goal has a
-start date (Settings, *Valid from*), so past days keep the goal they had. Measurements and supplements have their storage (Dexie v13, JSON
+start date (Settings, *Valid from*), so past days keep the goal they had, and the list of goals leaves out those too fast for your
+weight (decision 16). Measurements and supplements have their storage (Dexie v13, JSON
 backup version 5), still without a screen.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
@@ -123,7 +124,7 @@ everything already decided.
 | M6 | 28 | Weigh-ins at odd times: skip or count less? |
 | M6 | 45, 23 | Body goals with a history: in M6 or earlier? And goals per tape site? |
 | 1.1 | 3, 17, 18, 20 | Calisthenics skills; record noise band; belt; baseline of 28 or 60 days |
-| Evidence track | 15, 16, 22 | Fat floor, bulk rate, monthly literature watch by hand or script |
+| Evidence track | 15, 22 | Fat floor, monthly literature watch by hand or script |
 | Any time | 36, 37 | Columns of the analysis export; sharing with friends |
 
 Technique notes (content track) and the sources for a TopLogger import also still wait for a yes; they have no number.

@@ -131,6 +131,49 @@ describe('SettingsScreen', () => {
   });
 });
 
+describe('Goals and body weight', () => {
+  const options = () => within(target()).getAllByRole('option').map((o) => o.textContent);
+  const weigh = (db: Awaited<ReturnType<typeof setup>>['db'], value: number) =>
+    act(() =>
+      db.dayLogs.put({
+        date: '2026-12-24',
+        timeZone: 'Europe/Prague',
+        weightKg: { value, quality: 'measured', source: 'manual' },
+        intakeKcal: { value: null, source: 'missing' },
+        isTrainingDay: null,
+        schemaVersion: 1,
+      }),
+    );
+
+  it('lists only goals up to 1 % loss or 0.5 % gain, each with its share of the weight', async () => {
+    const { db } = await setup();
+    expect(options()).toHaveLength(7);
+    expect(screen.getByText(/No weight logged yet, so the list also has goals that may be too fast/)).toBeTruthy();
+    await weigh(db, 80);
+    await screen.findByText(/^Listed are goals up to 1 % loss or 0\.5 % gain of body weight per week\. Evidence low/);
+    expect(options()).toEqual([
+      'Maintain: 0 kcal/day',
+      'Lose: −275 kcal/day (≈ 0.3 %/week)',
+      'Lose: −550 kcal/day (≈ 0.6 %/week)',
+      'Lose: −825 kcal/day (≈ 0.9 %/week)',
+      'Gain: +275 kcal/day (≈ 0.3 %/week)',
+    ]);
+    expect(screen.getByText(/≈ 0\.50 kg\/week loss \(0\.6 % of your trend weight, 80\.0 kg on 24\.12\.2026\) at 7700/)).toBeTruthy();
+    expect(screen.queryByRole('note')).toBeNull();
+  });
+
+  it('keeps a saved goal that is too fast, and says so', async () => {
+    const { db, user } = await setup({ ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -1100 });
+    await weigh(db, 82);
+    expect((await screen.findByRole('note')).textContent).toMatch(/^Faster than 1 % loss of body weight per week/);
+    expect(target().value).toBe('-1100');
+    await user.selectOptions(target(), '-550');
+    expect(screen.queryByRole('note')).toBeNull();
+    // Still there to go back to.
+    expect(options()).toContain('Lose: −1,100 kcal/day (≈ 1.2 %/week)');
+  });
+});
+
 describe('Dated goals', () => {
   const cut = DEFAULT_ENERGY_SETTINGS;
   const change = (date: string, goalOffsetKcal: number): EnergyGoal => ({ date, goalOffsetKcal, proteinGPerKgRange: [1.6, 2], schemaVersion: 1 });

@@ -8,7 +8,7 @@ import { DEFAULT_ENERGY_SETTINGS } from '../storage/schema/settings.ts';
 import { NO_FOOD, quickAdd } from '../test/foodFixtures.ts';
 import { loadGolden } from '../test/golden.ts';
 import { MISSING } from '../types/quality.ts';
-import { buildEnergyView, energyDays, mergedConfig, type FoodLog } from './energy-view.ts';
+import { buildEnergyView, currentTrendWeight, energyDays, mergedConfig, type FoodLog } from './energy-view.ts';
 
 const golden = loadGolden();
 const scenario = golden.processEWMA['deficit_half_kg_week']?.input ?? [];
@@ -327,5 +327,21 @@ describe('buildEnergyView with dated goals (M3g plan §4.5)', () => {
     const { series, current, weeks } = view([change(past, 275)]);
     const plain = view([]);
     expect({ series, current, weeks }).toEqual({ series: plain.series, current: plain.current, weeks: plain.weeks });
+  });
+});
+
+describe('currentTrendWeight', () => {
+  it('is the trend weight of the Energy screen, from the first weigh-in on', () => {
+    expect(currentTrendWeight(logs, DEFAULT_ENERGY_SETTINGS, lastDate)).toEqual({
+      weightKg: buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, [], lastDate, NO_FOOD, []).latestTrendWeightKg,
+      date: lastDate,
+    });
+    const first = logs[0];
+    expect(currentTrendWeight(logs, DEFAULT_ENERGY_SETTINGS, first?.date ?? '')).toEqual({ weightKg: first?.weightKg.value, date: first?.date });
+  });
+
+  it('is null without a weigh-in', () => {
+    expect(currentTrendWeight([], DEFAULT_ENERGY_SETTINGS, lastDate)).toBeNull();
+    expect(currentTrendWeight(logs.map((l) => ({ ...l, weightKg: MISSING })), DEFAULT_ENERGY_SETTINGS, lastDate)).toBeNull();
   });
 });
