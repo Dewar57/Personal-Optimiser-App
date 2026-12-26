@@ -2,6 +2,7 @@ import { useMemo, useState, type SyntheticEvent } from 'react';
 import { addDays } from '../../engines/calendar.ts';
 import { approxWeeklyChangeKg, GOAL_PRESETS_KCAL } from '../../engines/energy/goal.ts';
 import { nextChangeDate, type Goal } from '../../engines/energy/goalHistory.ts';
+import { PROTEIN_CUT_NOTE } from '../../engines/nutrition/targets-v7.ts';
 import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
 import { useLiveForm } from '../../hooks/useLiveForm.ts';
 import type { EditBase } from '../../storage/changedMeanwhile.ts';
@@ -216,7 +217,10 @@ export function GoalForm({ before, changes, today, energyDensity, onSave, onDele
         {error('proteinGPerKgRange.0')}
         {error('proteinGPerKgRange.1')}
         {error('proteinGPerKgRange')}
-        <p className="muted">Default 1.6–2.0 g/kg (spec D13; evidence: moderate). 1.6 g/kg is where the average benefit levelled off, imprecisely; the range allows for individual variation.</p>
+        <p className="muted">
+          Default 1.6–2.0 g/kg (spec D13; evidence: moderate). 1.6 g/kg is where the average benefit levelled off, imprecisely; the range allows for individual variation.
+          {shown.goalOffsetKcal < 0 && ` ${PROTEIN_CUT_NOTE}`}
+        </p>
       </fieldset>
 
       <p>

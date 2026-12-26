@@ -65,6 +65,19 @@ describe('SettingsScreen', () => {
     expect(screen.queryByText(/kg\/week/)).toBeNull();
   });
 
+  it('adds the note for a cut to the protein note only while the chosen goal is a cut', async () => {
+    const { user } = await setup();
+    const note = () => screen.getByText(/^Default 1\.6–2\.0 g\/kg/).textContent;
+    const cutNote = 'individual variation. In a cut, aim for the upper part of the range (evidence: low).';
+    expect(note()).toContain(cutNote);
+    for (const goal of ['0', '275']) {
+      await user.selectOptions(target(), goal);
+      expect(note()).not.toContain('In a cut');
+    }
+    await user.selectOptions(target(), '-275');
+    expect(note()).toContain(cutNote);
+  });
+
   it('shows a goal that is not a preset', async () => {
     await setup({ ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -400 });
     expect(screen.getByRole('option', { name: /−400 kcal\/day/ })).toBeTruthy();

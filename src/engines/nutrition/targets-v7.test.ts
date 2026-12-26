@@ -4,22 +4,24 @@ import { LEGACY_DEFAULT_CONFIG } from '../energy/legacy-ewma-v0/config.ts';
 import {
   calculateNutritionTargets,
   NUTRITION_TARGETS_DEFAULT_CONFIG,
+  PROTEIN_CUT_NOTE,
   trendWeightConfidence,
   type NutritionTargetsInput,
-} from './targets-v6.ts';
+} from './targets-v7.ts';
 
 const cfg = NUTRITION_TARGETS_DEFAULT_CONFIG;
 const base: NutritionTargetsInput = {
   weightKg: 80,
   targetKcal: 2100,
   isBulking: false,
+  isCutting: true,
   isTrainingDay: true,
   tdeeConfidence: 'low',
   lastWeighInDate: '2026-12-18',
   today: '2026-12-20',
 };
 
-describe('calculateNutritionTargets (nutrition-targets-v6)', () => {
+describe('calculateNutritionTargets (nutrition-targets-v7)', () => {
   it('computes protein, fat and carb ranges from the legacy split at 1.6 and 2.0 g/kg', () => {
     const t = calculateNutritionTargets(base, cfg);
     // 1.6 g/kg: p 128, f 64 (0.8 g/kg training day), c (2100 − 512 − 576) / 4 = 253
@@ -33,7 +35,7 @@ describe('calculateNutritionTargets (nutrition-targets-v6)', () => {
     for (const isBulking of [false, true]) {
       for (const isTrainingDay of [false, true]) {
         for (const targetKcal of [1200, 1800, 2600, 3400]) {
-          const input = { ...base, weightKg: 92.5, targetKcal, isBulking, isTrainingDay };
+          const input = { ...base, weightKg: 92.5, targetKcal, isBulking, isCutting: !isBulking, isTrainingDay };
           const t = calculateNutritionTargets(input, cfg);
           const lo = calculateMacros(92.5, targetKcal, isBulking, isTrainingDay, 1.6, LEGACY_DEFAULT_CONFIG);
           const hi = calculateMacros(92.5, targetKcal, isBulking, isTrainingDay, 2.0, LEGACY_DEFAULT_CONFIG);
@@ -91,7 +93,7 @@ describe('calculateNutritionTargets (nutrition-targets-v6)', () => {
     const t = calculateNutritionTargets(base, cfg);
     for (const estimate of [t.proteinG, t.fatG, t.carbsG, t.fibreG, t.waterL]) {
       expect(estimate.quality).toBe('assumed');
-      expect(estimate.algorithmVersion).toBe('nutrition-targets-v6');
+      expect(estimate.algorithmVersion).toBe('nutrition-targets-v7');
       expect(estimate.basis.length).toBeGreaterThan(0);
     }
   });
@@ -104,7 +106,7 @@ describe('calculateNutritionTargets (nutrition-targets-v6)', () => {
       [true, false, 1.2, 96],
     ];
     for (const [isBulking, isTrainingDay, perKg, grams] of cases) {
-      const t = calculateNutritionTargets({ ...base, isBulking, isTrainingDay, targetKcal: 4000 }, cfg);
+      const t = calculateNutritionTargets({ ...base, isBulking, isCutting: !isBulking, isTrainingDay, targetKcal: 4000 }, cfg);
       expect(t.fatG.value).toBe(grams);
       expect(t.fatG.basis).toContain(
         `0.8 g/kg minimum (nutritional constraint); ${perKg} g/kg on this day type is a Trenda default (convention)`,
@@ -121,6 +123,26 @@ describe('calculateNutritionTargets (nutrition-targets-v6)', () => {
     expect(t.proteinG.evidence).toBe('moderate');
   });
 
+  it('adds the note for a cut to the protein basis in a cut only, and changes nothing else (v7)', () => {
+    expect(PROTEIN_CUT_NOTE).toBe('In a cut, aim for the upper part of the range (evidence: low).');
+    const cut = calculateNutritionTargets(base, cfg);
+    const maintain = calculateNutritionTargets({ ...base, isCutting: false }, cfg);
+    const bulk = calculateNutritionTargets({ ...base, isCutting: false, isBulking: true }, cfg);
+    expect(cut.proteinG.basis).toContain(`the range allows for individual variation. ${PROTEIN_CUT_NOTE} Confidence: `);
+    expect(maintain.proteinG.basis).not.toContain('In a cut');
+    expect(bulk.proteinG.basis).not.toContain('In a cut');
+    // Values, range, evidence and confidence are those of a day at maintenance.
+    expect(cut).toEqual({ ...maintain, proteinG: { ...maintain.proteinG, basis: cut.proteinG.basis } });
+  });
+
+  it('keeps the note for a cut when the kcal target reduces protein', () => {
+    const t = calculateNutritionTargets(
+      { ...base, weightKg: 95, targetKcal: 1500, isTrainingDay: false },
+      { ...cfg, proteinGPerKgRange: [1.6, 2.4] },
+    );
+    expect(t.proteinG.basis).toContain(`; reduced by the kcal target. ${PROTEIN_CUT_NOTE} Confidence: the lower of`);
+  });
+
   it('never makes hormone claims in its basis text (AGENTS rule 7)', () => {
     const t = calculateNutritionTargets(base, cfg);
     expect(t.fatG.basis).not.toMatch(/testosterone/i);
@@ -128,6 +150,7 @@ describe('calculateNutritionTargets (nutrition-targets-v6)', () => {
 
   it('rejects invalid input and config', () => {
     expect(() => calculateNutritionTargets({ ...base, weightKg: 0 }, cfg)).toThrow(RangeError);
+    expect(() => calculateNutritionTargets({ ...base, isBulking: true, isCutting: true }, cfg)).toThrow(RangeError);
     expect(() => calculateNutritionTargets({ ...base, targetKcal: Number.NaN }, cfg)).toThrow(RangeError);
     expect(() => calculateNutritionTargets(base, { ...cfg, proteinGPerKgRange: [2.0, 1.6] })).toThrow(RangeError);
     expect(() => calculateNutritionTargets(base, { ...cfg, recentWeighInDays: 0 })).toThrow(RangeError);
@@ -135,7 +158,7 @@ describe('calculateNutritionTargets (nutrition-targets-v6)', () => {
   });
 });
 
-describe('evidence and confidence of targets (nutrition-targets-v6, Q2)', () => {
+describe('evidence and confidence of targets (nutrition-targets-v7, Q2)', () => {
   const all = (t: ReturnType<typeof calculateNutritionTargets>) => [t.proteinG, t.fatG, t.carbsG, t.fibreG, t.waterL];
 
   it('evidence comes from the rule, whatever the inputs', () => {
