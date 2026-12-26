@@ -24,7 +24,7 @@ const logs: DayLog[] = scenario.map((r) => ({
   schemaVersion: 1,
 }));
 const today = logs.at(-1)?.date ?? '';
-const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, today, NO_FOOD, []);
+const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, [], today, NO_FOOD, []);
 
 describe('TdeeHeadline', () => {
   it('shows the estimate with confidence, evidence and basis, and says there is no range', () => {
@@ -85,7 +85,7 @@ describe('TargetsCard', () => {
   });
 
   it('words the calorie floor warning and a day type that is not known', () => {
-    const floorTarget = buildEnergyView(logs, { ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -1500 }, today, NO_FOOD, []).target;
+    const floorTarget = buildEnergyView(logs, { ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -1500 }, [], today, NO_FOOD, []).target;
     render(
       <TargetsCard
         {...props}
@@ -154,7 +154,7 @@ describe('QualityPanel', () => {
   it('flags custom settings and days left out for lack of weight', () => {
     const custom = buildEnergyView(
       [...logs, { ...logs[0], date: '2099-01-01', weightKg: MISSING } as DayLog],
-      { ...DEFAULT_ENERGY_SETTINGS, legacyConfig: { calFloor: 1600 } },
+      { ...DEFAULT_ENERGY_SETTINGS, legacyConfig: { calFloor: 1600 } }, [],
       '2099-01-01',
       NO_FOOD,
       [],
@@ -166,7 +166,7 @@ describe('QualityPanel', () => {
   });
 
   it('says why confidence is low', () => {
-    const early = buildEnergyView(logs.slice(0, 10), DEFAULT_ENERGY_SETTINGS, logs[9]?.date ?? '', NO_FOOD, []);
+    const early = buildEnergyView(logs.slice(0, 10), DEFAULT_ENERGY_SETTINGS, [], logs[9]?.date ?? '', NO_FOOD, []);
     render(<QualityPanel view={early} />);
     expect(screen.getByText(/low: 10 records, under the 28 needed for moderate/)).toBeTruthy();
   });

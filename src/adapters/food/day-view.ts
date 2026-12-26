@@ -6,6 +6,7 @@ import { foodIntake } from '../../engines/nutrition/foodIntake.ts';
 import { dayTotals, type DayTotals } from '../../engines/nutrition/foodMath.ts';
 import type { NutritionTargets } from '../../engines/nutrition/targets-v6.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
+import type { EnergyGoal } from '../../storage/schema/energyGoal.ts';
 import type { FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
 import type { EnergySettings } from '../../storage/schema/settings.ts';
 import { isPresent, MISSING, type Estimate, type Reading } from '../../types/quality.ts';
@@ -78,6 +79,8 @@ export interface FoodDayInput {
   workoutDates: readonly string[];
   foodSettings: FoodSettings;
   energySettings: EnergySettings;
+  /** The goal changes; the targets use the goal of `date`. */
+  goals: readonly EnergyGoal[];
 }
 
 export function buildFoodDayView({
@@ -88,6 +91,7 @@ export function buildFoodDayView({
   workoutDates,
   foodSettings,
   energySettings,
+  goals,
 }: FoodDayInput): FoodDayView {
   const entries = food.entries.filter((e) => e.date === date);
   const status = food.days.find((d) => d.date === date)?.status ?? null;
@@ -101,11 +105,12 @@ export function buildFoodDayView({
 
   // The targets as the Energy screen gave them on that day: nothing logged
   // later is used. Only the day's type is the one known now: a past day without
-  // a workout or a mark counts as rest. The settings are the current ones; past
-  // ones are not kept.
+  // a workout or a mark counts as rest. The goal is the one of that day; the other
+  // settings are the current ones, past ones are not kept.
   const energy = buildEnergyView(
     logs.filter((l) => l.date <= date),
     energySettings,
+    goals,
     date,
     { entries: food.entries.filter((e) => e.date <= date), days: food.days },
     workoutDates,

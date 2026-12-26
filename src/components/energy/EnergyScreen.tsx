@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { buildEnergyView } from '../../adapters/energy-view.ts';
-import { useDayLogs, useEnergySettings, useFoodLog, useWorkoutDates } from '../../hooks/useStore.ts';
+import { useDayLogs, useEnergyGoals, useEnergySettings, useFoodLog, useWorkoutDates } from '../../hooks/useStore.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { deviceTimeZone } from '../download.ts';
 import { localDate } from '../log/parseNumber.ts';
@@ -31,21 +31,23 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
   const food = useFoodLog(db);
   const workoutDates = useWorkoutDates(db);
   const settings = useEnergySettings(db);
+  const goals = useEnergyGoals(db);
 
-  if ([logs, food, workoutDates, settings].some((r) => r.status === 'error')) {
+  if ([logs, food, workoutDates, settings, goals].some((r) => r.status === 'error')) {
     return <p role="alert">Could not read the database.</p>;
   }
   if (
     logs.status !== 'ready' ||
     food.status !== 'ready' ||
     workoutDates.status !== 'ready' ||
-    settings.status !== 'ready'
+    settings.status !== 'ready' ||
+    goals.status !== 'ready'
   ) {
     return <p>Loading…</p>;
   }
 
   const today = localDate(now, timeZone);
-  const view = buildEnergyView(logs.value, settings.value, today, food.value, workoutDates.value);
+  const view = buildEnergyView(logs.value, settings.value, goals.value, today, food.value, workoutDates.value);
   if (view.weighIns.length === 0) {
     return (
       <section>

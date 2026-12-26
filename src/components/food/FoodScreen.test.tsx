@@ -114,7 +114,7 @@ describe('FoodScreen', () => {
     ]);
     expect(screen.getByRole('status').textContent).toMatch(/The [\d,]+ kcal in the day log count for TDEE/);
     await user.click(screen.getByRole('button', { name: 'Previous day' }));
-    expect(screen.getByText(/from what was logged up to then and your current settings/)).toBeTruthy();
+    expect(screen.getByText(/from what was logged up to then and the goal of that day/)).toBeTruthy();
   });
 
   it('says why a day counts as training or rest: workout, not known yet, assumed', async () => {

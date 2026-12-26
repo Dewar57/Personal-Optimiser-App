@@ -31,7 +31,7 @@ const logs: DayLog[] = input
   }));
 const first = logs[0]?.date ?? '';
 const today = logs.at(-1)?.date ?? '';
-const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, today, NO_FOOD, []);
+const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, [], today, NO_FOOD, []);
 
 describe('chart data', () => {
   it('has one row per calendar day, with gaps where nothing was logged', () => {

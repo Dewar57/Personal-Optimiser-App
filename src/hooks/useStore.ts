@@ -1,6 +1,7 @@
 import { getDb, type PoeDb } from '../storage/db.ts';
 import { createDayLogRepo } from '../storage/repos/dayLogRepo.ts';
 import { createDraftRepo } from '../storage/repos/draftRepo.ts';
+import { createEnergyGoalRepo } from '../storage/repos/energyGoalRepo.ts';
 import { createExerciseRepo } from '../storage/repos/exerciseRepo.ts';
 import { createFoodDayRepo } from '../storage/repos/foodDayRepo.ts';
 import { createFoodEntryRepo } from '../storage/repos/foodEntryRepo.ts';
@@ -9,6 +10,7 @@ import { createRoutineRepo } from '../storage/repos/routineRepo.ts';
 import { createSettingsRepo } from '../storage/repos/settingsRepo.ts';
 import { createWorkoutRepo } from '../storage/repos/workoutRepo.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
+import type { EnergyGoal } from '../storage/schema/energyGoal.ts';
 import type { Food, FoodDay, FoodEntry, FoodSettings } from '../storage/schema/food.ts';
 import type { EnergySettings, StrengthSettings } from '../storage/schema/settings.ts';
 import type { Exercise, Routine, Workout, WorkoutDraft } from '../storage/schema/strength.ts';
@@ -45,6 +47,11 @@ export function useFoodSettings(db: PoeDb = getDb()): LiveResult<FoodSettings> {
 /** Stored energy settings (or defaults), kept live. */
 export function useEnergySettings(db: PoeDb = getDb()): LiveResult<EnergySettings> {
   return useLiveQuery(() => createSettingsRepo(db).getEnergy(), `settings:${db.name}`);
+}
+
+/** The goal changes, ascending by date, kept live. The goal before the first one is in the energy settings. */
+export function useEnergyGoals(db: PoeDb = getDb()): LiveResult<EnergyGoal[]> {
+  return useLiveQuery(() => createEnergyGoalRepo(db).all(), `energyGoals:${db.name}`);
 }
 
 /** Stored strength settings (or defaults), kept live. */

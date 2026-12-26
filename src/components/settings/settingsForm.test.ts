@@ -12,12 +12,13 @@ describe('settings form', () => {
   it('accepts a decimal comma and stores only values that differ from the default', () => {
     const form = formFromSettings(base);
     const result = buildSettings(
-      { ...form, proteinLow: '1,8', overrides: { ...form.overrides, calFloor: '1600', alpha: '0.1' } },
-      base,
+      { overrides: { ...form.overrides, calFloor: '1600', alpha: '0,2', baseFatPerKg: '1' } },
+      { ...base, goalOffsetKcal: 275, proteinGPerKgRange: [1.8, 2.2] },
     );
+    // The goal before the first dated change is not this form's to write.
     expect(result).toEqual({
       ok: true,
-      settings: { ...base, proteinGPerKgRange: [1.8, 2.0], legacyConfig: { calFloor: 1600 } },
+      settings: { ...base, goalOffsetKcal: 275, proteinGPerKgRange: [1.8, 2.2], legacyConfig: { calFloor: 1600, alpha: 0.2 } },
     });
   });
 
@@ -32,20 +33,17 @@ describe('settings form', () => {
 
   it('reports unparsable input by field', () => {
     const form = formFromSettings(base);
-    const result = buildSettings({ ...form, proteinHigh: '', overrides: { ...form.overrides, alpha: 'fast' } }, base);
+    const result = buildSettings({ overrides: { ...form.overrides, alpha: 'fast' } }, base);
     expect(result).toEqual({
       ok: false,
-      errors: { 'proteinGPerKgRange.1': 'Required', 'legacyConfig.alpha': 'Enter a number, or leave empty for the default' },
+      errors: { 'legacyConfig.alpha': 'Enter a number, or leave empty for the default' },
     });
   });
 
-  it('reports schema bounds and a descending protein range', () => {
+  it('reports schema bounds', () => {
     const form = formFromSettings(base);
-    const bounds = buildSettings({ ...form, overrides: { ...form.overrides, calFloor: '1500.5', energyDensity: '100' } }, base);
+    const bounds = buildSettings({ overrides: { ...form.overrides, calFloor: '1500.5', energyDensity: '100' } }, base);
     expect(bounds.ok).toBe(false);
     if (!bounds.ok) expect(Object.keys(bounds.errors).sort()).toEqual(['legacyConfig.calFloor', 'legacyConfig.energyDensity']);
-
-    const descending = buildSettings({ ...form, proteinLow: '2.2', proteinHigh: '1.6' }, base);
-    expect(descending).toEqual({ ok: false, errors: { proteinGPerKgRange: 'protein range must be ascending' } });
   });
 });

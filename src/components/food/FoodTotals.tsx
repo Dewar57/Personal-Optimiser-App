@@ -86,7 +86,7 @@ export function FoodTotals({ view }: { view: FoodDayView }) {
               The basis of each target is on the <a href="#/energy">Energy tab</a>.
             </>
           ) : (
-            `Targets are for ${date}, from what was logged up to then and your current settings.`
+            `Targets are for ${date}, from what was logged up to then and the goal of that day.`
           ))}
         {typeNote !== null && ` ${typeNote}`}
       </p>

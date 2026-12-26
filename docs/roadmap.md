@@ -11,9 +11,18 @@ with barcodes (M0 to M3d). Checked on the iPhone on 2026-12-25. More in [done](r
 **Settled 2026-12-26:** the design of the whole app (`plans/2026-12-25-ui-design.md`, spec D37). The main idea stays; details may
 change while it is built.
 
-**Now:** M3g part 1, commit 6a next (dated goals). New: the storage for goals, measurements and supplements is there, still without a
-screen (Dexie v13). The JSON backup is version 5 and also holds the open sync conflicts; older backups still import. Before this update:
-a JSON backup, then open the app once on every device.
+**Now:** the data commits of M3g part 1 are finished; the two small text steps 6b and 6c come next, then design step 1. New: a goal has a
+start date (Settings, *Valid from*), so past days keep the goal they had. Measurements and supplements have their storage (Dexie v13, JSON
+backup version 5), still without a screen.
+
+**Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
+
+1. If Data shows a version from before 2026-12-26: first a JSON backup (Data).
+2. Open the app with internet, close it, and open it again. *Settings* must now show *Valid from*.
+3. Data → *Sync now*, with Tailscale on.
+
+When all of them show *Valid from*, you may change the goal. A device with an older version ignores the new goals, and a goal changed there
+still changes the past days too.
 
 ## Next steps
 
@@ -21,7 +30,6 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 6 | M3g commit 6a: dated goals | `plans/2026-12-22-m3g.md` | high |
 | 6b | Protein text: "in a cut, aim for the upper part of the range" (decision 14); `nutrition-targets-v7`, values unchanged | [Decisions](roadmap/decisions.md) | medium |
 | 6c | 1RM on the leg press: evidence `low` above 5 reps to failure, with a sentence why (decision 53); `e1rm-v7`, values unchanged | [Decisions](roadmap/decisions.md) | medium |
 | 7 | Plan of design step 1. Docs only, so it can be written any time before step 8 | [Design](roadmap/design.md) | high |
@@ -30,8 +38,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 **Kuba, once, soon:** install the changed service file on the Pi (`y-3`, `server/README.md` part 4).
 
-**Kuba, any time before phase 2:** the Shortcuts test on the iPhone (M3g plan §6). Until commit 6a is on every device, please do not
-change the goal, or write the date down.
+**Kuba, any time before phase 2:** the Shortcuts test on the iPhone (M3g plan §6).
 
 ## The order
 
@@ -39,7 +46,7 @@ change the goal, or write the date down.
 
 | Milestone | What it brings | Size |
 | --- | --- | --- |
-| [M3g](roadmap/m3g-log-refit.md) part 1, data | Training day from Train, dated goals, new tables | M |
+| [M3g](roadmap/m3g-log-refit.md) part 1, data | Training day from Train, dated goals, new tables. Done 2026-12-26 | M |
 | [Design](roadmap/design.md) step 1 | The new shell: five tabs, Today, cards, themes, icon | M |
 | M3g part 1, screens | Measurements, drinks and alcohol, supplements | M |
 | [Food follow-ups](roadmap/food-follow-ups.md) with design step 2 | New Food day; "+" on recent foods and meals; ¼ and ½ portions, spoons (`d-2`, `d-4`, `d-17` to `d-20`, `d-27`, barcode part of `d-3`, spoons of `b-59`) | M |
