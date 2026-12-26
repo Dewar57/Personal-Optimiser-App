@@ -1,10 +1,11 @@
 import { useState, type SyntheticEvent } from 'react';
+import { reloadApp } from '../../app/reload.ts';
 import { getAppSync } from '../../app/sync.ts';
 import { useSyncView } from '../../hooks/useSync.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { resendAll, signIn, signOut, SIGN_IN_AGAIN_TEXT } from '../../storage/sync/engine.ts';
 import type { SyncScheduler } from '../../storage/sync/scheduler.ts';
-import { outcomeText, STALE_AFTER_DAYS } from '../../storage/sync/status.ts';
+import { outcomeText, STALE_AFTER_DAYS, unreadText } from '../../storage/sync/status.ts';
 import { ConflictList } from './ConflictList.tsx';
 import { localTime } from './localTime.ts';
 import { ServerCheck } from './ServerCheck.tsx';
@@ -26,6 +27,7 @@ interface Props {
   db?: PoeDb;
   scheduler?: SyncScheduler;
   fetchFn?: typeof fetch;
+  reload?: () => Promise<void>;
 }
 
 /**
@@ -34,12 +36,13 @@ interface Props {
  * plain words. The password goes to the server only; this device keeps a
  * sign-in token.
  */
-export function SyncSection({ db = getDb(), scheduler = getAppSync(), fetchFn = (...args) => fetch(...args) }: Props) {
+export function SyncSection({ db = getDb(), scheduler = getAppSync(), fetchFn = (...args) => fetch(...args), reload = reloadApp }: Props) {
   const view = useSyncView(db, scheduler);
   const [serverUrl, setServerUrl] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [reloading, setReloading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   if (view === null) return <p>Loading…</p>;
@@ -92,6 +95,31 @@ export function SyncSection({ db = getDb(), scheduler = getAppSync(), fetchFn = 
           <p>
             Signed in as {view.email ?? ''} to {view.serverUrl ?? ''}.
           </p>
+          {view.unread > 0 && (
+            <div role="alert">
+              <p>
+                <strong>{unreadText(view.unread)}.</strong> This app is older than the one that wrote{' '}
+                {view.unread === 1 ? 'it' : 'them'}, so {view.unread === 1 ? 'it is' : 'they are'} missing or out of date
+                here. Nothing is lost: the server keeps {view.unread === 1 ? 'it' : 'them'} until this app is updated.
+              </p>
+              {view.pendingUnread > 0 && (
+                <p>
+                  {plural(view.pendingUnread, 'change')} made here {view.pendingUnread === 1 ? 'waits' : 'wait'} for the same
+                  reason.
+                </p>
+              )}
+              <button
+                type="button"
+                disabled={reloading}
+                onClick={() => {
+                  setReloading(true);
+                  void reload();
+                }}
+              >
+                {reloading ? 'Updating…' : 'Reload'}
+              </button>
+            </div>
+          )}
           <ul>
             <li>
               Last sync: {view.lastSyncAt === null ? 'not yet' : localTime(view.lastSyncAt)}

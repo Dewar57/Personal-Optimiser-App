@@ -1,3 +1,4 @@
+import { checkEdit, type EditBase } from '../changedMeanwhile.ts';
 import type { PoeDb } from '../db.ts';
 import { copyEntry } from '../foodEntryUpdate.ts';
 import { updatedAtFor } from '../recipeUpdate.ts';
@@ -11,9 +12,10 @@ export interface FoodEntryRepo {
    * Validates, then inserts or replaces. The food must be in the library,
    * unless the stored entry already points to it: an entry can outlive its
    * food (Q16) and stays editable. A new entry brings an archived food back
-   * to the library (Q47); a changed one does not.
+   * to the library (Q47); a changed one does not. With `edit`, fails when the
+   * entry is no longer the one edited (`ChangedMeanwhileError`).
    */
-  put(entry: FoodEntry): Promise<void>;
+  put(entry: FoodEntry, edit?: EditBase<FoodEntry>): Promise<void>;
   /**
    * Copies entries to another day as new ones, with their foods' current
    * values (`copyEntry`); all of them or none. An entry whose food is gone is
@@ -26,14 +28,16 @@ export interface FoodEntryRepo {
 export function createFoodEntryRepo(db: PoeDb): FoodEntryRepo {
   return {
     all: () => db.foodEntries.orderBy('date').toArray(),
-    put: async (entry) => {
+    put: async (entry, edit) => {
       const what = `Food entry ${entry.name}`;
       const valid = parseOrThrow(FoodEntrySchema, entry, what);
-      await db.transaction('rw', db.foods, db.foodEntries, async () => {
+      await db.transaction('rw', db.foods, db.foodEntries, db.syncConflicts, async () => {
         const { id, foodId } = valid;
+        const stored = await db.foodEntries.get(id);
+        await checkEdit(db, 'foodEntries', id, { mine: valid, stored, edit });
         if (foodId !== null) {
           const food = await db.foods.get(foodId);
-          const isNewUse = (await db.foodEntries.get(id))?.foodId !== foodId;
+          const isNewUse = stored?.foodId !== foodId;
           if (food === undefined && isNewUse) {
             throw new ValidationError(what, [{ path: 'foodId', message: `unknown food ${foodId}` }]);
           }

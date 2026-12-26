@@ -1,5 +1,6 @@
 import type { PoeDb } from '../../storage/db.ts';
-import { MAX_AMOUNT, type Food, type FoodSettings } from '../../storage/schema/food.ts';
+import { MAX_AMOUNT, type Food, type FoodEntry, type FoodSettings } from '../../storage/schema/food.ts';
+import { ChangedDialog } from '../ChangedDialog.tsx';
 import { fmtInt } from '../energy/format.ts';
 import {
   amountPreview,
@@ -46,18 +47,19 @@ interface Props {
   note: string | null;
   /** The food's editor, which comes back here; null when there is none to open. */
   editHref: string | null;
-  /** Shows Delete: the entry is already logged. */
-  isLogged: boolean;
+  /** The logged entry as it was opened, which also shows Delete; null for a new one. */
+  logged: FoodEntry | null;
   /** After saving or deleting. */
   onDone: () => void;
 }
 
 /** Amount, time and meal of one food entry, new or already logged (M3d plan §1; Q33, Q35, Q37). */
-export function AmountPicker({ db, item, food, initial, settings, note, editHref, isLogged, onDone }: Props) {
+export function AmountPicker({ db, item, food, initial, settings, note, editHref, logged, onDone }: Props) {
   const { id, date, name, unit } = item.base;
-  const { form, change, errors, save, remove } = useEntryForm({
+  const { form, change, errors, question, save, remove } = useEntryForm({
     db,
     id,
+    logged,
     initial,
     build: (f: AmountForm) => buildAmountEntry(item, f, settings),
     onDone,
@@ -171,7 +173,8 @@ export function AmountPicker({ db, item, food, initial, settings, note, editHref
       <Preview preview={amountPreview(item, form)} />
 
       <TimeAndMeal settings={settings} form={form} onChange={change} />
-      <FormEnd errors={null} onDelete={isLogged ? remove : null} />
+      <FormEnd errors={null} onDelete={logged && remove} />
+      <ChangedDialog what={`${name} on ${date}`} question={question} />
     </form>
   );
 }

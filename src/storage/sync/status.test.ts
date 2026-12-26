@@ -17,8 +17,10 @@ const signedIn = (patch: Partial<SyncState> = {}): SyncState => ({
   ...patch,
 });
 
+const waiting = (n: number) => Array.from({ length: n }, (_, i) => ({ table: 'workouts' as const, key: `w${String(i)}` }));
+
 const view = (state: SyncState | null, extra: { pending?: number; running?: boolean } = {}) =>
-  syncView({ state, pending: extra.pending ?? 0, openConflicts: 0, running: extra.running ?? false, nowMs: NOW });
+  syncView({ state, outbox: waiting(extra.pending ?? 0), openConflicts: 0, running: extra.running ?? false, nowMs: NOW });
 
 describe('syncView', () => {
   it('shows nothing until signed in, or after signing out', () => {
@@ -44,6 +46,19 @@ describe('syncView', () => {
     });
   });
 
+  it('never says synced while records need a newer app, and says which changes wait for the same reason', () => {
+    const unread = [
+      { id: 'a', table: 'workouts', key: 'w1' },
+      { id: 'b', table: 'climbs', key: 'c1' },
+    ];
+    const state = signedIn({ unread, skippedAtSchema: 11 });
+    expect(view(state)).toMatchObject({ kind: 'outdated', mark: 'needs an update', unread: 2, pendingUnread: 0 });
+    // w0, w1 and w2 wait; only w1 is such a record.
+    expect(view(state, { pending: 3 })).toMatchObject({ kind: 'outdated', pending: 3, pendingUnread: 1 });
+    expect(view({ ...state, lastError: OFFLINE_TEXT })).toMatchObject({ kind: 'offline', unread: 2 });
+    expect(view({ ...state, token: null })).toMatchObject({ kind: 'off', unread: 0 });
+  });
+
   it('warns once the last successful sync is more than 7 days old', () => {
     expect(view(signedIn({ lastSyncAt: NOW - 7 * DAY })).stale).toBe(false);
     expect(view(signedIn({ lastSyncAt: NOW - 8 * DAY }))).toMatchObject({ stale: true, daysSinceSync: 8 });
@@ -53,9 +68,12 @@ describe('syncView', () => {
 
 describe('outcomeText', () => {
   it('says what a sync did, in plain words', () => {
-    expect(outcomeText({ status: 'ok', pulled: 1, pushed: 3, conflicts: 0, problems: [] })).toBe('Synced: received 1 change, sent 3 changes.');
-    expect(outcomeText({ status: 'ok', pulled: 0, pushed: 0, conflicts: 2, problems: ['1 record … skipped.'] })).toBe(
+    expect(outcomeText({ status: 'ok', pulled: 1, pushed: 3, conflicts: 0, unread: 0, problems: [] })).toBe('Synced: received 1 change, sent 3 changes.');
+    expect(outcomeText({ status: 'ok', pulled: 0, pushed: 0, conflicts: 2, unread: 0, problems: ['1 record … skipped.'] })).toBe(
       'Synced: received 0 changes, sent 0 changes, 2 new conflicts to look at. 1 record … skipped.',
+    );
+    expect(outcomeText({ status: 'ok', pulled: 1, pushed: 0, conflicts: 0, unread: 3, problems: [] })).toBe(
+      'Synced only in part: received 1 change, sent 0 changes. 3 records need a newer app.',
     );
     expect(outcomeText({ status: 'offline', message: OFFLINE_TEXT })).toBe(OFFLINE_TEXT);
     expect(outcomeText({ status: 'authExpired' })).toBe(SIGN_IN_AGAIN_TEXT);

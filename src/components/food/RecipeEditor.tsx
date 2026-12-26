@@ -1,12 +1,14 @@
 import { useMemo, useState, type SyntheticEvent } from 'react';
 import { buildFoodSearchIndex, foodUse, searchFoods } from '../../adapters/food/search.ts';
 import { navigate } from '../../app/useHashRoute.ts';
+import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
 import { useFoods } from '../../hooks/useStore.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import { createFoodRepo } from '../../storage/repos/foodRepo.ts';
 import type { DensityQuality, Food, FoodEntry } from '../../storage/schema/food.ts';
 import { ValidationError } from '../../storage/validation.ts';
 import { AMOUNT_UNITS, BASIS_UNIT } from '../../types/food.ts';
+import { ChangedDialog } from '../ChangedDialog.tsx';
 import { fmtInt } from '../energy/format.ts';
 import { Chips, DeleteNote, DensityQualityChips, Field, PastEntries, RecipeUpdates, Servings } from './EditorFields.tsx';
 import { FormEnd } from './EntryFields.tsx';
@@ -26,6 +28,7 @@ import {
   type IngredientRow,
   type RecipeDraft,
   type RecipeForm,
+  type RecipeFormResult,
   type RecipePreview,
 } from './recipeEditorModel.ts';
 
@@ -181,21 +184,21 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
   const change = (next: Partial<RecipeForm>) => {
     update({ ...current, form: { ...form, ...next } });
   };
-  const run = async (action: () => Promise<unknown>) => {
-    try {
-      await action();
-    } catch (error) {
-      setErrors(error instanceof ValidationError ? error.issues.map(issueText) : [String(error)]);
-      return;
-    }
-    onDone();
+  const onError = (error: unknown) => {
+    setErrors(error instanceof ValidationError ? error.issues.map(issueText) : [String(error)]);
   };
+  const { save: put, question } = useAskBeforeOverwriting<Extract<RecipeFormResult, { ok: true }>, Food>({
+    write: ({ content, densities }, { basedOn, keepOther = false }) =>
+      createFoodRepo(db).saveRecipe(content, { basedOn, keepOther, updateEntries, densities }),
+    onSaved: onDone,
+    onTakeOther: onDone,
+    onError,
+  });
   const save = (event: SyntheticEvent) => {
     event.preventDefault();
     const result = buildRecipe(id, form, byId);
     if (result.ok) {
-      const { content, densities } = result;
-      void run(() => createFoodRepo(db).saveRecipe(content, { basedOn: base, updateEntries, densities }));
+      void put(result, base);
     } else {
       setErrors(result.errors);
     }
@@ -411,10 +414,11 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
         errors={errors}
         // Archived and still used: there is nothing left to delete.
         onDelete={
-          base !== null && !(base.archived && isUsed) ? () => void run(() => createFoodRepo(db).delete(id)) : null
+          base !== null && !(base.archived && isUsed) ? () => void createFoodRepo(db).delete(id).then(onDone, onError) : null
         }
         back={back}
       />
+      <ChangedDialog what={`the recipe ${title}`} question={question} />
     </form>
   );
 }
@@ -422,9 +426,13 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
 /** `#/food/recipe/<id>`, or `new` for the id. Give it a `key` of the id. */
 export function RecipeEditor({ id, ...rest }: Omit<FormProps, 'recipe' | 'foods'> & { id: string }) {
   const foods = useFoods(rest.db);
+  // Still open when another device deletes the recipe: saving then asks (`y-1`).
+  const [opened, setOpened] = useState(rest.draft?.base ?? null);
+  const found = foods.status === 'ready' ? foods.value.find((f) => f.id === id) : undefined;
+  if (opened === null && found !== undefined) setOpened(found);
   if (foods.status === 'error') return <p role="alert">Could not read the database.</p>;
   if (foods.status === 'loading') return <p>Loading…</p>;
-  const stored = foods.value.find((f) => f.id === id);
+  const stored = found ?? opened ?? undefined;
   if (id !== 'new' && stored?.kind !== 'recipe') {
     return (
       <p>

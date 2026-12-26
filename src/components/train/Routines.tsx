@@ -1,9 +1,12 @@
 import { useState, type SyntheticEvent } from 'react';
+import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
+import type { EditBase } from '../../storage/changedMeanwhile.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import { createRoutineRepo } from '../../storage/repos/routineRepo.ts';
 import type { StrengthSettings } from '../../storage/schema/settings.ts';
 import { ROUTINE_SCHEMA_VERSION, type Exercise, type Routine } from '../../storage/schema/strength.ts';
 import { ValidationError } from '../../storage/validation.ts';
+import { ChangedDialog } from '../ChangedDialog.tsx';
 import {
   buildRoutine,
   formFromRoutine,
@@ -17,15 +20,18 @@ import {
 
 interface EditorProps {
   initial: Routine;
+  isNew: boolean;
   exercises: readonly Exercise[];
   settings: StrengthSettings;
-  onSave: (r: Routine) => Promise<void>;
+  onSave: (r: Routine, edit: EditBase<Routine>) => Promise<void>;
+  /** After saving, or after taking the version from another device. */
+  onDone: (message: string) => void;
   onCancel: () => void;
 }
 
 const FIELD = { width: '3.5rem' } as const;
 
-function RoutineEditor({ initial, exercises, settings, onSave, onCancel }: EditorProps) {
+function RoutineEditor({ initial, isNew, exercises, settings, onSave, onDone, onCancel }: EditorProps) {
   const [form, setForm] = useState<RoutineForm>(() => formFromRoutine(initial, settings.effortInput));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [search, setSearch] = useState('');
@@ -40,6 +46,19 @@ function RoutineEditor({ initial, exercises, settings, onSave, onCancel }: Edito
     setForm((f) => ({ ...f, items: f.items.map((i, j) => (j === k ? { ...i, ...patch } : i)) }));
   };
 
+  const { save, question } = useAskBeforeOverwriting<Routine, Routine>({
+    write: onSave,
+    onSaved: (r) => {
+      onDone(`Saved ${r.name}.`);
+    },
+    onTakeOther: () => {
+      onDone(`Nothing saved. The other version of ${initial.name} stays.`);
+    },
+    onError: (err) => {
+      setErrors({ '': err instanceof ValidationError ? err.issues.map((i) => i.message).join('; ') : String(err) });
+    },
+  });
+
   async function submit(e: SyntheticEvent) {
     e.preventDefault();
     const result = buildRoutine(form, settings.effortInput);
@@ -47,11 +66,7 @@ function RoutineEditor({ initial, exercises, settings, onSave, onCancel }: Edito
       setErrors(result.errors);
       return;
     }
-    try {
-      await onSave(result.routine);
-    } catch (err) {
-      setErrors({ '': err instanceof ValidationError ? err.issues.map((i) => i.message).join('; ') : String(err) });
-    }
+    await save(result.routine, isNew ? null : initial);
   }
 
   const q = search.trim().toLocaleLowerCase('en');
@@ -245,6 +260,7 @@ function RoutineEditor({ initial, exercises, settings, onSave, onCancel }: Edito
           Cancel
         </button>
       </p>
+      <ChangedDialog what={`the routine ${initial.name}`} question={question} />
     </form>
   );
 }
@@ -259,7 +275,7 @@ interface Props {
 
 /** Routines (M3c plan §1): ordered exercises with planned sets, reps range, effort target and rest. */
 export function Routines({ db, routines, exercises, settings, newId }: Props) {
-  const [editing, setEditing] = useState<Routine | null>(null);
+  const [editing, setEditing] = useState<{ routine: Routine; isNew: boolean } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const repo = createRoutineRepo(db);
@@ -268,16 +284,17 @@ export function Routines({ db, routines, exercises, settings, newId }: Props) {
   if (editing) {
     return (
       <RoutineEditor
-        initial={editing}
+        initial={editing.routine}
+        isNew={editing.isNew}
         exercises={exercises}
         settings={settings}
         onCancel={() => {
           setEditing(null);
         }}
-        onSave={async (r) => {
-          await repo.put(r);
+        onSave={(r, edit) => repo.put(r, edit)}
+        onDone={(text) => {
           setEditing(null);
-          setMessage(`Saved ${r.name}.`);
+          setMessage(text);
         }}
       />
     );
@@ -290,7 +307,8 @@ export function Routines({ db, routines, exercises, settings, newId }: Props) {
         <button
           type="button"
           onClick={() => {
-            setEditing({ id: newId(), name: '', archived: false, items: [], schemaVersion: ROUTINE_SCHEMA_VERSION });
+            const routine: Routine = { id: newId(), name: '', archived: false, items: [], schemaVersion: ROUTINE_SCHEMA_VERSION };
+            setEditing({ routine, isNew: true });
           }}
         >
           New routine
@@ -317,7 +335,7 @@ export function Routines({ db, routines, exercises, settings, newId }: Props) {
                 type="button"
                 aria-label={`Edit ${r.name}`}
                 onClick={() => {
-                  setEditing(r);
+                  setEditing({ routine: r, isNew: false });
                 }}
               >
                 Edit

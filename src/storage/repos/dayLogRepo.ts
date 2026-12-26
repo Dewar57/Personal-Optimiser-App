@@ -1,3 +1,4 @@
+import { checkEdit, type EditBase } from '../changedMeanwhile.ts';
 import type { PoeDb } from '../db.ts';
 import { DayLogSchema, type DayLog } from '../schema/dayLog.ts';
 import { parseOrThrow } from '../validation.ts';
@@ -9,8 +10,8 @@ export interface DayLogRepo {
   /** Logs with from ≤ date ≤ to, ascending. */
   range(from: string, to: string): Promise<DayLog[]>;
   count(): Promise<number>;
-  /** Validates, then inserts or replaces the log for its date. */
-  put(log: DayLog): Promise<void>;
+  /** Validates, then inserts or replaces the log for its date. With `edit`, fails when the record is no longer the one edited (`ChangedMeanwhileError`). */
+  put(log: DayLog, edit?: EditBase<DayLog>): Promise<void>;
   /** Validates every log first; writes all or nothing. */
   putMany(logs: readonly DayLog[]): Promise<void>;
   delete(date: string): Promise<void>;
@@ -25,8 +26,12 @@ export function createDayLogRepo(db: PoeDb): DayLogRepo {
     all: () => db.dayLogs.orderBy('date').toArray(),
     range: (from, to) => db.dayLogs.where('date').between(from, to, true, true).toArray(),
     count: () => db.dayLogs.count(),
-    put: async (log) => {
-      await db.dayLogs.put(validate(log));
+    put: async (log, edit) => {
+      const valid = validate(log);
+      await db.transaction('rw', db.dayLogs, db.syncConflicts, async () => {
+        await checkEdit(db, 'dayLogs', valid.date, { mine: valid, stored: await db.dayLogs.get(valid.date), edit });
+        await db.dayLogs.put(valid);
+      });
     },
     putMany: async (logs) => {
       const valid = logs.map(validate);

@@ -5,6 +5,7 @@ import { DB_SCHEMA_VERSION, SCHEMA_STEPS, type SchemaStep } from './migrations.t
 import starter from '../data/fdc-starter.json';
 import { createFoodRepo } from './repos/foodRepo.ts';
 import { DEFAULT_FOOD_SETTINGS, FoodEntrySchema, FoodSchema, type Food } from './schema/food.ts';
+import { SyncStateSchema } from './schema/sync.ts';
 import { seedStarterFoods, starterFoods } from './seed/foods.ts';
 import { recomputeRecipes } from './sync/recipes.ts';
 import { starterV10 } from '../test/starterV10.ts';
@@ -50,7 +51,7 @@ describe('schema history', () => {
     SCHEMA_STEPS.forEach((s, i) => {
       if (i > 0) expect(s.version).toBeGreaterThan(SCHEMA_STEPS[i - 1]?.version ?? 0);
     });
-    expect(DB_SCHEMA_VERSION).toBe(11);
+    expect(DB_SCHEMA_VERSION).toBe(12);
   });
 });
 
@@ -60,7 +61,7 @@ describe('migration: empty → current', () => {
   it('creates every table with its key', async () => {
     const db = track(new PoeDb(uniqueName()));
     await db.open();
-    expect(db.verno).toBe(11);
+    expect(db.verno).toBe(12);
     expect(db.tables.map((t) => t.name).sort()).toEqual([
       'dayLogs',
       'drafts',
@@ -391,7 +392,7 @@ describe('migration: v4 → v5 (food tables, M3d)', () => {
     expect(await db.syncMeta.toArray()).toEqual([meta]);
     expect(await db.outbox.toArray()).toEqual([outbox]);
     expect(await db.syncConflicts.toArray()).toEqual([conflict]);
-    expect(await db.syncState.toArray()).toEqual([syncState]);
+    expect(await db.syncState.toArray()).toEqual([{ ...syncState, unread: [] }]);
     expect(await db.foods.count()).toBe(0);
     expect(await db.foodEntries.count()).toBe(0);
     expect(await db.foodDays.count()).toBe(0);
@@ -519,7 +520,7 @@ describe('migration: v6 → v7 (food tables join sync, M3d commit 3, D28)', () =
     expect(await db.foods.orderBy('id').toArray()).toEqual(foods);
     expect(await db.foodEntries.orderBy('id').toArray()).toEqual(entries);
     expect(await db.foodDays.toArray()).toEqual([incompleteDay]);
-    expect(await db.syncState.toArray()).toEqual([syncState]);
+    expect(await db.syncState.toArray()).toEqual([{ ...syncState, unread: [] }]);
     const outbox = await db.outbox.toArray();
     expect(outbox.map((o) => `${o.table}/${o.key}`)).toEqual([
       `foodDays/${incompleteDay.date}`,
@@ -725,6 +726,50 @@ describe('migration: v10 → v11 (caffeine and names of the starter foods, M3d c
     });
     expect(await rows(db)).toEqual(before);
     expect((await db.syncMeta.get(['foods', COCOA]))?.updatedAt).toBe(0);
+  });
+});
+
+describe('migration: v11 → v12 (server records the app cannot read, M3g commit 5a, y-2)', () => {
+  const V11_STEPS = SCHEMA_STEPS.filter((s) => s.version <= 11);
+  const state = {
+    id: 'sync',
+    deviceId: 'd1',
+    serverUrl: 'https://sync.example.test',
+    userId: 'u1',
+    email: null,
+    token: 'token',
+    pullCursor: '2026-12-20 10:00:00.000Z',
+    lastSyncAt: 1_766_000_000_000,
+    lastError: null,
+    skippedAtSchema: 11,
+    clock: 1_766_000_000_100,
+  };
+  const upgraded = (stored: object | null) =>
+    upgradeFrom(
+      uniqueName(),
+      V11_STEPS,
+      async (old) => {
+        await old.foods.add(labelMilk);
+        await old.table('syncState').clear();
+        if (stored !== null) await old.table('syncState').add(stored);
+      },
+      SCHEMA_STEPS,
+    );
+
+  it('keeps the data and the sync progress, and starts with an empty list', async () => {
+    const db = await upgraded(state);
+    expect(db.verno).toBe(DB_SCHEMA_VERSION);
+    expect(await db.foods.toArray()).toEqual([labelMilk]);
+    // Skipped at schema 11: the next sync pulls everything again and fills the list.
+    const [after] = await db.syncState.toArray();
+    expect(after).toEqual({ ...state, unread: [] });
+    expect(SyncStateSchema.safeParse(after).success).toBe(true);
+    expect(DB_SCHEMA_VERSION).toBeGreaterThan(state.skippedAtSchema);
+  });
+
+  it('a device never set up for sync stays without a state', async () => {
+    const db = await upgraded(null);
+    expect(await db.syncState.count()).toBe(0);
   });
 });
 

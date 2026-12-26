@@ -79,6 +79,7 @@ export function initialSyncState(deviceId: string): SyncState {
     lastSyncAt: null,
     lastError: null,
     skippedAtSchema: null,
+    unread: [],
     clock: 0,
   };
 }

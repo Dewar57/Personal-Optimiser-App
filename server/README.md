@@ -189,6 +189,44 @@ machine only. It accepts calls from one web page,
 only through the migrations in this repository. Logs:
 `journalctl -u pocketbase -n 50`.
 
+After a boot it starts only once the Pi's clock is right. The Pi Zero has no
+clock battery: after a power cut its clock is behind until it reaches a time
+server, and a record stored in those minutes would never reach the other
+devices. If the Internet is down after a power cut, the server waits for it and
+the app says *offline*; nothing is lost, the devices sync later.
+
+**If your service file is older than 2026-12-26**, install this one once. On
+the Pi:
+
+```bash
+cd /tmp
+curl -fLO https://raw.githubusercontent.com/Dewar57/Personal-Optimiser-App/main/server/deploy/pocketbase.service
+grep time-wait-sync pocketbase.service   # prints three lines; if none, stop: it is the old file
+systemctl cat systemd-time-wait-sync.service | head -3   # must not say "No files found"
+timedatectl | grep -E 'synchronized|NTP'   # both lines must say: yes / active
+sudo cp /etc/systemd/system/pocketbase.service ~/pocketbase.service.old
+sudo install -m 644 pocketbase.service /etc/systemd/system/pocketbase.service
+sudo systemctl daemon-reload
+sudo systemctl restart pocketbase
+systemctl is-active systemd-time-wait-sync pocketbase   # active, active
+curl -s http://127.0.0.1:8090/api/health
+```
+
+If the clock is not synchronized, do not restart: the server would wait until it
+is. Send me the output instead. Then check a real start:
+
+```bash
+sudo reboot
+# about two minutes later, signed in again:
+systemctl is-active systemd-time-wait-sync pocketbase
+journalctl -b -o short-precise -u systemd-time-wait-sync -u pocketbase --no-pager | head
+```
+
+In the log, `Finished systemd-time-wait-sync.service` comes before
+`Started pocketbase.service`. To go back to the old file:
+`sudo install -m 644 ~/pocketbase.service.old /etc/systemd/system/pocketbase.service`,
+then `daemon-reload` and `restart` as above.
+
 ## 5. Publish it to your tailnet
 
 ```bash
@@ -571,5 +609,6 @@ stay the same (plan §6).
 | Works on the Pi, not from the phone | Tailscale connected on the phone? `tailscale serve status` on the Pi |
 | Browser opens the URL, but the app's check says "blocked" | The page's origin is not allowed. From a tailnet computer: `curl -si -H 'Origin: https://dewar57.github.io' https://<pi-name>.<tailnet>.ts.net/api/health`, then look for `access-control-allow-origin` |
 | Chrome asks to allow access to devices on your local network | Allow it; note it in the spike result |
+| After a boot the server does not start | It waits for the right time: `timedatectl` must say `System clock synchronized: yes`; `systemctl list-jobs` shows what waits. Is the Internet up? |
 | Service restarts often | `free -h`; out of memory shows in `journalctl -k`; what uses memory: `ps -eo rss,comm --sort=-rss \| head` |
 | Pi gone from the tailnet after months | Key expiry was not disabled (part 2, step 2) |

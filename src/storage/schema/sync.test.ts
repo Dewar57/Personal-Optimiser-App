@@ -40,6 +40,7 @@ describe('sync schemas', () => {
       lastSyncAt: null,
       lastError: null,
       skippedAtSchema: null,
+      unread: [],
       clock: 0,
     };
     expect(SyncStateSchema.safeParse(state).success).toBe(true);

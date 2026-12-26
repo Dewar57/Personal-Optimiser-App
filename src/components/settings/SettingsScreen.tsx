@@ -2,10 +2,14 @@ import { useState, type SyntheticEvent } from 'react';
 import { mergedConfig } from '../../adapters/energy-view.ts';
 import { approxWeeklyChangeKg, GOAL_PRESETS_KCAL } from '../../engines/energy/goal.ts';
 import { LEGACY_DEFAULT_CONFIG } from '../../engines/energy/legacy-ewma-v0/config.ts';
+import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
+import { useLiveForm } from '../../hooks/useLiveForm.ts';
 import { useEnergySettings, useStrengthSettings } from '../../hooks/useStore.ts';
+import type { EditBase } from '../../storage/changedMeanwhile.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { createSettingsRepo } from '../../storage/repos/settingsRepo.ts';
 import type { EnergySettings } from '../../storage/schema/settings.ts';
+import { ChangedDialog } from '../ChangedDialog.tsx';
 import { fmtSigned } from '../energy/format.ts';
 import { StrengthSettingsForm } from './StrengthSettingsForm.tsx';
 import { buildSettings, CONFIG_FIELDS, fatKeysBelowMinimum, FAT_MINIMUM_G_PER_KG, formFromSettings, isCustom, resetOverrides, type SettingsForm } from './settingsForm.ts';
@@ -35,44 +39,57 @@ function GoalWeightNote({ offsetKcal, energyDensity }: { offsetKcal: number; ene
 
 interface EditorProps {
   settings: EnergySettings;
-  onSave: (s: EnergySettings) => Promise<void>;
+  onSave: (s: EnergySettings, edit: EditBase<EnergySettings>) => Promise<void>;
 }
 
 /**
  * Not keyed on the stored settings: a remount after saving would race with the next click.
- * Settings changed elsewhere (a backup restore on the Data tab) still load, because switching
- * tabs unmounts this screen.
+ * Settings changed elsewhere load while the form is untouched; otherwise saving asks (`y-1`).
  */
 function Editor({ settings, onSave }: EditorProps) {
   const [message, setMessage] = useState<string | null>(null);
-  const [form, setForm] = useState<SettingsForm>(() => formFromSettings(settings));
+  const { form, opened, change, reset, saved } = useLiveForm(settings, formFromSettings);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = (patch: Partial<SettingsForm>) => {
-    setForm((f) => ({ ...f, ...patch }));
+    change((f) => ({ ...f, ...patch }));
     setMessage(null);
   };
   const setOverride = (key: keyof SettingsForm['overrides'], value: string) => {
-    setForm((f) => ({ ...f, overrides: { ...f.overrides, [key]: value } }));
+    change((f) => ({ ...f, overrides: { ...f.overrides, [key]: value } }));
     setMessage(null);
   };
 
-  const energyDensity = mergedConfig(settings).config.energyDensity;
+  const energyDensity = mergedConfig(opened).config.energyDensity;
   const goals: number[] = GOAL_PRESETS_KCAL.includes(form.goalOffsetKcal as (typeof GOAL_PRESETS_KCAL)[number])
     ? [...GOAL_PRESETS_KCAL]
     : [...GOAL_PRESETS_KCAL, form.goalOffsetKcal];
   const anyCustom = CONFIG_FIELDS.some((f) => isCustom(form, f.key));
 
+  const { save, question } = useAskBeforeOverwriting<EnergySettings, EnergySettings>({
+    write: onSave,
+    onSaved: (s) => {
+      saved(s, form);
+      setMessage('Settings saved.');
+    },
+    onTakeOther: (other) => {
+      if (other !== null) reset(other);
+      setMessage('Nothing saved. The other version of the settings stays.');
+    },
+    onError: (err) => {
+      setMessage(`Not saved: ${String(err)}`);
+    },
+  });
+
   async function submit(e: SyntheticEvent) {
     e.preventDefault();
-    const result = buildSettings(form, settings);
+    const result = buildSettings(form, opened);
     if (!result.ok) {
       setErrors(result.errors);
       setMessage(null);
       return;
     }
     setErrors({});
-    await onSave(result.settings);
-    setMessage('Settings saved.');
+    await save(result.settings, opened);
   }
 
   const error = (field: string) =>
@@ -176,7 +193,7 @@ function Editor({ settings, onSave }: EditorProps) {
           type="button"
           disabled={!anyCustom}
           onClick={() => {
-            setForm((f) => resetOverrides(f));
+            change(resetOverrides);
             setErrors({});
             setMessage('Advanced settings reset to defaults. Save to apply.');
           }}
@@ -189,6 +206,7 @@ function Editor({ settings, onSave }: EditorProps) {
         <button type="submit">Save settings</button>
       </p>
       {message && <p role="status">{message}</p>}
+      <ChangedDialog what="the energy settings" question={question} />
     </form>
   );
 }
@@ -205,9 +223,9 @@ export function SettingsScreen({ db = getDb() }: { db?: PoeDb }) {
       <h2>Settings</h2>
       <Editor
         settings={settings.value}
-        onSave={(s) => repo.saveEnergy(s)}
+        onSave={(s, edit) => repo.saveEnergy(s, edit)}
       />
-      <StrengthSettingsForm settings={strength.value} onSave={(s) => repo.saveStrength(s)} />
+      <StrengthSettingsForm settings={strength.value} onSave={(s, edit) => repo.saveStrength(s, edit)} />
     </section>
   );
 }
