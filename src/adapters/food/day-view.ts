@@ -31,8 +31,8 @@ export interface FoodMealGroup {
 export interface FoodDayTargets {
   kcal: Estimate<number>;
   nutrition: NutritionTargets | null;
-  /** Null: the day is not marked as training or rest, so the rest-day fat value is used. */
-  isTrainingDay: boolean | null;
+  /** Type of the day by `training-day-v1`; missing = not known, so the rest-day fat value is used. */
+  trainingDay: Reading<boolean>;
 }
 
 export interface FoodDayView {
@@ -74,11 +74,21 @@ export interface FoodDayInput {
   today: string;
   logs: readonly DayLog[];
   food: FoodLog;
+  /** The days with a logged workout. */
+  workoutDates: readonly string[];
   foodSettings: FoodSettings;
   energySettings: EnergySettings;
 }
 
-export function buildFoodDayView({ date, today, logs, food, foodSettings, energySettings }: FoodDayInput): FoodDayView {
+export function buildFoodDayView({
+  date,
+  today,
+  logs,
+  food,
+  workoutDates,
+  foodSettings,
+  energySettings,
+}: FoodDayInput): FoodDayView {
   const entries = food.entries.filter((e) => e.date === date);
   const status = food.days.find((d) => d.date === date)?.status ?? null;
   const log = logs.find((l) => l.date === date);
@@ -90,12 +100,16 @@ export function buildFoodDayView({ date, today, logs, food, foodSettings, energy
   else count = isPresent(intakeKcal) ? 'counts' : 'fromTomorrow';
 
   // The targets as the Energy screen gave them on that day: nothing logged
-  // later is used. The settings are the current ones; past ones are not kept.
+  // later is used. Only the day's type is the one known now: a past day without
+  // a workout or a mark counts as rest. The settings are the current ones; past
+  // ones are not kept.
   const energy = buildEnergyView(
     logs.filter((l) => l.date <= date),
     energySettings,
     date,
     { entries: food.entries.filter((e) => e.date <= date), days: food.days },
+    workoutDates,
+    today,
   );
 
   return {
@@ -109,7 +123,7 @@ export function buildFoodDayView({ date, today, logs, food, foodSettings, energy
     targets: energy.target && {
       kcal: energy.target.kcal,
       nutrition: energy.nutrition,
-      isTrainingDay: energy.todayIsTrainingDay,
+      trainingDay: energy.trainingDay,
     },
   };
 }

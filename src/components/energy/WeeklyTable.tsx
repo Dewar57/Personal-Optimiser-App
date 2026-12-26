@@ -66,7 +66,8 @@ export function WeeklyTable({ weeks }: { weeks: readonly WeekSummary[] }) {
       <h3 id="weekly-h">Weekly summary</h3>
       <p className="muted">
         Weeks run Monday to Sunday. Balance is average logged intake minus average TDEE; its confidence is the TDEE's.
-        Change is against the previous week with weigh-ins.
+        Change is against the previous week with weigh-ins. A past day without a workout or a mark counts as a rest day
+        (assumed), from your first logged workout on.
       </p>
       <WeekTable weeks={recent} label="Recent weeks" />
       {older.length > 0 && (

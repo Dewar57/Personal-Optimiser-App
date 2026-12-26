@@ -1,6 +1,7 @@
 // Builds everything the Energy screen shows, so components only render.
 // DayLogs + food log → food-intake-v1 → legacy-ewma-v0 → targets →
-// nutrition-targets-v6, plus the weekly table and data coverage.
+// nutrition-targets-v6, plus the weekly table and data coverage. The type of a
+// day (training or rest) comes from training-day-v1.
 import { calculateTargets, type CalFloorWarning } from '../engines/energy/legacy-ewma-v0/calculateTargets.ts';
 import { LEGACY_ALGORITHM_VERSION, LEGACY_DEFAULT_CONFIG } from '../engines/energy/legacy-ewma-v0/config.ts';
 import { estimateEnergyLegacyV0, type LegacyEnergyPoint } from '../engines/energy/legacy-ewma-v0/estimateEnergy.ts';
@@ -13,10 +14,11 @@ import {
   type NutritionTargets,
 } from '../engines/nutrition/targets-v6.ts';
 import { coverage, type Coverage } from '../engines/quality/coverage.ts';
+import { trainingDay } from '../engines/training/trainingDay.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
 import type { FoodDay, FoodEntry } from '../storage/schema/food.ts';
 import type { EnergySettings } from '../storage/schema/settings.ts';
-import { MISSING, type Estimate } from '../types/quality.ts';
+import { MISSING, type Estimate, type Reading } from '../types/quality.ts';
 import { toLegacyLogs, type EnergyDay } from './legacy-energy.ts';
 
 /**
@@ -48,8 +50,8 @@ export interface EnergyView {
   isBulking: boolean;
   target: KcalTarget | null;
   nutrition: NutritionTargets | null;
-  /** Today's training flag; null means not logged yet (rest-day floors used). */
-  todayIsTrainingDay: boolean | null;
+  /** Type of the day the targets are for; missing = not known, so the rest-day fat value is used. */
+  trainingDay: Reading<boolean>;
   weeks: WeekSummary[];
   coverage: Coverage;
   /** Days in the coverage window whose intake the engine filled in. */
@@ -106,12 +108,34 @@ export function kcalTargetEstimate(
 const withCustomNote = (e: Estimate<number> | null, custom: boolean): Estimate<number> | null =>
   e && custom ? { ...e, basis: `${e.basis}; custom config` } : e;
 
+/** The type of any day by `training-day-v1`, from the marks in the day logs and the days with a workout. */
+function dayTypes(logs: readonly DayLog[], workoutDates: readonly string[], currentDate: string) {
+  const marks = new Map(logs.map((l) => [l.date, l.isTrainingDay]));
+  const workoutDays = new Set(workoutDates);
+  const firstWorkoutDate = workoutDates.reduce<string | null>((min, d) => (min === null || d < min ? d : min), null);
+  return (date: string): Reading<boolean> =>
+    trainingDay({
+      date,
+      currentDate,
+      hasWorkout: workoutDays.has(date),
+      mark: marks.get(date) ?? null,
+      firstWorkoutDate,
+    });
+}
+
 /**
  * The days the energy view works on, ascending by date: every logged day with
- * its intake chosen by `food-intake-v1`. A day with food entries but no day
- * log is a day without a weight.
+ * its intake chosen by `food-intake-v1` and its type by `training-day-v1`. A
+ * day with food entries but no day log is a day without a weight. A day with
+ * only a workout is not listed: it has neither a weight nor an intake.
  */
-export function energyDays(logs: readonly DayLog[], food: FoodLog, today: string): EnergyDay[] {
+export function energyDays(
+  logs: readonly DayLog[],
+  food: FoodLog,
+  workoutDates: readonly string[],
+  today: string,
+  currentDate = today,
+): EnergyDay[] {
   const entriesByDate = new Map<string, FoodEntry[]>();
   for (const entry of food.entries) {
     const sameDay = entriesByDate.get(entry.date);
@@ -119,32 +143,40 @@ export function energyDays(logs: readonly DayLog[], food: FoodLog, today: string
     else entriesByDate.set(entry.date, [entry]);
   }
   const statusByDate = new Map(food.days.map((d) => [d.date, d.status]));
-  const byDate = new Map<string, EnergyDay>(logs.map((l) => [l.date, l]));
-  for (const date of entriesByDate.keys()) {
-    if (!byDate.has(date)) byDate.set(date, { date, weightKg: MISSING, intakeKcal: MISSING, isTrainingDay: null });
-  }
-  return [...byDate.values()]
-    .map((day) => ({
-      ...day,
+  const logByDate = new Map(logs.map((l) => [l.date, l]));
+  const typeOf = dayTypes(logs, workoutDates, currentDate);
+  return [...new Set([...logByDate.keys(), ...entriesByDate.keys()])].sort().map((date) => {
+    const log = logByDate.get(date);
+    return {
+      date,
+      weightKg: log?.weightKg ?? MISSING,
+      waistCm: log?.waistCm,
       intakeKcal: foodIntake({
-        date: day.date,
+        date,
         today,
-        manualKcal: day.intakeKcal,
-        entries: entriesByDate.get(day.date) ?? [],
-        status: statusByDate.get(day.date) ?? null,
+        manualKcal: log?.intakeKcal ?? MISSING,
+        entries: entriesByDate.get(date) ?? [],
+        status: statusByDate.get(date) ?? null,
       }),
-    }))
-    .sort((a, b) => (a.date < b.date ? -1 : 1));
+      trainingDay: typeOf(date),
+    };
+  });
 }
 
-/** `today` is the current local date where the user is; the current day's food does not count yet (Q11). */
+/**
+ * `today` is the day the view is built for; its food does not count yet (Q11).
+ * `currentDate` is the real local date where the user is. It differs only when
+ * the food view shows a past day, whose type is known by now.
+ */
 export function buildEnergyView(
   logs: readonly DayLog[],
   settings: EnergySettings,
   today: string,
   food: FoodLog,
+  workoutDates: readonly string[],
+  currentDate = today,
 ): EnergyView {
-  const days = energyDays(logs, food, today);
+  const days = energyDays(logs, food, workoutDates, today, currentDate);
   const { config, customKeys } = mergedConfig(settings);
   const custom = customKeys.length > 0;
   const { logs: legacyLogs, skippedDates } = toLegacyLogs(days.filter((l) => l.date <= today));
@@ -161,8 +193,8 @@ export function buildEnergyView(
       ? kcalTargetEstimate(legacyTarget.targetKcal, legacyTarget.warning, current, settings.goalOffsetKcal)
       : null;
   const target = kcalTarget && { ...kcalTarget, kcal: withCustomNote(kcalTarget.kcal, custom) ?? kcalTarget.kcal };
-  const todayLog = days.find((l) => l.date === today);
-  const todayIsTrainingDay = todayLog?.isTrainingDay ?? null;
+  // Not looked up in `days`: a day with only a workout is not there.
+  const dayType = dayTypes(logs, workoutDates, currentDate)(today);
   const isBulking = settings.goalOffsetKcal > 0;
   const nutrition =
     target && current && latestTrendWeightKg !== null && lastWeighInDate !== null
@@ -171,7 +203,7 @@ export function buildEnergyView(
             weightKg: latestTrendWeightKg,
             targetKcal: target.kcal.value,
             isBulking,
-            isTrainingDay: todayIsTrainingDay ?? false,
+            isTrainingDay: dayType.value ?? false,
             tdeeConfidence: current.confidence,
             lastWeighInDate,
             today,
@@ -186,7 +218,7 @@ export function buildEnergyView(
       date: l.date,
       weightKg: l.weightKg.value,
       intakeKcal: l.intakeKcal.value,
-      isTrainingDay: l.isTrainingDay,
+      isTrainingDay: l.trainingDay.value,
       tdee: tdeeByDate.get(l.date) ?? null,
     })),
     today,
@@ -206,7 +238,7 @@ export function buildEnergyView(
     isBulking,
     target,
     nutrition,
-    todayIsTrainingDay,
+    trainingDay: dayType,
     weeks,
     coverage: cov,
     imputedIntakeDaysInWindow,

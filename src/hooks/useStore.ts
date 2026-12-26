@@ -62,6 +62,11 @@ export function useWorkouts(db: PoeDb = getDb()): LiveResult<Workout[]> {
   return useLiveQuery(() => createWorkoutRepo(db).all(), `workouts:${db.name}`);
 }
 
+/** The days with a logged workout, ascending, kept live. */
+export function useWorkoutDates(db: PoeDb = getDb()): LiveResult<string[]> {
+  return useLiveQuery(() => createWorkoutRepo(db).dates(), `workoutDates:${db.name}`);
+}
+
 /** All routines, by name. */
 export function useRoutines(db: PoeDb = getDb()): LiveResult<Routine[]> {
   return useLiveQuery(() => createRoutineRepo(db).all(), `routines:${db.name}`);
