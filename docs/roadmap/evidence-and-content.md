@@ -9,7 +9,7 @@ milestone is written. The rest of the list below has no fixed place.
 
 | Pass | Before | What it has to answer |
 | --- | --- | --- |
-| Protein and 1RM, both live | M3g commit 6 (step 4b) | Tagawa 2020, Nunes 2022, Refalo 2025: does the default of 1.6–2.0 g/kg stay (decision 14)? Full text of reynolds-2006: were Epley and Brzycki among the equations tested? |
+| Protein and 1RM, both live | *Done 2026-12-26* | The default of 1.6–2.0 g/kg can stay (decision 14, Kuba confirms). Epley and Brzycki were both tested, at 5 reps only (decision 53) |
 | Climbing | M3f part 2 | `m3f-climbing.md` item 1, and *Climbing pass* below |
 | Running | M3r | `m3r-running.md` item 1, `r-1`, `r-3`, `r-4` |
 | Body clock | M4 | The DLMO offset and its uncertainty (spec §8), watson-2015, the half-life values of grzegorzewski-2021, light timing for time-zone changes |
@@ -24,7 +24,6 @@ Verify per `docs/evidence/README.md` before any level changes:
   - SBS leads for 1.1 planning: Plotkin 2022, Chaves 2024 (progression), Coleman 2024, Bell 2023 (deloads), Zhang 2021, Hickmott 2022 (autoregulation), Nuzzo 2024 (e1RM). SBS
 - **Nutrition register:**
   - zhang, verdi, siervo, almeida, lopez-gil. LIT
-  - Protein update: Tagawa 2020, Nunes 2022, Refalo 2025. SBS now puts the point of maximal gains nearer 2.0 g/kg, the top of our default range. **[decision after reading]**
   - Diet breaks: Poon 2025. SBS
   - The 29 studies MacroFactor cites. MF
 - **Gap review (D35):**
@@ -34,9 +33,8 @@ Verify per `docs/evidence/README.md` before any level changes:
   - Light timing for time-zone changes.
 - **Injury register:** afonso-2026 (stretching does not prevent injuries). LIT
 - **Sources the code relies on that are unread or unverified** (review-fixes plan §9; no level changes until read):
-  - epley-1985: the citation could not be verified. Used for the e1RM point value (a convention since `e1rm-v6`) and range.
+  - epley-1985: the original was not found; the citation is known from the reference list of reynolds-2006. Used for the e1RM point value (a convention since `e1rm-v6`) and range.
   - brzycki-1993: citation verified, not read. Used for the e1RM range.
-  - reynolds-2006: abstract only, so it is not known whether Epley and Brzycki were among the equations tested. Behind the `moderate` e1RM evidence for bench and leg press.
   - A source that validates trend-based TDEE estimation: none found. The TDEE evidence is `low` until one is read.
   - hall-chow-2013: a letter with no abstract. Nothing in the code relies on it directly; 7700 kcal/kg rests on hall-2011.
   - watson-2015: the one-page consensus statement itself is not read. For the M4 sleep reference line.

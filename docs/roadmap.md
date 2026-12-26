@@ -21,7 +21,6 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 4b | Reading pass for what is already live: protein (decision 14) and the 1RM check. Docs only; a changed default gets its own commit | [Evidence](roadmap/evidence-and-content.md) | high |
 | 6 | M3g commit 6a: dated goals | `plans/2026-12-22-m3g.md` | high |
 | 7 | Plan of design step 1. Docs only, so it can be written any time before step 8 | [Design](roadmap/design.md) | high |
 | 8 | Design step 1: tab bar, Today, cards, themes, icon; several commits | its plan | from the plan |
@@ -115,7 +114,9 @@ everything already decided.
 | M6 | 28 | Weigh-ins at odd times: skip or count less? |
 | M6 | 45, 23 | Body goals with a history: in M6 or earlier? And goals per tape site? |
 | 1.1 | 3, 17, 18, 20 | Calisthenics skills; record noise band; belt; baseline of 28 or 60 days |
-| Evidence track | 14, 15, 16, 22 | Protein default, fat floor, bulk rate, monthly literature watch by hand or script |
+| Any time (live now) | 14 | Protein: keep 1.6–2.0 g/kg (proposed after reading), with a note to aim for the upper part in a cut? |
+| Any time (live now) | 53 | 1RM estimate: lower the evidence for the leg press above 5 reps to failure (proposed)? |
+| Evidence track | 15, 16, 22 | Fat floor, bulk rate, monthly literature watch by hand or script |
 | Any time | 36, 37 | Columns of the analysis export; sharing with friends |
 
 Technique notes (content track) and the sources for a TopLogger import also still wait for a yes; they have no number.
