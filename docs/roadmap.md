@@ -42,7 +42,7 @@ change the goal, or write the date down.
 | [M3g](roadmap/m3g-log-refit.md) part 1, data | Training day from Train, dated goals, new tables | M |
 | [Design](roadmap/design.md) step 1 | The new shell: five tabs, Today, cards, themes, icon | M |
 | M3g part 1, screens | Measurements, drinks and alcohol, supplements | M |
-| [Food follow-ups](roadmap/food-follow-ups.md) with design step 2 | New Food day; "+" on recent foods and meals (`d-2`, `d-4`, `d-17` to `d-20`, barcode part of `d-3`) | M |
+| [Food follow-ups](roadmap/food-follow-ups.md) with design step 2 | New Food day; "+" on recent foods and meals; ¼ and ½ portions, spoons (`d-2`, `d-4`, `d-17` to `d-20`, `d-27`, barcode part of `d-3`, spoons of `b-59`) | M |
 | [Sync](roadmap/m3s-sync.md) check `y-4` | Weekly comparison with the server | S |
 
 ### Phase 2: data that comes in by itself

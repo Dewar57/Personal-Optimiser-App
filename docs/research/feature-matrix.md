@@ -163,7 +163,8 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 | Basket for several foods: one review screen, one save, scanned foods join | Wait, **decided** 2026-12-25: after some weeks with `d-2` | `d-1` | no | B9, L5, L6 |
 | The last such meal as one row on the add screen; "450-120" in the amount field | Adapt, **decided** | After `d-2`, `d-17`, `d-18` | no | L9, L10 |
 | Values "as sold" and one serving from Open Food Facts; check a stored food again | Adapt, **decided** | `d-19`, `d-20`, `d-9` | no | L11, L12, L13 |
-| Serving name and size on the entry, half servings, in one storage step with `d-5` | Adapt, **decided** | After M3p, `d-5`, `d-6` | no | L7, L8 |
+| Serving name and size on the entry, in one storage step with `d-5` | Adapt, **decided** | After M3p, `d-5`, `d-6` | no | L7 |
+| Quarter and half servings | Adapt, **decided** 2026-12-26 | Design step 2, `d-27` | no | L8 |
 | Barcode number in the search; frequent foods counted from the log | Adapt; the barcode **decided** | `d-3` | no | L14, L17 |
 | Nutrients of one meal; *Undo* and a new time for several entries | Adapt, **decided** | `d-7`, `d-13` | no | L15, L16 |
 | BLS foods only when searched, letters such as ß folded, one wrong letter forgiven | Adapt, **decided** | `d-15`, `d-21` | no | L18, L19, L23 |
