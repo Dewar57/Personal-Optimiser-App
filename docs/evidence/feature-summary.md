@@ -14,7 +14,7 @@ used only to find studies and are cited in the registers.
 | Rest timer | 2 min default; each exercise can set its own rest (for example longer on compound lifts) | low |
 | Frequency | No target; a way to fit volume in | moderate |
 | Tempo and ROM | No tempo default; full ROM default; long-length partials as a named variation | moderate; low (partials) |
-| Estimated 1RM | Shown as a range. Evidence (since `e1rm-v4`): lift class and ≤ 10 reps to failure; only barbell bench press and leg press count as validated, every other lift is an extension. Epley and Brzycki were tested at 5 reps (reynolds-2006, full text); at 10 reps they fit the bench press and run 6–7 % low on the leg press (open decision 53). Sets with 11–15 reps to failure are still estimated, with `low` evidence; none beyond 15. Confidence: RIR known and ≤ 4 (a convention, informed by halperin-2022; and, as before, ≤ 10 reps to failure). Epley as the point value is a convention (`e1rm-v6`) | moderate (bench and leg press, ≤ 10 reps to failure); low (beyond 10 reps to failure, other lifts, own exercises) |
+| Estimated 1RM | Shown as a range. Evidence (since `e1rm-v4`): lift class and ≤ 10 reps to failure; only barbell bench press and leg press count as validated, every other lift is an extension. Epley and Brzycki were tested at 5 reps (reynolds-2006, full text); at 10 reps they fit the bench press and run 6–7 % low on the leg press, so from `e1rm-v7` on the leg press is `low` above 5 (decision 53, not built yet). Sets with 11–15 reps to failure are still estimated, with `low` evidence; none beyond 15. Confidence: RIR known and ≤ 4 (a convention, informed by halperin-2022; and, as before, ≤ 10 reps to failure). Epley as the point value is a convention (`e1rm-v6`) | moderate (bench and leg press, ≤ 10 reps to failure); low (beyond 10 reps to failure, other lifts, own exercises) |
 | Progress flag (`stall-v1`) | Progressing, no new record lately, or not enough data, from records beaten in a 4-week window with ≥ 3 sessions. A heuristic; the window and session count are conventions | low |
 | Progression and deloads (1.1) | Double progression and deload suggestions are labelled heuristics | low |
 | Warm-up | Static holds < 60 s per muscle before lifting | moderate |
@@ -29,7 +29,7 @@ used only to find studies and are cited in the registers.
 | Feature | Rule | Level |
 | --- | --- | --- |
 | Protein target | 1.6–2.0 g/kg; 1.6 is where the average benefit levelled off, imprecisely; newer meta-analyses support 1.6 as the lower end and show a small further gain above it, without a plateau | moderate; high (protein aids training gains); low (size of the gain above 1.6) |
-| Protein in a cut | Aim for the upper part of the range (lean mass held on average near 1.9 g/kg, imprecisely); optional extended upper range | low |
+| Protein in a cut | Aim for the upper part of the range (lean mass held on average near 1.9 g/kg, imprecisely; app text decided 2026-12-26, decision 14, not built yet); optional extended upper range | low |
 | Protein safety | No upper warning for healthy users; kidney-disease note | moderate |
 | Meals and timing | User's meals per day; no timing rule; no per-meal cap | moderate |
 | Time-restricted eating | Not offered | low |

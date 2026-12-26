@@ -9,7 +9,7 @@ milestone is written. The rest of the list below has no fixed place.
 
 | Pass | Before | What it has to answer |
 | --- | --- | --- |
-| Protein and 1RM, both live | *Done 2026-12-26* | The default of 1.6–2.0 g/kg can stay (decision 14, Kuba confirms). Epley and Brzycki were both tested, at 5 reps only (decision 53) |
+| Protein and 1RM, both live | *Done 2026-12-26* | The default of 1.6–2.0 g/kg stays, with a note for a cut (decision 14). Epley and Brzycki were both tested, at 5 reps only (decision 53) |
 | Climbing | M3f part 2 | `m3f-climbing.md` item 1, and *Climbing pass* below |
 | Running | M3r | `m3r-running.md` item 1, `r-1`, `r-3`, `r-4` |
 | Body clock | M4 | The DLMO offset and its uncertainty (spec §8), watson-2015, the half-life values of grzegorzewski-2021, light timing for time-zone changes |
