@@ -34,6 +34,7 @@ there. Big decisions also get a D-number in `spec.md`.
 | Day marks and icon (2026-12-26) | The small pyramid, not coloured dots: **sleep at the base, then food, training, body on top**, Kuba's order. Icon on black in the lighter colours with a white top | `plans/2026-12-25-ui-design.md` §3, §11 |
 | Czech (2026-12-26) | Dropped; the app stays in English. Food names stay Czech with an optional English one (D32) | spec D37 |
 | Build order (2026-12-26) | M3g commits 3, 4, 5a, 6, 6a, then design step 1, then the other M3g screens in the new look | `plans/2026-12-22-m3g.md` §10 |
+| Design step 1 (2026-12-26) | Day in the header as "Sat 26 Dec", all other dates 26.12.2026; the goal form moves to Body now; a tap on the date opens the phone's date picker until M5; the red theme starts switched off | `plans/2026-12-26-design-step-1.md` §13 |
 | Roadmap (2026-12-26) | Split into a short page and one file per milestone, in four phases | `roadmap.md` |
 
 ## Numbered questions
