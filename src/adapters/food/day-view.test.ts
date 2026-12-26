@@ -27,6 +27,7 @@ const view = (patch: Partial<FoodDayInput> = {}) =>
     today: NEXT,
     logs: [],
     food: NO_FOOD,
+    workoutDates: [],
     foodSettings: DEFAULT_FOOD_SETTINGS,
     energySettings: DEFAULT_ENERGY_SETTINGS,
     ...patch,
@@ -98,11 +99,11 @@ describe('buildFoodDayView: targets', () => {
   const today = logs.at(-1)?.date ?? '';
 
   it("are the Energy screen's for today", () => {
-    const energy = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, today, NO_FOOD);
+    const energy = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, today, NO_FOOD, []);
     expect(view({ date: today, today, logs }).targets).toEqual({
       kcal: energy.target?.kcal,
       nutrition: energy.nutrition,
-      isTrainingDay: energy.todayIsTrainingDay,
+      trainingDay: energy.trainingDay,
     });
   });
 
@@ -112,6 +113,17 @@ describe('buildFoodDayView: targets', () => {
     expect(past).not.toBeNull();
     expect(past).toEqual(view({ date, today, logs: logs.slice(0, 31) }).targets);
     expect(past).not.toEqual(view({ date: today, today, logs }).targets);
+  });
+
+  it('take the type of a past day by the current date, and a later first workout changes nothing', () => {
+    const date = logs[30]?.date ?? '';
+    const unmarked = logs.map((l) => ({ ...l, isTrainingDay: null }));
+    const typeOn = (shown: string, workoutDates: string[]) =>
+      view({ date: shown, today, logs: unmarked, workoutDates }).targets?.trainingDay;
+    expect(typeOn(date, [date])).toEqual({ value: true, quality: 'measured', source: 'workout-log' });
+    expect(typeOn(date, [logs[20]?.date ?? ''])).toEqual({ value: false, quality: 'assumed', source: 'default' });
+    expect(typeOn(date, [logs[40]?.date ?? ''])).toEqual(MISSING);
+    expect(typeOn(today, [date])).toEqual(MISSING);
   });
 
   it('are missing without a TDEE', () => {

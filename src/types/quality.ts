@@ -20,8 +20,20 @@ export type Confidence = 'high' | 'moderate' | 'low' | 'unknown';
  */
 export type EvidenceLevel = 'high' | 'moderate' | 'low' | 'unknown';
 
-/** `food-log`: summed from food entries when shown, never stored as a reading (M3d plan §4). */
-export type Source = 'manual' | 'csv-import' | 'apple-health' | 'food-log' | 'imputed' | 'missing' | 'default';
+/**
+ * Computed when shown, never stored as a reading:
+ * - `food-log`: summed from food entries (M3d plan §4);
+ * - `workout-log`: from the logged workouts (M3g plan §3).
+ */
+export type Source =
+  | 'manual'
+  | 'csv-import'
+  | 'apple-health'
+  | 'food-log'
+  | 'workout-log'
+  | 'imputed'
+  | 'missing'
+  | 'default';
 
 /** A value that is present: it always has a quality and a real source. */
 export interface PresentReading<T> {

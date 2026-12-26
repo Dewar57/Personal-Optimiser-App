@@ -125,7 +125,7 @@ produce "consider reducing the deficit or training load", not "good".
 #### Data
 
 - JSON export/import (full)
-- CSV export (flat: `Date,Weight,Calories,Waist,Training`), one row per logged day, also without a weight (Kuba, 2026-12-26); calories as on the screens (`food-intake-v1`), so from the food log where there is one
+- CSV export (flat: `Date,Weight,Calories,Waist,Training`), one row per logged day, also without a weight (Kuba, 2026-12-26); calories as on the screens (`food-intake-v1`), so from the food log where there is one; training day by `training-day-v1`, so "No" can be an assumed rest day
 - *The Trenda CSV import of M2 is gone (D33, removed 2026-12-26); days it stored keep the source `csv-import`*
 
 ### Out of scope for 1.0
@@ -159,7 +159,7 @@ list with D35 (2026-12-21): Web Push from the owner's server, milestone M3p.
 type DataQuality = 'measured' | 'estimated' | 'assumed';
 type Confidence = 'high' | 'moderate' | 'low' | 'unknown';     // of a personal estimate
 type EvidenceLevel = 'high' | 'moderate' | 'low' | 'unknown';  // of a rule (D26, AGENTS rule 7)
-type Source = 'manual' | 'csv-import' | 'apple-health' | 'food-log' | 'imputed' | 'missing' | 'default';  // 'food-log': computed from food entries, never stored
+type Source = 'manual' | 'csv-import' | 'apple-health' | 'food-log' | 'workout-log' | 'imputed' | 'missing' | 'default';  // 'food-log' and 'workout-log': computed from food entries and workouts, never stored
 
 // Missing data has no quality: if there is nothing, there is nothing to qualify.
 type Reading<T> =
@@ -188,7 +188,8 @@ interface DayLog {
   weightKg: Reading<number>;
   waistCm?: Reading<number>;
   intakeKcal: Reading<number>;
-  isTrainingDay: boolean | null;      // Trenda Yes/No toggle; sessions below win when present
+  isTrainingDay: boolean | null;      // the manual mark, null = none; a logged workout wins over it (`training-day-v1`)
+  // Log form sessions until 2026-12-21; kept, but not read by `training-day-v1`.
   training?: { durationMin: number; type: 'strength'|'cardio'|'mixed'|'other'; rpe: number }[];
   goalMode?: 'cut'|'maintain'|'bulk'; // never used; the goal is in the energy settings, and from M3g its changes in `energyGoals`
   caffeine?: { time: string; mg: number }[];
@@ -522,5 +523,6 @@ in `docs/plans/`. The order is in `docs/roadmap.md`.
 | nutrition-targets-v6 | 2026-12-21 | Basis text only; values, ranges, evidence and confidence as in v5 (review-fixes plan §9 F14, Kuba's decision). The fibre basis names EFSA's 25 g/day adequate intake as a reference next to the 14 g per 1000 kcal rule; the water basis names EFSA's total-water references (2.5 L/day men, 2.0 L/day women) and says they count water in food, so they do not compare one-to-one with drinks. Both values are shown; no sex setting is read. Nothing stored changes (targets are computed when shown). |
 | legacy-ewma-v0 | 2026-12-21 | Copy and docs only, no version bump, no value change (rule 5; golden parity untouched; review-fixes plan §9 F9, Kuba's decision). The legacy constants (`calFloor` 1500, `baselineCals` 2500, `alpha` 0.1, the 1.5 % outlier threshold with alpha 0.02, the 7-record lookback) are labelled Trenda or app conventions in `nutrition.md` (Conventions) and `feature-summary.md`; the 28-record rule for moderate TDEE confidence is named an internal check on synthetic data. The floor warning in the targets card and the Settings field say "app floor (convention)" instead of "minimum". |
 | food-intake-v1 | 2026-12-21 | New. Chooses the intake of a day for the energy engine from the food log and the day log (M3d plan §4, Q3 and Q11; `src/engines/nutrition/foodIntake.ts`, applied in `src/adapters/energy-view.ts`). In this order: a day marked incomplete is missing, even with a manual value; a day without food entries keeps the manual value; the current day with food entries is missing until it is over or marked complete; otherwise the food total counts and wins over a manual value. An unmarked past day counts as complete. The result is a `Reading` (source `food-log`, `manual` as stored, or `missing`), with the quality of the weakest entry capped at `estimated`; it adds no evidence or confidence. All rules are conventions (`docs/evidence/nutrition.md`). `legacy-ewma-v0` is unchanged (rule 5; golden parity untouched) and fills a missing intake as before. Days without food entries that are not marked incomplete give the same results as before. |
+| training-day-v1 | 2026-12-26 | New. Decides whether a day was a training day (M3g plan §3 and Q1; `src/engines/training/trainingDay.ts`, applied in `src/adapters/energy-view.ts`). The first rule that fits: a logged workout makes it a training day, also over a mark (`measured`, source `workout-log`); then the manual mark, the stored `isTrainingDay` (`measured`, `manual`); the current day is not known yet (`missing`), and its targets use the rest-day fat value as before; a past day from the first logged workout on is a rest day (`assumed`, `default`); an earlier day is not known. The result is a `Reading<boolean>`; it adds no evidence or confidence. All rules are conventions (`docs/evidence/strength.md`). **What changes in shown numbers:** the fat and carbohydrate targets of days whose type changes, and the training and rest averages of **past weeks**: more days count, and a day marked as rest with a workout is now a training day. The CSV export uses the same type. The formulas of `nutrition-targets-v6` are unchanged. The TDEE does not use the training day, so `legacy-ewma-v0` is untouched (rule 5; golden parity unchanged). Nothing stored changes. The Log form no longer suggests the mark of the same weekday a week earlier; marks saved that way before stay, because they look like any other mark. |
 | strength-volume-v1 | 2026-12-13 | New. Weekly hard sets per muscle group, calendar weeks Mon–Sun: direct sets 1, indirect 0.5 (pelland-2026); warm-ups excluded; hard = RIR ≤ 4 (convention, adjustable); sets without usable effort counted apart. Counts, not estimates. |
 | stall-v1 | 2026-12-13 | New. Per exercise: progressing if a record (e1RM, load at a rep count, reps at a load) was beaten in the last 4 weeks; flat with ≥ 3 sessions and none; otherwise not enough data. Heuristic, evidence low. |

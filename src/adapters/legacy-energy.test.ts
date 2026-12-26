@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { LEGACY_DEFAULT_CONFIG } from '../engines/energy/legacy-ewma-v0/config.ts';
 import { processEwma } from '../engines/energy/legacy-ewma-v0/processEwma.ts';
 import { DayLogSchema, type DayLog } from '../storage/schema/dayLog.ts';
+import { NO_FOOD } from '../test/foodFixtures.ts';
 import { expectClose, loadGolden } from '../test/golden.ts';
 import { MISSING } from '../types/quality.ts';
-import { toLegacyLogs } from './legacy-energy.ts';
+import { energyDays } from './energy-view.ts';
+import { toLegacyLogs, type EnergyDay } from './legacy-energy.ts';
 
 const golden = loadGolden();
 const FIELDS = ['effectiveCal', 'trendWt', 'trendCal', 'trendWaist', 'tdee'] as const;
@@ -24,10 +26,16 @@ function scenarioAsDayLogs(input: (typeof golden.processEWMA)[string]['input']):
   );
 }
 
+/** As the energy view feeds them, with a workout on every third day. */
+function asEnergyDays(logs: DayLog[]): EnergyDay[] {
+  const workoutDates = logs.filter((_, i) => i % 3 === 0).map((l) => l.date);
+  return energyDays(logs, NO_FOOD, workoutDates, logs.at(-1)?.date ?? '');
+}
+
 describe('DayLog → LegacyLog → processEwma', () => {
   for (const [name, scenario] of Object.entries(golden.processEWMA)) {
     it(`reproduces golden ${name} within 1e-6`, () => {
-      const { logs, skippedDates } = toLegacyLogs(scenarioAsDayLogs(scenario.input));
+      const { logs, skippedDates } = toLegacyLogs(asEnergyDays(scenarioAsDayLogs(scenario.input)));
       expect(skippedDates).toEqual([]);
       const out = processEwma(logs, LEGACY_DEFAULT_CONFIG);
       scenario.output.forEach((expected, i) => {
@@ -38,13 +46,11 @@ describe('DayLog → LegacyLog → processEwma', () => {
 });
 
 describe('toLegacyLogs', () => {
-  const base: DayLog = {
+  const base: EnergyDay = {
     date: '2026-01-05',
-    timeZone: 'Europe/Prague',
     weightKg: { value: 80, quality: 'measured', source: 'manual' },
     intakeKcal: MISSING,
-    isTrainingDay: null,
-    schemaVersion: 1,
+    trainingDay: MISSING,
   };
 
   it('maps fields and keeps missing intake as null', () => {

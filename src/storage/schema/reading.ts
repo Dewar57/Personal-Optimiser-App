@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const DataQualitySchema = z.enum(['measured', 'estimated', 'assumed']);
-/** Stored sources: `food-log` is left out, because food totals are computed from the entries, never stored. */
+/** Stored sources: `food-log` and `workout-log` are left out, because they are computed from the entries and workouts, never stored. */
 export const PresentSourceSchema = z.enum(['manual', 'csv-import', 'apple-health', 'imputed', 'default']);
 
 /** Missing data has no quality (decision C7). */

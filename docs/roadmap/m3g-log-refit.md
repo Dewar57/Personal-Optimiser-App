@@ -21,7 +21,8 @@ with Kuba's answers: `docs/plans/2026-12-22-m3g.md`, amended 2026-12-24. **Part
    drink and a supplement. Weight waits until Kuba has a scale that writes to
    Apple Health.
 3. Training day derived from Train (`training-day-v1`), with a manual mark; a
-   past day without either counts as rest, shown as assumed.
+   past day without either counts as rest, shown as assumed. Rules done
+   2026-12-26 (commit 4); the reason and the mark on the screen come with commit 5.
 4. Body measurements: waist, chest, shoulders, and left and right upper arm
    (relaxed, and flexed: Kuba, 2026-12-25), forearm, thigh and calf, two readings each; how-to and frequency notes
    labelled as conventions.

@@ -16,6 +16,7 @@ export interface CoreForm {
   date: string;
   weight: string;
   waist: string;
+  /** The manual mark; null = none, and nothing is suggested (M3g plan §3). */
   isTrainingDay: boolean | null;
   flags: FlagsForm;
 }
@@ -37,22 +38,14 @@ export type SaveResult =
 
 const show = (r: Reading<number> | undefined): string => (r?.value === null || r === undefined ? '' : String(r.value));
 
-export function formFromLog(date: string, log: DayLog | undefined, suggestedTraining: boolean | null): CoreForm {
+export function formFromLog(date: string, log: DayLog | undefined): CoreForm {
   return {
     date,
     weight: show(log?.weightKg),
     waist: show(log?.waistCm),
-    isTrainingDay: log ? log.isTrainingDay : suggestedTraining,
+    isTrainingDay: log?.isTrainingDay ?? null,
     flags: flagsFromLog(log),
   };
-}
-
-/** Same weekday a week earlier, else null: a guess the user confirms by saving. */
-export function suggestTrainingDay(logs: readonly DayLog[], date: string): boolean | null {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - 7);
-  const weekAgo = d.toISOString().slice(0, 10);
-  return logs.find((l) => l.date === weekAgo)?.isTrainingDay ?? null;
 }
 
 /** A reading a day log can store: food-log totals are computed, never stored. */

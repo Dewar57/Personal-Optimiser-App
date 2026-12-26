@@ -29,7 +29,7 @@ export const DayLogSchema = z.strictObject({
   weightKg: ReadingSchema(WeightKgSchema),
   waistCm: ReadingSchema(WaistCmSchema).optional(),
   intakeKcal: ReadingSchema(IntakeKcalSchema),
-  /** Trenda's training toggle (C2); structured sessions win when present. */
+  /** The manual mark (C2); null = none. A logged workout wins over it (`training-day-v1`). */
   isTrainingDay: z.boolean().nullable(),
   training: z.array(TrainingSessionSchema).optional(),
   goalMode: z.enum(['cut', 'maintain', 'bulk']).optional(),

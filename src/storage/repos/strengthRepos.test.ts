@@ -145,6 +145,15 @@ describe('workoutRepo', () => {
     expect(await repo.all()).toEqual([]);
   });
 
+  it('lists the days with a workout once each, ascending', async () => {
+    const repo = await setup();
+    expect(await repo.dates()).toEqual([]);
+    await repo.put(workout('w1', '2026-12-15', 'a'));
+    await repo.put(workout('w2', '2026-12-14', 'a', '18:00'));
+    await repo.put(workout('w3', '2026-12-14', 'a', '07:00'));
+    expect(await repo.dates()).toEqual(['2026-12-14', '2026-12-15']);
+  });
+
   it('deletes by id', async () => {
     const repo = await setup();
     await repo.put(workout('w1', '2026-12-14', 'a'));

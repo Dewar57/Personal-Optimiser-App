@@ -7,7 +7,7 @@ import { createSettingsRepo } from '../storage/repos/settingsRepo.ts';
 import { DEFAULT_ENERGY_SETTINGS } from '../storage/schema/settings.ts';
 import { freshDb } from '../test/db.ts';
 import { incompleteDay, milkEntry, quickAdd } from '../test/foodFixtures.ts';
-import { useDayLogs, useEnergySettings, useFoodLog } from './useStore.ts';
+import { useDayLogs, useEnergySettings, useFoodLog, useWorkoutDates } from './useStore.ts';
 
 afterEach(cleanup);
 
@@ -33,7 +33,36 @@ function FoodProbe({ db }: { db: PoeDb }) {
   );
 }
 
+function WorkoutProbe({ db }: { db: PoeDb }) {
+  const dates = useWorkoutDates(db);
+  return <p data-testid="workouts">{dates.status === 'ready' ? `[${dates.value.join(',')}]` : dates.status}</p>;
+}
+
 describe('live store hooks', () => {
+  it('follow the days with a workout: added, moved and deleted', async () => {
+    const db = freshDb();
+    const workout = {
+      id: 'w1',
+      date: '2026-12-18',
+      timeZone: 'Europe/Prague',
+      source: 'manual',
+      entries: [],
+      schemaVersion: 1,
+    } as const;
+    render(<WorkoutProbe db={db} />);
+    const shows = (text: string) =>
+      waitFor(() => {
+        expect(screen.getByTestId('workouts').textContent).toBe(text);
+      });
+    await shows('[]');
+    await db.workouts.put({ ...workout, entries: [] });
+    await shows('[2026-12-18]');
+    await db.workouts.put({ ...workout, entries: [], date: '2026-12-19' });
+    await shows('[2026-12-19]');
+    await db.workouts.delete('w1');
+    await shows('[]');
+  });
+
   it('follow the food log, entries and marked days', async () => {
     const db = freshDb();
     render(<FoodProbe db={db} />);

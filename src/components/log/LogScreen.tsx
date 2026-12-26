@@ -5,7 +5,7 @@ import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
 import { DateSwitcher } from '../DateSwitcher.tsx';
 import { deviceTimeZone } from '../download.ts';
 import { DayForm } from './DayForm.tsx';
-import { formFromLog, suggestTrainingDay } from './formModel.ts';
+import { formFromLog } from './formModel.ts';
 import { localDate } from './parseNumber.ts';
 
 interface Props {
@@ -39,7 +39,7 @@ export function LogScreen({ db = getDb(), now = new Date(), timeZone = deviceTim
       <DayForm
         key={date}
         date={date}
-        fill={(log) => formFromLog(date, log ?? undefined, suggestTrainingDay(logs.value, date))}
+        fill={(log) => formFromLog(date, log ?? undefined)}
         stored={existing ?? null}
         timeZone={timeZone}
         onSave={(log, edit) => repo.put(log, edit)}
