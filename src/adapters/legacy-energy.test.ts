@@ -1,29 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import { LEGACY_DEFAULT_CONFIG } from '../engines/energy/legacy-ewma-v0/config.ts';
 import { processEwma } from '../engines/energy/legacy-ewma-v0/processEwma.ts';
-import type { DayLog } from '../storage/schema/dayLog.ts';
+import { DayLogSchema, type DayLog } from '../storage/schema/dayLog.ts';
 import { expectClose, loadGolden } from '../test/golden.ts';
 import { MISSING } from '../types/quality.ts';
 import { toLegacyLogs } from './legacy-energy.ts';
-import { parseTrendaCsv } from './trenda-csv/parse.ts';
 
 const golden = loadGolden();
 const FIELDS = ['effectiveCal', 'trendWt', 'trendCal', 'trendWaist', 'tdee'] as const;
 
-/** A golden scenario written as Trenda's exportCSV would write it. */
-function scenarioAsCsv(input: (typeof golden.processEWMA)[string]['input']): string {
-  const lines = input.map(
-    (r) => `${r.date},${r.wt},${r.cal || ''},${r.waist || ''},${r.training ? 'Yes' : 'No'}`,
+/** A golden scenario as stored days. Validated, as every stored record is. */
+function scenarioAsDayLogs(input: (typeof golden.processEWMA)[string]['input']): DayLog[] {
+  return input.map((r) =>
+    DayLogSchema.parse({
+      date: r.date,
+      timeZone: 'Europe/Prague',
+      weightKg: { value: r.wt, quality: 'measured', source: 'csv-import' },
+      intakeKcal: r.cal ? { value: r.cal, quality: 'estimated', source: 'csv-import' } : MISSING,
+      ...(r.waist ? { waistCm: { value: r.waist, quality: 'measured', source: 'csv-import' } } : {}),
+      isTrainingDay: Boolean(r.training),
+      schemaVersion: 1,
+    }),
   );
-  return ['Date,Weight,Calories,Waist,Training', ...lines].join('\n');
 }
 
-describe('CSV → DayLog → LegacyLog → processEwma', () => {
+describe('DayLog → LegacyLog → processEwma', () => {
   for (const [name, scenario] of Object.entries(golden.processEWMA)) {
     it(`reproduces golden ${name} within 1e-6`, () => {
-      const { rows, issues } = parseTrendaCsv(scenarioAsCsv(scenario.input), { timeZone: 'Europe/Prague' });
-      expect(issues).toEqual([]);
-      const { logs, skippedDates } = toLegacyLogs(rows);
+      const { logs, skippedDates } = toLegacyLogs(scenarioAsDayLogs(scenario.input));
       expect(skippedDates).toEqual([]);
       const out = processEwma(logs, LEGACY_DEFAULT_CONFIG);
       scenario.output.forEach((expected, i) => {

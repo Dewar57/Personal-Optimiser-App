@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Backup } from './data-management/Backup.tsx';
-import { CsvImport } from './data-management/CsvImport.tsx';
 import { HevyImport } from './data-management/HevyImport.tsx';
 import { NutriDatabazeImport } from './data-management/NutriDatabazeImport.tsx';
 import { Status } from './data-management/Status.tsx';
@@ -16,7 +15,6 @@ export function DataScreen() {
   return (
     <>
       <Status version={version} />
-      <CsvImport onChanged={changed} />
       <HevyImport onChanged={changed} />
       <NutriDatabazeImport />
       <Backup onChanged={changed} />

@@ -124,8 +124,9 @@ produce "consider reducing the deficit or training load", not "good".
 
 #### Data
 
-- Import of Trenda CSV (`Date,Weight,Calories,Waist,Training`) as the first real dataset *(removed by D33, 2026-12-21: not needed)*
-- JSON export/import (full), CSV export (flat)
+- JSON export/import (full)
+- CSV export (flat: `Date,Weight,Calories,Waist,Training`), one row per day with a weight; calories as on the screens (`food-intake-v1`), so from the food log where there is one
+- *The Trenda CSV import of M2 is gone (D33, removed 2026-12-26); days it stored keep the source `csv-import`*
 
 ### Out of scope for 1.0
 
@@ -473,7 +474,7 @@ in `docs/plans/`. The order is in `docs/roadmap.md`.
 | Advanced Settings (live sliders), custom-config badge, config merge with defaults | Keep as settings screen; version the config schema |
 | Adherence (logged days x/7), balance column | Keep; compute from calendar days (§6.5) |
 | Coach modal (fibre, hydration targets) | Keep as nutrition targets with ranges and evidence level |
-| Trenda CSV `Date,Weight,Calories,Waist,Training` (Training Yes/No) | Import adapter (M2) |
+| Trenda CSV `Date,Weight,Calories,Waist,Training` (Training Yes/No) | Import adapter (M2), removed in M3g (D33); the CSV export keeps the columns |
 | localStorage | Replaced by Dexie (D3) |
 
 ## 10. Reconciliation log (source conflicts and how they were handled)

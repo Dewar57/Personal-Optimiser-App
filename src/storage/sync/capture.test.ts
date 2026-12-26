@@ -5,7 +5,6 @@ import { parseHevyCsv } from '../../adapters/hevy-csv/parse.ts';
 import { createBackup, restoreBackup } from '../backup.ts';
 import { PoeDb } from '../db.ts';
 import { applyHevyImport } from '../hevyImport.ts';
-import { applyImport, planImport } from '../importPlan.ts';
 import { SCHEMA_STEPS } from '../migrations.ts';
 import { createDayLogRepo } from '../repos/dayLogRepo.ts';
 import { createDraftRepo } from '../repos/draftRepo.ts';
@@ -294,15 +293,17 @@ describe('change capture', () => {
 });
 
 describe('change capture: imports and restore', () => {
-  it('Trenda import, merge and replace-all', async () => {
+  it('day logs written in bulk, and cleared and written again in one transaction', async () => {
     const { db, clock } = testDb();
     await createDayLogRepo(db).putMany([day('2026-12-17'), day('2026-12-18')]);
     clock.now = 2_000;
-    const incoming = [day('2026-12-18', 79), day('2026-12-19')];
-    await applyImport(db, planImport(await db.dayLogs.toArray(), incoming), 'overwrite-conflicts');
+    await createDayLogRepo(db).putMany([day('2026-12-18', 79), day('2026-12-19')]);
     expect(await metaOf(db)).toEqual(['dayLogs/2026-12-17@1000', 'dayLogs/2026-12-18@2000', 'dayLogs/2026-12-19@2000']);
     clock.now = 3_000;
-    await applyImport(db, planImport(await db.dayLogs.toArray(), [day('2026-12-19')]), 'replace-all');
+    await db.transaction('rw', db.dayLogs, async () => {
+      await db.dayLogs.clear();
+      await createDayLogRepo(db).putMany([day('2026-12-19')]);
+    });
     expect(await metaOf(db)).toEqual([
       'dayLogs/2026-12-17@3000 deleted',
       'dayLogs/2026-12-18@3000 deleted',

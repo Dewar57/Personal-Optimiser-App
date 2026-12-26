@@ -42,7 +42,7 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
     return (
       <section>
         <h2>Energy</h2>
-        <p>No weigh-ins yet. Log your weight on the Log tab, or import your Trenda CSV on the Data tab.</p>
+        <p>No weigh-ins yet. Log your weight on the Log tab.</p>
       </section>
     );
   }
