@@ -308,7 +308,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 
 | # | Commit | Model | Effort | Done |
 | --- | --- | --- | --- | --- |
-| 1 | Named colours: `src/styles/`, five backgrounds, area colours, the theme function and the script before the first paint, contrast and raw-colour tests (§4). Looks almost as before | Opus | medium | 26.12.2026, PR #PRNO |
+| 1 | Named colours: `src/styles/`, five backgrounds, area colours, the theme function and the script before the first paint, contrast and raw-colour tests (§4). Looks almost as before | Opus | medium | 26.12.2026, PR #102 |
 | 2 | Settings and Data become one list with pages; card, row and page header with `‹`; goal on its own page; `#/data` leads there (§3) | Opus | medium | |
 | 3 | Tab bar, header with the sync line, icons, new addresses, safe areas, tabs from memory (§5). Today still holds the Log form | Opus | medium | |
 | 4 | Shared day, header date, week strip with pyramids on Today and Food (§5) | Opus | medium | |
