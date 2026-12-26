@@ -36,10 +36,8 @@ export function Backup({ onChanged, db = getDb(), now: clock = () => new Date(),
       createFoodEntryRepo(db).all(),
       createFoodDayRepo(db).all(),
     ]);
-    const { text, skippedDates } = exportCsv(logs, { entries, days }, today);
-    downloadText(csvFileName(today), text, 'text/csv');
-    const skipped = skippedDates.length;
-    setMessage(skipped ? `CSV saved; ${skipped} ${skipped === 1 ? 'day' : 'days'} without weight left out.` : 'CSV saved.');
+    downloadText(csvFileName(today), exportCsv(logs, { entries, days }, today), 'text/csv');
+    setMessage('CSV saved.');
   }
 
   async function onRestoreFile(event: ChangeEvent<HTMLInputElement>) {

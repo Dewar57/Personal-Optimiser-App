@@ -125,7 +125,7 @@ produce "consider reducing the deficit or training load", not "good".
 #### Data
 
 - JSON export/import (full)
-- CSV export (flat: `Date,Weight,Calories,Waist,Training`), one row per day with a weight; calories as on the screens (`food-intake-v1`), so from the food log where there is one
+- CSV export (flat: `Date,Weight,Calories,Waist,Training`), one row per logged day, also without a weight (Kuba, 2026-12-26); calories as on the screens (`food-intake-v1`), so from the food log where there is one
 - *The Trenda CSV import of M2 is gone (D33, removed 2026-12-26); days it stored keep the source `csv-import`*
 
 ### Out of scope for 1.0

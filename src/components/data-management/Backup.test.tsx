@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 describe('Backup: Download CSV', () => {
-  it('exports the food log of the local day before, and says which days are left out', async () => {
+  it('exports the food log up to the local day before, days without a weight included', async () => {
     const save = vi.spyOn(download, 'downloadText').mockImplementation(() => undefined);
     const db = freshDb();
     await createDayLogRepo(db).put({
@@ -36,10 +36,10 @@ describe('Backup: Download CSV', () => {
     render(<Backup db={db} now={() => new Date('2026-12-21T23:30:00Z')} timeZone="Europe/Prague" onChanged={() => undefined} />);
     await userEvent.click(screen.getByRole('button', { name: 'Download CSV' }));
 
-    expect((await screen.findByRole('status')).textContent).toBe('CSV saved; 1 day without weight left out.');
+    expect((await screen.findByRole('status')).textContent).toBe('CSV saved.');
     expect(save).toHaveBeenCalledWith(
       'optimiser-2026-12-22.csv',
-      'Date,Weight,Calories,Waist,Training\n2026-12-21,80,2000,,\n',
+      'Date,Weight,Calories,Waist,Training\n2026-12-20,,2000,,\n2026-12-21,80,2000,,\n',
       'text/csv',
     );
   });
