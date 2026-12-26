@@ -36,7 +36,7 @@ Done (2026-12-21): the review fixes, `docs/plans/2026-12-20-review-fixes.md`
   (commits 9–24). The TDEE evidence is now `low`; goal presets are labelled in
   kcal/day; the kcal target is an `Estimate`; legacy constants are labelled as
   conventions.
-- Current versions: `legacy-ewma-v0`, `e1rm-v6`, `nutrition-targets-v7`,
+- Current versions: `legacy-ewma-v0`, `e1rm-v7`, `nutrition-targets-v7`,
   `strength-volume-v1`, `stall-v1`.
 - Left out on purpose: the items in the plan's §7, which say when to revisit
   each, and the unread or unverified sources in its §9 (evidence track).

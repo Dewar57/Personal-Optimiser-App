@@ -70,7 +70,7 @@ describe('ExerciseDetail', () => {
     render(<ExerciseDetail exercise={bench} workouts={workouts} today="2026-12-16" />);
     expect(screen.getByText('Progressing')).toBeTruthy();
     expect(screen.getByText(/Evidence: low; stall-v1/)).toBeTruthy();
-    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/\d–[\d.]+ kg, range from equation and assumption choices\).*confidence moderate · evidence moderate.*e1rm-v6/);
+    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/\d–[\d.]+ kg, range from equation and assumption choices\).*confidence moderate · evidence moderate.*e1rm-v7/);
     const table = screen.getByText('Show as table').closest('details');
     const cells = table ? within(table).getAllByRole('cell').map((c) => c.textContent) : [];
     expect(cells).toContain('≥ 102.0');
@@ -82,12 +82,25 @@ describe('ExerciseDetail', () => {
   it('a lift the equations were not validated on shows low evidence, same values and confidence', () => {
     const own = workouts.map((x) => ({ ...x, entries: x.entries.map((e) => ({ ...e, exerciseId: e.exerciseId === bench.id ? ownBench.id : e.exerciseId })) }));
     render(<ExerciseDetail exercise={ownBench} workouts={own} today="2026-12-16" />);
-    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/confidence moderate · evidence low.*e1rm-v6/);
+    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/confidence moderate · evidence low.*e1rm-v7/);
     const table = screen.getByText('Show as table').closest('details');
     const cells = table ? within(table).getAllByRole('cell').map((c) => c.textContent) : [];
     expect(cells).toContain('≥ 102.0');
     expect(cells).toContain('moderate');
     expect(cells).toContain('low');
+  });
+
+  it('leg press: evidence moderate at 5 reps to failure, low above with the reason (e1rm-v7)', () => {
+    const legPress: Exercise = { ...bench, id: 'seed-leg-press', name: 'Leg press' };
+    const five = w('f', '2026-12-10', legPress.id, [[200, 5, 0]]);
+    const ten = w('g', '2026-12-15', legPress.id, [[200, 8, 2]]);
+    render(<ExerciseDetail exercise={legPress} workouts={[five]} today="2026-12-16" />);
+    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/confidence moderate · evidence moderate/);
+    expect(screen.queryByText(/run low on the leg press/)).toBeNull();
+    cleanup();
+    render(<ExerciseDetail exercise={legPress} workouts={[five, ten]} today="2026-12-16" />);
+    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/confidence moderate · evidence low/);
+    expect(screen.getByText(/Basis: .*run low on the leg press/)).toBeTruthy();
   });
 
   it('assisted: no e1RM; records rank less assistance first', () => {
