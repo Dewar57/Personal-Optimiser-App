@@ -11,7 +11,8 @@ with barcodes (M0 to M3d). Checked on the iPhone on 2026-12-25. More in [done](r
 **Settled 2026-12-26:** the design of the whole app (`plans/2026-12-25-ui-design.md`, spec D37). The main idea stays; details may
 change while it is built.
 
-**Now:** the data commits of M3g part 1 are finished; the small text step 6c comes next, then design step 1. New: in a cut, the
+**Now:** the data commits of M3g part 1 are finished; the plan of design step 1 comes next. New: the 1RM estimate on the leg press
+has evidence `low` above 5 reps to failure and says why (`e1rm-v7`, decision 53); the numbers are unchanged. Also new: in a cut, the
 protein target and its note in Settings say "aim for the upper part of the range" (`nutrition-targets-v7`). Also new: a goal has a
 start date (Settings, *Valid from*), so past days keep the goal they had, and the list of goals leaves out those too fast for your
 weight (decision 16). Measurements and supplements have their storage (Dexie v13, JSON
@@ -32,7 +33,6 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 6c | 1RM on the leg press: evidence `low` above 5 reps to failure, with a sentence why (decision 53); `e1rm-v7`, values unchanged | [Decisions](roadmap/decisions.md) | medium |
 | 7 | Plan of design step 1. Docs only, so it can be written any time before step 8 | [Design](roadmap/design.md) | high |
 | 8 | Design step 1: tab bar, Today, cards, themes, icon; several commits | its plan | from the plan |
 | 9 | The rest of M3g part 1, in the new look: 5, 7 to 11a, 16 | `plans/2026-12-22-m3g.md` | from the plan |

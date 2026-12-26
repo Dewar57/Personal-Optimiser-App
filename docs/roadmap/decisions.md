@@ -186,5 +186,5 @@ Grouped by when they are needed. The M3d questions were answered on
 53. 1RM estimate on the leg press (2026-12-26, `evidence/strength.md`, reynolds-2006 in full): Epley and Brzycki were
     tested at 5 reps only. By the study's averages at 10 reps, both fit the bench press but run 6–7 % low on the
     leg press, where the average falls outside the app's range. *Decided the same day:* `moderate` for the leg press only up to 5 reps to failure, `low`
-    above, with a sentence that the equations run low there; the bench press stays as it is (`e1rm-v7`,
-    step 6c of the roadmap).
+    above, with a sentence that the equations run low there; the bench press stays as it is (`e1rm-v7`).
+    *Built 2026-12-26.*

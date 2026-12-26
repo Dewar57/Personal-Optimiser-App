@@ -1,19 +1,27 @@
-// Estimated one-repetition maximum, `e1rm-v6` (M3b plan §2, review-fixes plan
-// §3–4 and §9 F3, F5, F10; evidence register docs/evidence/strength.md). Pure:
-// inputs in, Estimate out. `evidence` comes from the exercise's validation
-// class and is `low` beyond 10 reps to failure; `confidence` from the set alone
+// Estimated one-repetition maximum, `e1rm-v7` (M3b plan §2, review-fixes plan
+// §3–4 and §9 F3, F5, F10; decision 53 in docs/roadmap/decisions.md; evidence
+// register docs/evidence/strength.md). Pure: inputs in, Estimate out.
+// `evidence` comes from the exercise's validation class and is `low` beyond 10
+// reps to failure, on the leg press beyond 5; `confidence` from the set alone
 // (reps to failure and RIR).
 import type { Confidence, Estimate, EvidenceLevel } from '../../types/quality.ts';
 import type { Effort, LoadType, SetType } from '../../types/strength.ts';
 import { rirFromEffort } from './effort.ts';
 
-export const E1RM_ALGORITHM_VERSION = 'e1rm-v6';
+export const E1RM_ALGORITHM_VERSION = 'e1rm-v7';
 
 /**
  * Reps to failure up to which evidence and confidence can be moderate
  * (reynolds-2006: no more than 10 reps in linear equations).
  */
 export const E1RM_MODERATE_MAX_RTF = 10;
+/**
+ * Reps to failure up to which evidence can be moderate on the leg press
+ * (decision 53). reynolds-2006 tested Epley and Brzycki at 5 reps only; by its
+ * averages at 10 reps they run 6–7 % low on the leg press. Evidence only:
+ * confidence keeps E1RM_MODERATE_MAX_RTF.
+ */
+export const E1RM_LEG_PRESS_MODERATE_MAX_RTF = 5;
 /**
  * RIR up to which self-reports are trusted for moderate confidence. A
  * convention, informed by halperin-2022 (better accuracy near failure and at
@@ -34,6 +42,14 @@ export const E1RM_LOWER_BOUND_SPAN_REPS = 3;
  */
 export const E1RM_VALIDATED_EXERCISE_IDS: ReadonlySet<string> = new Set(['seed-barbell-bench-press', 'seed-leg-press']);
 
+/** Validated exercises held to E1RM_LEG_PRESS_MODERATE_MAX_RTF, by seed id (e1rm-v7). */
+export const E1RM_LEG_PRESS_EXERCISE_IDS: ReadonlySet<string> = new Set(['seed-leg-press']);
+
+/** Sentence the basis adds on the leg press above E1RM_LEG_PRESS_MODERATE_MAX_RTF (reynolds-2006). */
+export const E1RM_LEG_PRESS_NOTE =
+  `Above ${E1RM_LEG_PRESS_MODERATE_MAX_RTF} reps to failure the equations run low on the leg press: ` +
+  'on average 6–7 % at 10 reps (our calculation from reynolds-2006, which tested them at 5 reps only).';
+
 /**
  * Exercises the extended basis says the equations tend to underestimate, by
  * seed id (lesuer-1997: every equation underestimated the deadlift). The
@@ -49,40 +65,66 @@ export const e1rmDeadliftNote = (exerciseId: string, deadliftIds: ReadonlySet<st
 /** Sentence the extended basis adds for E1RM_DEADLIFT_EXERCISE_IDS (lesuer-1997). */
 export const E1RM_DEADLIFT_NOTE = 'Equations tend to underestimate deadlift 1RM (lesuer-1997).';
 
-/** Whether the e1RM equations were validated on the exercise or are extended to it. */
-export type E1rmValidation = 'validated' | 'extended';
-
-/** The validation class of an exercise; `validatedIds` is config (E1RM_VALIDATED_EXERCISE_IDS). */
-export const e1rmValidation = (exerciseId: string, validatedIds: ReadonlySet<string>): E1rmValidation =>
-  validatedIds.has(exerciseId) ? 'validated' : 'extended';
-
 /**
- * Evidence level of the equations for each class, up to E1RM_MODERATE_MAX_RTF
- * reps to failure (reynolds-2006 entry, feature-summary.md).
+ * Whether the e1RM equations were validated on the exercise or are extended to
+ * it; the leg press is validated, but with a lower limit of reps (e1rm-v7).
  */
-export const E1RM_VALIDATION_EVIDENCE: Record<E1rmValidation, EvidenceLevel> = { validated: 'moderate', extended: 'low' };
+export type E1rmValidation = 'validated' | 'validatedLegPress' | 'extended';
 
 /**
- * Evidence of an estimate (e1rm-v4): the validation class up to
- * E1RM_MODERATE_MAX_RTF reps to failure, `low` beyond, whatever the lift.
+ * The validation class of an exercise; `validatedIds` (E1RM_VALIDATED_EXERCISE_IDS)
+ * and `legPressIds` are config. An exercise outside `validatedIds` is extended.
+ */
+export const e1rmValidation = (
+  exerciseId: string,
+  validatedIds: ReadonlySet<string>,
+  legPressIds: ReadonlySet<string> = E1RM_LEG_PRESS_EXERCISE_IDS,
+): E1rmValidation => {
+  if (!validatedIds.has(exerciseId)) return 'extended';
+  return legPressIds.has(exerciseId) ? 'validatedLegPress' : 'validated';
+};
+
+/**
+ * Evidence level of the equations for each class, up to its limit of reps to
+ * failure (reynolds-2006 entry, feature-summary.md).
+ */
+export const E1RM_VALIDATION_EVIDENCE: Record<E1rmValidation, EvidenceLevel> = {
+  validated: 'moderate',
+  validatedLegPress: 'moderate',
+  extended: 'low',
+};
+
+const aboveLegPressLimit = (validation: E1rmValidation, repsToFailure: number): boolean =>
+  validation === 'validatedLegPress' && repsToFailure > E1RM_LEG_PRESS_MODERATE_MAX_RTF;
+
+/**
+ * Evidence of an estimate: the validation class up to E1RM_MODERATE_MAX_RTF
+ * reps to failure, `low` beyond, whatever the lift (e1rm-v4); on the leg press
+ * `low` already beyond E1RM_LEG_PRESS_MODERATE_MAX_RTF (e1rm-v7).
  */
 export const e1rmEvidence = (validation: E1rmValidation, repsToFailure: number): EvidenceLevel =>
-  repsToFailure > E1RM_MODERATE_MAX_RTF ? 'low' : E1RM_VALIDATION_EVIDENCE[validation];
+  repsToFailure > E1RM_MODERATE_MAX_RTF || aboveLegPressLimit(validation, repsToFailure)
+    ? 'low'
+    : E1RM_VALIDATION_EVIDENCE[validation];
 
+const VALIDATED_TEXT = 'Equations validated on bench and leg press; this is one of them';
 const VALIDATION_TEXT: Record<E1rmValidation, string> = {
-  validated: 'Equations validated on bench and leg press; this is one of them',
+  validated: VALIDATED_TEXT,
+  validatedLegPress: VALIDATED_TEXT,
   extended: 'Equations validated on bench and leg press; this lift is an extension',
 };
 
 const evidenceText = (validation: E1rmValidation, repsToFailure: number, deadliftNote: boolean): string =>
-  classText(validation, repsToFailure) + (validation === 'extended' && deadliftNote ? ` ${E1RM_DEADLIFT_NOTE}` : '');
+  classText(validation, repsToFailure) +
+  (validation === 'extended' && deadliftNote ? ` ${E1RM_DEADLIFT_NOTE}` : '') +
+  (aboveLegPressLimit(validation, repsToFailure) ? ` ${E1RM_LEG_PRESS_NOTE}` : '');
 
 const classText = (validation: E1rmValidation, repsToFailure: number): string =>
   repsToFailure > E1RM_MODERATE_MAX_RTF
     ? `${VALIDATION_TEXT[validation]}, but at more than ${E1RM_MODERATE_MAX_RTF} reps to failure ` +
       `(reynolds-2006: no more than ${E1RM_MODERATE_MAX_RTF} reps in linear equations); ` +
       `${E1RM_MODERATE_MAX_RTF + 1}–${E1RM_MAX_RTF} reps to failure are estimated with evidence low.`
-    : `${VALIDATION_TEXT[validation]} (evidence ${E1RM_VALIDATION_EVIDENCE[validation]}).`;
+    : `${VALIDATION_TEXT[validation]} (evidence ${e1rmEvidence(validation, repsToFailure)}).`;
 
 export interface E1rmSetInput {
   type: SetType;
@@ -161,7 +203,10 @@ export function estimateE1rm(set: E1rmSetInput, loadType: LoadType, validation: 
   // evidence is also `low` beyond E1RM_MODERATE_MAX_RTF reps to failure.
   // e1rm-v5 adds the deadlift note to the basis only. e1rm-v6 labels Epley as
   // the convention for the point value (epley-1985 unverified, brzycki-1993
-  // not read; docs/evidence/strength.md), also in the basis only.
+  // not read; docs/evidence/strength.md), also in the basis only. e1rm-v7
+  // changes the leg press only: evidence `low` beyond
+  // E1RM_LEG_PRESS_MODERATE_MAX_RTF reps to failure, with E1RM_LEG_PRESS_NOTE
+  // in the basis.
   basis = `${basis} ${evidenceText(validation, rtf, deadliftNote)}`;
 
   return {

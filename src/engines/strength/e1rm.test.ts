@@ -5,6 +5,8 @@ import {
   brzycki,
   E1RM_DEADLIFT_EXERCISE_IDS,
   E1RM_DEADLIFT_NOTE,
+  E1RM_LEG_PRESS_EXERCISE_IDS,
+  E1RM_LEG_PRESS_NOTE,
   E1RM_VALIDATED_EXERCISE_IDS,
   e1rmDeadliftNote,
   e1rmValidation,
@@ -23,7 +25,7 @@ const set = (loadKg: number, reps: number, effort: E1rmSetInput['effort'], type:
 const rir = (value: number) => ({ kind: 'rir' as const, value });
 const rpe = (value: number) => ({ kind: 'rpe' as const, value });
 
-// The v1 cases below run on a validated lift, where e1rm-v6 keeps v1's confidence rules.
+// The v1 cases below run on a validated lift, where e1rm-v7 keeps v1's confidence rules.
 function ok(input: E1rmSetInput, validation: E1rmValidation = 'validated') {
   const r = estimateE1rm(input, 'external', validation);
   if (r.estimate === null) throw new Error(`skipped: ${r.reason}`);
@@ -53,7 +55,7 @@ describe('estimateE1rm', () => {
       quality: 'estimated',
       evidence: 'moderate',
       confidence: 'moderate',
-      algorithmVersion: 'e1rm-v6',
+      algorithmVersion: 'e1rm-v7',
     });
     expect(r.estimate.basis).toContain('5 reps + 2 RIR');
     expect(r.estimate.basis).toContain('Epley (convention) for the value');
@@ -141,7 +143,7 @@ describe('validation by exercise (e1rm-v3: evidence, not confidence)', () => {
   it('counts only seed bench press and leg press as validated (Q1, strict)', () => {
     expect([...E1RM_VALIDATED_EXERCISE_IDS].sort()).toEqual(['seed-barbell-bench-press', 'seed-leg-press']);
     expect(e1rmValidation('seed-barbell-bench-press', E1RM_VALIDATED_EXERCISE_IDS)).toBe('validated');
-    expect(e1rmValidation('seed-leg-press', E1RM_VALIDATED_EXERCISE_IDS)).toBe('validated');
+    expect(e1rmValidation('seed-leg-press', E1RM_VALIDATED_EXERCISE_IDS)).toBe('validatedLegPress');
     for (const id of ['seed-incline-barbell-bench-press', 'seed-dumbbell-bench-press', 'seed-barbell-back-squat', 'seed-lying-leg-curl']) {
       expect(e1rmValidation(id, E1RM_VALIDATED_EXERCISE_IDS)).toBe('extended');
     }
@@ -166,7 +168,7 @@ describe('validation by exercise (e1rm-v3: evidence, not confidence)', () => {
     expect(extended.estimate.value).toBe(validated.estimate.value);
     expect(extended.estimate.range).toEqual(validated.estimate.range);
     expect(extended.repsToFailure).toBe(validated.repsToFailure);
-    expect(extended.estimate.algorithmVersion).toBe('e1rm-v6');
+    expect(extended.estimate.algorithmVersion).toBe('e1rm-v7');
     expect(extended.estimate.basis).toContain('validated on bench and leg press; this lift is an extension (evidence low)');
   });
 
@@ -197,7 +199,7 @@ describe('evidence beyond 10 reps to failure (e1rm-v4)', () => {
     expect(r.estimate.value).toBeCloseTo(epley(80, 12), 10);
     expect(r.estimate.range?.[0]).toBeCloseTo(Math.min(epley(80, 12), brzycki(80, 12)), 10);
     expect(r.estimate.range?.[1]).toBeCloseTo(Math.max(epley(80, 13), brzycki(80, 13)), 10);
-    expect(r.estimate.algorithmVersion).toBe('e1rm-v6');
+    expect(r.estimate.algorithmVersion).toBe('e1rm-v7');
     expect(r.estimate.basis).toContain('this is one of them, but at more than 10 reps to failure');
     expect(r.estimate.basis).toContain('reynolds-2006: no more than 10 reps in linear equations');
     expect(r.estimate.basis).toContain('11–15 reps to failure are estimated with evidence low');
@@ -297,5 +299,47 @@ describe('deadlift note in the extended basis (e1rm-v5, review-fixes F5)', () =>
     const best = bestE1rm([set(140, 5, rir(2))], 'external', 'extended', true);
     expect(best?.estimate.basis.endsWith(note)).toBe(true);
     expect(bestE1rm([set(140, 5, rir(2))], 'external', 'extended')?.estimate.basis).not.toContain('deadlift');
+  });
+});
+
+describe('leg press above 5 reps to failure (e1rm-v7, decision 53)', () => {
+  const legPress = e1rmValidation('seed-leg-press', E1RM_VALIDATED_EXERCISE_IDS);
+  const note =
+    'Above 5 reps to failure the equations run low on the leg press: on average 6–7 % at 10 reps ' +
+    '(our calculation from reynolds-2006, which tested them at 5 reps only).';
+
+  it('configures the seed leg press only, and only while it counts as validated', () => {
+    expect([...E1RM_LEG_PRESS_EXERCISE_IDS]).toEqual(['seed-leg-press']);
+    expect(E1RM_LEG_PRESS_NOTE).toBe(note);
+    expect(e1rmValidation('lp', new Set(['lp']), new Set(['lp']))).toBe('validatedLegPress');
+    expect(e1rmValidation('lp', new Set(), new Set(['lp']))).toBe('extended');
+  });
+
+  it('up to 5 reps to failure: moderate, the same estimate as on the bench press', () => {
+    for (const input of [set(200, 5, rir(0)), set(200, 3, rir(2)), set(200, 1, rir(0)), set(200, 5, null)]) {
+      expect(ok(input, legPress)).toEqual(ok(input, 'validated'));
+      expect(ok(input, legPress).estimate.evidence).toBe('moderate');
+    }
+  });
+
+  it('above 5: low evidence with the note; value, range and confidence as on the bench press', () => {
+    const inputs = [set(200, 5, rpe(9.5)), set(200, 5, rir(1)), set(200, 10, rir(0)), set(200, 8, null), set(200, 12, rir(0))];
+    for (const input of inputs) {
+      const lp = ok(input, legPress);
+      const bench = ok(input, 'validated');
+      expect(lp.estimate.evidence).toBe('low');
+      expect(lp.estimate.basis.endsWith(` ${note}`)).toBe(true);
+      expect({ ...lp.estimate, basis: '', evidence: '' }).toEqual({ ...bench.estimate, basis: '', evidence: '' });
+      expect(bench.estimate.basis).not.toContain('run low');
+    }
+    expect(ok(set(200, 10, rir(0)), legPress).estimate.basis).toContain('this is one of them (evidence low).');
+    expect(ok(set(200, 10, rir(0)), legPress).estimate.confidence).toBe('moderate');
+  });
+
+  it('the average leg press 10RM of reynolds-2006 (70.10 % of 1RM) is underestimated by 6–7 %, outside the range', () => {
+    const r = ok(set(70.1, 10, rir(0)), legPress).estimate;
+    expect(r.value).toBeGreaterThan(93);
+    expect(r.value).toBeLessThan(94);
+    expect(r.range?.[1]).toBeLessThan(100);
   });
 });
