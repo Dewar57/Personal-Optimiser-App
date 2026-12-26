@@ -35,7 +35,7 @@ used only to find studies and are cited in the registers.
 | Time-restricted eating | Not offered | low |
 | TDEE and forecasts | Adaptive estimate from logged intake and the weight trend: no study validates the method, and logged intake and 7700 kcal/kg add error; no linear forecast; 7700 kcal/kg stays `assumed` | low (TDEE estimate); moderate (no linear forecast) |
 | Starting estimate | Mifflin–St Jeor ± 10 % before weight data exist | moderate |
-| Goal rates | Cut about 0.5–1 %/wk (default near 0.7); bulk 0.25–0.5 %/wk | low |
+| Goal rates | Cut about 0.5–1 %/wk (default near 0.7); bulk 0.25–0.5 %/wk. The app lists goals up to 1 % loss and 0.5 % gain (`goal-rate-v1`) | low |
 | Fat floor | 0.8 g/kg minimum: nutritional constraint, no hormone claim. Day-type values (0.8, 1.0, 1.2 g/kg): Trenda defaults, conventions | low (0.8 g/kg minimum); unknown (day-type values, convention) |
 | Carbohydrate target | Remainder of the kcal target after protein and fat (D13); the EFSA carbohydrate range is not used | unknown (convention) |
 | Fibre | 14 g/1000 kcal; EFSA reference 25 g/day | moderate |

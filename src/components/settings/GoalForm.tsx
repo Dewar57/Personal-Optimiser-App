@@ -1,7 +1,14 @@
 import { useMemo, useState, type SyntheticEvent } from 'react';
 import { addDays } from '../../engines/calendar.ts';
-import { approxWeeklyChangeKg, GOAL_PRESETS_KCAL } from '../../engines/energy/goal.ts';
-import { nextChangeDate, type Goal } from '../../engines/energy/goalHistory.ts';
+import {
+  approxWeeklyChangeKg,
+  GOAL_PRESETS_KCAL,
+  goalFitsWeight,
+  MAX_GAIN_PCT_PER_WEEK,
+  MAX_LOSS_PCT_PER_WEEK,
+  weeklyChangePct,
+} from '../../engines/energy/goal.ts';
+import { goalOn, nextChangeDate, type Goal } from '../../engines/energy/goalHistory.ts';
 import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
 import { useLiveForm } from '../../hooks/useLiveForm.ts';
 import type { EditBase } from '../../storage/changedMeanwhile.ts';
@@ -14,16 +21,24 @@ import { buildGoal, emptyGoalForm, goalLabel, goalText, shownGoal, withChange, t
 const fieldStyle = { display: 'block', margin: '0.5rem 0' } as const;
 const tapTarget = { minHeight: '44px' } as const;
 
+/** The trend weight and the day of the last weigh-in. */
+export interface TrendWeight {
+  weightKg: number;
+  date: string;
+}
+
 /**
- * Secondary note for the chosen goal: the kg/week figure with its basis and evidence (and
+ * Secondary note for the chosen goal: the kg/week and % figures with its basis and evidence (and
  * confidence where it differs), never a bare number.
  */
-function GoalWeightNote({ offsetKcal, energyDensity }: { offsetKcal: number; energyDensity: number }) {
+function GoalWeightNote({ offsetKcal, energyDensity, weight }: { offsetKcal: number; energyDensity: number; weight: TrendWeight | null }) {
   if (offsetKcal === 0) return null;
   const e = approxWeeklyChangeKg(offsetKcal, energyDensity);
+  const pct = weight && Math.abs(weeklyChangePct(offsetKcal, energyDensity, weight.weightKg).value).toFixed(1);
   return (
     <p className="muted">
-      ≈ {Math.abs(e.value).toFixed(2)} kg/week {e.value < 0 ? 'loss' : 'gain'} at {e.basis}. Evidence {e.evidence}
+      ≈ {Math.abs(e.value).toFixed(2)} kg/week {e.value < 0 ? 'loss' : 'gain'}
+      {weight && ` (${pct ?? ''} % of your trend weight, ${weight.weightKg.toFixed(1)} kg on ${dayText(weight.date)})`} at {e.basis}. Evidence {e.evidence}
       {e.confidence === e.evidence ? '' : ` · confidence ${e.confidence}`}. The trend chart is the better guide.
     </p>
   );
@@ -73,12 +88,14 @@ interface Props {
   today: string;
   /** kcal per kg, for the kg/week note. */
   energyDensity: number;
+  /** Goals too fast for it are not listed; null (no weigh-in yet) lists all. */
+  weight: TrendWeight | null;
   onSave: (goal: EnergyGoal, edit: EditBase<EnergyGoal>) => Promise<void>;
   onDelete: (date: string) => Promise<void>;
 }
 
 /** Goal offset and protein range with a start date (M3g plan §4.5). */
-export function GoalForm({ before, changes, today, energyDensity, onSave, onDelete }: Props) {
+export function GoalForm({ before, changes, today, energyDensity, weight, onSave, onDelete }: Props) {
   const history = useMemo<GoalHistory>(() => ({ before, changes, today }), [before, changes, today]);
   const { form, clean, opened, change, reset, saved } = useLiveForm<GoalHistory, Form>(history, emptyGoalForm);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -89,8 +106,14 @@ export function GoalForm({ before, changes, today, energyDensity, onSave, onDele
     setMessage(null);
   };
 
-  const presets: readonly number[] = GOAL_PRESETS_KCAL;
-  const options = presets.includes(shown.goalOffsetKcal) ? presets : [...presets, shown.goalOffsetKcal];
+  const fits = (g: number) => weight === null || goalFitsWeight(g, energyDensity, weight.weightKg);
+  // The goal the day has stays in the list, also one that is no preset or too fast.
+  const dayGoal = goalOn(shown.validFrom, changes, before).goalOffsetKcal;
+  const options = [...new Set([...GOAL_PRESETS_KCAL.filter(fits), dayGoal, shown.goalOffsetKcal])];
+  const optionText = (g: number) =>
+    weight === null || g === 0
+      ? goalLabel(g)
+      : `${goalLabel(g)} (≈ ${Math.abs(weeklyChangePct(g, energyDensity, weight.weightKg).value).toFixed(1)} %/week)`;
   const next = nextChangeDate(shown.validFrom, changes);
 
   const { save, question } = useAskBeforeOverwriting<EnergyGoal, EnergyGoal>({
@@ -179,12 +202,23 @@ export function GoalForm({ before, changes, today, energyDensity, onSave, onDele
         >
           {options.map((g) => (
             <option key={g} value={g}>
-              {goalLabel(g)}
+              {optionText(g)}
             </option>
           ))}
         </select>
       </label>
-      <GoalWeightNote offsetKcal={shown.goalOffsetKcal} energyDensity={energyDensity} />
+      {!fits(shown.goalOffsetKcal) && (
+        <p role="note">
+          Faster than {shown.goalOffsetKcal < 0 ? `${String(MAX_LOSS_PCT_PER_WEEK)} % loss` : `${String(MAX_GAIN_PCT_PER_WEEK)} % gain`} of body weight per
+          week, the fastest the app suggests (evidence low). It stays until you choose another goal.
+        </p>
+      )}
+      <GoalWeightNote offsetKcal={shown.goalOffsetKcal} energyDensity={energyDensity} weight={weight} />
+      <p className="muted">
+        {weight === null
+          ? 'No weight logged yet, so the list also has goals that may be too fast for you.'
+          : `Listed are goals up to ${String(MAX_LOSS_PCT_PER_WEEK)} % loss or ${String(MAX_GAIN_PCT_PER_WEEK)} % gain of body weight per week. Evidence low: one small trial and reviews.`}
+      </p>
 
       <h3>Protein</h3>
       <fieldset style={{ border: 'none', padding: 0 }}>

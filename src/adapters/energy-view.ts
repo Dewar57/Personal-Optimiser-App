@@ -167,6 +167,17 @@ export function energyDays(
   });
 }
 
+/** The trend weight of the last weigh-in by `today`, with its day; null without one. Food does not change it. */
+export function currentTrendWeight(
+  logs: readonly DayLog[],
+  settings: EnergySettings,
+  today: string,
+): { weightKg: number; date: string } | null {
+  const days = energyDays(logs, { entries: [], days: [] }, [], today).filter((d) => d.date <= today);
+  const last = estimateEnergyLegacyV0(toLegacyLogs(days).logs, mergedConfig(settings).config).series.at(-1);
+  return last ? { weightKg: last.trendWeightKg, date: last.date } : null;
+}
+
 /**
  * `today` is the day the view is built for; its food does not count yet (Q11).
  * `currentDate` is the real local date where the user is. It differs only when

@@ -1,9 +1,9 @@
 import { useState, type SyntheticEvent } from 'react';
-import { mergedConfig } from '../../adapters/energy-view.ts';
+import { currentTrendWeight, mergedConfig } from '../../adapters/energy-view.ts';
 import { LEGACY_DEFAULT_CONFIG } from '../../engines/energy/legacy-ewma-v0/config.ts';
 import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
 import { useLiveForm } from '../../hooks/useLiveForm.ts';
-import { useEnergyGoals, useEnergySettings, useStrengthSettings } from '../../hooks/useStore.ts';
+import { useDayLogs, useEnergyGoals, useEnergySettings, useStrengthSettings } from '../../hooks/useStore.ts';
 import type { EditBase } from '../../storage/changedMeanwhile.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { createEnergyGoalRepo } from '../../storage/repos/energyGoalRepo.ts';
@@ -145,20 +145,24 @@ export function SettingsScreen({ db = getDb(), now = new Date(), timeZone = devi
   const settings = useEnergySettings(db);
   const goals = useEnergyGoals(db);
   const strength = useStrengthSettings(db);
+  const logs = useDayLogs(db);
   if (settings.status === 'error') return <p role="alert">Could not read the settings: {String(settings.error)}</p>;
   if (goals.status === 'error') return <p role="alert">Could not read the goals: {String(goals.error)}</p>;
   if (strength.status === 'error') return <p role="alert">Could not read the settings: {String(strength.error)}</p>;
-  if (settings.status === 'loading' || goals.status === 'loading' || strength.status === 'loading') return <p>Loading…</p>;
+  if (logs.status === 'error') return <p role="alert">Could not read the day logs: {String(logs.error)}</p>;
+  if (logs.status === 'loading' || settings.status === 'loading' || goals.status === 'loading' || strength.status === 'loading') return <p>Loading…</p>;
   const repo = createSettingsRepo(db);
   const goalRepo = createEnergyGoalRepo(db);
+  const today = localDate(now, timeZone);
   return (
     <section>
       <h2>Settings</h2>
       <GoalForm
         before={settings.value}
         changes={goals.value}
-        today={localDate(now, timeZone)}
+        today={today}
         energyDensity={mergedConfig(settings.value).config.energyDensity}
+        weight={currentTrendWeight(logs.value, settings.value, today)}
         onSave={(goal, edit) => goalRepo.put(goal, edit)}
         onDelete={(date) => goalRepo.delete(date)}
       />
