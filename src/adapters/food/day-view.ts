@@ -4,7 +4,7 @@
 // is computed here.
 import { foodIntake } from '../../engines/nutrition/foodIntake.ts';
 import { dayTotals, type DayTotals } from '../../engines/nutrition/foodMath.ts';
-import type { NutritionTargets } from '../../engines/nutrition/targets-v6.ts';
+import type { NutritionTargets } from '../../engines/nutrition/targets-v7.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import type { EnergyGoal } from '../../storage/schema/energyGoal.ts';
 import type { FoodEntry, FoodSettings } from '../../storage/schema/food.ts';

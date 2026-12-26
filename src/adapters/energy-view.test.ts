@@ -313,6 +313,16 @@ describe('buildEnergyView with dated goals (M3g plan §4.5)', () => {
     expect([dayBefore, past, lastDate].map((d) => view(goals, d).goalOffsetKcal)).toEqual([-550, 0, 0]);
   });
 
+  it('says "in a cut" for the protein of a day whose own goal is a cut', () => {
+    const dayBefore = logs[39]?.date ?? '';
+    const inCut = (goals: EnergyGoal[], d: string) => view(goals, d).nutrition?.proteinG.basis.includes('In a cut, aim for the upper part');
+    const days = [dayBefore, past, lastDate];
+    // The goal before the first change is a cut (−550 kcal).
+    expect(days.map((d) => inCut([], d))).toEqual([true, true, true]);
+    expect(days.map((d) => inCut([change(past, 0)], d))).toEqual([true, false, false]);
+    expect(days.map((d) => inCut([change(past, 275), change(lastDate, -275)], d))).toEqual([true, false, true]);
+  });
+
   it('changes neither the TDEE nor the weekly table', () => {
     const { series, current, weeks } = view([change(past, 275)]);
     const plain = view([]);

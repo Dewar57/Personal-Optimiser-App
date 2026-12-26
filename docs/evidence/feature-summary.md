@@ -29,7 +29,7 @@ used only to find studies and are cited in the registers.
 | Feature | Rule | Level |
 | --- | --- | --- |
 | Protein target | 1.6–2.0 g/kg; 1.6 is where the average benefit levelled off, imprecisely; newer meta-analyses support 1.6 as the lower end and show a small further gain above it, without a plateau | moderate; high (protein aids training gains); low (size of the gain above 1.6) |
-| Protein in a cut | Aim for the upper part of the range (lean mass held on average near 1.9 g/kg, imprecisely; app text decided 2026-12-26, decision 14, not built yet); optional extended upper range | low |
+| Protein in a cut | Aim for the upper part of the range (lean mass held on average near 1.9 g/kg, imprecisely; in the protein basis and the Settings note since `nutrition-targets-v7`, only on days whose goal is a cut); optional extended upper range | low |
 | Protein safety | No upper warning for healthy users; kidney-disease note | moderate |
 | Meals and timing | User's meals per day; no timing rule; no per-meal cap | moderate |
 | Time-restricted eating | Not offered | low |

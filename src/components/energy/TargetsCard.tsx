@@ -1,5 +1,5 @@
 import type { KcalTarget } from '../../adapters/energy-view.ts';
-import type { NutritionTargets } from '../../engines/nutrition/targets-v6.ts';
+import type { NutritionTargets } from '../../engines/nutrition/targets-v7.ts';
 import type { Estimate, Reading } from '../../types/quality.ts';
 import { RANGE_KIND_TEXT } from '../rangeKind.ts';
 import { dayTypeNote } from './dayTypeNote.ts';

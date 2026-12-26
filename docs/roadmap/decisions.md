@@ -76,7 +76,7 @@ Grouped by when they are needed. The M3d questions were answered on
     1.6–2.0 g/kg, with a note for a cut.** The clear gain in adults under 65 starts at 1.6; above it gains go on without a plateau but are small
     (about 0.3 kg of lean mass between 1.6 and 2.0, our calculation). In a cut, lean mass held on average near 1.9 g/kg
     (`low`), which is inside the range, so the app adds "in a cut, aim for the upper part" (basis text and
-    Settings note, `nutrition-targets-v7`, step 6b of the roadmap).
+    Settings note). *Built 2026-12-26:* `nutrition-targets-v7`.
 15. Fat floor: keep 0.8 g/kg or consider SBS's height-based minimum?
 16. Bulk rate: keep up to 0.5 %/week, or cap at 0.25 %?
     - Related (review-fixes plan §9 F1, open since 2026-12-20): offer the

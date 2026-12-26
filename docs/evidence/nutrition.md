@@ -1,6 +1,6 @@
 # Evidence register: nutrition
 
-Sources for nutrition targets (`nutrition-targets-v6`, D13, D15), the energy
+Sources for nutrition targets (`nutrition-targets-v7`, D13, D15), the energy
 engine, goal presets, the food log and planner (D24, D25), the caffeine and
 supplement rules (D16, D17, D36), body measurements, generic drinks (D33) and caffeine drinks (D36). Levels follow `README.md`. Citations were
 verified on 2026-12-16 against PubMed or Crossref, and the sources for the
@@ -14,7 +14,7 @@ says how far each one was read; unless stated, the abstract.
 | App feature | Rule | Level | Main sources |
 | --- | --- | --- | --- |
 | Protein target | Range, default 1.6–2.0 g/kg (D13). About 1.6 g/kg is where extra protein stopped adding lean mass on average, but that break point is imprecise (95 % CI 1.03–2.20 g/kg, not statistically significant); the upper end allows for individual variation, and Morton et al. suggest about 2.2 g/kg for people who want to maximise gains. The full-text pass of 2026-12-26 supports the lower end (in adults under 65, the clear gain was at ≥ 1.6 g/kg, nunes-2022) and found no plateau above it: gains go on, but slowly (tagawa-2020). No source sets 2.0 as a limit | moderate (range); low (the 1.6 break point itself, and the size of the gain above it); high (protein aids training gains) | morton-2018, nunes-2022, tagawa-2020, jager-2017 |
-| Protein in cut mode | The range may extend upward (about 2.3–3.1 g/kg of lean mass, ≈ 2.0–2.7 g/kg body weight when lean). Across studies of lifters in a deficit, the average change in lean mass crossed zero near 1.9 g/kg, so in a cut the upper part of the default range is the better aim; the effect is small and the crossing point imprecise | low | refalo-2025, helms-2014-ijsnem, helms-2014-jissn, jager-2017 |
+| Protein in cut mode | The range may extend upward (about 2.3–3.1 g/kg of lean mass, ≈ 2.0–2.7 g/kg body weight when lean). Across studies of lifters in a deficit, the average change in lean mass crossed zero near 1.9 g/kg, so in a cut the upper part of the default range is the better aim; the effect is small and the crossing point imprecise. The app says so in the protein basis and the Settings note since `nutrition-targets-v7`; the extended range is not built | low | refalo-2025, helms-2014-ijsnem, helms-2014-jissn, jager-2017 |
 | Protein safety note | No upper-limit warning for healthy users; fixed note: with kidney disease, ask a doctor about protein targets | moderate | devries-2018, antonio-2016 |
 | Protein distribution (planner) | Spread protein over 3–5 meals by default; no per-meal cap; no timing rule around training | moderate (timing); low (per-meal amounts) | schoenfeld-2013-timing, jager-2017, areta-2013, macnaughton-2016, trommelen-2023 |
 | Meals per day | No meal-count rule; user preference | moderate | schoenfeld-2015-meals |
