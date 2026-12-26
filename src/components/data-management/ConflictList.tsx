@@ -3,10 +3,9 @@ import { useOpenConflicts } from '../../hooks/useSync.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import type { SyncConflict } from '../../storage/schema/sync.ts';
 import { dismissConflict, keepVersion } from '../../storage/sync/resolve.ts';
-import { conflictDiff, conflictExplanation, conflictTitle } from './conflictText.ts';
+import { VersionTable } from '../VersionTable.tsx';
+import { conflictExplanation, conflictTitle } from './conflictText.ts';
 import { localTime } from './localTime.ts';
-
-const cell = { padding: '0.15rem 0.5rem', textAlign: 'left', verticalAlign: 'top' } as const;
 
 function ConflictItem({ db, conflict, onProblem }: { db: PoeDb; conflict: SyncConflict; onProblem: (message: string | null) => void }) {
   const title = conflictTitle(conflict);
@@ -24,24 +23,12 @@ function ConflictItem({ db, conflict, onProblem }: { db: PoeDb; conflict: SyncCo
       </p>
       {conflict.reason === 'concurrentEdit' ? (
         <>
-          <table aria-label={`${title}: the two versions`} style={{ borderCollapse: 'collapse' }}>
-            <thead>
-              <tr>
-                <th style={cell}>Field</th>
-                <th style={cell}>This device{inUse('local')}</th>
-                <th style={cell}>Other device{inUse('remote')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {conflictDiff(conflict.local, conflict.remote).map((d) => (
-                <tr key={d.field}>
-                  <td style={cell}>{d.field}</td>
-                  <td style={cell}>{d.local}</td>
-                  <td style={cell}>{d.remote}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <VersionTable
+            label={`${title}: the two versions`}
+            local={conflict.local}
+            remote={conflict.remote}
+            heads={[`This device${inUse('local')}`, `Other device${inUse('remote')}`]}
+          />
           <button type="button" onClick={() => void keep('local')}>
             Keep this device&apos;s version
           </button>{' '}

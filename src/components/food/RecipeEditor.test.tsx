@@ -154,16 +154,17 @@ describe('recipe editor', () => {
     expect((await db.foods.get('punch'))?.recipe?.rawTotalG).toBe(105);
   });
 
-  it('refuses to save over a version that sync brought in, until the changes are discarded', async () => {
+  it('asks before saving over a version that sync brought in; discarding the changes shows that version', async () => {
     const { db, user } = await setup();
     await user.click(await screen.findByRole('link', { name: 'Ovesná kaše' }));
     await retype(user, 'Cooked weight', '400');
     const theirs: Food = { ...porridge, name: 'Jiná kaše', revision: 2 };
     await db.foods.put(theirs);
     await user.click(button('Save'));
-    expect((await screen.findByRole('alert')).textContent).toBe(
-      'This recipe was changed while you were editing it; discard your changes to go on.',
-    );
+    await screen.findByRole('dialog', { name: 'Changed while you were editing: the recipe Ovesná kaše' });
+    await user.click(button('Back to the form'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect((await field('Cooked weight')).value).toBe('400');
     expect(await db.foods.get(porridge.id)).toEqual(theirs);
     await user.click(button('Discard changes'));
     expect((await field('Name')).value).toBe('Jiná kaše');

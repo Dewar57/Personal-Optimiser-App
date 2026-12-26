@@ -1,3 +1,4 @@
+import { checkEdit, type EditBase } from '../changedMeanwhile.ts';
 import type { PoeDb } from '../db.ts';
 import { WorkoutSchema, type Workout } from '../schema/strength.ts';
 import { parseOrThrow, ValidationError } from '../validation.ts';
@@ -8,8 +9,8 @@ export interface WorkoutRepo {
   all(): Promise<Workout[]>;
   /** Workouts with from ≤ date ≤ to, ascending. */
   range(from: string, to: string): Promise<Workout[]>;
-  /** Validates, checks every exercise exists, inserts or replaces. */
-  put(workout: Workout): Promise<void>;
+  /** Validates, checks every exercise exists, inserts or replaces. With `edit`, fails when the record is no longer the one edited (`ChangedMeanwhileError`). */
+  put(workout: Workout, edit?: EditBase<Workout>): Promise<void>;
   delete(id: string): Promise<void>;
 }
 
@@ -21,9 +22,9 @@ export function createWorkoutRepo(db: PoeDb): WorkoutRepo {
     get: (id) => db.workouts.get(id),
     all: async () => (await db.workouts.toArray()).sort(byDateThenStart),
     range: async (from, to) => (await db.workouts.where('date').between(from, to, true, true).toArray()).sort(byDateThenStart),
-    put: async (workout) => {
+    put: async (workout, edit) => {
       const valid = parseOrThrow(WorkoutSchema, workout, `Workout ${workout.date}`);
-      await db.transaction('rw', db.exercises, db.workouts, async () => {
+      await db.transaction('rw', db.exercises, db.workouts, db.syncConflicts, async () => {
         const ids = [...new Set(valid.entries.map((e) => e.exerciseId))];
         const found = await db.exercises.bulkGet(ids);
         const missing = ids.filter((_, i) => found[i] === undefined);
@@ -32,6 +33,7 @@ export function createWorkoutRepo(db: PoeDb): WorkoutRepo {
             { path: 'entries', message: `unknown exercise ${missing.join(', ')}` },
           ]);
         }
+        await checkEdit(db, 'workouts', valid.id, { mine: valid, stored: await db.workouts.get(valid.id), edit });
         await db.workouts.put(valid);
       });
     },

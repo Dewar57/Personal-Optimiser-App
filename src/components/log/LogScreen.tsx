@@ -37,11 +37,12 @@ export function LogScreen({ db = getDb(), now = new Date(), timeZone = deviceTim
         {date === today ? 'Today' : existing ? 'Editing a logged day' : 'Not logged yet'}
       </p>
       <DayForm
-        key={`${date}:${existing ? JSON.stringify(existing) : 'new'}`}
-        initial={formFromLog(date, existing, suggestTrainingDay(logs.value, date))}
-        existing={existing}
+        key={date}
+        date={date}
+        fill={(log) => formFromLog(date, log ?? undefined, suggestTrainingDay(logs.value, date))}
+        stored={existing ?? null}
         timeZone={timeZone}
-        onSave={(log) => repo.put(log)}
+        onSave={(log, edit) => repo.put(log, edit)}
         onDelete={() => repo.delete(date)}
         onMessage={setMessage}
       />

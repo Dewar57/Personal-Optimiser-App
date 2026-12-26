@@ -1,12 +1,14 @@
 import { useState, type SyntheticEvent } from 'react';
 import type { OffLookup } from '../../adapters/food/openFoodFacts.ts';
+import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
 import { useFood, useFoods } from '../../hooks/useStore.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import { usesFood } from '../../storage/recipeUpdate.ts';
-import { createFoodRepo } from '../../storage/repos/foodRepo.ts';
+import { createFoodRepo, type FoodContent } from '../../storage/repos/foodRepo.ts';
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { ValidationError } from '../../storage/validation.ts';
 import { BASIS_UNIT, NUTRIENT_BASES } from '../../types/food.ts';
+import { ChangedDialog } from '../ChangedDialog.tsx';
 import { Chips, DeleteNote, DensityQualityChips, Field, PastEntries, RecipeUpdates, Servings } from './EditorFields.tsx';
 import { FormEnd } from './EntryFields.tsx';
 import {
@@ -66,20 +68,21 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone, 
     setForm({ ...form, ...next });
     setErrors([]);
   };
-  const run = async (action: () => Promise<unknown>, after = onDone) => {
-    try {
-      await action();
-    } catch (error) {
-      setErrors(error instanceof ValidationError ? error.issues.map(issueText) : [String(error)]);
-      return;
-    }
-    after();
+  const onError = (error: unknown) => {
+    setErrors(error instanceof ValidationError ? error.issues.map(issueText) : [String(error)]);
   };
+  const { save: put, question } = useAskBeforeOverwriting<FoodContent, Food>({
+    write: (content, { basedOn, keepOther = false }) =>
+      createFoodRepo(db).save(content, { basedOn: basedOn?.revision ?? null, keepOther, updateEntries }),
+    onSaved: onDone,
+    onTakeOther: onDone,
+    onError,
+  });
   const save = (event: SyntheticEvent) => {
     event.preventDefault();
     const result = buildFood(id, form, prefill);
     if (result.ok) {
-      void run(() => createFoodRepo(db).save(result.content, { basedOn: base?.revision ?? null, updateEntries }));
+      void put(result.content, base);
     } else {
       setErrors(result.errors);
     }
@@ -304,10 +307,11 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone, 
         errors={errors}
         // Archived and still used: there is nothing left to delete.
         onDelete={
-          base !== null && !(base.archived && isUsed) ? () => void run(() => createFoodRepo(db).delete(id), onDeleted) : null
+          base !== null && !(base.archived && isUsed) ? () => void createFoodRepo(db).delete(id).then(onDeleted, onError) : null
         }
         back={back}
       />
+      <ChangedDialog what={`the food ${title}`} question={question} />
     </form>
   );
 }
@@ -340,15 +344,19 @@ export function NewFood({ newId, onDone, ...rest }: NewProps) {
 export function EditFood({ id, ...rest }: Omit<EditorProps, 'food' | 'foods' | 'name' | 'lookup'>) {
   const food = useFood(id, rest.db);
   const foods = useFoods(rest.db);
+  // Still open when another device deletes the food: saving then asks (`y-1`).
+  const [opened, setOpened] = useState<Food | null>(null);
+  if (opened === null && food.status === 'ready' && food.value !== null) setOpened(food.value);
   if (food.status === 'error' || foods.status === 'error') return <p role="alert">Could not read the database.</p>;
   if (food.status === 'loading' || foods.status === 'loading') return <p>Loading…</p>;
-  if (food.value?.kind !== 'food') {
+  const shown = opened ?? food.value;
+  if (shown?.kind !== 'food') {
     return (
       <p>
-        {food.value === null ? 'Food not found.' : <a href={`#/food/recipe/${id}`}>This is a recipe: open it.</a>}{' '}
+        {shown === null ? 'Food not found.' : <a href={`#/food/recipe/${id}`}>This is a recipe: open it.</a>}{' '}
         <a href={rest.back.href}>{rest.back.label}</a>
       </p>
     );
   }
-  return <EditorForm id={id} food={food.value} foods={foods.value} name="" {...rest} />;
+  return <EditorForm id={id} food={shown} foods={foods.value} name="" {...rest} />;
 }

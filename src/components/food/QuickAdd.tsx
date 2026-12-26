@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { PoeDb } from '../../storage/db.ts';
 import type { FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
+import { ChangedDialog } from '../ChangedDialog.tsx';
 import { FormEnd, FormErrors, TimeAndMeal } from './EntryFields.tsx';
 import { row } from './format.ts';
 import {
@@ -27,9 +28,10 @@ interface FormProps extends Shared {
 }
 
 function QuickAddFields({ db, day, initial, logged, settings, onDone }: FormProps) {
-  const { form, change, errors, save, remove } = useEntryForm({
+  const { form, change, errors, question, save, remove } = useEntryForm({
     db,
     id: day.id,
+    logged,
     initial,
     build: (f: QuickAddForm) => buildQuickAdd(day, f, settings, logged),
     onDone,
@@ -81,6 +83,7 @@ function QuickAddFields({ db, day, initial, logged, settings, onDone }: FormProp
       </p>
       <TimeAndMeal settings={settings} form={form} onChange={change} />
       <FormEnd errors={null} onDelete={logged && remove} />
+      <ChangedDialog what={`${logged?.name ?? QUICK_ADD_NAME} on ${day.date}`} question={question} />
     </form>
   );
 }

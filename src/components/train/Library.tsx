@@ -1,10 +1,13 @@
 import { useState, type SyntheticEvent } from 'react';
+import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
 import { useExercises } from '../../hooks/useStore.ts';
+import type { EditBase } from '../../storage/changedMeanwhile.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import { createExerciseRepo } from '../../storage/repos/exerciseRepo.ts';
 import type { Exercise } from '../../storage/schema/strength.ts';
 import { ValidationError } from '../../storage/validation.ts';
 import { LOAD_TYPES, MUSCLE_GROUPS, type LoadType, type MuscleGroup } from '../../types/strength.ts';
+import { ChangedDialog } from '../ChangedDialog.tsx';
 import { LOAD_TYPE_LABELS, MUSCLE_LABELS, newExercise } from './labels.ts';
 
 const errorText = (e: unknown): string =>
@@ -20,12 +23,14 @@ function muscleText(e: Exercise): string {
 interface EditorProps {
   initial: Exercise;
   isNew: boolean;
-  onSave: (e: Exercise) => Promise<void>;
+  onSave: (e: Exercise, edit: EditBase<Exercise>) => Promise<void>;
+  /** After saving, or after taking the version from another device. */
+  onDone: (message: string) => void;
   onCancel: () => void;
 }
 
 /** Add or edit an exercise. Muscle mappings are conventions (M3b Q4), so all are editable. */
-export function ExerciseEditor({ initial, isNew, onSave, onCancel }: EditorProps) {
+export function ExerciseEditor({ initial, isNew, onSave, onDone, onCancel }: EditorProps) {
   const [name, setName] = useState(initial.name);
   const [loadType, setLoadType] = useState<LoadType>(initial.loadType);
   const [direct, setDirect] = useState<MuscleGroup[]>(initial.muscles.direct);
@@ -43,6 +48,19 @@ export function ExerciseEditor({ initial, isNew, onSave, onCancel }: EditorProps
     }
   };
 
+  const { save, question } = useAskBeforeOverwriting<Exercise, Exercise>({
+    write: onSave,
+    onSaved: (e) => {
+      onDone(`Saved ${e.name}.`);
+    },
+    onTakeOther: () => {
+      onDone(`Nothing saved. The other version of ${initial.name} stays.`);
+    },
+    onError: (err) => {
+      setError(errorText(err));
+    },
+  });
+
   async function submit(e: SyntheticEvent) {
     e.preventDefault();
     const restSec = rest.trim() === '' ? null : Number(rest.trim());
@@ -50,11 +68,7 @@ export function ExerciseEditor({ initial, isNew, onSave, onCancel }: EditorProps
       setError('Rest must be whole seconds, or empty for the default.');
       return;
     }
-    try {
-      await onSave({ ...initial, name: name.trim(), loadType, muscles: { direct, indirect }, restSec });
-    } catch (err) {
-      setError(errorText(err));
-    }
+    await save({ ...initial, name: name.trim(), loadType, muscles: { direct, indirect }, restSec }, isNew ? null : initial);
   }
 
   return (
@@ -140,6 +154,7 @@ export function ExerciseEditor({ initial, isNew, onSave, onCancel }: EditorProps
           Cancel
         </button>
       </p>
+      <ChangedDialog what={`the exercise ${initial.name}`} question={question} />
     </form>
   );
 }
@@ -174,10 +189,10 @@ export function Library({ db, newId = () => crypto.randomUUID() }: LibraryProps)
         onCancel={() => {
           setEditing(null);
         }}
-        onSave={async (e) => {
-          await repo.put(e);
+        onSave={(e, edit) => repo.put(e, edit)}
+        onDone={(text) => {
           setEditing(null);
-          setMessage(`Saved ${e.name}.`);
+          setMessage(text);
         }}
       />
     );

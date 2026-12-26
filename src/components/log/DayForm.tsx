@@ -1,46 +1,69 @@
 import { useState, type SyntheticEvent } from 'react';
+import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
+import { useLiveForm } from '../../hooks/useLiveForm.ts';
+import type { EditBase } from '../../storage/changedMeanwhile.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
+import { ChangedDialog } from '../ChangedDialog.tsx';
 import { FlagsSection } from './FlagsSection.tsx';
 import { buildDayLog, type CoreForm, type FieldErrors } from './formModel.ts';
 
 interface Props {
-  initial: CoreForm;
-  existing: DayLog | undefined;
+  date: string;
+  /** The form of a stored day, or of a new one (null). */
+  fill: (log: DayLog | null) => CoreForm;
+  /** The day as stored now; a sync can change it while the form is open. */
+  stored: DayLog | null;
   timeZone: string;
-  onSave: (log: DayLog) => Promise<void>;
+  onSave: (log: DayLog, edit: EditBase<DayLog>) => Promise<void>;
   onDelete: () => Promise<void>;
-  /** Reported to the parent: saving reloads this form, so it cannot keep the message. */
   onMessage: (message: string | null) => void;
 }
 
 const fieldStyle = { display: 'block', margin: '0.5rem 0' } as const;
 
-export function DayForm({ initial, existing, timeZone, onSave, onDelete, onMessage }: Props) {
-  const [form, setForm] = useState<CoreForm>(initial);
+/** One day of the log. What is typed survives a sync that changes the day (`y-1`). */
+export function DayForm({ date, fill, stored, timeZone, onSave, onDelete, onMessage }: Props) {
+  const { form, clean, opened, change, reset, saved } = useLiveForm(stored, fill);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [showWaist, setShowWaist] = useState(initial.waist !== '');
+  const [waistAsked, setWaistAsked] = useState(false);
+  const showWaist = waistAsked || clean.waist !== '';
 
   const set = (patch: Partial<CoreForm>) => {
-    setForm((f) => ({ ...f, ...patch }));
+    change((f) => ({ ...f, ...patch }));
   };
+
+  const { save, question } = useAskBeforeOverwriting<{ log: DayLog; warnings: string[] }, DayLog>({
+    write: ({ log }, edit) => onSave(log, edit),
+    onSaved: ({ log, warnings }) => {
+      saved(log, form);
+      onMessage([`Saved ${log.date}.`, ...warnings].join(' '));
+    },
+    onTakeOther: (other) => {
+      reset(other);
+      onMessage(`Nothing saved. The other version of ${date} stays.`);
+    },
+    onError: (error) => {
+      setErrors({ form: String(error) });
+    },
+  });
 
   async function submit(event: SyntheticEvent) {
     event.preventDefault();
-    const result = buildDayLog(form, existing, timeZone);
+    const result = buildDayLog(form, opened ?? undefined, timeZone);
     if (!result.ok) {
       setErrors(result.errors);
       onMessage(null);
       return;
     }
     setErrors({});
-    await onSave(result.log);
-    onMessage([`Saved ${result.log.date}.`, ...result.warnings].join(' '));
+    await save(result, opened);
   }
 
   async function remove() {
-    if (!window.confirm(`Delete everything logged for ${form.date}?`)) return;
+    if (!window.confirm(`Delete everything logged for ${date}?`)) return;
     await onDelete();
-    onMessage(`Deleted ${form.date}.`);
+    reset(null);
+    onMessage(`Deleted ${date}.`);
   }
 
   const error = (field: string) =>
@@ -100,7 +123,7 @@ export function DayForm({ initial, existing, timeZone, onSave, onDelete, onMessa
         <button
           type="button"
           onClick={() => {
-            setShowWaist(true);
+            setWaistAsked(true);
           }}
         >
           + Waist
@@ -117,12 +140,13 @@ export function DayForm({ initial, existing, timeZone, onSave, onDelete, onMessa
       {error('form')}
       <p>
         <button type="submit">Save</button>{' '}
-        {existing && (
+        {stored && (
           <button type="button" onClick={() => void remove()}>
             Delete day
           </button>
         )}
       </p>
+      <ChangedDialog what={`the day ${date}`} question={question} />
     </form>
   );
 }

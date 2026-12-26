@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { navigate } from '../../app/useHashRoute.ts';
+import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import { createWorkoutRepo } from '../../storage/repos/workoutRepo.ts';
 import type { Exercise, Workout } from '../../storage/schema/strength.ts';
 import { SET_TYPES, type Effort, type SetType } from '../../types/strength.ts';
+import { ChangedDialog } from '../ChangedDialog.tsx';
 import { buildEditedWorkout, toForm, type SetForm } from './historyForm.ts';
 import { loadText } from './labels.ts';
 import { dayTimeText } from '../dateText.ts';
@@ -53,37 +55,54 @@ interface DetailProps {
 
 /** One workout: view, edit sets, or delete. */
 export function WorkoutDetail({ db, workout, exercises }: DetailProps) {
-  const [editing, setEditing] = useState(false);
+  /** The workout as it was when *Edit* was tapped; null when not editing. */
+  const [editing, setEditing] = useState<Workout | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [date, setDate] = useState(workout?.date ?? '');
-  const [sets, setSets] = useState<SetForm[][]>(() => workout?.entries.map((e) => e.sets.map(toForm)) ?? []);
+  const [date, setDate] = useState('');
+  const [sets, setSets] = useState<SetForm[][]>([]);
   const [errors, setErrors] = useState<string[]>([]);
   const [message, setMessage] = useState<string | null>(null);
 
-  if (workout === undefined) {
+  const repo = createWorkoutRepo(db);
+  const stopEditing = (text: string | null) => {
+    setErrors([]);
+    setEditing(null);
+    setMessage(text);
+  };
+  const { save: put, question } = useAskBeforeOverwriting<Workout, Workout>({
+    write: (w, edit) => repo.put(w, edit),
+    onSaved: () => {
+      stopEditing('Workout saved.');
+    },
+    onTakeOther: () => {
+      stopEditing('Nothing saved. The other version of this workout stays.');
+    },
+    onError: (error) => {
+      setErrors([String(error)]);
+    },
+  });
+
+  // While editing, a version that sync brings in must not mix with the form.
+  const w = editing ?? workout;
+  if (w === undefined) {
     return (
       <p>
         Workout not found. <a href="#/train/history">Back to history</a>
       </p>
     );
   }
-  const w = workout;
   const byId = new Map(exercises.map((e) => [e.id, e]));
-  const repo = createWorkoutRepo(db);
   const setField = (i: number, j: number, patch: Partial<SetForm>) => {
     setSets((all) => all.map((list, a) => (a === i ? list.map((s, b) => (b === j ? { ...s, ...patch } : s)) : list)));
   };
 
-  async function save() {
+  async function save(w: Workout) {
     const result = buildEditedWorkout(w, date, sets);
     if (!result.ok) {
       setErrors(result.errors);
       return;
     }
-    await repo.put(result.workout);
-    setErrors([]);
-    setEditing(false);
-    setMessage('Workout saved.');
+    await put(result.workout, w);
   }
 
   return (
@@ -221,16 +240,13 @@ export function WorkoutDetail({ db, workout, exercises }: DetailProps) {
       <p style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '1rem' }}>
         {editing ? (
           <>
-            <button type="button" onClick={() => void save()}>
+            <button type="button" onClick={() => void save(w)}>
               Save changes
             </button>
             <button
               type="button"
               onClick={() => {
-                setEditing(false);
-                setDate(w.date);
-                setSets(w.entries.map((e) => e.sets.map(toForm)));
-                setErrors([]);
+                stopEditing(null);
               }}
             >
               Cancel
@@ -240,7 +256,9 @@ export function WorkoutDetail({ db, workout, exercises }: DetailProps) {
           <button
             type="button"
             onClick={() => {
-              setEditing(true);
+              setEditing(w);
+              setDate(w.date);
+              setSets(w.entries.map((e) => e.sets.map(toForm)));
               setMessage(null);
             }}
           >
@@ -272,6 +290,7 @@ export function WorkoutDetail({ db, workout, exercises }: DetailProps) {
       <p>
         <a href="#/train/history">Back to history</a>
       </p>
+      <ChangedDialog what={`the workout of ${w.date}`} question={question} />
     </article>
   );
 }

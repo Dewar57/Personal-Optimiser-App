@@ -72,7 +72,7 @@ export function NewFoodEntry({ db, foodId, date, timeZone, time, meal, newId, en
       settings={settings}
       note={notes.length > 0 ? notes.join(' ') : null}
       editHref={editHrefOf(food.value, meal === null ? 'amount' : `amount/${meal}`)}
-      isLogged={false}
+      logged={null}
       onDone={onDone}
     />
   );
@@ -98,7 +98,7 @@ function LoggedEntry({ db, entry, settings, onDone }: Omit<Shared, 'entries'> & 
       settings={settings}
       note={note}
       editHref={editHrefOf(food.value, `entry/${entry.id}`)}
-      isLogged
+      logged={entry}
       onDone={onDone}
     />
   );
@@ -106,7 +106,11 @@ function LoggedEntry({ db, entry, settings, onDone }: Omit<Shared, 'entries'> & 
 
 /** `#/food/entry/<entryId>`: a logged entry, to change or delete (Q35). Give it a `key` of the entry id. */
 export function EditFoodEntry({ entryId, entries, ...rest }: Shared & { entryId: string }) {
-  const entry = entries.find((e) => e.id === entryId);
+  const stored = entries.find((e) => e.id === entryId);
+  // As opened: a version that sync brings in meanwhile must not mix with the form (`y-1`).
+  const [opened, setOpened] = useState(stored);
+  if (opened === undefined && stored !== undefined) setOpened(stored);
+  const entry = opened ?? stored;
   if (entry === undefined) return <NotFound what="Entry" />;
   return isFoodAmountEntry(entry) ? <LoggedEntry entry={entry} {...rest} /> : <EditQuickAdd entry={entry} {...rest} />;
 }

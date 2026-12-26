@@ -1,5 +1,6 @@
 import type { Transaction } from 'dexie';
 import { equalEans } from '../../engines/nutrition/foodMath.ts';
+import { ChangedMeanwhileError, keepReplaced } from '../changedMeanwhile.ts';
 import type { PoeDb } from '../db.ts';
 import { refreshEntry } from '../foodEntryUpdate.ts';
 import { isRawTotalComputed, recipesAfterChange, recipeValues, updatedAtFor, usesFood } from '../recipeUpdate.ts';
@@ -17,6 +18,8 @@ export type FoodContent = Omit<
 export interface SaveFoodOptions {
   /** The revision the edit started from; null for a new food. */
   basedOn: number | null;
+  /** "Save mine": the version stored now, which is `basedOn`, goes to the conflict list. */
+  keepOther?: boolean;
   /** Also copy the food's values into the entries already logged with it (Q6). */
   updateEntries: boolean;
 }
@@ -29,6 +32,8 @@ export interface RecipeContent extends Pick<Food, 'id' | 'name' | 'nameEn' | 'no
 export interface SaveRecipeOptions {
   /** The recipe as it was when the edit started; null for a new one. */
   basedOn: Food | null;
+  /** "Save mine", as for a food. */
+  keepOther?: boolean;
   /** Also copy the recipe's values into the entries already logged with it (Q6). */
   updateEntries: boolean;
   /** Densities typed for ingredients that have none, by food id; stored on those foods (Q27, Q60). */
@@ -49,7 +54,7 @@ export interface FoodRepo {
    * Validates, then adds or changes a food. A change bumps `revision`, so
    * entries can tell that they were logged with older values; saving without a
    * change does not. Fails when the food was changed or deleted since
-   * `basedOn` (sync can do that while the editor is open). Recipes that use the
+   * `basedOn` (sync can do that while the editor is open; `ChangedMeanwhileError`). Recipes that use the
    * food are recomputed (Q49), which is no edit of them: one made on another
    * device wins (Q62). Entries logged from them stay. All or nothing.
    */
@@ -73,6 +78,8 @@ const KEPT_FIELDS: readonly string[] = ['favourite', 'archived', 'revision', 'cr
 const contentOf = (food: Food): FoodContent =>
   Object.fromEntries(Object.entries(food).filter(([key]) => !KEPT_FIELDS.includes(key))) as FoodContent;
 
+const keptOf = (food: Food): Partial<Food> => Object.fromEntries(Object.entries(food).filter(([key]) => KEPT_FIELDS.includes(key)));
+
 /** What the recipe editor edits. A raw total that `library` gives is left out: it follows the foods. */
 function editedPart({ id, name, nameEn, note, servings, recipe }: RecipeContent | Food, library: readonly Food[]): unknown {
   const weighed = recipe !== undefined && !isRawTotalComputed(recipe, library) && { rawTotalG: recipe.rawTotalG };
@@ -95,7 +102,7 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
   const store = async (
     tx: Transaction,
     content: FoodContent,
-    { basedOn, updateEntries }: SaveFoodOptions,
+    { basedOn, keepOther = false, updateEntries }: SaveFoodOptions,
     exceptRecipe?: string,
   ): Promise<Food> => {
     const what = `Food ${content.name}`;
@@ -104,7 +111,8 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
     if (food === undefined || !sameRecord(contentOf(food), content)) {
       if ((stored?.revision ?? null) !== basedOn) {
         const happened = stored === undefined ? 'deleted' : 'changed';
-        throw refusal(what, `this food was ${happened} while you were editing it; open it again`);
+        const mine = stored === undefined ? content : { ...content, ...keptOf(stored) };
+        throw new ChangedMeanwhileError(what, `this food was ${happened} while you were editing it`, mine, stored ?? null);
       }
       const updatedAt = updatedAtFor(db, stored?.createdAt);
       food = parseOrThrow(
@@ -123,6 +131,7 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
       const recipes = await recipesAfterChange(db, food, exceptRecipe);
       if (recipes.problem !== null) throw refusal(what, recipes.problem);
       await db.foods.put(food);
+      if (keepOther) await keepReplaced(db, 'foods', food.id, food, stored ?? null);
       await writeAs(tx, 'recompute', () => db.foods.bulkPut(recipes.changed));
     }
     if (updateEntries) {
@@ -151,9 +160,9 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
       return (active.length > 0 ? active : foods).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
     },
     // An async scope: Dexie keeps the transaction through nested awaits only in one.
-    save: (content, options) => db.transaction('rw', db.foods, db.foodEntries, async (tx) => await store(tx, content, options)),
-    saveRecipe: (content, { basedOn, updateEntries, densities }) =>
-      db.transaction('rw', db.foods, db.foodEntries, async (tx) => {
+    save: (content, options) => db.transaction('rw', db.foods, db.foodEntries, db.syncConflicts, async (tx) => await store(tx, content, options)),
+    saveRecipe: (content, { basedOn, keepOther = false, updateEntries, densities }) =>
+      db.transaction('rw', db.foods, db.foodEntries, db.syncConflicts, async (tx) => {
         const what = `Recipe ${content.name}`;
         const stored = await db.foods.get(content.id);
         const versions = [content, ...(stored ? [stored] : []), ...(basedOn ? [basedOn] : [])];
@@ -163,7 +172,10 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
         const isAsOpened = sameRecord(storedPart, basedOn === null ? null : editedPart(basedOn, library));
         // Saved already: a double tap on Save.
         if (!isAsOpened && !sameRecord(storedPart, editedPart(content, library))) {
-          throw refusal(what, `this recipe was ${stored === undefined ? 'deleted' : 'changed'} while you were editing it; discard your changes to go on`);
+          const { name, nameEn, note, servings, recipe } = content;
+          const mine = stored === undefined ? content : { ...stored, name, nameEn, note, servings, recipe };
+          const happened = stored === undefined ? 'deleted' : 'changed';
+          throw new ChangedMeanwhileError(what, `this recipe was ${happened} while you were editing it`, mine, stored ?? null);
         }
 
         for (const [foodId, density] of densities) {
@@ -185,7 +197,7 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
         return store(
           tx,
           { ...content, kind: 'recipe', basis: '100g', source: 'recipe', ...values.fields },
-          { basedOn: stored?.revision ?? null, updateEntries },
+          { basedOn: stored?.revision ?? null, keepOther, updateEntries },
         );
       }),
     setFavourite: (id, favourite) => mark(id, { favourite }),
