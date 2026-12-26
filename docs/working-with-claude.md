@@ -91,7 +91,7 @@ docs/plans/2026-12-19-m3s-sync.md (change-capture middleware). Follow AGENTS.md.
 Write the plan for M3e in docs/plans/<date>-m3e.md, in the format of
 docs/plans/2026-12-19-m3s-sync.md: goal, data model, tests, a commit table
 with an effort per commit, risks and open questions for me. Read spec D29
-and the M3e section of docs/roadmap.md, and only the research files they
+and docs/roadmap/m3e-logger.md, and only the research files they
 name. No code. Ask me the open questions before you finish the plan.
 ```
 
@@ -198,17 +198,18 @@ bug can copy a bad edit or a deletion to every device.
 - **Use the app daily now**, not only at M7. The energy log and workout
   logger are live on Pages. Real use finds the bugs and friction that matter
   most.
-- **Finish M3s and M3d, use the app for a few weeks, then decide** the M3e
-  and M3f order and the other **[decision]** items in the roadmap. Real use
-  will settle several of them.
+- **Answer the open decisions when their milestone comes up**, not all at
+  once: `docs/roadmap.md` lists them in that order. Real use will settle
+  several of them.
 - **Watch the ratio of research to building.** `docs/research/` and
-  `docs/evidence/` are about 700 KB, and the roadmap keeps growing.
+  `docs/evidence/` are about 700 KB. The roadmap was split on 2026-12-26: a
+  short page, and one file per milestone in `docs/roadmap/`.
 
 ## End of every session
 
 - [ ] typecheck, test and lint pass (CI green on the PR)
 - [ ] the commit is marked done in the plan's commit table
-- [ ] *Where we are* in `docs/roadmap.md` updated if a milestone finished
+- [ ] *Where we are* and *Next steps* in `docs/roadmap.md` updated if a milestone finished
       or the next step changed
 - [ ] answers and device results written into the plan
 - [ ] PR opened, and merged before the next session starts

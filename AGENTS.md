@@ -6,7 +6,8 @@ qualified recommendations. Owner and only user: Kuba.
 
 Full decisions, data model and milestones: `docs/spec.md`. Read it before any
 non-trivial change. If a task conflicts with the spec, stop and say so instead
-of improvising.
+of improvising. Order and next steps: `docs/roadmap.md`; details of a
+milestone: its file in `docs/roadmap/`.
 
 ## Stack
 
@@ -106,6 +107,7 @@ tools/           one-off scripts (fixture generation etc.)
 - When asked to build commit N of a plan, build only that commit. When
   typecheck, test and lint pass, write the date (and the PR number once
   known) in the plan's commit table. If the commit finishes a milestone or
-  changes what comes next, update *Where we are* in `docs/roadmap.md`.
+  changes what comes next, update *Where we are* and *Next steps* in
+  `docs/roadmap.md`, and keep that page short (its last section says how).
 - How Kuba runs sessions (models, effort, prompts): `docs/working-with-claude.md`.
   Agents do not need to read it to build a commit.

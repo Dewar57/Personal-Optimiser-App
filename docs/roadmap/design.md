@@ -1,0 +1,32 @@
+# Design — the new look (D37, settled 2026-12-26)
+
+Part of the [roadmap](../roadmap.md). Paths such as `plans/…` are relative to `docs/`.
+
+The design, with pictures: `plans/2026-12-25-ui-design.md`. It is built in seven steps, most of them together with the milestone that brings
+the data. Each step leaves a complete app, and a card appears only when its data exists. The main idea is fixed; a detail may change
+while it is built, and the change is then written into the design file.
+
+| Step | What | When | Size | Done |
+| --- | --- | --- | --- | --- |
+| 1 | The shell: tab bar, header, shared day and week strip, cards, icons, themes, Edit cards, sheets, Undo, the new app icon. Log becomes a simple Today. Settings and Data become one list | After M3g commit 6a. **Needs its own plan first** | M | |
+| 2 | Food day, *Add food*, *Amount*, with `d-2`, `d-4`, `d-17`, `d-18` | Food follow-ups | M | |
+| 3 | Body, one page behind every number (`h-5`), "how is this computed" (`t-8`) | Before M3h | M | |
+| 4 | Workout table and keypad, training load, the *All* card list | M3e part 1 | L | |
+| 5 | Climbing and other sports, the sport filter | M3f part 1 | M | |
+| 6 | Sleep | M3h or the inbox, whichever is first; body clock and caffeine with M4 | M | |
+| 7 | *What to do*, the day on one clock, weekly review, two columns on the iPad and notebook | M5 | L | |
+
+## For the plan of step 1
+
+- **Until step 3, Body shows the present Energy screen.** The measurement pages of M3g commits 7 and 8 are added there. There is no Sleep tab
+  yet; it comes with the first night.
+- **Room for the screens of M3g** that come right after: a Train card on Today with the training day and its mark (5), measurements in Body (7, 8), the
+  alcohol line in Food (10), supplements on Today and their library behind *Foods* (11, 11a).
+- **The pyramid has three steps until the first night is in the app,** then sleep joins as the base *(proposed; a base that stays pale for
+  months would look like something is missing)*.
+- **Old addresses** (`#/log`, `#/energy`, `#/data`) lead to the new places. The M3g plan §1 still names the old ones.
+- **Themes from the first commit on:** every screen uses only named colours, also the ones not rebuilt yet.
+- **The tap budgets** of M3d and the Playwright tests move with the screens.
+- **The icon last,** with a JSON backup and everything synced first: it shows only after the app is removed and added again on the iPhone.
+- **To try on the iPhone:** the red theme with the real filter, the bar with the clock, and that no white flash shows at the start.
+- **English only** (Kuba, 2026-12-26): no language table.
