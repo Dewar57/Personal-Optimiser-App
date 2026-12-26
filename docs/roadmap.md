@@ -1096,4 +1096,5 @@ Grouped by when they are needed. The M3d questions were answered on
     *Changed the same day* (`plans/2026-12-25-ui-design.md` §9): Log becomes a simple Today in this
     step; its actions and the 24h timeline stay in M5. The metric page (`h-5`) and "how is this
     computed" (`t-8`) come before M3h. Sleep gets its own tab once there is data. No global "+"
-    (replaces `t-4`); a "+" on every meal and card instead.
+    (replaces `t-4`); a "+" on every meal and card instead. *2026-12-26:* themes are part of this
+    step: white, beige, grey or black, and a colour per area from a fixed set (§5 there).
