@@ -1,3 +1,5 @@
+import { dayText } from '../dateText.ts';
+
 /** Shared chart chrome (dataviz mark specs): hairline solid grid, recessive axes, text-ink legend. */
 export const AXIS_TICK = { fill: 'var(--text-secondary)', fontSize: 12 } as const;
 export const AXIS_LINE = { stroke: 'var(--axis)' } as const;
@@ -11,6 +13,7 @@ export const TOOLTIP_PROPS = {
   labelStyle: { color: 'var(--text-secondary)' },
   itemStyle: { color: 'var(--text-primary)' },
   cursor: { stroke: 'var(--axis)', strokeWidth: 1 },
+  labelFormatter: (label: unknown) => (typeof label === 'string' ? dayText(label) : ''),
 } as const;
 
 /** Axis tick for an ISO `YYYY-MM-DD` day: `25.12.`, the day-first order Kuba uses. */

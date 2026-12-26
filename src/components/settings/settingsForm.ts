@@ -41,9 +41,6 @@ export function fatKeysBelowMinimum(form: SettingsForm): ConfigKey[] {
 }
 
 export interface SettingsForm {
-  goalOffsetKcal: number;
-  proteinLow: string;
-  proteinHigh: string;
   /** '' means "use the default". */
   overrides: Record<ConfigKey, string>;
 }
@@ -56,12 +53,7 @@ export function formFromSettings(s: EnergySettings): SettingsForm {
     const v = s.legacyConfig[f.key];
     if (v !== undefined) overrides[f.key] = String(v);
   }
-  return {
-    goalOffsetKcal: s.goalOffsetKcal,
-    proteinLow: String(s.proteinGPerKgRange[0]),
-    proteinHigh: String(s.proteinGPerKgRange[1]),
-    overrides,
-  };
+  return { overrides };
 }
 
 /** The form with every advanced value back at its default. */
@@ -77,33 +69,22 @@ export function isCustom(form: SettingsForm, key: ConfigKey): boolean {
 
 export type BuildResult = { ok: true; settings: EnergySettings } | { ok: false; errors: Record<string, string> };
 
-/** Parses and validates the form. Values equal to a default are not stored as overrides. */
+/**
+ * Parses and validates the form. Values equal to a default are not stored as
+ * overrides. The goal in the settings is the one before the first dated change
+ * and stays as it is: a new goal there would change all those days (M3g plan §2).
+ */
 export function buildSettings(form: SettingsForm, base: EnergySettings): BuildResult {
   const errors: Record<string, string> = {};
-  const num = (field: string, input: string): number | undefined => {
-    const v = parseDecimal(input);
-    if (v === 'invalid') errors[field] = 'Enter a number, e.g. 1.6';
-    else if (v === null) errors[field] = 'Required';
-    else return v;
-    return undefined;
-  };
-  const low = num('proteinGPerKgRange.0', form.proteinLow);
-  const high = num('proteinGPerKgRange.1', form.proteinHigh);
-
   const legacyConfig: Partial<LegacyConfig> = {};
   for (const f of CONFIG_FIELDS) {
     const v = parseDecimal(form.overrides[f.key]);
     if (v === 'invalid') errors[`legacyConfig.${f.key}`] = 'Enter a number, or leave empty for the default';
     else if (v !== null && v !== LEGACY_DEFAULT_CONFIG[f.key]) legacyConfig[f.key] = v;
   }
-  if (Object.keys(errors).length > 0 || low === undefined || high === undefined) return { ok: false, errors };
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
 
-  const parsed = EnergySettingsSchema.safeParse({
-    ...base,
-    goalOffsetKcal: form.goalOffsetKcal,
-    proteinGPerKgRange: [low, high],
-    legacyConfig,
-  });
+  const parsed = EnergySettingsSchema.safeParse({ ...base, legacyConfig });
   if (parsed.success) return { ok: true, settings: parsed.data };
   for (const issue of parsed.error.issues) {
     const path = issue.path.join('.');

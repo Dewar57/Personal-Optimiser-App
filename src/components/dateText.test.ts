@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { dayText, dayTimeText } from './dateText.ts';
+import { daysInText, dayText, dayTimeText } from './dateText.ts';
 
 describe('dayText', () => {
   it('turns an ISO day around, keeping the leading zeros', () => {
@@ -24,4 +24,8 @@ describe('dayTimeText', () => {
     expect(dayTimeText('2026-12-25', null)).toBe('25.12.2026');
     expect(dayTimeText('2026-12-25', '')).toBe('25.12.2026');
   });
+});
+
+it('daysInText turns every ISO day in a sentence around', () => {
+  expect(daysInText('From 2026-12-01 to 2026-12-25; 7700 kcal/kg.')).toBe('From 01.12.2026 to 25.12.2026; 7700 kcal/kg.');
 });

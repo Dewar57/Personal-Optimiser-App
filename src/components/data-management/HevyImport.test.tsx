@@ -26,7 +26,7 @@ async function setup() {
 describe('HevyImport', () => {
   it('previews, lets names be mapped, and imports all or nothing', async () => {
     const { db, user } = await setup();
-    expect(screen.getByText(/2 new workouts, 8 sets \(2026-12-05 to 2026-12-08\)/)).toBeTruthy();
+    expect(screen.getByText(/2 new workouts, 8 sets \(05.12.2026 to 08.12.2026\)/)).toBeTruthy();
     expect(screen.getByText(/read as Europe\/Prague \(assumed\)/)).toBeTruthy();
     expect(screen.getByText(/Plank: timed set \(60 s\) not stored/)).toBeTruthy();
     await user.selectOptions(screen.getByLabelText('Import Triceps Rope Pushdown as'), 'seed-cable-triceps-pushdown');

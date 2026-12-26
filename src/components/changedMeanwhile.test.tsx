@@ -12,6 +12,7 @@ import { DEFAULT_ENERGY_SETTINGS, DEFAULT_STRENGTH_SETTINGS } from '../storage/s
 import type { Exercise, Routine, Workout } from '../storage/schema/strength.ts';
 import { freshDb } from '../test/db.ts';
 import { fdcOats, labelMilk, milkEntry, noSeed, porridge, quickAdd } from '../test/foodFixtures.ts';
+import { maintain } from '../test/logRefitFixtures.ts';
 import { FoodScreen } from './food/FoodScreen.tsx';
 import { LogScreen } from './log/LogScreen.tsx';
 import { SettingsScreen } from './settings/SettingsScreen.tsx';
@@ -95,12 +96,25 @@ const forms: Form[] = [
     name: 'the energy settings',
     table: 'settings',
     opened: DEFAULT_ENERGY_SETTINGS,
-    other: { ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -275 },
+    other: { ...DEFAULT_ENERGY_SETTINGS, legacyConfig: { alpha: 0.2 } },
     screen: (db) => <SettingsScreen db={db} />,
-    open: () => screen.findByRole('button', { name: 'Save settings' }),
-    edit: (user) => retype(user, 'From', '1.7'),
-    save: 'Save settings',
-    mine: { goalOffsetKcal: DEFAULT_ENERGY_SETTINGS.goalOffsetKcal, proteinGPerKgRange: [1.7, 2.0] },
+    open: () => screen.findByRole('button', { name: 'Save advanced settings' }),
+    edit: (user) => retype(user, /Calorie target app floor/, '1600'),
+    save: 'Save advanced settings',
+    mine: { legacyConfig: { calFloor: 1600 } },
+  },
+  {
+    name: 'the goal from today',
+    table: 'energyGoals',
+    opened: maintain,
+    other: { ...maintain, goalOffsetKcal: -275 },
+    screen: (db) => <SettingsScreen db={db} now={NOW} timeZone={TZ} />,
+    open: () => screen.findByRole('button', { name: 'Save goal' }),
+    edit: async (user) => {
+      await user.selectOptions(screen.getByRole('combobox', { name: /Daily target/ }), '275');
+    },
+    save: 'Save goal',
+    mine: { ...maintain, goalOffsetKcal: 275 },
   },
   {
     name: 'the strength settings',
@@ -196,7 +210,7 @@ const forms: Form[] = [
   },
 ];
 
-const keyOf = (record: object): string => ('id' in record ? String(record.id) : (record as DayLog).date);
+const keyOf = (record: object): string => ('id' in record ? String(record.id) : (record as { date: string }).date);
 
 describe.each(forms)('$name open while another device changes it', ({ table, opened, other, hash = '', screen: ui, open, edit, save, mine }) => {
   const key = keyOf(opened);
@@ -275,6 +289,22 @@ describe.each(forms)('$name open while another device changes it', ({ table, ope
   });
 });
 
+describe('a goal from the same day on two devices', () => {
+  it('asks when the other device was first, and keeps its goal in the conflict list', async () => {
+    const db = freshDb();
+    render(<SettingsScreen db={db} now={NOW} timeZone={TZ} />);
+    const user = userEvent.setup();
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Daily target/ }), '275');
+    await act(() => db.energyGoals.put(maintain));
+    await user.click(button('Save goal'));
+    await screen.findByRole('dialog', { name: 'Changed while you were editing: the goal from 20.12.2026' });
+    await user.click(button('Save mine'));
+    await screen.findByText('Goal saved, valid from 20.12.2026.');
+    expect(await db.energyGoals.toArray()).toEqual([{ ...maintain, goalOffsetKcal: 275 }]);
+    expect(await db.syncConflicts.toArray()).toMatchObject([{ table: 'energyGoals', key: maintain.date, remote: maintain }]);
+  });
+});
+
 describe('forms that stay open', () => {
   const setup = async () => {
     const db = freshDb();
@@ -302,7 +332,7 @@ describe('forms that stay open', () => {
     });
     await retype(user, /Weight/, '81');
     await user.click(button('Save'));
-    await screen.findByText(/^Saved 2026-12-20/);
+    await screen.findByText(/^Saved 20.12.2026/);
     expect(await db.dayLogs.toArray()).toMatchObject([{ weightKg: { value: 81 }, flags: { sick: true } }]);
     // And once more: the next edit is based on what was just saved.
     await retype(user, /Weight/, '82');
@@ -321,7 +351,7 @@ describe('forms that stay open', () => {
     await user.click(await screen.findByRole('button', { name: 'Take the other one' }));
     expect((await field(/Weight/)).value).toBe('80');
     expect((await field('Sick')).checked).toBe(true);
-    expect(screen.getByRole('status').textContent).toBe('Nothing saved. The other version of 2026-12-20 stays.');
+    expect(screen.getByRole('status').textContent).toBe('Nothing saved. The other version of 20.12.2026 stays.');
   });
 
   it('deleting the day clears the form, typed text included', async () => {

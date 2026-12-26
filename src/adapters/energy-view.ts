@@ -1,7 +1,9 @@
 // Builds everything the Energy screen shows, so components only render.
 // DayLogs + food log → food-intake-v1 → legacy-ewma-v0 → targets →
 // nutrition-targets-v6, plus the weekly table and data coverage. The type of a
-// day (training or rest) comes from training-day-v1.
+// day (training or rest) comes from training-day-v1, its goal from the dated
+// goal changes (M3g plan §4.5).
+import { goalOn } from '../engines/energy/goalHistory.ts';
 import { calculateTargets, type CalFloorWarning } from '../engines/energy/legacy-ewma-v0/calculateTargets.ts';
 import { LEGACY_ALGORITHM_VERSION, LEGACY_DEFAULT_CONFIG } from '../engines/energy/legacy-ewma-v0/config.ts';
 import { estimateEnergyLegacyV0, type LegacyEnergyPoint } from '../engines/energy/legacy-ewma-v0/estimateEnergy.ts';
@@ -16,6 +18,7 @@ import {
 import { coverage, type Coverage } from '../engines/quality/coverage.ts';
 import { trainingDay } from '../engines/training/trainingDay.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
+import type { EnergyGoal } from '../storage/schema/energyGoal.ts';
 import type { FoodDay, FoodEntry } from '../storage/schema/food.ts';
 import type { EnergySettings } from '../storage/schema/settings.ts';
 import { MISSING, type Estimate, type Reading } from '../types/quality.ts';
@@ -46,6 +49,7 @@ export interface EnergyView {
   weighIns: { date: string; weightKg: number }[];
   current: Estimate<number> | null;
   latestTrendWeightKg: number | null;
+  /** The goal of the day the view is built for, and whether it is a bulk. */
   goalOffsetKcal: number;
   isBulking: boolean;
   target: KcalTarget | null;
@@ -166,11 +170,13 @@ export function energyDays(
 /**
  * `today` is the day the view is built for; its food does not count yet (Q11).
  * `currentDate` is the real local date where the user is. It differs only when
- * the food view shows a past day, whose type is known by now.
+ * the food view shows a past day, whose type is known by now. The targets use
+ * the goal of `today`: the last of `goals` by then, else the one in `settings`.
  */
 export function buildEnergyView(
   logs: readonly DayLog[],
   settings: EnergySettings,
+  goals: readonly EnergyGoal[],
   today: string,
   food: FoodLog,
   workoutDates: readonly string[],
@@ -187,15 +193,16 @@ export function buildEnergyView(
   // Every legacy log has a weigh-in, so the last one dates the trend weight.
   const lastWeighInDate = legacyLogs.at(-1)?.date ?? null;
 
-  const legacyTarget = calculateTargets(current?.value ?? null, settings.goalOffsetKcal, config.calFloor);
+  const goal = goalOn(today, goals, settings);
+  const legacyTarget = calculateTargets(current?.value ?? null, goal.goalOffsetKcal, config.calFloor);
   const kcalTarget =
     legacyTarget && current
-      ? kcalTargetEstimate(legacyTarget.targetKcal, legacyTarget.warning, current, settings.goalOffsetKcal)
+      ? kcalTargetEstimate(legacyTarget.targetKcal, legacyTarget.warning, current, goal.goalOffsetKcal)
       : null;
   const target = kcalTarget && { ...kcalTarget, kcal: withCustomNote(kcalTarget.kcal, custom) ?? kcalTarget.kcal };
   // Not looked up in `days`: a day with only a workout is not there.
   const dayType = dayTypes(logs, workoutDates, currentDate)(today);
-  const isBulking = settings.goalOffsetKcal > 0;
+  const isBulking = goal.goalOffsetKcal > 0;
   const nutrition =
     target && current && latestTrendWeightKg !== null && lastWeighInDate !== null
       ? calculateNutritionTargets(
@@ -208,7 +215,7 @@ export function buildEnergyView(
             lastWeighInDate,
             today,
           },
-          { ...NUTRITION_TARGETS_DEFAULT_CONFIG, proteinGPerKgRange: settings.proteinGPerKgRange, macros: config },
+          { ...NUTRITION_TARGETS_DEFAULT_CONFIG, proteinGPerKgRange: goal.proteinGPerKgRange, macros: config },
         )
       : null;
 
@@ -234,7 +241,7 @@ export function buildEnergyView(
     weighIns: legacyLogs.map((l) => ({ date: l.date, weightKg: l.wt })),
     current,
     latestTrendWeightKg,
-    goalOffsetKcal: settings.goalOffsetKcal,
+    goalOffsetKcal: goal.goalOffsetKcal,
     isBulking,
     target,
     nutrition,

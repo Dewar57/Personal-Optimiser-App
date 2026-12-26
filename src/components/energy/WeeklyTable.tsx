@@ -1,4 +1,5 @@
 import type { WeekSummary } from '../../engines/energy/weekly.ts';
+import { dayText } from '../dateText.ts';
 import { fmtInt, fmtSigned } from './format.ts';
 
 const RECENT_WEEKS = 8;
@@ -10,7 +11,7 @@ function WeekRow({ w }: { w: WeekSummary }) {
   return (
     <tr>
       <th scope="row" style={{ fontWeight: 'normal' }}>
-        {w.weekStart}
+        {dayText(w.weekStart)}
       </th>
       <td>{w.avgWeightKg === null ? DASH : w.avgWeightKg.toFixed(1)}</td>
       <td>{w.weightChangeKg === null ? DASH : fmtSigned(w.weightChangeKg, 2)}</td>

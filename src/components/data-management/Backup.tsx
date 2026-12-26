@@ -9,6 +9,7 @@ import { createFoodEntryRepo } from '../../storage/repos/foodEntryRepo.ts';
 import { createWorkoutRepo } from '../../storage/repos/workoutRepo.ts';
 import type { Backup as BackupData } from '../../storage/schema/backup.ts';
 import { deviceTimeZone, downloadText, writeLastBackupAt } from '../download.ts';
+import { localTime } from './localTime.ts';
 import { localDate } from '../log/parseNumber.ts';
 
 interface Props {
@@ -86,7 +87,7 @@ export function Backup({ onChanged, db = getDb(), now: clock = () => new Date(),
       {pending && (
         <div>
           <p>
-            {pending.fileName}: {pending.backup.tables.dayLogs.length} days, {pending.backup.tables.workouts.length} workouts, made {pending.backup.exportedAt}. Restoring
+            {pending.fileName}: {pending.backup.tables.dayLogs.length} days, {pending.backup.tables.workouts.length} workouts, made {localTime(Date.parse(pending.backup.exportedAt))}. Restoring
             replaces <strong>all</strong> current data
             {synced ? (
               <>

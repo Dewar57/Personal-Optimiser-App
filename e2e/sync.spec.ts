@@ -41,7 +41,7 @@ test('a day logged offline reaches a second device after sync', async ({ page, c
   await page.goto('/#/log');
   await page.getByLabel(/Weight/).fill('80.4');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText(/^Saved \d{4}-\d\d-\d\d/)).toBeVisible();
+  await expect(page.getByText(/^Saved \d\d\.\d\d\.\d{4}/)).toBeVisible();
   // The sync 5 s after the write fails offline; the change stays queued.
   await expect(page.getByText('· offline')).toBeVisible({ timeout: 15_000 });
 

@@ -8,7 +8,8 @@ import { SET_TYPES, type Effort, type SetType } from '../../types/strength.ts';
 import { ChangedDialog } from '../ChangedDialog.tsx';
 import { buildEditedWorkout, toForm, type SetForm } from './historyForm.ts';
 import { loadText } from './labels.ts';
-import { dayTimeText } from '../dateText.ts';
+import { DateField } from '../DateField.tsx';
+import { dayText, dayTimeText } from '../dateText.ts';
 
 const TYPE_TEXT: Record<SetType, string> = { working: 'Working', warmup: 'Warm-up', drop: 'Drop' };
 
@@ -106,7 +107,7 @@ export function WorkoutDetail({ db, workout, exercises }: DetailProps) {
   }
 
   return (
-    <article aria-label={`Workout ${w.date}`}>
+    <article aria-label={`Workout ${dayText(w.date)}`}>
       <h3>
         {dayTimeText(w.date, w.startTime)}
         {w.endTime && `–${w.endTime}`}
@@ -114,16 +115,9 @@ export function WorkoutDetail({ db, workout, exercises }: DetailProps) {
       {w.source === 'hevy-csv' && <p className="muted">Imported from Hevy.</p>}
       {message && <p role="status">{message}</p>}
       {editing && (
-        <label>
-          Date{' '}
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => {
-              setDate(e.target.value);
-            }}
-          />
-        </label>
+        <p>
+          Date <DateField label="Date" value={date} onChange={setDate} />
+        </p>
       )}
       {w.entries.map((entry, i) => {
         const ex = byId.get(entry.exerciseId);
@@ -290,7 +284,7 @@ export function WorkoutDetail({ db, workout, exercises }: DetailProps) {
       <p>
         <a href="#/train/history">Back to history</a>
       </p>
-      <ChangedDialog what={`the workout of ${w.date}`} question={question} />
+      <ChangedDialog what={`the workout of ${dayText(w.date)}`} question={question} />
     </article>
   );
 }

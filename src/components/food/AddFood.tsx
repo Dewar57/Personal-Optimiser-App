@@ -6,6 +6,7 @@ import { useFoods } from '../../hooks/useStore.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import type { Food, FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
 import { fmtInt } from '../energy/format.ts';
+import { dayText } from '../dateText.ts';
 import { mealForTime } from './amountModel.ts';
 import { MealChips } from './EntryFields.tsx';
 import { foodSummary, NO_MEAL, row } from './format.ts';
@@ -91,7 +92,7 @@ export function AddFood({ db, entries, settings, date, today, time, picked }: Pr
     <>
       <h3 style={{ marginBottom: '0.25rem' }}>Add food</h3>
       <p className="muted" style={{ marginTop: 0 }}>
-        {date}
+        {dayText(date)}
       </p>
       <MealChips
         settings={settings}

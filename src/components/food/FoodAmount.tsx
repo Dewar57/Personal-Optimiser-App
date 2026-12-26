@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useFood } from '../../hooks/useStore.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import type { Food, FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
+import { dayText } from '../dateText.ts';
 import { AmountPicker } from './AmountPicker.tsx';
 import {
   isFoodAmountEntry,
@@ -13,6 +14,7 @@ import {
   type FoodAmountEntry,
 } from './amountModel.ts';
 import { fmtAmount } from './format.ts';
+
 import { EditQuickAdd } from './QuickAdd.tsx';
 
 interface Shared {
@@ -61,7 +63,7 @@ export function NewFoodEntry({ db, foodId, date, timeZone, time, meal, newId, en
   const last = lastEntryOf(entries, foodId, item.base.unit);
   const notes = [
     ...(food.value.archived ? ['Not in your library now; saving brings it back.'] : []),
-    ...(last ? [`Last time: ${fmtAmount(last.amount)} ${last.unit} on ${last.date}`] : []),
+    ...(last ? [`Last time: ${fmtAmount(last.amount)} ${last.unit} on ${dayText(last.date)}`] : []),
   ];
   return (
     <AmountPicker

@@ -26,7 +26,7 @@ const BACKUP_TABLES = [
   'supplements',
   'workouts',
 ];
-/** New in backup version 5; no screen writes them yet (M3g commit 6). */
+/** New in backup version 5 (M3g commit 6). */
 const NEW_TABLES = ['bodyMeasurements', 'energyGoals', 'supplementEntries', 'supplements'];
 /** Not in the backup as tables: the workout in progress and the sync state. Of the conflicts it holds the open ones. */
 const DEVICE_TABLES = ['drafts', 'outbox', 'syncConflicts', 'syncMeta', 'syncState'];
@@ -102,7 +102,7 @@ async function writeRecords(page: Page, records: Tables) {
 const only = (tables: Tables, names: string[]): Tables => Object.fromEntries(names.map((name) => [name, tables[name] ?? []]));
 const empty = (names: string[]): Tables => only({}, names);
 
-/** One record in each table that has no screen yet. */
+/** One record in each table that came with backup version 5. */
 const NEW_RECORDS: Tables = {
   energyGoals: [maintain],
   bodyMeasurements: [tapeDay],
@@ -136,7 +136,7 @@ test('a JSON backup brings everything back into an empty browser', async ({ page
   await test.step('log a day, a workout, a food and a goal', async () => {
     await page.getByLabel(/Weight/).fill('80.4');
     await button(page, 'Save').click();
-    await expect(page.getByText(`Saved ${TODAY}.`)).toBeVisible();
+    await expect(page.getByText(`Saved 20.12.2026.`)).toBeVisible();
 
     await page.goto('/#/train/routines');
     await button(page, 'New routine').click();
@@ -169,8 +169,11 @@ test('a JSON backup brings everything back into an empty browser', async ({ page
 
     await page.goto('/#/settings');
     await page.getByLabel(/^Daily target/).selectOption('-275');
-    await button(page, 'Save settings').click();
-    await expect(page.getByText('Settings saved.')).toBeVisible();
+    await button(page, 'Save goal').click();
+    await expect(page.getByText('Goal saved, valid from 20.12.2026.')).toBeVisible();
+    // The goal is a record of its own; this one is the settings.
+    await button(page, 'Save strength settings').click();
+    await expect(page.getByText('Strength settings saved.')).toBeVisible();
   });
 
   await test.step('add what has no screen yet, and an open sync conflict', async () => {
@@ -186,7 +189,8 @@ test('a JSON backup brings everything back into an empty browser', async ({ page
       detectedAt: NOW.getTime(),
       resolvedAt: null,
     };
-    await writeRecords(page, { ...NEW_RECORDS, syncConflicts: [conflict] });
+    const noScreen = only(NEW_RECORDS, ['bodyMeasurements', 'supplements', 'supplementEntries']);
+    await writeRecords(page, { ...noScreen, syncConflicts: [conflict] });
   });
 
   const before = await readTables(page);
@@ -228,7 +232,7 @@ test('a JSON backup brings everything back into an empty browser', async ({ page
 
   await test.step('see it on the screens', async () => {
     await expect(other.getByRole('heading', { name: 'Conflicts' })).toBeVisible();
-    const versions = other.getByRole('table', { name: `Day ${TODAY}: the two versions` });
+    const versions = other.getByRole('table', { name: `Day 20.12.2026: the two versions` });
     await expect(versions.getByRole('row', { name: 'weightKg 80.4 81.7' })).toBeVisible();
     await expectOnScreens(other, { weight: '80.4', goalKcal: '-275', load: '60 kg', food: /ovesné/i });
   });

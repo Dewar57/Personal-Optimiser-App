@@ -2,6 +2,7 @@
 // Q10): the licence line, how a lookup went, and the product facts. No scores.
 import type { OffLookup } from '../../adapters/food/openFoodFacts.ts';
 import type { Food } from '../../storage/schema/food.ts';
+import { dayText } from '../dateText.ts';
 import { rejectedLabels } from './foodEditorModel.ts';
 
 const SITE = 'https://world.openfoodfacts.org';
@@ -20,7 +21,7 @@ export function OffCitation({ code, retrievedOn }: { code: string; retrievedOn: 
       <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">
         ODbL
       </a>
-      , retrieved {retrievedOn}
+      , retrieved {dayText(retrievedOn)}
     </p>
   );
 }
@@ -108,7 +109,7 @@ export function ProductFacts({ facts, code }: FactsProps) {
         <a href={code === undefined ? SITE : productUrl(code)} target="_blank" rel="noreferrer">
           Open Food Facts
         </a>{' '}
-        ({facts.retrievedOn}); check the label.
+        ({dayText(facts.retrievedOn)}); check the label.
       </p>
       <p style={{ overflowWrap: 'anywhere' }}>Ingredients: {facts.ingredientsText ?? 'not listed'}</p>
       <p>Allergens: {listed(facts.allergens)}</p>

@@ -48,12 +48,12 @@ async function setup() {
 describe('ConflictList', () => {
   it('shows both versions; keeping this device\'s one writes it back and closes the conflict', async () => {
     const { db, user } = await setup();
-    const table = screen.getByRole('table', { name: 'Day 2026-12-19: the two versions' });
+    const table = screen.getByRole('table', { name: 'Day 19.12.2026: the two versions' });
     const rows = within(table).getAllByRole('row').map((r) => r.textContent);
     expect(rows).toEqual(['FieldThis deviceOther device (in use)', 'weightKg80—', 'caffeine—[{"time":"08:30","mg":120}]']);
     await user.click(screen.getByRole('button', { name: "Keep this device's version" }));
     await waitFor(() => {
-      expect(screen.queryByText(/Day 2026-12-19/)).toBeNull();
+      expect(screen.queryByText(/Day 19.12.2026/)).toBeNull();
     });
     expect(screen.getByText(/Exercise "Svend press"/)).toBeTruthy();
     expect((await db.dayLogs.get('2026-12-19'))?.weightKg.value).toBe(80);

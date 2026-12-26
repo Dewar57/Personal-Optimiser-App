@@ -30,6 +30,7 @@ const view = (patch: Partial<FoodDayInput> = {}) =>
     workoutDates: [],
     foodSettings: DEFAULT_FOOD_SETTINGS,
     energySettings: DEFAULT_ENERGY_SETTINGS,
+    goals: [],
     ...patch,
   });
 
@@ -99,7 +100,7 @@ describe('buildFoodDayView: targets', () => {
   const today = logs.at(-1)?.date ?? '';
 
   it("are the Energy screen's for today", () => {
-    const energy = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, today, NO_FOOD, []);
+    const energy = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, [], today, NO_FOOD, []);
     expect(view({ date: today, today, logs }).targets).toEqual({
       kcal: energy.target?.kcal,
       nutrition: energy.nutrition,
@@ -124,6 +125,13 @@ describe('buildFoodDayView: targets', () => {
     expect(typeOn(date, [logs[20]?.date ?? ''])).toEqual({ value: false, quality: 'assumed', source: 'default' });
     expect(typeOn(date, [logs[40]?.date ?? ''])).toEqual(MISSING);
     expect(typeOn(today, [date])).toEqual(MISSING);
+  });
+
+  it('use the goal of the day shown, not a later one', () => {
+    const date = logs[30]?.date ?? '';
+    const goals = [{ date: today, goalOffsetKcal: 275, proteinGPerKgRange: [2, 2.4] as [number, number], schemaVersion: 1 as const }];
+    expect(view({ date, today, logs, goals }).targets).toEqual(view({ date, today, logs }).targets);
+    expect(view({ date: today, today, logs, goals }).targets?.kcal.basis).toMatch(/goal offset of \+275 kcal/);
   });
 
   it('are missing without a TDEE', () => {

@@ -7,6 +7,7 @@ import type { Effort } from '../../types/strength.ts';
 import type { DraftSet, Exercise, Routine, Workout, WorkoutDraft } from '../../storage/schema/strength.ts';
 import { navigate } from '../../app/useHashRoute.ts';
 import { useWakeLock } from '../../hooks/useWakeLock.ts';
+import { dayText } from '../dateText.ts';
 import { localTime, parseDecimal } from '../log/parseNumber.ts';
 import { fmtKg, loadText } from './labels.ts';
 import {
@@ -176,7 +177,7 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
             <p className="muted" style={{ margin: 0 }}>
               {plan && <>{plan} · </>}
               {prev
-                ? `Last (${prev.date}): ${prev.sets.map((s) => `${loadType === 'bodyweight' ? '' : `${loadText(loadType, s.loadKg)} × `}${String(s.reps)}`).join(', ')}`
+                ? `Last (${dayText(prev.date)}): ${prev.sets.map((s) => `${loadType === 'bodyweight' ? '' : `${loadText(loadType, s.loadKg)} × `}${String(s.reps)}`).join(', ')}`
                 : 'No history yet'}
             </p>
             {entry.note && <p className="muted">{entry.note}</p>}

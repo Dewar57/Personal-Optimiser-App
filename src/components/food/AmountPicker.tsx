@@ -2,6 +2,7 @@ import type { PoeDb } from '../../storage/db.ts';
 import { MAX_AMOUNT, type Food, type FoodEntry, type FoodSettings } from '../../storage/schema/food.ts';
 import { ChangedDialog } from '../ChangedDialog.tsx';
 import { fmtInt } from '../energy/format.ts';
+import { dayText } from '../dateText.ts';
 import {
   amountPreview,
   buildAmountEntry,
@@ -74,7 +75,7 @@ export function AmountPicker({ db, item, food, initial, settings, note, editHref
       <h3 style={{ marginBottom: '0.25rem', overflowWrap: 'anywhere' }}>{name}</h3>
       <p className="muted" style={{ marginTop: 0 }}>
         {food?.brand && `${food.brand} · `}
-        {date}
+        {dayText(date)}
         {editHref !== null && (
           <>
             {' · '}
@@ -174,7 +175,7 @@ export function AmountPicker({ db, item, food, initial, settings, note, editHref
 
       <TimeAndMeal settings={settings} form={form} onChange={change} />
       <FormEnd errors={null} onDelete={logged && remove} />
-      <ChangedDialog what={`${name} on ${date}`} question={question} />
+      <ChangedDialog what={`${name} on ${dayText(date)}`} question={question} />
     </form>
   );
 }

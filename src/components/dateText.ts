@@ -9,6 +9,11 @@ export function dayText(date: string): string {
   return `${date.slice(8, 10)}.${date.slice(5, 7)}.${date.slice(0, 4)}`;
 }
 
+/** Turns every ISO day inside a text around, for texts the engines write. */
+export function daysInText(text: string): string {
+  return text.replace(/\b\d{4}-\d{2}-\d{2}\b/g, dayText);
+}
+
 /** `25.12.2026 18:00`, or just the day when there is no time. */
 export function dayTimeText(date: string, time?: string | null): string {
   return time == null || time === '' ? dayText(date) : `${dayText(date)} ${time}`;

@@ -1,6 +1,7 @@
 import type { EnergyView } from '../../adapters/energy-view.ts';
 import { LEGACY_MODERATE_CONFIDENCE_MIN_RECORDS } from '../../engines/energy/legacy-ewma-v0/estimateEnergy.ts';
 import type { CoverageCounts } from '../../engines/quality/coverage.ts';
+import { dayText } from '../dateText.ts';
 
 function breakdown(c: CoverageCounts): string {
   const parts = (['measured', 'estimated', 'assumed'] as const).filter((q) => c[q] > 0).map((q) => `${c[q]} ${q}`);
@@ -24,7 +25,7 @@ export function QualityPanel({ view }: { view: EnergyView }) {
     <section aria-labelledby="quality-h">
       <h3 id="quality-h">Data quality</h3>
       <p className="muted">
-        Last {c.windowDays} days, {c.from} to {c.to}.
+        Last {c.windowDays} days, {dayText(c.from)} to {dayText(c.to)}.
       </p>
       <ul>
         <li>
