@@ -4,16 +4,17 @@ Sources for nutrition targets (`nutrition-targets-v6`, D13, D15), the energy
 engine, goal presets, the food log and planner (D24, D25), the caffeine and
 supplement rules (D16, D17, D36), body measurements, generic drinks (D33) and caffeine drinks (D36). Levels follow `README.md`. Citations were
 verified on 2026-12-16 against PubMed or Crossref, and the sources for the
-adaptive TDEE estimate (dejonge-2007 to seale-1997) on 2026-12-20, and the M3g
-sources (verweij-2013 to iba-cuba-libre) on 2026-12-22. "Read"
+adaptive TDEE estimate (dejonge-2007 to seale-1997) on 2026-12-20, the M3g
+sources (verweij-2013 to iba-cuba-libre) on 2026-12-22, and the protein update
+(tagawa-2020, nunes-2022, refalo-2025) on 2026-12-26. "Read"
 says how far each one was read; unless stated, the abstract.
 
 ## Summary: what the app does with it
 
 | App feature | Rule | Level | Main sources |
 | --- | --- | --- | --- |
-| Protein target | Range, default 1.6–2.0 g/kg (D13). About 1.6 g/kg is where extra protein stopped adding lean mass on average, but that break point is imprecise (95 % CI 1.03–2.20 g/kg, not statistically significant); the upper end allows for individual variation, and Morton et al. suggest about 2.2 g/kg for people who want to maximise gains | moderate (range); low (the 1.6 break point itself); high (protein aids training gains) | morton-2018, jager-2017 |
-| Protein in cut mode | The range may extend upward (about 2.3–3.1 g/kg of lean mass, ≈ 2.0–2.7 g/kg body weight when lean) | low | helms-2014-ijsnem, helms-2014-jissn, jager-2017 |
+| Protein target | Range, default 1.6–2.0 g/kg (D13). About 1.6 g/kg is where extra protein stopped adding lean mass on average, but that break point is imprecise (95 % CI 1.03–2.20 g/kg, not statistically significant); the upper end allows for individual variation, and Morton et al. suggest about 2.2 g/kg for people who want to maximise gains. The full-text pass of 2026-12-26 supports the lower end (in adults under 65, the clear gain was at ≥ 1.6 g/kg, nunes-2022) and found no plateau above it: gains go on, but slowly (tagawa-2020). No source sets 2.0 as a limit | moderate (range); low (the 1.6 break point itself, and the size of the gain above it); high (protein aids training gains) | morton-2018, nunes-2022, tagawa-2020, jager-2017 |
+| Protein in cut mode | The range may extend upward (about 2.3–3.1 g/kg of lean mass, ≈ 2.0–2.7 g/kg body weight when lean). Across studies of lifters in a deficit, the average change in lean mass crossed zero near 1.9 g/kg, so in a cut the upper part of the default range is the better aim; the effect is small and the crossing point imprecise | low | refalo-2025, helms-2014-ijsnem, helms-2014-jissn, jager-2017 |
 | Protein safety note | No upper-limit warning for healthy users; fixed note: with kidney disease, ask a doctor about protein targets | moderate | devries-2018, antonio-2016 |
 | Protein distribution (planner) | Spread protein over 3–5 meals by default; no per-meal cap; no timing rule around training | moderate (timing); low (per-meal amounts) | schoenfeld-2013-timing, jager-2017, areta-2013, macnaughton-2016, trommelen-2023 |
 | Meals per day | No meal-count rule; user preference | moderate | schoenfeld-2015-meals |
@@ -252,6 +253,32 @@ Plan: `docs/plans/2026-12-22-m3g.md` (§2, §4.3). App rules, not findings, leve
 - Found: Protein supplementation increased resistance-training gains in 1RM (+2.5 kg) and fat-free mass (+0.3 kg), more in trained people and less with age; beyond about 1.62 g/kg/day total protein, lean mass gains levelled off (break-point analysis). Full text: the break point's 95 % CI was 1.03–2.20 g/kg/day and the two-phase model was not statistically significant (p = 0.079; 42 study arms, intakes 0.9–2.4 g/kg); the authors suggest about 2.2 g/kg/day for people seeking the largest gains. The books' "~2.2 g/kg" is this upper confidence limit.
 - Supports: the protein default 1.6–2.0 g/kg (D13). Lead: Nippard J, Barakat C, *The Ultimate Guide to Body Recomposition*.
 - Level: high (protein aids RT gains); low (the 1.6 g/kg break point: exploratory and imprecise). Read: abstract and the break-point section of the full text.
+
+### nunes-2022
+- Nunes EA, Colenso-Semple L, McKellar SR, et al. Systematic review and meta-analysis of protein intake to support muscle mass and function in healthy adults. *J Cachexia Sarcopenia Muscle* 2022;13(2):795-810. doi:10.1002/jcsm.12922. PMID 35187864. PMC8978023.
+- Type: Meta-analysis and meta-regression of 74 RCTs in healthy, non-obese adults, trained and untrained; weight-loss diets excluded. 62 trials with resistance training measured lean mass; most lasted 8–12 weeks.
+- Found: More protein with training added a little lean mass (SMD 0.22, 95 % CI 0.14–0.30; about 0.5–0.7 kg more than control over all trials). By total intake, under 65: 0.30 (0.17–0.43) at ≥ 1.6 g/kg, 0.15 (−0.02 to 0.31) at 1.2–1.59 g/kg. As a continuous variable: 0.14 per g/kg (0.00–0.27). Leg strength rose at ≥ 1.6 g/kg (0.40, 0.23–0.57), bench press showed no dose-response. About 80 % of the trials started from at least 1.2 g/kg.
+- Limits: ≥ 1.6 is one open group, so the paper cannot say whether 2.0 beats 1.6. The two intake groups were not tested against each other. Lean mass is not only muscle. Funded by ILSI Europe; three authors work for food or ingredient companies.
+- Supports: the lower end of the protein default (1.6 g/kg). Says nothing about a cut.
+- Level: moderate (the authors' own GRADE rating for lean mass is moderate, for strength low). Read: full text, without the supplement.
+
+### tagawa-2020
+- Tagawa R, Watanabe D, Ito K, et al. Dose-response relationship between protein intake and muscle mass increase: a systematic review and meta-analysis of randomized controlled trials. *Nutr Rev* 2020;79(1):66-75. doi:10.1093/nutrit/nuaa104. PMID 33300582. PMC7727026.
+- Type: Meta-analysis of 105 RCTs, 5,402 adults, mean age 47; 53 articles with resistance training; 41 trials aimed at weight loss. Spline model of total protein against the change in lean mass of each study arm.
+- Found: Extra protein added 0.51 kg of lean mass (95 % CI 0.36–0.65; I² 72 %). Over all trials the gain per extra 0.1 g/kg fell from 0.39 kg below 1.3 g/kg to 0.12 kg above it. **With resistance training there was no such bend**: 0.06 kg (0.03–0.08) below and 0.08 kg (0.06–0.09) above 1.3 g/kg, up to 3.5 g/kg. The often quoted 1.3 g/kg is therefore not a threshold for lifters.
+- Our calculation, not the paper's: 0.08 kg per 0.1 g/kg makes about 0.3 kg of lean mass between 1.6 and 2.0 g/kg, over trials of about 20 weeks on average.
+- Limits: the curve compares arms of different trials, so it is not a randomised comparison of doses; only 4 of the 105 articles tested several doses under the same conditions. High risk of bias from missing blinding in 58 trials. Five of the authors work for Meiji, a maker of protein products.
+- Supports: no plateau at 1.6 g/kg, and only a small gain above it; a range, not one number.
+- Level: moderate (extra protein adds lean mass); low (the shape of the curve for a trained adult: indirect population, comparison across trials). Read: full text, without the supplement; the curves themselves (Figure 2) not seen.
+
+### refalo-2025
+- Refalo MC, Trexler ET, Helms ER. Effect of Dietary Protein on Fat-Free Mass in Energy Restricted, Resistance-Trained Individuals: An Updated Systematic Review With Meta-Regression. *Strength Cond J* 2025 (online January 2025). doi:10.1519/SSC.0000000000000888. Not in PubMed; open-access PDF (ahead-of-print version, journal layout) at AUT (hdl.handle.net/10292/18694).
+- Type: Bayesian meta-regression, 29 studies, 729 non-obese lifters (≥ 3 months of training, mean age about 25) who lost fat; mean 8 weeks.
+- Found: Fat-free mass held up better with more protein, in a straight line from 0.8 to 3.2 g/kg: slope 0.07 standard deviations per g/kg (95 % HDI −0.01 to 0.14, 97 % probability of being above zero); per kg of fat-free mass 0.06 (0.01–0.12, 99 %). The line crosses "no loss" at 1.9 g/kg, or 2.5 g/kg of fat-free mass. Steeper in leaner people and in men, each with wide intervals. The authors suggest at least 1.9 g/kg where keeping lean mass matters, and call the findings exploratory.
+- Our calculation: from 1.6 to 2.0 g/kg the line rises by about 0.03 standard deviations, which is very little. The size of the deficit and the training probably matter more, as the authors also say.
+- Limits: only 5 studies compared a higher with a lower intake, too few to pool, so this is a comparison across studies, with 83–85 % of the variance between studies. The interval around the line includes zero over the whole range (Figure 4), so 1.9 is not a threshold. Protein was mostly self-reported. One author extracted the data; two authors co-write a paid research review.
+- Supports: the upper part of the range, and more, in a cut.
+- Level: low (exploratory meta-regression, lowered one step because the comparison is not randomised and the crossing point is imprecise). Read: full text, without the supplement.
 
 ### jager-2017
 - Jäger R, Kerksick CM, Campbell BI, et al. International Society of Sports Nutrition Position Stand: protein and exercise. *J Int Soc Sports Nutr* 2017;14:20. doi:10.1186/s12970-017-0177-8. PMID 28642676.

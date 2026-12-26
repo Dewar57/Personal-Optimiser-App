@@ -38,8 +38,9 @@ here).
    with a "safe" target of about 2.35 g/kg (≈ 2.35–2.75 g/kg fat-free mass) and
    about 10–15 % lower for women. In a deficit it puts the point where
    fat-free mass stops being lost near 2.0 g/kg (Refalo 2025). Our default of
-   1.6–2.0 g/kg sits at the lower edge. The primaries (Tagawa 2020, Nunes 2022,
-   Refalo 2025) are not yet in `nutrition.md`.
+   1.6–2.0 g/kg sits at the lower edge. *2026-12-26:* the primaries (Tagawa 2020,
+   Nunes 2022, Refalo 2025) are read in full and in `nutrition.md`. Refalo's
+   crossing point is 1.9 g/kg, and the gain between 1.6 and 2.0 is small.
 5. **Technique pages give a clear split: what is your choice vs what to
    keep.** Bar position, stance and grip are individual. Big knee cave and
    losing spine position are treated as things to avoid. This suits short
@@ -565,7 +566,7 @@ recorded read depth.
    the open item from "no primary study" to graded, while D13 stays as it is.
 4. **e1RM**: Nuzzo 2024 is a moderate-level candidate for the reps-%1RM
    relation; `lesuer-1997` is still unread.
-5. **Protein**: neither Tagawa 2020 nor Nunes 2022 is registered, although
+5. **Protein** (*closed 2026-12-26, see `nutrition.md`*): neither Tagawa 2020 nor Nunes 2022 is registered, although
    both bear on the 1.6 g/kg break point. The cut-mode extension rests on
    small reviews; Refalo 2025 is a newer meta-regression in trained lifters.
 6. **Rest for strength**: our rest rule cites hypertrophy studies only.
