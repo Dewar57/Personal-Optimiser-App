@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { navigate, navigateReplacing, useHashSubPath } from '../../app/useHashRoute.ts';
 import { buildFoodDayView } from '../../adapters/food/day-view.ts';
-import { useDayLogs, useEnergySettings, useFoodLog, useFoodSettings } from '../../hooks/useStore.ts';
+import { useDayLogs, useEnergySettings, useFoodLog, useFoodSettings, useWorkoutDates } from '../../hooks/useStore.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { createFoodDayRepo } from '../../storage/repos/foodDayRepo.ts';
 import { seedStarterFoods } from '../../storage/seed/foods.ts';
@@ -55,15 +55,17 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
   const [recipeDrafts, setRecipeDrafts] = useState<ReadonlyMap<string, RecipeDraft>>(new Map());
   const logs = useDayLogs(db);
   const food = useFoodLog(db);
+  const workoutDates = useWorkoutDates(db);
   const foodSettings = useFoodSettings(db);
   const energySettings = useEnergySettings(db);
 
-  if ([logs, food, foodSettings, energySettings].some((r) => r.status === 'error')) {
+  if ([logs, food, workoutDates, foodSettings, energySettings].some((r) => r.status === 'error')) {
     return <p role="alert">Could not read the database.</p>;
   }
   if (
     logs.status !== 'ready' ||
     food.status !== 'ready' ||
+    workoutDates.status !== 'ready' ||
     foodSettings.status !== 'ready' ||
     energySettings.status !== 'ready'
   ) {
@@ -274,6 +276,7 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
     today,
     logs: logs.value,
     food: food.value,
+    workoutDates: workoutDates.value,
     foodSettings: foodSettings.value,
     energySettings: energySettings.value,
   });

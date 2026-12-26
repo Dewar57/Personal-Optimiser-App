@@ -116,4 +116,37 @@ describe('FoodScreen', () => {
     await user.click(screen.getByRole('button', { name: 'Previous day' }));
     expect(screen.getByText(/from what was logged up to then and your current settings/)).toBeTruthy();
   });
+
+  it('says why a day counts as training or rest: workout, not known yet, assumed', async () => {
+    const db = freshDb();
+    const scenario = loadGolden().processEWMA['deficit_half_kg_week']?.input ?? [];
+    await createDayLogRepo(db).putMany(
+      scenario.map((r) => ({
+        date: r.date,
+        timeZone: TZ,
+        weightKg: { value: r.wt, quality: 'measured', source: 'manual' },
+        intakeKcal: r.cal ? { value: r.cal, quality: 'estimated', source: 'manual' } : MISSING,
+        isTrainingDay: null,
+        schemaVersion: 1,
+      })),
+    );
+    // The workout is two days before the last day.
+    await db.workouts.add({
+      id: 'w1',
+      date: scenario.at(-3)?.date ?? '',
+      timeZone: TZ,
+      source: 'manual',
+      entries: [],
+      schemaVersion: 1,
+    });
+    const { user } = await setup([], db, new Date(`${scenario.at(-1)?.date ?? ''}T12:00:00Z`));
+    const previous = () => user.click(screen.getByRole('button', { name: 'Previous day' }));
+    expect(screen.getByText(/Not known yet if today is a training day/)).toBeTruthy();
+    await previous();
+    expect(screen.getByText(/Counted as a rest day \(assumed\)/)).toBeTruthy();
+    await previous();
+    expect(screen.queryByText(/rest day|training day/)).toBeNull();
+    await previous();
+    expect(screen.getByText(/Not known if this was a training day/)).toBeTruthy();
+  });
 });

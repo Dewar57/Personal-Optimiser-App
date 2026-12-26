@@ -6,6 +6,7 @@ import { getDb, type PoeDb } from '../../storage/db.ts';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
 import { createFoodDayRepo } from '../../storage/repos/foodDayRepo.ts';
 import { createFoodEntryRepo } from '../../storage/repos/foodEntryRepo.ts';
+import { createWorkoutRepo } from '../../storage/repos/workoutRepo.ts';
 import type { Backup as BackupData } from '../../storage/schema/backup.ts';
 import { deviceTimeZone, downloadText, writeLastBackupAt } from '../download.ts';
 import { localDate } from '../log/parseNumber.ts';
@@ -31,12 +32,13 @@ export function Backup({ onChanged, db = getDb(), now: clock = () => new Date(),
 
   async function onExportCsv() {
     const today = localDate(clock(), timeZone);
-    const [logs, entries, days] = await Promise.all([
+    const [logs, entries, days, workoutDates] = await Promise.all([
       createDayLogRepo(db).all(),
       createFoodEntryRepo(db).all(),
       createFoodDayRepo(db).all(),
+      createWorkoutRepo(db).dates(),
     ]);
-    downloadText(csvFileName(today), exportCsv(logs, { entries, days }, today), 'text/csv');
+    downloadText(csvFileName(today), exportCsv(logs, { entries, days }, workoutDates, today), 'text/csv');
     setMessage('CSV saved.');
   }
 

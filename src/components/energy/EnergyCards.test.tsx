@@ -6,7 +6,7 @@ import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { DEFAULT_ENERGY_SETTINGS } from '../../storage/schema/settings.ts';
 import { NO_FOOD } from '../../test/foodFixtures.ts';
 import { loadGolden } from '../../test/golden.ts';
-import { MISSING } from '../../types/quality.ts';
+import { MISSING, type Reading } from '../../types/quality.ts';
 import { QualityPanel } from './QualityPanel.tsx';
 import { TargetsCard } from './TargetsCard.tsx';
 import { TdeeHeadline } from './TdeeHeadline.tsx';
@@ -24,7 +24,7 @@ const logs: DayLog[] = scenario.map((r) => ({
   schemaVersion: 1,
 }));
 const today = logs.at(-1)?.date ?? '';
-const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, today, NO_FOOD);
+const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, today, NO_FOOD, []);
 
 describe('TdeeHeadline', () => {
   it('shows the estimate with confidence, evidence and basis, and says there is no range', () => {
@@ -45,7 +45,7 @@ describe('TargetsCard', () => {
     tdee: view.current,
     target: view.target,
     nutrition: view.nutrition,
-    todayIsTrainingDay: true,
+    trainingDay: { value: true, quality: 'measured', source: 'workout-log' } as Reading<boolean>,
   };
 
   it('lists every target with its evidence level and confidence', () => {
@@ -84,19 +84,24 @@ describe('TargetsCard', () => {
     expect(target('Fibre')).toMatch(/^\d+ g$/);
   });
 
-  it('words the calorie floor warning and the unset training flag', () => {
-    const floorTarget = buildEnergyView(logs, { ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -1500 }, today, NO_FOOD).target;
+  it('words the calorie floor warning and a day type that is not known', () => {
+    const floorTarget = buildEnergyView(logs, { ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -1500 }, today, NO_FOOD, []).target;
     render(
       <TargetsCard
         {...props}
         target={floorTarget}
-        todayIsTrainingDay={null}
+        trainingDay={MISSING}
       />,
     );
     expect(screen.getByText(/Raised to the 1,500 kcal app floor \(convention\)/)).toBeTruthy();
     expect(screen.getByText(/confidence moderate · evidence unknown/)).toBeTruthy();
     expect(screen.getByText(/the floor is an app convention/)).toBeTruthy();
-    expect(screen.getByText(/rest-day fat value is used/)).toBeTruthy();
+    expect(screen.getByText(/Not known yet if today is a training day: .*rest-day fat value is used/)).toBeTruthy();
+  });
+
+  it('says when the day counts as rest only by assumption', () => {
+    render(<TargetsCard {...props} trainingDay={{ value: false, quality: 'assumed', source: 'default' }} />);
+    expect(screen.getByRole('note').textContent).toMatch(/Counted as a rest day \(assumed\)/);
   });
 
   it('waits for a TDEE', () => {
@@ -123,6 +128,11 @@ describe('WeeklyTable', () => {
     );
   });
 
+  it('says that unmarked past days count as assumed rest days', () => {
+    render(<WeeklyTable weeks={view.weeks} />);
+    expect(screen.getByText(/without a workout or a mark counts as a rest day \(assumed\)/)).toBeTruthy();
+  });
+
   it('folds weeks past the eighth into a collapsed section', () => {
     const base = view.weeks[0];
     if (!base) throw new Error('scenario has no weeks');
@@ -147,6 +157,7 @@ describe('QualityPanel', () => {
       { ...DEFAULT_ENERGY_SETTINGS, legacyConfig: { calFloor: 1600 } },
       '2099-01-01',
       NO_FOOD,
+      [],
     );
     render(<QualityPanel view={custom} />);
     expect(screen.getByText('Custom energy settings')).toBeTruthy();
@@ -155,7 +166,7 @@ describe('QualityPanel', () => {
   });
 
   it('says why confidence is low', () => {
-    const early = buildEnergyView(logs.slice(0, 10), DEFAULT_ENERGY_SETTINGS, logs[9]?.date ?? '', NO_FOOD);
+    const early = buildEnergyView(logs.slice(0, 10), DEFAULT_ENERGY_SETTINGS, logs[9]?.date ?? '', NO_FOOD, []);
     render(<QualityPanel view={early} />);
     expect(screen.getByText(/low: 10 records, under the 28 needed for moderate/)).toBeTruthy();
   });

@@ -1,6 +1,7 @@
 import type { FoodDayView } from '../../adapters/food/day-view.ts';
 import type { NutrientTotal } from '../../engines/nutrition/foodMath.ts';
 import { isPresent, type Estimate } from '../../types/quality.ts';
+import { dayTypeNote } from '../energy/dayTypeNote.ts';
 import { fmtInt, fmtTarget, showsRange } from '../energy/format.ts';
 import { RANGE_KIND_TEXT } from '../rangeKind.ts';
 
@@ -32,6 +33,7 @@ export function FoodTotals({ view }: { view: FoodDayView }) {
   const { totals, targets, isToday, date } = view;
   const { kcal, proteinG, fatG, carbsG, fibreG } = totals.totals;
   const nutrition = targets?.nutrition;
+  const typeNote = targets && dayTypeNote(targets.trainingDay, isToday);
   const rows = [
     { label: 'Energy', unit: 'kcal', total: kcal, target: targets?.kcal },
     { label: 'Protein', unit: 'g', total: proteinG, target: nutrition?.proteinG },
@@ -86,9 +88,7 @@ export function FoodTotals({ view }: { view: FoodDayView }) {
           ) : (
             `Targets are for ${date}, from what was logged up to then and your current settings.`
           ))}
-        {targets !== null &&
-          targets.isTrainingDay === null &&
-          ' The day is not marked as a training or rest day, so the rest-day fat value is used.'}
+        {typeNote !== null && ` ${typeNote}`}
       </p>
     </section>
   );

@@ -2,7 +2,8 @@
 // The intake is the one the screens use (`food-intake-v1`), so a day logged in
 // the Food tab has its calories, and a day that is not over or is marked
 // incomplete has an empty cell, never a partial total. An empty cell means not
-// known; a logged 0 kcal is written as 0.
+// known; a logged 0 kcal is written as 0. The training day is the one the
+// screens use too (`training-day-v1`), so "No" can be an assumed rest day.
 import type { DayLog } from '../storage/schema/dayLog.ts';
 import { energyDays, type FoodLog } from './energy-view.ts';
 
@@ -13,10 +14,16 @@ const num = (value: number | null | undefined): string => (value === null || val
 const kcal = (value: number | null): string => (value === null ? '' : String(Math.round(value)));
 
 /** `today` is the current local date where the user is, as for the energy view. */
-export function exportCsv(logs: readonly DayLog[], food: FoodLog, today: string): string {
+export function exportCsv(
+  logs: readonly DayLog[],
+  food: FoodLog,
+  workoutDates: readonly string[],
+  today: string,
+): string {
   const lines: string[] = [COLUMNS.join(',')];
-  for (const day of energyDays(logs, food, today)) {
-    const training = day.isTrainingDay === null ? '' : day.isTrainingDay ? 'Yes' : 'No';
+  for (const day of energyDays(logs, food, workoutDates, today)) {
+    const { value: trained } = day.trainingDay;
+    const training = trained === null ? '' : trained ? 'Yes' : 'No';
     lines.push(
       [day.date, num(day.weightKg.value), kcal(day.intakeKcal.value), num(day.waistCm?.value), training].join(','),
     );

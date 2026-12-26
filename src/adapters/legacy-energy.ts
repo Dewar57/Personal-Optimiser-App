@@ -3,13 +3,14 @@
 import type { LegacyLog } from '../engines/energy/legacy-ewma-v0/types.ts';
 import type { Reading } from '../types/quality.ts';
 
-/** What the energy view reads of a day: a stored DayLog, or one whose intake comes from the food log. */
+/** What the energy view reads of a day: its stored values, with the intake and the day type chosen by their rules. */
 export interface EnergyDay {
   date: string;
   weightKg: Reading<number>;
   waistCm?: Reading<number> | undefined;
   intakeKcal: Reading<number>;
-  isTrainingDay: boolean | null;
+  /** By `training-day-v1`. legacy-ewma-v0 does not use it. */
+  trainingDay: Reading<boolean>;
 }
 
 export interface LegacyInput {
@@ -35,7 +36,7 @@ export function toLegacyLogs(days: readonly EnergyDay[]): LegacyInput {
       wt: day.weightKg.value,
       cal: day.intakeKcal.value,
       waist: day.waistCm?.value ?? null,
-      training: day.isTrainingDay ?? false,
+      training: day.trainingDay.value ?? false,
     });
   }
   return { logs, skippedDates };

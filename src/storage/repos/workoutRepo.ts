@@ -8,6 +8,8 @@ export interface WorkoutRepo {
   all(): Promise<Workout[]>;
   /** Workouts with from ≤ date ≤ to, ascending. */
   range(from: string, to: string): Promise<Workout[]>;
+  /** The days with a workout, each once, ascending. Reads only the index. */
+  dates(): Promise<string[]>;
   /** Validates, checks every exercise exists, inserts or replaces. */
   put(workout: Workout): Promise<void>;
   delete(id: string): Promise<void>;
@@ -21,6 +23,7 @@ export function createWorkoutRepo(db: PoeDb): WorkoutRepo {
     get: (id) => db.workouts.get(id),
     all: async () => (await db.workouts.toArray()).sort(byDateThenStart),
     range: async (from, to) => (await db.workouts.where('date').between(from, to, true, true).toArray()).sort(byDateThenStart),
+    dates: async () => (await db.workouts.orderBy('date').uniqueKeys()).map(String),
     put: async (workout) => {
       const valid = parseOrThrow(WorkoutSchema, workout, `Workout ${workout.date}`);
       await db.transaction('rw', db.exercises, db.workouts, async () => {

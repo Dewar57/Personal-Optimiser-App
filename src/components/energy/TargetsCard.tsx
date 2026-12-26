@@ -1,14 +1,15 @@
 import type { KcalTarget } from '../../adapters/energy-view.ts';
 import type { NutritionTargets } from '../../engines/nutrition/targets-v6.ts';
-import type { Estimate } from '../../types/quality.ts';
+import type { Estimate, Reading } from '../../types/quality.ts';
 import { RANGE_KIND_TEXT } from '../rangeKind.ts';
+import { dayTypeNote } from './dayTypeNote.ts';
 import { fmtInt, fmtTarget, showsRange } from './format.ts';
 
 interface Props {
   tdee: Estimate<number> | null;
   target: KcalTarget | null;
   nutrition: NutritionTargets | null;
-  todayIsTrainingDay: boolean | null;
+  trainingDay: Reading<boolean>;
 }
 
 function Row({ label, unit, digits = 0, e }: { label: string; unit: string; digits?: number; e: Estimate<number> }) {
@@ -34,7 +35,8 @@ function Row({ label, unit, digits = 0, e }: { label: string; unit: string; digi
   );
 }
 
-export function TargetsCard({ tdee, target, nutrition, todayIsTrainingDay }: Props) {
+export function TargetsCard({ tdee, target, nutrition, trainingDay }: Props) {
+  const typeNote = dayTypeNote(trainingDay, true);
   if (!tdee || !target) {
     return (
       <section aria-labelledby="targets-h">
@@ -61,9 +63,9 @@ export function TargetsCard({ tdee, target, nutrition, todayIsTrainingDay }: Pro
           Raised to the {fmtInt(target.warning.floorKcal)} kcal app floor (convention): TDEE plus your goal offset falls below it.
         </p>
       )}
-      {todayIsTrainingDay === null && (
+      {typeNote !== null && (
         <p role="note" className="muted">
-          Today is not marked as a training or rest day yet, so the rest-day fat value is used.
+          {typeNote}
         </p>
       )}
       {nutrition && (
