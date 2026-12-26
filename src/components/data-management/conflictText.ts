@@ -1,6 +1,7 @@
 // Plain-words view of a sync conflict: which record, why, and the fields in
 // which the two versions differ.
 import type { SyncConflict } from '../../storage/schema/sync.ts';
+import { dayText } from '../dateText.ts';
 
 const MAX_VALUE_LENGTH = 120;
 
@@ -16,7 +17,7 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 function formatValue(value: unknown): string {
   if (value === undefined || value === null) return '—';
   if (isObject(value) && 'source' in value && 'value' in value) return formatValue(value['value']);
-  if (typeof value === 'string') return value;
+  if (typeof value === 'string') return dayText(value);
   if (typeof value === 'number' || typeof value === 'boolean') return String(value);
   const text = JSON.stringify(value);
   return text.length > MAX_VALUE_LENGTH ? `${text.slice(0, MAX_VALUE_LENGTH - 1)}…` : text;
@@ -44,16 +45,16 @@ function nameOf(c: SyncConflict): string {
 
 function dateOf(c: SyncConflict): string {
   for (const v of [c.remote, c.local]) {
-    if (isObject(v) && typeof v['date'] === 'string') return v['date'];
+    if (isObject(v) && typeof v['date'] === 'string') return dayText(v['date']);
   }
-  return c.key;
+  return dayText(c.key);
 }
 
-/** What the conflict is about, e.g. `Day 2026-12-19`. */
+/** What the conflict is about, e.g. `Day 19.12.2026`. */
 export function conflictTitle(c: SyncConflict): string {
   switch (c.table) {
     case 'dayLogs':
-      return `Day ${c.key}`;
+      return `Day ${dayText(c.key)}`;
     case 'exercises':
       return `Exercise "${nameOf(c)}"`;
     case 'routines':
@@ -65,11 +66,11 @@ export function conflictTitle(c: SyncConflict): string {
     case 'foodEntries':
       return `Food entry "${nameOf(c)}" on ${dateOf(c)}`;
     case 'foodDays':
-      return `Food log status of ${c.key}`;
+      return `Food log status of ${dayText(c.key)}`;
     case 'energyGoals':
-      return `Goal from ${c.key}`;
+      return `Goal from ${dayText(c.key)}`;
     case 'bodyMeasurements':
-      return `Measurements of ${c.key}`;
+      return `Measurements of ${dayText(c.key)}`;
     case 'supplements':
       return `Supplement "${nameOf(c)}"`;
     case 'supplementEntries':

@@ -332,7 +332,7 @@ describe('forms that stay open', () => {
     });
     await retype(user, /Weight/, '81');
     await user.click(button('Save'));
-    await screen.findByText(/^Saved 2026-12-20/);
+    await screen.findByText(/^Saved 20.12.2026/);
     expect(await db.dayLogs.toArray()).toMatchObject([{ weightKg: { value: 81 }, flags: { sick: true } }]);
     // And once more: the next edit is based on what was just saved.
     await retype(user, /Weight/, '82');
@@ -351,7 +351,7 @@ describe('forms that stay open', () => {
     await user.click(await screen.findByRole('button', { name: 'Take the other one' }));
     expect((await field(/Weight/)).value).toBe('80');
     expect((await field('Sick')).checked).toBe(true);
-    expect(screen.getByRole('status').textContent).toBe('Nothing saved. The other version of 2026-12-20 stays.');
+    expect(screen.getByRole('status').textContent).toBe('Nothing saved. The other version of 20.12.2026 stays.');
   });
 
   it('deleting the day clears the form, typed text included', async () => {

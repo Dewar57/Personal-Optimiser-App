@@ -7,6 +7,7 @@ import { DEFAULT_ENERGY_SETTINGS } from '../../storage/schema/settings.ts';
 import { NO_FOOD } from '../../test/foodFixtures.ts';
 import { loadGolden } from '../../test/golden.ts';
 import { MISSING, type Reading } from '../../types/quality.ts';
+import { dayText } from '../dateText.ts';
 import { QualityPanel } from './QualityPanel.tsx';
 import { TargetsCard } from './TargetsCard.tsx';
 import { TdeeHeadline } from './TdeeHeadline.tsx';
@@ -117,7 +118,7 @@ describe('WeeklyTable', () => {
     const newest = view.weeks.at(-1);
     expect(newest).toBeDefined();
     if (!newest) return;
-    expect(within(rows[0] as HTMLElement).getByRole('rowheader').textContent).toBe(newest.weekStart);
+    expect(within(rows[0] as HTMLElement).getByRole('rowheader').textContent).toBe(dayText(newest.weekStart));
     expect(screen.getAllByRole('columnheader', { name: 'TDEE evidence' }).length).toBeGreaterThan(0);
     if (newest.avgTdee) {
       const cells = within(rows[0] as HTMLElement).getAllByRole('cell').map((c) => c.textContent);

@@ -35,17 +35,17 @@ describe('conflictDiff', () => {
 
 describe('conflictTitle and explanation', () => {
   it('names the record in plain words', () => {
-    expect(conflictTitle(conflict({}))).toBe('Day 2026-12-19');
+    expect(conflictTitle(conflict({}))).toBe('Day 19.12.2026');
     expect(conflictTitle(conflict({ table: 'exercises', key: 'e1', remote: { name: 'Fly' } }))).toBe('Exercise "Fly"');
-    expect(conflictTitle(conflict({ table: 'workouts', key: 'w1', local: { date: '2026-12-18' } }))).toBe('Workout on 2026-12-18');
+    expect(conflictTitle(conflict({ table: 'workouts', key: 'w1', local: { date: '2026-12-18' } }))).toBe('Workout on 18.12.2026');
     expect(conflictTitle(conflict({ table: 'settings', key: 'energy' }))).toBe('Energy settings');
     expect(conflictTitle(conflict({ table: 'foods', key: 'f1', local: { name: 'Mléko' } }))).toBe('Food "Mléko"');
-    expect(conflictTitle(conflict({ table: 'foodEntries', key: 'x', remote: { name: 'Mléko', date: '2026-12-20' } }))).toBe('Food entry "Mléko" on 2026-12-20');
-    expect(conflictTitle(conflict({ table: 'foodDays' }))).toBe('Food log status of 2026-12-19');
-    expect(conflictTitle(conflict({ table: 'energyGoals' }))).toBe('Goal from 2026-12-19');
-    expect(conflictTitle(conflict({ table: 'bodyMeasurements' }))).toBe('Measurements of 2026-12-19');
+    expect(conflictTitle(conflict({ table: 'foodEntries', key: 'x', remote: { name: 'Mléko', date: '2026-12-20' } }))).toBe('Food entry "Mléko" on 20.12.2026');
+    expect(conflictTitle(conflict({ table: 'foodDays' }))).toBe('Food log status of 19.12.2026');
+    expect(conflictTitle(conflict({ table: 'energyGoals' }))).toBe('Goal from 19.12.2026');
+    expect(conflictTitle(conflict({ table: 'bodyMeasurements' }))).toBe('Measurements of 19.12.2026');
     expect(conflictTitle(conflict({ table: 'supplements', key: 's1', local: { name: 'Kreatin' } }))).toBe('Supplement "Kreatin"');
-    expect(conflictTitle(conflict({ table: 'supplementEntries', key: 'x', remote: { name: 'Kreatin', date: '2026-12-20' } }))).toBe('Supplement entry "Kreatin" on 2026-12-20');
+    expect(conflictTitle(conflict({ table: 'supplementEntries', key: 'x', remote: { name: 'Kreatin', date: '2026-12-20' } }))).toBe('Supplement entry "Kreatin" on 20.12.2026');
     expect(conflictExplanation(conflict({ table: 'supplements', reason: 'referencedDelete' }))).toMatch(/log entries here use it/);
     expect(conflictExplanation(conflict({ table: 'foods', reason: 'referencedDelete' }))).toMatch(/log entries or recipes here use it/);
     expect(conflictExplanation(conflict({ table: 'exercises', reason: 'referencedDelete' }))).toMatch(/workouts or routines here use it/);

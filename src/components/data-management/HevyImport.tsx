@@ -9,6 +9,7 @@ import type { Exercise } from '../../storage/schema/strength.ts';
 import { seedExercisesIfEmpty } from '../../storage/seed/exercises.ts';
 import { LOAD_TYPES, type LoadType } from '../../types/strength.ts';
 import { deviceTimeZone } from '../download.ts';
+import { dayText } from '../dateText.ts';
 import { LOAD_TYPE_LABELS } from '../train/labels.ts';
 
 interface Loaded {
@@ -112,7 +113,7 @@ export function HevyImport({ db = getDb(), timeZone = deviceTimeZone(), newId = 
           <h3>Preview: {loaded.fileName}</h3>
           <p>
             {plan.workouts.length} new workouts, {plan.importedSets} sets
-            {dates.length > 0 && ` (${dates[0] ?? ''} to ${dates.at(-1) ?? ''})`}
+            {dates.length > 0 && ` (${dayText(dates[0] ?? '')} to ${dayText(dates.at(-1) ?? '')})`}
             {plan.alreadyImported > 0 && `; ${String(plan.alreadyImported)} already imported, kept as they are`}.
           </p>
           <p className="muted">

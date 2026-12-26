@@ -26,7 +26,7 @@ describe('LogScreen', () => {
     await user.type(screen.getByLabelText(/Weight/), '80,4');
     await user.click(screen.getByRole('button', { name: 'Training' }));
     await user.click(screen.getByRole('button', { name: 'Save' }));
-    await screen.findByText(/Saved 2026-12-13/);
+    await screen.findByText(/Saved 13.12.2026/);
     expect(await repo.get('2026-12-13')).toEqual({
       date: '2026-12-13',
       timeZone: TZ,
@@ -51,7 +51,7 @@ describe('LogScreen', () => {
     await repo.put(weekEarlier);
     render(<LogScreen db={db} now={NOW} timeZone={TZ} />);
     await userEvent.type(await screen.findByLabelText(/Weight/), '80.2{Enter}');
-    await screen.findByText(/Saved 2026-12-13/);
+    await screen.findByText(/Saved 13.12.2026/);
     expect((await repo.get('2026-12-13'))?.isTrainingDay).toBeNull();
   });
 
@@ -91,7 +91,7 @@ describe('LogScreen', () => {
     await user.clear(weight);
     await user.type(weight, '80.3');
     await user.click(screen.getByRole('button', { name: 'Save' }));
-    await screen.findByText(/Saved 2026-12-12/);
+    await screen.findByText(/Saved 12.12.2026/);
     expect(await repo.get('2026-12-12')).toEqual({
       ...stored,
       weightKg: { value: 80.3, quality: 'measured', source: 'manual' },
@@ -121,7 +121,7 @@ describe('LogScreen fields (D33)', () => {
     await user.type(screen.getByLabelText(/Weight/), '80');
     await user.click(screen.getByLabelText('Travel'));
     await user.click(screen.getByRole('button', { name: 'Save' }));
-    await screen.findByText(/Saved 2026-12-13/);
+    await screen.findByText(/Saved 13.12.2026/);
     expect((await repo.get('2026-12-13'))?.flags).toEqual({ travel: true });
   });
 });

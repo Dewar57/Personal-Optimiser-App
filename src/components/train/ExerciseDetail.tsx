@@ -4,7 +4,7 @@ import type { Exercise, Workout } from '../../storage/schema/strength.ts';
 import { RANGE_KIND_TEXT } from '../rangeKind.ts';
 import { e1rmRows } from './exerciseData.ts';
 import { LOAD_TYPE_LABELS, loadText, MUSCLE_LABELS } from './labels.ts';
-import { dayText } from '../dateText.ts';
+import { daysInText, dayText } from '../dateText.ts';
 
 const E1rmChart = lazy(() => import('./E1rmChart.tsx'));
 
@@ -46,7 +46,7 @@ export function ExerciseDetail({ exercise, workouts, today }: Props) {
           <p>
             <strong>{STATUS_TEXT[flag.status]}</strong>{' '}
             <span className="muted">
-              ({flag.basis} Evidence: {flag.evidence}; {flag.algorithmVersion}.)
+              ({daysInText(flag.basis)} Evidence: {flag.evidence}; {flag.algorithmVersion}.)
             </span>
           </p>
           {best && (

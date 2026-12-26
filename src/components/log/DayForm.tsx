@@ -4,6 +4,7 @@ import { useLiveForm } from '../../hooks/useLiveForm.ts';
 import type { EditBase } from '../../storage/changedMeanwhile.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { ChangedDialog } from '../ChangedDialog.tsx';
+import { dayText } from '../dateText.ts';
 import { FlagsSection } from './FlagsSection.tsx';
 import { buildDayLog, type CoreForm, type FieldErrors } from './formModel.ts';
 
@@ -36,11 +37,11 @@ export function DayForm({ date, fill, stored, timeZone, onSave, onDelete, onMess
     write: ({ log }, edit) => onSave(log, edit),
     onSaved: ({ log, warnings }) => {
       saved(log, form);
-      onMessage([`Saved ${log.date}.`, ...warnings].join(' '));
+      onMessage([`Saved ${dayText(log.date)}.`, ...warnings].join(' '));
     },
     onTakeOther: (other) => {
       reset(other);
-      onMessage(`Nothing saved. The other version of ${date} stays.`);
+      onMessage(`Nothing saved. The other version of ${dayText(date)} stays.`);
     },
     onError: (error) => {
       setErrors({ form: String(error) });
@@ -60,10 +61,10 @@ export function DayForm({ date, fill, stored, timeZone, onSave, onDelete, onMess
   }
 
   async function remove() {
-    if (!window.confirm(`Delete everything logged for ${date}?`)) return;
+    if (!window.confirm(`Delete everything logged for ${dayText(date)}?`)) return;
     await onDelete();
     reset(null);
-    onMessage(`Deleted ${date}.`);
+    onMessage(`Deleted ${dayText(date)}.`);
   }
 
   const error = (field: string) =>
@@ -146,7 +147,7 @@ export function DayForm({ date, fill, stored, timeZone, onSave, onDelete, onMess
           </button>
         )}
       </p>
-      <ChangedDialog what={`the day ${date}`} question={question} />
+      <ChangedDialog what={`the day ${dayText(date)}`} question={question} />
     </form>
   );
 }

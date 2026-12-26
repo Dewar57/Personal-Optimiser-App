@@ -3,8 +3,8 @@ import { dayText } from './dateText.ts';
 interface Props {
   /** ISO day. */
   value: string;
-  /** The latest day that can be picked. */
-  max: string;
+  /** The latest day that can be picked; without it any day. */
+  max?: string;
   onChange: (date: string) => void;
   /** Name of the field; a `<label>` around it would also read out the day. */
   label: string;

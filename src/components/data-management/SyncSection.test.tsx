@@ -64,7 +64,7 @@ describe('SyncSection', () => {
     expect(screen.getByText('Signed in as kuba@example.com to https://pi.example.ts.net.')).toBeTruthy();
     expect(screen.getByText('Changes waiting to be sent: 0')).toBeTruthy();
     expect(screen.getByText('Conflicts to look at: 0')).toBeTruthy();
-    expect(await screen.findByText(/Last sync: \d{4}-\d\d-\d\d \d\d:\d\d/)).toBeTruthy();
+    expect(await screen.findByText(/Last sync: \d\d\.\d\d\.\d{4} \d\d:\d\d/)).toBeTruthy();
     expect(await screen.findByText('· synced')).toBeTruthy();
     expect(pb.log).toContain('POST /api/batch');
     // The password is not kept anywhere.

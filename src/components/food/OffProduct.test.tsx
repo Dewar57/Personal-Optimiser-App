@@ -28,7 +28,7 @@ describe('a product from Open Food Facts in the food editor', () => {
     const { db, user, onDone } = setup(parsed(offProduct()));
     expect(field('Name').value).toBe('Testovací sušenky');
     expect(field('Energy').value).toBe('452');
-    expect(screen.getByText(/^©/).textContent).toBe('© Open Food Facts contributors, ODbL, retrieved 2026-12-22');
+    expect(screen.getByText(/^©/).textContent).toBe('© Open Food Facts contributors, ODbL, retrieved 22.12.2026');
     expect(screen.getByText('Ingredients: Pšeničná mouka, máslo (mléko), cukr')).toBeTruthy();
     expect(screen.getByText('obiloviny obsahující lepek, mléko')).toBeTruthy();
     expect(screen.getByText('skořápkové plody, Fantasienuss')).toBeTruthy();

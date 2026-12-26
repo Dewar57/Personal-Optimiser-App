@@ -17,7 +17,7 @@ backup version 5), still without a screen.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
-1. If Data shows a version from before 2026-12-26: first a JSON backup (Data).
+1. If Data shows a version from before 26.12.2026: first a JSON backup (Data).
 2. Open the app with internet, close it, and open it again. *Settings* must now show *Valid from*.
 3. Data → *Sync now*, with Tailscale on.
 

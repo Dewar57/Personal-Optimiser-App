@@ -1,5 +1,6 @@
 // Shapes EnergyView data for the charts: one row per calendar day, so days
 // without data are gaps, never interpolated. Presentation only.
+import { dayText } from '../dateText.ts';
 import { fmtSigned } from './format.ts';
 import type { EnergyView } from '../../adapters/energy-view.ts';
 import type { EvidenceLevel } from '../../types/quality.ts';
@@ -75,9 +76,9 @@ export function weightSummary(rows: readonly WeightRow[]): string {
   if (!last || last.trendKg === null) return 'No weigh-ins in this range.';
   const weekAgo = withTrend.filter((r) => r.date <= shift(last.date, -7)).at(-1);
   const change =
-    weekAgo?.trendKg != null ? `, ${fmtSigned(last.trendKg - weekAgo.trendKg, 2)} kg vs. ${weekAgo.date}` : '';
+    weekAgo?.trendKg != null ? `, ${fmtSigned(last.trendKg - weekAgo.trendKg, 2)} kg vs. ${dayText(weekAgo.date)}` : '';
   const weighIns = rows.filter((r) => r.rawKg !== null).length;
-  return `Trend ${last.trendKg.toFixed(1)} kg on ${last.date}${change}. ${weighIns} of ${rows.length} days weighed.`;
+  return `Trend ${last.trendKg.toFixed(1)} kg on ${dayText(last.date)}${change}. ${weighIns} of ${rows.length} days weighed.`;
 }
 
 /** One-sentence text alternative for the intake chart. */
