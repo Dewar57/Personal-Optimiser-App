@@ -1,0 +1,178 @@
+# Decisions
+
+Part of the [roadmap](../roadmap.md). Paths such as `research/…` are relative to `docs/`.
+
+Everything decided, and the full text of every numbered question with its history. The questions that are **still open** stand
+in short form in the [roadmap](../roadmap.md). When Kuba answers one: write the answer here at its number and delete its row
+there. Big decisions also get a D-number in `spec.md`.
+
+## Decided by topic
+
+| Topic | Decision | Recorded in |
+| --- | --- | --- |
+| Timed holds | Yes, in M3e | spec D29 |
+| Body weight as load for pull-ups and dips | Yes, from the trend weight | spec D29 |
+| Plate calculator, warm-up generator | Yes | spec D29 |
+| Body map | Yes, shaded by hard sets, no recovery colours | spec D29 |
+| Climbing | Yes: sessions, logbook and progress views; TopLogger stays separate | spec D30 |
+| Barcode scanning | Yes, in M3d; library settled in the M3d plan | spec D31 |
+| Recovery view | Yes (already 1.1 item 2), as separate baseline-relative lines | spec §3 1.1 list |
+| App identities | Perform = running app with music tempo matched to BPM (discontinued); Balance = meditation app; BodyState, Livity, Motra, LifeApp, Boulderama per Kuba's links | `research/apps/*` |
+| Study list | Cut to the relevant studies; the rest listed with the reason in `research/literature/excluded-studies.md` | `research/literature/` |
+| Sync (2026-12-19) | Own PocketBase server on the Pi over Tailscale; M3s before M3d | spec D28, `plans/2026-12-19-m3s-sync.md` |
+| Food log (2026-12-19) | Times and meals; complete unless marked; Czech names with optional English; snapshots; USDA starter set, NutriDatabáze local import, Open Food Facts barcode lookup with product facts; `zxing-wasm` approved | spec D32, `plans/2026-12-18-m3d.md` §11 |
+| Logger, from Ben Galper's programs (2026-12-19) | Multi-week programs in M3e; forearms split into flexors and extensors | spec D29 (amended) |
+| Kalorické Tabulky import dropped (2026-12-25) | No import is built (M3d Q9 closed): Kuba does not use the app, prefers MacroFactor, and will use neither once this app is finished. Its one-day `.xls` export format is recorded as reference only | `research/apps/nutrition-and-recipes.md` |
+| Caffeine sources and supplement ingredients (2026-12-25) | Generic caffeine drinks from the EFSA servings; yerba mate per gram of dry leaf, a filling spread over the session; supplement ingredient doses (L-theanine) shown beside the caffeine curve and never inside it | spec D36, `evidence/nutrition.md`, `evidence/circadian.md` |
+| Log refit (2026-12-21) | Log keeps self-measured values; training day derived from Train with an override; sleep and weight via a Shortcuts inbox (spike); caffeine and alcohol from foods; drinks, not units; measurement sites; supplement log; Trenda import removed; new milestone M3g | spec D33, `plans/2026-12-21-owner-feedback.md` |
+| History import and training areas (2026-12-21) | AutoSleep CSV and Apple Health history before M4 (M3h); AutoSleep values kept as listed; climbing logbook everywhere; running milestone M3r after M3f | spec D34, `research/apps/autosleep.md` |
+| Recipe import strategy (2026-12-19) | Paste first, then links fetched by the Pi; Cook4Me only as manual-mode steps | `research/recipe-import.md` |
+| Gap review (2026-12-21) | Web Push as M3p (failures and measurement reminders first, each use off by default); gap items §1–§14 adopted; local model spike after M3d; native app deferred | spec D35, `plans/2026-12-21-gap-ideas.md` |
+| Screens digest (2026-12-23) | AutoSleep's bedtime and wake are `estimated`; M3e covers every workout type of Kuba's old programs (`e-1` to `e-8`); the date on the TDEE headline waits for M6; food: several foods at once, totals for sugars, saturated fat and salt, then more nutrients, portions next to weighing, optional "nothing eaten" mark; body goals with a history; no progress photos; no sandstone grades; no morning Breathe session | spec D29 (amended), `research/screens/README.md` |
+
+| The look of the app (2026-12-26) | Settled: five tabs (Today, Food, Train, Sleep, Body), cards, themes with a red one for the night, Edit cards. The main idea stays, details may change during building | spec D37, `plans/2026-12-25-ui-design.md` |
+| Day marks and icon (2026-12-26) | The small pyramid, not coloured dots: **sleep at the base, then food, training, body on top**, Kuba's order. Icon on black in the lighter colours with a white top | `plans/2026-12-25-ui-design.md` §3, §11 |
+| Czech (2026-12-26) | Dropped; the app stays in English. Food names stay Czech with an optional English one (D32) | spec D37 |
+| Build order (2026-12-26) | M3g commits 3, 4, 5a, 6, 6a, then design step 1, then the other M3g screens in the new look | `plans/2026-12-22-m3g.md` §10 |
+| Roadmap (2026-12-26) | Split into a short page and one file per milestone, in four phases | `roadmap.md` |
+
+## Numbered questions
+
+Grouped by when they are needed. The M3d questions were answered on
+2026-12-19 (plan §11); the list was renumbered then.
+
+**Before M3e and M3f**
+
+1. *Decided 2026-12-25:* M3e part 1, M3f part 1 (logbook), M3e part 2, M3f part 2 (`research/repos/climbing-sessions.md`).
+2. Gym bar and plate set for the plate calculator; a warm-up scheme preference?
+3. Which calisthenics skills are you training (for progression chains, 1.1)?
+4. Climbing: which grade scales do your gyms and crags use (Font, V, French, UIAA, colour circuits)? *Answered 2026-12-21 (D34): rope too (top rope), outdoor as well, logbook in every venue.* *Partly answered 2026-12-23:* the gyms differ, some use colours and some grades; no Saxon scale. *2026-12-24:* start with Font, V, UIAA, French and own scales (`research/repos/climbing-grades.md`). Still open: which gym uses which, the order of its colours, and whether it publishes a range for them.
+5. TopLogger has no export: bring your history in through a Strava export or a GDPR request to TopLogger, or start fresh? *2026-12-25:* Kuba also climbs on LED boards and spray walls, and brings nothing in from a board app. Open: TopLogger, which boards, and whether their grades are Font or V.
+6. *Decided 2026-12-19:* split `forearms` into flexors and extensors (D29 amended).
+7. *Decided 2026-12-19:* multi-week programs go in M3e (D29 amended).
+
+**Recipes and food history**
+
+8. *Decided:* the strategy on 2026-12-19 (paste first, then links through the Pi, Cook4Me as manual-mode steps); the place on 2026-12-25: part 1 of 1.2, which may move forward after the storage step of `d-5` and `d-6` (`research/repos/recipes.md`).
+9. Your Kalorické Tabulky diary: a GDPR data-portability request, then an import adapter (kept as a suggestion, 2026-12-19).
+   *Closed 2026-12-25:* no import is built (table above).
+
+**Before M5 and M6**
+
+10. Sleep need for the ledger.
+11. *Decided 2026-12-24* (`research/repos/energy-and-body-clock.md`): weekly.
+    One observation per due week on a fixed check-in weekday, the window frozen
+    for that week, and the pre-update prior stored so a refresh inside the week
+    is not a second update. Targets move once a week (`n-4`). *Changed the same
+    day* (`research/repo-merge.md`): the harness picks the window (14, 21 or 28 days),
+    and the prior is not stored, because the weeks are replayed from the logs.
+12. Is it OK that past trend values shift slightly when new weigh-ins arrive?
+13. Band around the target weight for maintain mode.
+
+**Before 1.1 and the evidence track**
+
+14. Protein default after reading the new studies.
+15. Fat floor: keep 0.8 g/kg or consider SBS's height-based minimum?
+16. Bulk rate: keep up to 0.5 %/week, or cap at 0.25 %?
+    - Related (review-fixes plan §9 F1, open since 2026-12-20): offer the
+      goal presets as % of body weight per week instead of fixed kcal
+      offsets? The register gives a cut of 0.5–1 %/week (default near
+      0.7 %) and a bulk of 0.25–0.5 %/week (`nutrition.md`, goal-rate
+      presets, `low`); at 80 kg the −1100 kcal preset is about 1.25 %/week.
+17. PR noise band (stall-v2)?
+18. Set modifiers: do you use a belt or straps? *Straps: yes, answered 2026-12-22.* The belt is open.
+19. Rename `hrvMs` to `hrvSdnnMs` (field exists in storage; needs a migration)?
+    *2026-12-26:* due before M3h, not 1.1, because M3h stores the first real HRV values (`h-2`).
+20. Baseline window for recovery: 28 days or 60 days?
+21. Which source writes your sleep to Apple Health? (The M3g spike checks; the
+    inbox takes AutoSleep, decided 2026-12-22.)
+22. Monthly literature watch: manual or a script?
+
+**From the Hevy posts and Kuba's ideas (2026-12-19)**
+
+23. *Answered 2026-12-21 (D33):* sites are waist, upper arm, forearm,
+    thigh, calf, chest and shoulders, in M3g; the flexed upper arm added 2026-12-25. Still open: where goals per
+    site go.
+24. *Decided 2026-12-19:* logging conventions as proposed, with the bar
+    included for barbells (`research/apps/hevy-community.md` §4). Still
+    open: plate-loaded machines (recommended: plates only).
+25. *Answered 2026-12-19:* Kuba has a Mac, so a native watch app is
+    possible after M3s. *Deferred 2026-12-21* (D35): see 29.
+26. *Decided 2026-12-19:* one app.
+27. *Decided 2026-12-19:* Google Takeout is not relevant; not used.
+
+**From Kuba (2026-12-20)**
+
+28. Weigh-ins at irregular times (M6 item 9): add a per-day "not a morning
+    weigh-in" mark, and should the trend skip such weights or down-weight
+    them? Built with M6, or earlier as a logging field only?
+
+**From the gap review (2026-12-21, `docs/plans/2026-12-21-gap-ideas.md`)**
+
+29. Ask VUT whether it has an Apple Developer team under the education fee
+    waiver (the only free route to a native app without weekly re-signing)?
+    *Not now (2026-12-21).* Kuba does not want a yearly fee. The paid program
+    is 99 USD a year with no one-time option, and TestFlight builds expire
+    after 90 days; Kuba would reconsider only a one-time cost.
+30. *Decided 2026-12-21:* Web Push, as M3p (D35).
+31. *Decided 2026-12-21:* timeline notes, with the automatic categories as
+    proposed (D35). *Moved from M3g to M3h 2026-12-22* (M3g plan §5).
+32. *Decided 2026-12-21:* pain log in M3f, body areas as proposed (D35).
+33. Benchmark tests: which tests, and how often? (Before M3f part 2.)
+34. *Decided 2026-12-21:* occasional measurements are their own small commit
+    group after M3h, not part of M3g (D35).
+35. *Decided 2026-12-21:* spike food-text parsing on the desktop after M3d.
+36. Analysis export (adopted, D35): which columns? Proposed: weight trend,
+    intake, protein, sRPE load, sleep, daylight minutes, caffeine at bedtime,
+    pain, flags, annotation categories.
+37. Sharing with friends: when? (Then accounts on the Pi and an app lock.)
+38. *Decided 2026-12-21:* the Action button menu has a favourite drink with
+    its time, "supplement taken" and "climbing session started".
+39. *Decided 2026-12-21:* use a climbing type in Apple's Workout app if it
+    offers one, otherwise *Other*; the M3g spike checks which.
+
+**From the screens digest (2026-12-23, `research/screens/README.md`)**
+
+40. *Partly decided 2026-12-24* (`research/repos/strength.md`): M3e starts with one storage
+    step (set lines, routine link, set targets), then `e-9`, `e-10`, `e-1`, `e-11`, `e-13`.
+    *Decided 2026-12-25* (`research/repos/strength-2.md`): M3e in two parts, and what the
+    storage step also keeps (`e-35`). Open: is the "one set" view (`e-24`) wanted?
+41. "% of max" on pull-ups in Ben Galper's program: of the added weight, or of body weight
+    plus added weight? The pages do not say. Proposed: store the basis per set line.
+42. Do his explosive pulls carry the same load as the lowerings? The linked video may show it.
+43. *Decided 2026-12-24:* a myo-rep match set counts as one hard set, mini sets included; a
+    stated convention, not evidence (`research/repos/strength.md`).
+44. *Partly decided 2026-12-23:* `d-2` and then `d-1` are built right after M3g (*2026-12-24:* after its part 1, before part 2). *Decided
+    2026-12-24:* the sources and nutrients of `d-11`
+    (`research/repos/food-databases.md`). *Decided 2026-12-25*
+    (`research/repos/food-logging.md`): `d-1` waits; after `d-2` come `d-17` to `d-20`, and
+    `d-5` with `d-6` as one storage step after M3p, with four small recipe and
+    food fields (`research/repos/recipes.md`). Open: the order of the rest, and `d-1`
+    after some weeks with `d-2`.
+45. Body goals with a history (`n-6`): in M6 or earlier?
+46. *Decided 2026-12-23:* past days keep the goal they had then. M3g stores the goal offset
+    and protein range with a start date (`research/repos/body-and-logging.md`, E2; plan §4.5, commit 6a).
+    *Decided 2026-12-24:* no daily `TargetSnapshot` (`n-5`); only accepted weekly targets
+    are stored.
+47. A second MacroFactor export for the food-by-food log, or leave it behind (proposed)?
+48. A test before M3h: switch AutoSleep's mode, export one week again and compare. Does the
+    export follow the mode for old nights?
+49. Use *Lights Off* in the evening to get the time to fall asleep (proposed: no)?
+50. *Decided 2026-12-24:* the list of review ideas to drop is accepted, and a goal change
+    counts at once (`research/repo-merge.md`, *Review of steps 6 and 7*).
+    *Changed 2026-12-25:* Kuba went through the dropped ideas in groups; what came back is in
+    `research/repo-merge.md`, *Second look at the dropped ideas*.
+51. Which muscle groups should be added (`e-32`)? *Neck: decided 2026-12-23* (`b-2`). Open: hip
+    abductors, or a finer split of the ones we have? (Before the M3e storage step.)
+52. *Decided 2026-12-25:* the look of the app gets a short design step after M3g part 1, before
+    the food follow-ups, because `d-2` to `d-4` rebuild the same screens: colours, type,
+    spacing, the tab bar and shared parts, tried on the Food tab first. The wide-screen layout
+    and the Today screen stay in M5.
+    *Changed the same day* (`plans/2026-12-25-ui-design.md` §9): Log becomes a simple Today in this
+    step; its actions and the 24h timeline stay in M5. The metric page (`h-5`) and "how is this
+    computed" (`t-8`) come before M3h. Sleep gets its own tab once there is data. No global "+"
+    (replaces `t-4`); a "+" on every meal and card instead. *2026-12-26:* themes are part of this
+    step: white, beige, grey or black, a colour per area from a fixed set, neon, and a red theme for
+    the night (§5 there); so are hiding and moving cards (§3) and the pyramid as app icon (§11).
+    *Changed 2026-12-26* (Kuba): the design step comes after M3g commit 6a, not after all of part 1, so that the
+    remaining screens of M3g are built once.

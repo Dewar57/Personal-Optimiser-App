@@ -1,0 +1,84 @@
+# Done
+
+Part of the [roadmap](../roadmap.md). Paths such as `research/…` are relative to `docs/`.
+
+History, moved here from *Where we are* on 2026-12-26. The first paragraphs of the plans say more.
+
+Done: M0–M3c (energy engine at legacy parity, storage and imports, daily log
+and Energy UI, strength engine, workout logger with routines, supersets,
+rest timer and Hevy CSV import). Live on GitHub Pages.
+
+Done (2026-12-20): M3s, self-hosted sync (PRs #14 and #15; demo note
+`docs/plans/2026-12-20-m3s-demo.md`):
+
+- `npm run test:server` (11 tests) and `npm run e2e` (3 tests, including
+  the sync test) passed against PocketBase 0.43.3 on the desktop.
+- The migration is applied on the Pi; nightly backups, the hourly copy to
+  the notebook and the nightly restic copy to Backblaze B2 run; the restore
+  drill passed (`server/README.md` parts 6–8).
+- Sync runs with real data on the iPhone, iPad and notebook.
+- The PocketBase zip SHA-256 values are pinned in
+  `server/test/pocketbase.ts`, and CI runs the server tests
+  (`.github/workflows/server.yml`).
+- Still open: desktop Chrome is untested; iOS syncs only while the app is
+  open and Tailscale is connected.
+
+Done (2026-12-21): the review fixes, `docs/plans/2026-12-20-review-fixes.md`
+(all 24 commits of its §10, PRs #16 to #42):
+
+- Docs and CI: README privacy wording; actions on the Node 24 majors, pinned
+  to SHAs; Playwright and the server tests run in CI (commits 2–5).
+- Every `Estimate` carries `evidence` separate from `confidence`, and every
+  range a `rangeKind`; e1RM evidence depends on validated or extended
+  exercise (commits 6–8).
+- The code was audited against the evidence registers, and reviews now check
+  that too (AGENTS.md); the fourteen findings (plan §9 F1–F14) are fixed
+  (commits 9–24). The TDEE evidence is now `low`; goal presets are labelled in
+  kcal/day; the kcal target is an `Estimate`; legacy constants are labelled as
+  conventions.
+- Current versions: `legacy-ewma-v0`, `e1rm-v6`, `nutrition-targets-v6`,
+  `strength-volume-v1`, `stall-v1`.
+- Left out on purpose: the items in the plan's §7, which say when to revisit
+  each, and the unread or unverified sources in its §9 (evidence track).
+
+Done (2026-12-22): M3d, the food log (`docs/plans/2026-12-18-m3d.md`, all
+commits of its §10, PRs #45 to #73; demo note
+`docs/plans/2026-12-22-m3d-demo.md`):
+
+- Food tab with search, recents, quick add, copying, a food and recipe library,
+  352 USDA foods, the NutriDatabáze import, and barcodes with an Open Food
+  Facts lookup.
+- Logged totals feed the TDEE (`food-intake-v1`).
+- The tap budget (3 to 5 taps per task) is tested, and two of its tasks also in
+  the production build, offline.
+- Checked on Kuba's iPhone on 2026-12-25, with a real camera and packages; the
+  problems found are fixed, and the fixes work there (F1 to F8 in the demo note).
+
+## How the order came about
+
+Next (order set by Kuba, 2026-12-23): the search of similar open-source
+projects (done), then an evidence run on the ideas that matter (done
+2026-12-24 for M3g, M3e and M3f; result in `docs/research/repo-merge.md`),
+then the kept ideas go into the milestone plans (step 8 of
+`docs/plans/2026-12-23-repo-search.md`; done for M3g part 1 on 2026-12-24), then
+building.
+
+The first milestone built after that is M3g, the log refit (D33, below), by
+its plan `docs/plans/2026-12-22-m3g.md`, in two parts. The iPhone
+checks of M3d and their fixes are done (2026-12-25). **Now:** part 1,
+from commit 3 on; its register rows (commit 2) are done; the sync fixes `y-1` to `y-3` come before commit 6. After it a short
+design step (decision 52), the faster food
+logging (`d-2`, then the small steps `d-17` to `d-20`), then part 2 (the inbox), then M3p. The Shortcuts spike
+(plan §6) can run at any time before part 2.
+
+Feedback from daily use (2026-12-21, `docs/plans/2026-12-21-owner-feedback.md`,
+spec D33): the Log tab keeps only what Kuba measures himself; training,
+sleep, caffeine and intake move to their own sources; body measurements, a
+supplement log and the Trenda import removal go into a new milestone M3g
+after M3d. Then M3h imports the sleep and Apple Health history before
+M4 (D34; analysis in `docs/research/apps/autosleep.md`), and running gets
+its own milestone M3r after climbing.
+
+Gap review (2026-12-21, spec D35): notifications through Web Push get their
+own milestone M3p right after M3g; the other gap items are added to the
+milestones below; a local model is spiked after M3d.
