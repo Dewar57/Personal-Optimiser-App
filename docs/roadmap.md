@@ -21,6 +21,8 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
+| 4a | End-to-end test of the backup: log a day, export, wipe, import, check that everything came back. Before commit 6 changes the backup format | [Working with Claude](working-with-claude.md), *Habits*, point 4 | medium |
+| 4b | Reading pass for what is already live: protein (decision 14) and the 1RM check. Docs only; a changed default gets its own commit | [Evidence](roadmap/evidence-and-content.md) | high |
 | 5 | M3g commit 6: storage for goals, measurements, supplements | `plans/2026-12-22-m3g.md` | high |
 | 6 | M3g commit 6a: dated goals | same | high |
 | 7 | Plan of design step 1. Docs only, so it can be written any time before step 8 | [Design](roadmap/design.md) | high |
@@ -53,6 +55,7 @@ change the goal, or write the date down.
 | Food storage step (`d-5`, `d-6`, `d-10`, `d-23` to `d-25`) | Sugars, saturated fat, salt; servings; recipe portions | M |
 | Design step 3 | Body tab, one page behind every number, "how is this computed" | M |
 | [M3h](roadmap/m3h-history-import.md) with design step 6 | Five years of AutoSleep, Apple Health history, the Sleep tab | L |
+| [M6](roadmap/m6-energy.md) item 1, test bench | Scores TDEE methods on past data, in `tools/`, no screens. Moved here from phase 4 so that logged data can show early what M6 needs | – |
 
 ### Phase 3: training
 
@@ -61,17 +64,22 @@ change the goal, or write the date down.
 | [M3e](roadmap/m3e-logger.md) part 1 with design step 4 | New workout screen, programs, holds, training load, Hevy history | L |
 | [M3f](roadmap/m3f-climbing.md) part 1 with design step 5 | Climbing logbook, other sports | M |
 | M3e part 2 | Plate and warm-up calculators, body map, exercise pages | M |
-| M3f part 2 | Climbing studies, progress views, pain log, benchmark tests | L |
+| [Reading pass](roadmap/evidence-and-content.md): climbing | Before M3f part 2 | docs |
+| M3f part 2 | Progress views, pain log, benchmark tests | L |
+| [Reading pass](roadmap/evidence-and-content.md): running | Before M3r; new register `evidence/running.md` | docs |
 | [M3r](roadmap/m3r-running.md) | Running | L |
 
 ### Phase 4: body clock, Today and energy, then 1.0
 
 | Milestone | What it brings | Size |
 | --- | --- | --- |
+| [Reading pass](roadmap/evidence-and-content.md): body clock | Before M4 | docs |
 | [M4](roadmap/m4-circadian.md) | Body clock and caffeine model, their cards on Sleep | L |
+| [Reading pass](roadmap/evidence-and-content.md): dieting and hard training | Before M5 | docs |
 | [M5](roadmap/m5-today.md) with design step 7 | "What to do", the day on one clock, weekly review, iPad and notebook layout | L |
+| [Reading pass](roadmap/evidence-and-content.md): energy | Before M6 | docs |
 | [M6](roadmap/m6-energy.md) | Energy v1: better TDEE with a tested range, weekly check-in, body goals | L |
-| M7 | Live use for 3 to 4 weeks; the M6 backtest runs on real data | – |
+| M7 | Live use for 3 to 4 weeks; the M6 test bench runs on the new data too | – |
 
 ### After 1.0
 
