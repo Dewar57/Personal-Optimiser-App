@@ -22,8 +22,8 @@ while it is built, and the change is then written into the design file.
   yet; it comes with the first night.
 - **Room for the screens of M3g** that come right after: a Train card on Today with the training day and its mark (5), measurements in Body (7, 8), the
   alcohol line in Food (10), supplements on Today and their library behind *Foods* (11, 11a).
-- **The pyramid has three steps until the first night is in the app,** then sleep joins as the base *(proposed; a base that stays pale for
-  months would look like something is missing)*.
+- **The pyramid has three steps until the first night is in the app,** then sleep joins as the base (Kuba, 2026-12-26), because a base that
+  stays pale for months would look like something is missing.
 - **Old addresses** (`#/log`, `#/energy`, `#/data`) lead to the new places. The M3g plan §1 still names the old ones.
 - **Themes from the first commit on:** every screen uses only named colours, also the ones not rebuilt yet.
 - **The tap budgets** of M3d and the Playwright tests move with the screens.
