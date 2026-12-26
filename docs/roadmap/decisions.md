@@ -72,6 +72,11 @@ Grouped by when they are needed. The M3d questions were answered on
 **Before 1.1 and the evidence track**
 
 14. Protein default after reading the new studies.
+    *Read in full 2026-12-26* (`evidence/nutrition.md`: tagawa-2020, nunes-2022, refalo-2025). *Decided the same day:* **keep
+    1.6–2.0 g/kg, with a note for a cut.** The clear gain in adults under 65 starts at 1.6; above it gains go on without a plateau but are small
+    (about 0.3 kg of lean mass between 1.6 and 2.0, our calculation). In a cut, lean mass held on average near 1.9 g/kg
+    (`low`), which is inside the range, so the app adds "in a cut, aim for the upper part" (basis text and
+    Settings note, `nutrition-targets-v7`, step 6b of the roadmap).
 15. Fat floor: keep 0.8 g/kg or consider SBS's height-based minimum?
 16. Bulk rate: keep up to 0.5 %/week, or cap at 0.25 %?
     - Related (review-fixes plan §9 F1, open since 2026-12-20): offer the
@@ -178,3 +183,8 @@ Grouped by when they are needed. The M3d questions were answered on
     the night (§5 there); so are hiding and moving cards (§3) and the pyramid as app icon (§11).
     *Changed 2026-12-26* (Kuba): the design step comes after M3g commit 6a, not after all of part 1, so that the
     remaining screens of M3g are built once.
+53. 1RM estimate on the leg press (2026-12-26, `evidence/strength.md`, reynolds-2006 in full): Epley and Brzycki were
+    tested at 5 reps only. By the study's averages at 10 reps, both fit the bench press but run 6–7 % low on the
+    leg press, where the average falls outside the app's range. *Decided the same day:* `moderate` for the leg press only up to 5 reps to failure, `low`
+    above, with a sentence that the equations run low there; the bench press stays as it is (`e1rm-v7`,
+    step 6c of the roadmap).
