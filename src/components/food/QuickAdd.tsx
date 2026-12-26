@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { PoeDb } from '../../storage/db.ts';
 import type { FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
 import { ChangedDialog } from '../ChangedDialog.tsx';
+import { dayText } from '../dateText.ts';
 import { FormEnd, FormErrors, TimeAndMeal } from './EntryFields.tsx';
 import { row } from './format.ts';
 import {
@@ -40,7 +41,7 @@ function QuickAddFields({ db, day, initial, logged, settings, onDone }: FormProp
     <form aria-label={QUICK_ADD_NAME} onSubmit={save} noValidate>
       <h3 style={{ marginBottom: '0.25rem' }}>{QUICK_ADD_NAME}</h3>
       <p className="muted" style={{ marginTop: 0 }}>
-        {day.date} · saved as assumed. A field left empty is saved as not known.
+        {dayText(day.date)} · saved as assumed. A field left empty is saved as not known.
       </p>
       {QUICK_ADD_FIELDS.map(({ key, label, unit }) => (
         <p key={key} style={row}>
@@ -83,7 +84,7 @@ function QuickAddFields({ db, day, initial, logged, settings, onDone }: FormProp
       </p>
       <TimeAndMeal settings={settings} form={form} onChange={change} />
       <FormEnd errors={null} onDelete={logged && remove} />
-      <ChangedDialog what={`${logged?.name ?? QUICK_ADD_NAME} on ${day.date}`} question={question} />
+      <ChangedDialog what={`${logged?.name ?? QUICK_ADD_NAME} on ${dayText(day.date)}`} question={question} />
     </form>
   );
 }

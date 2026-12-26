@@ -1,4 +1,5 @@
 import { addDays } from '../engines/calendar.ts';
+import { DateField } from './DateField.tsx';
 
 interface Props {
   date: string;
@@ -20,15 +21,7 @@ export function DateSwitcher({ date, today, onChange }: Props) {
       >
         ‹
       </button>{' '}
-      <input
-        type="date"
-        aria-label="Date"
-        value={date}
-        max={today}
-        onChange={(e) => {
-          if (e.target.value) onChange(e.target.value);
-        }}
-      />{' '}
+      <DateField label="Date" value={date} max={today} onChange={onChange} />{' '}
       <button
         type="button"
         aria-label="Next day"

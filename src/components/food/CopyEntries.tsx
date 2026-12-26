@@ -5,6 +5,7 @@ import type { PoeDb } from '../../storage/db.ts';
 import { createFoodEntryRepo } from '../../storage/repos/foodEntryRepo.ts';
 import type { FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
 import { DateSwitcher } from '../DateSwitcher.tsx';
+import { dayText } from '../dateText.ts';
 import { fmtAmount, row } from './format.ts';
 
 const entryCount = (n: number) => `${String(n)} ${n === 1 ? 'entry' : 'entries'}`;
@@ -73,7 +74,7 @@ export function CopyEntries({ db, entries, settings, date, timeZone, today, newI
 
   return (
     <>
-      <h3 style={{ marginBottom: '0.25rem' }}>Copy to {date}</h3>
+      <h3 style={{ marginBottom: '0.25rem' }}>Copy to {dayText(date)}</h3>
       <p className="muted" style={{ marginTop: 0 }}>
         Copies use each food’s current values. Times stay the same.
       </p>
@@ -92,7 +93,7 @@ export function CopyEntries({ db, entries, settings, date, timeZone, today, newI
       </p>
       {error !== null && <p role="alert">{error}</p>}
       {isSameDay && <p>This is the day you are copying to. Pick another day.</p>}
-      {!isSameDay && meals.length === 0 && <p>No food logged on {from}.</p>}
+      {!isSameDay && meals.length === 0 && <p>No food logged on {dayText(from)}.</p>}
       {meals.map((meal) => (
         <section key={meal.id} aria-label={meal.name}>
           <p style={row}>
@@ -106,7 +107,7 @@ export function CopyEntries({ db, entries, settings, date, timeZone, today, newI
             </button>
             {confirming === meal.id && (
               <span role="status">
-                {meal.name} already has {entryCount(loggedIn(meal.id))} on {date}.
+                {meal.name} already has {entryCount(loggedIn(meal.id))} on {dayText(date)}.
               </span>
             )}
           </p>
@@ -131,7 +132,7 @@ export function CopyEntries({ db, entries, settings, date, timeZone, today, newI
           </button>
           {confirming === WHOLE_DAY && (
             <span role="status">
-              Already on {date}: {filled.map((m) => `${m.name} (${entryCount(loggedIn(m.id))})`).join(', ')}.
+              Already on {dayText(date)}: {filled.map((m) => `${m.name} (${entryCount(loggedIn(m.id))})`).join(', ')}.
             </span>
           )}
         </p>

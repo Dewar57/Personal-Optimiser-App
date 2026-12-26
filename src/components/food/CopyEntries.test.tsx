@@ -68,10 +68,10 @@ describe('copy screen', () => {
     const { tap, on } = await setup([{ ...milkEntry, id: 'today', date: TODAY }]);
     await tap('Copy from another day');
     await tap('Copy the whole day');
-    expect(screen.getByRole('status').textContent).toBe('Already on 2026-12-21: Breakfast (1 entry).');
+    expect(screen.getByRole('status').textContent).toBe('Already on 21.12.2026: Breakfast (1 entry).');
     // Asking about one copy does not confirm another.
     await tap('Copy Breakfast');
-    expect(screen.getByRole('status').textContent).toBe('Breakfast already has 1 entry on 2026-12-21.');
+    expect(screen.getByRole('status').textContent).toBe('Breakfast already has 1 entry on 21.12.2026.');
     expect(button('Copy the whole day')).toBeTruthy();
     expect(await on(TODAY)).toHaveLength(1);
     await tap('Confirm copy of Breakfast');
@@ -92,7 +92,7 @@ describe('copy screen', () => {
     await tap('Previous day');
     await tap('Previous day');
     await tap('Copy from another day');
-    expect(await screen.findByText('No food logged on 2026-12-18.')).toBeTruthy();
+    expect(await screen.findByText('No food logged on 18.12.2026.')).toBeTruthy();
     expect(button('Copy the whole day')).toBeNull();
     await tap('Next day');
     expect(screen.getByText(/This is the day you are copying to/)).toBeTruthy();

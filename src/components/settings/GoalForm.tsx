@@ -7,6 +7,7 @@ import { useLiveForm } from '../../hooks/useLiveForm.ts';
 import type { EditBase } from '../../storage/changedMeanwhile.ts';
 import type { EnergyGoal } from '../../storage/schema/energyGoal.ts';
 import { ChangedDialog } from '../ChangedDialog.tsx';
+import { DateField } from '../DateField.tsx';
 import { dayText } from '../dateText.ts';
 import { buildGoal, emptyGoalForm, goalLabel, goalText, shownGoal, withChange, type GoalForm as Form, type GoalHistory } from './goalForm.ts';
 
@@ -152,18 +153,17 @@ export function GoalForm({ before, changes, today, energyDensity, onSave, onDele
   return (
     <form onSubmit={(e) => void submit(e)} noValidate>
       <h3>Goal</h3>
-      <label style={fieldStyle}>
+      <p style={fieldStyle}>
         Valid from{' '}
-        <input
-          type="date"
-          name="validFrom"
+        <DateField
+          label="Valid from"
           value={shown.validFrom}
           max={today}
-          onChange={(e) => {
-            if (e.target.value) set({ validFrom: e.target.value });
+          onChange={(date) => {
+            set({ validFrom: date });
           }}
         />
-      </label>
+      </p>
       {error('date')}
       <p className="muted">
         Below is the goal of this day. A change counts from this day on; the days before keep the goal they had.

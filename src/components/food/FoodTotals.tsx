@@ -4,6 +4,7 @@ import { isPresent, type Estimate } from '../../types/quality.ts';
 import { dayTypeNote } from '../energy/dayTypeNote.ts';
 import { fmtInt, fmtTarget, showsRange } from '../energy/format.ts';
 import { RANGE_KIND_TEXT } from '../rangeKind.ts';
+import { dayText } from '../dateText.ts';
 
 /** A sum with entries that do not state the value is a lower bound (rule 3). */
 function loggedText({ total, unknownEntries }: NutrientTotal, unit: string, entryCount: number): string {
@@ -86,7 +87,7 @@ export function FoodTotals({ view }: { view: FoodDayView }) {
               The basis of each target is on the <a href="#/energy">Energy tab</a>.
             </>
           ) : (
-            `Targets are for ${date}, from what was logged up to then and the goal of that day.`
+            `Targets are for ${dayText(date)}, from what was logged up to then and the goal of that day.`
           ))}
         {typeNote !== null && ` ${typeNote}`}
       </p>

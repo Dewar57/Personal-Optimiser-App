@@ -89,7 +89,7 @@ describe('amount picker, new entry', () => {
   it('logs a food again with its last amount in one tap', async () => {
     const { db, user } = await setup('#/food/amount/milk-1', { entries: [milkEntry] });
     expect((await amount()).value).toBe('250');
-    expect(screen.getByText('Last time: 250 ml on 2026-12-20')).toBeTruthy();
+    expect(screen.getByText('Last time: 250 ml on 20.12.2026')).toBeTruthy();
     expect(pressed('1 hrnek = 250 ml')).toBe(true);
     await user.click(button('Save'));
     await dayView();
