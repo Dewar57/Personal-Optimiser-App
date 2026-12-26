@@ -1,7 +1,7 @@
 # Every idea and its place
 
 Date: 2026-12-23. Every "adopt" and "adapt" idea in the notes, and the 51 ideas from the Performance
-Tracker check, with the place it got. A code such as `e-1` is a line in `docs/roadmap.md`. "Already there" means
+Tracker check, with the place it got. A code such as `e-1` is a line in `docs/roadmap/`, in the file of its milestone. "Already there" means
 the roadmap had it before. Ideas a note marked "skip" are explained in that note and not repeated here.
 
 492 ideas: 430 in new roadmap lines, 33 already covered, 28 dropped, 1 asked as a question.

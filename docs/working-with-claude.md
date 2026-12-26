@@ -128,15 +128,9 @@ Tips:
 
 ## Effort per commit in the current plans
 
-The commit tables in the M3s plan (§9) and the M3d plan (§10) have an
-*Effort* column. In short:
-
-| Plan | high or xhigh | medium |
-| --- | --- | --- |
-| M3s | 3, 4, 5 (xhigh), 7, 8, 11 | 6, 9, 10, 12; 13 on Sonnet |
-| M3d | 1–5 (models, schema v5, sync, food engine, `food-intake-v1`) | 6–15 |
-
-New plans should get the same column when they are written.
+Every plan's commit table has an *Effort* column. The next sessions, with
+their effort, are in *Next steps* in `docs/roadmap.md`. New plans get the same
+column when they are written.
 
 ## Subagents with their own model: not for now
 
@@ -169,26 +163,18 @@ The data is the product, and sync is the riskiest part built so far. A sync
 bug can copy a bad edit or a deletion to every device.
 
 1. **Export JSON before every update that changes the schema** (Data → *Download JSON
-   backup*), until M3s convergence (commit 8) is proven and the restore
-   drill (commit 9) has been run once. Keep the file out of the repo (D22).
-2. **Back up before real data reaches the Pi.** The Sync section (M3s
-   commit 10) is the first point where real data goes to the server, so
-   the backup script and restore drill come first, as commit 9 (decided
-   2026-12-20). Run the drill before you turn sync on with real data.
-3. **Make CI block merges.** Checked 2026-12-20: `main` has no branch
-   protection, and the one ruleset (*Delete&ForcepushReqs*) is disabled.
-   The repo is public, so rules are free. On GitHub: Settings → Rules →
-   Rulesets → that ruleset (or a new branch ruleset) → target the default
-   branch → turn on *Require status checks to pass* with the check `check`
-   (the CI job), and *Block force pushes* → set enforcement to *Active*.
-   Then "done = typecheck, test, lint" is enforced, not only asked for.
-4. **End-to-end tests for flows that can lose data.** There is one
-   Playwright spec (`e2e/workout.spec.ts`), and it runs only by hand
-   (`npm run e2e`), not in CI. A test that logs a day, exports a backup,
-   wipes the data, imports it and checks that everything came back would
-   catch what unit tests can't. M3s commit 12 and M3d commit 15 add
-   Playwright tests; a backup round trip could go with them, with
-   Playwright run in CI or at least before each release.
+   backup*). The next ones are M3g commits 6 and 9. Keep the file out of the
+   repo (D22).
+2. **The Pi has its own backups** (nightly, and hourly to the notebook). The
+   restore drill passed on 2026-12-20 (`server/README.md` parts 6 to 8).
+   Repeat it after a larger change to the server.
+3. **CI blocks merges.** Checked 2026-12-26: the ruleset on `main` is active.
+   It needs a pull request with `check`, `e2e` and `server` green, and blocks
+   force pushes and deletion.
+4. **End-to-end tests for flows that can lose data.** Playwright runs in CI and
+   covers a workout, food, the scanner and sync between two devices. Still
+   missing: log a day, export a backup, wipe the data, import it, and check that
+   everything came back.
 5. **Skim diffs in `src/engines/` and `src/storage/` yourself.** Tests show
    that the code does what the tests say, not that the tests check the
    right thing. A wrong formula or a bad migration shows up there.

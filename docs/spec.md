@@ -445,8 +445,8 @@ in `docs/plans/`. The order is in `docs/roadmap.md`.
 | M3d | Food log | Food, recipe and food-log Zod models and Dexie tables (synced, D28); fast food entry (search, recent, quick-add); daily totals vs. targets; logged totals feed `intakeKcal` (`food-intake-v1`); USDA starter set, NutriDatabáze local import, Open Food Facts lookup and barcode scanning (D31, D32) |
 | M3g | Log refit (D33), in two parts | Part 1: training day derived from Train, dated goals, body measurements, generic drinks and alcohol in grams, supplement log, Trenda import removed; schema v12 and v13 with migration tests. Part 2, only if the Shortcuts spike passes: inbox on the owner's server for sleep and quick logs from the watch |
 | Design | The look of the app (D37), in seven steps next to the milestones | Step 1, the shell, after M3g commit 6a with its own plan; the other steps with the milestone that brings their data (`docs/roadmap/design.md`) |
-| M3e | Logger additions (D29; proposed 2026-12-18, order open) | Timed sets with a Dexie migration test, body weight as load, plate calculator, warm-up generator, body map; engines unit-tested |
-| M3f | Climbing (D30; proposed 2026-12-18, order open) | Climbing literature pass, climbing session and logbook models with Dexie migration, logbook UI and progress views |
+| M3e | Logger additions (D29), in two parts | Timed sets with a Dexie migration test, body weight as load, plate calculator, warm-up generator, body map; engines unit-tested |
+| M3f | Climbing (D30), in two parts: the logbook right after M3e part 1, the rest after M3e part 2 | Climbing literature pass, climbing session and logbook models with Dexie migration, logbook UI and progress views |
 | M3p | Notifications (D35; after M3g, its own plan first) | Web Push from the owner's server to the Home Screen app: sync and backup failures and measurement reminders, each off by default; morning summary and caffeine later |
 | M4 | Circadian engine | Solar times verified against a reference table for Prague in Jan/Jun; MSFsc test cases; DLMO window; caffeine model |
 | M5 | Timeline + Today view | 24h timeline, top-3 actions with evidence level |
