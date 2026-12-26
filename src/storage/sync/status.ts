@@ -1,4 +1,4 @@
-// What the tab bar's sync mark and the Data screen's Sync section show
+// What the tab bar's sync mark and the page Settings → Sync show
 // (M3s plan §5): synced / pending / offline / error / needs an update, from the
 // stored sync state, the outbox and whether a sync is running.
 import type { OutboxItem, SyncState } from '../schema/sync.ts';
@@ -92,10 +92,16 @@ export function syncView({ state, outbox, openConflicts, running, nowMs }: SyncV
 
 const plural = (n: number, word: string) => `${String(n)} ${word}${n === 1 ? '' : 's'}`;
 
+/** The value of the row Sync in Settings. Conflicts wait for the owner, so they show once nothing keeps sync from working. */
+export function syncRowText({ kind, mark, openConflicts }: SyncView): string {
+  if (openConflicts > 0 && (kind === 'off' || kind === 'synced')) return plural(openConflicts, 'conflict');
+  return kind === 'off' ? 'off' : mark;
+}
+
 /** "3 records need a newer app". */
 export const unreadText = (n: number): string => `${plural(n, 'record')} ${n === 1 ? 'needs' : 'need'} a newer app`;
 
-/** A finished sync in plain words, for the Data screen. */
+/** A finished sync in plain words, for Settings → Sync. */
 export function outcomeText(outcome: SyncOutcome): string {
   switch (outcome.status) {
     case 'ok': {

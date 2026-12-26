@@ -65,6 +65,29 @@ input[type='radio']:checked::before {
   background: var(--on-button);
 }
 
+.page-header { display: flex; align-items: center; min-height: 44px; gap: 0.25rem; margin: 0 0 0.75rem; }
+.page-header h2 { margin: 0; }
+.page-header a { display: grid; place-content: center; width: 44px; height: 44px; margin-left: -1rem; color: var(--ink); font-size: 2rem; line-height: 1; text-decoration: none; }
+
+.card { --surface: var(--card); margin: 0 0 0.75rem; padding: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.card > :first-child:not(.rows), .card > form > :first-child, .card-head h3 { margin-top: 0; }
+.card > :last-child:not(.rows) { margin-bottom: 0; }
+.card-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+.card-head h3 { flex: 1; margin: 0; }
+/* A long word or address must not push the card wider than the page. */
+.card { overflow-wrap: anywhere; }
+.card table { overflow-wrap: normal; }
+.card input, .card select { max-width: 100%; }
+/* A finger needs 44 px, and iOS zooms into a field with smaller text than 16 px. */
+.card button, .card select, .card input:not([type='checkbox'], [type='radio']), .card ::file-selector-button { min-height: 44px; font-size: 1rem; }
+.card button, .card ::file-selector-button { padding: 0 0.75rem; }
+
+.rows { margin: -0.5rem 0; padding: 0; list-style: none; }
+.rows li + li { border-top: 1px solid var(--line); }
+.row { display: flex; align-items: center; gap: 0.5rem; min-height: 48px; color: var(--ink); text-decoration: none; }
+.row-value { flex: 1; color: var(--ink-2); font-size: 0.8125rem; text-align: right; }
+.chevron { color: var(--ink-2); font-size: 1.5rem; line-height: 1; }
+
 dialog { --surface: var(--card); background: var(--card); color: var(--ink); border: 1px solid var(--field); border-radius: 8px; }
 
 /* DateField: our text, with the invisible native field on top of it. */

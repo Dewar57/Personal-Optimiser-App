@@ -162,7 +162,7 @@ environment would override their effort, so don't set one.
 The data is the product, and sync is the riskiest part built so far. A sync
 bug can copy a bad edit or a deletion to every device.
 
-1. **Export JSON before every update that changes the schema** (Data → *Download JSON
+1. **Export JSON before every update that changes the schema** (Settings → Backup → *Download JSON
    backup*). The next ones are M3g commits 6 and 9. Keep the file out of the
    repo (D22).
 2. **The Pi has its own backups** (nightly, and hourly to the notebook). The

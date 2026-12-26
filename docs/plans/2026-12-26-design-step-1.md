@@ -1,6 +1,6 @@
 # Plan: design step 1 (the new shell)
 
-Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. Commit 1 is built.
+Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. Commits 1 and 2 are built.
 Base: `main` after PR #100. Spec D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `docs/roadmap/design.md`,
 `2026-12-22-m3g.md` (the screens that come right after), and the code on `main`.
 
@@ -309,7 +309,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | # | Commit | Model | Effort | Done |
 | --- | --- | --- | --- | --- |
 | 1 | Named colours: `src/styles/`, five backgrounds, area colours, the theme function and the script before the first paint, contrast and raw-colour tests (§4). Looks almost as before | Opus | medium | 26.12.2026, PR #102 |
-| 2 | Settings and Data become one list with pages; card, row and page header with `‹`; goal on its own page; `#/data` leads there (§3) | Opus | medium | |
+| 2 | Settings and Data become one list with pages; card, row and page header with `‹`; goal on its own page; `#/data` leads there (§3) | Opus | medium | 26.12.2026, PR #103 |
 | 3 | Tab bar, header with the sync line, icons, new addresses, safe areas, tabs from memory (§5). Today still holds the Log form | Opus | medium | |
 | 4 | Shared day, header date, week strip with pyramids on Today and Food (§5) | Opus | medium | |
 | 5 | Sheet and Undo; every delete without a question (§6) | Opus | high | |
@@ -387,10 +387,12 @@ and clock changes (4), Undo when the record exists again (5), one value of a day
   installed apps no longer reach behind the clock, and the space is reported as 0; that [bug][ios261] was still open on 2026-12-09. Then the strip
   has no height and iOS decides the colour. So P2 looks first at how it is on Kuba's phone, and commit 3 follows that. Asking iOS for its own bar
   instead is no plan: our themes, above all the red one, would have no say in its colour.
+  **Answer to P2 (Kuba, 26.12.2026, after commit 1): yes, the clock is readable in light mode.**
 - **White flash at the start.** Our own page is dark from the first paint (commit 1). Before that iOS shows a [white screen][clock] when the app brings no start
   picture, and a [report][flash], still open, says that a short white frame stays in dark mode whatever the page does; it does not say whether a start
   picture was tried. If P1 fails, commit 10 adds a black start picture for Kuba's iPhone and iPad (the session needs their models). If the flash is
   still there after that, we cannot remove it.
+  **Answer to P1 (Kuba, 26.12.2026, after commit 1): no flash in dark mode.** So commit 10 needs no start picture for this.
 - **Fixed bar and keypad on iOS.** A bar at the bottom can jump while the keypad opens. If P4 shows that, the bar hides while a field has the focus.
 - **Swiping the strip** can start the phone's own "back" at the edge of the screen. The strip starts 16 px from the edge; if P6 fails, two arrows replace the swipe.
 - **Old results from memory** (§5) must never be saved. Forms save against the version they were opened with (`y-1`), and a test opens a form

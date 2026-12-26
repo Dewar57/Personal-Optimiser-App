@@ -62,7 +62,7 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
       syncMeta: '[table+key]',
       // Local changes the server has not accepted yet, one per record.
       outbox: '[table+key]',
-      // Losing sides of conflicts, for the Data screen.
+      // Losing sides of conflicts, for Settings → Sync.
       syncConflicts: 'id, resolvedAt',
       // One row, id 'sync': server, token, cursor, device id, clock.
       syncState: 'id',

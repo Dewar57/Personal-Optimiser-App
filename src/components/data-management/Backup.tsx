@@ -8,6 +8,7 @@ import { createFoodDayRepo } from '../../storage/repos/foodDayRepo.ts';
 import { createFoodEntryRepo } from '../../storage/repos/foodEntryRepo.ts';
 import { createWorkoutRepo } from '../../storage/repos/workoutRepo.ts';
 import type { Backup as BackupData } from '../../storage/schema/backup.ts';
+import { Card } from '../Card.tsx';
 import { deviceTimeZone, downloadText, writeLastBackupAt } from '../download.ts';
 import { localTime } from './localTime.ts';
 import { localDate } from '../log/parseNumber.ts';
@@ -65,8 +66,7 @@ export function Backup({ onChanged, db = getDb(), now: clock = () => new Date(),
   }
 
   return (
-    <section>
-      <h2>Backup and export</h2>
+    <Card title="Backup and export">
       <p>
         {synced ? 'Your data is in this browser and on your sync server.' : 'Your data exists only in this browser.'} Keep
         backups somewhere safe; never put them in the code repository.
@@ -77,7 +77,7 @@ export function Backup({ onChanged, db = getDb(), now: clock = () => new Date(),
       <button type="button" onClick={() => void onExportCsv()}>
         Download CSV
       </button>
-      <h3>Restore</h3>
+      <h4>Restore</h4>
       <input
         type="file"
         accept=".json,application/json"
@@ -111,6 +111,6 @@ export function Backup({ onChanged, db = getDb(), now: clock = () => new Date(),
         </div>
       )}
       {message && <p role="status">{message}</p>}
-    </section>
+    </Card>
   );
 }

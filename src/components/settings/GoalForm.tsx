@@ -14,13 +14,14 @@ import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts'
 import { useLiveForm } from '../../hooks/useLiveForm.ts';
 import type { EditBase } from '../../storage/changedMeanwhile.ts';
 import type { EnergyGoal } from '../../storage/schema/energyGoal.ts';
+import { Card } from '../Card.tsx';
 import { ChangedDialog } from '../ChangedDialog.tsx';
 import { DateField } from '../DateField.tsx';
 import { dayText } from '../dateText.ts';
 import { buildGoal, emptyGoalForm, goalLabel, goalText, shownGoal, withChange, type GoalForm as Form, type GoalHistory } from './goalForm.ts';
 
 const fieldStyle = { display: 'block', margin: '0.5rem 0' } as const;
-const tapTarget = { minHeight: '44px' } as const;
+const tapTarget = { minHeight: '44px', padding: '0 0.75rem', fontSize: '1rem' } as const;
 
 /** The trend weight and the day of the last weigh-in. */
 export interface TrendWeight {
@@ -176,87 +177,87 @@ export function GoalForm({ before, changes, today, energyDensity, weight, onSave
 
   return (
     <form onSubmit={(e) => void submit(e)} noValidate>
-      <h3>Goal</h3>
-      <p style={fieldStyle}>
-        Valid from{' '}
-        <DateField
-          label="Valid from"
-          value={shown.validFrom}
-          max={today}
-          onChange={(date) => {
-            set({ validFrom: date });
-          }}
-        />
-      </p>
-      {error('date')}
-      <p className="muted">
-        Below is the goal of this day. A change counts from this day on; the days before keep the goal they had.
-        {next !== null && ` It holds to ${dayText(addDays(next, -1))}, because the next change is from ${dayText(next)}.`}
-      </p>
-      <label style={fieldStyle}>
-        Daily target relative to TDEE{' '}
-        <select
-          value={shown.goalOffsetKcal}
-          onChange={(e) => {
-            set({ goalOffsetKcal: Number(e.target.value) });
-          }}
-        >
-          {options.map((g) => (
-            <option key={g} value={g}>
-              {optionText(g)}
-            </option>
-          ))}
-        </select>
-      </label>
-      {!fits(shown.goalOffsetKcal) && (
-        <p role="note">
-          Faster than {shown.goalOffsetKcal < 0 ? `${String(MAX_LOSS_PCT_PER_WEEK)} % loss` : `${String(MAX_GAIN_PCT_PER_WEEK)} % gain`} of body weight per
-          week, the fastest the app suggests (evidence low). It stays until you choose another goal.
+      <Card label="Goal">
+        <p style={fieldStyle}>
+          Valid from{' '}
+          <DateField
+            label="Valid from"
+            value={shown.validFrom}
+            max={today}
+            onChange={(date) => {
+              set({ validFrom: date });
+            }}
+          />
         </p>
-      )}
-      <GoalWeightNote offsetKcal={shown.goalOffsetKcal} energyDensity={energyDensity} weight={weight} />
-      <p className="muted">
-        {weight === null
-          ? 'No weight logged yet, so the list also has goals that may be too fast for you.'
-          : `Listed are goals up to ${String(MAX_LOSS_PCT_PER_WEEK)} % loss or ${String(MAX_GAIN_PCT_PER_WEEK)} % gain of body weight per week. Evidence low: one small trial and reviews.`}
-      </p>
-
-      <h3>Protein</h3>
-      <fieldset style={{ border: 'none', padding: 0 }}>
-        <legend>Protein range (g per kg of trend weight)</legend>
-        <label>
-          From{' '}
-          <input
-            name="proteinLow"
-            inputMode="decimal"
-            size={5}
-            value={shown.proteinLow}
-            onChange={(e) => {
-              set({ proteinLow: e.target.value });
-            }}
-          />
-        </label>{' '}
-        <label>
-          to{' '}
-          <input
-            name="proteinHigh"
-            inputMode="decimal"
-            size={5}
-            value={shown.proteinHigh}
-            onChange={(e) => {
-              set({ proteinHigh: e.target.value });
-            }}
-          />
-        </label>
-        {error('proteinGPerKgRange.0')}
-        {error('proteinGPerKgRange.1')}
-        {error('proteinGPerKgRange')}
+        {error('date')}
         <p className="muted">
-          Default 1.6–2.0 g/kg (spec D13; evidence: moderate). 1.6 g/kg is where the average benefit levelled off, imprecisely; the range allows for individual variation.
-          {shown.goalOffsetKcal < 0 && ` ${PROTEIN_CUT_NOTE}`}
+          Below is the goal of this day. A change counts from this day on; the days before keep the goal they had.
+          {next !== null && ` It holds to ${dayText(addDays(next, -1))}, because the next change is from ${dayText(next)}.`}
         </p>
-      </fieldset>
-
+        <label style={fieldStyle}>
+          Daily target relative to TDEE{' '}
+          <select
+            value={shown.goalOffsetKcal}
+            onChange={(e) => {
+              set({ goalOffsetKcal: Number(e.target.value) });
+            }}
+          >
+            {options.map((g) => (
+              <option key={g} value={g}>
+                {optionText(g)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {!fits(shown.goalOffsetKcal) && (
+          <p role="note">
+            Faster than {shown.goalOffsetKcal < 0 ? `${String(MAX_LOSS_PCT_PER_WEEK)} % loss` : `${String(MAX_GAIN_PCT_PER_WEEK)} % gain`} of body weight per
+            week, the fastest the app suggests (evidence low). It stays until you choose another goal.
+          </p>
+        )}
+        <GoalWeightNote offsetKcal={shown.goalOffsetKcal} energyDensity={energyDensity} weight={weight} />
+        <p className="muted">
+          {weight === null
+            ? 'No weight logged yet, so the list also has goals that may be too fast for you.'
+            : `Listed are goals up to ${String(MAX_LOSS_PCT_PER_WEEK)} % loss or ${String(MAX_GAIN_PCT_PER_WEEK)} % gain of body weight per week. Evidence low: one small trial and reviews.`}
+        </p>
+      </Card>
+      <Card title="Protein">
+        <fieldset style={{ border: 'none', padding: 0 }}>
+          <legend>Protein range (g per kg of trend weight)</legend>
+          <label>
+            From{' '}
+            <input
+              name="proteinLow"
+              inputMode="decimal"
+              size={5}
+              value={shown.proteinLow}
+              onChange={(e) => {
+                set({ proteinLow: e.target.value });
+              }}
+            />
+          </label>{' '}
+          <label>
+            to{' '}
+            <input
+              name="proteinHigh"
+              inputMode="decimal"
+              size={5}
+              value={shown.proteinHigh}
+              onChange={(e) => {
+                set({ proteinHigh: e.target.value });
+              }}
+            />
+          </label>
+          {error('proteinGPerKgRange.0')}
+          {error('proteinGPerKgRange.1')}
+          {error('proteinGPerKgRange')}
+          <p className="muted">
+            Default 1.6–2.0 g/kg (spec D13; evidence: moderate). 1.6 g/kg is where the average benefit levelled off, imprecisely; the range allows for individual variation.
+            {shown.goalOffsetKcal < 0 && ` ${PROTEIN_CUT_NOTE}`}
+          </p>
+        </fieldset>
+      </Card>
       <p>
         <button type="submit" style={tapTarget}>
           Save goal
@@ -264,9 +265,9 @@ export function GoalForm({ before, changes, today, energyDensity, weight, onSave
       </p>
       {message && <p role="status">{message}</p>}
       <ChangedDialog what={`the goal from ${dayText(shown.validFrom)}`} question={question} />
-
-      <h3>Goal changes</h3>
-      <ChangeList history={history} onDelete={(date) => void remove(date)} />
+      <Card title="Goal changes">
+        <ChangeList history={history} onDelete={(date) => void remove(date)} />
+      </Card>
     </form>
   );
 }

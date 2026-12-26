@@ -344,7 +344,7 @@ Goals, measurements and supplements (M3g part 1, D33, D36) have four synced tabl
 since Dexie schema v13: `energyGoals` and `bodyMeasurements`, keyed by date, and
 `supplements` and `supplementEntries`, keyed by id. There is no data step: the
 energy settings keep the goal before the first change, and old waist values stay
-in `DayLog.waistCm`. The Settings screen writes `energyGoals`, never the goal in
+in `DayLog.waistCm`. The goal page (`#/energy/goal`) writes `energyGoals`, never the goal in
 the energy settings, because that would change all days before the first change.
 No screen uses the other three yet (M3g commits 7, 11 and 11a). Zod models in `src/storage/schema/energyGoal.ts`, `body.ts` and
 `supplement.ts`; decisions in `docs/plans/2026-12-22-m3g.md` §2. Schema v14 will

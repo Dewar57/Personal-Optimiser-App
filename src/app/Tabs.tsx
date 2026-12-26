@@ -7,10 +7,9 @@ const LABELS: Record<Route, string> = {
   train: 'Train',
   energy: 'Energy',
   settings: 'Settings',
-  data: 'Data',
 };
 
-/** `marks`: shown after a tab's label (the sync state after Data). */
+/** `marks`: shown after a tab's label (the sync state after Settings). */
 export function Tabs({ current, marks = {} }: { current: Route; marks?: Partial<Record<Route, ReactNode>> }) {
   return (
     <nav aria-label="Sections">

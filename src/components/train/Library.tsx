@@ -108,7 +108,7 @@ export function ExerciseEditor({ initial, isNew, onSave, onDone, onCancel }: Edi
             setRest(e.target.value);
           }}
         />{' '}
-        <span className="muted">Empty uses the default from Settings; a routine can set its own.</span>
+        <span className="muted">Empty uses the default from Settings → Training; a routine can set its own.</span>
       </label>
       <table>
         <thead>

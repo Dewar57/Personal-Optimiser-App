@@ -3,6 +3,7 @@ import { getDb } from '../../storage/db.ts';
 import { persistenceOnStart, type PersistenceStatus } from '../../storage/persist.ts';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
 import { readLastBackupAt } from '../download.ts';
+import { Card } from '../Card.tsx';
 import { dayText } from '../dateText.ts';
 
 const BACKUP_REMINDER_DAYS = 7;
@@ -48,8 +49,7 @@ export function Status({ version }: { version: number }) {
   if (!snapshot) return <p>Loading…</p>;
   const { daysSinceBackup } = snapshot;
   return (
-    <section>
-      <h2>Status</h2>
+    <Card title="Status">
       <ul>
         <li>
           {snapshot.count} day logs{snapshot.first ? ` (${dayText(snapshot.first)} to ${dayText(snapshot.last ?? '')})` : ''}
@@ -64,6 +64,6 @@ export function Status({ version }: { version: number }) {
           )}
         </li>
       </ul>
-    </section>
+    </Card>
   );
 }

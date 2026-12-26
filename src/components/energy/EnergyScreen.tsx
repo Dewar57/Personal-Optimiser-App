@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { buildEnergyView } from '../../adapters/energy-view.ts';
+import { goalOn } from '../../engines/energy/goalHistory.ts';
 import { useDayLogs, useEnergyGoals, useEnergySettings, useFoodLog, useWorkoutDates } from '../../hooks/useStore.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
+import { Card, Row, RowList } from '../Card.tsx';
 import { deviceTimeZone } from '../download.ts';
 import { localDate } from '../log/parseNumber.ts';
+import { goalText } from '../settings/goalForm.ts';
 import { intakeRows, rangeStart, weightRows } from './chartData.ts';
 import { IntakeChart } from './IntakeChart.tsx';
 import { QualityPanel } from './QualityPanel.tsx';
@@ -48,10 +51,18 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
 
   const today = localDate(now, timeZone);
   const view = buildEnergyView(logs.value, settings.value, goals.value, today, food.value, workoutDates.value);
+  const goal = (
+    <Card label="Goal">
+      <RowList>
+        <Row title="Goal" value={goalText(goalOn(today, goals.value, settings.value))} href="#/energy/goal" />
+      </RowList>
+    </Card>
+  );
   if (view.weighIns.length === 0) {
     return (
       <section>
         <h2>Energy</h2>
+        {goal}
         <p>No weigh-ins yet. Log your weight on the Log tab.</p>
       </section>
     );
@@ -61,6 +72,7 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
   return (
     <section>
       <h2>Energy</h2>
+      {goal}
       <TdeeHeadline tdee={view.current} records={view.series.length} />
       <TargetsCard
         tdee={view.current}
