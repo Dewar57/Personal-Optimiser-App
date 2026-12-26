@@ -30,3 +30,12 @@ while it is built, and the change is then written into the design file.
 - **The icon last,** with a JSON backup and everything synced first: it shows only after the app is removed and added again on the iPhone.
 - **To try on the iPhone:** the red theme with the real filter, the bar with the clock, and that no white flash shows at the start.
 - **English only** (Kuba, 2026-12-26): no language table.
+
+## Still to draw
+
+Drawn when the milestone is planned, with the parts of this design (`plans/2026-12-25-ui-design.md` §10 lists every feature with a place):
+
+- **M3e part 1:** special sets (holds, partial reps, clusters) and the program editor.
+- **M6:** the weekly check-in (`n-4`). It has no design step, so the M6 plan draws it.
+- **1.1:** strength planning, experiments and insights.
+- **1.2:** recipes, cook mode, week plan and shopping list.
