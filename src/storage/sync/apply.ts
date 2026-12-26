@@ -48,7 +48,7 @@ export interface ApplySummary {
   applied: number;
   /** Remote versions older than the local one (the local one is pushed). */
   keptLocal: number;
-  /** Conflicts stored for the Data screen. */
+  /** Conflicts stored for Settings → Sync. */
   conflicts: number;
   /** Records this app cannot read (e.g. made by a newer app version). */
   skipped: SkippedRecord[];

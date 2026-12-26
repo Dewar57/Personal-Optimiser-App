@@ -111,7 +111,7 @@ const NEW_RECORDS: Tables = {
 };
 
 async function restore(page: Page, file: Parameters<ReturnType<Page['locator']>['setInputFiles']>[0], result: string) {
-  await page.goto('/#/data');
+  await page.goto('/#/settings/backup');
   await page.getByLabel('JSON backup file').setInputFiles(file);
   await button(page, 'Replace all data with this backup').click();
   await expect(page.getByText(result)).toBeVisible();
@@ -121,7 +121,7 @@ async function restore(page: Page, file: Parameters<ReturnType<Page['locator']>[
 async function expectOnScreens(page: Page, shown: { weight: string; goalKcal: string; load: string; food: RegExp }) {
   await page.goto('/#/log');
   await expect(page.getByLabel(/Weight/)).toHaveValue(shown.weight);
-  await page.goto('/#/settings');
+  await page.goto('/#/energy/goal');
   await expect(page.getByLabel(/^Daily target/)).toHaveValue(shown.goalKcal);
   await page.goto('/#/train/history');
   await page.getByRole('link', { name: '20.12.2026' }).click();
@@ -167,11 +167,12 @@ test('a JSON backup brings everything back into an empty browser', async ({ page
     await button(page, 'Mark complete').click();
     await expect(button(page, 'Not complete yet')).toBeVisible();
 
-    await page.goto('/#/settings');
+    await page.goto('/#/energy/goal');
     await page.getByLabel(/^Daily target/).selectOption('-275');
     await button(page, 'Save goal').click();
     await expect(page.getByText('Goal saved, valid from 20.12.2026.')).toBeVisible();
     // The goal is a record of its own; this one is the settings.
+    await page.goto('/#/settings/training');
     await button(page, 'Save strength settings').click();
     await expect(page.getByText('Strength settings saved.')).toBeVisible();
   });
@@ -200,7 +201,7 @@ test('a JSON backup brings everything back into an empty browser', async ({ page
   for (const name of [...BACKUP_TABLES, 'syncConflicts']) expect(before[name], name).not.toEqual([]);
 
   const file = await test.step('download the backup', async () => {
-    await page.goto('/#/data');
+    await page.goto('/#/settings/backup');
     const downloading = page.waitForEvent('download');
     await button(page, 'Download JSON backup').click();
     const download = await downloading;
@@ -231,9 +232,11 @@ test('a JSON backup brings everything back into an empty browser', async ({ page
   });
 
   await test.step('see it on the screens', async () => {
+    await other.goto('/#/settings/sync');
     await expect(other.getByRole('heading', { name: 'Conflicts' })).toBeVisible();
     const versions = other.getByRole('table', { name: `Day 20.12.2026: the two versions` });
     await expect(versions.getByRole('row', { name: 'weightKg 80.4 81.7' })).toBeVisible();
+    expect(await other.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await expectOnScreens(other, { weight: '80.4', goalKcal: '-275', load: '60 kg', food: /ovesné/i });
   });
   await wiped.close();

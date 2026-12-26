@@ -3,6 +3,7 @@ import { useOpenConflicts } from '../../hooks/useSync.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import type { SyncConflict } from '../../storage/schema/sync.ts';
 import { dismissConflict, keepVersion } from '../../storage/sync/resolve.ts';
+import { Card } from '../Card.tsx';
 import { VersionTable } from '../VersionTable.tsx';
 import { conflictExplanation, conflictTitle } from './conflictText.ts';
 import { localTime } from './localTime.ts';
@@ -54,8 +55,7 @@ export function ConflictList({ db = getDb() }: { db?: PoeDb }) {
   const [problem, setProblem] = useState<string | null>(null);
   if (conflicts.status !== 'ready' || conflicts.value.length === 0) return null;
   return (
-    <div>
-      <h3>Conflicts</h3>
+    <Card title="Conflicts">
       <p>Nothing is lost: the version not in use stays here until you choose. Keeping it sends it to your other devices.</p>
       <ul>
         {conflicts.value.map((c) => (
@@ -63,6 +63,6 @@ export function ConflictList({ db = getDb() }: { db?: PoeDb }) {
         ))}
       </ul>
       {problem !== null && <p role="alert">{problem}</p>}
-    </div>
+    </Card>
   );
 }

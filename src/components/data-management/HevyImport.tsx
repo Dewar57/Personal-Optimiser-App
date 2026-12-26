@@ -8,6 +8,7 @@ import { createWorkoutRepo } from '../../storage/repos/workoutRepo.ts';
 import type { Exercise } from '../../storage/schema/strength.ts';
 import { seedExercisesIfEmpty } from '../../storage/seed/exercises.ts';
 import { LOAD_TYPES, type LoadType } from '../../types/strength.ts';
+import { Card } from '../Card.tsx';
 import { deviceTimeZone } from '../download.ts';
 import { dayText } from '../dateText.ts';
 import { LOAD_TYPE_LABELS } from '../train/labels.ts';
@@ -98,8 +99,7 @@ export function HevyImport({ db = getDb(), timeZone = deviceTimeZone(), newId = 
   const active = loaded?.exercises.filter((e) => !e.archived) ?? [];
 
   return (
-    <section aria-label="Hevy import">
-      <h2>Import Hevy workouts</h2>
+    <Card label="Hevy import" title="Hevy workouts">
       <p className="muted">
         In Hevy: Profile → Settings → Export &amp; Import Data → Export workouts. The file stays on this device.
       </p>
@@ -110,7 +110,7 @@ export function HevyImport({ db = getDb(), timeZone = deviceTimeZone(), newId = 
       {message && <p role="status">{message}</p>}
       {loaded && plan && (
         <div>
-          <h3>Preview: {loaded.fileName}</h3>
+          <h4>Preview: {loaded.fileName}</h4>
           <p>
             {plan.workouts.length} new workouts, {plan.importedSets} sets
             {dates.length > 0 && ` (${dayText(dates[0] ?? '')} to ${dayText(dates.at(-1) ?? '')})`}
@@ -120,7 +120,7 @@ export function HevyImport({ db = getDb(), timeZone = deviceTimeZone(), newId = 
             Hevy gives times without a time zone; they are read as {timeZone} (assumed). Workouts logged while travelling
             keep the clock time Hevy shows.
           </p>
-          <h4>Exercises</h4>
+          <h5>Exercises</h5>
           <div style={{ overflowX: 'auto' }}>
             <table>
               <thead>
@@ -182,7 +182,7 @@ export function HevyImport({ db = getDb(), timeZone = deviceTimeZone(), newId = 
           </p>
           {issues.length > 0 && (
             <>
-              <h4>Not imported or not stored ({issues.length})</h4>
+              <h5>Not imported or not stored ({issues.length})</h5>
               <ul>
                 {issues.slice(0, MAX_ISSUES_SHOWN).map((i, k) => (
                   <li key={k}>
@@ -210,6 +210,6 @@ export function HevyImport({ db = getDb(), timeZone = deviceTimeZone(), newId = 
           </p>
         </div>
       )}
-    </section>
+    </Card>
   );
 }

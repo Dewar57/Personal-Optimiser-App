@@ -23,7 +23,7 @@ export async function requestPersistentStorage(
 
 let startup: Promise<PersistenceStatus> | undefined;
 
-/** Requested once per app start; the Data screen shows the result. */
+/** Requested once per app start; Settings → Backup shows the result. */
 export function persistenceOnStart(): Promise<PersistenceStatus> {
   startup ??= requestPersistentStorage();
   return startup;

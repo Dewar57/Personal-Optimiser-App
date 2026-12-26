@@ -26,7 +26,7 @@ function OpenDialog({ what, question }: { what: string; question: OverwriteQuest
       </p>
       {other !== null && <VersionTable label="The two versions" local={mine} remote={other} heads={['Yours', 'The other one']} />}
       <p className="muted">
-        “Save mine” keeps the other version under Data → Conflicts.{' '}
+        “Save mine” keeps the other version under Settings → Sync.{' '}
         {other === null ? '“Leave it deleted”' : '“Take the other one”'} drops what you changed here.
       </p>
       <p style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>

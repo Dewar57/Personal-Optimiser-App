@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { SyncState } from '../schema/sync.ts';
 import { initialSyncState } from './capture.ts';
 import { OFFLINE_TEXT, SIGN_IN_AGAIN_TEXT } from './engine.ts';
-import { outcomeText, syncView } from './status.ts';
+import { outcomeText, syncRowText, syncView } from './status.ts';
 
 const NOW = Date.UTC(2026, 11, 19, 12, 0, 0);
 const DAY = 86_400_000;
@@ -63,6 +63,20 @@ describe('syncView', () => {
     expect(view(signedIn({ lastSyncAt: NOW - 7 * DAY })).stale).toBe(false);
     expect(view(signedIn({ lastSyncAt: NOW - 8 * DAY }))).toMatchObject({ stale: true, daysSinceSync: 8 });
     expect(view(signedIn({ lastSyncAt: null })).stale).toBe(false);
+  });
+});
+
+describe('syncRowText', () => {
+  const row = (state: SyncState | null, openConflicts: number, pending = 0) =>
+    syncRowText({ ...view(state, { pending }), openConflicts });
+
+  it('shows the state, and open conflicts once nothing keeps sync from working', () => {
+    expect(row(null, 0)).toBe('off');
+    expect(row(null, 1)).toBe('1 conflict');
+    expect(row(signedIn(), 0)).toBe('synced');
+    expect(row(signedIn(), 2)).toBe('2 conflicts');
+    expect(row(signedIn(), 2, 3)).toBe('3 pending');
+    expect(row(signedIn({ lastError: OFFLINE_TEXT }), 2)).toBe('offline');
   });
 });
 

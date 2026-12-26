@@ -3,6 +3,7 @@ import { decodeExport, parseNutriDatabaze, type NdbIssue, type NdbParseResult } 
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { applyNdbImport, planNdbImport, type NdbImportPlan } from '../../storage/nutriDatabazeImport.ts';
 import { createFoodRepo } from '../../storage/repos/foodRepo.ts';
+import { Card } from '../Card.tsx';
 import { fmtInt } from '../energy/format.ts';
 
 type Parsed = Extract<NdbParseResult, { ok: true }>;
@@ -21,9 +22,9 @@ function RowList({ title, rows }: { title: string; rows: readonly NdbIssue[] }) 
   if (rows.length === 0) return null;
   return (
     <>
-      <h4>
+      <h5>
         {title} ({fmtInt(rows.length)})
-      </h4>
+      </h5>
       <ul>
         {rows.slice(0, MAX_ROWS_SHOWN).map((r, k) => (
           <li key={k}>
@@ -83,8 +84,7 @@ export function NutriDatabazeImport({ db = getDb() }: { db?: PoeDb }) {
   }
 
   return (
-    <section aria-label="NutriDatabáze import">
-      <h2>Import NutriDatabáze export</h2>
+    <Card label="NutriDatabáze import" title="NutriDatabáze foods">
       <p className="muted">
         Your own download from{' '}
         <a href="https://www.nutridatabaze.cz" target="_blank" rel="noreferrer">
@@ -105,7 +105,7 @@ export function NutriDatabazeImport({ db = getDb() }: { db?: PoeDb }) {
             void runImport(loaded);
           }}
         >
-          <h3>Preview: {loaded.fileName}</h3>
+          <h4>Preview: {loaded.fileName}</h4>
           <p>
             {count(loaded.parsed.foods.length, 'food', 'foods')}: {fmtInt(loaded.plan.added.length)} new,{' '}
             {fmtInt(loaded.plan.updated.length + loaded.plan.unchanged)} already in the library.
@@ -168,6 +168,6 @@ export function NutriDatabazeImport({ db = getDb() }: { db?: PoeDb }) {
           </p>
         </form>
       )}
-    </section>
+    </Card>
   );
 }

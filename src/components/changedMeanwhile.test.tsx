@@ -15,6 +15,7 @@ import { fdcOats, labelMilk, milkEntry, noSeed, porridge, quickAdd } from '../te
 import { maintain } from '../test/logRefitFixtures.ts';
 import { FoodScreen } from './food/FoodScreen.tsx';
 import { LogScreen } from './log/LogScreen.tsx';
+import { GoalPage } from './settings/GoalPage.tsx';
 import { SettingsScreen } from './settings/SettingsScreen.tsx';
 import { TrainScreen } from './train/TrainScreen.tsx';
 
@@ -97,7 +98,7 @@ const forms: Form[] = [
     table: 'settings',
     opened: DEFAULT_ENERGY_SETTINGS,
     other: { ...DEFAULT_ENERGY_SETTINGS, legacyConfig: { alpha: 0.2 } },
-    screen: (db) => <SettingsScreen db={db} />,
+    screen: (db) => <SettingsScreen path="advanced" db={db} />,
     open: () => screen.findByRole('button', { name: 'Save advanced settings' }),
     edit: (user) => retype(user, /Calorie target app floor/, '1600'),
     save: 'Save advanced settings',
@@ -108,7 +109,7 @@ const forms: Form[] = [
     table: 'energyGoals',
     opened: maintain,
     other: { ...maintain, goalOffsetKcal: -275 },
-    screen: (db) => <SettingsScreen db={db} now={NOW} timeZone={TZ} />,
+    screen: (db) => <GoalPage db={db} now={NOW} timeZone={TZ} />,
     open: () => screen.findByRole('button', { name: 'Save goal' }),
     edit: async (user) => {
       await user.selectOptions(screen.getByRole('combobox', { name: /Daily target/ }), '275');
@@ -121,7 +122,7 @@ const forms: Form[] = [
     table: 'settings',
     opened: DEFAULT_STRENGTH_SETTINGS,
     other: { ...DEFAULT_STRENGTH_SETTINGS, effortInput: 'rpe' },
-    screen: (db) => <SettingsScreen db={db} />,
+    screen: (db) => <SettingsScreen path="training" db={db} />,
     open: () => screen.findByRole('button', { name: 'Save strength settings' }),
     edit: (user) => retype(user, /Default rest/, '150'),
     save: 'Save strength settings',
@@ -302,7 +303,7 @@ describe.each(forms)('$name open while another device changes it', ({ table, ope
 describe('a goal from the same day on two devices', () => {
   it('asks when the other device was first, and keeps its goal in the conflict list', async () => {
     const db = freshDb();
-    render(<SettingsScreen db={db} now={NOW} timeZone={TZ} />);
+    render(<GoalPage db={db} now={NOW} timeZone={TZ} />);
     const user = userEvent.setup();
     await user.selectOptions(await screen.findByRole('combobox', { name: /Daily target/ }), '275');
     await act(() => db.energyGoals.put(maintain));

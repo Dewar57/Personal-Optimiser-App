@@ -25,7 +25,7 @@ test.afterAll(async () => {
 
 async function signIn(page: Page) {
   if (pb === undefined) throw new Error('PocketBase did not start');
-  await page.goto('/#/data');
+  await page.goto('/#/settings/sync');
   await page.getByLabel('Server address').fill(pb.url);
   await page.getByLabel('Email').fill(EMAIL);
   await page.getByLabel('Password').fill(PASSWORD);
@@ -48,7 +48,7 @@ test('a day logged offline reaches a second device after sync', async ({ page, c
   // Back online it syncs by itself, well before the 15 minutes (M3d demo note, check 5).
   await context.setOffline(false);
   await expect(page.getByText('· synced')).toBeVisible();
-  await page.goto('/#/data');
+  await page.goto('/#/settings/sync');
   await expect(page.getByText('Changes waiting to be sent: 0')).toBeVisible();
   await page.getByRole('button', { name: 'Sync now' }).click();
   await expect(page.getByText('Synced: received 0 changes, sent 0 changes.')).toBeVisible();

@@ -48,7 +48,7 @@ export function QualityPanel({ view }: { view: EnergyView }) {
           ) : (
             <>
               <strong>Custom energy settings</strong> ({view.customKeys.join(', ')}); estimates differ from the defaults.{' '}
-              <a href="#/settings">Review in Settings</a>
+              <a href="#/settings/advanced">Review in Settings → Advanced</a>
             </>
           )}
         </li>

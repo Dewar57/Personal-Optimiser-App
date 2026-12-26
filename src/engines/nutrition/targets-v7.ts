@@ -36,7 +36,7 @@ import type { LegacyConfig } from '../energy/legacy-ewma-v0/types.ts';
 export const NUTRITION_TARGETS_VERSION = 'nutrition-targets-v7';
 
 /**
- * Added to the protein basis in a cut, and to the protein note in Settings.
+ * Added to the protein basis in a cut, and to the protein note on the goal page.
  * Evidence `low`: lean mass held on average near 1.9 g/kg, imprecisely
  * (docs/evidence/nutrition.md, "Protein in cut mode").
  */

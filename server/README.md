@@ -264,8 +264,8 @@ superuser account from part 3. Set these now:
 - Mail (SMTP) is not needed: there is no sign-up and no password reset by
   email.
 
-**The spike (M3s commit 1, done):** once the app version with Data → **Sync
-server check** (now Data → Sync → **Connection check**) is live, run the
+**The spike (M3s commit 1, done):** once the app version with the **Sync
+server check** (now Settings → Sync → **Connection check**) is live, run the
 check on each browser:
 
 1. the installed app on the iPhone;
@@ -326,7 +326,7 @@ never sees the superuser password.
 
 **3. Sign in from the app**, on the device with the most data first (plan
 §4; for you, the iPhone). Before that, take a JSON backup on every device:
-Data → **Download backup**. Then Data → **Sync**: server address
+Settings → Backup → **Download JSON backup**. Then Settings → **Sync**: server address
 `https://<pi-name>.<tailnet>.ts.net`, the account's email and password →
 **Sign in** → **Sync now**. Then sign in on each other device. The app keeps
 only the sign-in token, never the password.
@@ -529,12 +529,12 @@ that account, and delete its records and the account on the live server
 afterwards.
 
 **3. Sign in from a fresh browser profile.** Open a private window (it
-starts with no app data and forgets it when closed), go to the app, Data →
+starts with no app data and forgets it when closed), go to the app, Settings →
 **Sync**: server address `http://localhost:8091`, the app account's email
 and password from the password manager → **Sign in**. If the browser asks
 to allow access to devices on the local network, allow it for this drill.
 
-**4. Check the data appears:** Data → Status shows the number of day logs,
+**4. Check the data appears:** Settings → Backup shows the number of day logs,
 the Log screen shows recent days, Train → History the workouts. Compare a
 few with the iPhone: the same days and workouts, up to last night's
 backup.
@@ -552,7 +552,7 @@ service in part 4, put the newest backup in place:
 `sudo -u pocketbase unzip -q <backup>.zip -d /opt/pocketbase/pb_data`. Then
 copy the migration (part 6, step 1; it is already applied in the backup,
 so nothing changes) and set up part 7 again. Finally, on **every** device
-that syncs: Data → Sync → **After restoring the server from a backup → Send
+that syncs: Settings → Sync → **After restoring the server from a backup → Send
 everything again**. The server then holds everything any device has, also
 what changed after the backup.
 

@@ -6,6 +6,7 @@ import { getDb, type PoeDb } from '../../storage/db.ts';
 import { resendAll, signIn, signOut, SIGN_IN_AGAIN_TEXT } from '../../storage/sync/engine.ts';
 import type { SyncScheduler } from '../../storage/sync/scheduler.ts';
 import { outcomeText, STALE_AFTER_DAYS, unreadText } from '../../storage/sync/status.ts';
+import { Card } from '../Card.tsx';
 import { ConflictList } from './ConflictList.tsx';
 import { localTime } from './localTime.ts';
 import { ServerCheck } from './ServerCheck.tsx';
@@ -88,132 +89,135 @@ export function SyncSection({ db = getDb(), scheduler = getAppSync(), fetchFn = 
 
   const running = view.kind === 'syncing';
   return (
-    <section>
-      <h2>Sync</h2>
-      {view.signedIn ? (
-        <>
-          <p>
-            Signed in as {view.email ?? ''} to {view.serverUrl ?? ''}.
-          </p>
-          {view.unread > 0 && (
-            <div role="alert">
-              <p>
-                <strong>{unreadText(view.unread)}.</strong> This app is older than the one that wrote{' '}
-                {view.unread === 1 ? 'it' : 'them'}, so {view.unread === 1 ? 'it is' : 'they are'} missing or out of date
-                here. Nothing is lost: the server keeps {view.unread === 1 ? 'it' : 'them'} until this app is updated.
-              </p>
-              {view.pendingUnread > 0 && (
-                <p>
-                  {plural(view.pendingUnread, 'change')} made here {view.pendingUnread === 1 ? 'waits' : 'wait'} for the same
-                  reason.
-                </p>
-              )}
-              <button
-                type="button"
-                disabled={reloading}
-                onClick={() => {
-                  setReloading(true);
-                  void reload();
-                }}
-              >
-                {reloading ? 'Updating…' : 'Reload'}
-              </button>
-            </div>
-          )}
-          <ul>
-            <li>
-              Last sync: {view.lastSyncAt === null ? 'not yet' : localTime(view.lastSyncAt)}
-              {view.stale && (
-                <strong>
-                  {' '}
-                  No successful sync for more than {STALE_AFTER_DAYS} days. Check that Tailscale is on and the Pi is running.
-                </strong>
-              )}
-            </li>
-            <li>Changes waiting to be sent: {view.pending}</li>
-            <li>Conflicts to look at: {view.openConflicts}</li>
-            {view.error !== null && <li>Last error: {view.error}</li>}
-          </ul>
-          <button type="button" disabled={running} onClick={() => void onSyncNow()}>
-            {running ? 'Syncing…' : 'Sync now'}
-          </button>{' '}
-          <button type="button" onClick={() => void onSignOut()}>
-            Sign out
-          </button>
-          <details>
-            <summary>After restoring the server from a backup</summary>
+    <>
+      <Card label="Sync">
+        {view.signedIn ? (
+          <>
             <p>
-              A restored server lacks what changed after its backup. Press this once on every device that syncs: each
-              sends all its records again, and the newest version of each record wins as usual.
+              Signed in as {view.email ?? ''} to {view.serverUrl ?? ''}.
             </p>
-            <button type="button" disabled={running} onClick={() => void onResend()}>
-              Send everything again
+            {view.unread > 0 && (
+              <div role="alert">
+                <p>
+                  <strong>{unreadText(view.unread)}.</strong> This app is older than the one that wrote{' '}
+                  {view.unread === 1 ? 'it' : 'them'}, so {view.unread === 1 ? 'it is' : 'they are'} missing or out of date
+                  here. Nothing is lost: the server keeps {view.unread === 1 ? 'it' : 'them'} until this app is updated.
+                </p>
+                {view.pendingUnread > 0 && (
+                  <p>
+                    {plural(view.pendingUnread, 'change')} made here {view.pendingUnread === 1 ? 'waits' : 'wait'} for the same
+                    reason.
+                  </p>
+                )}
+                <button
+                  type="button"
+                  disabled={reloading}
+                  onClick={() => {
+                    setReloading(true);
+                    void reload();
+                  }}
+                >
+                  {reloading ? 'Updating…' : 'Reload'}
+                </button>
+              </div>
+            )}
+            <ul>
+              <li>
+                Last sync: {view.lastSyncAt === null ? 'not yet' : localTime(view.lastSyncAt)}
+                {view.stale && (
+                  <strong>
+                    {' '}
+                    No successful sync for more than {STALE_AFTER_DAYS} days. Check that Tailscale is on and the Pi is running.
+                  </strong>
+                )}
+              </li>
+              <li>Changes waiting to be sent: {view.pending}</li>
+              <li>Conflicts to look at: {view.openConflicts}</li>
+              {view.error !== null && <li>Last error: {view.error}</li>}
+            </ul>
+            <button type="button" disabled={running} onClick={() => void onSyncNow()}>
+              {running ? 'Syncing…' : 'Sync now'}
+            </button>{' '}
+            <button type="button" onClick={() => void onSignOut()}>
+              Sign out
             </button>
-          </details>
-        </>
-      ) : (
-        <form noValidate onSubmit={(e) => void onSignIn(e)}>
-          <p>
-            Optional: keep this device in sync with your own server (PocketBase on your Pi, over Tailscale). Before the first
-            sign-in, download a JSON backup on each device, and sign in first on the device with the most data. The password
-            goes only to your server; this device keeps a sign-in token.
-          </p>
-          {view.signInAgain && <p role="alert">{SIGN_IN_AGAIN_TEXT}</p>}
-          <p>
-            <label>
-              Server address{' '}
-              <input
-                type="url"
-                inputMode="url"
-                autoCapitalize="off"
-                autoCorrect="off"
-                spellCheck={false}
-                placeholder="https://pi-name.tailnet.ts.net"
-                value={urlValue}
-                onChange={(e) => {
-                  setServerUrl(e.target.value);
-                }}
-              />
-            </label>
-          </p>
-          <p>
-            <label>
-              Email{' '}
-              <input
-                type="email"
-                autoComplete="username"
-                autoCapitalize="off"
-                value={emailValue}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                }}
-              />
-            </label>
-          </p>
-          <p>
-            <label>
-              Password{' '}
-              <input
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                }}
-              />
-            </label>
-          </p>
-          <button type="submit" disabled={busy}>
-            {busy ? 'Signing in…' : 'Sign in'}
-          </button>
-        </form>
-      )}
-      {message !== null && <p role="status">{message}</p>}
+            <details>
+              <summary>After restoring the server from a backup</summary>
+              <p>
+                A restored server lacks what changed after its backup. Press this once on every device that syncs: each
+                sends all its records again, and the newest version of each record wins as usual.
+              </p>
+              <button type="button" disabled={running} onClick={() => void onResend()}>
+                Send everything again
+              </button>
+            </details>
+          </>
+        ) : (
+          <form noValidate onSubmit={(e) => void onSignIn(e)}>
+            <p>
+              Optional: keep this device in sync with your own server (PocketBase on your Pi, over Tailscale). Before the first
+              sign-in, download a JSON backup on each device, and sign in first on the device with the most data. The password
+              goes only to your server; this device keeps a sign-in token.
+            </p>
+            {view.signInAgain && <p role="alert">{SIGN_IN_AGAIN_TEXT}</p>}
+            <p>
+              <label>
+                Server address{' '}
+                <input
+                  type="url"
+                  inputMode="url"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  placeholder="https://pi-name.tailnet.ts.net"
+                  value={urlValue}
+                  onChange={(e) => {
+                    setServerUrl(e.target.value);
+                  }}
+                />
+              </label>
+            </p>
+            <p>
+              <label>
+                Email{' '}
+                <input
+                  type="email"
+                  autoComplete="username"
+                  autoCapitalize="off"
+                  value={emailValue}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                  }}
+                />
+              </label>
+            </p>
+            <p>
+              <label>
+                Password{' '}
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                  }}
+                />
+              </label>
+            </p>
+            <button type="submit" disabled={busy}>
+              {busy ? 'Signing in…' : 'Sign in'}
+            </button>
+          </form>
+        )}
+        {message !== null && <p role="status">{message}</p>}
+      </Card>
       <ConflictList db={db} />
-      <details>
-        <summary>Connection check</summary>
-        <ServerCheck fetchFn={fetchFn} />
-      </details>
-    </section>
+      <Card label="Connection check">
+        <details>
+          <summary>Connection check</summary>
+          <ServerCheck fetchFn={fetchFn} />
+        </details>
+      </Card>
+    </>
   );
 }

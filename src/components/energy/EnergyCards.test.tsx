@@ -163,7 +163,7 @@ describe('QualityPanel', () => {
     render(<QualityPanel view={custom} />);
     expect(screen.getByText('Custom energy settings')).toBeTruthy();
     expect(screen.getByText(/1 logged day has no weight/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Review in Settings' }).getAttribute('href')).toBe('#/settings');
+    expect(screen.getByRole('link', { name: 'Review in Settings → Advanced' }).getAttribute('href')).toBe('#/settings/advanced');
   });
 
   it('says why confidence is low', () => {
