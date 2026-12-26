@@ -2,13 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { freshDb } from '../test/db.ts';
 import { FakePocketBase } from '../test/fakePocketBase.ts';
 import { fdcOats, labelMilk, milkEntry, porridge } from '../test/foodFixtures.ts';
+import { focusPill, focusTaken, maintain, tapeDay } from '../test/logRefitFixtures.ts';
 import { ChangedMeanwhileError } from './changedMeanwhile.ts';
+import { createBodyMeasurementRepo } from './repos/bodyMeasurementRepo.ts';
 import { createDayLogRepo } from './repos/dayLogRepo.ts';
+import { createEnergyGoalRepo } from './repos/energyGoalRepo.ts';
 import { createExerciseRepo } from './repos/exerciseRepo.ts';
 import { createFoodEntryRepo } from './repos/foodEntryRepo.ts';
 import { createFoodRepo, type FoodContent } from './repos/foodRepo.ts';
 import { createRoutineRepo } from './repos/routineRepo.ts';
 import { createSettingsRepo } from './repos/settingsRepo.ts';
+import { createSupplementEntryRepo } from './repos/supplementEntryRepo.ts';
 import { createWorkoutRepo } from './repos/workoutRepo.ts';
 import type { DayLog } from './schema/dayLog.ts';
 import type { Food } from './schema/food.ts';
@@ -75,6 +79,21 @@ const cases = [
     put: (db, mine, edit) => createFoodEntryRepo(db).put(mine as typeof milkEntry, edit as never),
   },
   {
+    table: 'energyGoals',
+    versions: [maintain, { ...maintain, goalOffsetKcal: -275 }, { ...maintain, goalOffsetKcal: 275 }],
+    put: (db, mine, edit) => createEnergyGoalRepo(db).put(mine as typeof maintain, edit as never),
+  },
+  {
+    table: 'bodyMeasurements',
+    versions: [tapeDay, { ...tapeDay, note: 'A' }, { ...tapeDay, note: 'B' }],
+    put: (db, mine, edit) => createBodyMeasurementRepo(db).put(mine as typeof tapeDay, edit as never),
+  },
+  {
+    table: 'supplementEntries',
+    versions: [focusTaken, { ...focusTaken, time: '08:00' }, { ...focusTaken, time: '09:00' }],
+    put: (db, mine, edit) => createSupplementEntryRepo(db).put(mine as typeof focusTaken, edit as never),
+  },
+  {
     table: 'settings',
     versions: [
       DEFAULT_ENERGY_SETTINGS,
@@ -108,6 +127,7 @@ describe.each(cases.map((c) => ({ ...c, name: `${c.table}/${keyOf(c.versions[0])
     const db = freshDb();
     if (table !== 'exercises') await db.exercises.put(push);
     await db.foods.put(labelMilk);
+    await db.supplements.put(focusPill);
     if (stored !== null) await db.table<object, string>(table).put(stored);
     return { db, stored: () => db.table<object, string>(table).get(key) };
   };

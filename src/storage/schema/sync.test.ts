@@ -49,6 +49,7 @@ describe('sync schemas', () => {
 
   it('knows which tables sync', () => {
     expect(['dayLogs', 'settings', 'exercises', 'workouts', 'routines', 'foods', 'foodEntries', 'foodDays'].every(isSyncedTable)).toBe(true);
+    expect(['energyGoals', 'bodyMeasurements', 'supplements', 'supplementEntries'].every(isSyncedTable)).toBe(true);
     expect(['drafts', 'syncMeta', 'outbox', 'syncConflicts', 'syncState'].some(isSyncedTable)).toBe(false);
   });
 });

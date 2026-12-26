@@ -1,6 +1,6 @@
 # Personal Optimization Engine — Specification
 
-Status: draft 8 (2026-12-19; amended 2026-12-26: D37, the look of the app, §3 UI, §7; D28, forms that were open during a sync, §4 schema v12; amended 2026-12-25: D36, caffeine drinks, yerba mate per filling and supplement ingredients beside the caffeine curve, §5.3; amended 2026-12-21: §4 food-log data model and a D32 note, M3d Q12–Q15; amended 2026-12-24: M3g in two parts and dated goals, D33, §3 Profile, §4, §7, §9): D29–D31 (owner decisions after the app and literature research in `docs/research/`: logger additions, climbing module, barcode scanning; numbered D28–D30 on the research branch before the sync decision took D28) and proposed milestones M3e and M3f added; D32 (M3d food log answers) added, §8 food questions closed; D29 amended (multi-week programs, forearm split); §8 sync question closed with the M3s spike result (2026-12-20); D35 (gap review: notifications, new scope items, a local model spike) and milestone M3p added (2026-12-21). Draft 7 (2026-12-19): D28 (self-hosted sync) and milestone M3s added; D2 and D22 amended. Draft 6 (2026-12-16): D27 (logger UX) and the M3c storage types (routines, workout draft, strength settings, supersets) added. Draft 5 (2026-12-13): D26 (evidence policy) and the strength data model (M3b) added. Draft 4 (2026-12-13): D25 (food logging in 1.0) added. Draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
+Status: draft 8 (2026-12-19; amended 2026-12-26: D37, the look of the app, §3 UI, §7; D28, forms that were open during a sync, §4 schema v12 and v13, backup version 5; amended 2026-12-25: D36, caffeine drinks, yerba mate per filling and supplement ingredients beside the caffeine curve, §5.3; amended 2026-12-21: §4 food-log data model and a D32 note, M3d Q12–Q15; amended 2026-12-24: M3g in two parts and dated goals, D33, §3 Profile, §4, §7, §9): D29–D31 (owner decisions after the app and literature research in `docs/research/`: logger additions, climbing module, barcode scanning; numbered D28–D30 on the research branch before the sync decision took D28) and proposed milestones M3e and M3f added; D32 (M3d food log answers) added, §8 food questions closed; D29 amended (multi-week programs, forearm split); §8 sync question closed with the M3s spike result (2026-12-20); D35 (gap review: notifications, new scope items, a local model spike) and milestone M3p added (2026-12-21). Draft 7 (2026-12-19): D28 (self-hosted sync) and milestone M3s added; D2 and D22 amended. Draft 6 (2026-12-16): D27 (logger UX) and the M3c storage types (routines, workout draft, strength settings, supersets) added. Draft 5 (2026-12-13): D26 (evidence policy) and the strength data model (M3b) added. Draft 4 (2026-12-13): D25 (food logging in 1.0) added. Draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
 (Claude, Gemini, Grok feedback), a Gemini caffeine/biohacking chat, and the
 owner's expanded scope (strength training and nutrition). Items marked
  are not yet confirmed by Kuba. Distilled from design
@@ -253,8 +253,8 @@ interface StrengthSettings {           // in `settings`, id 'strength'
 The food log (M3d, D32) adds Dexie schema v5: tables `foods`, `foodEntries`
 and `foodDays`, and a settings document `food`. Zod models in
 `src/storage/schema/food.ts`; owner's answers Q12–Q15 in
-`docs/plans/2026-12-18-m3d.md` §11. Backup version 4 holds them, every food
-included (seeded `fdc-…` ones too); versions 1–3 still import. Schema v6
+`docs/plans/2026-12-18-m3d.md` §11. A backup holds them since version 4, every
+food included (seeded `fdc-…` ones too). Schema v6
 (D33) adds optional `caffeineMg` and `alcoholG` to foods and entries, with no
 data step and no backup format change; absent or `null` means not known, 0 is
 a stated zero. Schema v7 marks the food tables joining sync (D28), with no
@@ -340,12 +340,67 @@ A backup entry whose food is not in the backup imports with its snapshot,
 and a recipe whose ingredient is missing imports with its nutrients; the
 import summary counts both (M3d Q16, Q20).
 
-M3g part 1 (D33; **planned, not built**) adds Dexie schema v13 with four synced
-tables and backup version 5: `energyGoals` (goal offset and protein range from a
-date on; the energy settings keep the goal before the first change),
-`bodyMeasurements`, `supplements` and `supplementEntries`. Schema v14 adds the
-generic drinks. The types are in `docs/plans/2026-12-22-m3g.md` §2 until commit 6
-moves them here.
+Goals, measurements and supplements (M3g part 1, D33, D36) have four synced tables
+since Dexie schema v13: `energyGoals` and `bodyMeasurements`, keyed by date, and
+`supplements` and `supplementEntries`, keyed by id. There is no data step: the
+energy settings keep the goal before the first change, and old waist values stay
+in `DayLog.waistCm`. No screen uses these tables yet (M3g commits 6a, 7, 11 and
+11a). Zod models in `src/storage/schema/energyGoal.ts`, `body.ts` and
+`supplement.ts`; decisions in `docs/plans/2026-12-22-m3g.md` §2. Schema v14 will
+add the generic drinks (**planned, not built**).
+
+```ts
+interface EnergyGoal {                 // one per day on which the goal changed
+  date: string;                        // valid from this day until the next record
+  goalOffsetKcal: number;              // same limits as in the energy settings
+  proteinGPerKgRange: [number, number];
+  schemaVersion: number;
+}
+
+type LimbSite = 'upperArm'|'upperArmFlexed'|'forearm'|'thigh'|'calf';
+type SiteKey = 'waist'|'chest'|'shoulders'|`${LimbSite}Left`|`${LimbSite}Right`;
+
+interface BodyMeasurement {            // one per day
+  date: string; timeZone: string;
+  note?: string;
+  sites: Partial<Record<SiteKey, {     // at least one; a site not measured is absent
+    readingsCm: [number]|[number, number];  // as typed; the mean is computed, never stored
+    quality: 'measured'; source: 'manual';
+  }>>;                                 // torso 40–200 cm, limbs 10–100 cm (limits against typos)
+  schemaVersion: number;
+}
+
+interface Supplement {
+  id: string; name: string;
+  doseUnit: 'g'|'mg'|'µg'|'IU'|'ml'|'piece'; usualDose: number;
+  doseQuality: 'measured'|'estimated'; // weighed or counted, or a scoop
+  caffeineMgPerUnit?: number|null;     // absent or null = not known
+  ingredients?: { name: string; perUnit: number; unit: 'mg'|'µg'|'g' }[];  // D36; absent = not known
+  daily: boolean; archived: boolean; note?: string;
+  createdAt: string; updatedAt: string; schemaVersion: number;
+}
+
+type SupplementEntry = {               // a snapshot, like a food entry
+  id: string;                          // `<date>-<supplementId>` from "Take daily" and "Skip", else a UUID
+  date: string; timeZone: string; supplementId: string; name: string;
+  source: 'manual'; schemaVersion: number;
+} & (
+  | { status: 'taken'; time: string|null; dose: number; unit: Supplement['doseUnit'];
+      caffeineMg: number|null;         // for the dose; null = not known
+      ingredients?: { name: string; dose: number; unit: 'mg'|'µg'|'g' }[];  // for the dose; absent = not known
+      quality: 'measured'|'estimated' }
+  | { status: 'skipped' }              // no dose, time or caffeine field at all
+);
+```
+
+A supplement with entries, skipped ones too, is archived instead of deleted, also
+when another device deletes it. An entry stays valid without its supplement.
+
+**Backup version 5** (Dexie schema v13) adds these four tables and the **open sync
+conflicts** (`openConflicts`, `y-5`), because the version set aside exists nowhere
+else. Versions 1 to 4 still import, with the new tables empty. A restore replaces
+all data; a conflict open in the backup is open again, and one found on the
+device since the backup stays.
 
 ## 5. Engine contracts
 

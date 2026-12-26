@@ -5,9 +5,12 @@ import { DB_SCHEMA_VERSION, SCHEMA_STEPS, type SchemaStep } from './migrations.t
 import starter from '../data/fdc-starter.json';
 import { createFoodRepo } from './repos/foodRepo.ts';
 import { DEFAULT_FOOD_SETTINGS, FoodEntrySchema, FoodSchema, type Food } from './schema/food.ts';
-import { SyncStateSchema } from './schema/sync.ts';
+import type { DayLog } from './schema/dayLog.ts';
+import { DEFAULT_ENERGY_SETTINGS, type EnergySettings } from './schema/settings.ts';
+import { SyncStateSchema, type SyncConflict } from './schema/sync.ts';
 import { seedStarterFoods, starterFoods } from './seed/foods.ts';
 import { recomputeRecipes } from './sync/recipes.ts';
+import { focusPill, focusSkipped, focusTaken, maintain, tapeDay } from '../test/logRefitFixtures.ts';
 import { starterV10 } from '../test/starterV10.ts';
 import { energyDrink, energyDrinkEntry, fdcOats, incompleteDay, labelMilk, milkEntry, porridge, quickAdd } from '../test/foodFixtures.ts';
 
@@ -51,7 +54,7 @@ describe('schema history', () => {
     SCHEMA_STEPS.forEach((s, i) => {
       if (i > 0) expect(s.version).toBeGreaterThan(SCHEMA_STEPS[i - 1]?.version ?? 0);
     });
-    expect(DB_SCHEMA_VERSION).toBe(12);
+    expect(DB_SCHEMA_VERSION).toBe(13);
   });
 });
 
@@ -61,10 +64,12 @@ describe('migration: empty → current', () => {
   it('creates every table with its key', async () => {
     const db = track(new PoeDb(uniqueName()));
     await db.open();
-    expect(db.verno).toBe(12);
+    expect(db.verno).toBe(13);
     expect(db.tables.map((t) => t.name).sort()).toEqual([
+      'bodyMeasurements',
       'dayLogs',
       'drafts',
+      'energyGoals',
       'exercises',
       'foodDays',
       'foodEntries',
@@ -72,6 +77,8 @@ describe('migration: empty → current', () => {
       'outbox',
       'routines',
       'settings',
+      'supplementEntries',
+      'supplements',
       'syncConflicts',
       'syncMeta',
       'syncState',
@@ -94,6 +101,12 @@ describe('migration: empty → current', () => {
     expect(db.foodEntries.schema.primKey.keyPath).toBe('id');
     expect(db.foodEntries.schema.indexes.map((i) => i.name)).toEqual(['date', 'foodId']);
     expect(db.foodDays.schema.primKey.keyPath).toBe('date');
+    expect(db.energyGoals.schema.primKey.keyPath).toBe('date');
+    expect(db.bodyMeasurements.schema.primKey.keyPath).toBe('date');
+    expect(db.supplements.schema.primKey.keyPath).toBe('id');
+    expect(db.supplements.schema.indexes.map((i) => i.name)).toEqual(['name']);
+    expect(db.supplementEntries.schema.primKey.keyPath).toBe('id');
+    expect(db.supplementEntries.schema.indexes.map((i) => i.name)).toEqual(['date', 'supplementId']);
   });
 });
 
@@ -770,6 +783,77 @@ describe('migration: v11 → v12 (server records the app cannot read, M3g commit
   it('a device never set up for sync stays without a state', async () => {
     const db = await upgraded(null);
     expect(await db.syncState.count()).toBe(0);
+  });
+});
+
+describe('migration: v12 → v13 (goals, measurements and supplements, M3g commit 6)', () => {
+  const V12_STEPS = SCHEMA_STEPS.filter((s) => s.version <= 12);
+  const custom: EnergySettings = { ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -300, proteinGPerKgRange: [1.8, 2.2] };
+  const day: DayLog = {
+    date: '2026-12-20',
+    timeZone: 'Europe/Prague',
+    weightKg: { value: 80, quality: 'measured', source: 'manual' },
+    waistCm: { value: 85, quality: 'measured', source: 'manual' },
+    intakeKcal: { value: null, source: 'missing' },
+    isTrainingDay: true,
+    flags: { alcoholUnits: 2 },
+    schemaVersion: 1,
+  };
+  const conflict: SyncConflict = {
+    id: 'c1',
+    table: 'dayLogs',
+    key: day.date,
+    local: day,
+    remote: null,
+    kept: 'local',
+    reason: 'concurrentEdit',
+    detectedAt: 1,
+    resolvedAt: null,
+  };
+
+  it.each([
+    ['custom', custom],
+    ['default', DEFAULT_ENERGY_SETTINGS],
+    ['no stored', null],
+  ])('keeps everything as it was, with %s energy settings, and starts with empty tables', async (_name, settings) => {
+    let before: unknown;
+    const rows = (db: Dexie) =>
+      Promise.all(V12_TABLES.map(async (name) => [name, await db.table<unknown>(name).toArray()] as const));
+    const V12_TABLES = [...new Set(V12_STEPS.flatMap((s) => Object.keys(s.stores)))];
+    const db = await upgradeFrom(
+      uniqueName(),
+      V12_STEPS,
+      async (old) => {
+        await old.dayLogs.add(day);
+        if (settings !== null) await old.settings.add(settings);
+        await old.foods.bulkAdd([fdcOats, labelMilk, porridge]);
+        await old.foodEntries.bulkAdd([milkEntry, quickAdd]);
+        await old.foodDays.add(incompleteDay);
+        await old.syncConflicts.add(conflict);
+        before = await rows(old);
+      },
+      SCHEMA_STEPS,
+    );
+    expect(db.verno).toBe(DB_SCHEMA_VERSION);
+    expect(await rows(db)).toEqual(before);
+    // The goal before the first change stays in the settings: no first record is made up.
+    for (const table of [db.energyGoals, db.bodyMeasurements, db.supplements, db.supplementEntries]) expect(await table.count()).toBe(0);
+  });
+
+  it('the new tables take records and queue them for sync', async () => {
+    const db = await upgradeFrom(uniqueName(), V12_STEPS, () => Promise.resolve(), SCHEMA_STEPS);
+    await db.energyGoals.add(maintain);
+    await db.bodyMeasurements.add(tapeDay);
+    await db.supplements.add(focusPill);
+    await db.supplementEntries.bulkAdd([focusTaken, focusSkipped]);
+    expect(await db.supplementEntries.where('supplementId').equals(focusPill.id).count()).toBe(2);
+    expect((await db.outbox.toArray()).map((o) => o.table)).toEqual([
+      'bodyMeasurements',
+      'energyGoals',
+      'supplementEntries',
+      'supplementEntries',
+      'supplements',
+    ]);
   });
 });
 

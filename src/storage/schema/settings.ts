@@ -19,20 +19,20 @@ export const LegacyConfigOverridesSchema = z
   })
   .partial();
 
+/** Daily kcal offset from TDEE; > 0 means bulking, as in Trenda. */
+export const GoalOffsetKcalSchema = z.number().int().min(-1500).max(1500);
+export const ProteinGPerKgRangeSchema = z
+  .tuple([boundedNumber(0.8, 3.5, 'g/kg'), boundedNumber(0.8, 3.5, 'g/kg')])
+  .refine(([low, high]) => low <= high, 'protein range must be ascending');
+
 /** Energy settings Trenda kept in localStorage (decision C5). */
-export const EnergySettingsSchema = z
-  .strictObject({
-    id: z.literal('energy'),
-    /** Daily kcal offset from TDEE; > 0 means bulking, as in Trenda. */
-    goalOffsetKcal: z.number().int().min(-1500).max(1500),
-    proteinGPerKgRange: z.tuple([boundedNumber(0.8, 3.5, 'g/kg'), boundedNumber(0.8, 3.5, 'g/kg')]),
-    legacyConfig: LegacyConfigOverridesSchema,
-    schemaVersion: z.literal(SETTINGS_SCHEMA_VERSION),
-  })
-  .refine((s) => s.proteinGPerKgRange[0] <= s.proteinGPerKgRange[1], {
-    error: 'protein range must be ascending',
-    path: ['proteinGPerKgRange'],
-  });
+export const EnergySettingsSchema = z.strictObject({
+  id: z.literal('energy'),
+  goalOffsetKcal: GoalOffsetKcalSchema,
+  proteinGPerKgRange: ProteinGPerKgRangeSchema,
+  legacyConfig: LegacyConfigOverridesSchema,
+  schemaVersion: z.literal(SETTINGS_SCHEMA_VERSION),
+});
 
 export type EnergySettings = z.infer<typeof EnergySettingsSchema>;
 

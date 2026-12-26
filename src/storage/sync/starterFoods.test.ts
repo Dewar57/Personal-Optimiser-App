@@ -14,7 +14,11 @@ import { seedStarterFoods, starterFoods, type FdcStarter } from '../seed/foods.t
 import { signIn, syncNow, type SyncDeps } from './engine.ts';
 import { markTransaction } from './capture.ts';
 
-const V10_STEPS = SCHEMA_STEPS.filter((s) => s.version <= 10);
+/** The app at schema 10, with the tables added since, which today's sync code reads. */
+const V10_STEPS = [
+  ...SCHEMA_STEPS.filter((s) => s.version < 10),
+  { version: 10, stores: Object.assign({}, ...SCHEMA_STEPS.filter((s) => s.version > 10).map((s) => s.stores)) as Record<string, string | null> },
+];
 const T0 = Date.UTC(2026, 11, 22, 7, 0, 0);
 const COCOA = 'fdc-169593';
 const SUGAR = 'fdc-169656';

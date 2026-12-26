@@ -1,23 +1,37 @@
 // Sync side tables (M3s, spec D28, plan `docs/plans/2026-12-19-m3s-sync.md`
 // §2). They hold metadata only: the domain records and their schemas do not
-// change. Device-local: never synced and never in a JSON backup.
+// change. Device-local: never synced, and in a JSON backup only the open
+// conflicts, because the losing version exists nowhere else (roadmap `y-5`).
 import { z } from 'zod';
 
 /**
  * Tables whose records are synced, in apply order: a record's references
- * (exercise ids in routines and workouts, food ids in food entries) resolve
- * before the record itself. New tables need a Dexie version bump: an app
+ * (exercise ids in routines and workouts, food ids in food entries, supplement
+ * ids in supplement entries) resolve before the record itself. New tables need a Dexie version bump: an app
  * without them skips their records and pulls them again only once its schema
  * version is higher (`SyncState.skippedAtSchema`).
  * Not synced: `drafts` (device-local, M3c Q5) and the sync tables.
  */
-export const SYNCED_TABLES = ['settings', 'exercises', 'routines', 'workouts', 'dayLogs', 'foods', 'foodEntries', 'foodDays'] as const;
+export const SYNCED_TABLES = [
+  'settings',
+  'exercises',
+  'routines',
+  'workouts',
+  'dayLogs',
+  'foods',
+  'foodEntries',
+  'foodDays',
+  'energyGoals',
+  'bodyMeasurements',
+  'supplements',
+  'supplementEntries',
+] as const;
 export type SyncedTable = (typeof SYNCED_TABLES)[number];
 
 export const SyncedTableSchema = z.enum(SYNCED_TABLES);
 export const isSyncedTable = (name: string): name is SyncedTable => (SYNCED_TABLES as readonly string[]).includes(name);
 
-/** A record's primary key: a date for day logs and food days, an id for the rest. */
+/** A record's primary key: a date for day logs, food days, goals and measurements, an id for the rest. */
 const RecordKeySchema = z.string().min(1).max(64);
 /** Hybrid clock value, ms; 0 marks data that existed before sync (plan §4). */
 const UpdatedAtSchema = z.number().int().min(0);

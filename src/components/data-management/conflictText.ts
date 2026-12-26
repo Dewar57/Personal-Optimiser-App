@@ -66,6 +66,14 @@ export function conflictTitle(c: SyncConflict): string {
       return `Food entry "${nameOf(c)}" on ${dateOf(c)}`;
     case 'foodDays':
       return `Food log status of ${c.key}`;
+    case 'energyGoals':
+      return `Goal from ${c.key}`;
+    case 'bodyMeasurements':
+      return `Measurements of ${c.key}`;
+    case 'supplements':
+      return `Supplement "${nameOf(c)}"`;
+    case 'supplementEntries':
+      return `Supplement entry "${nameOf(c)}" on ${dateOf(c)}`;
     case 'settings':
       return `${c.key[0]?.toUpperCase() ?? ''}${c.key.slice(1)} settings`;
   }
@@ -81,8 +89,12 @@ export function conflictExplanation(c: SyncConflict): string {
     case 'nameClash':
       return 'Two devices each added an exercise with this name. Both are kept: the one from the other device got "(2)" after its name. Rename or archive one in Train → Library.';
     case 'referencedDelete':
-      return c.table === 'foods'
-        ? 'Deleted on another device, but log entries or recipes here use it, so it was archived instead.'
-        : 'Deleted on another device, but workouts or routines here use it, so it was archived instead.';
+      return `Deleted on another device, but ${usersOf(c)} here use it, so it was archived instead.`;
   }
+}
+
+/** The records that can keep a deleted one in use. */
+function usersOf({ table }: SyncConflict): string {
+  if (table === 'foods') return 'log entries or recipes';
+  return table === 'supplements' ? 'log entries' : 'workouts or routines';
 }
