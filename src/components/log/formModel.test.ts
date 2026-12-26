@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { MISSING } from '../../types/quality.ts';
-import { buildDayLog, EMPTY_FLAGS, formFromLog, suggestTrainingDay, type CoreForm } from './formModel.ts';
+import { buildDayLog, EMPTY_FLAGS, formFromLog, type CoreForm } from './formModel.ts';
 import { localDate, parseDecimal } from './parseNumber.ts';
 
 const TZ = 'Europe/Prague';
@@ -57,14 +57,14 @@ describe('buildDayLog', () => {
       caffeine: [{ time: '08:00', mg: 63 }],
       light: { evening: 'filtered' },
     };
-    const r = buildDayLog({ ...formFromLog('2026-01-05', stored, null), weight: '80.5' }, stored, TZ);
+    const r = buildDayLog({ ...formFromLog('2026-01-05', stored), weight: '80.5' }, stored, TZ);
     if (!r.ok) throw new Error('expected ok');
     // Only the weight changed: intake, sleep, sessions and caffeine survive the edit (D33).
     expect(r.log).toEqual({ ...stored, weightKg: { value: 80.5, quality: 'measured', source: 'manual' } });
   });
 
   it('removes waist when the field is cleared', () => {
-    const r = buildDayLog({ ...formFromLog('2026-01-05', imported, null), waist: '' }, imported, TZ);
+    const r = buildDayLog({ ...formFromLog('2026-01-05', imported), waist: '' }, imported, TZ);
     expect(r.ok && 'waistCm' in r.log).toBe(false);
   });
 
@@ -87,18 +87,16 @@ describe('buildDayLog', () => {
   });
 });
 
-describe('formFromLog / suggestTrainingDay', () => {
-  it('shows stored values and suggests training from a week earlier', () => {
-    expect(formFromLog('2026-01-05', imported, false)).toEqual({
+describe('formFromLog', () => {
+  it('shows stored values, and no training mark on a new day', () => {
+    expect(formFromLog('2026-01-05', imported)).toEqual({
       date: '2026-01-05',
       weight: '80.1',
       waist: '85',
       isTrainingDay: true,
       flags: EMPTY_FLAGS,
     });
-    expect(suggestTrainingDay([imported], '2026-01-12')).toBe(true);
-    expect(suggestTrainingDay([imported], '2026-01-13')).toBeNull();
-    expect(formFromLog('2026-01-12', undefined, true).isTrainingDay).toBe(true);
+    expect(formFromLog('2026-01-12', undefined).isTrainingDay).toBeNull();
   });
 });
 
@@ -114,7 +112,7 @@ describe('flags', () => {
 
   it('removes flags the user cleared', () => {
     const stored: DayLog = { ...imported, flags: { travel: true } };
-    const form = formFromLog('2026-01-05', stored, null);
+    const form = formFromLog('2026-01-05', stored);
     expect(form.flags.travel).toBe(true);
     const r = buildDayLog({ ...form, flags: EMPTY_FLAGS }, stored, TZ);
     expect(r.ok && 'flags' in r.log).toBe(false);

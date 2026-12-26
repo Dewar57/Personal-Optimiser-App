@@ -37,6 +37,24 @@ describe('LogScreen', () => {
     });
   });
 
+  it('makes no training mark from the same weekday a week earlier', async () => {
+    const db = freshDb();
+    const repo = createDayLogRepo(db);
+    const weekEarlier: DayLog = {
+      date: '2026-12-06',
+      timeZone: TZ,
+      weightKg: { value: 80, quality: 'measured', source: 'manual' },
+      intakeKcal: { value: null, source: 'missing' },
+      isTrainingDay: true,
+      schemaVersion: 1,
+    };
+    await repo.put(weekEarlier);
+    render(<LogScreen db={db} now={NOW} timeZone={TZ} />);
+    await userEvent.type(await screen.findByLabelText(/Weight/), '80.2{Enter}');
+    await screen.findByText(/Saved 2026-12-13/);
+    expect((await repo.get('2026-12-13'))?.isTrainingDay).toBeNull();
+  });
+
   it('submits with Enter', async () => {
     const { user, repo } = await setup();
     await user.type(screen.getByLabelText(/Weight/), '79.9{Enter}');
