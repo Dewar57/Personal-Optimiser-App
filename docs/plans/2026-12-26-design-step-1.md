@@ -313,7 +313,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | --- | --- | --- | --- | --- |
 | 1 | Named colours: `src/styles/`, five backgrounds, area colours, the theme function and the script before the first paint, contrast and raw-colour tests (§4). Looks almost as before | Opus | medium | 26.12.2026, PR #102 |
 | 2 | Settings and Data become one list with pages; card, row and page header with `‹`; goal on its own page; `#/data` leads there (§3) | Opus | medium | 26.12.2026, PR #103 |
-| 3 | Tab bar, header with the sync line, icons, new addresses, safe areas, tabs from memory (§5). Today still holds the Log form | Opus | medium | 26.12.2026, PR TBD |
+| 3 | Tab bar, header with the sync line, icons, new addresses, safe areas, tabs from memory (§5). Today still holds the Log form | Opus | medium | 26.12.2026, PR #104 |
 | 4 | Shared day, header date, week strip with pyramids on Today and Food (§5) | Opus | medium | |
 | 5 | Sheet and Undo; every delete without a question (§6) | Opus | high | |
 | 6 | Today: cards instead of the Log form, saving one value of a day (§7), spec §3 | Opus | high | |
