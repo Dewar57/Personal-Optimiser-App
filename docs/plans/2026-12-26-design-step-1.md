@@ -220,8 +220,8 @@ The text comes from `storage/sync/status.ts`, where today's mark is made, so the
   Day, month and weekday come from the ISO day, never from the zone of the host.
 - **A tap on the date** opens the phone's own date picker, with the technique of `DateField`. The month with pyramids comes in M5 (§13).
 - On another day a button **Today** stands beside the date.
-- **Week strip:** Monday to Sunday. A tap picks the day; days in the future cannot be picked. A swipe shows the week before or after without
-  picking a day; with a mouse there are two arrows, with the keyboard the arrow keys. The strip shows the week of the picked day when it opens.
+- **Week strip:** Monday to Sunday. A tap picks the day; days in the future cannot be picked. Two arrows show the week before or after without
+  picking a day, with the keyboard the arrow keys. (A swipe did it first; on the iPhone it went back a page, §11.) The strip shows the week of the picked day when it opens.
 - **Pyramid:** food = at least one food entry, or a kcal value in the day log; training = a logged workout, not a mark; body = a weight, and
   from M3g 7 on a measurement. The rule is a pure function in `src/adapters/day-marks.ts`, read for the shown week only. For a screen reader
   a day says "Thursday 24.12.2026, logged: food, body".
@@ -325,7 +325,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 1 | Named colours: `src/styles/`, five backgrounds, area colours, the theme function and the script before the first paint, contrast and raw-colour tests (§4). Looks almost as before | Opus | medium | 26.12.2026, PR #102 |
 | 2 | Settings and Data become one list with pages; card, row and page header with `‹`; goal on its own page; `#/data` leads there (§3) | Opus | medium | 26.12.2026, PR #103 |
 | 3 | Tab bar, header with the sync line, icons, new addresses, safe areas, tabs from memory (§5). Today still holds the Log form | Opus | medium | 26.12.2026, PR #104 |
-| 4 | Shared day, header date, week strip with pyramids on Today and Food (§5) | Opus | medium | 27.12.2026, PR #106 |
+| 4 | Shared day, header date, week strip with pyramids on Today and Food (§5) | Opus | medium | 27.12.2026, PR #106; arrows instead of the swipe: PR #108 |
 | 5 | Sheet and Undo; every delete without a question (§6) | Opus | high | |
 | 6 | Today: cards instead of the Log form, saving one value of a day (§7), spec §3 | Opus | high | |
 | 7 | Body, Food and Train in cards, `‹` on their sub-pages (§5, §8) | Opus | medium | |
@@ -416,6 +416,7 @@ and clock changes (4), Undo when the record exists again (5), one value of a day
   **Answer to P4b (Kuba, 27.12.2026, after PR #105): the bar is right on the iPhone and on the iPad.** So the page keeps scrolling as it does.
   **Answer to P5: ok.**
 - **Swiping the strip** can start the phone's own "back" at the edge of the screen. The strip starts 16 px from the edge; if P6 fails, two arrows replace the swipe.
+  **Answer to P6 (Kuba, 27.12.2026): the swipe goes back a page; the date and *Today* are ok.** So the swipe is gone, and the arrows stand on every device.
 - **Old results from memory** (§5) must never be saved. Forms save against the version they were opened with (`y-1`), and a test opens a form
   from memory while the record has changed.
 - **Two versions during the change.** An older device keeps its old screens. No stored record changes its form, so nothing can go wrong between

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { freshDb } from '../test/db.ts';
@@ -72,35 +72,10 @@ describe('WeekStrip', () => {
     expect(pickedDay()).toBe(TODAY);
   });
 
-  const drag = (from: string, dx: number, dy = 0) => {
-    const target = day(from);
-    if (target === null) throw new Error(from);
-    fireEvent.pointerDown(target, { isPrimary: true, pointerType: 'touch', clientX: 200, clientY: 200 });
-    fireEvent.pointerUp(target, { isPrimary: true, pointerType: 'touch', clientX: 200 + dx, clientY: 200 + dy });
-    fireEvent.click(target);
-  };
-
-  it('turns with a swipe, and the swipe picks no day', async () => {
-    await setup();
-    drag('2026-12-30', 90);
-    expect(week()).toBe('Week from 21.12.2026 to 27.12.2026');
-    expect(window.location.hash).toBe('#/today?day=today');
-    drag('2026-12-23', -90);
-    expect(week()).toBe('Week from 28.12.2026 to 03.01.2027');
-    // Not past this week; more down than to the side is no swipe.
-    drag('2026-12-30', -90);
-    expect(week()).toBe('Week from 28.12.2026 to 03.01.2027');
-    expect(pickedDay()).toBe(TODAY);
-    drag('2026-12-30', 60, 80);
-    expect(week()).toBe('Week from 28.12.2026 to 03.01.2027');
-  });
-
-  it('takes a shaky tap as a tap', async () => {
-    await setup();
-    drag('2026-12-30', 6);
-    await waitFor(() => {
-      expect(pickedDay()).toBe('2026-12-30');
-    });
+  it('picks a day with a tap', async () => {
+    const { user } = await setup();
+    await user.click(screen.getByRole('button', { name: /^Wednesday 30.12.2026/ }));
+    expect(pickedDay()).toBe('2026-12-30');
     expect(window.location.hash).toBe('#/today?day=2026-12-30');
   });
 

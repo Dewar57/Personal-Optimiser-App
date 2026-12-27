@@ -66,8 +66,8 @@ main.above-tab-bar { padding-bottom: calc(var(--tab-bar) + 1rem); }
 
 /* Seven days on the page itself; the picked one is a card with an edge, so it shows without colour too. */
 .week-strip { display: flex; align-items: center; margin: 0 0 0.75rem; }
-/* A finger to the side turns the week; up and down still scrolls the page. */
-.week-days { display: flex; flex: 1; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* `min-width: 0` lets the days share what the arrows leave. */
+.week-days { display: flex; flex: 1; min-width: 0; }
 .week-days button { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 0.25rem; min-width: 0; margin: 0; padding: 0.5rem 0; background: none; border: 1px solid transparent; border-radius: 14px; font: inherit; font-size: 0.8125rem; }
 .week-days button > span { color: var(--ink-2); }
 .week-days b { font-size: 1.0625rem; line-height: 1.2; }
@@ -75,10 +75,9 @@ main.above-tab-bar { padding-bottom: calc(var(--tab-bar) + 1rem); }
 /* The space of the pyramid also before it is known. */
 .week-mark { height: 15px; }
 .pyramid { display: block; }
-.week-arrow { display: none; flex: none; place-content: center; width: 44px; height: 44px; padding: 0; background: none; border: none; }
-@media (any-hover: hover) and (any-pointer: fine) {
-  .week-arrow { display: grid; }
-}
+/* Partly in the margin of the page, so that a day keeps 44 px on the iPhone; as high as the days, to be easy to hit. */
+.week-arrow { display: grid; flex: none; place-content: center; align-self: stretch; width: 36px; margin: 0 0 0 -0.75rem; padding: 0; background: none; border: none; }
+.week-arrow:last-child { margin: 0 -0.75rem 0 0; }
 @media (prefers-reduced-motion: no-preference) {
   .week-days.back { animation: turn-back 150ms ease-out; }
   .week-days.forward { animation: turn-forward 150ms ease-out; }

@@ -182,26 +182,26 @@ test('a day picked on Today shows on Food, and Back leaves the page instead of s
   await expect(page.getByRole('button', { name: 'Today', exact: true })).toHaveCount(0);
 });
 
-test('a finger to the side turns the week, and picks no day', async ({ page, context }) => {
+test('the arrows turn the week by touch and pick no day', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-01-02T12:00:00'));
   await page.goto('/#/today');
-  const box = await strip(page).boundingBox();
-  if (box === null) throw new Error('No week strip');
-  const cdp = await context.newCDPSession(page);
-  const swipe = async (from: number, to: number) => {
-    const y = box.y + box.height / 2;
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from, y }] });
-    for (let i = 1; i <= 5; i += 1) {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from + ((to - from) * i) / 5, y }] });
-    }
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  };
-  await swipe(100, 260);
+  const arrow = (name: string) => page.getByRole('button', { name });
+  await expect(arrow('Next week')).toBeDisabled();
+  await arrow('Previous week').tap();
   await expect(strip(page)).toHaveAccessibleName('Week from 21.12.2026 to 27.12.2026');
   await expect(title(page)).toHaveText('Sat 2 Jan');
-  await swipe(260, 100);
-  await expect(strip(page)).toHaveAccessibleName('Week from 28.12.2026 to 03.01.2027');
   await expect(page).toHaveURL(/#\/today\?day=today$/);
+  await arrow('Next week').tap();
+  await expect(strip(page)).toHaveAccessibleName('Week from 28.12.2026 to 03.01.2027');
+
+  // Each day stays large enough for a finger beside the arrows, and nothing leaves the screen.
+  const day = await strip(page).getByRole('button', { name: /^Tuesday 29/ }).boundingBox();
+  expect(day?.width).toBeGreaterThanOrEqual(44);
+  const previous = await arrow('Previous week').boundingBox();
+  const monday = await strip(page).getByRole('button', { name: /^Monday 28/ }).boundingBox();
+  expect(previous?.x).toBeGreaterThanOrEqual(0);
+  expect((previous?.x ?? 0) + (previous?.width ?? 0)).toBeLessThanOrEqual(monday?.x ?? 0);
+  expect(await width(page)).toBeLessThanOrEqual(390);
 });
 
 test('an impossible or a future day in the address is today, and today moves on at midnight', async ({ page }) => {
