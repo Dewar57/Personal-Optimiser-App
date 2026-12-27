@@ -16,6 +16,9 @@ while it is built, and the change is then written into the design file.
 | 6 | Sleep | M3h or the inbox, whichever is first; body clock and caffeine with M4 | M | |
 | 7 | *What to do*, the day on one clock, weekly review, two columns on the iPad and notebook | M5 | L | |
 
+**Audit of 2026-12-27** (`plans/2026-12-27-ui-audit.md`): what the running app and this design could do better, with pictures. Proposals only, questions 55 to 64
+in the [roadmap](../roadmap.md).
+
 ## For the plan of step 1
 
 Answered point by point in `plans/2026-12-26-design-step-1.md` §2.

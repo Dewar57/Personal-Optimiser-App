@@ -51,6 +51,8 @@ Verify per `docs/evidence/README.md` before any level changes:
   shoulder load, extensor work.
 - **Monthly literature watch:** three saved PubMed queries (in `research/literature/journals.md`), run by hand or as a `tools/` script **[decision]**.
 
+- **New ideas of 2026-12-27** (`x-3` to `x-14`): sauna, cold water, red light, grip and balance tests, sleep and colds, weather and water. First sources, read as
+  abstracts only, are in `plans/2026-12-27-ui-audit.md` §8. One reading pass before the first of them is planned.
 - **From Kuba's books** (`b-61`): the claims to check are listed in the private library repo, `notes/books/README.md`.
   First those that a chosen line waits for: short sleep in a deficit (`b-40`), soreness (`b-64`), pain limits (`b-32`),
   the knee-to-wall test (`b-34`), and easy sessions or walks as recovery (`b-65`, `b-66`).

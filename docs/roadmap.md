@@ -99,7 +99,8 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | [1.2](roadmap/v1.2.md) | Part 1 recipes, part 2 week plan and shopping list. Part 1 may move forward any time after the food storage step | L + L |
 
 **Beside the phases:** [evidence and content](roadmap/evidence-and-content.md) (no app code), and
-[wanted without a fixed place, deferred, not planned](roadmap/later.md) (occasional measurements after M3h, analysis export, local-model test).
+[wanted without a fixed place, deferred, not planned](roadmap/later.md) (occasional measurements after M3h, analysis export, local-model test, and Kuba's new ideas of 2026-12-27: sauna, cold water,
+lab reports, body tests, weather, red light and more).
 
 ## Open decisions for Kuba
 
@@ -108,6 +109,9 @@ everything already decided.
 
 | Needed before | No. | Question |
 | --- | --- | --- |
+| Design commit 7 | 55, 56, 57 | Fold long texts, one lead card per tab, evidence as a small mark? From the [UI audit](plans/2026-12-27-ui-audit.md), as are 58 to 64 |
+| Design step 2 | 58, 64 | Kcal in the week strip on Food? Evidence levels in one place in the code? |
+| The new ideas `x-3` to `x-14` | 59 to 63 | "Log something else" on Today, *Sleep* → *Recover*, supplements (D16), weather service, lamp model and dynamometer |
 | Food, after the storage step | 44 | Order of the remaining food lines, and `d-1` (several foods at once) after some weeks with `d-2` |
 | M3g part 2 | 21 | Which source writes your sleep to Apple Health? The Shortcuts test shows it |
 | M3h | 19 | Rename `hrvMs` to `hrvSdnnMs`? Best before M3h stores the first real HRV values |
