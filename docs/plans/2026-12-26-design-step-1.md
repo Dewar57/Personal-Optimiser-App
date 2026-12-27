@@ -272,6 +272,9 @@ From top to bottom, for the day that is picked:
 5. **Sick, Travel**, then the line *Waist, alcohol units* (§3).
 6. **Edit cards** (commit 9).
 
+**Size** (decision 54, 2026-12-27): every field and button on Today and in its sheets is at least 44 px high, with text of at least 16 px in the font of the
+page. Until this commit they are 19 px high, with 13 px text (`2026-12-27-ui-audit.md` §3).
+
 On a day without a weight, today's sentence that the day is not used by the energy engine stays, below the row.
 
 **Numbers** come from `src/adapters/today-view.ts`, which reuses `buildFoodDayView` and `buildEnergyView`. Nothing new is estimated. The bars and
