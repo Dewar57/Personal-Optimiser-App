@@ -1,6 +1,6 @@
 # Plan: design step 1 (the new shell)
 
-Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. All 10 commits are built (27.12.2026); only P16 is open.
+Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. All 10 commits are built and P1 to P16 are answered (27.12.2026).
 Base: `main` after PR #100. Spec D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `docs/roadmap/design.md`,
 `2026-12-22-m3g.md` (the screens that come right after), and the code on `main`.
 
@@ -82,7 +82,7 @@ The list is in `docs/roadmap/design.md`.
 | Field | New place | Later |
 | --- | --- | --- |
 | Weight | Row in *To log*; once logged, it is on the Body card, and a tap opens it in a sheet to correct or delete it | – |
-| Training, Rest | Two chips on the Train card; a tap saves. A second tap takes the mark away, as now | M3g 5 adds the reason and *Automatic* |
+| Training, Rest | Two chips on the Train card; a tap saves. A second tap takes the mark away, as now | M3g 5 added the reason and *Automatic* (27.12.2026) |
 | Sick, Travel | Two buttons near the end of Today; a tap saves | – |
 | Waist, alcohol units | One quiet line *Waist, alcohol units* below them opens a sheet with the two fields and Save. The line shows the values of the day | Waist goes with M3g 7, units with M3g 10; then the line is gone |
 | Save, *Delete day* | Gone. Each value is saved and deleted by itself, with Undo | – |
@@ -521,6 +521,8 @@ and clock changes (4), Undo when the record exists again (5), one value of a day
   **Answer to P14b (Kuba, 27.12.2026): the frosting is not noticed, so it is fine;** scrolling is smooth and the bar stays at the bottom. The bar stays as it is.
 - **Dragging a card** on the real phone.
   **Answer to P15 (Kuba, 27.12.2026, after commit 9): yes, it works,** the page does not scroll with the card.
+- **The new icon** on each device (§12).
+  **Answer to P16 (Kuba, 27.12.2026, after commit 10 and PR #116): iPhone ok, synced; iPad ok, synced; notebook ok, synced.**
 - **Old results from memory** (§5) must never be saved. Forms save against the version they were opened with (`y-1`), and a test opens a form
   from memory while the record has changed.
 - **Two versions during the change.** An older device keeps its old screens. No stored record changes its form, so nothing can go wrong between

@@ -1,6 +1,6 @@
 # Design step 1 demo: the new shell, and the new icon
 
-Design step 1 (spec D37; plan `2026-12-26-design-step-1.md`, 10 commits, PRs #102 to #116). Finished 2026-12-27, except P16 below.
+Design step 1 (spec D37; plan `2026-12-26-design-step-1.md`, 10 commits, PRs #102 to #116). Finished 2026-12-27, P16 included.
 
 ## What step 1 brought
 
@@ -44,9 +44,9 @@ Write "ok" or what happened:
 
 | Device | Result |
 | --- | --- |
-| iPhone | |
-| iPad | |
-| Notebook | |
+| iPhone | ok, synced (27.12.2026) |
+| iPad | ok, synced (27.12.2026) |
+| Notebook | ok, synced (27.12.2026) |
 
 ## Checked on the devices (P1 to P16)
 
@@ -65,7 +65,7 @@ The full answers are in the plan §9 and §11.
 | P11, P12 | Rest timer below the clock; Save above the keypad | ok, 27.12.2026 |
 | P13, P14, P14b | Red theme with the real filter; Automatic and red hours; frosted bar | ok, 27.12.2026 |
 | P15 | Drag a card, the page stays | ok, 27.12.2026 |
-| **P16** | The steps above, on each device | **Open** |
+| P16 | The steps above, on each device | iPhone, iPad and notebook: ok, synced, 27.12.2026 |
 
 ## Checked by tests and in the built app (27.12.2026)
 
