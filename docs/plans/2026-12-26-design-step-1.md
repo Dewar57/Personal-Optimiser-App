@@ -1,6 +1,6 @@
 # Plan: design step 1 (the new shell)
 
-Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. Commits 1 to 5 are built.
+Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. Commits 1 to 6 are built.
 Base: `main` after PR #100. Spec D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `docs/roadmap/design.md`,
 `2026-12-22-m3g.md` (the screens that come right after), and the code on `main`.
 
@@ -249,8 +249,7 @@ line. The delete happens at once; Undo writes the record back, and sync sees a n
 | Food, recipe | The food as it was | One that is in use is only archived by a delete; then Undo takes it out of the archive |
 | Exercise, routine, workout | The record | An exercise in use cannot be deleted, as now |
 | Goal change | The change | Its days get their goal back |
-| Weight, waist, units | The value into the day | Only that value; the rest of the day may have changed since. Comes with commit 6 |
-| The whole day, *Delete day* (until commit 6) | The day as it was | Only if nothing was logged for that day meanwhile (Kuba, 27.12.2026) |
+| Weight, waist, units | The value into the day | Only that value; the rest of the day may have changed since. Since commit 6, in place of *Delete day* |
 
 - **Undo never overwrites.** If the record exists again by then (a sync, another tab), nothing is written, and the line says so.
 - **Questions that stay,** because there is no way back: *Replace all data with this backup*, *Discard workout*, and "Changed while you were editing". Also
@@ -302,6 +301,22 @@ transaction, reads the stored day, checks only the value that was edited against
   sleep, sessions or caffeine from before stays;
 - everything the form does not show stays as it is.
 
+**Decided while building (27.12.2026):**
+
+- A value that is stored already is no change, so a double tap, or the same weight typed on two devices, writes nothing and asks nothing.
+- *Training*, *Rest*, *Sick* and *Travel* save with the tap and ask nothing; a second tap takes the mark away. They have no Undo line, because the next tap is the undo.
+- The row *Weight* stays while a weight is typed in it, also when one arrives from another device; then *Save* asks. An empty field with `✓` is an error, never a value.
+- In the sheet *Weight* a weight goes only with *Delete*. In the sheet *Waist, alcohol units* an emptied field takes the value away. Both have Undo, which puts back only
+  what went. If one of those values exists again, nothing is written and the line says so.
+- The trend weight on the Body card is the one of the Body tab, up to the picked day. It has the confidence of the targets that use it and evidence `unknown`, because the smoothing is a
+  convention. Days without a weigh-in are dotted in the small line.
+- All cards show the picked day as it was: the last workout, the hint and the trend look only at days up to it.
+- Kcal typed into the old day log are shown with "From the day log; no food is logged."
+- The sheet stands above the keypad: iOS lays the keypad over the page, so the sheet asks the browser how much of the page is still seen. No browser here has a keypad, so
+  Kuba looks on the iPhone (P9).
+- **What stays as before:** sync still sends a whole day. Two devices that change the same day while both are offline make one conflict; the later one wins, and the other version is in the
+  conflict list.
+
 ## 8. Cards and Edit cards
 
 **One card component** (commit 2, for the Settings list): a title, an optional area icon, one button on the right, content. A thin edge, rounded corners, spacing 4,
@@ -339,7 +354,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 3 | Tab bar, header with the sync line, icons, new addresses, safe areas, tabs from memory (§5). Today still holds the Log form | Opus | medium | 26.12.2026, PR #104 |
 | 4 | Shared day, header date, week strip with pyramids on Today and Food (§5) | Opus | medium | 27.12.2026, PR #106; arrows instead of the swipe: PR #108 |
 | 5 | Sheet and Undo; every delete without a question (§6) | Opus | high | 27.12.2026, PR #110 |
-| 6 | Today: cards instead of the Log form, saving one value of a day (§7), spec §3 | Opus | high | |
+| 6 | Today: cards instead of the Log form, saving one value of a day (§7), spec §3 | Opus | high | 27.12.2026, PR #PRNUM |
 | 7 | Body, Food and Train in cards, `‹` on their sub-pages (§5, §8) | Opus | medium | |
 | 8 | Appearance, sets and own colours, red theme with its hours, the half circle (§4) | Opus | medium | |
 | 9 | Edit cards on Today and Body (§8) | Opus | medium | |
@@ -365,7 +380,7 @@ Settings).
 | 3 | The four tabs offline; each state of the sync line; second visit to a tab without "Loading…" | **P4** The bar stands above the home line and does not jump with the keypad open; the clock does not cover the title. **P5** A tap on the sync line syncs; with Tailscale off it says why |
 | 4 | A day picked on Today shows on Food; Back; midnight with a set clock; a week across New Year | **P6** Swipe the strip to last week without the phone going back a page; pick a day by the date; *Today* returns |
 | 5 | Each row of the table in §6, then Undo; also after changing the page; two tabs open | **P7** Delete a test food entry, Undo, it is back. **P8** Do the same with sync on and look at the notebook |
-| 6 | Weight in two taps, with "80,4"; *Travel* tapped while a weight is typed; correct and delete a weight; a past day | **P9** Log the real weight in the morning; correct it on the Body card. **P10** An older day still has its values |
+| 6 | Weight in two taps, with "80,4"; *Travel* tapped while a weight is typed; correct and delete a weight; a past day | **P9** Log the real weight in the morning; correct it on the Body card: with the keypad open, the field and *Save* of the sheet are above it. **P10** An older day still has its values |
 | 7 | Each page of Food, Train and Body with its `‹` | **P11** A short test workout: rest timer below the clock, Food and back between sets. **P12** On *Add food*, Save is not covered by the keypad |
 | 8 | All sets on all backgrounds; change at the red hour with a set clock; reload in red | **P13** Red theme with the real filter, by night: everything readable? **P14** *Automatic* follows the phone; the red hours, if you want them |
 | 9 | Drag, arrows, hide, reset, reload; a new card in the list | **P15** Drag a card with the finger; the page does not scroll with it |
@@ -399,7 +414,8 @@ L2 and L3 of M3g come with M3g 11a and 5. L3 (mark a planned session) will need 
 | `e2e/backup.spec.ts` | Backup, sync, training settings and goal at their new addresses in 2 and 3; weight through the row and read from the Body card in 6. The comparison of all tables stays word for word | 2, 3, 6 |
 | `e2e/sync.spec.ts` | `#/settings/sync`; the mark "· synced" becomes the sync line on Today | 2, 3, 6 |
 | `e2e/food.spec.ts`, `e2e/scan.spec.ts`, `e2e/workout.spec.ts` | Addresses stay. In each: no overflow, no button behind the bar | 3, 7 |
-| New `e2e/shell.spec.ts` | Offline: the four tabs, an old address, a day picked on Today and seen on Food, a weight in 2 taps kept after a reload; from 8 on one page in each background | 3, 4, 6, 8 |
+| New `e2e/shell.spec.ts` | Offline: the four tabs, an old address, a day picked on Today and seen on Food; from 8 on one page in each background | 3, 4, 8 |
+| New `e2e/today.spec.ts` | A weight in 2 taps kept after a reload offline, Travel while typing, a past day, two tabs, the sheet above the keypad, sizes with a wide font | 6 |
 
 New unit tests: theme function and the script in `index.html` (1), sync line text (3), day in the address, header date and pyramids over month, year
 and clock changes (4), Undo when the record exists again (5), one value of a day in all four cases of §7 (6), swapping colours (8), card order (9).
@@ -430,6 +446,9 @@ and clock changes (4), Undo when the record exists again (5), one value of a day
 - **Swiping the strip** can start the phone's own "back" at the edge of the screen. The strip starts 16 px from the edge; if P6 fails, two arrows replace the swipe.
   **Answer to P6 (Kuba, 27.12.2026): the swipe goes back a page; the date and *Today* are ok.** So the swipe is gone, and the arrows stand on every device.
   **Answer on the arrows (Kuba, 27.12.2026, after PR #108): they work.** They turn the week, are easy to hit, and the page does not go back.
+- **Undo and sync.** A delete and its Undo go to the other devices like any other change.
+  **Answer to P7 (Kuba, 27.12.2026, after commit 5): yes, the deleted entry was back after *Undo*.**
+  **Answer to P8 (Kuba, 27.12.2026): yes, both arrived on the notebook,** the delete and the entry that came back.
 - **Old results from memory** (§5) must never be saved. Forms save against the version they were opened with (`y-1`), and a test opens a form
   from memory while the record has changed.
 - **Two versions during the change.** An older device keeps its old screens. No stored record changes its form, so nothing can go wrong between
