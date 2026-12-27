@@ -182,7 +182,8 @@ input[type='radio']:checked::before {
 .row > .icon { color: var(--ink-2); }
 
 /* A sheet: at the bottom of the phone, in the middle of a wide screen. */
-.sheet { --surface: var(--card); box-sizing: border-box; width: 100%; max-width: none; max-height: calc(100% - env(safe-area-inset-top) - 2rem); margin: auto 0 0; padding: 0; overflow: auto; overscroll-behavior: contain; background: var(--card); color: var(--ink); border: 1px solid var(--field); border-width: 1px 0 0; border-radius: 14px 14px 0 0; }
+/* `--keypad` is the height that the keypad covers (Sheet.tsx). */
+.sheet { --keypad: 0px; --surface: var(--card); box-sizing: border-box; bottom: var(--keypad); width: 100%; max-width: none; max-height: calc(100% - env(safe-area-inset-top) - var(--keypad) - 2rem); margin: auto 0 0; padding: 0; overflow: auto; overscroll-behavior: contain; background: var(--card); color: var(--ink); border: 1px solid var(--field); border-width: 1px 0 0; border-radius: 14px 14px 0 0; }
 .sheet::backdrop { background: color-mix(in srgb, var(--page) 60%, transparent); }
 .sheet-content { position: relative; padding: 1rem max(1rem, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 1rem) max(1rem, env(safe-area-inset-left)); overflow-wrap: anywhere; }
 .sheet-content > h3 { margin: 0 0 0.75rem; }
@@ -200,6 +201,42 @@ input[type='radio']:checked::before {
   .sheet, .undo-line { animation: rise 150ms ease-out; }
 }
 @keyframes rise { from { transform: translateY(1.5rem); opacity: 0; } }
+
+/* Today. Every field and button is at least 44 px high, with 16 px text in the font of the page (decision 54). */
+.today button, .today input, .sheet button, .sheet input { font-family: inherit; }
+.today .card p, .sheet form p { margin: 0.5rem 0 0; }
+.today .card-head { margin-bottom: 0.5rem; }
+/* Its sign stands at the edge of the card, as those of the rows. */
+.today .card-head .icon-button { margin-right: -0.625rem; }
+.icon-tile.area { background: color-mix(in srgb, currentColor 15%, var(--card)); }
+.detail { color: var(--ink-2); font-size: 0.8125rem; line-height: 1.4; }
+.one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.today .card .headline { margin: 0; }
+.headline strong { font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+.round-button, .today .card .round-button { display: grid; flex: none; place-content: center; width: 44px; height: 44px; padding: 0; background: var(--quiet); border: 1px solid var(--field); border-radius: 50%; color: var(--ink); }
+.card .round-button.primary, .sheet .primary { background: var(--button); border-color: var(--button); color: var(--on-button); }
+/* A name, a field and its unit; the field takes as much as a weight needs. */
+.value-row { display: flex; align-items: center; gap: 0.5rem; }
+.value-row label { flex: 1; }
+.value-row input { box-sizing: border-box; width: 6rem; padding: 0 0.75rem; text-align: right; font-variant-numeric: tabular-nums; }
+.sheet .value-row + * , .sheet form > div + div { margin-top: 0.5rem; }
+.value-row .unit { width: 2.75rem; }
+.sheet-buttons { display: flex; gap: 0.5rem; }
+.sheet-buttons .primary { flex: 1; font-weight: 700; }
+.macros { display: flex; gap: 1rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.macros li { flex: 1; min-width: 0; font-variant-numeric: tabular-nums; }
+.macros .detail { display: block; }
+.target-bar { display: block; margin: 0.25rem 0; border-radius: 2px; }
+.trend-line { display: block; width: 100%; max-width: 24rem; margin: 0.5rem 0 0; }
+.chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
+.flags { display: flex; gap: 0.75rem; margin-bottom: 0.75rem; }
+.flags button { display: flex; flex: 1; align-items: center; justify-content: center; gap: 0.5rem; min-height: 48px; font-size: 1rem; border-radius: 14px; }
+.flags button:not([aria-pressed='true']) { background: var(--card); border-color: var(--line); }
+/* A row that opens a sheet. */
+.line-button, .card .line-button { display: flex; align-items: center; gap: 0.5rem; width: 100%; min-height: 48px; padding: 0; background: none; border: none; font-size: 1rem; text-align: left; }
+.card .line-button { margin-top: 0.75rem; border-top: 1px solid var(--line); border-radius: 0; }
+.line-value { flex: 1; text-align: right; font-variant-numeric: tabular-nums; }
+.line-button .icon { color: var(--ink-2); }
 
 /* DateField: our text, with the invisible native field on top of it. */
 .date-field { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--field); border-radius: 6px; background: var(--card); vertical-align: middle; font-variant-numeric: tabular-nums; }
