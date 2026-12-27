@@ -111,16 +111,16 @@ read from the design's pictures (`field` and `danger` are new), and the contrast
 
 | Name | White | Beige | Grey | Black | Red |
 | --- | --- | --- | --- | --- | --- |
-| `page` | `#F1F3F5` | `#EFE6D6` | `#1E2024` | `#000000` | `#000000` |
-| `card` | `#FFFFFF` | `#FBF6EC` | `#272A2F` | `#131313` | `#140000` |
-| `bar` (tab bar) | `#FFFFFF` | `#FBF6EC` | `#24272B` | `#0C0C0C` | `#000000` |
-| `line` (thin edge) | `#E2E5E8` | `#E3D9C6` | `#40434A` | `#2A2B2D` | `#5A0000` |
+| `page` | `#F1F3F5` | `#F8F1E4` | `#1E2024` | `#000000` | `#000000` |
+| `card` | `#FFFFFF` | `#FFFCF5` | `#272A2F` | `#131313` | `#140000` |
+| `bar` (tab bar) | `#FFFFFF` | `#FFFCF5` | `#24272B` | `#0C0C0C` | `#000000` |
+| `line` (thin edge) | `#E2E5E8` | `#E6DAC5` | `#40434A` | `#2A2B2D` | `#5A0000` |
 | `field` (edge of an input) | `#767B82` | `#857962` | `#7F848C` | `#6E6E6E` | `#C80000` |
-| `track` (empty bar, pale step) | `#E3E6EA` | `#E9DFCD` | `#444851` | `#2E2E2E` | `#4F0000` |
+| `track` (empty bar, pale step) | `#E3E6EA` | `#ECE1CE` | `#444851` | `#2E2E2E` | `#4F0000` |
 | `band` (recommended zone) | `#B3B6BA` | `#C0B6AA` | `#7A7C7E` | `#65686C` | `#7A0000` |
-| `quiet` (fill of a grey button) | `#ECEFF2` | `#EFE6D6` | `#3D4149` | `#282828` | `#140000` with an edge |
-| `ink` | `#191919` | `#2B2419` | `#F1F1F1` | `#EFEFEF` | `#FF0000` |
-| `ink-2` (small text) | `#5C6066` | `#625743` | `#B8BBC0` | `#A3A3A3` | `#F50000` |
+| `quiet` (fill of a grey button) | `#ECEFF2` | `#F4EAD9` | `#3D4149` | `#282828` | `#140000` with an edge |
+| `ink` | `#191919` | `#4E321E` | `#F1F1F1` | `#EFEFEF` | `#FF0000` |
+| `ink-2` (small text) | `#5C6066` | `#705A45` | `#B8BBC0` | `#A3A3A3` | `#F50000` |
 | `danger` | `#B3261E` | `#B3261E` | `#FF6B6B` | `#FF6B6B` | `#FF0000` |
 
 Beside them stand the colours that a set or Kuba decides: `food`, `train`, `sleep`, `body`, `accent` (the button colour as text or line),
@@ -182,6 +182,10 @@ green and no blue part in any value; no file in `src/components` and `src/app` h
 - **The hours are always visible,** also while they are off. An emptied time changes nothing. Equal times never turn red, and the page says so. It also says when the mode is not *Automatic*.
 - **Links on the page itself** have the colour of the text and a line below them; on cards and in sheets they keep the button colour. So beige and own colours stay readable (the 4.1 : 1 of commit 1).
 - **Another open tab** of the app follows a change at once. At a set hour the app changes at the start of the minute.
+- **Beige after Safari's reader** (Kuba, 27.12.2026, with a screenshot): the page and the brown text have the colours of the picture; cards are a little lighter than the page. Text on
+  beige keeps at least 4.5 : 1.
+- **The tab bar is frosted** (Kuba, 27.12.2026, in the direction of Apple's Liquid Glass, which web apps do not get): 82 % of its colour over the blurred page, so the labels keep 4.5 : 1 over any colour of
+  the app. The name of the open tab is `ink`; its icon and line keep the button colour. Solid in the red theme and with *Reduce Transparency*. To look at on the iPhone: **P14b**, readable, and scrolling stays smooth.
 - *Appearance* has `‹` to Settings, also when it was opened from the half circle; the phone's own Back returns to Today.
 - With two icons on Today, the date beside the button *Today* is a little smaller on a phone narrower than 390 px.
 
