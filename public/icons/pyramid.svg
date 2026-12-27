@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0C0C0C"/>
+  <g id="steps">
+    <rect x="205" y="84" width="102" height="67" rx="20" fill="#FFFFFF"/>
+    <rect x="154" y="174" width="204" height="67" rx="20" fill="#F79A68"/>
+    <rect x="103" y="264" width="306" height="67" rx="20" fill="#9BE6D0"/>
+    <rect x="52" y="354" width="408" height="67" rx="20" fill="#BDB0FA"/>
+  </g>
+</svg>

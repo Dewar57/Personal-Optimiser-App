@@ -1,5 +1,7 @@
 # Personal Optimization Engine
 
+On the phone the app is called **Baseline**.
+
 Single-user, local-first PWA: adaptive energy (TDEE), circadian timing, strength
 training and nutrition, with evidence levels and honest uncertainty.
 

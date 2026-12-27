@@ -1,6 +1,6 @@
 # Plan: design step 1 (the new shell)
 
-Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. Commits 1 to 9 are built.
+Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. All 10 commits are built (27.12.2026); only P16 is open.
 Base: `main` after PR #100. Spec D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `docs/roadmap/design.md`,
 `2026-12-22-m3g.md` (the screens that come right after), and the code on `main`.
 
@@ -23,7 +23,7 @@ that Log becomes a simple Today and that a delete can be undone.
 | Settings | One list with today's Settings and Data |
 | Sheets, Undo | The browser's own dialog; Undo for 8 seconds after every delete |
 | Edit cards | On Today and Body |
-| App icon | The pyramid, as the last commit |
+| App icon | The pyramid, with the name Baseline, as the last commit |
 
 | Left to later | Where |
 | --- | --- |
@@ -411,7 +411,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 7 | Body, Food and Train in cards, `‹` on their sub-pages; folded texts, three card sizes, evidence mark (§5, §8, decisions 55 to 57) | Opus | medium | 27.12.2026, PR #112 |
 | 8 | Appearance, sets and own colours, red theme with its hours, the half circle (§4) | Opus | medium | 27.12.2026, PR #113 |
 | 9 | Edit cards on Today and Body (§8) | Opus | medium | 27.12.2026, PR #115 |
-| 10 | **Closes step 1:** the new icon and what is fixed at adding to the Home Screen (§11), demo note, `design.md`, roadmap | Opus | medium | |
+| 10 | **Closes step 1:** the new icon and what is fixed at adding to the Home Screen (§11), demo note, `design.md`, roadmap | Opus | medium | 27.12.2026, PR #116 |
 
 - **Fixed order:** 1 first, 10 last; 3 before 4; 5 before 6; 6 before 9. Commits 7 and 8 can change places.
 - Commits 5 and 6 have effort `high`, because they write and delete records that sync carries to every device.
@@ -471,6 +471,7 @@ L2 and L3 of M3g come with M3g 11a and 5. L3 (mark a planned session) will need 
 | New `e2e/areas.spec.ts` | Each page of Food, Train and Body: `‹` and where it leads, bar, sizes with a wide font, nothing behind the bar; Food and back between sets; the evidence mark | 7 |
 | New `e2e/appearance.spec.ts` | Two taps to a mode, red before the first paint after a reload, the red hours with a set clock, own colours in another tab, sizes, coloured text on cards only | 8 |
 | New `e2e/cards.spec.ts` | Drag with a finger while the page stays, arrows, hide, reset, reload, a new and an unknown card, never the standard order first, sizes | 9 |
+| New `e2e/install.spec.ts` | Name, colours, address and icon files of the manifest; the maskable icon inside its safe zone | 10 |
 | New `e2e/today.spec.ts` | A weight in 2 taps kept after a reload offline, Travel while typing, a past day, two tabs, the sheet above the keypad, sizes with a wide font | 6 |
 
 New unit tests: theme function and the script in `index.html` (1), sync line text (3), day in the address, header date and pyramids over month, year
@@ -518,6 +519,8 @@ and clock changes (4), Undo when the record exists again (5), one value of a day
   **Answer to P13 (Kuba, 27.12.2026, after commit 8 and PR #114): ok,** everything is readable by night with the real filter.
   **Answer to P14 (Kuba, 27.12.2026): ok,** *Automatic* follows the phone, and the red hours work.
   **Answer to P14b (Kuba, 27.12.2026): the frosting is not noticed, so it is fine;** scrolling is smooth and the bar stays at the bottom. The bar stays as it is.
+- **Dragging a card** on the real phone.
+  **Answer to P15 (Kuba, 27.12.2026, after commit 9): yes, it works,** the page does not scroll with the card.
 - **Old results from memory** (§5) must never be saved. Forms save against the version they were opened with (`y-1`), and a test opens a form
   from memory while the record has changed.
 - **Two versions during the change.** An older device keeps its old screens. No stored record changes its form, so nothing can go wrong between
@@ -545,6 +548,10 @@ What does not come back by itself: the look, the card order, the sign-in.
 on `#0C0C0C` from the base up, name and colours of the manifest, the start picture if P1 needs it, and the way the clock is drawn if P2 needs it. The icon has four steps
 from the start, sleep included; only the marks in the week strip wait for the first night.
 
+**Built (27.12.2026):** no start picture (P1), and the clock stays as it is (P2). The name is **Baseline** (§13). The files are `pyramid.svg` and the PNGs made from it by
+`tools/make-icons.mjs`. Android cuts icons to a circle, so it gets a drawing of its own with smaller steps. The steps for each device, with the names on the screen, are in
+`2026-12-27-design-step-1-demo.md`. They also say to note the server address, email and password, because the sign-in is gone.
+
 ## 13. Questions and Kuba's answers (2026-12-26)
 
 - **Q1 The day in the header:** "Fri 25 Dec" as drawn, or 26.12.2026? **Answer: `Sat 26 Dec`, as drawn.** All other dates stay 26.12.2026.
@@ -552,6 +559,8 @@ from the start, sleep included; only the marks in the week strip wait for the fi
   opens the present form on its own page.
 - **Q3 A tap on the date.** The design shows a month with pyramids, the roadmap has it in M5. **Answer: the phone's date picker now**, the month in M5.
 - **Q4 Red theme by itself after the update?** **Answer: off until Kuba switches it on**, with 21:30 to 07:00 filled in.
+- **Q5 The name under the icon** (asked after commit 9). **Answer (27.12.2026): "Baseline"**, also as the long name in the manifest and the title of the page. The repo, the
+  address and the database keep their names, and so does the backup file.
 
 Decided in this plan, not asked:
 
