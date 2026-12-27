@@ -189,3 +189,15 @@ Grouped by when they are needed. The M3d questions were answered on
     leg press, where the average falls outside the app's range. *Decided the same day:* `moderate` for the leg press only up to 5 reps to failure, `low`
     above, with a sentence that the equations run low there; the bench press stays as it is (`e1rm-v7`).
     *Built 2026-12-26.*
+54. to 64. Questions from the UI audit (2026-12-27, `plans/2026-12-27-ui-audit.md`; reasons in the sections given). **All open**, proposed answer in brackets:
+    - 54: fields and buttons on Today at 44 px with 16 px text now, before commit 4 (yes; §3).
+    - 55: commit 7 also folds the long texts on Body and shows the present week first on *Volume* (yes; §3).
+    - 56: three card sizes, one lead card per tab (yes; §4, §6).
+    - 57: evidence as a small mark of three steps, the reason on tap (yes; §5).
+    - 58: the week strip shows kcal on Food and hours on Sleep; Today keeps the pyramid (yes; §5).
+    - 59: "Log something else" as the last line on Today, with the first new kind (yes; §4).
+    - 60: Sleep becomes *Recover* when sauna, cold water or the lamp is built (yes; §4).
+    - 61: supplements show evidence and Kuba's own comparison, without advice; a small change of D16 (yes; `x-6`).
+    - 62: weather through the Pi with a rounded place, instead of typing (yes; `x-12`).
+    - 63: which MITO LIGHT model, and is there a grip dynamometer (`x-13`, `x-9`)?
+    - 64: evidence in one place, right after design step 1 (yes; `x-15`, §6).
