@@ -488,7 +488,7 @@ and clock changes (4), Undo when the record exists again (5), one value of a day
 - **Keypad over a sheet.** iOS lays the keypad over the page, and no browser here has one.
   **Answer to P9 (Kuba, 27.12.2026, after commit 6): logging the weight and correcting it on the Body card work,** and with the keypad open the field and *Save* of
   the sheet are above it, as Kuba's screenshots show. One of them also shows the title of Today faintly behind the clock while the keypad is open for the row *Weight*; the
-  field and `✓` are not affected. Looked at in commit 8 and left: iOS moves the whole page up for the keypad, with the strip behind the clock, so a cure would have to follow the keypad by script.
+  field and `✓` are not affected. Looked at in commit 8 and left: iOS probably moves the whole page up for the keypad, with the strip behind the clock (no browser here can show it), so a cure would have to follow the keypad by script.
 - **Old days** after the change from the Log form to the cards.
   **Answer to P10 (Kuba, 27.12.2026): yes, an older day still has all its values.**
 - **Food and Train in cards** on the real phone.
