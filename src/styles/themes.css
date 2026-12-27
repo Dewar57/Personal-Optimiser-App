@@ -27,16 +27,16 @@
 
 [data-background='beige'] {
   color-scheme: light;
-  --page: #efe6d6;
-  --card: #fbf6ec;
-  --bar: #fbf6ec;
-  --line: #e3d9c6;
+  --page: #f8f1e4;
+  --card: #fffcf5;
+  --bar: #fffcf5;
+  --line: #e6dac5;
   --field: #857962;
-  --track: #e9dfcd;
+  --track: #ece1ce;
   --band: #c0b6aa;
-  --quiet: #efe6d6;
-  --ink: #2b2419;
-  --ink-2: #625743;
+  --quiet: #f4ead9;
+  --ink: #4e321e;
+  --ink-2: #705a45;
   --danger: #b3261e;
 }
 
