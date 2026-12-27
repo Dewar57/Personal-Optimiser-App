@@ -16,6 +16,8 @@ interface Props {
   log: DayLog | null;
   /** The last weigh-in, shown pale in the empty field. */
   hintKg: number | null;
+  /** Hidden in Edit cards, maybe in another tab of the app. */
+  isHidden: boolean;
   onMessage: (message: string | null) => void;
 }
 
@@ -29,9 +31,9 @@ interface Draft {
 
 /**
  * What is still missing on the day: the weight. It goes when a weight is
- * logged, but never while another one is being typed here.
+ * logged or the card is hidden, but never while another one is being typed here.
  */
-export function ToLog({ db, date, timeZone, log, hintKg, onMessage }: Props) {
+export function ToLog({ db, date, timeZone, log, hintKg, isHidden, onMessage }: Props) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState<string | null>(null);
   const hasWeight = log !== null && isPresent(log.weightKg);
@@ -55,7 +57,7 @@ export function ToLog({ db, date, timeZone, log, hintKg, onMessage }: Props) {
     },
   });
 
-  if (hasWeight && (draft === null || draft.isSaved)) return null;
+  if ((hasWeight || isHidden) && (draft === null || draft.isSaved)) return null;
 
   async function submit(event: SyntheticEvent) {
     event.preventDefault();

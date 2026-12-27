@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { buildTodayView } from '../../adapters/today-view.ts';
 import type { FoodDayInput } from '../../adapters/food/day-view.ts';
+import { useCards, type CardId } from '../../app/cards.ts';
 import { useSharedDay } from '../../app/day.ts';
 import {
   useDayLogs,
@@ -14,6 +15,7 @@ import {
 import { dayValues, type DayPatch } from '../../storage/dayValues.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import type { WorkoutDraft } from '../../storage/schema/strength.ts';
+import { EditCardsLink } from '../cards/EditCardsLink.tsx';
 import { deviceTimeZone } from '../download.ts';
 import { Icon } from '../icons.tsx';
 import { localDate } from '../parseNumber.ts';
@@ -95,6 +97,8 @@ function Day({ db, timeZone, draft, date, today, logs, food, workoutDates, foodS
     [date, today, logs, food, workoutDates, foodSettings, energySettings, goals],
   );
   const { log } = view;
+  const cards = useCards('today');
+  const isHidden = (id: CardId<'today'>) => cards.some((card) => card.id === id && card.isHidden);
   const values = dayValues(log);
 
   /** A tap says what it wants, so it asks nothing: the next tap changes it again. */
@@ -108,16 +112,10 @@ function Day({ db, timeZone, draft, date, today, logs, food, workoutDates, foodS
     }
   };
 
-  return (
-    <section className="today">
-      {message !== null && <p role="status">{message}</p>}
-      {error !== null && (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      )}
-      <ToLog db={db} date={date} timeZone={timeZone} log={log} hintKg={view.weightHintKg} onMessage={setMessage} />
-      <FoodCard view={view.food} />
+  const content: Record<CardId<'today'>, ReactNode> = {
+    toLog: <ToLog db={db} date={date} timeZone={timeZone} log={log} hintKg={view.weightHintKg} isHidden={isHidden('toLog')} onMessage={setMessage} />,
+    food: <FoodCard view={view.food} />,
+    train: (
       <TrainCard
         db={db}
         draft={draft}
@@ -127,6 +125,8 @@ function Day({ db, timeZone, draft, date, today, logs, food, workoutDates, foodS
           void tap({ isTrainingDay });
         }}
       />
+    ),
+    body: (
       <BodyCard
         date={date}
         log={log}
@@ -135,32 +135,51 @@ function Day({ db, timeZone, draft, date, today, logs, food, workoutDates, foodS
           setSheet('weight');
         }}
       />
-      <div className="flags">
-        {FLAGS.map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            className="chip"
-            aria-pressed={values[key]}
-            onClick={() => {
-              void tap({ [key]: !values[key] });
-            }}
-          >
-            <Icon name="flag" size={20} />
-            {label}
-          </button>
-        ))}
-      </div>
-      <button
-        type="button"
-        className="line-button"
-        onClick={() => {
-          setSheet('more');
-        }}
-      >
-        <span>Waist, alcohol units</span> <span className="line-value">{waistAndUnits(log).join(' · ')}</span>
-        <Icon name="chevron" size={20} />
-      </button>
+    ),
+    flags: (
+      <>
+        <div className="flags">
+          {FLAGS.map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              className="chip"
+              aria-pressed={values[key]}
+              onClick={() => {
+                void tap({ [key]: !values[key] });
+              }}
+            >
+              <Icon name="flag" size={20} />
+              {label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="line-button"
+          onClick={() => {
+            setSheet('more');
+          }}
+        >
+          <span>Waist, alcohol units</span> <span className="line-value">{waistAndUnits(log).join(' · ')}</span>
+          <Icon name="chevron" size={20} />
+        </button>
+      </>
+    ),
+  };
+
+  return (
+    <section className="today">
+      {message !== null && <p role="status">{message}</p>}
+      {error !== null && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+      {cards.map(({ id }) => (
+        <Fragment key={id}>{(id === 'toLog' || !isHidden(id)) && content[id]}</Fragment>
+      ))}
+      <EditCardsLink page="today" />
       {sheet !== null && (
         <DaySheet
           db={db}

@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { buildEnergyView } from '../../adapters/energy-view.ts';
 import { trendWeight } from '../../adapters/today-view.ts';
+import { useCards, type CardId } from '../../app/cards.ts';
 import { goalOn } from '../../engines/energy/goalHistory.ts';
 import { useDayLogs, useEnergyGoals, useEnergySettings, useFoodLog, useWorkoutDates } from '../../hooks/useStore.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { AreaIcon, Card, Row, RowList } from '../Card.tsx';
+import { EditCardsLink } from '../cards/EditCardsLink.tsx';
 import { deviceTimeZone } from '../download.ts';
 import { localDate } from '../parseNumber.ts';
 import { goalText } from '../settings/goalForm.ts';
@@ -33,6 +35,7 @@ interface Props {
 /** The Body tab: the former Energy screen in cards, the weight first (decision 56), until design step 3. */
 export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = deviceTimeZone() }: Props) {
   const [range, setRange] = useState<(typeof RANGES)[number]['days']>(56);
+  const cards = useCards('body');
   const logs = useDayLogs(db);
   const food = useFoodLog(db);
   const workoutDates = useWorkoutDates(db);
@@ -54,6 +57,14 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
 
   const today = localDate(now, timeZone);
   const view = buildEnergyView(logs.value, settings.value, goals.value, today, food.value, workoutDates.value);
+  const page = (content: Partial<Record<CardId<'body'>, ReactNode>>) => (
+    <section className="body">
+      {cards.map(({ id, isHidden }) => (
+        <Fragment key={id}>{!isHidden && content[id]}</Fragment>
+      ))}
+      <EditCardsLink page="body" />
+    </section>
+  );
   const goal = (
     <Card label="Goal">
       <RowList>
@@ -63,14 +74,14 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
   );
   const trend = trendWeight(view, today);
   if (view.weighIns.length === 0 || trend === null) {
-    return (
-      <section className="body">
+    return page({
+      weight: (
         <Card size="lead" title="Weight" icon={<AreaIcon name="body" />}>
           <p>No weigh-ins yet. Log your weight on Today.</p>
         </Card>
-        {goal}
-      </section>
-    );
+      ),
+      goal,
+    });
   }
   const from = rangeStart(today, range, view.weighIns[0]?.date);
   /** One range for both charts; the buttons stand on each, so that the lower one needs no way up. */
@@ -92,23 +103,25 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
     </div>
   );
 
-  return (
-    <section className="body">
+  return page({
+    weight: (
       <Card size="lead" title="Weight" icon={<AreaIcon name="body" />}>
         <TrendHeadline trend={trend} date={today} />
         <TrendNotes trend={trend} />
         {ranges('the weight chart')}
         <WeightChart rows={weightRows(view, from, today)} />
       </Card>
-      {goal}
-      <TdeeHeadline tdee={view.current} records={view.series.length} />
-      <TargetsCard tdee={view.current} target={view.target} nutrition={view.nutrition} trainingDay={view.trainingDay} />
+    ),
+    goal,
+    tdee: <TdeeHeadline tdee={view.current} records={view.series.length} />,
+    targets: <TargetsCard tdee={view.current} target={view.target} nutrition={view.nutrition} trainingDay={view.trainingDay} />,
+    intake: (
       <Card title="Intake and TDEE">
         {ranges('the intake chart')}
         <IntakeChart rows={intakeRows(view, from, today)} />
       </Card>
-      <WeeklyTable weeks={view.weeks} />
-      <QualityPanel view={view} />
-    </section>
-  );
+    ),
+    weeks: <WeeklyTable weeks={view.weeks} />,
+    quality: <QualityPanel view={view} />,
+  });
 }

@@ -117,6 +117,8 @@ export const SUB_PAGES = [
   [`#/train/exercise/${BENCH}/workout`, 'Back to the workout', /#\/train\/workout$/],
   [`#/train/exercise/${BENCH}/history/made-up-0`, 'Back to the workout', /#\/train\/history\/made-up-0$/],
   ['#/body/goal', 'Back to Body', /#\/body$/],
+  ['#/body/cards', 'Back to Body', /#\/body$/],
+  ['#/today/cards', 'Back to Today', /#\/today\?day=today$/],
 ] as const;
 
 export const MAIN_PAGES = ['#/food', '#/train', '#/train/routines', '#/train/history', '#/train/volume', '#/train/library', '#/body'] as const;

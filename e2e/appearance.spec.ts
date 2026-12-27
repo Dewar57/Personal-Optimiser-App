@@ -120,7 +120,7 @@ test('Appearance is large enough for a finger, also on a narrow phone with a wid
 
 test('coloured text stands on cards only, in every background and set', async ({ page }) => {
   await openWithRecords(page);
-  for (const address of ['#/today', ...MAIN_PAGES]) {
+  for (const address of ['#/today', '#/today/cards', ...MAIN_PAGES]) {
     await page.goto(`/${address}`);
     await expect(page.locator('main .card').first(), address).toBeVisible();
     await expect(page.getByText('Loading…')).toHaveCount(0);

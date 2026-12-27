@@ -322,6 +322,28 @@ h4.detail { margin: 0.75rem 0 0; font-weight: 400; }
 .line-value { flex: 1; text-align: right; font-variant-numeric: tabular-nums; }
 .line-button .icon { color: var(--ink-2); }
 
+/* The last line of Today and Body, and the page it opens (design step 1, §8). */
+.edit-cards { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 48px; color: var(--ink-2); text-decoration: none; }
+.wide-button { width: 100%; min-height: 48px; font-size: 1rem; border-radius: 14px; }
+/* The colour of the row goes to the edges of the card. */
+.card-row { position: relative; display: flex; align-items: center; gap: 0.25rem; min-height: 60px; margin: 0 -0.5rem; padding: 0 0.5rem 0 0; background: var(--card); }
+.card-row.chosen { background: var(--quiet); border-radius: 10px; }
+/* The browser leaves the finger to us: the page does not scroll with it, and no text is marked. */
+.drag-handle { display: grid; flex: none; place-content: center; align-self: stretch; width: 44px; color: var(--ink-2); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.dragging { cursor: grabbing; }
+.card-row.dragged { z-index: 1; border-radius: 10px; box-shadow: 0 0 0 2px var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .dragging .card-row:not(.dragged) { transition: transform 150ms ease-out; }
+}
+.card .card-name { display: flex; flex: 1; align-items: center; gap: 0.5rem; min-width: 0; min-height: 60px; padding: 0; background: none; border: none; text-align: left; }
+.card .move-button { display: grid; flex: none; place-content: center; width: 44px; padding: 0; background: var(--card); border-radius: 10px; }
+/* On and off differ by place, fill and tick, not by colour alone. */
+.card .switch { display: grid; flex: none; place-content: center; width: 56px; padding: 0; background: none; border: none; }
+.switch span { display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 52px; height: 30px; padding: 0 5px; border: 2px solid var(--field); border-radius: 15px; }
+.switch span::after { content: ''; width: 18px; height: 18px; border-radius: 50%; background: var(--field); }
+.switch[aria-checked='true'] span { background: var(--button); border-color: var(--button); color: var(--on-button); }
+.switch[aria-checked='true'] span::after { background: var(--on-button); }
+
 /* DateField: our text, with the invisible native field on top of it. */
 .date-field { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--field); border-radius: 6px; background: var(--card); vertical-align: middle; font-variant-numeric: tabular-nums; }
 .date-field input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
