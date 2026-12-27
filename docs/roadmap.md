@@ -109,7 +109,7 @@ everything already decided.
 
 | Needed before | No. | Question |
 | --- | --- | --- |
-| Design commit 4 | 54 | Make the small fields and buttons on Today large right away? From the [UI audit](plans/2026-12-27-ui-audit.md), as are 55 to 64 |
+| Design commit 5 | 54 | Make the small fields and buttons on Today large right away? From the [UI audit](plans/2026-12-27-ui-audit.md), as are 55 to 64 |
 | Design commit 7 | 55, 56, 57 | Fold long texts, one lead card per tab, evidence as a small mark? |
 | Design step 2 | 58, 64 | Kcal in the week strip on Food? Evidence levels in one place in the code? |
 | The new ideas `x-3` to `x-14` | 59 to 63 | "Log something else" on Today, *Sleep* → *Recover*, supplements (D16), weather service, lamp model and dynamometer |
