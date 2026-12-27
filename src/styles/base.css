@@ -42,10 +42,18 @@ main.above-tab-bar { padding-bottom: calc(var(--tab-bar) + var(--undo-line) + 1r
 .behind-clock { position: fixed; inset: 0 0 auto; z-index: 2; height: env(safe-area-inset-top); background: var(--page); }
 
 .tab-bar { position: fixed; inset: auto 0 0; z-index: 2; padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: var(--bar); border-top: 1px solid var(--line); }
+/* Frosted: the page shows through a little, blurred. The share keeps the small labels at 4.5 : 1 over any colour of the app
+   (themes.test.ts). Solid in the red theme (themes.css) and when the phone reduces transparency. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media not (prefers-reduced-transparency: reduce) {
+    .tab-bar { background: color-mix(in srgb, var(--bar) 82%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+  }
+}
 .tab-bar ul { display: flex; max-width: 50rem; margin: 0 auto; padding: 0; list-style: none; }
 .tab-bar li { flex: 1; }
 .tab-bar a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-sizing: border-box; height: var(--tab-bar); color: var(--ink-2); font-size: 0.75rem; text-decoration: none; }
-.tab-bar a[aria-current] { color: var(--accent); font-weight: 700; }
+.tab-bar a[aria-current] { color: var(--ink); font-weight: 700; }
+.tab-bar a[aria-current] .icon { color: var(--accent); }
 /* Not by colour alone: in the red theme all tabs have the same one. */
 .tab-bar a[aria-current]::before { content: ''; position: absolute; top: -1px; width: 2.5rem; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
 .tab-bar a:focus-visible { outline-offset: -2px; }

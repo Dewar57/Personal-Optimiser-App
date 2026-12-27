@@ -184,6 +184,8 @@ green and no blue part in any value; no file in `src/components` and `src/app` h
 - **Another open tab** of the app follows a change at once. At a set hour the app changes at the start of the minute.
 - **Beige after Safari's reader** (Kuba, 27.12.2026, with a screenshot): the page and the brown text have the colours of the picture; cards are a little lighter than the page. Text on
   beige keeps at least 4.5 : 1.
+- **The tab bar is frosted** (Kuba, 27.12.2026, in the direction of Apple's Liquid Glass, which web apps do not get): 82 % of its colour over the blurred page, so the labels keep 4.5 : 1 over any colour of
+  the app. The name of the open tab is `ink`; its icon and line keep the button colour. Solid in the red theme and with *Reduce Transparency*. To look at on the iPhone: **P14b**, readable, and scrolling stays smooth.
 - *Appearance* has `‹` to Settings, also when it was opened from the half circle; the phone's own Back returns to Today.
 - With two icons on Today, the date beside the button *Today* is a little smaller on a phone narrower than 390 px.
 

@@ -74,6 +74,18 @@ describe.each(THEMES)('$background, $set', ({ background, set }) => {
     }
   });
 
+  it('has readable labels on the frosted bar, whatever stands behind it', () => {
+    // Solid in the red theme.
+    const share = background === 'red' ? 1 : Number(/var\(--bar\) (\d+)%, transparent/.exec(readFileSync('src/styles/base.css', 'utf8'))?.[1]) / 100;
+    const part = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+    const barOver = (behind: string) =>
+      `#${[1, 3, 5].map((i) => Math.round(share * part(c('bar'), i) + (1 - share) * part(c(behind), i)).toString(16).padStart(2, '0')).join('')}`;
+    for (const behind of ['page', 'card', ...COLOURS, ...COLOURS.map((colour) => `${colour}-fill`)]) {
+      for (const label of ['ink', 'ink-2']) expect(contrast(c(label), barOver(behind)), `${label} over ${behind}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(c('accent'), barOver(behind)), `accent over ${behind}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it('has readable text on each of the seven button colours (4.5 : 1)', () => {
     for (const colour of COLOURS) {
       expect(ratio('on-button', `${colour}-fill`), colour).toBeGreaterThanOrEqual(4.5);

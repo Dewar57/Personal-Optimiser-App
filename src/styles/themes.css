@@ -183,6 +183,9 @@
 /* The browser on a notebook draws this sign in white; in the red theme it stays as an invisible button. */
 [data-background='red'] ::-webkit-calendar-picker-indicator { opacity: 0; }
 
+/* For the night: nothing shines through the bar. */
+[data-background='red'] .tab-bar { background: var(--bar); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
 /* ---- Ready sets: which area has which colour. `accent` is the button colour as text or line. ---- */
 
 [data-set='standard'] {
