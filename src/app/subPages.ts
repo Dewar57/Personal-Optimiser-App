@@ -18,10 +18,10 @@ export function isSubPage(route: Route, subPath: string): boolean {
     case 'train':
       return page === 'exercise' || (page === 'history' && id !== undefined);
     case 'body':
-      return page === 'goal';
+      return page === 'goal' || page === 'cards';
     case 'settings':
       return true;
     case 'today':
-      return false;
+      return page === 'cards';
   }
 }

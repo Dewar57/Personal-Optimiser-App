@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { useDayInAddress } from './app/day.ts';
-import { EnergyScreen, FoodScreen, GoalPage, SettingsScreen, TrainScreen } from './app/screens.ts';
+import { EditCards, EnergyScreen, FoodScreen, GoalPage, SettingsScreen, TrainScreen } from './app/screens.ts';
 import { isSubPage } from './app/subPages.ts';
 import { TabBar } from './app/TabBar.tsx';
 import { TabHeader } from './app/TabHeader.tsx';
@@ -26,11 +26,11 @@ export function App() {
       <main className={tab === null ? undefined : 'above-tab-bar'}>
         {tab !== null && <TabHeader tab={tab} today={showsDay ? today : null} />}
         {showsDay && <WeekStrip key={tab} today={today} />}
-        {route === 'today' && <TodayScreen />}
         <Suspense fallback={<p>Loading…</p>}>
+          {route === 'today' && (subPath === 'cards' ? <EditCards page="today" /> : <TodayScreen />)}
           {route === 'food' && <FoodScreen />}
           {route === 'train' && <TrainScreen />}
-          {route === 'body' && (subPath === 'goal' ? <GoalPage /> : <EnergyScreen />)}
+          {route === 'body' && (subPath === 'goal' ? <GoalPage /> : subPath === 'cards' ? <EditCards page="body" /> : <EnergyScreen />)}
           {route === 'settings' && <SettingsScreen path={subPath} />}
         </Suspense>
       </main>

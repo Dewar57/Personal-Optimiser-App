@@ -5,6 +5,7 @@ const load = {
   food: () => import('../components/food/FoodScreen.tsx'),
   train: () => import('../components/train/TrainScreen.tsx'),
   body: () => import('../components/energy/EnergyScreen.tsx'),
+  cards: () => import('../components/cards/EditCards.tsx'),
   goal: () => import('../components/settings/GoalPage.tsx'),
   settings: () => import('../components/settings/SettingsScreen.tsx'),
 };
@@ -12,6 +13,7 @@ const load = {
 export const FoodScreen = lazy(() => load.food().then((m) => ({ default: m.FoodScreen })));
 export const TrainScreen = lazy(() => load.train().then((m) => ({ default: m.TrainScreen })));
 export const EnergyScreen = lazy(() => load.body().then((m) => ({ default: m.EnergyScreen })));
+export const EditCards = lazy(() => load.cards().then((m) => ({ default: m.EditCards })));
 export const GoalPage = lazy(() => load.goal().then((m) => ({ default: m.GoalPage })));
 export const SettingsScreen = lazy(() => load.settings().then((m) => ({ default: m.SettingsScreen })));
 

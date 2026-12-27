@@ -3,6 +3,9 @@ const PATHS = {
   back: ['M15 5l-7 7 7 7'],
   chevron: ['M9 5l7 7-7 7'],
   down: ['M5 9l7 7 7-7'],
+  up: ['M5 15l7-7 7 7'],
+  /** What a finger drags: two lines. */
+  handle: ['M4 9h16', 'M4 15h16'],
   close: ['M6 6l12 12', 'M18 6L6 18'],
   plus: ['M12 5v14', 'M5 12h14'],
   check: ['M5 12.5l4.5 4.5L19 7.5'],
@@ -34,6 +37,14 @@ const PATHS = {
   backup: ['M4 4h16v5H4z', 'M5.5 9v11h13V9', 'M10 13h4'],
   /** Import: an arrow into a tray. */
   import: ['M12 3v12', 'M7.5 10.5L12 15l4.5-4.5', 'M4 15v5h16v-5'],
+  /** Energy used: a flame. */
+  flame: ['M12 3c.5 3.5 5.5 6 5.5 11a5.5 5.5 0 0 1-11 0c0-2 1-3.5 2.2-4.5.3 1.5 1 2.3 1.8 2.5C10 9 10.5 5.5 12 3z'],
+  /** Targets: two rings and a point. */
+  target: ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z', 'M12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z', 'M12 12v.01'],
+  /** A chart: bars on a line. */
+  chart: ['M3.5 20h17', 'M7 16.5v-5', 'M12 16.5v-11', 'M17 16.5v-8'],
+  /** Weeks: a calendar. */
+  calendar: ['M4 5.5h16v15H4z', 'M4 10h16', 'M8 3v4', 'M16 3v4'],
   info: ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z', 'M12 11v5.5', 'M12 7.5v.01'],
 } as const satisfies Record<string, readonly string[]>;
 
