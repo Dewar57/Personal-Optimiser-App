@@ -1,6 +1,6 @@
 # Plan: design step 1 (the new shell)
 
-Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. Commits 1 to 8 are built.
+Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. Commits 1 to 9 are built.
 Base: `main` after PR #100. Spec D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `docs/roadmap/design.md`,
 `2026-12-22-m3g.md` (the screens that come right after), and the code on `main`.
 
@@ -378,6 +378,21 @@ two arrows. Hidden cards stand in their own list. "Back to the standard order" r
 - Kept on each device in `localStorage` (`poe.cards`), read with a Zod model. Sleep and Train join the list with their design steps.
 - Dragging uses pointer events, written by hand. The arrows do the same without dragging.
 
+**Kuba's answers of 27.12.2026:**
+
+- **The large number stays with its card** (Food on Today, Weight on Body), wherever the card stands.
+- **The page has only `‹`, no button *Done*.** Every change is saved at once.
+- ***Waist, alcohol units* goes together with Sick and travel:** one row moves and hides all of them.
+
+**Decided while building (27.12.2026):**
+
+- The pages are `#/today/cards` and `#/body/cards`. While a row shows its arrows, they stand in place of its switch, as drawn; a second tap brings the switch back.
+- A hidden card keeps its place in the order, so it comes back where it was. "Back to the standard order" also shows the hidden cards, and changes only its own page.
+- A switch shows on and off by the place of its knob, its fill and a tick, so it also works in the red theme.
+- Another open tab of the app follows at once. A weight that is being typed stays, also when *To log* is moved or hidden there.
+- *Goal* is one of the seven cards of Body. The range buttons stand on both charts, so either one can be hidden.
+- While *Body* is hidden on Today, the weigh-in of a day cannot be corrected there; while *To log* is hidden, no weight can be logged there.
+
 **Icons** (commit 3): one component, line icons as SVG paths in `src/components/icons.tsx`, about 25 in step 1. Drawn by us, or copied from
 a set whose licence allows it in a public repo, with source and licence in the file. No icon package.
 
@@ -395,7 +410,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 6 | Today: cards instead of the Log form, saving one value of a day (§7), spec §3 | Opus | high | 27.12.2026, PR #111 |
 | 7 | Body, Food and Train in cards, `‹` on their sub-pages; folded texts, three card sizes, evidence mark (§5, §8, decisions 55 to 57) | Opus | medium | 27.12.2026, PR #112 |
 | 8 | Appearance, sets and own colours, red theme with its hours, the half circle (§4) | Opus | medium | 27.12.2026, PR #113 |
-| 9 | Edit cards on Today and Body (§8) | Opus | medium | |
+| 9 | Edit cards on Today and Body (§8) | Opus | medium | 27.12.2026, PR #115 |
 | 10 | **Closes step 1:** the new icon and what is fixed at adding to the Home Screen (§11), demo note, `design.md`, roadmap | Opus | medium | |
 
 - **Fixed order:** 1 first, 10 last; 3 before 4; 5 before 6; 6 before 9. Commits 7 and 8 can change places.
@@ -455,6 +470,7 @@ L2 and L3 of M3g come with M3g 11a and 5. L3 (mark a planned session) will need 
 | New `e2e/shell.spec.ts` | Offline: the four tabs, an old address, a day picked on Today and seen on Food; from 8 on one page in each background | 3, 4, 8 |
 | New `e2e/areas.spec.ts` | Each page of Food, Train and Body: `‹` and where it leads, bar, sizes with a wide font, nothing behind the bar; Food and back between sets; the evidence mark | 7 |
 | New `e2e/appearance.spec.ts` | Two taps to a mode, red before the first paint after a reload, the red hours with a set clock, own colours in another tab, sizes, coloured text on cards only | 8 |
+| New `e2e/cards.spec.ts` | Drag with a finger while the page stays, arrows, hide, reset, reload, a new and an unknown card, never the standard order first, sizes | 9 |
 | New `e2e/today.spec.ts` | A weight in 2 taps kept after a reload offline, Travel while typing, a past day, two tabs, the sheet above the keypad, sizes with a wide font | 6 |
 
 New unit tests: theme function and the script in `index.html` (1), sync line text (3), day in the address, header date and pyramids over month, year
@@ -498,6 +514,10 @@ and clock changes (4), Undo when the record exists again (5), one value of a day
 - **Food and Train in cards** on the real phone.
   **Answer to P11 (Kuba, 27.12.2026, after commit 7): ok,** the rest timer stands below the clock, and Food and back between sets works.
   **Answer to P12 (Kuba, 27.12.2026): ok,** on *Add food* the keypad does not cover *Save*.
+- **The red theme, Automatic and the frosted bar** on the real phone.
+  **Answer to P13 (Kuba, 27.12.2026, after commit 8 and PR #114): ok,** everything is readable by night with the real filter.
+  **Answer to P14 (Kuba, 27.12.2026): ok,** *Automatic* follows the phone, and the red hours work.
+  **Answer to P14b (Kuba, 27.12.2026): the frosting is not noticed, so it is fine;** scrolling is smooth and the bar stays at the bottom. The bar stays as it is.
 - **Old results from memory** (§5) must never be saved. Forms save against the version they were opened with (`y-1`), and a test opens a form
   from memory while the record has changed.
 - **Two versions during the change.** An older device keeps its old screens. No stored record changes its form, so nothing can go wrong between
