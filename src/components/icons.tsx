@@ -4,6 +4,10 @@ const PATHS = {
   chevron: ['M9 5l7 7-7 7'],
   down: ['M5 9l7 7 7-7'],
   close: ['M6 6l12 12', 'M18 6L6 18'],
+  plus: ['M12 5v14', 'M5 12h14'],
+  check: ['M5 12.5l4.5 4.5L19 7.5'],
+  play: ['M8 5.5v13l10-6.5z'],
+  flag: ['M6 21V4', 'M6 4.5h11l-2.5 4 2.5 4H6'],
   /** Today: a house. */
   today: ['M3.5 11.5L12 4l8.5 7.5', 'M6 9.5V20h4v-5.5h4V20h4V9.5'],
   /** Food: fork and knife. */

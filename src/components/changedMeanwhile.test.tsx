@@ -14,9 +14,9 @@ import { freshDb } from '../test/db.ts';
 import { fdcOats, labelMilk, milkEntry, noSeed, porridge, quickAdd } from '../test/foodFixtures.ts';
 import { maintain } from '../test/logRefitFixtures.ts';
 import { FoodScreen } from './food/FoodScreen.tsx';
-import { LogScreen } from './log/LogScreen.tsx';
 import { GoalPage } from './settings/GoalPage.tsx';
 import { SettingsScreen } from './settings/SettingsScreen.tsx';
+import { TodayScreen } from './today/TodayScreen.tsx';
 import { TrainScreen } from './train/TrainScreen.tsx';
 
 const NOW = new Date('2026-12-20T11:30:00Z');
@@ -57,6 +57,8 @@ async function retype(user: User, name: string | RegExp, value: string) {
   await user.clear(input);
   await user.type(input, value);
 }
+const today = (db: PoeDb) => <TodayScreen db={db} now={NOW} timeZone={TZ} />;
+const openWeight = async (user: User) => user.click(await screen.findByRole('button', { name: /^Weigh-in/ }));
 const food = (db: PoeDb) => <FoodScreen seed={noSeed} db={db} now={NOW} timeZone={TZ} />;
 
 afterEach(() => {
@@ -83,15 +85,27 @@ interface Form {
 
 const forms: Form[] = [
   {
-    name: 'a day of the log',
+    name: 'the weight of a day',
     table: 'dayLogs',
     opened: day,
-    other: { ...day, flags: { sick: true } },
-    screen: (db) => <LogScreen db={db} now={NOW} timeZone={TZ} />,
-    open: () => screen.findByDisplayValue('80'),
-    edit: (user) => retype(user, /Weight/, '81'),
+    other: { ...day, weightKg: { value: 79, quality: 'measured', source: 'manual' }, flags: { sick: true } },
+    screen: today,
+    open: openWeight,
+    edit: (user) => retype(user, 'Weight', '81'),
     save: 'Save',
+    // Only the weight is written over; the rest is the other version's.
     mine: { weightKg: { value: 81 } },
+  },
+  {
+    name: 'the waist of a day',
+    table: 'dayLogs',
+    opened: { ...day, waistCm: { value: 84, quality: 'measured', source: 'manual' } },
+    other: { ...day, waistCm: { value: 86, quality: 'measured', source: 'manual' } },
+    screen: today,
+    open: async (user) => user.click(await screen.findByRole('button', { name: /^Waist, alcohol units/ })),
+    edit: (user) => retype(user, 'Waist', '85'),
+    save: 'Save',
+    mine: { waistCm: { value: 85 } },
   },
   {
     name: 'the energy settings',
@@ -320,59 +334,67 @@ describe('forms that stay open', () => {
   const setup = async () => {
     const db = freshDb();
     await db.dayLogs.put(day);
-    render(<LogScreen db={db} now={NOW} timeZone={TZ} />);
-    await screen.findByDisplayValue('80');
-    return { db, user: userEvent.setup() };
+    render(today(db));
+    const user = userEvent.setup();
+    await openWeight(user);
+    return { db, user };
   };
   const sick = { ...day, flags: { sick: true } };
+  const heavier: DayLog = { ...sick, weightKg: { value: 82, quality: 'measured', source: 'manual' } };
+  const seen = (name: string) =>
+    waitFor(() => {
+      expect(screen.getByRole('button', { name, hidden: true })).toBeDefined();
+    });
 
-  it('the Log keeps typed text when the day changes', async () => {
+  it('the sheet of a weight keeps typed text when the day changes', async () => {
     const { db, user } = await setup();
-    await retype(user, /Weight/, '81,5');
-    await act(() => db.dayLogs.put(sick));
-    // Nothing visible tells that the screen has seen the change.
-    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
-    expect((await field(/Weight/)).value).toBe('81,5');
+    await retype(user, 'Weight', '81,5');
+    await act(() => db.dayLogs.put(heavier));
+    await seen('Weigh-in 82 kg');
+    expect((await field('Weight')).value).toBe('81,5');
   });
 
-  it('an untouched Log shows the change at once, and then saves without a question', async () => {
+  it('an untouched sheet shows the change at once, and then saves without a question', async () => {
     const { db, user } = await setup();
-    await act(() => db.dayLogs.put(sick));
+    await act(() => db.dayLogs.put(heavier));
     await waitFor(async () => {
-      expect((await field('Sick')).checked).toBe(true);
+      expect((await field('Weight')).value).toBe('82');
     });
-    await retype(user, /Weight/, '81');
+    await retype(user, 'Weight', '81');
     await user.click(button('Save'));
-    await screen.findByText(/^Saved 20.12.2026/);
+    await seen('Weigh-in 81 kg');
     expect(await db.dayLogs.toArray()).toMatchObject([{ weightKg: { value: 81 }, flags: { sick: true } }]);
     // And once more: the next edit is based on what was just saved.
-    await retype(user, /Weight/, '82');
-    await user.click(button('Save'));
-    await waitFor(async () => {
-      expect((await db.dayLogs.get(day.date))?.weightKg.value).toBe(82);
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
     });
-    expect(screen.queryByRole('dialog')).toBeNull();
+    await openWeight(user);
+    await retype(user, 'Weight', '83');
+    await user.click(button('Save'));
+    await seen('Weigh-in 83 kg');
+    expect(await db.syncConflicts.count()).toBe(0);
   });
 
-  it('taking the other version fills the Log with it', async () => {
+  it('another value of the same day may change meanwhile: both stay, without a question', async () => {
     const { db, user } = await setup();
-    await retype(user, /Weight/, '81');
-    await db.dayLogs.put(sick);
+    await retype(user, 'Weight', '81');
+    await act(() => db.dayLogs.put(sick));
+    await user.click(button('Save'));
+    await seen('Weigh-in 81 kg');
+    expect(screen.queryByRole('dialog', { name: /while you were editing/ })).toBeNull();
+    expect(await db.dayLogs.toArray()).toMatchObject([{ weightKg: { value: 81 }, flags: { sick: true } }]);
+    expect(await db.syncConflicts.count()).toBe(0);
+  });
+
+  it('taking the other version closes the sheet and shows it', async () => {
+    const { db, user } = await setup();
+    await retype(user, 'Weight', '81');
+    await db.dayLogs.put(heavier);
     await user.click(button('Save'));
     await user.click(await screen.findByRole('button', { name: 'Take the other one' }));
-    expect((await field(/Weight/)).value).toBe('80');
-    expect((await field('Sick')).checked).toBe(true);
+    await seen('Weigh-in 82 kg');
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByRole('status').textContent).toBe('Nothing saved. The other version of 20.12.2026 stays.');
-  });
-
-  it('deleting the day clears the form, typed text included', async () => {
-    const { db, user } = await setup();
-    await retype(user, /Weight/, '81');
-    await user.click(button('Delete day'));
-    await waitFor(async () => {
-      expect((await field(/Weight/)).value).toBe('');
-    });
-    expect(await db.dayLogs.count()).toBe(0);
   });
 
   it('a workout is edited as it is when Edit is tapped, not when the page was opened', async () => {
@@ -393,12 +415,14 @@ describe('forms that stay open', () => {
 
   it('Escape goes back to the form with the typed text', async () => {
     const { db, user } = await setup();
-    await retype(user, /Weight/, '81');
-    await db.dayLogs.put(sick);
+    await retype(user, 'Weight', '81');
+    await db.dayLogs.put(heavier);
     await user.click(button('Save'));
-    fireEvent(await screen.findByRole('dialog'), new Event('close'));
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect((await field(/Weight/)).value).toBe('81');
-    expect(await db.dayLogs.get(day.date)).toEqual(sick);
+    fireEvent(await screen.findByRole('dialog', { name: /^Changed while/ }), new Event('close'));
+    expect(screen.queryByRole('dialog', { name: /^Changed while/ })).toBeNull();
+    // The sheet under the question is still open.
+    expect(screen.getByRole('dialog', { name: /^Weight/ })).toBeDefined();
+    expect((await field('Weight')).value).toBe('81');
+    expect(await db.dayLogs.get(day.date)).toEqual(heavier);
   });
 });

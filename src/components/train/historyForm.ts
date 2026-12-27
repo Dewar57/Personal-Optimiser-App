@@ -2,7 +2,7 @@
 import { WorkoutSchema, type StrengthSet, type Workout } from '../../storage/schema/strength.ts';
 import { toIssues } from '../../storage/validation.ts';
 import type { Effort, SetType } from '../../types/strength.ts';
-import { parseDecimal } from '../log/parseNumber.ts';
+import { parseDecimal } from '../parseNumber.ts';
 
 export interface SetForm {
   type: SetType;

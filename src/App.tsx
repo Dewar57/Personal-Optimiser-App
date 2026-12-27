@@ -5,7 +5,7 @@ import { TabBar } from './app/TabBar.tsx';
 import { TabHeader } from './app/TabHeader.tsx';
 import { UndoLine } from './app/UndoLine.tsx';
 import { useHashRoute, useHashSubPath, useReplaceOldAddress, useScrollToTop } from './app/useHashRoute.ts';
-import { LogScreen } from './components/log/LogScreen.tsx';
+import { TodayScreen } from './components/today/TodayScreen.tsx';
 import { WeekStrip } from './components/WeekStrip.tsx';
 import { useToday } from './hooks/useNow.ts';
 
@@ -26,7 +26,7 @@ export function App() {
       <main className={tab === null ? undefined : 'above-tab-bar'}>
         {tab !== null && <TabHeader tab={tab} today={showsDay ? today : null} />}
         {showsDay && <WeekStrip key={tab} today={today} />}
-        {route === 'today' && <LogScreen />}
+        {route === 'today' && <TodayScreen />}
         <Suspense fallback={<p>Loading…</p>}>
           {route === 'food' && <FoodScreen />}
           {route === 'train' && <TrainScreen />}

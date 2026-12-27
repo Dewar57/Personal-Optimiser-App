@@ -1,7 +1,7 @@
 // Routine editor form: text fields in, a Routine (or field errors) out.
 import { ROUTINE_SCHEMA_VERSION, RoutineSchema, type Routine } from '../../storage/schema/strength.ts';
 import { toIssues } from '../../storage/validation.ts';
-import { parseDecimal } from '../log/parseNumber.ts';
+import { parseDecimal } from '../parseNumber.ts';
 import { normalizeGroups } from './loggerModel.ts';
 
 export interface ItemForm {

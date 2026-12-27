@@ -8,7 +8,7 @@ import type { DraftSet, Exercise, Routine, Workout, WorkoutDraft } from '../../s
 import { navigate } from '../../app/useHashRoute.ts';
 import { useWakeLock } from '../../hooks/useWakeLock.ts';
 import { dayText } from '../dateText.ts';
-import { localTime, parseDecimal } from '../log/parseNumber.ts';
+import { localTime, parseDecimal } from '../parseNumber.ts';
 import { fmtKg, loadText } from './labels.ts';
 import {
   addExercise,

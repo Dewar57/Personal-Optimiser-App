@@ -5,7 +5,7 @@ import { useDayLogs, useEnergyGoals, useEnergySettings, useFoodLog, useWorkoutDa
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { Card, Row, RowList } from '../Card.tsx';
 import { deviceTimeZone } from '../download.ts';
-import { localDate } from '../log/parseNumber.ts';
+import { localDate } from '../parseNumber.ts';
 import { goalText } from '../settings/goalForm.ts';
 import { intakeRows, rangeStart, weightRows } from './chartData.ts';
 import { IntakeChart } from './IntakeChart.tsx';

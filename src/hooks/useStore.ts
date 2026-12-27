@@ -76,6 +76,16 @@ export function useWorkoutDates(db: PoeDb = getDb()): LiveResult<string[]> {
   return useLiveQuery(() => createWorkoutRepo(db).dates(), `workoutDates:${db.name}`);
 }
 
+/** The last workout of a day, with its exercises by name, kept live; null when there is none. Reads only that day. */
+export function useWorkoutOn(date: string | null, db: PoeDb = getDb()): LiveResult<{ workout: Workout; exercises: string[] } | null> {
+  return useLiveQuery(async () => {
+    const workout = date === null ? undefined : (await createWorkoutRepo(db).range(date, date)).at(-1);
+    if (workout === undefined) return null;
+    const exercises = await db.exercises.bulkGet(workout.entries.map((e) => e.exerciseId));
+    return { workout, exercises: exercises.map((e) => e?.name ?? '?') };
+  }, `workoutOn:${db.name}:${date ?? ''}`);
+}
+
 /** What is logged on each day of the week that starts on `week`, kept live. Reads only that week. */
 export function useWeekMarks(week: string, db: PoeDb = getDb()): LiveResult<ReadonlyMap<string, DayMarks>> {
   return useLiveQuery(async () => {

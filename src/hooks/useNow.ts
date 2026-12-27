@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { deviceTimeZone } from '../components/download.ts';
-import { localDate } from '../components/log/parseNumber.ts';
+import { localDate } from '../components/parseNumber.ts';
 
 /** Reads the clock twice a minute, and when the app comes back to the front. Renders again only when the result changes. */
 function useClock<T>(read: () => T): T {

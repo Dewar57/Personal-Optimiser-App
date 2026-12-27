@@ -1,7 +1,7 @@
 import { LEGACY_DEFAULT_CONFIG } from '../../engines/energy/legacy-ewma-v0/config.ts';
 import type { LegacyConfig } from '../../engines/energy/legacy-ewma-v0/types.ts';
 import { EnergySettingsSchema, type EnergySettings } from '../../storage/schema/settings.ts';
-import { parseDecimal } from '../log/parseNumber.ts';
+import { parseDecimal } from '../parseNumber.ts';
 
 export type ConfigKey = keyof LegacyConfig;
 

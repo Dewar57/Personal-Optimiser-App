@@ -6,7 +6,7 @@ import { LOAD_STEPS_KG, StrengthSettingsSchema, type StrengthSettings } from '..
 import { toIssues } from '../../storage/validation.ts';
 import { Card } from '../Card.tsx';
 import { ChangedDialog } from '../ChangedDialog.tsx';
-import { parseDecimal } from '../log/parseNumber.ts';
+import { parseDecimal } from '../parseNumber.ts';
 
 const fieldStyle = { display: 'block', margin: '0.5rem 0' } as const;
 

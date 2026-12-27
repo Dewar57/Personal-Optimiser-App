@@ -2,7 +2,7 @@ import { navigate } from '../../app/useHashRoute.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import { createDraftRepo } from '../../storage/repos/draftRepo.ts';
 import type { Exercise, Routine, Workout, WorkoutDraft } from '../../storage/schema/strength.ts';
-import { localDate, localTime } from '../log/parseNumber.ts';
+import { localDate, localTime } from '../parseNumber.ts';
 import { startDraft } from './loggerModel.ts';
 import { dayTimeText } from '../dateText.ts';
 

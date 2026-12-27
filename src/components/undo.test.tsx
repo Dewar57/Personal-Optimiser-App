@@ -15,8 +15,8 @@ import { fdcOats, labelMilk, milkEntry, noSeed, porridge, quickAdd } from '../te
 import { maintain } from '../test/logRefitFixtures.ts';
 import { startAt } from '../test/weekStrip.ts';
 import { FoodScreen } from './food/FoodScreen.tsx';
-import { LogScreen } from './log/LogScreen.tsx';
 import { GoalPage } from './settings/GoalPage.tsx';
+import { TodayScreen } from './today/TodayScreen.tsx';
 import { TrainScreen } from './train/TrainScreen.tsx';
 
 const NOW = new Date('2026-12-20T11:30:00Z');
@@ -75,8 +75,6 @@ const rows: Row[] = [
   { name: 'routine', table: 'routines', record: routine, other: { ...routine, archived: true }, screen: (db) => <TrainScreen db={db} subPath="routines" />, button: 'Delete Push', what: 'Push' },
   { name: 'workout', table: 'workouts', record: workout, other: { ...workout, entries: [] }, screen: (db) => <TrainScreen db={db} subPath="history/w1" />, button: 'Delete workout', what: 'the workout of 10.12.2026' },
   { name: 'goal change', table: 'energyGoals', record: maintain, other: { ...maintain, goalOffsetKcal: -275 }, screen: (db) => <GoalPage db={db} now={NOW} timeZone={TZ} />, button: 'Delete the goal from 20.12.2026', what: 'the goal from 20.12.2026' },
-  // Until commit 6, when each value of a day is deleted by itself.
-  { name: 'day', table: 'dayLogs', record: day, other: { ...day, flags: { sick: true } }, hash: '#/today?day=today', screen: (db) => <LogScreen db={db} now={NOW} timeZone={TZ} />, button: 'Delete day', what: 'the day 20.12.2026' },
 ];
 
 const line = () => document.querySelector('.undo-line')?.textContent;
@@ -170,5 +168,88 @@ describe('deleting a recipe and a food in use', () => {
       expect(line()).toBe(`Back again: ${labelMilk.name}`);
     });
     expect((await db.foods.get(labelMilk.id))?.archived).toBe(false);
+  });
+});
+
+describe('deleting one value of a day', () => {
+  const measured = (value: number) => ({ value, quality: 'measured', source: 'manual' }) as const;
+  const MISSING = { value: null, source: 'missing' } as const;
+  const withoutWaist: DayLog = { ...day };
+  delete withoutWaist.waistCm;
+  const drank: DayLog = { ...day, flags: { sick: true, alcoholUnits: 2 } };
+  const empty = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+    await user.click(await screen.findByRole('button', { name: /^Waist, alcohol units/ }));
+    await user.clear(screen.getByLabelText(name));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+  };
+
+  /** `gone`: the day after it. `again`: what another tab writes there before the Undo. */
+  const values = [
+    {
+      name: 'weight',
+      remove: async (user: ReturnType<typeof userEvent.setup>) => {
+        await user.click(await screen.findByRole('button', { name: 'Weigh-in 80 kg' }));
+        await user.click(screen.getByRole('button', { name: 'Delete' }));
+      },
+      what: 'weight 80 kg, 20.12.2026',
+      gone: { ...drank, weightKg: MISSING },
+      again: { ...drank, weightKg: measured(81) },
+    },
+    {
+      name: 'waist',
+      remove: (user: ReturnType<typeof userEvent.setup>) => empty(user, 'Waist'),
+      what: 'waist 85 cm, 20.12.2026',
+      gone: { ...withoutWaist, flags: drank.flags },
+      again: { ...drank, waistCm: measured(84) },
+    },
+    {
+      name: 'units',
+      remove: (user: ReturnType<typeof userEvent.setup>) => empty(user, 'Alcohol'),
+      what: '2 units of alcohol, 20.12.2026',
+      gone: { ...day, flags: { sick: true } },
+      again: { ...drank, flags: { sick: true, alcoholUnits: 0 } },
+    },
+  ];
+
+  describe.each(values)('$name', ({ remove, what, gone, again }) => {
+    async function deleteIt() {
+      const db = freshDb();
+      await db.dayLogs.put(drank);
+      startAt('#/today?day=today');
+      const user = userEvent.setup();
+      render(
+        <>
+          <TodayScreen db={db} now={NOW} timeZone={TZ} />
+          <UndoLine />
+        </>,
+      );
+      await remove(user);
+      await waitFor(() => {
+        expect(line()).toBe(`Deleted: ${what}Undo`);
+      });
+      expect(await db.dayLogs.get(day.date)).toEqual(gone);
+      return { db, user };
+    }
+
+    it('happens at once, and Undo puts back only this value', async () => {
+      const { db, user } = await deleteIt();
+      // The rest of the day has changed since.
+      await act(() => db.dayLogs.put({ ...gone, isTrainingDay: true }));
+      await user.click(screen.getByRole('button', { name: 'Undo' }));
+      await waitFor(() => {
+        expect(line()).toBe(`Back again: ${what}`);
+      });
+      expect(await db.dayLogs.get(day.date)).toEqual({ ...drank, isTrainingDay: true });
+    });
+
+    it('cannot be undone over a value that exists again, and the line says so', async () => {
+      const { db, user } = await deleteIt();
+      await act(() => db.dayLogs.put(again as DayLog));
+      await user.click(screen.getByRole('button', { name: 'Undo' }));
+      await waitFor(() => {
+        expect(line()).toBe(`It exists again, so nothing was changed: ${what}`);
+      });
+      expect(await db.dayLogs.get(day.date)).toEqual(again);
+    });
   });
 });

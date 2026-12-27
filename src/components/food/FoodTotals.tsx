@@ -2,16 +2,10 @@ import type { FoodDayView } from '../../adapters/food/day-view.ts';
 import type { NutrientTotal } from '../../engines/nutrition/foodMath.ts';
 import { isPresent, type Estimate } from '../../types/quality.ts';
 import { dayTypeNote } from '../energy/dayTypeNote.ts';
-import { fmtInt, fmtTarget, showsRange } from '../energy/format.ts';
+import { fmtTarget, showsRange } from '../energy/format.ts';
 import { RANGE_KIND_TEXT } from '../rangeKind.ts';
 import { dayText } from '../dateText.ts';
-
-/** A sum with entries that do not state the value is a lower bound (rule 3). */
-function loggedText({ total, unknownEntries }: NutrientTotal, unit: string, entryCount: number): string {
-  if (entryCount === 0) return '–';
-  if (!isPresent(total)) return 'not known';
-  return `${unknownEntries > 0 ? '≥ ' : ''}${fmtInt(total.value)} ${unit}`;
-}
+import { loggedText } from './format.ts';
 
 /** What the target's range means, its confidence and evidence, and what the total lacks. */
 function notes({ total, unknownEntries }: NutrientTotal, target: Estimate<number> | undefined, entryCount: number): string[] {

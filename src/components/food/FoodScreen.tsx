@@ -8,7 +8,7 @@ import { getDb, type PoeDb } from '../../storage/db.ts';
 import { createFoodDayRepo } from '../../storage/repos/foodDayRepo.ts';
 import { seedStarterFoods } from '../../storage/seed/foods.ts';
 import { deviceTimeZone } from '../download.ts';
-import { localDate, localTime } from '../log/parseNumber.ts';
+import { localDate, localTime } from '../parseNumber.ts';
 import { AddFood } from './AddFood.tsx';
 import { CopyEntries } from './CopyEntries.tsx';
 import { DayStatus } from './DayStatus.tsx';

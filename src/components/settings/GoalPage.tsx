@@ -3,7 +3,7 @@ import { useDayLogs, useEnergyGoals, useEnergySettings } from '../../hooks/useSt
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { createEnergyGoalRepo } from '../../storage/repos/energyGoalRepo.ts';
 import { deviceTimeZone } from '../download.ts';
-import { localDate } from '../log/parseNumber.ts';
+import { localDate } from '../parseNumber.ts';
 import { PageHeader } from '../PageHeader.tsx';
 import { GoalForm } from './GoalForm.tsx';
 

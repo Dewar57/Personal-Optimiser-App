@@ -13,7 +13,7 @@ import {
   type Recipe,
 } from '../../storage/schema/food.ts';
 import { BASIS_UNIT, type AmountUnit } from '../../types/food.ts';
-import { parseDecimal } from '../log/parseNumber.ts';
+import { parseDecimal } from '../parseNumber.ts';
 import { parseAmount } from './amountModel.ts';
 import { parseServings, recipesToUpdate, type ServingRow } from './foodEditorModel.ts';
 
