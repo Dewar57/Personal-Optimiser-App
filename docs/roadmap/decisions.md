@@ -189,7 +189,7 @@ Grouped by when they are needed. The M3d questions were answered on
     leg press, where the average falls outside the app's range. *Decided the same day:* `moderate` for the leg press only up to 5 reps to failure, `low`
     above, with a sentence that the equations run low there; the bench press stays as it is (`e1rm-v7`).
     *Built 2026-12-26.*
-54. to 64. Questions from the UI audit (2026-12-27, `plans/2026-12-27-ui-audit.md`; reasons in the sections given). **58 to 64 are open**, proposed answer in brackets:
+54. to 64. Questions from the UI audit (2026-12-27, `plans/2026-12-27-ui-audit.md`; reasons in the sections given). **58 to 63 are open**, proposed answer in brackets:
     - 54: fields and buttons on Today at 44 px with 16 px text now, before commit 5 (§3)? *Decided 2026-12-27:* no, with design commit 6, as planned.
     - 55: commit 7 also folds the long texts on Body and shows the present week first on *Volume* (§3)? *Decided 2026-12-27:* yes, both.
     - 56: three card sizes, one lead card per tab (§4, §6)? *Decided 2026-12-27:* yes; on Body the weight leads.
@@ -201,7 +201,7 @@ Grouped by when they are needed. The M3d questions were answered on
     - 61: supplements show evidence and Kuba's own comparison, without advice; a small change of D16 (yes; `x-6`).
     - 62: weather through the Pi with a rounded place, instead of typing (yes; `x-12`).
     - 63: which MITO LIGHT model, and is there a grip dynamometer (`x-13`, `x-9`)?
-    - 64: evidence in one place, right after design step 1 (yes; `x-15`, §6).
+    - 64: evidence in one place in the code (`x-15`, §6)? *Decided 2026-12-27:* yes, as a PR of its own right after M3g commit 5 and before commit 7 (Opus, medium).
 65. to 68. Questions from "Is it enough?" (2026-12-27, `plans/2026-12-27-enough.md`). **65, 66 and 68 are open**, proposed answer in brackets:
     - 65: the vitamins page has the EFSA reference from the first version and answers over 28 days (yes; `d-11`, `d-16`, `d-29`).
     - 66: a page *Against guidelines*, opened from Today, built with M5 after its reading pass (yes; `x-16`).

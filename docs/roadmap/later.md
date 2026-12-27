@@ -42,8 +42,8 @@ the number of days, and never a proof. Most of them share two storage parts, *Se
   whether a change is larger than normal variation. No interpretation; own notes "to ask the doctor". Import from a PDF later, on Kuba's own devices only. Extends
   *Occasional measurements* above (`b-38`). **No real report goes into this public repo, also not as test data**
 
-From the audit itself, proposed: `x-15` **evidence in one place**, one entry per rule that engines and screens read, so that a new review changes one entry (§6 there)
-**[decision 64]**.
+From the audit itself: `x-15` **evidence in one place**, one entry per rule that engines and screens read, so that a new review changes one entry (§6 there).
+**Decided 2026-12-27** (decision 64): a PR of its own right after M3g commit 5, before commit 7.
 
 From Kuba's questions the same day (`plans/2026-12-27-enough.md`), proposed:
 

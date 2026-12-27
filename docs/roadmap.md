@@ -13,11 +13,9 @@ change while it is built.
 
 **Now:** the data commits of M3g part 1 and design step 1 are finished (27.12.2026). The app is called **Baseline** and has its new shell: four
 tabs, Today in cards, one shared day with a week strip, themes, *Edit cards*, *Undo*, and the pyramid as icon. What it brought:
-[done](roadmap/done.md). Next come the screens of M3g part 1. Measurements and supplements have their storage (Dexie v13, JSON backup
-version 5), still without a screen.
-
-**Kuba, the new icon (P16):** follow `plans/2026-12-27-design-step-1-demo.md` step by step, one device at a time, the notebook last. Do not
-remove the app before the backup and the sync there are done: iOS can delete its data with it.
+[done](roadmap/done.md). The icon is on all devices (P16). The first screen of M3g part 1 is there too: the Train card on Today says
+whether the day is a training day, and why (commit 5). Next: evidence in one place (`x-15`), then the other screens. Measurements and
+supplements have their storage (Dexie v13, JSON backup version 5), still without a screen.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
@@ -34,7 +32,8 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 9 | The rest of M3g part 1, in the new look: 5, 7 to 11a, 16. **Next: commit 5**, the training day with its reason on Today. New addresses: `plans/2026-12-26-design-step-1.md` §3 | `plans/2026-12-22-m3g.md` §10 | from the plan; commit 5: medium |
+| 9 | **Next: evidence in one place** (`x-15`, decision 64): one entry per rule that engines and screens read. No level, number or text changes | `plans/2026-12-27-ui-audit.md` §6 | medium |
+| 10 | The rest of M3g part 1, in the new look: 7 to 11a, 16; first commit 7, the measuring form. New addresses: `plans/2026-12-26-design-step-1.md` §3 | `plans/2026-12-22-m3g.md` §10 | from the plan; commit 7: medium |
 
 **Kuba, once, soon:** install the changed service file on the Pi (`y-3`, `server/README.md` part 4).
 
@@ -108,7 +107,7 @@ everything already decided.
 
 | Needed before | No. | Question |
 | --- | --- | --- |
-| Design step 2 | 58, 64 | Kcal in the week strip on Food? Evidence levels in one place in the code? From the [UI audit](plans/2026-12-27-ui-audit.md), as are 59 to 63 |
+| Design step 2 | 58 | Kcal in the week strip on Food? From the [UI audit](plans/2026-12-27-ui-audit.md), as are 59 to 63 |
 | The new ideas `x-3` to `x-14` | 59 to 63 | "Log something else" on Today, *Sleep* → *Recover*, supplements (D16), weather service, lamp model and dynamometer |
 | Food, after the storage step | 44 | Order of the remaining food lines, and `d-1` (several foods at once) after some weeks with `d-2` |
 | Food storage step | 65, 68 | Vitamins page with a reference from the start? One row per food in the search? From ["Is it enough?"](plans/2026-12-27-enough.md) |
