@@ -2,7 +2,7 @@
 
 Status: research note and proposal, 2026-12-19. Kuba agreed with the
 strategy below on 2026-12-19 (paste first, then links through the Pi,
-Cook4Me as manual-mode steps). Its place was decided on 2026-12-25: part 1 of 1.2.
+Cook4Me as manual-mode steps). Its place was decided on 2026-12-25: part 1 of 1.2, which since 2026-12-27 comes before 1.0, after the food storage step (decision 67).
 Corrections from the review of four recipe projects (recipe data that is not valid
 JSON, amounts at the end of a line, addresses the route must refuse) are in
 [`repos/recipes.md`](repos/recipes.md). Builds on the M3d recipe model (ingredients in grams, cooked
