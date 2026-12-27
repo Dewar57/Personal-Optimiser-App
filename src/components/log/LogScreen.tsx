@@ -1,8 +1,8 @@
 import { useState } from 'react';
+import { useSharedDay } from '../../app/day.ts';
 import { useDayLogs } from '../../hooks/useStore.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
-import { DateSwitcher } from '../DateSwitcher.tsx';
 import { deviceTimeZone } from '../download.ts';
 import { DayForm } from './DayForm.tsx';
 import { formFromLog } from './formModel.ts';
@@ -17,12 +17,9 @@ interface Props {
 /** The Today tab: still the form of the day log, until commit 6 of design step 1. */
 export function LogScreen({ db = getDb(), now = new Date(), timeZone = deviceTimeZone() }: Props) {
   const today = localDate(now, timeZone);
-  const [date, setDateState] = useState(today);
-  const [message, setMessage] = useState<string | null>(null);
-  const setDate = (next: string) => {
-    setDateState(next);
-    setMessage(null);
-  };
+  const { date } = useSharedDay(today);
+  /** What the last save or delete said, about its day only. */
+  const [message, setMessage] = useState<{ date: string; text: string | null } | null>(null);
   const logs = useDayLogs(db);
   const repo = createDayLogRepo(db);
 
@@ -32,10 +29,7 @@ export function LogScreen({ db = getDb(), now = new Date(), timeZone = deviceTim
   const existing = logs.value.find((l) => l.date === date);
   return (
     <section>
-      <p>
-        <DateSwitcher date={date} today={today} onChange={setDate} />{' '}
-        {date === today ? 'Today' : existing ? 'Editing a logged day' : 'Not logged yet'}
-      </p>
+      {date !== today && <p>{existing ? 'Editing a logged day' : 'Not logged yet'}</p>}
       <DayForm
         key={date}
         date={date}
@@ -44,9 +38,11 @@ export function LogScreen({ db = getDb(), now = new Date(), timeZone = deviceTim
         timeZone={timeZone}
         onSave={(log, edit) => repo.put(log, edit)}
         onDelete={() => repo.delete(date)}
-        onMessage={setMessage}
+        onMessage={(text) => {
+          setMessage({ date, text });
+        }}
       />
-      {message && <p role="status">{message}</p>}
+      {message?.date === date && message.text !== null && <p role="status">{message.text}</p>}
     </section>
   );
 }

@@ -1,12 +1,17 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { freshDb } from '../../test/db.ts';
+import { pickDay, startAt } from '../../test/weekStrip.ts';
+import { WeekStrip } from '../WeekStrip.tsx';
 import { LogScreen } from './LogScreen.tsx';
 
+beforeEach(() => {
+  startAt('#/today?day=today');
+});
 afterEach(cleanup);
 
 const NOW = new Date('2026-12-13T07:15:00Z');
@@ -15,7 +20,12 @@ const TZ = 'Europe/Prague';
 async function setup() {
   const db = freshDb();
   const user = userEvent.setup();
-  render(<LogScreen db={db} now={NOW} timeZone={TZ} />);
+  render(
+    <>
+      <WeekStrip db={db} today="2026-12-13" />
+      <LogScreen db={db} now={NOW} timeZone={TZ} />
+    </>,
+  );
   await screen.findByLabelText(/Weight/);
   return { db, user, repo: createDayLogRepo(db) };
 }
@@ -86,7 +96,7 @@ describe('LogScreen', () => {
       schemaVersion: 1,
     };
     await repo.put(stored);
-    await user.click(screen.getByRole('button', { name: 'Previous day' }));
+    await pickDay(user, '2026-12-12');
     const weight = await screen.findByDisplayValue('80.1');
     await user.clear(weight);
     await user.type(weight, '80.3');

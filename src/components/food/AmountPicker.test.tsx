@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { freshDb } from '../../test/db.ts';
 import { fdcOats, labelMilk, milkEntry, noSeed } from '../../test/foodFixtures.ts';
+import { pickDay, pickedDay } from '../../test/weekStrip.ts';
+import { WeekStrip } from '../WeekStrip.tsx';
 import { FoodScreen } from './FoodScreen.tsx';
 
 const TZ = 'Europe/Prague';
@@ -16,7 +18,7 @@ function goTo(hash: string) {
 }
 
 beforeEach(() => {
-  goTo('#/food');
+  goTo('#/food?day=today');
 });
 afterEach(cleanup);
 
@@ -26,7 +28,12 @@ async function setup(hash: string, { foods = [labelMilk], entries = [] }: { food
   await db.foodEntries.bulkPut(entries);
   goTo(hash);
   const user = userEvent.setup();
-  render(<FoodScreen seed={noSeed} db={db} now={NOW} timeZone={TZ} newId={() => 'new-1'} />);
+  render(
+    <>
+      <WeekStrip db={db} today="2026-12-20" />
+      <FoodScreen seed={noSeed} db={db} now={NOW} timeZone={TZ} newId={() => 'new-1'} />
+    </>,
+  );
   return { db, user };
 }
 
@@ -97,9 +104,9 @@ describe('amount picker, new entry', () => {
   });
 
   it('on a past day starts without a time, and the meal follows the time until picked (Q39)', async () => {
-    const { db, user } = await setup('#/food');
+    const { db, user } = await setup('#/food?day=today');
     await dayView();
-    await user.click(button('Previous day'));
+    await pickDay(user, '2026-12-19');
     act(() => {
       goTo('#/food/amount/milk-1');
     });
@@ -114,7 +121,7 @@ describe('amount picker, new entry', () => {
     await user.click(button('Save'));
     await dayView();
     // Back on the day it was logged on.
-    expect(screen.getByLabelText<HTMLInputElement>('Date').value).toBe('2026-12-19');
+    expect(pickedDay()).toBe('2026-12-19');
     expect(await db.foodEntries.toArray()).toMatchObject([{ date: '2026-12-19', time: '08:00', meal: 'lunch' }]);
   });
 
@@ -144,7 +151,7 @@ describe('amount picker, new entry', () => {
 
 describe('amount picker, logged entry (Q35)', () => {
   it('opens from the day view filled in, and saves the change in place', async () => {
-    const { db, user } = await setup('#/food', { entries: [milkEntry] });
+    const { db, user } = await setup('#/food?day=today', { entries: [milkEntry] });
     await user.click(await screen.findByRole('link', { name: /Mléko polotučné/ }));
     expect((await amount()).value).toBe('250');
     expect(screen.getByLabelText<HTMLInputElement>('Time').value).toBe('07:45');

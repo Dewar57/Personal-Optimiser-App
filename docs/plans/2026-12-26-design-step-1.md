@@ -1,6 +1,6 @@
 # Plan: design step 1 (the new shell)
 
-Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. Commits 1 to 3 are built.
+Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. Commits 1 to 4 are built.
 Base: `main` after PR #100. Spec D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `docs/roadmap/design.md`,
 `2026-12-22-m3g.md` (the screens that come right after), and the code on `main`.
 
@@ -226,6 +226,14 @@ The text comes from `storage/sync/status.ts`, where today's mark is made, so the
   from M3g 7 on a measurement. The rule is a pure function in `src/adapters/day-marks.ts`, read for the shown week only. For a screen reader
   a day says "Thursday 24.12.2026, logged: food, body".
 - `DateSwitcher` stays only on *Copy from another day*, which picks the day to copy from.
+- **Decided in commit 4:**
+  - The pages below Food have the day in their address too, so a reload there does not move an entry to today. Their title stays *Food*; the
+    day and the strip stand only on Today and on the day of Food.
+  - An address with a day wins, also on the way back: after picking a day on Food, Back to Today shows the day that Today had.
+  - A tap on the tab that is already open does nothing. Otherwise Back would need one more tap for each.
+  - After midnight Today and Food move on within half a minute. A page below Food keeps the day and time it was opened with, so an entry
+    begun at 23:58 stays on its day.
+  - Until the week is read, the strip shows no pyramids, because pale steps would say "nothing logged".
 
 ## 6. Sheets and Undo (commit 5)
 
@@ -314,7 +322,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 1 | Named colours: `src/styles/`, five backgrounds, area colours, the theme function and the script before the first paint, contrast and raw-colour tests (§4). Looks almost as before | Opus | medium | 26.12.2026, PR #102 |
 | 2 | Settings and Data become one list with pages; card, row and page header with `‹`; goal on its own page; `#/data` leads there (§3) | Opus | medium | 26.12.2026, PR #103 |
 | 3 | Tab bar, header with the sync line, icons, new addresses, safe areas, tabs from memory (§5). Today still holds the Log form | Opus | medium | 26.12.2026, PR #104 |
-| 4 | Shared day, header date, week strip with pyramids on Today and Food (§5) | Opus | medium | |
+| 4 | Shared day, header date, week strip with pyramids on Today and Food (§5) | Opus | medium | 27.12.2026, PR #106 |
 | 5 | Sheet and Undo; every delete without a question (§6) | Opus | high | |
 | 6 | Today: cards instead of the Log form, saving one value of a day (§7), spec §3 | Opus | high | |
 | 7 | Body, Food and Train in cards, `‹` on their sub-pages (§5, §8) | Opus | medium | |
@@ -402,6 +410,7 @@ and clock changes (4), Undo when the record exists again (5), one value of a day
   of the clock; the same on the iPad, where it also went away while the page was pulled down, and the title was a little blurred. Long pages were right. So
   every page is now a little longer than the screen, cannot be pulled past its end, and starts lower on the iPad. No browser here shows the fault, so
   Kuba looks again (**P4b**). If the bar still goes away on the iPad, only the content between the title and the bar scrolls, not the page.
+  **Answer to P4b (Kuba, 27.12.2026, after PR #105): the bar is right on the iPhone and on the iPad.** So the page keeps scrolling as it does.
   **Answer to P5: ok.**
 - **Swiping the strip** can start the phone's own "back" at the edge of the screen. The strip starts 16 px from the edge; if P6 fails, two arrows replace the swipe.
 - **Old results from memory** (§5) must never be saved. Forms save against the version they were opened with (`y-1`), and a test opens a form

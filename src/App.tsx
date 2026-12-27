@@ -1,22 +1,30 @@
 import { Suspense } from 'react';
+import { useDayInAddress } from './app/day.ts';
 import { EnergyScreen, FoodScreen, GoalPage, SettingsScreen, TrainScreen } from './app/screens.ts';
 import { TabBar } from './app/TabBar.tsx';
 import { TabHeader } from './app/TabHeader.tsx';
 import { useHashRoute, useHashSubPath, useReplaceOldAddress, useScrollToTop } from './app/useHashRoute.ts';
 import { LogScreen } from './components/log/LogScreen.tsx';
+import { WeekStrip } from './components/WeekStrip.tsx';
+import { useToday } from './hooks/useNow.ts';
 
 export function App() {
   useReplaceOldAddress();
   useScrollToTop();
+  const today = useToday();
+  useDayInAddress(today);
   const route = useHashRoute();
   const subPath = useHashSubPath();
   // A page has either the header and the bar of its tab, or a ‹ of its own.
   const tab = route === 'settings' || (route === 'body' && subPath === 'goal') ? null : route;
+  // Today and the day of Food, but not the pages below it.
+  const showsDay = tab === 'today' || (tab === 'food' && subPath === '');
   return (
     <>
       <div className="behind-clock" />
       <main className={tab === null ? undefined : 'above-tab-bar'}>
-        {tab !== null && <TabHeader tab={tab} />}
+        {tab !== null && <TabHeader tab={tab} today={showsDay ? today : null} />}
+        {showsDay && <WeekStrip key={tab} today={today} />}
         {route === 'today' && <LogScreen />}
         <Suspense fallback={<p>Loading…</p>}>
           {route === 'food' && <FoodScreen />}

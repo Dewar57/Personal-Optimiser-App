@@ -8,7 +8,7 @@ interface Props {
   onChange: (date: string) => void;
 }
 
-/** Previous day, date field, next day. Shared by Today and Food. */
+/** Previous day, date field, next day: for *Copy from another day*. Today and Food have the week strip. */
 export function DateSwitcher({ date, today, onChange }: Props) {
   return (
     <>
