@@ -51,7 +51,7 @@ test.describe('without the service worker', () => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await shows(page, 'red');
     await halfCircle(page).tap();
-    await page.getByRole('button', { name: /^Automatic/ }).tap();
+    await page.getByRole('dialog').getByRole('button', { name: /^Automatic/ }).tap();
     await shows(page, 'black');
 
     await halfCircle(page).tap();
@@ -80,7 +80,7 @@ test('the red hours come and go while the app is open, only in Automatic', async
 
   await page.goto('/#/today');
   await halfCircle(page).tap();
-  await expect(page.getByRole('button', { name: /^Automatic/ })).toContainText('red 21:30–07:00');
+  await expect(page.getByRole('dialog').getByRole('button', { name: /^Automatic/ })).toContainText('red 21:30–07:00');
   await page.getByRole('button', { name: /^Light (White|Beige)/ }).tap();
   await page.clock.setSystemTime(new Date('2026-12-31T23:00:00'));
   await page.clock.runFor(61_000);

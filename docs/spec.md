@@ -94,6 +94,8 @@ produce "consider reducing the deficit or training load", not "good".
 
 *Design step 1, commit 6 (2026-12-27): Today takes the place of the Log form. Weight, waist, alcohol units, the training mark, sick and travel are each saved by themselves; the rest of the day stays as it is stored. The app asks only when the same value changed on another device or tab meanwhile. A deleted value becomes missing and can be taken back for 8 seconds; a day with nothing left on it is deleted. The last weigh-in is only a hint in the empty field, never a value.*
 
+*M3g commit 5 (2026-12-27): the training-day toggle is gone. The Train card on Today shows the result of `training-day-v1` with its reason, and the manual mark as Automatic (`null`), Training or Rest; one tap saves. On a day with a logged workout only the reason is shown; an old mark stays stored.*
+
 - Sleep: onset, wake (subjective quality 1–5 optional)
 - Morning outdoor light minutes; evening light condition (bright / dim / screen-filtered)
 - Weight (morning, after toilet), waist (optional, weekly)

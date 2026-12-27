@@ -4,7 +4,7 @@
 import { addDays } from '../engines/calendar.ts';
 import { NUTRITION_TARGETS_DEFAULT_CONFIG, trendWeightConfidence } from '../engines/nutrition/targets-v7.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
-import { isPresent, type Estimate } from '../types/quality.ts';
+import { isPresent, type Estimate, type Reading } from '../types/quality.ts';
 import { buildEnergyView, type EnergyView } from './energy-view.ts';
 import { buildFoodDayView, type FoodDayInput, type FoodDayView } from './food/day-view.ts';
 import { LEGACY_ALGORITHM_VERSION } from '../engines/energy/legacy-ewma-v0/config.ts';
@@ -33,6 +33,8 @@ export interface TodayView {
   trend: TrendWeight | null;
   /** The day of the last logged workout up to that day. */
   lastWorkoutDate: string | null;
+  /** Whether the day is a training day, and why (`training-day-v1`). */
+  trainingDay: Reading<boolean>;
 }
 
 /** The trend weight of a view built for `date`. */
@@ -61,12 +63,15 @@ export function trendWeight({ series, customKeys }: Pick<EnergyView, 'series' | 
 export function buildTodayView(input: FoodDayInput): TodayView {
   const { date, today, logs, workoutDates, food, energySettings, goals } = input;
   const log = logs.find((l) => l.date === date) ?? null;
+  // `today` stays the current date, also for a past day: only then can a day without a workout count as rest.
+  const energy = buildEnergyView(logs, energySettings, goals, date, food, workoutDates, today);
   const lastWeighIn = logs.filter((l) => l.date < date && isPresent(l.weightKg)).at(-1);
   return {
     log,
     weightHintKg: lastWeighIn?.weightKg.value ?? null,
     food: buildFoodDayView(input),
-    trend: trendWeight(buildEnergyView(logs, energySettings, goals, date, food, workoutDates, today), date),
+    trend: trendWeight(energy, date),
     lastWorkoutDate: workoutDates.filter((d) => d <= date).at(-1) ?? null,
+    trainingDay: energy.trainingDay,
   };
 }

@@ -120,6 +120,8 @@ function Day({ db, timeZone, draft, date, today, logs, food, workoutDates, foodS
         db={db}
         draft={draft}
         lastWorkoutDate={view.lastWorkoutDate}
+        trainingDay={view.trainingDay}
+        isToday={date === today}
         mark={values.isTrainingDay}
         onMark={(isTrainingDay) => {
           void tap({ isTrainingDay });
