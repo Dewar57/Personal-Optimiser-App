@@ -1,3 +1,4 @@
+import { useAppearance } from '../../app/appearance.ts';
 import type { LiveResult } from '../../hooks/useLiveQuery.ts';
 import { useEnergySettings, useStrengthSettings } from '../../hooks/useStore.ts';
 import { useSyncView } from '../../hooks/useSync.ts';
@@ -8,7 +9,7 @@ import { versionText } from '../data-management/versionText.ts';
 import { readLastBackupAt } from '../download.ts';
 import { localDate } from '../parseNumber.ts';
 import { PageHeader } from '../PageHeader.tsx';
-import { advancedValue, backupValue, trainingValue } from './rowValues.ts';
+import { advancedValue, appearanceValue, backupValue, trainingValue } from './rowValues.ts';
 
 /** Empty while loading, so that the rows do not jump. */
 function shown<T>(result: LiveResult<T>, text: (value: T) => string): string {
@@ -21,12 +22,14 @@ export function SettingsList({ db, now, timeZone }: { db: PoeDb; now: Date; time
   const strength = useStrengthSettings(db);
   const energy = useEnergySettings(db);
   const sync = useSyncView(db);
+  const { appearance } = useAppearance();
   const lastBackup = readLastBackupAt();
   return (
     <section>
       <PageHeader title="Settings" back={{ href: '#/today', label: 'Today' }} />
       <Card label="App">
         <RowList>
+          <Row title="Appearance" icon="palette" value={appearanceValue(appearance)} href="#/settings/appearance" />
           <Row title="Training" icon="train" value={shown(strength, trainingValue)} href="#/settings/training" />
         </RowList>
       </Card>

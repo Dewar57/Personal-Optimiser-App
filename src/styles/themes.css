@@ -4,7 +4,8 @@
  * picture of the scanner and the icons. src/styles/themes.test.ts checks the contrast.
  *
  * <html data-background="white|beige|grey|black|red" data-set="standard|neon|warm|cool">
- * is set by the script in index.html before the first paint, then by src/app/appearance.ts.
+ * is set by the script in index.html before the first paint, then by src/app/appearance.ts. Both also
+ * set own colours, as `--food` and so on in the style of <html>, which wins over the set.
  */
 
 /* ---- Backgrounds ---- */
@@ -178,6 +179,9 @@
   --done: #ff0000;
   --on-done: #000000;
 }
+
+/* The browser on a notebook draws this sign in white; in the red theme it stays as an invisible button. */
+[data-background='red'] ::-webkit-calendar-picker-indicator { opacity: 0; }
 
 /* ---- Ready sets: which area has which colour. `accent` is the button colour as text or line. ---- */
 

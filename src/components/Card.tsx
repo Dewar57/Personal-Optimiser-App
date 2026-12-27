@@ -31,13 +31,18 @@ export function Card({ title, label, icon, action, size = 'normal', children }: 
   );
 }
 
-const AREA_COLOUR = { food: 'var(--food)', train: 'var(--train)', body: 'var(--body)' } as const;
+const AREAS = {
+  food: { icon: 'food', colour: 'var(--food)' },
+  train: { icon: 'train', colour: 'var(--train)' },
+  sleep: { icon: 'moon', colour: 'var(--sleep)' },
+  body: { icon: 'body', colour: 'var(--body)' },
+} as const;
 
 /** The icon of an area in its colour, before the title of its card. */
-export function AreaIcon({ name }: { name: keyof typeof AREA_COLOUR }) {
+export function AreaIcon({ name }: { name: keyof typeof AREAS }) {
   return (
-    <span className="icon-tile area" style={{ color: AREA_COLOUR[name] }}>
-      <Icon name={name} size={20} />
+    <span className="icon-tile area" style={{ color: AREAS[name].colour }}>
+      <Icon name={AREAS[name].icon} size={20} />
     </span>
   );
 }

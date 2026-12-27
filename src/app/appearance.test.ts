@@ -1,7 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { APPEARANCE_KEY, parseAppearance, shownBackground, STANDARD_APPEARANCE, type Appearance } from './appearance.ts';
+import {
+  APPEARANCE_KEY,
+  coloursOf,
+  ownColourNames,
+  parseAppearance,
+  SET_COLOURS,
+  shownBackground,
+  STANDARD_APPEARANCE,
+  withColour,
+  type Appearance,
+} from './appearance.ts';
 
 const script = /<script>([\s\S]*?)<\/script>/.exec(readFileSync('index.html', 'utf8'))?.[1] ?? '';
 
@@ -10,7 +20,16 @@ function runScript(stored: string | null | undefined, now: { phoneDark: boolean;
   const dataset: Record<string, string> = {};
   const [hours, minutes] = now.time.split(':').map(Number);
   runInNewContext(script, {
-    document: { documentElement: { dataset } },
+    document: {
+      documentElement: {
+        dataset,
+        style: {
+          setProperty: (name: string, value: string) => {
+            dataset[name] = value;
+          },
+        },
+      },
+    },
     localStorage: {
       getItem: (key: string) => {
         if (stored === undefined) throw new Error('blocked');
@@ -56,8 +75,36 @@ describe('shownBackground', () => {
   });
 });
 
+const OWN = { food: 'green', train: 'amber', sleep: 'blue', body: 'violet', button: 'teal' } as const;
+
+describe('own colours', () => {
+  it('are set by the script as the app sets them', () => {
+    const names = ownColourNames(OWN);
+    expect(names).toMatchObject({ '--food': 'var(--green)', '--accent': 'var(--teal)', '--button': 'var(--teal-fill)' });
+    expect(runScript(JSON.stringify(look({ own: OWN })), day)).toEqual({ background: 'beige', set: 'standard', ...names });
+    expect(ownColourNames(null)).toEqual({});
+  });
+
+  it('take a free colour and leave the others alone', () => {
+    const next = withColour(STANDARD_APPEARANCE, 'food', 'green');
+    expect(next.own).toEqual({ ...SET_COLOURS.standard, food: 'green' });
+    expect(next.set).toBe('standard');
+  });
+
+  it('swap places when the colour is taken, by an area or by the buttons', () => {
+    expect(coloursOf(withColour(STANDARD_APPEARANCE, 'food', 'orange'))).toEqual({ ...SET_COLOURS.standard, food: 'orange', train: 'teal' });
+    expect(coloursOf(withColour(STANDARD_APPEARANCE, 'button', 'pink'))).toEqual({ ...SET_COLOURS.standard, button: 'pink', body: 'blue' });
+  });
+
+  it('change nothing when a part gets the colour it has, and are the set again when all are back', () => {
+    expect(withColour(STANDARD_APPEARANCE, 'food', 'teal')).toEqual(STANDARD_APPEARANCE);
+    const neon = look({ set: 'neon' });
+    expect(withColour(withColour(neon, 'food', 'pink'), 'food', 'green')).toEqual(neon);
+  });
+});
+
 describe('the stored appearance', () => {
-  const beige = look({ mode: 'light', set: 'neon' });
+  const beige = look({ mode: 'light', set: 'neon', own: OWN });
 
   it.each([
     ['nothing', null],
@@ -67,6 +114,11 @@ describe('the stored appearance', () => {
     ['an unknown mode', JSON.stringify({ ...beige, mode: 'toString' })],
     ['an unknown background', JSON.stringify({ ...beige, light: 'black' })],
     ['an unknown set', JSON.stringify({ ...beige, set: 'gold' })],
+    ['no word about own colours', JSON.stringify({ ...beige, own: undefined })],
+    ['own colours that are no object', JSON.stringify({ ...beige, own: 'blue' })],
+    ['an own colour that is missing', JSON.stringify({ ...beige, own: { ...OWN, body: undefined } })],
+    ['an unknown own colour', JSON.stringify({ ...beige, own: { ...OWN, body: 'gold' } })],
+    ['an own colour used twice', JSON.stringify({ ...beige, own: { ...OWN, body: 'green' } })],
     ['a missing part', JSON.stringify({ ...beige, redHours: undefined })],
     ['an impossible time', JSON.stringify({ ...beige, redHours: { on: true, from: '24:00', to: '07:00' } })],
     ['a time as a number', JSON.stringify({ ...beige, redHours: { on: true, from: 2130, to: '07:00' } })],
@@ -78,7 +130,7 @@ describe('the stored appearance', () => {
 
   it('is read back as it was stored', () => {
     expect(parseAppearance(JSON.stringify(beige))).toEqual(beige);
-    expect(runScript(JSON.stringify(beige), day)).toEqual({ background: 'beige', set: 'neon' });
+    expect(runScript(JSON.stringify(beige), day)).toEqual({ background: 'beige', set: 'neon', ...ownColourNames(OWN) });
   });
 
   it('gives the standard look when the storage is blocked', () => {

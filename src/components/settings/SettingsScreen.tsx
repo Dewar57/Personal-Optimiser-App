@@ -10,6 +10,7 @@ import { SyncSection } from '../data-management/SyncSection.tsx';
 import { deviceTimeZone } from '../download.ts';
 import { PageHeader } from '../PageHeader.tsx';
 import { AdvancedForm } from './AdvancedForm.tsx';
+import { AppearancePage } from './AppearancePage.tsx';
 import { SettingsList } from './SettingsList.tsx';
 import { StrengthSettingsForm } from './StrengthSettingsForm.tsx';
 
@@ -46,6 +47,8 @@ function BackupContent() {
 
 function pageOf(path: string, db: PoeDb): { title: string; content: ReactNode } | null {
   switch (path) {
+    case 'appearance':
+      return { title: 'Appearance', content: <AppearancePage /> };
     case 'training':
       return { title: 'Training', content: <Training db={db} /> };
     case 'sync':

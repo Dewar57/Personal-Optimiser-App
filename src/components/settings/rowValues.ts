@@ -1,9 +1,16 @@
 import { mergedConfig } from '../../adapters/energy-view.ts';
+import { MODE_NAMES, SET_NAMES } from '../../app/appearanceText.ts';
+import type { Appearance } from '../../app/appearance.ts';
 import { utcDays } from '../../engines/calendar.ts';
 import type { EnergySettings, StrengthSettings } from '../../storage/schema/settings.ts';
 import { fmtClock } from '../train/restTimerModel.ts';
 
 // What the rows of the Settings list show on the right.
+
+/** "Automatic, Neon": the mode, and the set or own colours. */
+export function appearanceValue({ mode, set, own }: Appearance): string {
+  return `${MODE_NAMES[mode]}, ${own === null ? SET_NAMES[set] : 'own colours'}`;
+}
 
 /** "RIR, 2.5 kg, 2:00": effort input, load step, default rest. */
 export function trainingValue(s: StrengthSettings): string {

@@ -17,7 +17,7 @@ test('Settings is one list with pages, and the old Data address leads there', as
   await expect(page).toHaveURL(/#\/today\?day=today$/);
 
   await page.getByRole('link', { name: 'Settings' }).click();
-  for (const title of ['Training', 'Sync', 'Backup', 'Import', 'Advanced']) {
+  for (const title of ['Appearance', 'Training', 'Sync', 'Backup', 'Import', 'Advanced']) {
     await page.getByRole('link', { name: new RegExp(`^${title}`) }).click();
     await expect(page.getByRole('heading', { name: title, level: 2 })).toBeVisible();
     await expect(page.getByText('Loading…')).toHaveCount(0);
