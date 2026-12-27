@@ -57,6 +57,19 @@ commits of its §10, PRs #45 to #73; demo note
   the NutriDatabáze file came in; 14 sugar values and one edible portion were left
   out, because the file contradicts itself there.
 
+Done (2026-12-27): design step 1, the new shell (`docs/plans/2026-12-26-design-step-1.md`, all 10 commits, PRs #102 to #116; demo
+note `docs/plans/2026-12-27-design-step-1-demo.md`):
+
+- Four tabs (Today, Food, Train, Body), one shared day with a week strip, Settings and Data as one list, Today in cards instead of the Log form.
+- Every delete happens at once, with *Undo* for 8 seconds. Each value of a day is saved by itself.
+- Five backgrounds, colour sets and own colours, a red theme with set hours; *Edit cards* on Today and Body; evidence as a mark of three steps.
+- The name *Baseline* and the pyramid as icon.
+- P1 to P15 checked by Kuba on the devices; P16, the new icon on each device, is open.
+
+In the same days (2026-12-26): goals have a start date, so past days keep the goal they had, and goals too fast for the weight are left out
+(decision 16); in a cut the protein target says "aim for the upper part of the range" (`nutrition-targets-v7`); the 1RM estimate on the leg
+press has evidence `low` above 5 reps (`e1rm-v7`, decision 53).
+
 ## How the order came about
 
 Next (order set by Kuba, 2026-12-23): the search of similar open-source

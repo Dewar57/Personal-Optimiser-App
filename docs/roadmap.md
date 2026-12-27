@@ -11,20 +11,13 @@ with barcodes (M0 to M3d). Checked on the iPhone on 2026-12-25. More in [done](r
 **Settled 2026-12-26:** the design of the whole app (`plans/2026-12-25-ui-design.md`, spec D37). The main idea stays; details may
 change while it is built.
 
-**Now:** the data commits of M3g part 1 are finished, and design step 1 is being built (`plans/2026-12-26-design-step-1.md`, 10 commits). Commits 1 to 9
-are done: every colour has a name, for white, beige, grey, black and red, and Settings and
-Data are one list with pages, with the goal on its own page behind *Body → Goal*, and the app has a tab bar at the
-bottom (Today, Food, Train, Body), a line with the sync state under the title, and icons. Today and Food
-share one day, with the date in the header and a week strip with small pyramids. Every delete happens at once and can be taken back
-with *Undo* for 8 seconds. Today has cards instead of the Log form: the weight to log, food, training and body; each value of a day
-is saved by itself. Body, Food and Train are in cards too, their sub-pages have `‹`, long texts are behind an `ⓘ`, and evidence is a small mark
-of three steps. The half circle on Today chooses Automatic, Light, Dark or Red, and *Settings → Appearance* the backgrounds, the red hours, colour sets and own colours.
-*Edit cards*, the last line of Today and Body, moves and hides their cards. Commit 10 comes next: the new icon. New: the 1RM estimate on the leg press
-has evidence `low` above 5 reps to failure and says why (`e1rm-v7`, decision 53); the numbers are unchanged. Also new: in a cut, the
-protein target and its note on the goal page say "aim for the upper part of the range" (`nutrition-targets-v7`). Also new: a goal has a
-start date (*Body → Goal*, *Valid from*), so past days keep the goal they had, and the list of goals leaves out those too fast for your
-weight (decision 16). Measurements and supplements have their storage (Dexie v13, JSON
-backup version 5), still without a screen.
+**Now:** the data commits of M3g part 1 and design step 1 are finished (27.12.2026). The app is called **Baseline** and has its new shell: four
+tabs, Today in cards, one shared day with a week strip, themes, *Edit cards*, *Undo*, and the pyramid as icon. What it brought:
+[done](roadmap/done.md). Next come the screens of M3g part 1. Measurements and supplements have their storage (Dexie v13, JSON backup
+version 5), still without a screen.
+
+**Kuba, the new icon (P16):** follow `plans/2026-12-27-design-step-1-demo.md` step by step, one device at a time, the notebook last. Do not
+remove the app before the backup and the sync there are done: iOS can delete its data with it.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
@@ -41,8 +34,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 8 | Design step 1: tab bar, Today, cards, themes, icon; 10 commits, one session each. **Next: commit 10**, the new icon, which closes step 1 | `plans/2026-12-26-design-step-1.md` §9 | medium |
-| 9 | The rest of M3g part 1, in the new look: 5, 7 to 11a, 16 | `plans/2026-12-22-m3g.md` | from the plan |
+| 9 | The rest of M3g part 1, in the new look: 5, 7 to 11a, 16. **Next: commit 5**, the training day with its reason on Today. New addresses: `plans/2026-12-26-design-step-1.md` §3 | `plans/2026-12-22-m3g.md` §10 | from the plan; commit 5: medium |
 
 **Kuba, once, soon:** install the changed service file on the Pi (`y-3`, `server/README.md` part 4).
 
@@ -57,7 +49,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | Milestone | What it brings | Size |
 | --- | --- | --- |
 | [M3g](roadmap/m3g-log-refit.md) part 1, data | Training day from Train, dated goals, new tables. Done 2026-12-26 | M |
-| [Design](roadmap/design.md) step 1 | The new shell: five tabs, Today, cards, themes, icon | M |
+| [Design](roadmap/design.md) step 1 | The new shell: tabs, Today, cards, themes, icon. Done 2026-12-27 | M |
 | M3g part 1, screens | Measurements, drinks and alcohol, supplements | M |
 | [Food follow-ups](roadmap/food-follow-ups.md) with design step 2 | New Food day; "+" on recent foods and meals; ¼ and ½ portions, spoons (`d-2`, `d-4`, `d-17` to `d-20`, `d-27`, barcode part of `d-3`, spoons of `b-59`) | M |
 | [Sync](roadmap/m3s-sync.md) check `y-4` | Weekly comparison with the server | S |
