@@ -354,7 +354,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 3 | Tab bar, header with the sync line, icons, new addresses, safe areas, tabs from memory (§5). Today still holds the Log form | Opus | medium | 26.12.2026, PR #104 |
 | 4 | Shared day, header date, week strip with pyramids on Today and Food (§5) | Opus | medium | 27.12.2026, PR #106; arrows instead of the swipe: PR #108 |
 | 5 | Sheet and Undo; every delete without a question (§6) | Opus | high | 27.12.2026, PR #110 |
-| 6 | Today: cards instead of the Log form, saving one value of a day (§7), spec §3 | Opus | high | 27.12.2026, PR #PRNUM |
+| 6 | Today: cards instead of the Log form, saving one value of a day (§7), spec §3 | Opus | high | 27.12.2026, PR #111 |
 | 7 | Body, Food and Train in cards, `‹` on their sub-pages (§5, §8) | Opus | medium | |
 | 8 | Appearance, sets and own colours, red theme with its hours, the half circle (§4) | Opus | medium | |
 | 9 | Edit cards on Today and Body (§8) | Opus | medium | |
