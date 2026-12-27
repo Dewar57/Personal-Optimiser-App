@@ -514,6 +514,7 @@ in `docs/plans/`. The order is in `docs/roadmap.md`.
 | M3e | Logger additions (D29), in two parts | Timed sets with a Dexie migration test, body weight as load, plate calculator, warm-up generator, body map; engines unit-tested |
 | M3f | Climbing (D30), in two parts: the logbook right after M3e part 1, the rest after M3e part 2 | Climbing literature pass, climbing session and logbook models with Dexie migration, logbook UI and progress views |
 | M3p | Notifications (D35; after M3g, its own plan first) | Web Push from the owner's server to the Home Screen app: sync and backup failures and measurement reminders, each off by default; morning summary and caffeine later |
+| – | Recipes (D24, part 1 of 1.2; after the food storage step, its own plan first) | Recipe steps, import from pasted text and from a link through the owner's server, every uncertain ingredient confirmed by hand, cook mode |
 | M4 | Circadian engine | Solar times verified against a reference table for Prague in Jan/Jun; MSFsc test cases; DLMO window; caffeine model |
 | M5 | Timeline + Today view | 24h timeline, top-3 actions with evidence level |
 | M6 | Energy v1 | `ewma-v1` with ranges; side-by-side comparison with v0 on own data |
