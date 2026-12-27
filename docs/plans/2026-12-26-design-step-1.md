@@ -1,6 +1,6 @@
 # Plan: design step 1 (the new shell)
 
-Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. Commits 1 to 7 are built.
+Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. Commits 1 to 8 are built.
 Base: `main` after PR #100. Spec D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `docs/roadmap/design.md`,
 `2026-12-22-m3g.md` (the screens that come right after), and the code on `main`.
 
@@ -172,6 +172,18 @@ green and no blue part in any value; no file in `src/components` and `src/app` h
 - **What cannot be red:** the phone's own parts, such as the keyboard, the date picker, the drop-down list and the clock, and the camera
   picture. They follow dark mode. With the real filter they are red anyway.
 - Motion is 150 ms, and none when the phone reduces motion.
+
+**Decided while building (27.12.2026):**
+
+- **Own colours** are stored beside the set (`own`, null while a ready set is chosen). The set then only says whether they are neon. A ready set takes own colours away, and when all five
+  are back at those of the set, the set counts as chosen again.
+- **In the red theme** the colours one by one are not offered, because seven red circles cannot be told apart; a sentence says so. The small pictures of the backgrounds and sets are red then too.
+- **The name of the chosen colour** stands beside each area. In Neon on grey and black, teal is called Cyan and amber Yellow.
+- **The hours are always visible,** also while they are off. An emptied time changes nothing. Equal times never turn red, and the page says so. It also says when the mode is not *Automatic*.
+- **Links on the page itself** have the colour of the text and a line below them; on cards and in sheets they keep the button colour. So beige and own colours stay readable (the 4.1 : 1 of commit 1).
+- **Another open tab** of the app follows a change at once. At a set hour the app changes at the start of the minute.
+- *Appearance* has `‹` to Settings, also when it was opened from the half circle; the phone's own Back returns to Today.
+- With two icons on Today, the date beside the button *Today* is a little smaller on a phone narrower than 390 px.
 
 ## 5. Frame: tab bar, header, day
 
@@ -378,7 +390,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 5 | Sheet and Undo; every delete without a question (§6) | Opus | high | 27.12.2026, PR #110 |
 | 6 | Today: cards instead of the Log form, saving one value of a day (§7), spec §3 | Opus | high | 27.12.2026, PR #111 |
 | 7 | Body, Food and Train in cards, `‹` on their sub-pages; folded texts, three card sizes, evidence mark (§5, §8, decisions 55 to 57) | Opus | medium | 27.12.2026, PR #112 |
-| 8 | Appearance, sets and own colours, red theme with its hours, the half circle (§4) | Opus | medium | |
+| 8 | Appearance, sets and own colours, red theme with its hours, the half circle (§4) | Opus | medium | 27.12.2026, PR #113 |
 | 9 | Edit cards on Today and Body (§8) | Opus | medium | |
 | 10 | **Closes step 1:** the new icon and what is fixed at adding to the Home Screen (§11), demo note, `design.md`, roadmap | Opus | medium | |
 
@@ -438,6 +450,7 @@ L2 and L3 of M3g come with M3g 11a and 5. L3 (mark a planned session) will need 
 | `e2e/food.spec.ts`, `e2e/scan.spec.ts`, `e2e/workout.spec.ts` | Addresses stay. In each: no overflow, no button behind the bar | 3, 7 |
 | New `e2e/shell.spec.ts` | Offline: the four tabs, an old address, a day picked on Today and seen on Food; from 8 on one page in each background | 3, 4, 8 |
 | New `e2e/areas.spec.ts` | Each page of Food, Train and Body: `‹` and where it leads, bar, sizes with a wide font, nothing behind the bar; Food and back between sets; the evidence mark | 7 |
+| New `e2e/appearance.spec.ts` | Two taps to a mode, red before the first paint after a reload, the red hours with a set clock, own colours in another tab, sizes, coloured text on cards only | 8 |
 | New `e2e/today.spec.ts` | A weight in 2 taps kept after a reload offline, Travel while typing, a past day, two tabs, the sheet above the keypad, sizes with a wide font | 6 |
 
 New unit tests: theme function and the script in `index.html` (1), sync line text (3), day in the address, header date and pyramids over month, year
@@ -475,9 +488,12 @@ and clock changes (4), Undo when the record exists again (5), one value of a day
 - **Keypad over a sheet.** iOS lays the keypad over the page, and no browser here has one.
   **Answer to P9 (Kuba, 27.12.2026, after commit 6): logging the weight and correcting it on the Body card work,** and with the keypad open the field and *Save* of
   the sheet are above it, as Kuba's screenshots show. One of them also shows the title of Today faintly behind the clock while the keypad is open for the row *Weight*; the
-  field and `✓` are not affected.
+  field and `✓` are not affected. Looked at in commit 8 and left: iOS probably moves the whole page up for the keypad, with the strip behind the clock (no browser here can show it), so a cure would have to follow the keypad by script.
 - **Old days** after the change from the Log form to the cards.
   **Answer to P10 (Kuba, 27.12.2026): yes, an older day still has all its values.**
+- **Food and Train in cards** on the real phone.
+  **Answer to P11 (Kuba, 27.12.2026, after commit 7): ok,** the rest timer stands below the clock, and Food and back between sets works.
+  **Answer to P12 (Kuba, 27.12.2026): ok,** on *Add food* the keypad does not cover *Save*.
 - **Old results from memory** (§5) must never be saved. Forms save against the version they were opened with (`y-1`), and a test opens a form
   from memory while the record has changed.
 - **Two versions during the change.** An older device keeps its old screens. No stored record changes its form, so nothing can go wrong between

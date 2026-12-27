@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { DateInput } from '../components/DateField.tsx';
 import { headerDayText } from '../components/dateText.ts';
 import { Icon } from '../components/icons.tsx';
 import { useSharedDay } from './day.ts';
+import { ModeSheet } from './ModeSheet.tsx';
 import { SyncLine } from './SyncLine.tsx';
 import { TAB_LABELS, type Tab } from './useHashRoute.ts';
 
@@ -29,8 +31,9 @@ function DayTitle({ today }: { today: string }) {
   );
 }
 
-/** The top of a tab: its title, or the day when `today` is given; the sync line and, on Today, the way to Settings. */
+/** The top of a tab: its title, or the day when `today` is given; the sync line and, on Today, the look and the way to Settings. */
 export function TabHeader({ tab, today }: { tab: Tab; today: string | null }) {
+  const [choosesMode, setChoosesMode] = useState(false);
   return (
     <header className="tab-header">
       <div>
@@ -38,9 +41,28 @@ export function TabHeader({ tab, today }: { tab: Tab; today: string | null }) {
         <SyncLine />
       </div>
       {tab === 'today' && (
-        <a className="icon-button" href="#/settings" aria-label="Settings">
-          <Icon name="sliders" />
-        </a>
+        <div className="tab-actions">
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Light, dark or red"
+            onClick={() => {
+              setChoosesMode(true);
+            }}
+          >
+            <Icon name="theme" />
+          </button>
+          <a className="icon-button" href="#/settings" aria-label="Settings">
+            <Icon name="sliders" />
+          </a>
+        </div>
+      )}
+      {choosesMode && (
+        <ModeSheet
+          onClose={() => {
+            setChoosesMode(false);
+          }}
+        />
       )}
     </header>
   );

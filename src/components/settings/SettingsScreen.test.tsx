@@ -27,6 +27,7 @@ describe('The list', () => {
   it('shows the present value of each row and leads to its page', async () => {
     const db = freshDb();
     render(<SettingsScreen path="" db={db} />);
+    expect((await row(/^Appearance Automatic, Standard$/)).getAttribute('href')).toBe('#/settings/appearance');
     expect((await row(/^Training RIR, 2\.5 kg, 2:00$/)).getAttribute('href')).toBe('#/settings/training');
     expect((await row(/^Sync off$/)).getAttribute('href')).toBe('#/settings/sync');
     expect((await row(/^Backup none from this device$/)).getAttribute('href')).toBe('#/settings/backup');
@@ -35,7 +36,7 @@ describe('The list', () => {
     // The version is the last row and has no page.
     const rows = screen.getAllByRole('listitem').map((li) => li.textContent);
     expect(rows.at(-1)).toMatch(/^Version /);
-    expect(screen.getAllByRole('link')).toHaveLength(6);
+    expect(screen.getAllByRole('link')).toHaveLength(7);
     expect(screen.getByRole('link', { name: 'Back to Today' }).getAttribute('href')).toBe('#/today');
   });
 
@@ -61,6 +62,7 @@ describe('The list', () => {
 
 describe('The pages', () => {
   it.each([
+    ['appearance', 'Appearance'],
     ['training', 'Training'],
     ['sync', 'Sync'],
     ['backup', 'Backup'],

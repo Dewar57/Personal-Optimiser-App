@@ -21,10 +21,19 @@
           dark: 'black',
           redHours: { on: false, from: '21:30', to: '07:00' },
           set: 'standard',
+          own: null,
         };
         var hhmm = /^([01]\d|2[0-3]):[0-5]\d$/;
         function isTime(v) {
           return typeof v === 'string' && hhmm.test(v);
+        }
+        var colours = ['blue', 'teal', 'green', 'amber', 'orange', 'pink', 'violet'];
+        function isOwn(v) {
+          if (v === null) return true;
+          var used = [v.food, v.train, v.sleep, v.body, v.button];
+          return used.every(function (c, i) {
+            return colours.includes(c) && used.indexOf(c) === i;
+          });
         }
         try {
           var stored = JSON.parse(localStorage.getItem('poe.appearance'));
@@ -36,7 +45,8 @@
             ['standard', 'neon', 'warm', 'cool'].includes(stored.set) &&
             typeof hours.on === 'boolean' &&
             isTime(hours.from) &&
-            isTime(hours.to)
+            isTime(hours.to) &&
+            isOwn(stored.own)
           ) {
             look = stored;
           }
@@ -54,6 +64,14 @@
         else shown = look[look.mode];
         document.documentElement.dataset.background = shown;
         document.documentElement.dataset.set = look.set;
+        if (look.own) {
+          var style = document.documentElement.style;
+          ['food', 'train', 'sleep', 'body'].forEach(function (area) {
+            style.setProperty('--' + area, 'var(--' + look.own[area] + ')');
+          });
+          style.setProperty('--accent', 'var(--' + look.own.button + ')');
+          style.setProperty('--button', 'var(--' + look.own.button + '-fill)');
+        }
       })();
     </script>
     <link rel="stylesheet" href="/src/styles/themes.css" />

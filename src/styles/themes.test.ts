@@ -1,12 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { COLOURS, ownColourNames, SET_COLOURS } from '../app/appearance.ts';
 
 const withoutComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
 const themes = withoutComments(readFileSync('src/styles/themes.css', 'utf8'));
 
 const BACKGROUNDS = ['white', 'beige', 'grey', 'black', 'red'] as const;
 const SETS = ['standard', 'neon', 'warm', 'cool'] as const;
-const COLOURS = ['blue', 'teal', 'green', 'amber', 'orange', 'pink', 'violet'] as const;
 const AREAS = ['food', 'train', 'sleep', 'body'] as const;
 
 /** The names of one theme with their values, as the browser works them out. */
@@ -68,8 +68,10 @@ describe.each(THEMES)('$background, $set', ({ background, set }) => {
         expect(ratio(text, under), `${text} on ${under}`).toBeGreaterThanOrEqual(4.5);
       }
     }
-    for (const text of [...AREAS, 'accent']) expect(ratio(text, 'card'), `${text} on card`).toBeGreaterThanOrEqual(4.5);
-    expect(ratio('accent', 'bar'), 'accent on bar').toBeGreaterThanOrEqual(4.5);
+    // Any of the seven can be an area or the buttons (own colours).
+    for (const text of [...COLOURS, ...AREAS, 'accent']) {
+      for (const under of ['card', 'bar']) expect(ratio(text, under), `${text} on ${under}`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it('has readable text on each of the seven button colours (4.5 : 1)', () => {
@@ -94,10 +96,12 @@ describe.each(THEMES)('$background, $set', ({ background, set }) => {
   });
 });
 
-it('has readable links on the page in the two backgrounds shown today', () => {
-  for (const background of ['white', 'black']) {
-    const c = namesOf(background, 'standard');
-    expect(contrast(c('accent'), c('page')), background).toBeGreaterThanOrEqual(4.5);
+it('has the colours of the ready sets as the app knows them', () => {
+  for (const set of SETS) {
+    const c = namesOf('black', set);
+    for (const [name, value] of Object.entries(ownColourNames(SET_COLOURS[set]))) {
+      expect(c(name.slice(2)), `${name} in ${set}`).toBe(c(/^var\(--(.+)\)$/.exec(value)?.[1] ?? ''));
+    }
   }
 });
 
