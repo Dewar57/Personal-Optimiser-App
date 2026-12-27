@@ -102,3 +102,25 @@ test('every old address leads to its new place, and Back does not return to it',
     await expect(page).toHaveURL(/#\/food$/);
   }
 });
+
+test('with a clock over the page every page is longer than the screen, and the bar is at its bottom', async ({ page, context }) => {
+  // iOS puts the bar too high on a short page (P4); Chromium only shows that the page is long enough.
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34 } });
+  for (const [name, address] of TABS) {
+    await page.goto(`/${address}`);
+    await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
+    const [height, barEnd] = await page.evaluate(() => [
+      document.documentElement.scrollHeight,
+      document.querySelector('.tab-bar')?.getBoundingClientRect().bottom,
+    ]);
+    expect(height, name).toBeGreaterThan(844 + 59);
+    expect(barEnd, name).toBe(844);
+  }
+});
+
+test('without a clock over the page a short page does not scroll', async ({ page }) => {
+  await page.goto('/#/today');
+  await expect(page.getByLabel(/Weight/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(844);
+});

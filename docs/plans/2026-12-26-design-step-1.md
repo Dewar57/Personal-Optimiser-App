@@ -398,6 +398,11 @@ and clock changes (4), Undo when the record exists again (5), one value of a day
   still there after that, we cannot remove it.
   **Answer to P1 (Kuba, 26.12.2026, after commit 1): no flash in dark mode.** So commit 10 needs no start picture for this.
 - **Fixed bar and keypad on iOS.** A bar at the bottom can jump while the keypad opens. If P4 shows that, the bar hides while a field has the focus.
+  **Answer to P4 (Kuba, 27.12.2026, with pictures):** the notebook is fine. On the iPhone the bar does not move, but on short pages it stood too high, by the height
+  of the clock; the same on the iPad, where it also went away while the page was pulled down, and the title was a little blurred. Long pages were right. So
+  every page is now a little longer than the screen, cannot be pulled past its end, and starts lower on the iPad. No browser here shows the fault, so
+  Kuba looks again (**P4b**). If the bar still goes away on the iPad, only the content between the title and the bar scrolls, not the page.
+  **Answer to P5: ok.**
 - **Swiping the strip** can start the phone's own "back" at the edge of the screen. The strip starts 16 px from the edge; if P6 fails, two arrows replace the swipe.
 - **Old results from memory** (§5) must never be saved. Forms save against the version they were opened with (`y-1`), and a test opens a form
   from memory while the record has changed.
