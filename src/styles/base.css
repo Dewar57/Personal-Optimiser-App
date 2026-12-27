@@ -57,6 +57,7 @@ main.above-tab-bar + * > .undo-line { bottom: calc(var(--tab-bar) + env(safe-are
 .undo-line button { flex: none; min-height: 44px; padding: 0 1rem; font-size: 1rem; font-weight: 700; }
 
 .icon { display: block; flex: none; }
+button.icon-button { padding: 0; background: none; border: none; }
 .icon-button { display: grid; flex: none; place-content: center; width: 44px; height: 44px; color: var(--ink); }
 .icon-tile { display: grid; flex: none; place-content: center; width: 2rem; height: 2rem; border-radius: 8px; background: var(--quiet); }
 
@@ -120,6 +121,8 @@ button, select, textarea, input, ::file-selector-button {
   border: 1px solid var(--field);
   border-radius: 6px;
 }
+/* The font of the page, not the browser's own (decision 54). */
+button, input, select, textarea { font-family: inherit; }
 button, ::file-selector-button { background: var(--quiet); }
 select, textarea, input { background: var(--card); }
 button:disabled, select:disabled, textarea:disabled, input:disabled { opacity: 0.5; }
@@ -159,7 +162,8 @@ input[type='radio']:checked::before {
 }
 
 .page-header { display: flex; align-items: center; min-height: 44px; gap: 0.25rem; margin: 0 0 0.75rem; }
-.page-header h2 { margin: 0; }
+.page-header h2 { margin: 0; overflow-wrap: anywhere; }
+.page-header p { margin: 0; }
 .page-header .icon-button { margin-left: -0.75rem; }
 
 .card { --surface: var(--card); margin: 0 0 0.75rem; padding: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
@@ -174,12 +178,48 @@ input[type='radio']:checked::before {
 /* A finger needs 44 px, and iOS zooms into a field with smaller text than 16 px. */
 .card button, .card select, .card input:not([type='checkbox'], [type='radio']), .card ::file-selector-button { min-height: 44px; font-size: 1rem; }
 .card button, .card ::file-selector-button { padding: 0 0.75rem; }
+.card button.icon-button { padding: 0; }
+.card > h3 { margin: 0 0 0.5rem; }
+.card table + table { margin-top: 0.75rem; }
+thead th { vertical-align: bottom; }
 
 .rows { margin: -0.5rem 0; padding: 0; list-style: none; }
 .rows li + li { border-top: 1px solid var(--line); }
 .row { display: flex; align-items: center; gap: 0.5rem; min-height: 48px; color: var(--ink); text-decoration: none; }
 .row-value { flex: 1; color: var(--ink-2); font-size: 0.8125rem; text-align: right; }
 .row > .icon { color: var(--ink-2); }
+
+/* A row with a second line, and the parts at its end. */
+.row-main { flex: 1; min-width: 0; padding: 0.5rem 0; overflow-wrap: anywhere; }
+.row-main .detail { display: block; }
+/* The line under the name goes below it, into the space that the finger gets. */
+a.row-link { display: block; margin: -0.8rem 0; padding: 0.8rem 0; color: inherit; text-decoration: none; }
+.rows.after { margin-top: 0.5rem; }
+.number { font-variant-numeric: tabular-nums; }
+
+/* The evidence level as three steps (decision 57): 44 px for the finger, no wider than its sign for the eye. */
+.evidence { white-space: nowrap; }
+.evidence-mark, .card .evidence-mark { display: inline-grid; flex: none; place-content: center; width: 44px; height: 44px; min-width: 44px; margin: -0.9rem -0.75rem; padding: 0; background: none; border: none; color: var(--ink-2); vertical-align: middle; }
+.evidence-mark svg { display: block; }
+
+.points { margin: 0; padding: 0 0 0 1.25rem; }
+.points li + li { margin-top: 0.5rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0.75rem 0 0.25rem; padding: 0; list-style: none; }
+figure { margin: 0; }
+summary { min-height: 44px; line-height: 44px; }
+/* A table wider than the card scrolls in itself; its first column stays. */
+.wide-table { overflow-x: auto; }
+.wide-table :is(th, td):first-child { position: sticky; left: 0; background: var(--surface); }
+
+/* Forms in cards: the name of a group is the title of its card. */
+fieldset.card { min-width: 0; }
+fieldset.card > legend { float: left; width: 100%; margin: 0 0 0.5rem; padding: 0; font-size: 1.17em; font-weight: 700; }
+fieldset.card > legend + * { clear: both; }
+.link-title { margin: 0; }
+.link-title a { display: inline-flex; align-items: center; min-height: 44px; margin: -0.5rem 0; }
+.button-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.page-action { margin: 0 0 0.75rem; }
+.cards { margin: 0; padding: 0; list-style: none; }
 
 /* A sheet: at the bottom of the phone, in the middle of a wide screen. */
 /* `--keypad` is the height that the keypad covers (Sheet.tsx). */
@@ -202,19 +242,20 @@ input[type='radio']:checked::before {
 }
 @keyframes rise { from { transform: translateY(1.5rem); opacity: 0; } }
 
-/* Today. Every field and button is at least 44 px high, with 16 px text in the font of the page (decision 54). */
-.today button, .today input, .sheet button, .sheet input { font-family: inherit; }
-.today .card p, .sheet form p { margin: 0.5rem 0 0; }
-.today .card-head { margin-bottom: 0.5rem; }
+/* Today, Food, Train and Body. Every field and button is at least 44 px high, with 16 px text (decision 54). */
+:is(.today, .food, .train, .body) .card p, .sheet form p { margin: 0.5rem 0 0; }
+:is(.today, .food, .train, .body) .card-head { margin-bottom: 0.5rem; }
 /* Its sign stands at the edge of the card, as those of the rows. */
-.today .card-head .icon-button { margin-right: -0.625rem; }
+.card-head .icon-button { margin-right: -0.625rem; }
 .icon-tile.area { background: color-mix(in srgb, currentColor 15%, var(--card)); }
 .detail { color: var(--ink-2); font-size: 0.8125rem; line-height: 1.4; }
 .one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.today .card .headline { margin: 0; }
+:is(.today, .food, .train, .body) .card .headline { margin: 0; }
 .headline strong { font-size: 1.75rem; font-variant-numeric: tabular-nums; }
-.round-button, .today .card .round-button { display: grid; flex: none; place-content: center; width: 44px; height: 44px; padding: 0; background: var(--quiet); border: 1px solid var(--field); border-radius: 50%; color: var(--ink); }
-.card .round-button.primary, .sheet .primary { background: var(--button); border-color: var(--button); color: var(--on-button); }
+/* The first number of the one card that leads a tab (decision 56). */
+.card.lead .headline strong { font-size: 2.625rem; line-height: 1.15; }
+.round-button, .card .round-button { display: grid; flex: none; place-content: center; width: 44px; height: 44px; padding: 0; background: var(--quiet); border: 1px solid var(--field); border-radius: 50%; color: var(--ink); }
+.card .round-button.primary, button.primary { background: var(--button); border-color: var(--button); color: var(--on-button); }
 /* A name, a field and its unit; the field takes as much as a weight needs. */
 .value-row { display: flex; align-items: center; gap: 0.5rem; }
 .value-row label { flex: 1; }
@@ -229,6 +270,8 @@ input[type='radio']:checked::before {
 .target-bar { display: block; margin: 0.25rem 0; border-radius: 2px; }
 .trend-line { display: block; width: 100%; max-width: 24rem; margin: 0.5rem 0 0; }
 .chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
+.range-chips { display: flex; gap: 0.25rem; margin-top: 0.75rem; }
+.card .range-chips button { flex: 1 1 auto; padding: 0; white-space: nowrap; }
 .flags { display: flex; gap: 0.75rem; margin-bottom: 0.75rem; }
 .flags button { display: flex; flex: 1; align-items: center; justify-content: center; gap: 0.5rem; min-height: 48px; font-size: 1rem; border-radius: 14px; }
 .flags button:not([aria-pressed='true']) { background: var(--card); border-color: var(--line); }
@@ -245,8 +288,30 @@ input[type='radio']:checked::before {
 
 .chip[aria-pressed='true'] { background: var(--button); color: var(--on-button); border-color: var(--button); }
 
-.food button, .food input { min-height: 44px; min-width: 40px; font-size: 1rem; }
+.food button, .food input:not([type='checkbox'], [type='radio']), .food select { min-height: 44px; min-width: 44px; font-size: 1rem; }
+/* A name, a field and its unit; a text field takes what is left of the line. */
+.field { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.field > span { min-width: 6.5rem; }
+.food input:not([type='checkbox'], [type='radio'], [type='time']) { box-sizing: border-box; padding: 0 0.5rem; }
+.food .field input { width: 5rem; }
+.field.text { flex: 1; }
+.food .field.text input { flex: 1; width: 100%; min-width: 0; }
+.food .day-actions button, .food form > p button { flex: 1 1 auto; padding: 0 0.75rem; }
+.food textarea { font-size: 1rem; }
+.day-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.75rem; }
+.day-actions a { display: inline-flex; align-items: center; min-height: 44px; }
+.day-status { margin-top: 0.75rem; }
+.day-status-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.totals { width: 100%; margin-top: 0.5rem; }
+.totals :is(th, td):first-child { padding-left: 0; }
+.totals :is(th, td):last-child { padding-right: 0; }
+.ingredient { padding: 0.5rem 0; }
 .food .chip { padding: 0 0.75rem; }
+
+/* The sections of Train, on one line of the narrowest phone. */
+.sections { display: flex; justify-content: space-between; margin: 0 0 0.75rem; }
+.sections a { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--ink); text-decoration: none; }
+.sections a[aria-current] { font-weight: 700; box-shadow: inset 0 -3px var(--accent); }
 
 /* Train tab: gym use with wet or gloved hands needs large targets (M3c risks). */
 .train button, .train select { min-height: 44px; min-width: 40px; font-size: 1rem; }
@@ -256,5 +321,9 @@ input[type='radio']:checked::before {
 .train .set-type { width: 40px; padding: 0; font-variant-numeric: tabular-nums; }
 .train .stepper { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 2px; }
 .train .set-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; flex-basis: 100%; }
-.train input:not([type='checkbox']) { min-height: 36px; font-size: 1rem; }
+.train input:not([type='checkbox']) { box-sizing: border-box; min-height: 44px; font-size: 1rem; }
+/* The rows of sets need the width of the phone (M3c risks). */
+.train .card.logged { margin-right: -0.5rem; margin-left: -0.5rem; padding: 0.75rem 0.5rem; }
+.train .page-action button, .train article > .button-row button, .train section > .button-row button, .train form > .button-row button { padding: 0 0.75rem; }
+.train .set-form { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 .train .superset { border-left: 4px solid var(--train); padding-left: 0.5rem; }

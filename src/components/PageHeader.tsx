@@ -1,7 +1,15 @@
 import { Icon } from './icons.tsx';
 
+interface Props {
+  title: string;
+  /** A line under the title, such as the day. */
+  detail?: string | undefined;
+  /** The parent page; its name completes "Back to …". */
+  back?: { href: string; label: string };
+}
+
 /** The title of a page. A page below another one has ‹, which leads to its parent page. */
-export function PageHeader({ title, back }: { title: string; back?: { href: string; label: string } }) {
+export function PageHeader({ title, detail, back }: Props) {
   return (
     <header className="page-header">
       {back && (
@@ -9,7 +17,10 @@ export function PageHeader({ title, back }: { title: string; back?: { href: stri
           <Icon name="back" />
         </a>
       )}
-      <h2>{title}</h2>
+      <div>
+        <h2>{title}</h2>
+        {detail !== undefined && <p className="detail">{detail}</p>}
+      </div>
     </header>
   );
 }

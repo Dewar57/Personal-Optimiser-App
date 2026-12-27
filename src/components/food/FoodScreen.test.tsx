@@ -34,28 +34,31 @@ async function setup(entries: FoodEntry[] = [], db = freshDb(), now = NOW) {
   return { db, user };
 }
 
-/** Logged, target, notes. */
+/** Logged, target, and what is not known. */
 const cells = (nutrient: string) =>
   within(screen.getByRole('rowgroup', { name: nutrient }))
     .getAllByRole('cell')
     .map((c) => c.textContent);
 
+/** The energy of the day with its target, and the notes of all targets. */
+const totals = () => screen.getByRole('region', { name: 'Totals' });
+
 describe('FoodScreen', () => {
   it('shows each entry under its meal with time, amount, kcal, protein and quality', async () => {
     await setup([milkEntry, quickAdd, { ...quickAdd, id: 'q2', name: 'Beer', nutrients: { ...quickAdd.nutrients, proteinG: null } }]);
     const breakfast = within(screen.getByRole('region', { name: 'Breakfast' })).getByRole('listitem');
-    expect(breakfast.textContent).toBe('07:45Mléko polotučné250 ml · 118 kcal · 9 g protein · estimated');
+    expect(breakfast.textContent).toBe('Mléko polotučné 07:45 · 250 ml · 118 kcal · 9 g protein · estimated');
     const snacks = within(screen.getByRole('region', { name: 'Snacks' })).getAllByRole('listitem');
     expect(snacks.map((s) => s.textContent)).toEqual([
-      'no timeBeer250 kcal · protein not known · assumed',
-      'no timeQuick add250 kcal · 10 g protein · assumed',
+      'Beer no time · 250 kcal · protein not known · assumed',
+      'Quick add no time · 250 kcal · 10 g protein · assumed',
     ]);
     expect(screen.queryByRole('region', { name: 'Lunch' })).toBeNull();
   });
 
   it('shows a total as a lower bound when an entry lacks the nutrient, and never as zero', async () => {
     await setup([milkEntry, quickAdd]);
-    expect(cells('Energy')[0]).toBe('368 kcal');
+    expect(totals().textContent).toContain('368 kcal eaten');
     expect(cells('Fat')).toEqual(['≥ 4 g', '–', 'Logged: not known for 1 of 2 entries']);
     expect(cells('Fibre')).toEqual(['not known', '–']);
     expect(screen.getByText(/Logged totals are assumed/)).toBeTruthy();
@@ -109,21 +112,15 @@ describe('FoodScreen', () => {
       })),
     );
     const { user } = await setup([], db, new Date(`${scenario.at(-1)?.date ?? ''}T12:00:00Z`));
-    expect(cells('Energy')).toEqual([
-      '–',
-      expect.stringMatching(/^[\d,]+ kcal$/),
-      'Target: confidence moderate · evidence low',
-    ]);
-    expect(cells('Protein')).toEqual([
-      '–',
-      expect.stringMatching(/^\d+–\d+ g$/),
-      'Target: recommended band, not an uncertainty · confidence moderate · evidence moderate',
-    ]);
-    // Fibre has no range, so no range phrase.
-    expect(cells('Fibre')).toEqual([
-      '–',
-      expect.stringMatching(/^\d+ g$/),
-      'Target: confidence moderate · evidence moderate',
+    expect(totals().textContent).toMatch(/– of [\d,]+ kcal/);
+    expect(cells('Protein')).toEqual(['–', expect.stringMatching(/^\d+–\d+ g$/)]);
+    expect(cells('Fibre')).toEqual(['–', expect.stringMatching(/^\d+ g$/)]);
+    expect(totals().textContent).toContain('range = recommended band, not an uncertainty · confidence moderate · evidence');
+    const marks = within(totals()).getAllByRole('button', { name: /^Evidence/ });
+    expect(marks.map((m) => m.getAttribute('aria-label'))).toEqual([
+      'Evidence moderate: protein, fibre',
+      'Evidence low: energy, fat',
+      'Evidence unknown: carbs',
     ]);
     expect(screen.getByRole('status').textContent).toMatch(/The [\d,]+ kcal in the day log count for TDEE/);
     await pickDay(user, scenario.at(-2)?.date ?? '');

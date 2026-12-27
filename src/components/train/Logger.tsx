@@ -7,6 +7,7 @@ import type { Effort } from '../../types/strength.ts';
 import type { DraftSet, Exercise, Routine, Workout, WorkoutDraft } from '../../storage/schema/strength.ts';
 import { navigate } from '../../app/useHashRoute.ts';
 import { useWakeLock } from '../../hooks/useWakeLock.ts';
+import { AreaIcon, Card, Row, RowList } from '../Card.tsx';
 import { dayText } from '../dateText.ts';
 import { localTime, parseDecimal } from '../parseNumber.ts';
 import { fmtKg, loadText } from './labels.ts';
@@ -89,7 +90,10 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
   const exerciseById = useMemo(() => byId(exercises), [exercises]);
   const loadTypes = useMemo(() => new Map(exercises.map((e) => [e.id, e.loadType])), [exercises]);
   const routine = routines.find((r) => r.id === draft.routineId);
-  const records = useMemo(() => draftRecords(draft, workouts, loadTypes, E1RM_VALIDATED_EXERCISE_IDS, E1RM_DEADLIFT_EXERCISE_IDS), [draft, workouts, loadTypes]);
+  const records = useMemo(
+    () => draftRecords(draft, workouts, loadTypes, E1RM_VALIDATED_EXERCISE_IDS, E1RM_DEADLIFT_EXERCISE_IDS),
+    [draft, workouts, loadTypes],
+  );
 
   /** Applies a change and saves it, in order, so a reload or a phone lock loses nothing. */
   const update = (next: WorkoutDraft) => {
@@ -163,18 +167,13 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
           <article
             key={`${entry.exerciseId}-${String(ei)}`}
             aria-label={name}
-            className={inSuperset ? 'superset' : undefined}
-            style={{ margin: '1rem 0', paddingBottom: '0.5rem', borderBottom: '1px solid var(--line)' }}
+            className={inSuperset ? 'card logged superset' : 'card logged'}
           >
-            {groupStart && (
-              <p className="muted" style={{ margin: 0 }}>
-                Superset
-              </p>
-            )}
-            <h4 style={{ margin: '0.25rem 0' }}>
-              <a href={`#/train/exercise/${entry.exerciseId}`}>{name}</a>
-            </h4>
-            <p className="muted" style={{ margin: 0 }}>
+            {groupStart && <p className="detail">Superset</p>}
+            <h3 className="link-title">
+              <a href={`#/train/exercise/${entry.exerciseId}/workout`}>{name}</a>
+            </h3>
+            <p className="detail">
               {plan && <>{plan} · </>}
               {prev
                 ? `Last (${dayText(prev.date)}): ${prev.sets.map((s) => `${loadType === 'bodyweight' ? '' : `${loadText(loadType, s.loadKg)} × `}${String(s.reps)}`).join(', ')}`
@@ -197,9 +196,9 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
                     flexWrap: 'wrap',
                     alignItems: 'center',
                     gap: '0.25rem',
-                    padding: '0.25rem',
-                    margin: '0.25rem 0',
+                    margin: '0.75rem 0',
                     outline: focused ? '2px solid var(--accent)' : undefined,
+                    outlineOffset: '4px',
                     opacity: set.done ? 0.75 : 1,
                   }}
                 >
@@ -382,7 +381,9 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
                     )}
                     {isRecordSet(set, events) && <strong aria-label={`Record, ${label}`}>record</strong>}
                     <span className="muted" style={{ fontSize: '0.85rem' }}>
-                      {set.done ? `${loadText(loadType, set.loadKg)} × ${String(set.reps)}${effortText(set, settings.effortInput)}` : ''}
+                      {set.done
+                        ? `${loadText(loadType, set.loadKg)} × ${String(set.reps)}${effortText(set, settings.effortInput)}`
+                        : ''}
                     </span>
                     {last !== null && (
                       <span className="muted" style={{ fontSize: '0.85rem' }}>
@@ -394,7 +395,7 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
               );
             })}
 
-            <p style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem' }}>
+            <p className="button-row">
               <button
                 type="button"
                 aria-label={`Add set, ${name}`}
@@ -461,43 +462,44 @@ export function Logger({ db, draft: initial, exercises, workouts, routines, sett
         );
       })}
 
-      <h4>Add exercise</h4>
-      <label>
-        Find exercise{' '}
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-          }}
-        />
-      </label>
-      <ul style={{ listStyle: 'none', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '0.25rem' }}>
-        {matches.map((e) => (
-          <li key={e.id}>
-            <button
-              type="button"
-              aria-label={`Add ${e.name}`}
-              onClick={() => {
-                const next = addExercise(draft, e.id, workouts);
-                update(next);
-                setSearch('');
-                setFocus({ entry: next.entries.length - 1, set: 0 });
-              }}
-            >
-              {e.name}
-            </button>
-          </li>
-        ))}
-      </ul>
-      {q !== '' && matches.length === 0 && (
-        <p className="muted">
-          No match. Add it in <a href="#/train/library">Exercises</a> first.
-        </p>
-      )}
+      <Card title="Add exercise">
+        <label>
+          Find exercise{' '}
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+            }}
+          />
+        </label>
+        <ul style={{ listStyle: 'none', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '0.25rem' }}>
+          {matches.map((e) => (
+            <li key={e.id}>
+              <button
+                type="button"
+                aria-label={`Add ${e.name}`}
+                onClick={() => {
+                  const next = addExercise(draft, e.id, workouts);
+                  update(next);
+                  setSearch('');
+                  setFocus({ entry: next.entries.length - 1, set: 0 });
+                }}
+              >
+                {e.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+        {q !== '' && matches.length === 0 && (
+          <p className="muted">
+            No match. Add it in <a href="#/train/library">Exercises</a> first.
+          </p>
+        )}
+      </Card>
 
-      <p style={{ display: 'flex', gap: '0.5rem', marginTop: '1.5rem' }}>
-        <button type="button" onClick={() => void finish()}>
+      <p className="button-row">
+        <button type="button" className="primary" onClick={() => void finish()}>
           Finish workout
         </button>
         {confirmDiscard ? (
@@ -531,14 +533,16 @@ function firstOpen(draft: WorkoutDraft): Position | null {
 export function FinishedView({ summary: s, workoutId }: { summary: DraftSummary; workoutId: string }) {
   return (
     <section aria-label="Workout finished">
-      <h3>Workout saved</h3>
-      <p>
-        {s.durationMin} min · {s.exercises} exercise{s.exercises === 1 ? '' : 's'} · {s.doneSets} set
-        {s.doneSets === 1 ? '' : 's'} · {s.records} record{s.records === 1 ? '' : 's'} beaten
-      </p>
-      <p>
-        <a href={`#/train/history/${workoutId}`}>View workout</a> · <a href="#/train">Back to Train</a>
-      </p>
+      <Card size="lead" title="Workout saved" icon={<AreaIcon name="train" />}>
+        <p>
+          {s.durationMin} min · {s.exercises} exercise{s.exercises === 1 ? '' : 's'} · {s.doneSets} set
+          {s.doneSets === 1 ? '' : 's'} · {s.records} record{s.records === 1 ? '' : 's'} beaten
+        </p>
+        <RowList>
+          <Row title="View workout" href={`#/train/history/${workoutId}`} />
+          <Row title="Back to Train" href="#/train" />
+        </RowList>
+      </Card>
     </section>
   );
 }

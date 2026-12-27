@@ -24,6 +24,9 @@ export const FOOD_SOURCE_LABELS: Readonly<Record<FoodSource, string>> = {
 export const foodSummary = (f: Food): string =>
   [...(f.brand ? [f.brand] : []), `${fmtInt(f.nutrients.kcal)} kcal per 100 ${BASIS_UNIT[f.basis]}`, f.quality].join(' · ');
 
+/** The parent page of what is opened from the day. */
+export const DAY_VIEW = { href: '#/food', label: 'the day' };
+
 /** Stands for "no meal picked" in an address that goes on after the meal. */
 export const NO_MEAL = '-';
 

@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import type { PoeDb } from '../../storage/db.ts';
 import type { FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
+import { Card } from '../Card.tsx';
 import { ChangedDialog } from '../ChangedDialog.tsx';
 import { dayText } from '../dateText.ts';
+import { PageHeader } from '../PageHeader.tsx';
 import { FormEnd, FormErrors, TimeAndMeal } from './EntryFields.tsx';
-import { row } from './format.ts';
+import { DAY_VIEW, row } from './format.ts';
 import {
   buildQuickAdd,
   loggedQuickAddForm,
@@ -39,50 +41,56 @@ function QuickAddFields({ db, day, initial, logged, settings, onDone }: FormProp
   });
   return (
     <form aria-label={QUICK_ADD_NAME} onSubmit={save} noValidate>
-      <h3 style={{ marginBottom: '0.25rem' }}>{QUICK_ADD_NAME}</h3>
-      <p className="muted" style={{ marginTop: 0 }}>
-        {dayText(day.date)} · saved as assumed. A field left empty is saved as not known.
-      </p>
-      {QUICK_ADD_FIELDS.map(({ key, label, unit }) => (
-        <p key={key} style={row}>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-            <span style={{ minWidth: '7rem' }}>{label}</span>
+      <PageHeader title={QUICK_ADD_NAME} detail={dayText(day.date)} back={DAY_VIEW} />
+      <Card label="Nutrients">
+        {QUICK_ADD_FIELDS.map(({ key, label, unit }) => (
+          <p key={key} style={row}>
+            <label className="field">
+              <span>{label}</span>
+              <input
+                inputMode="decimal"
+                autoComplete="off"
+                size={6}
+                autoFocus={key === 'kcal' && logged === null}
+                value={form.values[key]}
+                onFocus={(e) => {
+                  e.target.select();
+                }}
+                onChange={(e) => {
+                  change({ ...form, values: { ...form.values, [key]: e.target.value } });
+                }}
+              />
+              {unit}
+            </label>
+            {/* Up here, because the keypad of a phone covers the end of the form. */}
+            {key === 'kcal' && (
+              <button type="submit" className="primary">
+                Save
+              </button>
+            )}
+          </p>
+        ))}
+        <FormErrors errors={errors} />
+        <p style={row}>
+          <label className="field text">
+            <span>Name (optional)</span>
             <input
-              inputMode="decimal"
               autoComplete="off"
-              size={6}
-              autoFocus={key === 'kcal' && logged === null}
-              value={form.values[key]}
-              onFocus={(e) => {
-                e.target.select();
-              }}
+              size={16}
+              maxLength={120}
+              placeholder={QUICK_ADD_NAME}
+              value={form.name}
               onChange={(e) => {
-                change({ ...form, values: { ...form.values, [key]: e.target.value } });
+                change({ ...form, name: e.target.value });
               }}
             />
-            {unit}
           </label>
-          {/* Up here, because the keypad of a phone covers the end of the form. */}
-          {key === 'kcal' && <button type="submit">Save</button>}
         </p>
-      ))}
-      <FormErrors errors={errors} />
-      <p style={row}>
-        <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span style={{ minWidth: '7rem' }}>Name (optional)</span>
-          <input
-            autoComplete="off"
-            size={16}
-            maxLength={120}
-            placeholder={QUICK_ADD_NAME}
-            value={form.name}
-            onChange={(e) => {
-              change({ ...form, name: e.target.value });
-            }}
-          />
-        </label>
-      </p>
-      <TimeAndMeal settings={settings} form={form} onChange={change} />
+        <p className="detail">Saved as assumed. A field left empty is saved as not known.</p>
+      </Card>
+      <Card label="Time and meal">
+        <TimeAndMeal settings={settings} form={form} onChange={change} />
+      </Card>
       <FormEnd errors={null} onDelete={logged && remove} />
       <ChangedDialog what={`${logged?.name ?? QUICK_ADD_NAME} on ${dayText(day.date)}`} question={question} />
     </form>

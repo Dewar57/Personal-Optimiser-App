@@ -271,7 +271,7 @@ export function GoalForm({ before, changes, today, energyDensity, weight, onSave
         </fieldset>
       </Card>
       <p>
-        <button type="submit" style={tapTarget}>
+        <button type="submit" className="primary" style={tapTarget}>
           Save goal
         </button>
       </p>

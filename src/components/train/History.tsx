@@ -6,11 +6,13 @@ import type { PoeDb } from '../../storage/db.ts';
 import { createWorkoutRepo } from '../../storage/repos/workoutRepo.ts';
 import type { Exercise, Workout } from '../../storage/schema/strength.ts';
 import { SET_TYPES, type Effort, type SetType } from '../../types/strength.ts';
+import { Card, Row, RowList } from '../Card.tsx';
 import { ChangedDialog } from '../ChangedDialog.tsx';
-import { buildEditedWorkout, toForm, type SetForm } from './historyForm.ts';
-import { loadText } from './labels.ts';
 import { DateField } from '../DateField.tsx';
 import { dayText, dayTimeText } from '../dateText.ts';
+import { PageHeader } from '../PageHeader.tsx';
+import { buildEditedWorkout, toForm, type SetForm } from './historyForm.ts';
+import { loadText } from './labels.ts';
 
 const TYPE_TEXT: Record<SetType, string> = { working: 'Working', warmup: 'Warm-up', drop: 'Drop' };
 
@@ -23,31 +25,38 @@ function effortText(e: Effort): string {
 export function History({ workouts, exercises }: { workouts: readonly Workout[]; exercises: readonly Exercise[] }) {
   const names = new Map(exercises.map((e) => [e.id, e.name]));
   const list = [...workouts].reverse();
-  return (
-    <div>
-      <h3>History</h3>
-      {list.length === 0 && <p className="muted">No workouts yet.</p>}
-      <ul style={{ listStyle: 'none', padding: 0 }}>
-        {list.map((w) => {
-          const sets = w.entries.reduce((n, e) => n + e.sets.filter((s) => s.type !== 'warmup').length, 0);
-          return (
-            <li key={w.id} style={{ borderBottom: '1px solid var(--line)', padding: '0.5rem 0' }}>
-              <a href={`#/train/history/${w.id}`}>
-                <strong>{dayTimeText(w.date, w.startTime)}</strong>
-              </a>{' '}
-              <span className="muted">
-                · {sets} set{sets === 1 ? '' : 's'}
-                {w.source === 'hevy-csv' && ' · imported from Hevy'}
-              </span>
-              <br />
-              <span className="muted">{w.entries.map((e) => names.get(e.exerciseId) ?? '?').join(', ')}</span>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
+  if (list.length === 0) {
+    return (
+      <Card label="History">
+        <p className="muted">No workouts yet.</p>
+      </Card>
+    );
+  }
+  return list.map((w) => {
+    const sets = w.entries.reduce((n, e) => n + e.sets.filter((s) => s.type !== 'warmup').length, 0);
+    const when = dayTimeText(w.date, w.startTime);
+    const what = `${String(sets)} set${sets === 1 ? '' : 's'}${w.source === 'hevy-csv' ? ' · imported from Hevy' : ''}`;
+    return (
+      <Card key={w.id} label={when}>
+        <RowList>
+          <Row
+            title={<strong>{when}</strong>}
+            detail={
+              <>
+                {what}
+                <br />
+                {w.entries.map((e) => names.get(e.exerciseId) ?? '?').join(', ')}
+              </>
+            }
+            href={`#/train/history/${w.id}`}
+          />
+        </RowList>
+      </Card>
+    );
+  });
 }
+
+const BACK = { href: '#/train/history', label: 'history' };
 
 interface DetailProps {
   db: PoeDb;
@@ -87,9 +96,10 @@ export function WorkoutDetail({ db, workout, exercises }: DetailProps) {
   const w = editing ?? workout;
   if (w === undefined) {
     return (
-      <p>
-        Workout not found. <a href="#/train/history">Back to history</a>
-      </p>
+      <>
+        <PageHeader title="Workout" back={BACK} />
+        <p>Workout not found.</p>
+      </>
     );
   }
   const byId = new Map(exercises.map((e) => [e.id, e]));
@@ -118,11 +128,11 @@ export function WorkoutDetail({ db, workout, exercises }: DetailProps) {
 
   return (
     <article aria-label={`Workout ${dayText(w.date)}`}>
-      <h3>
-        {dayTimeText(w.date, w.startTime)}
-        {w.endTime && `–${w.endTime}`}
-      </h3>
-      {w.source === 'hevy-csv' && <p className="muted">Imported from Hevy.</p>}
+      <PageHeader
+        title={`${dayTimeText(w.date, w.startTime)}${w.endTime ? `–${w.endTime}` : ''}`}
+        detail={w.source === 'hevy-csv' ? 'Imported from Hevy.' : undefined}
+        back={BACK}
+      />
       {message && <p role="status">{message}</p>}
       {editing && (
         <p>
@@ -135,17 +145,21 @@ export function WorkoutDetail({ db, workout, exercises }: DetailProps) {
         const loadType = ex?.loadType ?? 'external';
         const inGroup = (entry.supersetGroup ?? null) !== null;
         return (
-          <section key={`${entry.exerciseId}-${String(i)}`} aria-label={name} className={inGroup ? 'superset' : undefined}>
-            <h4 style={{ marginBottom: '0.25rem' }}>
-              <a href={`#/train/exercise/${entry.exerciseId}`}>{name}</a>
-              {inGroup && <span className="muted"> · superset</span>}
-            </h4>
+          <section
+            key={`${entry.exerciseId}-${String(i)}`}
+            aria-label={name}
+            className={inGroup ? 'card superset' : 'card'}
+          >
+            <h3 className="link-title">
+              <a href={`#/train/exercise/${entry.exerciseId}/history/${w.id}`}>{name}</a>
+              {inGroup && <span className="detail"> · superset</span>}
+            </h3>
             {entry.note && <p className="muted">{entry.note}</p>}
             {editing ? (
               (sets[i] ?? []).map((f, j) => {
                 const label = `set ${String(j + 1)}, ${name}`;
                 return (
-                  <p key={j} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', margin: '0.25rem 0' }}>
+                  <p key={j} className="set-form">
                     <select
                       aria-label={`Type, ${label}`}
                       value={f.type}
@@ -241,10 +255,10 @@ export function WorkoutDetail({ db, workout, exercises }: DetailProps) {
           ))}
         </ul>
       )}
-      <p style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '1rem' }}>
+      <p className="button-row">
         {editing ? (
           <>
-            <button type="button" onClick={() => void save(w)}>
+            <button type="button" className="primary" onClick={() => void save(w)}>
               Save changes
             </button>
             <button
@@ -272,9 +286,6 @@ export function WorkoutDetail({ db, workout, exercises }: DetailProps) {
         <button type="button" onClick={() => void remove(w)}>
           Delete workout
         </button>
-      </p>
-      <p>
-        <a href="#/train/history">Back to history</a>
       </p>
       <ChangedDialog what={`the workout of ${dayText(w.date)}`} question={question} />
     </article>

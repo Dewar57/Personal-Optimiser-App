@@ -1,6 +1,6 @@
 # Plan: design step 1 (the new shell)
 
-Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. Commits 1 to 6 are built.
+Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. Commits 1 to 7 are built.
 Base: `main` after PR #100. Spec D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `docs/roadmap/design.md`,
 `2026-12-22-m3g.md` (the screens that come right after), and the code on `main`.
 
@@ -179,7 +179,7 @@ green and no blue part in any value; no file in `src/components` and `src/app` h
 
 - **The bar is on** the main page of each tab, on the sections of Train, and on the workout in progress, because switching to Food between sets must stay
   one tap until step 4 brings the folded workout. **All other sub-pages** have `‹` instead, as drawn, which leaves room for Save above the keypad.
-- **Until commit 7** the sub-pages of Food and Train keep the bar and their own links back; a page has either the bar or a `‹`, never neither.
+- Since commit 7 every sub-page of Food, Train and Body has its `‹` and no bar, and the old links back are gone; a page has either the bar or a `‹`, never neither.
 - `‹` goes to the same parent page as today's links "Back to the day", "Back to the library" and so on. Those links then go (rule 1 of the design, one way for
   one thing).
 - **Settings** opens with the icon on Today and has `‹` back to Today.
@@ -313,7 +313,7 @@ transaction, reads the stored day, checks only the value that was edited against
 - All cards show the picked day as it was: the last workout, the hint and the trend look only at days up to it.
 - Kcal typed into the old day log are shown with "From the day log; no food is logged."
 - The sheet stands above the keypad: iOS lays the keypad over the page, so the sheet asks the browser how much of the page is still seen. No browser here has a keypad, so
-  Kuba looks on the iPhone (P9).
+  Kuba looks on the iPhone (P9, answer in §11).
 - **What stays as before:** sync still sends a whole day. Two devices that change the same day while both are offline make one conflict; the later one wins, and the other version is in the
   conflict list.
 
@@ -322,7 +322,7 @@ transaction, reads the stored day, checks only the value that was edited against
 **One card component** (commit 2, for the Settings list): a title, an optional area icon, one button on the right, content. A thin edge, rounded corners, spacing 4,
 8, 12, 16 or 24 px. Text 16 to 17 px, details 12 to 13 px, main number 28 px.
 
-**Commit 7 puts the rest into cards**, without changing what it shows:
+**Commit 7 puts the rest into cards**, without changing any number:
 
 | Tab | Cards |
 | --- | --- |
@@ -330,7 +330,29 @@ transaction, reads the stored day, checks only the value that was edited against
 | Food | Totals with the day status · one card per meal |
 | Train | Start or resume · Last workouts; on the sections one card per routine, workout, exercise |
 
+**Added by Kuba's answers of 27.12.2026** (decisions 55 to 57, reasons in `2026-12-27-ui-audit.md` §3 to §6):
+
+- **55:** the long explanations on Body are folded behind an `ⓘ`; numbers, ranges, the kind of range and confidence stay on the screen. *Volume* shows the present week first.
+- **56:** cards have three sizes: one lead card per tab (on Body the weight), normal cards, and rows for small things. So the order of the Body cards above changes.
+- **57:** the evidence level is a small mark with three steps (three filled = high, two = moderate, one = low, none = unknown). A tap shows the level in words and the reason; a
+  screen reader reads the level. Confidence stays a word. It also replaces the words on the cards of Today. Where a recommendation is given in words, its text still names the level (AGENTS rule 7).
+
 It also corrects the one date that is still written year first: "started 2026-12-26 10:00" on Train.
+
+**Decided while building (27.12.2026):**
+
+- **Order on Body:** Weight (lead card, with the range buttons and its chart) · Goal (row) · Estimated TDEE · Today's targets · Intake and TDEE · Weekly summary · Data quality.
+  The two charts stand on two cards now; the range buttons are on both and set one range for both.
+- **Lead cards:** Today: Food. Food: Totals, with the kcal as its number. Train: Start or the workout in progress. Body: Weight. The number is 42 px, 28 px on a normal card.
+- **Behind the `ⓘ`:** what the TDEE and the kcal target are based on, and how the weekly table counts. "Point estimate, no range", the kind of a range, confidence, the raise to the
+  kcal floor and the note on an assumed or unknown rest day stay on the card.
+- **The mark** is a button of 44 px with three rising steps. Several numbers with one line share it: one mark per level, with their names. Its reason is the basis of the number, with the
+  reason from the register where the basis says nothing about it. "Confidence" stays a word everywhere.
+- **Evidence stays in words** in tables (*Show as table*, *Weekly summary*), because they are the exact form of a chart, and in sentences that recommend something (goal page, *Volume*).
+- ***Volume*:** the present week first, the muscle column stays while the table scrolls, and the explanation stands below the table.
+- **An exercise opened from a workout** leads back to that workout, because the address says where it was opened (`#/train/exercise/<id>/workout`).
+- **The cards of the logger** are 8 px wider on each side than other cards, so that load and reps of a set stay on one line. They have no ⋮ menu; that is step 4.
+- Forms and lists of Food are in cards too. *Save* stays on the line of the first number, above the keypad.
 
 **Edit cards** (commit 9) is the last line of Today and Body. A page with one row per card: handle to drag, a switch, and after a tap on the row
 two arrows. Hidden cards stand in their own list. "Back to the standard order" resets.
@@ -355,7 +377,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 4 | Shared day, header date, week strip with pyramids on Today and Food (§5) | Opus | medium | 27.12.2026, PR #106; arrows instead of the swipe: PR #108 |
 | 5 | Sheet and Undo; every delete without a question (§6) | Opus | high | 27.12.2026, PR #110 |
 | 6 | Today: cards instead of the Log form, saving one value of a day (§7), spec §3 | Opus | high | 27.12.2026, PR #111 |
-| 7 | Body, Food and Train in cards, `‹` on their sub-pages (§5, §8) | Opus | medium | |
+| 7 | Body, Food and Train in cards, `‹` on their sub-pages; folded texts, three card sizes, evidence mark (§5, §8, decisions 55 to 57) | Opus | medium | 27.12.2026, PR #112 |
 | 8 | Appearance, sets and own colours, red theme with its hours, the half circle (§4) | Opus | medium | |
 | 9 | Edit cards on Today and Body (§8) | Opus | medium | |
 | 10 | **Closes step 1:** the new icon and what is fixed at adding to the Home Screen (§11), demo note, `design.md`, roadmap | Opus | medium | |
@@ -415,6 +437,7 @@ L2 and L3 of M3g come with M3g 11a and 5. L3 (mark a planned session) will need 
 | `e2e/sync.spec.ts` | `#/settings/sync`; the mark "· synced" becomes the sync line on Today | 2, 3, 6 |
 | `e2e/food.spec.ts`, `e2e/scan.spec.ts`, `e2e/workout.spec.ts` | Addresses stay. In each: no overflow, no button behind the bar | 3, 7 |
 | New `e2e/shell.spec.ts` | Offline: the four tabs, an old address, a day picked on Today and seen on Food; from 8 on one page in each background | 3, 4, 8 |
+| New `e2e/areas.spec.ts` | Each page of Food, Train and Body: `‹` and where it leads, bar, sizes with a wide font, nothing behind the bar; Food and back between sets; the evidence mark | 7 |
 | New `e2e/today.spec.ts` | A weight in 2 taps kept after a reload offline, Travel while typing, a past day, two tabs, the sheet above the keypad, sizes with a wide font | 6 |
 
 New unit tests: theme function and the script in `index.html` (1), sync line text (3), day in the address, header date and pyramids over month, year
@@ -449,6 +472,12 @@ and clock changes (4), Undo when the record exists again (5), one value of a day
 - **Undo and sync.** A delete and its Undo go to the other devices like any other change.
   **Answer to P7 (Kuba, 27.12.2026, after commit 5): yes, the deleted entry was back after *Undo*.**
   **Answer to P8 (Kuba, 27.12.2026): yes, both arrived on the notebook,** the delete and the entry that came back.
+- **Keypad over a sheet.** iOS lays the keypad over the page, and no browser here has one.
+  **Answer to P9 (Kuba, 27.12.2026, after commit 6): logging the weight and correcting it on the Body card work,** and with the keypad open the field and *Save* of
+  the sheet are above it, as Kuba's screenshots show. One of them also shows the title of Today faintly behind the clock while the keypad is open for the row *Weight*; the
+  field and `✓` are not affected.
+- **Old days** after the change from the Log form to the cards.
+  **Answer to P10 (Kuba, 27.12.2026): yes, an older day still has all its values.**
 - **Old results from memory** (§5) must never be saved. Forms save against the version they were opened with (`y-1`), and a test opens a form
   from memory while the record has changed.
 - **Two versions during the change.** An older device keeps its old screens. No stored record changes its form, so nothing can go wrong between

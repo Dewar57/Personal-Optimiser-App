@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { isSubPage } from '../../app/subPages.ts';
 import { useHashSubPath } from '../../app/useHashRoute.ts';
 import { useDraft, useExercises, useRoutines, useStrengthSettings, useWorkouts } from '../../hooks/useStore.ts';
 import { isRemembered } from '../../hooks/useLiveQuery.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { seedExercisesIfEmpty } from '../../storage/seed/exercises.ts';
 import { deviceTimeZone } from '../download.ts';
+import { PageHeader } from '../PageHeader.tsx';
 import { localDate } from '../parseNumber.ts';
 import { ExerciseDetail } from './ExerciseDetail.tsx';
 import { History, WorkoutDetail } from './History.tsx';
@@ -32,6 +34,13 @@ const SUB_LINKS = [
   ['library', 'Exercises'],
 ] as const;
 
+/** An exercise opened from a workout leads back to it; the rest of its address says which. */
+function exerciseBack([, , from, workoutId]: readonly string[]) {
+  if (from === 'workout') return { href: '#/train/workout', label: 'the workout' };
+  if (from === 'history' && workoutId !== undefined) return { href: `#/train/history/${workoutId}`, label: 'the workout' };
+  return { href: '#/train/library', label: 'exercises' };
+}
+
 const realNow = () => new Date();
 const randomId = () => crypto.randomUUID();
 
@@ -49,18 +58,14 @@ export function TrainScreen({ db = getDb(), now = realNow, timeZone = deviceTime
   const [finished, setFinished] = useState<{ summary: DraftSummary; workoutId: string } | null>(null);
 
   const view = path[0] ?? '';
+  const isSub = isSubPage('train', path.join('/'));
   const nav = (
-    <nav aria-label="Train sections">
-      <p style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', margin: '0 0 1rem' }}>
-        <a href="#/train" aria-current={view === '' ? 'page' : undefined}>
-          Start
+    <nav aria-label="Train sections" className="sections">
+      {[['', 'Start'] as const, ...SUB_LINKS].map(([page, label]) => (
+        <a key={page} href={page === '' ? '#/train' : `#/train/${page}`} aria-current={view === page ? 'page' : undefined}>
+          {label}
         </a>
-        {SUB_LINKS.map(([href, label]) => (
-          <a key={href} href={`#/train/${href}`} aria-current={view === href ? 'page' : undefined}>
-            {label}
-          </a>
-        ))}
-      </p>
+      ))}
     </nav>
   );
 
@@ -68,6 +73,7 @@ export function TrainScreen({ db = getDb(), now = realNow, timeZone = deviceTime
   if (all.some((r) => r.status === 'error')) {
     return (
       <section className="train">
+        {isSub ? <PageHeader title="Train" back={{ href: '#/train', label: 'Train' }} /> : nav}
         <p role="alert">Could not read the database.</p>
       </section>
     );
@@ -102,6 +108,7 @@ export function TrainScreen({ db = getDb(), now = realNow, timeZone = deviceTime
         exercise={exercises.value.find((e) => e.id === path[1])}
         workouts={workouts.value}
         today={localDate(now(), timeZone)}
+        back={exerciseBack(path)}
       />
     );
   } else if (view === 'volume') {
@@ -155,7 +162,7 @@ export function TrainScreen({ db = getDb(), now = realNow, timeZone = deviceTime
 
   return (
     <section className="train">
-      {nav}
+      {!isSub && nav}
       {body}
     </section>
   );

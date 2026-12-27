@@ -1,5 +1,5 @@
 import { CartesianGrid, ComposedChart, Line, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis } from 'recharts';
-import { kgTicks, weightSummary, type WeightRow } from './chartData.ts';
+import { kgTicks, weighedDays, weightSummary, type WeightRow } from './chartData.ts';
 import { ACTIVE_DOT, AXIS_LINE, AXIS_TICK, GRID_STROKE, tickDate, TOOLTIP_PROPS } from './chartTheme.ts';
 import { ChartLegend } from './ChartLegend.tsx';
 import { dayText } from '../dateText.ts';
@@ -10,17 +10,14 @@ const kg = (v: number | null) => (v === null ? '–' : v.toFixed(1));
 export function WeightChart({ rows }: { rows: WeightRow[] }) {
   const axis = kgTicks(rows);
   return (
-    <figure style={{ margin: '0 0 1.5rem' }}>
-      <figcaption>
-        <strong>Weight</strong> <span className="muted">(kg)</span>
-      </figcaption>
+    <figure aria-label={weightSummary(rows)}>
       <ChartLegend
         items={[
           { label: 'Trend', key: { kind: 'line', stroke: 'var(--body)' } },
           { label: 'Weigh-in', key: { kind: 'dot', fill: 'var(--field)' } },
         ]}
       />
-      <div style={{ width: '100%', height: 280 }}>
+      <div style={{ width: '100%', height: 240 }}>
         <ResponsiveContainer>
           <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
             <CartesianGrid stroke={GRID_STROKE} vertical={false} />
@@ -59,10 +56,10 @@ export function WeightChart({ rows }: { rows: WeightRow[] }) {
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <p className="muted">{weightSummary(rows)} Gaps are days without a weigh-in.</p>
+      <p className="detail">{weighedDays(rows)} Gaps are days without a weigh-in.</p>
       <details>
         <summary>Show as table</summary>
-        <div style={{ overflowX: 'auto' }}>
+        <div className="wide-table">
           <table>
             <thead>
               <tr>

@@ -31,10 +31,7 @@ function tdeeCell(r: IntakeRow): string {
 export function IntakeChart({ rows }: { rows: IntakeRow[] }) {
   const axis = kcalTicks(rows);
   return (
-    <figure style={{ margin: '0 0 1.5rem' }}>
-      <figcaption>
-        <strong>Intake and TDEE</strong> <span className="muted">(kcal per day)</span>
-      </figcaption>
+    <figure aria-label="Intake and TDEE, kcal per day">
       <ChartLegend
         items={[
           { label: 'Logged intake', key: { kind: 'bar', fill: 'var(--food)' } },
@@ -43,7 +40,7 @@ export function IntakeChart({ rows }: { rows: IntakeRow[] }) {
           { label: 'TDEE, moderate confidence', key: { kind: 'line', stroke: 'var(--ink)' } },
         ]}
       />
-      <div style={{ width: '100%', height: 280 }}>
+      <div style={{ width: '100%', height: 240 }}>
         <ResponsiveContainer>
           <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap={2}>
             <CartesianGrid stroke={GRID_STROKE} vertical={false} />
@@ -119,10 +116,10 @@ export function IntakeChart({ rows }: { rows: IntakeRow[] }) {
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <p className="muted">{intakeSummary(rows)} Empty days were not logged and could not be filled in.</p>
+      <p className="detail">{intakeSummary(rows)} Empty days were not logged and could not be filled in.</p>
       <details>
         <summary>Show as table</summary>
-        <div style={{ overflowX: 'auto' }}>
+        <div className="wide-table">
           <table>
             <thead>
               <tr>

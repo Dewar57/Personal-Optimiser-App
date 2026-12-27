@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useSharedDay } from '../../app/day.ts';
+import { isSubPage } from '../../app/subPages.ts';
 import { navigate, navigateReplacing, useHashSubPath } from '../../app/useHashRoute.ts';
 import { buildFoodDayView } from '../../adapters/food/day-view.ts';
 import { useDayLogs, useEnergyGoals, useEnergySettings, useFoodLog, useFoodSettings, useWorkoutDates } from '../../hooks/useStore.ts';
@@ -8,6 +9,7 @@ import { getDb, type PoeDb } from '../../storage/db.ts';
 import { createFoodDayRepo } from '../../storage/repos/foodDayRepo.ts';
 import { seedStarterFoods } from '../../storage/seed/foods.ts';
 import { deviceTimeZone } from '../download.ts';
+import { PageHeader } from '../PageHeader.tsx';
 import { localDate, localTime } from '../parseNumber.ts';
 import { AddFood } from './AddFood.tsx';
 import { CopyEntries } from './CopyEntries.tsx';
@@ -16,7 +18,7 @@ import { EditFoodEntry, NewFoodEntry } from './FoodAmount.tsx';
 import { EditFood, NewFood } from './FoodEditor.tsx';
 import { FoodLibrary } from './FoodLibrary.tsx';
 import { FoodTotals } from './FoodTotals.tsx';
-import { row } from './format.ts';
+import { DAY_VIEW } from './format.ts';
 import { MealList } from './MealList.tsx';
 import { NewQuickAdd } from './QuickAdd.tsx';
 import { RecipeEditor } from './RecipeEditor.tsx';
@@ -35,8 +37,8 @@ interface Props {
 
 /** Where `#/food/edit/<id>/amount[/<meal>]` and `#/food/edit/<id>/entry/<entryId>` go back to; null: the library. */
 function callerOfEditor(foodId: string, from: string | undefined, entryId: string | undefined, meal: string | null) {
-  if (from === 'amount') return { href: `#/food/amount/${foodId}${meal === null ? '' : `/${meal}`}`, label: 'Back to the amount' };
-  if (from === 'entry' && entryId !== undefined) return { href: `#/food/entry/${entryId}`, label: 'Back to the entry' };
+  if (from === 'amount') return { href: `#/food/amount/${foodId}${meal === null ? '' : `/${meal}`}`, label: 'the amount' };
+  if (from === 'entry' && entryId !== undefined) return { href: `#/food/entry/${entryId}`, label: 'the entry' };
   return null;
 }
 
@@ -67,7 +69,12 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
 
   const all = [logs, food, workoutDates, foodSettings, energySettings, goals];
   if (all.some((r) => r.status === 'error')) {
-    return <p role="alert">Could not read the database.</p>;
+    return (
+      <section className="food">
+        {isSubPage('food', path) && <PageHeader title="Food" back={DAY_VIEW} />}
+        <p role="alert">Could not read the database.</p>
+      </section>
+    );
   }
   if (
     logs.status !== 'ready' ||
@@ -119,7 +126,7 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
             db={db}
             today={today}
             newId={newId}
-            back={{ href: `#/food/add${mealPath}`, label: 'Back to Add food' }}
+            back={{ href: `#/food/add${mealPath}`, label: 'Add food' }}
             onFood={(foodId) => {
               navigateReplacing(`#/food/amount/${foodId}${mealPath}`);
             }}
@@ -184,7 +191,7 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
   const toLibrary = () => {
     navigateReplacing('#/food/library');
   };
-  const library = { href: '#/food/library', label: 'Back to the library' };
+  const library = { href: '#/food/library', label: 'the library' };
   if (view === 'recipe' && id !== undefined) {
     const draft = recipeDrafts.get(id) ?? null;
     const keepDraft = (next: RecipeDraft | null) => {
@@ -202,7 +209,7 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
             db={db}
             name={rest.join('/')}
             newId={newId}
-            back={{ href, label: 'Back to the recipe' }}
+            back={{ href, label: 'the recipe' }}
             onDone={(foodId) => {
               // No draft after a reload: a stored recipe then opens without the new food.
               const open = draft ?? (id === 'new' ? newRecipeDraft(newId()) : null);
@@ -245,7 +252,7 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
             db={db}
             name={rest.join('/')}
             newId={newId}
-            back={fromAdd ? { href: `#/food/add${mealPath}`, label: 'Back to Add food' } : library}
+            back={fromAdd ? { href: `#/food/add${mealPath}`, label: 'Add food' } : library}
             onDone={(foodId) => {
               if (fromAdd) navigateReplacing(`#/food/amount/${foodId}${mealPath}`);
               else toLibrary();
@@ -284,9 +291,10 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
 
   return (
     <section className="food">
-      <p style={row}>
+      <p className="day-actions">
         <button
           type="button"
+          className="primary"
           onClick={() => {
             navigate('#/food/add');
           }}
@@ -318,8 +326,9 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
           Library
         </button>
       </p>
-      <DayStatus view={day} onMark={(status) => createFoodDayRepo(db).setStatus(date, status)} />
-      <FoodTotals view={day} />
+      <FoodTotals view={day}>
+        <DayStatus view={day} onMark={(status) => createFoodDayRepo(db).setStatus(date, status)} />
+      </FoodTotals>
       <MealList meals={day.meals} />
     </section>
   );

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { E1RM_DEADLIFT_EXERCISE_IDS, E1RM_VALIDATED_EXERCISE_IDS, e1rmSeries } from '../../engines/strength/index.ts';
 import { DEFAULT_STRENGTH_SETTINGS } from '../../storage/schema/settings.ts';
@@ -65,24 +66,32 @@ describe('e1RM rows', () => {
   });
 });
 
+const best = () => screen.getByRole('region', { name: 'Best e1RM' });
+const mark = (level: string) => within(best()).queryByRole('button', { name: `Evidence ${level}` });
+
 describe('ExerciseDetail', () => {
-  it('shows the progress flag with its evidence, best e1RM with range, and a table twin', () => {
+  it('shows the progress flag with its evidence, best e1RM with range, and a table twin', async () => {
     render(<ExerciseDetail exercise={bench} workouts={workouts} today="2026-12-16" />);
     expect(screen.getByText('Progressing')).toBeTruthy();
-    expect(screen.getByText(/Evidence: low; stall-v1/)).toBeTruthy();
-    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/\d–[\d.]+ kg, range from equation and assumption choices\).*confidence moderate · evidence moderate.*e1rm-v7/);
+    const progress = within(screen.getByRole('region', { name: 'Progress' }));
+    expect(progress.getByRole('button', { name: 'Evidence low' })).toBeTruthy();
+    expect(progress.getByText(/stall-v1/)).toBeTruthy();
+    expect(best().textContent).toMatch(/\d–[\d.]+ kg, range from equation and assumption choices · confidence moderate · evidence.*e1rm-v7/);
+    expect(mark('moderate')).toBeTruthy();
     const table = screen.getByText('Show as table').closest('details');
     const cells = table ? within(table).getAllByRole('cell').map((c) => c.textContent) : [];
     expect(cells).toContain('≥ 102.0');
     expect(cells).toContain('moderate');
     expect(within(table as HTMLElement).getByRole('columnheader', { name: 'Evidence' })).toBeTruthy();
-    expect(screen.getByText(/Basis: .*Epley/)).toBeTruthy();
+    await userEvent.click(mark('moderate') as HTMLElement);
+    expect(screen.getByText(/Epley/)).toBeTruthy();
   });
 
   it('a lift the equations were not validated on shows low evidence, same values and confidence', () => {
     const own = workouts.map((x) => ({ ...x, entries: x.entries.map((e) => ({ ...e, exerciseId: e.exerciseId === bench.id ? ownBench.id : e.exerciseId })) }));
     render(<ExerciseDetail exercise={ownBench} workouts={own} today="2026-12-16" />);
-    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/confidence moderate · evidence low.*e1rm-v7/);
+    expect(best().textContent).toMatch(/confidence moderate · evidence.*e1rm-v7/);
+    expect(mark('low')).toBeTruthy();
     const table = screen.getByText('Show as table').closest('details');
     const cells = table ? within(table).getAllByRole('cell').map((c) => c.textContent) : [];
     expect(cells).toContain('≥ 102.0');
@@ -90,24 +99,26 @@ describe('ExerciseDetail', () => {
     expect(cells).toContain('low');
   });
 
-  it('leg press: evidence moderate at 5 reps to failure, low above with the reason (e1rm-v7)', () => {
+  it('leg press: evidence moderate at 5 reps to failure, low above with the reason (e1rm-v7)', async () => {
     const legPress: Exercise = { ...bench, id: 'seed-leg-press', name: 'Leg press' };
     const five = w('f', '2026-12-10', legPress.id, [[200, 5, 0]]);
     const ten = w('g', '2026-12-15', legPress.id, [[200, 8, 2]]);
     render(<ExerciseDetail exercise={legPress} workouts={[five]} today="2026-12-16" />);
-    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/confidence moderate · evidence moderate/);
+    expect(best().textContent).toMatch(/confidence moderate/);
+    await userEvent.click(mark('moderate') as HTMLElement);
     expect(screen.queryByText(/run low on the leg press/)).toBeNull();
     cleanup();
     render(<ExerciseDetail exercise={legPress} workouts={[five, ten]} today="2026-12-16" />);
-    expect(screen.getByText(/Best e1RM:/).textContent).toMatch(/confidence moderate · evidence low/);
-    expect(screen.getByText(/Basis: .*run low on the leg press/)).toBeTruthy();
+    expect(best().textContent).toMatch(/confidence moderate/);
+    await userEvent.click(mark('low') as HTMLElement);
+    expect(screen.getByText(/run low on the leg press/)).toBeTruthy();
   });
 
   it('assisted: no e1RM; records rank less assistance first', () => {
     render(<ExerciseDetail exercise={dip} workouts={workouts} today="2026-12-16" />);
     expect(screen.getByText(/No e1RM for bodyweight or assisted/)).toBeTruthy();
-    const best = screen.getByRole('table', { name: 'Best load at each rep count' });
-    expect(within(best).getByText('assist − 25 kg')).toBeTruthy();
+    const loads = screen.getByRole('table', { name: 'Best load at each rep count' });
+    expect(within(loads).getByText('assist − 25 kg')).toBeTruthy();
     expect(screen.queryByText('Show as table')).toBeNull();
   });
 });
@@ -119,9 +130,11 @@ describe('VolumeTable', () => {
     const row = (name: string) => screen.getByRole('rowheader', { name }).closest('tr');
     const chest = row('Chest');
     const cells = chest ? within(chest).getAllByRole('cell').map((c) => c.textContent) : [];
-    // 8 weeks, then the no-effort column. Week of 12-01: 2 sets; 12-08: unknown only; 12-15: bench 1 + dip 2.
-    expect(cells.slice(-4)).toEqual(['2', '·', '3', '1']);
+    // 8 weeks, the present one first, then the no-effort column. 12-15: bench 1 + dip 2; 12-08: unknown only; week of 12-01: 2 sets.
+    expect(cells.slice(0, 3)).toEqual(['3', '·', '2']);
+    expect(cells.at(-1)).toBe('1');
+    expect(screen.getAllByRole('columnheader').slice(1, 3).map((h) => h.textContent)).toEqual(['14.12.2026', '07.12.2026']);
     const triceps = row('Triceps');
-    expect(triceps && within(triceps).getAllByRole('cell').map((c) => c.textContent).slice(-4)).toEqual(['1', '·', '1.5', '0.5']);
+    expect(triceps && within(triceps).getAllByRole('cell').map((c) => c.textContent).slice(0, 3)).toEqual(['1.5', '·', '1']);
   });
 });

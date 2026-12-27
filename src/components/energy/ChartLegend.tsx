@@ -24,7 +24,7 @@ function KeySwatch({ k }: { k: LegendKey }) {
 /** HTML legend: keys mirror the marks, text wears text tokens (never the series colour). */
 export function ChartLegend({ items }: { items: readonly { label: string; key: LegendKey }[] }) {
   return (
-    <ul style={{ listStyle: 'none', padding: 0, margin: '0.25rem 0', display: 'flex', flexWrap: 'wrap', gap: '0.25rem 1rem', fontSize: '0.9rem' }} className="muted">
+    <ul className="legend detail">
       {items.map((i) => (
         <li key={i.label}>
           <KeySwatch k={i.key} />

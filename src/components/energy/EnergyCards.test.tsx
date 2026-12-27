@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildEnergyView } from '../../adapters/energy-view.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
@@ -28,11 +29,13 @@ const today = logs.at(-1)?.date ?? '';
 const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, [], today, NO_FOOD, []);
 
 describe('TdeeHeadline', () => {
-  it('shows the estimate with confidence, evidence and basis, and says there is no range', () => {
+  it('shows the estimate with confidence and evidence, says there is no range, and has the basis behind ⓘ', async () => {
     render(<TdeeHeadline tdee={view.current} records={view.series.length} />);
-    expect(screen.getByText(/confidence moderate · evidence low/)).toBeTruthy();
+    expect(screen.getByText(/^point estimate, no range · confidence moderate/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Evidence low' })).toBeTruthy();
+    expect(screen.queryByText(/56 records/)).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'About Estimated TDEE' }));
     expect(screen.getByText(/56 records/)).toBeTruthy();
-    expect(screen.getByText(/point estimate/)).toBeTruthy();
   });
 
   it('explains when there is not enough data', () => {
@@ -52,25 +55,25 @@ describe('TargetsCard', () => {
   it('lists every target with its evidence level and confidence', () => {
     render(<TargetsCard {...props} />);
     const levels = (name: string) => {
-      const cells = within(screen.getByRole('row', { name: new RegExp(name) })).getAllByRole('cell');
-      return [cells[1]?.textContent, cells[2]?.textContent];
+      const row = screen.getByRole('listitem', { name });
+      const mark = within(row).getByRole('button').getAttribute('aria-label');
+      return [mark?.replace(`: ${name}`, ''), /confidence (\w+)/.exec(row.textContent)?.[1]];
     };
     // Evidence from the register; confidence: weight-based from the latest
     // weigh-in (today, so moderate), calorie-based from the TDEE (moderate here).
-    expect(levels('Protein')).toEqual(['moderate', 'moderate']);
-    expect(levels('Fat')).toEqual(['low', 'moderate']);
-    expect(levels('Carbohydrate')).toEqual(['unknown', view.current?.confidence]);
-    expect(levels('Fibre')).toEqual(['moderate', view.current?.confidence]);
-    expect(levels('Water')).toEqual(['low', 'moderate']);
-    expect(screen.getByRole('columnheader', { name: 'Evidence' })).toBeTruthy();
-    expect(screen.getByRole('columnheader', { name: 'Confidence' })).toBeTruthy();
-    expect(screen.getByText(/goal offset of \u2212550 kcal/)).toBeTruthy();
+    expect(levels('Protein')).toEqual(['Evidence moderate', 'moderate']);
+    expect(levels('Fat')).toEqual(['Evidence low', 'moderate']);
+    expect(levels('Carbohydrate')).toEqual(['Evidence unknown', view.current?.confidence]);
+    expect(levels('Fibre')).toEqual(['Evidence moderate', view.current?.confidence]);
+    expect(levels('Water')).toEqual(['Evidence low', 'moderate']);
     expect(screen.queryByRole('note')).toBeNull();
   });
 
-  it('shows the kcal target with its own confidence, evidence and basis', () => {
+  it('shows the kcal target with its own confidence and evidence, and its basis behind ⓘ', async () => {
     render(<TargetsCard {...props} />);
-    expect(screen.getByText(/confidence moderate · evidence low/)).toBeTruthy();
+    expect(screen.getByText(/^point estimate, no range · confidence moderate/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Evidence low' })).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: "About Today's targets" }));
     expect(screen.getByText(/from the TDEE estimate \([\d,]+ kcal\) and a goal offset of \u2212550 kcal/)).toBeTruthy();
     expect(screen.getByText(/treat it as a point estimate/)).toBeTruthy();
   });
@@ -78,14 +81,14 @@ describe('TargetsCard', () => {
   it('says next to each shown range that it is a recommended band', () => {
     render(<TargetsCard {...props} />);
     const target = (name: string) =>
-      within(screen.getByRole('row', { name: new RegExp(name) })).getAllByRole('cell')[0]?.textContent;
-    expect(target('Protein')).toMatch(/^\d+–\d+ grecommended band, not an uncertainty$/);
-    expect(target('Water')).toMatch(/^[\d.]+–[\d.]+ Lrecommended band, not an uncertainty$/);
+      screen.getByRole('listitem', { name }).textContent.trim();
+    expect(target('Protein')).toMatch(/^Protein recommended band, not an uncertainty · confidence \w+ \d+–\d+ g$/);
+    expect(target('Water')).toMatch(/^Water recommended band, not an uncertainty · confidence \w+ [\d.]+–[\d.]+ L$/);
     // Fibre has no range, so no phrase.
-    expect(target('Fibre')).toMatch(/^\d+ g$/);
+    expect(target('Fibre')).toMatch(/^Fibre confidence \w+ \d+ g$/);
   });
 
-  it('words the calorie floor warning and a day type that is not known', () => {
+  it('words the calorie floor warning and a day type that is not known', async () => {
     const floorTarget = buildEnergyView(logs, { ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -1500 }, [], today, NO_FOOD, []).target;
     render(
       <TargetsCard
@@ -95,9 +98,9 @@ describe('TargetsCard', () => {
       />,
     );
     expect(screen.getByText(/Raised to the 1,500 kcal app floor \(convention\)/)).toBeTruthy();
-    expect(screen.getByText(/confidence moderate · evidence unknown/)).toBeTruthy();
-    expect(screen.getByText(/the floor is an app convention/)).toBeTruthy();
     expect(screen.getByText(/Not known yet if today is a training day: .*rest-day fat value is used/)).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Evidence unknown' }));
+    expect(screen.getByText(/the floor is an app convention/)).toBeTruthy();
   });
 
   it('says when the day counts as rest only by assumption', () => {
@@ -129,8 +132,9 @@ describe('WeeklyTable', () => {
     );
   });
 
-  it('says that unmarked past days count as assumed rest days', () => {
+  it('says that unmarked past days count as assumed rest days', async () => {
     render(<WeeklyTable weeks={view.weeks} />);
+    await userEvent.click(screen.getByRole('button', { name: 'About Weekly summary' }));
     expect(screen.getByText(/without a workout or a mark counts as a rest day \(assumed\)/)).toBeTruthy();
   });
 

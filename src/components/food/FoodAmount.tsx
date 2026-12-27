@@ -3,6 +3,7 @@ import { useFood } from '../../hooks/useStore.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import type { Food, FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
 import { dayText } from '../dateText.ts';
+import { PageHeader } from '../PageHeader.tsx';
 import { AmountPicker } from './AmountPicker.tsx';
 import {
   isFoodAmountEntry,
@@ -13,8 +14,7 @@ import {
   newAmountItem,
   type FoodAmountEntry,
 } from './amountModel.ts';
-import { fmtAmount } from './format.ts';
-
+import { DAY_VIEW, fmtAmount } from './format.ts';
 import { EditQuickAdd } from './QuickAdd.tsx';
 
 interface Shared {
@@ -26,9 +26,10 @@ interface Shared {
 
 function NotFound({ what }: { what: string }) {
   return (
-    <p>
-      {what} not found. <a href="#/food">Back to the day</a>
-    </p>
+    <>
+      <PageHeader title={what} back={DAY_VIEW} />
+      <p>{what} not found.</p>
+    </>
   );
 }
 

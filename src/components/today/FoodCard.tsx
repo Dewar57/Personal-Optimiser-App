@@ -5,8 +5,10 @@ import { AreaIcon, Card } from '../Card.tsx';
 import { fmtInt, fmtTarget } from '../energy/format.ts';
 import { loggedText } from '../food/format.ts';
 import { Icon } from '../icons.tsx';
+import { ratedTargets, toRated } from '../energy/ratedTargets.ts';
+import { targetNotes } from '../energy/targetNotes.ts';
+import { EvidenceText } from '../EvidenceMark.tsx';
 import { TargetBar } from './TargetBar.tsx';
-import { targetNotes } from './targetNotes.ts';
 
 function Macro({ name, total, target, entryCount }: { name: string; total: NutrientTotal; target: Estimate<number> | undefined; entryCount: number }) {
   return (
@@ -23,6 +25,8 @@ export function FoodCard({ view }: { view: FoodDayView }) {
   const { totals, targets, count, intakeKcal } = view;
   const { kcal, proteinG, carbsG, fatG } = totals.totals;
   const nutrition = targets?.nutrition ?? null;
+  const rated = targets && ratedTargets(targets.kcal, nutrition);
+  const shown = rated && [rated.energy, rated.proteinG, rated.carbsG, rated.fatG].filter((t) => t !== undefined);
   // Without entries, the kcal typed into the day log in December are what was eaten.
   const isFromDayLog = count === 'dayLog' && intakeKcal.value !== null;
   const eaten = isFromDayLog ? fmtInt(intakeKcal.value) : loggedText(kcal, '', totals.entryCount).trim();
@@ -33,6 +37,7 @@ export function FoodCard({ view }: { view: FoodDayView }) {
   ];
   return (
     <Card
+      size="lead"
       title="Food"
       icon={<AreaIcon name="food" />}
       action={
@@ -51,14 +56,13 @@ export function FoodCard({ view }: { view: FoodDayView }) {
           <Macro key={m.name} {...m} entryCount={totals.entryCount} />
         ))}
       </ul>
-      <p className="detail">
-        {targets === null
-          ? 'Targets appear once there is a TDEE estimate.'
-          : targetNotes([
-              { name: 'energy', target: targets.kcal },
-              ...macros.flatMap(({ name, target }) => (target ? [{ name: name.toLowerCase(), target }] : [])),
-            ])}
-      </p>
+      {shown === null ? (
+        <p className="detail">Targets appear once there is a TDEE estimate.</p>
+      ) : (
+        <p className="detail">
+          {targetNotes(shown, 'drawn')} · <EvidenceText of={shown.map(toRated)} />
+        </p>
+      )}
     </Card>
   );
 }
