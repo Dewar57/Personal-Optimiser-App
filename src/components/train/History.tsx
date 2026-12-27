@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { offerUndo } from '../../app/undo.ts';
 import { navigate } from '../../app/useHashRoute.ts';
 import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
 import type { PoeDb } from '../../storage/db.ts';
@@ -58,7 +59,6 @@ interface DetailProps {
 export function WorkoutDetail({ db, workout, exercises }: DetailProps) {
   /** The workout as it was when *Edit* was tapped; null when not editing. */
   const [editing, setEditing] = useState<Workout | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [date, setDate] = useState('');
   const [sets, setSets] = useState<SetForm[][]>([]);
   const [errors, setErrors] = useState<string[]>([]);
@@ -104,6 +104,16 @@ export function WorkoutDetail({ db, workout, exercises }: DetailProps) {
       return;
     }
     await put(result.workout, w);
+  }
+
+  async function remove(w: Workout) {
+    try {
+      offerUndo(`the workout of ${dayText(w.date)}`, await repo.delete(w.id));
+    } catch (error) {
+      setErrors([String(error)]);
+      return;
+    }
+    navigate('#/train/history');
   }
 
   return (
@@ -259,27 +269,9 @@ export function WorkoutDetail({ db, workout, exercises }: DetailProps) {
             Edit
           </button>
         )}
-        {confirmDelete ? (
-          <button
-            type="button"
-            onClick={() => {
-              void repo.delete(w.id).then(() => {
-                navigate('#/train/history');
-              });
-            }}
-          >
-            Confirm delete
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              setConfirmDelete(true);
-            }}
-          >
-            Delete workout
-          </button>
-        )}
+        <button type="button" onClick={() => void remove(w)}>
+          Delete workout
+        </button>
       </p>
       <p>
         <a href="#/train/history">Back to history</a>

@@ -1,6 +1,6 @@
 # Plan: design step 1 (the new shell)
 
-Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. Commits 1 to 4 are built.
+Status: **written 2026-12-26 with Kuba's answers** (§13); approved with PR #101. Commits 1 to 5 are built.
 Base: `main` after PR #100. Spec D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `docs/roadmap/design.md`,
 `2026-12-22-m3g.md` (the screens that come right after), and the code on `main`.
 
@@ -249,13 +249,25 @@ line. The delete happens at once; Undo writes the record back, and sync sees a n
 | Food, recipe | The food as it was | One that is in use is only archived by a delete; then Undo takes it out of the archive |
 | Exercise, routine, workout | The record | An exercise in use cannot be deleted, as now |
 | Goal change | The change | Its days get their goal back |
-| Weight, waist, units | The value into the day | Only that value; the rest of the day may have changed since |
+| Weight, waist, units | The value into the day | Only that value; the rest of the day may have changed since. Comes with commit 6 |
+| The whole day, *Delete day* (until commit 6) | The day as it was | Only if nothing was logged for that day meanwhile (Kuba, 27.12.2026) |
 
 - **Undo never overwrites.** If the record exists again by then (a sync, another tab), nothing is written, and the line says so.
 - **Questions that stay,** because there is no way back: *Replace all data with this backup*, *Discard workout*, and "Changed while you were editing". Also
   *Confirm copy* on a meal that has entries, which goes with design step 2.
 - Every "Confirm delete" and `window.confirm` goes.
 - A record goes back through its repository, so it is checked like any other save. Food needs its own call there, because a normal save would refuse or change `updatedAt`.
+
+**Decided while building (27.12.2026):**
+
+- The record comes back as it was stored, not as it stood on the screen: typed text that was never saved is not in it.
+- After Undo the line says "Back again: Banana", or "It exists again, so nothing was changed: Banana". An archived food says "Archived, still in use: Banana".
+- An exercise does not come back when its name was given to another one meanwhile; the line says why.
+- A second tap on *Delete* changes nothing, and the line of the first one stays.
+- The line has the same height for every text: a long name goes over two lines and is then cut. While it is shown, the page is longer by its height, so its last
+  row can always be scrolled above it.
+- The sheet also closes when another day is picked, because the day is in the address. A question ("Changed while you were editing") has no × and stays on a tap
+  beside it; Escape means *Back to the form*, as before.
 
 ## 7. Today (commit 6)
 
@@ -326,7 +338,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 2 | Settings and Data become one list with pages; card, row and page header with `‹`; goal on its own page; `#/data` leads there (§3) | Opus | medium | 26.12.2026, PR #103 |
 | 3 | Tab bar, header with the sync line, icons, new addresses, safe areas, tabs from memory (§5). Today still holds the Log form | Opus | medium | 26.12.2026, PR #104 |
 | 4 | Shared day, header date, week strip with pyramids on Today and Food (§5) | Opus | medium | 27.12.2026, PR #106; arrows instead of the swipe: PR #108 |
-| 5 | Sheet and Undo; every delete without a question (§6) | Opus | high | |
+| 5 | Sheet and Undo; every delete without a question (§6) | Opus | high | 27.12.2026, PR #110 |
 | 6 | Today: cards instead of the Log form, saving one value of a day (§7), spec §3 | Opus | high | |
 | 7 | Body, Food and Train in cards, `‹` on their sub-pages (§5, §8) | Opus | medium | |
 | 8 | Appearance, sets and own colours, red theme with its hours, the half circle (§4) | Opus | medium | |
@@ -417,6 +429,7 @@ and clock changes (4), Undo when the record exists again (5), one value of a day
   **Answer to P5: ok.**
 - **Swiping the strip** can start the phone's own "back" at the edge of the screen. The strip starts 16 px from the edge; if P6 fails, two arrows replace the swipe.
   **Answer to P6 (Kuba, 27.12.2026): the swipe goes back a page; the date and *Today* are ok.** So the swipe is gone, and the arrows stand on every device.
+  **Answer on the arrows (Kuba, 27.12.2026, after PR #108): they work.** They turn the week, are easy to hit, and the page does not go back.
 - **Old results from memory** (§5) must never be saved. Forms save against the version they were opened with (`y-1`), and a test opens a form
   from memory while the record has changed.
 - **Two versions during the change.** An older device keeps its old screens. No stored record changes its form, so nothing can go wrong between

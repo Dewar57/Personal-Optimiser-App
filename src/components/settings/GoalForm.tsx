@@ -10,10 +10,12 @@ import {
 } from '../../engines/energy/goal.ts';
 import { goalOn, nextChangeDate, type Goal } from '../../engines/energy/goalHistory.ts';
 import { PROTEIN_CUT_NOTE } from '../../engines/nutrition/targets-v7.ts';
+import { offerUndo } from '../../app/undo.ts';
 import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
 import { useLiveForm } from '../../hooks/useLiveForm.ts';
 import type { EditBase } from '../../storage/changedMeanwhile.ts';
 import type { EnergyGoal } from '../../storage/schema/energyGoal.ts';
+import type { Deleted } from '../../storage/undo.ts';
 import { Card } from '../Card.tsx';
 import { ChangedDialog } from '../ChangedDialog.tsx';
 import { DateField } from '../DateField.tsx';
@@ -93,13 +95,13 @@ interface Props {
   /** Goals too fast for it are not listed; null (no weigh-in yet) lists all. */
   weight: TrendWeight | null;
   onSave: (goal: EnergyGoal, edit: EditBase<EnergyGoal>) => Promise<void>;
-  onDelete: (date: string) => Promise<void>;
+  onDelete: (date: string) => Promise<Deleted<EnergyGoal> | null>;
 }
 
 /** Goal offset and protein range with a start date (M3g plan §4.5). */
 export function GoalForm({ before, changes, today, energyDensity, weight, onSave, onDelete }: Props) {
   const history = useMemo<GoalHistory>(() => ({ before, changes, today }), [before, changes, today]);
-  const { form, clean, opened, change, reset, saved } = useLiveForm<GoalHistory, Form>(history, emptyGoalForm);
+  const { form, opened, change, reset, rebase, saved } = useLiveForm<GoalHistory, Form>(history, emptyGoalForm);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const shown = shownGoal(form, history);
@@ -156,16 +158,26 @@ export function GoalForm({ before, changes, today, energyDensity, weight, onSave
   }
 
   async function remove(date: string) {
-    if (!window.confirm(`Delete the goal from ${dayText(date)}? Its days get the goal that was valid before it.`)) return;
+    let deleted: Deleted<EnergyGoal> | null;
     try {
-      await onDelete(date);
+      deleted = await onDelete(date);
     } catch (err) {
       setMessage(`Not deleted: ${String(err)}`);
       return;
     }
-    // Deleted here, so saving must not say that another device did it. Typed text stays.
-    saved(withChange(opened, date, null), clean);
-    setMessage(`Goal from ${dayText(date)} deleted.`);
+    // Deleted here, and maybe brought back here, so saving must not say that another device did it.
+    rebase((h) => withChange(h, date, null));
+    setMessage(null);
+    if (deleted === null) return;
+    const { record, undo } = deleted;
+    offerUndo(`the goal from ${dayText(date)}`, {
+      ...deleted,
+      undo: async () => {
+        const result = await undo();
+        if (result === 'restored') rebase((h) => withChange(h, date, record));
+        return result;
+      },
+    });
   }
 
   const error = (field: string) =>

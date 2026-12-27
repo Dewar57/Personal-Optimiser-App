@@ -3,6 +3,7 @@ const PATHS = {
   back: ['M15 5l-7 7 7 7'],
   chevron: ['M9 5l7 7-7 7'],
   down: ['M5 9l7 7 7-7'],
+  close: ['M6 6l12 12', 'M18 6L6 18'],
   /** Today: a house. */
   today: ['M3.5 11.5L12 4l8.5 7.5', 'M6 9.5V20h4v-5.5h4V20h4V9.5'],
   /** Food: fork and knife. */

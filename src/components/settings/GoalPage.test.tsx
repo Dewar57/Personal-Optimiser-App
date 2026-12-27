@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { EnergyGoal } from '../../storage/schema/energyGoal.ts';
 import { createSettingsRepo } from '../../storage/repos/settingsRepo.ts';
 import { DEFAULT_ENERGY_SETTINGS } from '../../storage/schema/settings.ts';
+import { UndoLine } from '../../app/UndoLine.tsx';
 import { freshDb } from '../../test/db.ts';
 import { GoalPage } from './GoalPage.tsx';
 import { SettingsScreen } from './SettingsScreen.tsx';
@@ -217,27 +218,35 @@ describe('Dated goals', () => {
     expect(await db.energyGoals.count()).toBe(0);
   });
 
-  it('deletes a change once confirmed; the last one leaves the goal in the settings', async () => {
+  it('deletes a change at once; the last one leaves the goal in the settings', async () => {
     const { db, user } = await setup(cut, [change('2026-12-20', 0)]);
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true);
-    const button = screen.getByRole('button', { name: 'Delete the goal from 20.12.2026' });
-    await user.click(button);
-    expect(await db.energyGoals.count()).toBe(1);
-    await user.click(button);
-    await screen.findByText('Goal from 20.12.2026 deleted.');
-    expect(confirm).toHaveBeenCalledTimes(2);
-    expect(await db.energyGoals.count()).toBe(0);
+    await user.click(screen.getByRole('button', { name: 'Delete the goal from 20.12.2026' }));
     await waitFor(() => {
       expect(target().value).toBe('-550');
     });
+    expect(await db.energyGoals.count()).toBe(0);
   });
 
   it('keeps typed text over a delete here, and then saves without blaming another device', async () => {
     const { db, user } = await setup(cut, [change(TODAY, 0)]);
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     await user.selectOptions(target(), '275');
     await user.click(screen.getByRole('button', { name: 'Delete the goal from 26.12.2026' }));
-    await screen.findByText(/deleted\.$/);
+    await screen.findByText(/^No change yet/);
+    expect(target().value).toBe('275');
+    await saveGoal(user);
+    await screen.findByText(/^Goal saved/);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(await db.energyGoals.toArray()).toEqual([change(TODAY, 275)]);
+  });
+
+  it('keeps typed text over a delete and its Undo, and then saves without blaming another device', async () => {
+    const { db, user } = await setup(cut, [change(TODAY, 0)]);
+    render(<UndoLine />);
+    await user.selectOptions(target(), '275');
+    await user.click(screen.getByRole('button', { name: 'Delete the goal from 26.12.2026' }));
+    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+    await screen.findByText('Back again: the goal from 26.12.2026');
+    await screen.findByRole('button', { name: 'Delete the goal from 26.12.2026' });
     expect(target().value).toBe('275');
     await saveGoal(user);
     await screen.findByText(/^Goal saved/);

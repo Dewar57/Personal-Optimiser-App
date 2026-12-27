@@ -333,6 +333,23 @@ const SCENARIOS: Scenario[] = [
     },
   },
   {
+    name: 'a delete taken back on one device, a new day on the other',
+    shared: async ({ a }) => {
+      await createDayLogRepo(a.db).put(day('2026-12-18', weighed(80)));
+    },
+    edits: async ({ a, b }) => {
+      at(a, 1 * MINUTE);
+      const deleted = await createDayLogRepo(a.db).delete('2026-12-18');
+      expect(await deleted?.undo()).toBe('restored');
+      at(b, 2 * MINUTE);
+      await createDayLogRepo(b.db).put(day('2026-12-19', weighed(81)));
+    },
+    check: async ({ a }, conflicts) => {
+      expect(conflicts).toEqual([]);
+      expect(await a.db.dayLogs.toArray()).toEqual([day('2026-12-18', weighed(80)), day('2026-12-19', weighed(81))]);
+    },
+  },
+  {
     name: 'a device with its clock 10 minutes behind',
     skewBMs: -10 * MINUTE,
     shared: async ({ a }) => {
@@ -897,6 +914,44 @@ describe('recipes recomputed after a pull (Q57)', () => {
     await expectConverged(w);
     await expectPorridge(w, porridgeKcal(379, 60));
     expect(await allConflicts(w)).toEqual([]);
+  });
+});
+
+describe('Undo after the delete was synced', () => {
+  async function deletedOnBoth() {
+    const w = world();
+    const { a, b, pb } = w;
+    const login = { serverUrl: pb.baseUrl, email: EMAIL, password: PASSWORD };
+    await createDayLogRepo(a.db).put(day('2026-12-18', weighed(80)));
+    await signIn(a.db, a.deps, login);
+    await signIn(b.db, b.deps, login);
+    await settle(w);
+    at(a, 1 * MINUTE);
+    const deleted = await createDayLogRepo(a.db).delete('2026-12-18');
+    if (deleted === null) throw new Error('Nothing was deleted');
+    await settle(w);
+    expect(await b.db.dayLogs.count()).toBe(0);
+    return { w, deleted };
+  }
+
+  it('brings the record back on every device, without a conflict', async () => {
+    const { w, deleted } = await deletedOnBoth();
+    expect(await deleted.undo()).toBe('restored');
+    await settle(w);
+    await expectConverged(w);
+    expect(await w.b.db.dayLogs.toArray()).toEqual([day('2026-12-18', weighed(80))]);
+    expect(await allConflicts(w)).toEqual([]);
+  });
+
+  it('leaves alone what another device logged for that day meanwhile', async () => {
+    const { w, deleted } = await deletedOnBoth();
+    at(w.b, 2 * MINUTE);
+    await createDayLogRepo(w.b.db).put(day('2026-12-18', weighed(79)));
+    await settle(w);
+    expect(await deleted.undo()).toBe('exists');
+    await settle(w);
+    await expectConverged(w);
+    expect(await w.a.db.dayLogs.toArray()).toEqual([day('2026-12-18', weighed(79))]);
   });
 });
 

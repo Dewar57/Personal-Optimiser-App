@@ -232,7 +232,6 @@ describe('recipe editor', () => {
     await user.click(button('Remove Food no longer in the library'));
     expect(nutrition()).toContain('84 kcal');
     await user.click(button('Delete'));
-    await user.click(button('Confirm delete'));
     await library();
     await waitFor(async () => {
       expect(await db.foods.get(porridge.id)).toBeUndefined();

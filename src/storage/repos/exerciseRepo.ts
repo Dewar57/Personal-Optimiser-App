@@ -1,6 +1,7 @@
 import { checkEdit, type EditBase } from '../changedMeanwhile.ts';
 import type { PoeDb } from '../db.ts';
 import { DRAFT_ID, ExerciseSchema, type Exercise } from '../schema/strength.ts';
+import { deleteWithUndo, type Deleted } from '../undo.ts';
 import { parseOrThrow, ValidationError } from '../validation.ts';
 
 export interface ExerciseRepo {
@@ -10,14 +11,18 @@ export interface ExerciseRepo {
   /** Validates, checks the name is unique (case-insensitive), inserts or replaces. With `edit`, fails when the record is no longer the one edited (`ChangedMeanwhileError`). */
   put(exercise: Exercise, edit?: EditBase<Exercise>): Promise<void>;
   setArchived(id: string, archived: boolean): Promise<void>;
-  /** Deletes an exercise no workout, routine or workout in progress uses; a used one can only be archived. */
-  delete(id: string): Promise<void>;
+  /**
+   * Deletes an exercise no workout, routine or workout in progress uses; a
+   * used one can only be archived. Null when there is none. Undo fails when
+   * another exercise has its name by then.
+   */
+  delete(id: string): Promise<Deleted<Exercise> | null>;
 }
 
 export const exerciseNameKey = (name: string): string => name.trim().toLocaleLowerCase('en');
 
 export function createExerciseRepo(db: PoeDb): ExerciseRepo {
-  return {
+  const repo: ExerciseRepo = {
     get: (id) => db.exercises.get(id),
     all: async () =>
       (await db.exercises.toArray()).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })),
@@ -37,8 +42,8 @@ export function createExerciseRepo(db: PoeDb): ExerciseRepo {
       const updated = await db.exercises.update(id, { archived });
       if (updated === 0) throw new ValidationError('Exercise', [{ path: 'id', message: `no exercise ${id}` }]);
     },
-    delete: async (id) => {
-      await db.transaction('rw', [db.exercises, db.workouts, db.routines, db.drafts], async () => {
+    delete: (id) =>
+      db.transaction('rw', [db.exercises, db.workouts, db.routines, db.drafts], async () => {
         const uses = (list: readonly { exerciseId: string }[]) => list.some((e) => e.exerciseId === id);
         const workouts = await db.workouts.filter((w) => uses(w.entries)).count();
         const routines = await db.routines.filter((r) => uses(r.items)).count();
@@ -55,10 +60,10 @@ export function createExerciseRepo(db: PoeDb): ExerciseRepo {
             { path: 'id', message: `used by ${listOf(users)}; archive it instead` },
           ]);
         }
-        await db.exercises.delete(id);
-      });
-    },
+        return deleteWithUndo<Exercise>(db, 'exercises', id, { putBack: (record) => repo.put(record), uses: [db.syncConflicts] });
+      }),
   };
+  return repo;
 }
 
 /** "a", "a and b", "a, b and c". */

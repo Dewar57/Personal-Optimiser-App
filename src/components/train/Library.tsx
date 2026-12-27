@@ -1,4 +1,5 @@
 import { useState, type SyntheticEvent } from 'react';
+import { offerUndo } from '../../app/undo.ts';
 import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
 import { useExercises } from '../../hooks/useStore.ts';
 import type { EditBase } from '../../storage/changedMeanwhile.ts';
@@ -169,7 +170,6 @@ export function Library({ db, newId = () => crypto.randomUUID() }: LibraryProps)
   const [query, setQuery] = useState('');
   const [showArchived, setShowArchived] = useState(false);
   const [editing, setEditing] = useState<{ exercise: Exercise; isNew: boolean } | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const repo = createExerciseRepo(db);
 
@@ -200,12 +200,11 @@ export function Library({ db, newId = () => crypto.randomUUID() }: LibraryProps)
 
   async function remove(e: Exercise) {
     try {
-      await repo.delete(e.id);
-      setMessage(`Deleted ${e.name}.`);
+      offerUndo(e.name, await repo.delete(e.id));
+      setMessage(null);
     } catch (err) {
       setMessage(`${e.name}: ${errorText(err)}`);
     }
-    setConfirmDelete(null);
   }
 
   return (
@@ -272,21 +271,9 @@ export function Library({ db, newId = () => crypto.randomUUID() }: LibraryProps)
               >
                 {e.archived ? 'Unarchive' : 'Archive'}
               </button>
-              {confirmDelete === e.id ? (
-                <button type="button" aria-label={`Confirm delete ${e.name}`} onClick={() => void remove(e)}>
-                  Confirm delete
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  aria-label={`Delete ${e.name}`}
-                  onClick={() => {
-                    setConfirmDelete(e.id);
-                  }}
-                >
-                  Delete
-                </button>
-              )}
+              <button type="button" aria-label={`Delete ${e.name}`} onClick={() => void remove(e)}>
+                Delete
+              </button>
             </span>
           </li>
         ))}

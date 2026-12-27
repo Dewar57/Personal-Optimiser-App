@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { FoodSettings } from '../../storage/schema/food.ts';
 import { mealForTime } from './amountModel.ts';
 import { row } from './format.ts';
@@ -94,23 +93,16 @@ interface FormEndProps {
 
 const DAY_VIEW = { href: '#/food', label: 'Back to the day' };
 
-/** Errors, Save, Delete (asks once more) and the way back. */
+/** Errors, Save, Delete and the way back. */
 export function FormEnd({ errors, onDelete, back = DAY_VIEW }: FormEndProps) {
-  const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <>
       {errors !== null && <FormErrors errors={errors} />}
       <p style={{ ...row, marginTop: '1rem' }}>
         {errors !== null && <button type="submit">Save</button>}
         {onDelete && (
-          <button
-            type="button"
-            onClick={() => {
-              if (confirmDelete) onDelete();
-              else setConfirmDelete(true);
-            }}
-          >
-            {confirmDelete ? 'Confirm delete' : 'Delete'}
+          <button type="button" onClick={onDelete}>
+            Delete
           </button>
         )}
         <a href={back.href}>{back.label}</a>

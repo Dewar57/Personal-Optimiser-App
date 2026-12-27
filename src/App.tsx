@@ -3,6 +3,7 @@ import { useDayInAddress } from './app/day.ts';
 import { EnergyScreen, FoodScreen, GoalPage, SettingsScreen, TrainScreen } from './app/screens.ts';
 import { TabBar } from './app/TabBar.tsx';
 import { TabHeader } from './app/TabHeader.tsx';
+import { UndoLine } from './app/UndoLine.tsx';
 import { useHashRoute, useHashSubPath, useReplaceOldAddress, useScrollToTop } from './app/useHashRoute.ts';
 import { LogScreen } from './components/log/LogScreen.tsx';
 import { WeekStrip } from './components/WeekStrip.tsx';
@@ -33,6 +34,7 @@ export function App() {
           {route === 'settings' && <SettingsScreen path={subPath} />}
         </Suspense>
       </main>
+      <UndoLine />
       {tab !== null && <TabBar current={tab} />}
     </>
   );

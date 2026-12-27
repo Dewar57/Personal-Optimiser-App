@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { freshDb } from '../../test/db.ts';
@@ -108,18 +108,14 @@ describe('LogScreen', () => {
     });
   });
 
-  it('deletes a day only after confirmation', async () => {
+  it('deletes a day at once', async () => {
     const { user, repo } = await setup();
     await user.type(screen.getByLabelText(/Weight/), '80{Enter}');
     await screen.findByRole('button', { name: 'Delete day' });
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
-    await user.click(screen.getByRole('button', { name: 'Delete day' }));
-    expect(await repo.count()).toBe(1);
     await user.click(screen.getByRole('button', { name: 'Delete day' }));
     await waitFor(async () => {
       expect(await repo.count()).toBe(0);
     });
-    expect(confirm).toHaveBeenCalledTimes(2);
   });
 });
 
