@@ -322,13 +322,20 @@ transaction, reads the stored day, checks only the value that was edited against
 **One card component** (commit 2, for the Settings list): a title, an optional area icon, one button on the right, content. A thin edge, rounded corners, spacing 4,
 8, 12, 16 or 24 px. Text 16 to 17 px, details 12 to 13 px, main number 28 px.
 
-**Commit 7 puts the rest into cards**, without changing what it shows:
+**Commit 7 puts the rest into cards**, without changing any number:
 
 | Tab | Cards |
 | --- | --- |
 | Body | Goal · Estimated TDEE · Today's targets · Trends (range buttons and both charts) · Weekly summary · Data quality |
 | Food | Totals with the day status · one card per meal |
 | Train | Start or resume · Last workouts; on the sections one card per routine, workout, exercise |
+
+**Added by Kuba's answers of 27.12.2026** (decisions 55 to 57, reasons in `2026-12-27-ui-audit.md` §3 to §6):
+
+- **55:** the long explanations on Body are folded behind an `ⓘ`; numbers, ranges, the kind of range and confidence stay on the screen. *Volume* shows the present week first.
+- **56:** cards have three sizes: one lead card per tab (on Body the weight), normal cards, and rows for small things. So the order of the Body cards above changes.
+- **57:** the evidence level is a small mark with three steps (three filled = high, two = moderate, one = low, none = unknown). A tap shows the level in words and the reason; a
+  screen reader reads the level. Confidence stays a word. It also replaces the words on the cards of Today. Where a recommendation is given in words, its text still names the level (AGENTS rule 7).
 
 It also corrects the one date that is still written year first: "started 2026-12-26 10:00" on Train.
 
@@ -355,7 +362,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 4 | Shared day, header date, week strip with pyramids on Today and Food (§5) | Opus | medium | 27.12.2026, PR #106; arrows instead of the swipe: PR #108 |
 | 5 | Sheet and Undo; every delete without a question (§6) | Opus | high | 27.12.2026, PR #110 |
 | 6 | Today: cards instead of the Log form, saving one value of a day (§7), spec §3 | Opus | high | 27.12.2026, PR #111 |
-| 7 | Body, Food and Train in cards, `‹` on their sub-pages (§5, §8) | Opus | medium | |
+| 7 | Body, Food and Train in cards, `‹` on their sub-pages; folded texts, three card sizes, evidence mark (§5, §8, decisions 55 to 57) | Opus | medium | |
 | 8 | Appearance, sets and own colours, red theme with its hours, the half circle (§4) | Opus | medium | |
 | 9 | Edit cards on Today and Body (§8) | Opus | medium | |
 | 10 | **Closes step 1:** the new icon and what is fixed at adding to the Home Screen (§11), demo note, `design.md`, roadmap | Opus | medium | |

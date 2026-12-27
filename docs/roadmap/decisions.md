@@ -189,11 +189,12 @@ Grouped by when they are needed. The M3d questions were answered on
     leg press, where the average falls outside the app's range. *Decided the same day:* `moderate` for the leg press only up to 5 reps to failure, `low`
     above, with a sentence that the equations run low there; the bench press stays as it is (`e1rm-v7`).
     *Built 2026-12-26.*
-54. to 64. Questions from the UI audit (2026-12-27, `plans/2026-12-27-ui-audit.md`; reasons in the sections given). **55 to 64 are open**, proposed answer in brackets:
+54. to 64. Questions from the UI audit (2026-12-27, `plans/2026-12-27-ui-audit.md`; reasons in the sections given). **58 to 64 are open**, proposed answer in brackets:
     - 54: fields and buttons on Today at 44 px with 16 px text now, before commit 5 (§3)? *Decided 2026-12-27:* no, with design commit 6, as planned.
-    - 55: commit 7 also folds the long texts on Body and shows the present week first on *Volume* (yes; §3).
-    - 56: three card sizes, one lead card per tab (yes; §4, §6).
-    - 57: evidence as a small mark of three steps, the reason on tap (yes; §5).
+    - 55: commit 7 also folds the long texts on Body and shows the present week first on *Volume* (§3)? *Decided 2026-12-27:* yes, both.
+    - 56: three card sizes, one lead card per tab (§4, §6)? *Decided 2026-12-27:* yes; on Body the weight leads.
+    - 57: evidence as a small mark of three steps, the reason on tap (§5)? *Decided 2026-12-27:* yes. Three steps filled = high, two = moderate, one = low, none = unknown; a tap shows
+      the level in words and the reason. Confidence stays a word.
     - 58: the week strip shows kcal on Food and hours on Sleep; Today keeps the pyramid (yes; §5).
     - 59: "Log something else" as the last line on Today, with the first new kind (yes; §4).
     - 60: Sleep becomes *Recover* when sauna, cold water or the lamp is built (yes; §4).

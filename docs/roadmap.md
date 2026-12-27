@@ -39,7 +39,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 8 | Design step 1: tab bar, Today, cards, themes, icon; 10 commits, one session each. **Next: commit 7**, Body, Food and Train in cards, `‹` on their sub-pages; before it Kuba answers decisions 55, 56 and 57 | `plans/2026-12-26-design-step-1.md` §9 | medium |
+| 8 | Design step 1: tab bar, Today, cards, themes, icon; 10 commits, one session each. **Next: commit 7**, Body, Food and Train in cards, `‹` on their sub-pages, long texts folded, three card sizes, evidence as a small mark (55 to 57) | `plans/2026-12-26-design-step-1.md` §9 | medium |
 | 9 | The rest of M3g part 1, in the new look: 5, 7 to 11a, 16 | `plans/2026-12-22-m3g.md` | from the plan |
 
 **Kuba, once, soon:** install the changed service file on the Pi (`y-3`, `server/README.md` part 4).
@@ -114,8 +114,7 @@ everything already decided.
 
 | Needed before | No. | Question |
 | --- | --- | --- |
-| Design commit 7 | 55, 56, 57 | Fold long texts, one lead card per tab, evidence as a small mark? From the [UI audit](plans/2026-12-27-ui-audit.md), as are 58 to 64 |
-| Design step 2 | 58, 64 | Kcal in the week strip on Food? Evidence levels in one place in the code? |
+| Design step 2 | 58, 64 | Kcal in the week strip on Food? Evidence levels in one place in the code? From the [UI audit](plans/2026-12-27-ui-audit.md), as are 59 to 63 |
 | The new ideas `x-3` to `x-14` | 59 to 63 | "Log something else" on Today, *Sleep* → *Recover*, supplements (D16), weather service, lamp model and dynamometer |
 | Food, after the storage step | 44 | Order of the remaining food lines, and `d-1` (several foods at once) after some weeks with `d-2` |
 | Food storage step | 65, 68 | Vitamins page with a reference from the start? One row per food in the search? From ["Is it enough?"](plans/2026-12-27-enough.md) |
