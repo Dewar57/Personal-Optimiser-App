@@ -12,7 +12,7 @@ apps (`research/repos/food-logging.md`); *R* the same day, from the review of re
 
 **Order** (Kuba, 2026-12-25): `d-2` → `d-17` to `d-20` and the barcode part of `d-3`, none with a
 storage change → M3g part 2 and M3p → one storage step with `d-5` and `d-6`, and with the
-fields of `d-10`, `d-23`, `d-24` and `d-25` → the rest, open.
+fields of `d-10`, `d-23`, `d-24` and `d-25` → recipes, part 1 of [1.2](v1.2.md) (Kuba, 2026-12-27) → the rest, open.
 
 - `d-1` Pick several foods, then log them together (Kuba prefers it, 2026-12-23); optional, so one food stays as quick as now. *L:* waits. Decided after some weeks with `d-2`, which saves about the same taps. If built: one review screen with a total, last amounts, one save for all, and a scanned food joins it
 - `d-2` Recent rows show the last amount with its kcal and macros, and a "+" logs it without opening the food. *L:* the list stays open and offers *Undo*; *Save and next* on the amount screen goes back to the list; the last amount from the same meal comes first; no "+" on a food never logged

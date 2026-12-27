@@ -54,7 +54,7 @@ Grouped by when they are needed. The M3d questions were answered on
 
 **Recipes and food history**
 
-8. *Decided:* the strategy on 2026-12-19 (paste first, then links through the Pi, Cook4Me as manual-mode steps); the place on 2026-12-25: part 1 of 1.2, which may move forward after the storage step of `d-5` and `d-6` (`research/repos/recipes.md`).
+8. *Decided:* the strategy on 2026-12-19 (paste first, then links through the Pi, Cook4Me as manual-mode steps); the place on 2026-12-25: part 1 of 1.2, which may move forward after the storage step of `d-5` and `d-6` (`research/repos/recipes.md`). It moved there on 2026-12-27 (decision 67).
 9. Your Kalorické Tabulky diary: a GDPR data-portability request, then an import adapter (kept as a suggestion, 2026-12-19).
    *Closed 2026-12-25:* no import is built (table above).
 
@@ -201,8 +201,8 @@ Grouped by when they are needed. The M3d questions were answered on
     - 62: weather through the Pi with a rounded place, instead of typing (yes; `x-12`).
     - 63: which MITO LIGHT model, and is there a grip dynamometer (`x-13`, `x-9`)?
     - 64: evidence in one place, right after design step 1 (yes; `x-15`, §6).
-65. to 68. Questions from "Is it enough?" (2026-12-27, `plans/2026-12-27-enough.md`). **All open**, proposed answer in brackets:
+65. to 68. Questions from "Is it enough?" (2026-12-27, `plans/2026-12-27-enough.md`). **65, 66 and 68 are open**, proposed answer in brackets:
     - 65: the vitamins page has the EFSA reference from the first version and answers over 28 days (yes; `d-11`, `d-16`, `d-29`).
     - 66: a page *Against guidelines*, opened from Today, built with M5 after its reading pass (yes; `x-16`).
-    - 67: recipes, 1.2 part 1, right after the food storage step in phase 2 (yes; it delays what comes after it).
+    - 67: recipes, 1.2 part 1, right after the food storage step in phase 2? *Decided 2026-12-27:* yes. Everything after it comes later by one large milestone; week plan, things at home and shopping list stay after 1.0.
     - 68: the same food from several sources is one row, NutriDatabáze first where it is imported (yes; `d-31`).

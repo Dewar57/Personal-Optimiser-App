@@ -44,6 +44,8 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 **Kuba, any time before phase 2:** the Shortcuts test on the iPhone (M3g plan §6).
 
+**Kuba, any time before the recipes:** 5 to 10 links of recipes you really cook, from the sites you use. They show which pages can be read.
+
 ## The order
 
 ### Phase 1: the base and the new look
@@ -63,6 +65,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | M3g part 2 | Sleep and quick logs from the watch through the Pi; only if the Shortcuts test passes | M |
 | [M3p](roadmap/m3p-notifications.md) | Notifications, sync and backup failures first | M |
 | Food storage step (`d-5`, `d-6`, `d-10`, `d-23` to `d-25`) | Sugars, saturated fat, salt; servings; recipe portions | M |
+| Recipes ([1.2](roadmap/v1.2.md) part 1) | Recipe from a link or pasted text, with steps and nutrition facts; cook mode. Moved here 2026-12-27 | L |
 | Design step 3 | Body tab, one page behind every number, "how is this computed" | M |
 | [M3h](roadmap/m3h-history-import.md) with design step 6 | Five years of AutoSleep, Apple Health history, the Sleep tab | L |
 | [M6](roadmap/m6-energy.md) item 1, test bench | Scores TDEE methods on past data, in `tools/`, no screens. Moved here from phase 4 so that logged data can show early what M6 needs | – |
@@ -96,7 +99,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | Milestone | What it brings | Size |
 | --- | --- | --- |
 | [1.1](roadmap/v1.1.md) | Strength planning, recovery view, experiments, insights | XL |
-| [1.2](roadmap/v1.2.md) | Part 1 recipes, part 2 week plan and shopping list. Part 1 may move forward any time after the food storage step | L + L |
+| [1.2](roadmap/v1.2.md) | Part 2: week plan, things at home, shopping list. Part 1, recipes, is in phase 2 | L |
 
 **Beside the phases:** [evidence and content](roadmap/evidence-and-content.md) (no app code), and
 [wanted without a fixed place, deferred, not planned](roadmap/later.md) (occasional measurements after M3h, analysis export, local-model test, and Kuba's new ideas of 2026-12-27: sauna, cold water,
@@ -113,7 +116,7 @@ everything already decided.
 | Design step 2 | 58, 64 | Kcal in the week strip on Food? Evidence levels in one place in the code? |
 | The new ideas `x-3` to `x-14` | 59 to 63 | "Log something else" on Today, *Sleep* → *Recover*, supplements (D16), weather service, lamp model and dynamometer |
 | Food, after the storage step | 44 | Order of the remaining food lines, and `d-1` (several foods at once) after some weeks with `d-2` |
-| Food storage step | 65, 67, 68 | Vitamins page with a reference from the start? Recipes right after this step? One row per food in the search? From ["Is it enough?"](plans/2026-12-27-enough.md) |
+| Food storage step | 65, 68 | Vitamins page with a reference from the start? One row per food in the search? From ["Is it enough?"](plans/2026-12-27-enough.md) |
 | M3g part 2 | 21 | Which source writes your sleep to Apple Health? The Shortcuts test shows it |
 | M3h | 19 | Rename `hrvMs` to `hrvSdnnMs`? Best before M3h stores the first real HRV values |
 | M3h | 47 | A second MacroFactor export for the food-by-food log, or leave it behind (proposed)? |

@@ -43,4 +43,5 @@ Drawn when the milestone is planned, with the parts of this design (`plans/2026-
 - **M3e part 1:** special sets (holds, partial reps, clusters) and the program editor.
 - **M6:** the weekly check-in (`n-4`). It has no design step, so the M6 plan draws it.
 - **1.1:** strength planning, experiments and insights.
-- **1.2:** recipes, cook mode, week plan and shopping list.
+- **Recipes (1.2 part 1, phase 2):** recipe, import review, cook mode. A first sketch of the review: `plans/2026-12-27-enough.md`, picture 4.
+- **1.2 part 2:** week plan and shopping list.
