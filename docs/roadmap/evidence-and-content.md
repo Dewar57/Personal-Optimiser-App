@@ -53,6 +53,8 @@ Verify per `docs/evidence/README.md` before any level changes:
 
 - **New ideas of 2026-12-27** (`x-3` to `x-14`): sauna, cold water, red light, grip and balance tests, sleep and colds, weather and water. First sources, read as
   abstracts only, are in `plans/2026-12-27-ui-audit.md` §8. One reading pass before the first of them is planned.
+- **Guidelines** (2026-12-27, `x-16`, `d-16`): the table in `plans/2026-12-27-enough.md` §4, plus the EFSA references for the ten nutrients of `d-11`. Read in full: the EFSA
+  opinions on fish and on vitamin C, WHO 2020 on activity, ding-2025, paluch-2022, laukkanen-2015, hemila-2013. Before `d-11` for the nutrients, before M5 for the rest.
 - **From Kuba's books** (`b-61`): the claims to check are listed in the private library repo, `notes/books/README.md`.
   First those that a chosen line waits for: short sleep in a deficit (`b-40`), soreness (`b-64`), pain limits (`b-32`),
   the knee-to-wall test (`b-34`), and easy sessions or walks as recovery (`b-65`, `b-66`).

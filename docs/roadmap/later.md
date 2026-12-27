@@ -45,6 +45,12 @@ the number of days, and never a proof. Most of them share two storage parts, *Se
 From the audit itself, proposed: `x-15` **evidence in one place**, one entry per rule that engines and screens read, so that a new review changes one entry (§6 there)
 **[decision 64]**.
 
+From Kuba's questions the same day (`plans/2026-12-27-enough.md`), proposed:
+
+- `x-16` **Against guidelines:** one page over all areas, the last 28 days next to a guideline (fish, fibre, vegetables, moving, steps, sleep), what is below first,
+  no score. Says so where no guideline exists, as for sauna. Needs its reading pass, `d-32` and `x-15` **[decision 66]**
+- `x-17` **Small steps:** every frequent step in food, training, body and recovery looked at by itself, with taps now and a goal (§5 there), one per session
+
 ## Export and native app
 
 From the screens digest (2026-12-23), proposed:

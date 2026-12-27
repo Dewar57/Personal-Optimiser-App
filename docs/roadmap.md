@@ -113,6 +113,7 @@ everything already decided.
 | Design step 2 | 58, 64 | Kcal in the week strip on Food? Evidence levels in one place in the code? |
 | The new ideas `x-3` to `x-14` | 59 to 63 | "Log something else" on Today, *Sleep* → *Recover*, supplements (D16), weather service, lamp model and dynamometer |
 | Food, after the storage step | 44 | Order of the remaining food lines, and `d-1` (several foods at once) after some weeks with `d-2` |
+| Food storage step | 65, 67, 68 | Vitamins page with a reference from the start? Recipes right after this step? One row per food in the search? From ["Is it enough?"](plans/2026-12-27-enough.md) |
 | M3g part 2 | 21 | Which source writes your sleep to Apple Health? The Shortcuts test shows it |
 | M3h | 19 | Rename `hrvMs` to `hrvSdnnMs`? Best before M3h stores the first real HRV values |
 | M3h | 47 | A second MacroFactor export for the food-by-food log, or leave it behind (proposed)? |
@@ -127,6 +128,7 @@ everything already decided.
 | M3e part 2 | 2 | Bar and plates of the gym; how you like to warm up |
 | M3f part 2 | 33 | Which benchmark tests, and how often? |
 | M4 or M5 | 10 | Your sleep need |
+| M5 | 66 | A page that puts your last 28 days next to guidelines (fish, steps, fibre, sleep)? |
 | M6 | 12, 13 | May past trend values shift a little? How wide is the band for "maintain"? |
 | M6 | 28 | Weigh-ins at odd times: skip or count less? |
 | M6 | 45, 23 | Body goals with a history: in M6 or earlier? And goals per tape site? |
