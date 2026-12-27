@@ -8,6 +8,8 @@ import { parseOrThrow, ValidationError } from '../validation.ts';
 export interface FoodEntryRepo {
   /** All food entries, ascending by date. */
   all(): Promise<FoodEntry[]>;
+  /** The days with an entry, from ≤ date ≤ to, each once, ascending. Reads only the index. */
+  dates(from: string, to: string): Promise<string[]>;
   /**
    * Validates, then inserts or replaces. The food must be in the library,
    * unless the stored entry already points to it: an entry can outlive its
@@ -28,6 +30,7 @@ export interface FoodEntryRepo {
 export function createFoodEntryRepo(db: PoeDb): FoodEntryRepo {
   return {
     all: () => db.foodEntries.orderBy('date').toArray(),
+    dates: async (from, to) => (await db.foodEntries.where('date').between(from, to, true, true).uniqueKeys()).map(String),
     put: async (entry, edit) => {
       const what = `Food entry ${entry.name}`;
       const valid = parseOrThrow(FoodEntrySchema, entry, what);

@@ -119,6 +119,9 @@ produce "consider reducing the deficit or training load", not "good".
 - Frame (design step 1, commit 3): a tab bar at the bottom with Today, Food, Train and Body (Sleep joins with the first night). Under the title of a tab
   stands the sync state, a tap on it syncs. Settings opens from Today. Old addresses (`#/log`, `#/energy`, `#/data`) lead to the new places. A tab
   opens with the last data read; the forms that copy a record wait for the fresh one
+- Shared day (design step 1, commit 4): Today and Food show the same day, which stands in the address (`#/food?day=2026-12-24`) and in the header (`Thu 24 Dec`);
+  all other dates are day first (24.12.2026). A week strip shows seven days, each with a small pyramid: food, training, body from the base up, sleep
+  with the first night. A coloured step means "logged" and nothing more. Body and Train do not use the day
 - Today: log form, today's targets with ranges, top 3 actions with evidence level
 - Body (was Energy): weight raw vs. trend, intake, TDEE estimate with band, weekly table (avg kcal, TDEE, balance, logged days x/7, training vs rest averages)
 - Strength : session logger, exercise history, weekly volume

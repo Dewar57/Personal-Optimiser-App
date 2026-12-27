@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { freshDb } from '../../test/db.ts';
 import { fdcOats, labelMilk, milkEntry, noSeed, porridge, quickAdd } from '../../test/foodFixtures.ts';
+import { pickDay } from '../../test/weekStrip.ts';
+import { WeekStrip } from '../WeekStrip.tsx';
 import { FoodScreen } from './FoodScreen.tsx';
 
 const TZ = 'Europe/Prague';
@@ -16,7 +18,7 @@ function goTo(hash: string) {
 }
 
 beforeEach(() => {
-  goTo('#/food');
+  goTo('#/food?day=today');
 });
 afterEach(cleanup);
 
@@ -40,7 +42,12 @@ async function setup({ foods = [fdcOats, labelMilk, porridge], entries = [milkEn
   await db.foods.bulkPut(foods);
   await db.foodEntries.bulkPut(entries);
   const user = userEvent.setup();
-  render(<FoodScreen seed={noSeed} db={db} now={NOW} timeZone={TZ} newId={() => 'new-1'} />);
+  render(
+    <>
+      <WeekStrip db={db} today="2026-12-20" />
+      <FoodScreen seed={noSeed} db={db} now={NOW} timeZone={TZ} newId={() => 'new-1'} />
+    </>,
+  );
   await dayView();
   // The tap budget (plan §1): a press is one tap, and so is typing a value into a field.
   let taps = 0;
@@ -166,7 +173,7 @@ describe('quick add', () => {
 
   it('takes the meal picked on the add screen, and on a past day has no time (Q39, Q40)', async () => {
     const { db, user } = await setup({ entries: [] });
-    await user.click(button('Previous day'));
+    await pickDay(user, '2026-12-19');
     await user.click(button('Add'));
     await search();
     expect(pressed('Snacks')).toBe(true);

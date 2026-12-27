@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { daysInText, dayText, dayTimeText } from './dateText.ts';
+import { daysInText, dayText, dayTimeText, headerDayText, weekdayText } from './dateText.ts';
 
 describe('dayText', () => {
   it('turns an ISO day around, keeping the leading zeros', () => {
@@ -24,6 +24,18 @@ describe('dayTimeText', () => {
     expect(dayTimeText('2026-12-25', null)).toBe('25.12.2026');
     expect(dayTimeText('2026-12-25', '')).toBe('25.12.2026');
   });
+});
+
+it('weekdayText names the day of the ISO date, over a leap day and New Year', () => {
+  const days = ['2024-02-28', '2024-02-29', '2024-03-01', '2026-12-31', '2027-01-01'];
+  expect(days.map(weekdayText)).toEqual(['Wednesday', 'Thursday', 'Friday', 'Thursday', 'Friday']);
+});
+
+it('headerDayText has the year only when it is not this year', () => {
+  expect(headerDayText('2026-12-26', '2026-12-27')).toBe('Sat 26 Dec');
+  expect(headerDayText('2026-01-05', '2026-12-27')).toBe('Mon 5 Jan');
+  expect(headerDayText('2026-12-31', '2027-01-01')).toBe('Thu 31 Dec 2026');
+  expect(headerDayText('2027-01-01', '2027-01-01')).toBe('Fri 1 Jan');
 });
 
 it('daysInText turns every ISO day in a sentence around', () => {

@@ -53,6 +53,39 @@ main.above-tab-bar { padding-bottom: calc(var(--tab-bar) + 1rem); }
 .tab-header { display: flex; align-items: flex-start; justify-content: space-between; min-height: 44px; margin: 0 0 0.75rem; }
 .tab-header h2 { margin: 0.375rem 0 0; }
 .tab-header .icon-button { margin-right: -0.625rem; }
+/* The day of Today and Food, with the invisible date field of the phone over it. Always one line, as high as the
+   button Today, so that the strip below never moves under the finger: "Wed 30 Dec 2026" is a little smaller on a narrow phone. */
+.day-title { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem; white-space: nowrap; }
+.day-title > * { min-height: 2.25rem; }
+.day-title button { position: relative; padding: 0 0.75rem; font-size: 1rem; }
+.day-title button::after { content: ''; position: absolute; inset: -0.25rem; }
+.day-picker { position: relative; display: flex; align-items: center; gap: 0.375rem; }
+.day-picker h2 { margin: 0; font-size: clamp(1rem, 5vw, 1.5rem); }
+.day-picker input { position: absolute; inset: -0.25rem 0; width: 100%; height: calc(100% + 0.5rem); min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.day-picker:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* Seven days on the page itself; the picked one is a card with an edge, so it shows without colour too. */
+.week-strip { display: flex; align-items: center; margin: 0 0 0.75rem; }
+/* A finger to the side turns the week; up and down still scrolls the page. */
+.week-days { display: flex; flex: 1; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.week-days button { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 0.25rem; min-width: 0; margin: 0; padding: 0.5rem 0; background: none; border: 1px solid transparent; border-radius: 14px; font: inherit; font-size: 0.8125rem; }
+.week-days button > span { color: var(--ink-2); }
+.week-days b { font-size: 1.0625rem; line-height: 1.2; }
+.week-days button[aria-pressed='true'] { background: var(--card); border-color: var(--accent); }
+/* The space of the pyramid also before it is known. */
+.week-mark { height: 15px; }
+.pyramid { display: block; }
+.week-arrow { display: none; flex: none; place-content: center; width: 44px; height: 44px; padding: 0; background: none; border: none; }
+@media (any-hover: hover) and (any-pointer: fine) {
+  .week-arrow { display: grid; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .week-days.back { animation: turn-back 150ms ease-out; }
+  .week-days.forward { animation: turn-forward 150ms ease-out; }
+}
+@keyframes turn-back { from { transform: translateX(-2rem); opacity: 0; } }
+@keyframes turn-forward { from { transform: translateX(2rem); opacity: 0; } }
+
 .sync-line { position: relative; display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.125rem 0; background: none; border: none; color: var(--ink-2); font: inherit; font-size: 0.8125rem; text-align: left; text-decoration: none; }
 /* Small text, but a finger gets its 44 px. */
 .sync-line::after { content: ''; position: absolute; inset: -0.75rem -0.75rem -0.75rem -1rem; }

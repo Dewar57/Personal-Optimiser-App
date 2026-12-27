@@ -1,15 +1,20 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
 import type { FoodEntry } from '../../storage/schema/food.ts';
 import { freshDb } from '../../test/db.ts';
 import { milkEntry, noSeed, quickAdd } from '../../test/foodFixtures.ts';
 import { loadGolden } from '../../test/golden.ts';
+import { pickDay, pickedDay, startAt } from '../../test/weekStrip.ts';
 import { MISSING } from '../../types/quality.ts';
+import { WeekStrip } from '../WeekStrip.tsx';
 import { FoodScreen } from './FoodScreen.tsx';
 
+beforeEach(() => {
+  startAt('#/food?day=today');
+});
 afterEach(cleanup);
 
 const TZ = 'Europe/Prague';
@@ -19,7 +24,12 @@ const NOW = new Date('2026-12-20T12:00:00Z');
 async function setup(entries: FoodEntry[] = [], db = freshDb(), now = NOW) {
   await db.foodEntries.bulkPut(entries);
   const user = userEvent.setup();
-  render(<FoodScreen seed={noSeed} db={db} now={now} timeZone={TZ} />);
+  render(
+    <>
+      <WeekStrip db={db} today={now.toISOString().slice(0, 10)} />
+      <FoodScreen seed={noSeed} db={db} now={now} timeZone={TZ} />
+    </>,
+  );
   await screen.findByRole('heading', { name: 'Totals' });
   return { db, user };
 }
@@ -65,7 +75,7 @@ describe('FoodScreen', () => {
   it('a past day counts until marked incomplete with one tap', async () => {
     const { db, user } = await setup([{ ...milkEntry, date: '2026-12-19' }]);
     expect(screen.getByRole('status').textContent).toBe('No food logged yet');
-    await user.click(screen.getByRole('button', { name: 'Previous day' }));
+    await pickDay(user, '2026-12-19');
     expect(screen.getByRole('status').textContent).toBe('Counts for TDEE');
     expect(screen.getByText(/No weight logged on this day/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Mark incomplete' }));
@@ -75,11 +85,14 @@ describe('FoodScreen', () => {
     await screen.findByRole('button', { name: 'Mark incomplete' });
   });
 
-  it('does not go past today', async () => {
-    await setup();
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next day' }).disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2026-12-25' } });
-    expect(screen.getByLabelText<HTMLInputElement>('Date').value).toBe(TODAY);
+  it('shows today for a future or an impossible day in the address', async () => {
+    for (const day of ['2026-12-25', '2026-02-30', 'nope', '']) {
+      startAt(`#/food?day=${day}`);
+      await setup([{ ...milkEntry, date: TODAY }]);
+      expect(pickedDay(), day).toBe(TODAY);
+      expect(screen.getByRole('region', { name: 'Breakfast' })).toBeTruthy();
+      cleanup();
+    }
   });
 
   it('shows each target with its range kind, confidence and evidence', async () => {
@@ -113,7 +126,7 @@ describe('FoodScreen', () => {
       'Target: confidence moderate · evidence moderate',
     ]);
     expect(screen.getByRole('status').textContent).toMatch(/The [\d,]+ kcal in the day log count for TDEE/);
-    await user.click(screen.getByRole('button', { name: 'Previous day' }));
+    await pickDay(user, scenario.at(-2)?.date ?? '');
     expect(screen.getByText(/^Targets are for \d\d\.\d\d\.\d{4}, from what was logged up to then and the goal of that day/)).toBeTruthy();
   });
 
@@ -140,7 +153,8 @@ describe('FoodScreen', () => {
       schemaVersion: 1,
     });
     const { user } = await setup([], db, new Date(`${scenario.at(-1)?.date ?? ''}T12:00:00Z`));
-    const previous = () => user.click(screen.getByRole('button', { name: 'Previous day' }));
+    let back = 1;
+    const previous = () => pickDay(user, scenario.at((back += 1) * -1)?.date ?? '');
     expect(screen.getByText(/Not known yet if today is a training day/)).toBeTruthy();
     await previous();
     expect(screen.getByText(/Counted as a rest day \(assumed\)/)).toBeTruthy();

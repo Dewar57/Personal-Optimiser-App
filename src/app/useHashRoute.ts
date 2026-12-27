@@ -17,16 +17,17 @@ const MOVED: Readonly<Record<string, string>> = { log: 'today', energy: 'body', 
 
 /** The hash with an old address turned into the new one; any other hash as it is. */
 export function presentHash(hash: string): string {
-  return hash.replace(/^#\/?([^/]+)/, (all, name: string) => {
+  return hash.replace(/^#\/?([^/?]+)/, (all, name: string) => {
     const to = Object.hasOwn(MOVED, name) ? MOVED[name] : undefined;
     return to === undefined ? all : `#/${to}`;
   });
 }
 
-/** The hash as path segments: `#/train/exercise/x` → ['train', 'exercise', 'x']. */
+/** The hash as path segments, without the day behind `?`: `#/train/exercise/x` → ['train', 'exercise', 'x']. */
 export function segmentsFromHash(hash: string): string[] {
   return presentHash(hash)
     .replace(/^#\/?/, '')
+    .replace(/\?.*$/, '')
     .split('/')
     .filter((s) => s !== '')
     .map((s) => decodeURIComponent(s));

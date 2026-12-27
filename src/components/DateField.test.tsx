@@ -16,3 +16,14 @@ it('shows the day first, whatever the browser language, and hands on ISO days on
   fireEvent.change(input, { target: { value: '' } });
   expect(onChange.mock.calls).toEqual([['2026-12-03']]);
 });
+
+it('waits for the whole year while it is typed', () => {
+  const onChange = vi.fn();
+  render(<DateField label="Date" value="2026-12-25" onChange={onChange} />);
+  const input = screen.getByLabelText<HTMLInputElement>('Date');
+  fireEvent.change(input, { target: { value: '0202-12-25' } });
+  expect(onChange).not.toHaveBeenCalled();
+  expect(input.value).toBe('0202-12-25');
+  fireEvent.change(input, { target: { value: '2025-12-25' } });
+  expect(onChange).toHaveBeenCalledExactlyOnceWith('2025-12-25');
+});

@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { FoodEntry } from '../../storage/schema/food.ts';
 import { freshDb } from '../../test/db.ts';
 import { labelMilk, milkEntry, noSeed, quickAdd } from '../../test/foodFixtures.ts';
+import { pickDay } from '../../test/weekStrip.ts';
+import { WeekStrip } from '../WeekStrip.tsx';
 import { FoodScreen } from './FoodScreen.tsx';
 
 const TODAY = '2026-12-21';
@@ -16,7 +18,7 @@ function goTo(hash: string) {
 }
 
 beforeEach(() => {
-  goTo('#/food');
+  goTo('#/food?day=today');
 });
 afterEach(cleanup);
 
@@ -27,7 +29,12 @@ async function setup(more: FoodEntry[] = []) {
   await db.foodEntries.bulkPut([milkEntry, quickAdd, ...more]);
   const user = userEvent.setup();
   let n = 0;
-  render(<FoodScreen seed={noSeed} db={db} now={NOW} timeZone="Europe/Prague" newId={() => `new-${String((n += 1))}`} />);
+  render(
+    <>
+      <WeekStrip db={db} today={TODAY} />
+      <FoodScreen seed={noSeed} db={db} now={NOW} timeZone="Europe/Prague" newId={() => `new-${String((n += 1))}`} />
+    </>,
+  );
   await dayView();
   let taps = 0;
   const tap = async (name: string) => {
@@ -88,9 +95,8 @@ describe('copy screen', () => {
   });
 
   it('copies to the past day shown, from any other day up to today', async () => {
-    const { tap, on } = await setup();
-    await tap('Previous day');
-    await tap('Previous day');
+    const { user, tap, on } = await setup();
+    await pickDay(user, '2026-12-19');
     await tap('Copy from another day');
     expect(await screen.findByText('No food logged on 18.12.2026.')).toBeTruthy();
     expect(button('Copy the whole day')).toBeNull();
