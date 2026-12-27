@@ -12,6 +12,39 @@ Part of the [roadmap](../roadmap.md). Paths such as `research/…` are relative 
 | — | Analysis export | One table per day with a data dictionary (D35); any time | S |
 | — | Native iPhone and watch app | Deferred 2026-12-21: no paid Apple account, and a rebuild every 7 days is not workable; route kept in the gap-ideas plan §N | L–XL |
 
+## New ideas from Kuba (2026-12-27)
+
+Wanted, without a fixed place and not planned yet. Pictures, homes in the app and first sources: `plans/2026-12-27-ui-audit.md` §8. Evidence for
+all of them is `unknown` until the studies are read and in the register. "Influence" always means Kuba's own days with and without, with
+the number of days, and never a proof. Most of them share two storage parts, *Sessions* and *Measurements* (§6 there).
+
+- `x-3` **Sauna sessions:** kind, start, minutes per round, rounds, °C, cold water after. Influence on the next night, sleeping pulse, water, and a mark on
+  the weight of the next morning. Safety text: not with alcohol, not when ill
+- `x-4` **Cold water (otužování):** shower, plunge or river, °C, minutes, hours since lifting. A note when it follows lifting: it may blunt strength and
+  muscle gains (`evidence/injury-recovery.md`, `moderate`). Safety text: never alone in open water, no forced breathing before or in it
+- `x-5` **Sickness:** an episode with start, end, symptoms and how bad, instead of only the mark *Sick*. "Prevention" as far as it is honest: a note when two or
+  more own values leave their usual range (`a-1`), and what is known about sleep and colds. Never a forecast. Goes with the easier session of `b-65`
+- `x-6` **Supplements and their influence:** what is known per supplement, with level and source, and Kuba's own weeks with and without as an experiment
+  (1.1 item 3). Builds on the log of M3g (11, 11a). Still no advice to take anything; changes D16 a little, so **[decision 61]**
+- `x-7` **Swimming logger:** pool length, laps, stroke, sets, pace per 100 m, effort; from the watch where possible. Extends the activity sessions of M3f (item 5b, `f-9`) and
+  the workout import of M3h
+- `x-8` **Body check through mobility:** a few fixed tests with a retest date (knee to wall `b-34`, overhead reach, sit and reach, hip rotation), left and right.
+  Shows change and difference between sides. **Not a diagnosis** and no injury forecast; pain or loss of movement goes to a physiotherapist
+- `x-9` **Grip strength test:** best of three, both sides, same position. Needs a dynamometer **[decision 63]**. Says whether a change is larger than the error of
+  the test. Useful next to climbing
+- `x-10` **Flexibility drills:** own list with seconds and sides, ticked off, on training or rest days. One list format with the warm-up list (`e-7`, `e-33`)
+- `x-11` **Balance:** one-leg stand with eyes open and closed as a test, a few drills as a list. No text about life expectancy
+- `x-12` **Weather and temperature:** temperature and humidity per day next to water, steps and training. Joins 1.1 items 4 and 7 and `a-4`. Until now weather was to be
+  typed, without a service; a free service through the Pi with a rounded place is proposed **[decision 62]**
+- `x-13` **Red light (MITO LIGHT lamp):** start, minutes, distance, part of the body, red or near-infrared. Influence on the next night. A dose only if the
+  output of the model is known, and then marked `assumed`, because it is the maker's figure **[decision 63]**. Eye protection as in the manual
+- `x-14` **Lab reports and blood tests:** one report with date, time, fasted or not, lab, and many values with unit and the lab's own range. History per value, and
+  whether a change is larger than normal variation. No interpretation; own notes "to ask the doctor". Import from a PDF later, on Kuba's own devices only. Extends
+  *Occasional measurements* above (`b-38`). **No real report goes into this public repo, also not as test data**
+
+From the audit itself, proposed: `x-15` **evidence in one place**, one entry per rule that engines and screens read, so that a new review changes one entry (§6 there)
+**[decision 64]**.
+
 ## Export and native app
 
 From the screens digest (2026-12-23), proposed:
