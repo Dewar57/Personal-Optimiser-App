@@ -1,8 +1,10 @@
 import { useState, type SyntheticEvent } from 'react';
+import { offerUndo } from '../../app/undo.ts';
 import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
 import { useLiveForm } from '../../hooks/useLiveForm.ts';
 import type { EditBase } from '../../storage/changedMeanwhile.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
+import type { Deleted } from '../../storage/undo.ts';
 import { ChangedDialog } from '../ChangedDialog.tsx';
 import { dayText } from '../dateText.ts';
 import { FlagsSection } from './FlagsSection.tsx';
@@ -16,7 +18,7 @@ interface Props {
   stored: DayLog | null;
   timeZone: string;
   onSave: (log: DayLog, edit: EditBase<DayLog>) => Promise<void>;
-  onDelete: () => Promise<void>;
+  onDelete: () => Promise<Deleted | null>;
   onMessage: (message: string | null) => void;
 }
 
@@ -61,10 +63,10 @@ export function DayForm({ date, fill, stored, timeZone, onSave, onDelete, onMess
   }
 
   async function remove() {
-    if (!window.confirm(`Delete everything logged for ${dayText(date)}?`)) return;
-    await onDelete();
+    const deleted = await onDelete();
     reset(null);
-    onMessage(`Deleted ${dayText(date)}.`);
+    onMessage(null);
+    offerUndo(`the day ${dayText(date)}`, deleted);
   }
 
   const error = (field: string) =>

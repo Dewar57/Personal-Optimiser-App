@@ -63,7 +63,7 @@ describe('Routines screen', () => {
     ]);
   });
 
-  it('archives and deletes after confirming', async () => {
+  it('archives, and deletes at once', async () => {
     const db = freshDb();
     const repo = createRoutineRepo(db);
     await repo.put({ id: 'r1', name: 'Legs', archived: false, items: [], schemaVersion: 1 });
@@ -74,7 +74,6 @@ describe('Routines screen', () => {
       expect((await repo.get('r1'))?.archived).toBe(true);
     });
     await user.click(screen.getByRole('button', { name: 'Delete Legs' }));
-    await user.click(screen.getByRole('button', { name: 'Confirm delete Legs' }));
     await waitFor(async () => {
       expect(await repo.all()).toEqual([]);
     });

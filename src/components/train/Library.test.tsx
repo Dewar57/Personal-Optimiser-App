@@ -74,7 +74,6 @@ describe('Exercise library', () => {
       schemaVersion: 1,
     });
     await user.click(screen.getByRole('button', { name: 'Delete Barbell bench press' }));
-    await user.click(screen.getByRole('button', { name: 'Confirm delete Barbell bench press' }));
     expect((await screen.findByRole('status')).textContent).toMatch(/archive it instead/);
     await user.click(screen.getByRole('button', { name: 'Archive Barbell bench press' }));
     await waitFor(async () => {

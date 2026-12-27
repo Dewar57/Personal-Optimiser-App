@@ -189,7 +189,6 @@ describe('food editor', () => {
     await user.click(screen.getByRole('link', { name: 'Edit food' }));
     await field('Energy');
     await user.click(button('Delete'));
-    await user.click(button('Confirm delete'));
     await screen.findByRole('searchbox', { name: 'Search foods' });
     expect(await db.foods.get(labelMilk.id)).toBeUndefined();
   });
@@ -286,7 +285,7 @@ describe('food editor', () => {
     expect(await db.foods.get(labelMilk.id)).toMatchObject({ nutrients: labelMilk.nutrients, densityQuality: 'assumed', revision: 3 });
   });
 
-  it('deletes an unused food after a second tap', async () => {
+  it('deletes an unused food at once', async () => {
     const { db, user } = await setup({ foods: [fdcOats, labelMilk], entries: [] });
     await user.click(button('Library'));
     await library();
@@ -294,7 +293,6 @@ describe('food editor', () => {
     await field('Energy');
     expect(screen.queryByText(/^Delete takes it out of the library/)).toBeNull();
     await user.click(button('Delete'));
-    await user.click(button('Confirm delete'));
     await library();
     expect(await db.foods.toCollection().primaryKeys()).toEqual([labelMilk.id]);
   });
@@ -307,7 +305,6 @@ describe('food editor', () => {
     await field('Energy');
     expect(screen.getByText(/^Delete takes it out of the library/)).toBeTruthy();
     await user.click(button('Delete'));
-    await user.click(button('Confirm delete'));
     await library();
     await waitFor(() => {
       expect(names()).toEqual(['Ovesná kaše', 'Ovesné vločky']);

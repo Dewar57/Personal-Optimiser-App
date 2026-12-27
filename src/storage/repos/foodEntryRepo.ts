@@ -3,6 +3,7 @@ import type { PoeDb } from '../db.ts';
 import { copyEntry } from '../foodEntryUpdate.ts';
 import { updatedAtFor } from '../recipeUpdate.ts';
 import { FoodEntrySchema, type FoodEntry } from '../schema/food.ts';
+import { deleteWithUndo, type Deleted } from '../undo.ts';
 import { parseOrThrow, ValidationError } from '../validation.ts';
 
 export interface FoodEntryRepo {
@@ -24,7 +25,11 @@ export interface FoodEntryRepo {
    * copied too (Q55).
    */
   copy(entries: readonly FoodEntry[], to: Pick<FoodEntry, 'date' | 'timeZone'>, newId: () => string): Promise<void>;
-  delete(id: string): Promise<void>;
+  /**
+   * Null when there is none. Undo is no new use: the food may be gone from
+   * the library by then, and an archived one stays archived.
+   */
+  delete(id: string): Promise<Deleted<FoodEntry> | null>;
 }
 
 export function createFoodEntryRepo(db: PoeDb): FoodEntryRepo {
@@ -62,6 +67,10 @@ export function createFoodEntryRepo(db: PoeDb): FoodEntryRepo {
         await db.foodEntries.bulkAdd(copies);
       });
     },
-    delete: (id) => db.foodEntries.delete(id),
+    delete: (id) =>
+      deleteWithUndo<FoodEntry>(db, 'foodEntries', id, {
+        putBack: (entry) => db.foodEntries.put(parseOrThrow(FoodEntrySchema, entry, `Food entry ${entry.name}`)),
+        uses: [],
+      }),
   };
 }

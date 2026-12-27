@@ -1,6 +1,7 @@
 import { checkEdit, type EditBase } from '../changedMeanwhile.ts';
 import type { PoeDb } from '../db.ts';
 import { RoutineSchema, type Routine } from '../schema/strength.ts';
+import { deleteWithUndo, type Deleted } from '../undo.ts';
 import { parseOrThrow, ValidationError } from '../validation.ts';
 
 export interface RoutineRepo {
@@ -9,11 +10,12 @@ export interface RoutineRepo {
   all(): Promise<Routine[]>;
   /** Validates, checks every exercise exists, inserts or replaces. With `edit`, fails when the record is no longer the one edited (`ChangedMeanwhileError`). */
   put(routine: Routine, edit?: EditBase<Routine>): Promise<void>;
-  delete(id: string): Promise<void>;
+  /** Null when there is none. */
+  delete(id: string): Promise<Deleted<Routine> | null>;
 }
 
 export function createRoutineRepo(db: PoeDb): RoutineRepo {
-  return {
+  const repo: RoutineRepo = {
     get: (id) => db.routines.get(id),
     all: async () =>
       (await db.routines.toArray()).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })),
@@ -32,6 +34,7 @@ export function createRoutineRepo(db: PoeDb): RoutineRepo {
         await db.routines.put(valid);
       });
     },
-    delete: (id) => db.routines.delete(id),
+    delete: (id) => deleteWithUndo<Routine>(db, 'routines', id, { putBack: (record) => repo.put(record), uses: [db.exercises, db.syncConflicts] }),
   };
+  return repo;
 }

@@ -76,10 +76,9 @@ describe('History', () => {
     expect((await repo.get('w1'))?.entries[0]?.sets[1]?.reps).toBe(10);
   });
 
-  it('deletes after confirming', async () => {
+  it('deletes at once', async () => {
     const { user, repo } = await setup('history/w1');
     await user.click(await screen.findByRole('button', { name: 'Delete workout' }));
-    await user.click(screen.getByRole('button', { name: 'Confirm delete' }));
     await waitFor(async () => {
       expect(await repo.all()).toEqual([]);
     });

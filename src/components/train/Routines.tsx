@@ -1,4 +1,5 @@
 import { useState, type SyntheticEvent } from 'react';
+import { offerUndo } from '../../app/undo.ts';
 import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
 import type { EditBase } from '../../storage/changedMeanwhile.ts';
 import type { PoeDb } from '../../storage/db.ts';
@@ -276,7 +277,6 @@ interface Props {
 /** Routines (M3c plan §1): ordered exercises with planned sets, reps range, effort target and rest. */
 export function Routines({ db, routines, exercises, settings, newId }: Props) {
   const [editing, setEditing] = useState<{ routine: Routine; isNew: boolean } | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const repo = createRoutineRepo(db);
   const names = new Map(exercises.map((e) => [e.id, e.name]));
@@ -298,6 +298,15 @@ export function Routines({ db, routines, exercises, settings, newId }: Props) {
         }}
       />
     );
+  }
+
+  async function remove(r: Routine) {
+    try {
+      offerUndo(r.name, await repo.delete(r.id));
+      setMessage(null);
+    } catch (error) {
+      setMessage(`Not deleted: ${String(error)}`);
+    }
   }
 
   return (
@@ -347,30 +356,9 @@ export function Routines({ db, routines, exercises, settings, newId }: Props) {
               >
                 {r.archived ? 'Unarchive' : 'Archive'}
               </button>
-              {confirmDelete === r.id ? (
-                <button
-                  type="button"
-                  aria-label={`Confirm delete ${r.name}`}
-                  onClick={() => {
-                    void repo.delete(r.id).then(() => {
-                      setMessage(`Deleted ${r.name}.`);
-                    });
-                    setConfirmDelete(null);
-                  }}
-                >
-                  Confirm delete
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  aria-label={`Delete ${r.name}`}
-                  onClick={() => {
-                    setConfirmDelete(r.id);
-                  }}
-                >
-                  Delete
-                </button>
-              )}
+              <button type="button" aria-label={`Delete ${r.name}`} onClick={() => void remove(r)}>
+                Delete
+              </button>
             </span>
           </li>
         ))}

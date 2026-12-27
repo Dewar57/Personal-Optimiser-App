@@ -1,4 +1,5 @@
 import { useState, type SyntheticEvent } from 'react';
+import { offerUndo } from '../../app/undo.ts';
 import { useAskBeforeOverwriting, type OverwriteQuestion } from '../../hooks/useAskBeforeOverwriting.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import { createFoodEntryRepo } from '../../storage/repos/foodEntryRepo.ts';
@@ -59,7 +60,12 @@ export function useEntryForm<Form>({ db, id, logged, initial, build, onDone }: O
       else setErrors(result.errors);
     },
     remove: () => {
-      createFoodEntryRepo(db).delete(id).then(onDone, onError);
+      createFoodEntryRepo(db)
+        .delete(id)
+        .then((deleted) => {
+          if (deleted !== null) offerUndo(deleted.record.name, deleted);
+          onDone();
+        }, onError);
     },
   };
 }

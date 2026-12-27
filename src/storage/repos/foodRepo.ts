@@ -3,10 +3,11 @@ import { equalEans } from '../../engines/nutrition/foodMath.ts';
 import { ChangedMeanwhileError, keepReplaced } from '../changedMeanwhile.ts';
 import type { PoeDb } from '../db.ts';
 import { refreshEntry } from '../foodEntryUpdate.ts';
-import { isRawTotalComputed, recipesAfterChange, recipeValues, updatedAtFor, usesFood } from '../recipeUpdate.ts';
+import { isRawTotalComputed, recipesAfterChange, recomputeRecipe, recipeValues, updatedAtFor, usesFood } from '../recipeUpdate.ts';
 import { FOOD_SCHEMA_VERSION, FoodEntrySchema, FoodSchema, type DrinkDensity, type Food, type Recipe } from '../schema/food.ts';
 import { writeAs } from '../sync/capture.ts';
 import { sameRecord } from '../sync/records.ts';
+import { deleteWithUndo, type Deleted, type UndoResult } from '../undo.ts';
 import { parseOrThrow, toIssues, ValidationError } from '../validation.ts';
 
 /** What the food editor changes. The repository keeps the rest. */
@@ -69,8 +70,12 @@ export interface FoodRepo {
   /** Not an edit of the food's values, so `revision` stays. */
   setFavourite(id: string, favourite: boolean): Promise<void>;
   setArchived(id: string, archived: boolean): Promise<void>;
-  /** Deletes a food; one that an entry or a recipe uses is archived instead, so both stay whole (Q47). */
-  delete(id: string): Promise<void>;
+  /**
+   * Deletes a food; one that an entry or a recipe uses is archived instead, so
+   * both stay whole (Q47). Null when there is nothing to delete. Undo writes the
+   * food back as it was, dates and revision too, or takes it out of the archive.
+   */
+  delete(id: string): Promise<Deleted<Food> | null>;
 }
 
 const KEPT_FIELDS: readonly string[] = ['favourite', 'archived', 'revision', 'createdAt', 'updatedAt', 'schemaVersion'];
@@ -97,6 +102,23 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
       await db.foods.put({ ...food, ...change, updatedAt: updatedAtFor(db, food.createdAt) });
     });
   };
+
+  /** A deleted food as it was; a recipe with the values its foods give by now. */
+  const putBack = async (food: Food): Promise<void> => {
+    const valid = parseOrThrow(FoodSchema, food, `Food ${food.name}`);
+    const recipe = await recomputeRecipe(db, valid);
+    await db.foods.put(recipe.ok ? recipe.food : valid);
+  };
+
+  /** Takes back that `food` was archived instead of deleted. Other changes made since stay. */
+  const unarchive = (food: Food): Promise<UndoResult> =>
+    db.transaction('rw', db.foods, async () => {
+      const stored = await db.foods.get(food.id);
+      if (stored?.archived === false) return 'exists';
+      if (stored === undefined) await putBack(food);
+      else await mark(food.id, { archived: false });
+      return 'restored';
+    });
 
   /** `save` inside the transaction `tx`. `exceptRecipe` is not recomputed: it is being saved itself. */
   const store = async (
@@ -203,11 +225,14 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
     setFavourite: (id, favourite) => mark(id, { favourite }),
     setArchived: (id, archived) => mark(id, { archived }),
     delete: (id) =>
-      db.transaction('rw', db.foods, db.foodEntries, async () => {
+      db.transaction('rw', db.foods, db.foodEntries, async (): Promise<Deleted<Food> | null> => {
+        const food = await db.foods.get(id);
         const entries = await db.foodEntries.where('foodId').equals(id).count();
         const recipes = await db.foods.filter((f) => usesFood(f, id)).count();
-        if (entries + recipes > 0) await mark(id, { archived: true });
-        else await db.foods.delete(id);
+        if (entries + recipes === 0) return deleteWithUndo(db, 'foods', id, { putBack, uses: [] });
+        if (food === undefined || food.archived) return null;
+        await mark(id, { archived: true });
+        return { record: food, how: 'archived', undo: () => unarchive(food) };
       }),
   };
 }

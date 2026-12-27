@@ -171,12 +171,10 @@ describe('amount picker, logged entry (Q35)', () => {
     ]);
   });
 
-  it('deletes after a second tap', async () => {
+  it('deletes at once', async () => {
     const { db, user } = await setup('#/food/entry/entry-milk', { entries: [milkEntry] });
     await amount();
     await user.click(button('Delete'));
-    expect(await db.foodEntries.count()).toBe(1);
-    await user.click(button('Confirm delete'));
     await dayView();
     expect(await db.foodEntries.count()).toBe(0);
   });

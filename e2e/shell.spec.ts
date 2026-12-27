@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 // Design step 1: the frame of the app. Settings and its pages (commit 2),
 // the tab bar, the header and the old addresses (commit 3), the shared day and
-// the week strip (commit 4).
+// the week strip (commit 4), Undo (commit 5).
 
 const width = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth);
 
@@ -240,4 +240,71 @@ test('the header stays on one line with a year and the button Today, also on a n
   const button = await page.getByRole('button', { name: 'Today', exact: true }).boundingBox();
   const settings = await page.getByRole('link', { name: 'Settings' }).boundingBox();
   expect((button?.x ?? 0) + (button?.width ?? 0)).toBeLessThanOrEqual(settings?.x ?? 0);
+});
+
+const undoLine = (page: Page) => page.locator('.undo-line');
+/** How far the end of the page, scrolled down, reaches behind the Undo line; 0 or less: nothing is hidden. */
+const hiddenByLine = (page: Page) =>
+  page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    const last = document.querySelector('main')?.lastElementChild?.getBoundingClientRect().bottom ?? 0;
+    return last - (document.querySelector('.undo-line')?.getBoundingClientRect().top ?? 0);
+  });
+
+test('a deleted entry comes back with Undo, also from another page', async ({ page }) => {
+  await page.goto('/#/food');
+  await page.getByRole('button', { name: 'Quick add' }).tap();
+  await page.getByRole('textbox', { name: /^Energy/ }).fill('250');
+  await page.getByRole('textbox', { name: /^Name/ }).fill('Houska se šunkou, sýrem a zeleninou z pekárny na rohu, velká');
+  await page.getByRole('button', { name: 'Save' }).tap();
+  const logged = strip(page).getByRole('button', { pressed: true, name: /, logged: food$/ });
+  await expect(logged).toBeVisible();
+  await page.getByRole('link', { name: /Houska/ }).tap();
+  await page.getByRole('button', { name: 'Delete' }).tap();
+  await expect(undoLine(page)).toContainText('Deleted: Houska');
+  // The strip reads live.
+  await expect(logged).toHaveCount(0);
+  expect(await page.getByRole('link', { name: /Houska/ }).count()).toBe(0);
+
+  // Also with the wide font of CI the line has its height, stands on the bar and leaves the screen nowhere.
+  await page.addStyleTag({ content: 'body { font-family: "DejaVu Sans", Verdana, sans-serif; }' });
+  await tabBar(page).getByRole('link', { name: 'Body' }).tap();
+  await expect(page.getByRole('link', { name: /^Goal / })).toBeVisible();
+  const box = await undoLine(page).boundingBox();
+  const bar = await tabBar(page).boundingBox();
+  expect(box?.height).toBe(56);
+  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
+  expect(await width(page)).toBeLessThanOrEqual(390);
+  expect(await hiddenByLine(page)).toBeLessThanOrEqual(0);
+
+  await page.getByRole('button', { name: 'Undo' }).tap();
+  await expect(undoLine(page)).toContainText('Back again: Houska');
+  await tabBar(page).getByRole('link', { name: 'Food' }).tap();
+  await expect(page.getByRole('link', { name: /Houska/ })).toBeVisible();
+  await expect(logged).toBeVisible();
+  await expect(undoLine(page)).toHaveCount(0, { timeout: 10_000 });
+});
+
+test('Undo writes nothing over a goal that another tab made meanwhile', async ({ page, context }) => {
+  const save = async (tab: Page, offset: string) => {
+    await tab.getByLabel(/^Daily target/).selectOption(offset);
+    await tab.getByRole('button', { name: 'Save goal' }).tap();
+    await expect(tab.getByText(/^Goal saved/)).toBeVisible();
+  };
+  await page.goto('/#/body/goal');
+  await save(page, '0');
+  const other = await context.newPage();
+  await other.goto('/#/body/goal');
+  await expect(other.getByRole('button', { name: /^Delete the goal from/ })).toBeVisible();
+
+  await page.getByRole('button', { name: /^Delete the goal from/ }).tap();
+  await expect(undoLine(page)).toContainText('Deleted: the goal from');
+  // This page has no tab bar.
+  expect(await hiddenByLine(page)).toBeLessThanOrEqual(0);
+  await expect(other.getByText(/^No change yet/)).toBeVisible();
+  await expect(undoLine(other)).toHaveCount(0);
+  await save(other, '-275');
+  await page.getByRole('button', { name: 'Undo' }).tap();
+  await expect(undoLine(page)).toContainText('It exists again, so nothing was changed: the goal from');
+  await expect(page.getByRole('list', { name: 'Goal changes' })).toContainText('Lose: −275 kcal/day');
 });

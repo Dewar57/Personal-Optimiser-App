@@ -367,7 +367,6 @@ describe('forms that stay open', () => {
 
   it('deleting the day clears the form, typed text included', async () => {
     const { db, user } = await setup();
-    window.confirm = () => true;
     await retype(user, /Weight/, '81');
     await user.click(button('Delete day'));
     await waitFor(async () => {

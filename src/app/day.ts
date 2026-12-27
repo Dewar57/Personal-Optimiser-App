@@ -54,6 +54,9 @@ function setDay(day: string): void {
 
 const shownDay = (): string => dayInHash(window.location.hash) ?? held;
 
+/** The address with the day it shows, also before that day is written into it. Changes with another day too, which fires no `hashchange`. */
+export const useAddress = (): string => useSyncExternalStore(subscribe, () => hashWithDay(window.location.hash, shownDay()));
+
 /** The day of Today and Food, and how to pick another one. */
 export function useSharedDay(today: string): { date: string; pick: (date: string) => void } {
   const day = pastDayOrToday(useSyncExternalStore(subscribe, shownDay), today);

@@ -1,6 +1,7 @@
 import { useMemo, useState, type SyntheticEvent } from 'react';
 import { buildFoodSearchIndex, foodUse, searchFoods } from '../../adapters/food/search.ts';
 import { navigate } from '../../app/useHashRoute.ts';
+import { offerUndo } from '../../app/undo.ts';
 import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
 import { useFoods } from '../../hooks/useStore.ts';
 import type { PoeDb } from '../../storage/db.ts';
@@ -194,6 +195,14 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
     onTakeOther: onDone,
     onError,
   });
+  const remove = () => {
+    createFoodRepo(db)
+      .delete(id)
+      .then((deleted) => {
+        if (deleted !== null) offerUndo(deleted.record.name, deleted);
+        onDone();
+      }, onError);
+  };
   const save = (event: SyntheticEvent) => {
     event.preventDefault();
     const result = buildRecipe(id, form, byId);
@@ -414,7 +423,7 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
         errors={errors}
         // Archived and still used: there is nothing left to delete.
         onDelete={
-          base !== null && !(base.archived && isUsed) ? () => void createFoodRepo(db).delete(id).then(onDone, onError) : null
+          base !== null && !(base.archived && isUsed) ? remove : null
         }
         back={back}
       />

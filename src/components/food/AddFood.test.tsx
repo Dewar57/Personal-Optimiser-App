@@ -217,7 +217,6 @@ describe('quick add', () => {
     });
     await field('Energy');
     await user.click(button('Delete'));
-    await user.click(button('Confirm delete'));
     await dayView();
     expect(await db.foodEntries.count()).toBe(0);
   });

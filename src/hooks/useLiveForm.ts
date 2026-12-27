@@ -20,6 +20,8 @@ export interface LiveForm<T, F> {
   change: (update: (form: F) => F) => void;
   /** Fills the form from another version, whatever was typed. */
   reset: (opened: T) => void;
+  /** The record changed here, not by another device: the next edit is based on it as changed. Typed text stays. */
+  rebase: (update: (opened: T) => T) => void;
   /** After saving `submitted`: the next edit is based on `record`. Text typed since stays. */
   saved: (record: T, submitted: F) => void;
 }
@@ -49,6 +51,12 @@ export function useLiveForm<T, F>(stored: T, fill: (record: T) => F): LiveForm<T
     },
     reset: (record) => {
       setState((s) => filled(record, s.seen));
+    },
+    rebase: (update) => {
+      setState((s) => {
+        const next = filled(update(s.opened), s.seen);
+        return sameRecord(s.form, s.clean) ? next : { ...next, form: s.form };
+      });
     },
     saved: (record, submitted) => {
       setState((s) => {

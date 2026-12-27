@@ -1,6 +1,7 @@
 import { checkEdit, type EditBase } from '../changedMeanwhile.ts';
 import type { PoeDb } from '../db.ts';
 import { WorkoutSchema, type Workout } from '../schema/strength.ts';
+import { deleteWithUndo, type Deleted } from '../undo.ts';
 import { parseOrThrow, ValidationError } from '../validation.ts';
 
 export interface WorkoutRepo {
@@ -13,14 +14,15 @@ export interface WorkoutRepo {
   dates(from?: string, to?: string): Promise<string[]>;
   /** Validates, checks every exercise exists, inserts or replaces. With `edit`, fails when the record is no longer the one edited (`ChangedMeanwhileError`). */
   put(workout: Workout, edit?: EditBase<Workout>): Promise<void>;
-  delete(id: string): Promise<void>;
+  /** Null when there is none. */
+  delete(id: string): Promise<Deleted<Workout> | null>;
 }
 
 const byDateThenStart = (a: Workout, b: Workout): number =>
   a.date.localeCompare(b.date) || (a.startTime ?? '').localeCompare(b.startTime ?? '');
 
 export function createWorkoutRepo(db: PoeDb): WorkoutRepo {
-  return {
+  const repo: WorkoutRepo = {
     get: (id) => db.workouts.get(id),
     all: async () => (await db.workouts.toArray()).sort(byDateThenStart),
     range: async (from, to) => (await db.workouts.where('date').between(from, to, true, true).toArray()).sort(byDateThenStart),
@@ -40,6 +42,7 @@ export function createWorkoutRepo(db: PoeDb): WorkoutRepo {
         await db.workouts.put(valid);
       });
     },
-    delete: (id) => db.workouts.delete(id),
+    delete: (id) => deleteWithUndo<Workout>(db, 'workouts', id, { putBack: (record) => repo.put(record), uses: [db.exercises, db.syncConflicts] }),
   };
+  return repo;
 }
