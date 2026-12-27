@@ -224,3 +224,20 @@ test('an impossible or a future day in the address is today, and today moves on 
   await expect(title(page)).toHaveText('Sat 2 Jan');
   await expect(strip(page).getByRole('button', { name: 'Friday 01.01.2027, logged: food' })).toBeVisible();
 });
+
+test('the header stays on one line with a year and the button Today, also on a narrow phone with a wide font', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-02T12:00:00'));
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('/#/today');
+  await page.addStyleTag({ content: 'body { font-family: "DejaVu Sans", Verdana, sans-serif; }' });
+  const top = async () => (await strip(page).boundingBox())?.y;
+  const before = await top();
+  await strip(page).getByRole('button', { name: /^Wednesday 30/ }).tap();
+  await expect(title(page)).toHaveText('Wed 30 Dec 2026');
+  await expect(page.getByRole('button', { name: 'Today', exact: true })).toBeVisible();
+  expect(await top()).toBe(before);
+  expect(await width(page)).toBeLessThanOrEqual(360);
+  const button = await page.getByRole('button', { name: 'Today', exact: true }).boundingBox();
+  const settings = await page.getByRole('link', { name: 'Settings' }).boundingBox();
+  expect((button?.x ?? 0) + (button?.width ?? 0)).toBeLessThanOrEqual(settings?.x ?? 0);
+});
