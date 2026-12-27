@@ -39,7 +39,7 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 async function openApp(page: Page) {
   await page.clock.setFixedTime(NOW);
   await page.goto('/#/today');
-  await expect(page.getByLabel(/Weight/)).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Weight' })).toBeVisible();
 }
 
 /** Every table as stored, sorted by key; read without the app's own code. */
@@ -120,7 +120,7 @@ async function restore(page: Page, file: Parameters<ReturnType<Page['locator']>[
 /** The day, the goal, the workout and the food entry, each on its own screen. */
 async function expectOnScreens(page: Page, shown: { weight: string; goalKcal: string; load: string; food: RegExp }) {
   await page.goto('/#/today');
-  await expect(page.getByLabel(/Weight/)).toHaveValue(shown.weight);
+  await expect(page.getByRole('button', { name: `Weigh-in ${shown.weight} kg` })).toBeVisible();
   await page.goto('/#/body/goal');
   await expect(page.getByLabel(/^Daily target/)).toHaveValue(shown.goalKcal);
   await page.goto('/#/train/history');
@@ -134,9 +134,9 @@ test('a JSON backup brings everything back into an empty browser', async ({ page
   await openApp(page);
 
   await test.step('log a day, a workout, a food and a goal', async () => {
-    await page.getByLabel(/Weight/).fill('80.4');
-    await button(page, 'Save').click();
-    await expect(page.getByText(`Saved 20.12.2026.`)).toBeVisible();
+    await page.getByRole('textbox', { name: 'Weight' }).fill('80.4');
+    await button(page, 'Save weight').click();
+    await expect(button(page, 'Weigh-in 80.4 kg')).toBeVisible();
 
     await page.goto('/#/train/routines');
     await button(page, 'New routine').click();
@@ -219,7 +219,7 @@ test('a JSON backup brings everything back into an empty browser', async ({ page
   const other = await wiped.newPage();
   await test.step('start again with an empty browser', async () => {
     await openApp(other);
-    await expect(other.getByLabel(/Weight/)).toHaveValue('');
+    await expect(other.getByRole('textbox', { name: 'Weight' })).toHaveValue('');
     const kept = [...BACKUP_TABLES, 'syncConflicts'];
     expect(only(await readTables(other), kept)).toEqual(empty(kept));
   });

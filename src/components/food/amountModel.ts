@@ -17,7 +17,7 @@ import {
 import { toIssues } from '../../storage/validation.ts';
 import { BASIS_UNIT, type AmountUnit } from '../../types/food.ts';
 import { lowerQuality, type DataQuality } from '../../types/quality.ts';
-import { parseDecimal } from '../log/parseNumber.ts';
+import { parseDecimal } from '../parseNumber.ts';
 import type { EntryResult } from './useEntryForm.ts';
 
 /** An entry of a food, so not a quick add. */

@@ -15,7 +15,7 @@ test('has the theme of the phone before the app runs, and follows it while open'
 
   await page.unroute(/\/assets\/index-.*\.js$/);
   await page.reload();
-  await expect(page.getByLabel(/Weight/)).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Weight' })).toBeVisible();
   await expect(html).toHaveCSS('background-color', BLACK);
 
   await page.emulateMedia({ colorScheme: 'light' });

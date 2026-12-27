@@ -30,6 +30,23 @@ export function Sheet({ title, onClose, isQuestion = false, children }: Props) {
   useEffect(() => {
     if (ref.current?.open === false) ref.current.showModal();
   }, []);
+  useEffect(() => {
+    // The keypad of the phone lies over the page and does not shorten it, so the sheet moves above it by itself.
+    const seen = window.visualViewport;
+    if (!seen) return;
+    const update = () => {
+      const covered = document.documentElement.clientHeight - seen.offsetTop - seen.height;
+      // Zoomed in with two fingers, the seen part is smaller too, but there is no keypad.
+      ref.current?.style.setProperty('--keypad', `${String(seen.scale > 1.01 ? 0 : Math.max(0, Math.round(covered)))}px`);
+    };
+    update();
+    seen.addEventListener('resize', update);
+    seen.addEventListener('scroll', update);
+    return () => {
+      seen.removeEventListener('resize', update);
+      seen.removeEventListener('scroll', update);
+    };
+  }, []);
   const hasLeft = address !== openedAt;
   useEffect(() => {
     if (hasLeft) ref.current?.close();

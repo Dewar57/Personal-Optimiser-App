@@ -31,8 +31,8 @@ export class ChangedMeanwhileError extends ValidationError {
   }
 }
 
-/** Puts the version that `mine` replaces in the conflict list. Needs `syncConflicts` in the transaction. */
-export async function keepReplaced(db: PoeDb, table: SyncedTable, key: string, mine: object, other: object | null): Promise<void> {
+/** Puts the version that `mine` replaces in the conflict list; null: deleted. Needs `syncConflicts` in the transaction. */
+export async function keepReplaced(db: PoeDb, table: SyncedTable, key: string, mine: object | null, other: object | null): Promise<void> {
   await db.syncConflicts.add({
     id: crypto.randomUUID(),
     table,

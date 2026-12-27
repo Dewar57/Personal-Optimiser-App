@@ -29,6 +29,17 @@ export function Card({ title, label, icon, action, children }: CardProps) {
   );
 }
 
+const AREA_COLOUR = { food: 'var(--food)', train: 'var(--train)', body: 'var(--body)' } as const;
+
+/** The icon of an area in its colour, before the title of its card. */
+export function AreaIcon({ name }: { name: keyof typeof AREA_COLOUR }) {
+  return (
+    <span className="icon-tile area" style={{ color: AREA_COLOUR[name] }}>
+      <Icon name={name} size={20} />
+    </span>
+  );
+}
+
 /** Rows with a thin line between them. */
 export function RowList({ children }: { children: ReactNode }) {
   return <ul className="rows">{children}</ul>;

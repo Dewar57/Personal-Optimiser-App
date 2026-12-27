@@ -7,7 +7,7 @@ import {
   type FoodSettings,
 } from '../../storage/schema/food.ts';
 import { toIssues } from '../../storage/validation.ts';
-import { parseDecimal } from '../log/parseNumber.ts';
+import { parseDecimal } from '../parseNumber.ts';
 import { mealForTime } from './amountModel.ts';
 import type { EntryResult } from './useEntryForm.ts';
 

@@ -1,5 +1,7 @@
+import type { NutrientTotal } from '../../engines/nutrition/foodMath.ts';
 import type { Food, FoodSource } from '../../storage/schema/food.ts';
 import { BASIS_UNIT } from '../../types/food.ts';
+import { isPresent } from '../../types/quality.ts';
 import { fmtInt } from '../energy/format.ts';
 
 /** An amount of food with at most one decimal, e.g. "37.5". */
@@ -24,3 +26,10 @@ export const foodSummary = (f: Food): string =>
 
 /** Stands for "no meal picked" in an address that goes on after the meal. */
 export const NO_MEAL = '-';
+
+/** A sum with entries that do not state the value is a lower bound (rule 3). */
+export function loggedText({ total, unknownEntries }: NutrientTotal, unit: string, entryCount: number): string {
+  if (entryCount === 0) return '–';
+  if (!isPresent(total)) return 'not known';
+  return `${unknownEntries > 0 ? '≥ ' : ''}${fmtInt(total.value)} ${unit}`;
+}

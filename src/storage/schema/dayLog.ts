@@ -7,6 +7,7 @@ export const DAY_LOG_SCHEMA_VERSION = 1;
 // Sanity bounds catch typos and unit mix-ups; they are not physiology.
 export const WeightKgSchema = boundedNumber(30, 300, 'kg');
 export const WaistCmSchema = boundedNumber(40, 200, 'cm');
+export const AlcoholUnitsSchema = boundedNumber(0, 50, 'units');
 export const IntakeKcalSchema = boundedNumber(0, 15000, 'kcal');
 
 const TrainingSessionSchema = z.strictObject({
@@ -45,7 +46,7 @@ export const DayLogSchema = z.strictObject({
     .strictObject({
       sick: z.boolean().optional(),
       travel: z.boolean().optional(),
-      alcoholUnits: boundedNumber(0, 50, 'units').optional(),
+      alcoholUnits: AlcoholUnitsSchema.optional(),
     })
     .optional(),
   measured: z

@@ -220,7 +220,155 @@ describe('an edit of a food or recipe', () => {
   });
 });
 
+describe('one value of a day (design step 1, §7)', () => {
+  const options = { timeZone: 'Europe/Prague' };
+  const kg = (value: number) => ({ value, quality: 'measured', source: 'manual' }) as const;
+  const full: DayLog = {
+    ...day,
+    weightKg: { value: 80.1, quality: 'measured', source: 'csv-import' },
+    waistCm: kg(85),
+    intakeKcal: { value: 2500, quality: 'estimated', source: 'csv-import' },
+    isTrainingDay: true,
+    sleep: { onset: '23:00', wake: '07:00' },
+    caffeine: [{ time: '08:15', mg: 95 }],
+    flags: { travel: true, alcoholUnits: 2 },
+  };
+  const setup = async (stored?: DayLog) => {
+    const db = freshDb();
+    if (stored) await db.dayLogs.put(stored);
+    return { db, repo: createDayLogRepo(db), stored: () => db.dayLogs.get(day.date) };
+  };
+
+  it('writes only this value; every other one stays as it is stored now', async () => {
+    const { db, repo, stored } = await setup(full);
+    expect(await repo.saveValues(day.date, { weightKg: kg(80.5) }, options)).toBeNull();
+    expect(await stored()).toEqual({ ...full, weightKg: kg(80.5) });
+    await repo.saveValues(day.date, { sick: true }, options);
+    await repo.saveValues(day.date, { travel: false, isTrainingDay: null }, options);
+    expect(await stored()).toEqual({ ...full, weightKg: kg(80.5), isTrainingDay: null, flags: { sick: true, alcoholUnits: 2 } });
+    expect(await db.syncConflicts.count()).toBe(0);
+  });
+
+  it('makes a new day with the time zone it is given', async () => {
+    const { repo, stored } = await setup();
+    await repo.saveValues(day.date, { travel: true }, { timeZone: 'Asia/Tokyo' });
+    expect(await stored()).toEqual({ ...day, timeZone: 'Asia/Tokyo', weightKg: { value: null, source: 'missing' }, flags: { travel: true } });
+  });
+
+  // Case 1: another value of the same day changed.
+  it('asks nothing when only another value of the day changed meanwhile', async () => {
+    const { db, repo, stored } = await setup({ ...day, flags: { sick: true } });
+    await repo.saveValues(day.date, { weightKg: kg(81) }, { ...options, edit: { basedOn: day } });
+    expect(await stored()).toEqual({ ...day, weightKg: kg(81), flags: { sick: true } });
+    expect(await db.syncConflicts.count()).toBe(0);
+  });
+
+  // Case 2: the same value changed, or went.
+  it('is refused, writing nothing, when this value changed; "Save mine" keeps the other version', async () => {
+    const other = { ...weighed(81), flags: { sick: true } };
+    const { db, repo, stored } = await setup(other);
+    const save = (edit: object) => repo.saveValues(day.date, { weightKg: kg(82) }, { ...options, edit: edit as never });
+    const mine = { ...other, weightKg: kg(82) };
+    await expect(save({ basedOn: day })).rejects.toMatchObject({ mine, other });
+    expect(await stored()).toEqual(other);
+    await save({ basedOn: other, keepOther: true });
+    expect(await stored()).toEqual(mine);
+    const [conflict] = await db.syncConflicts.toArray();
+    expect(conflict).toMatchObject({ table: 'dayLogs', key: day.date, local: mine, remote: other, kept: 'local' });
+    expect(await keepVersion(db, conflict?.id ?? '', 'remote')).toEqual({ ok: true });
+    expect(await stored()).toEqual(other);
+  });
+
+  it('asks before it writes a value that was deleted meanwhile, with the day or alone', async () => {
+    const { repo } = await setup();
+    const edit = { basedOn: day };
+    await expect(repo.saveValues(day.date, { weightKg: kg(82) }, { ...options, edit })).rejects.toMatchObject({ other: null });
+    const left: DayLog = { ...day, weightKg: { value: null, source: 'missing' }, isTrainingDay: true };
+    await repo.saveValues(day.date, { isTrainingDay: true }, options);
+    await expect(repo.saveValues(day.date, { weightKg: kg(82) }, { ...options, edit })).rejects.toMatchObject({ other: left });
+  });
+
+  // Case 3: nothing to write.
+  it('does nothing for a double tap, and for the same value typed on two devices', async () => {
+    const { db, repo, stored } = await setup(weighed(81));
+    const save = () => repo.saveValues(day.date, { weightKg: kg(81) }, { ...options, edit: { basedOn: day } });
+    expect(await save()).toBeNull();
+    expect(await save()).toBeNull();
+    expect(await stored()).toEqual(weighed(81));
+    expect(await db.syncConflicts.count()).toBe(0);
+  });
+
+  // Case 4: a day on which nothing is left.
+  it('deletes a day on which nothing is left, and only such a day', async () => {
+    const { db, repo, stored } = await setup(day);
+    const gone = { weightKg: { value: null, source: 'missing' } } as const;
+    const deleted = await repo.saveValues(day.date, gone, options);
+    expect(await stored()).toBeUndefined();
+    expect(await deleted?.undo()).toBe('restored');
+    expect(await stored()).toEqual(day);
+
+    await db.dayLogs.put({ ...day, intakeKcal: full.intakeKcal });
+    await repo.saveValues(day.date, gone, options);
+    expect(await stored()).toEqual({ ...day, ...gone, intakeKcal: full.intakeKcal });
+    // A mark that goes from a day that is not there makes none.
+    await db.dayLogs.clear();
+    await repo.saveValues(day.date, { sick: false, isTrainingDay: null }, options);
+    expect(await db.dayLogs.count()).toBe(0);
+  });
+
+  it('Undo puts back only what went, with its source, and never over a new value', async () => {
+    const { repo, stored } = await setup(full);
+    const gone = { weightKg: { value: null, source: 'missing' } } as const;
+    const deleted = await repo.saveValues(day.date, gone, options);
+    await repo.saveValues(day.date, { waistCm: kg(84), travel: false }, options);
+    expect(await deleted?.undo()).toBe('restored');
+    const after = { ...full, waistCm: kg(84), flags: { alcoholUnits: 2 } };
+    expect(await stored()).toEqual(after);
+
+    const again = await repo.saveValues(day.date, gone, options);
+    await repo.saveValues(day.date, { weightKg: kg(79) }, options);
+    expect(await again?.undo()).toBe('exists');
+    expect(await stored()).toEqual({ ...after, weightKg: kg(79) });
+  });
+
+  it('checks the value like every save', async () => {
+    const { repo, stored } = await setup(day);
+    await expect(repo.saveValues(day.date, { weightKg: kg(800) }, options)).rejects.toThrow();
+    expect(await stored()).toEqual(day);
+  });
+});
+
 describe('with sync', () => {
+  it('a value of a day, its delete and the Undo reach the other device', async () => {
+    const pb = new FakePocketBase();
+    pb.addUser('kuba@example.com', 'correct horse');
+    const deps = { fetchFn: pb.fetch, sleep: () => Promise.resolve() };
+    const [here, there] = [freshDb(), freshDb()];
+    for (const db of [here, there]) await signIn(db, deps, { serverUrl: pb.baseUrl, email: 'kuba@example.com', password: 'correct horse' });
+    const thereAfterSync = async () => {
+      for (const db of [here, there]) expect(await syncNow(db, deps)).toMatchObject({ status: 'ok', problems: [] });
+      return there.dayLogs.toArray();
+    };
+    const repo = createDayLogRepo(here);
+    const options = { timeZone: 'Europe/Prague' };
+
+    await repo.saveValues(day.date, { weightKg: day.weightKg }, options);
+    expect(await thereAfterSync()).toEqual([day]);
+    // The last value of the day: the day itself goes on both.
+    const deleted = await repo.saveValues(day.date, { weightKg: { value: null, source: 'missing' } }, options);
+    expect(await thereAfterSync()).toEqual([]);
+    expect(await deleted?.undo()).toBe('restored');
+    expect(await thereAfterSync()).toEqual([day]);
+
+    // Each device writes another value of the day, one after the other.
+    await createDayLogRepo(there).saveValues(day.date, { sick: true }, options);
+    await syncNow(there, deps);
+    await syncNow(here, deps);
+    await repo.saveValues(day.date, { isTrainingDay: true }, options);
+    expect(await thereAfterSync()).toEqual([{ ...day, isTrainingDay: true, flags: { sick: true } }]);
+    for (const db of [here, there]) expect(await db.syncConflicts.count()).toBe(0);
+  });
+
   it('"Save mine" reaches the other device as an ordinary change: no second conflict', async () => {
     const pb = new FakePocketBase();
     pb.addUser('kuba@example.com', 'correct horse');

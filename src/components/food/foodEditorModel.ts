@@ -27,7 +27,7 @@ import { sameRecord } from '../../storage/sync/records.ts';
 import { BASIS_UNIT, type AmountUnit, type NutrientBasis } from '../../types/food.ts';
 import type { DataQuality } from '../../types/quality.ts';
 import { fmtInt } from '../energy/format.ts';
-import { parseDecimal } from '../log/parseNumber.ts';
+import { parseDecimal } from '../parseNumber.ts';
 import { FOOD_SOURCE_LABELS } from './format.ts';
 
 interface NutrientField {

@@ -5,7 +5,7 @@ import { isRemembered } from '../../hooks/useLiveQuery.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { seedExercisesIfEmpty } from '../../storage/seed/exercises.ts';
 import { deviceTimeZone } from '../download.ts';
-import { localDate } from '../log/parseNumber.ts';
+import { localDate } from '../parseNumber.ts';
 import { ExerciseDetail } from './ExerciseDetail.tsx';
 import { History, WorkoutDetail } from './History.tsx';
 import { Library } from './Library.tsx';

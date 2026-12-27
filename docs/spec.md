@@ -92,6 +92,8 @@ produce "consider reducing the deficit or training load", not "good".
 
 *D33 (2026-12-21): sleep, caffeine, intake and training move to their own sources (Apple Health inbox, food log, Train); the Log tab keeps weight, body measurements, flags and, for now, the training-day toggle. The other fields are already gone from the form; until their new sources work, those inputs are missing.*
 
+*Design step 1, commit 6 (2026-12-27): Today takes the place of the Log form. Weight, waist, alcohol units, the training mark, sick and travel are each saved by themselves; the rest of the day stays as it is stored. The app asks only when the same value changed on another device or tab meanwhile. A deleted value becomes missing and can be taken back for 8 seconds; a day with nothing left on it is deleted. The last weigh-in is only a hint in the empty field, never a value.*
+
 - Sleep: onset, wake (subjective quality 1–5 optional)
 - Morning outdoor light minutes; evening light condition (bright / dim / screen-filtered)
 - Weight (morning, after toilet), waist (optional, weekly)
@@ -122,7 +124,7 @@ produce "consider reducing the deficit or training load", not "good".
 - Shared day (design step 1, commit 4): Today and Food show the same day, which stands in the address (`#/food?day=2026-12-24`) and in the header (`Thu 24 Dec`);
   all other dates are day first (24.12.2026). A week strip shows seven days, each with a small pyramid: food, training, body from the base up, sleep
   with the first night. A coloured step means "logged" and nothing more. Body and Train do not use the day
-- Today: log form, today's targets with ranges, top 3 actions with evidence level
+- Today (design step 1, commit 6): what is still to log (weight), and cards for food against its targets with their ranges, the last workout, and the trend weight; each opens its tab. Top 3 actions with evidence level come with M5
 - Body (was Energy): weight raw vs. trend, intake, TDEE estimate with band, weekly table (avg kcal, TDEE, balance, logged days x/7, training vs rest averages)
 - Strength : session logger, exercise history, weekly volume
 - 24h timeline: daylight, sleep, light exposure, DLMO window, caffeine curve, meals

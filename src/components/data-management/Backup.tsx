@@ -11,7 +11,7 @@ import type { Backup as BackupData } from '../../storage/schema/backup.ts';
 import { Card } from '../Card.tsx';
 import { deviceTimeZone, downloadText, writeLastBackupAt } from '../download.ts';
 import { localTime } from './localTime.ts';
-import { localDate } from '../log/parseNumber.ts';
+import { localDate } from '../parseNumber.ts';
 
 interface Props {
   onChanged: () => void;

@@ -1,7 +1,7 @@
 import { goalOn, type Goal } from '../../engines/energy/goalHistory.ts';
 import { ENERGY_GOAL_SCHEMA_VERSION, EnergyGoalSchema, type EnergyGoal } from '../../storage/schema/energyGoal.ts';
 import { fmtSigned } from '../energy/format.ts';
-import { parseDecimal } from '../log/parseNumber.ts';
+import { parseDecimal } from '../parseNumber.ts';
 
 /** Everything the goal form is filled from. */
 export interface GoalHistory {

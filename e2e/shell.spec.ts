@@ -8,7 +8,7 @@ const width = (page: Page) => page.evaluate(() => document.documentElement.scrol
 
 test('Settings is one list with pages, and the old Data address leads there', async ({ page }) => {
   await page.goto('/#/today');
-  await expect(page.getByLabel(/Weight/)).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Weight' })).toBeVisible();
 
   await page.goto('/#/data');
   await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
@@ -27,7 +27,7 @@ test('Settings is one list with pages, and the old Data address leads there', as
   }
   await expect(page.getByRole('navigation', { name: 'Tabs' })).toHaveCount(0);
   await page.getByRole('link', { name: 'Back to Today' }).click();
-  await expect(page.getByLabel(/Weight/)).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Weight' })).toBeVisible();
 });
 
 test('the goal opens from Body and its row shows what was saved', async ({ page }) => {
@@ -42,7 +42,7 @@ test('the goal opens from Body and its row shows what was saved', async ({ page 
 });
 
 const TABS = [
-  ['Today', '#/today', (page: Page) => page.getByLabel(/Weight/)],
+  ['Today', '#/today', (page: Page) => page.getByRole('textbox', { name: 'Weight' })],
   ['Food', '#/food', (page: Page) => page.getByRole('heading', { name: 'Totals' })],
   ['Train', '#/train', (page: Page) => page.getByRole('button', { name: 'Empty workout' })],
   ['Body', '#/body', (page: Page) => page.getByRole('link', { name: /^Goal / })],
@@ -122,8 +122,8 @@ test('with a clock over the page every page is longer than the screen, and the b
 });
 
 test('without a clock over the page a short page does not scroll', async ({ page }) => {
-  await page.goto('/#/today');
-  await expect(page.getByLabel(/Weight/)).toBeVisible();
+  await page.goto('/#/train');
+  await expect(page.getByRole('button', { name: 'Empty workout' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(844);
 });
 
@@ -137,8 +137,8 @@ test('a day picked on Today shows on Food, and Back leaves the page instead of s
   await tabBar(page).getByRole('link', { name: 'Today' }).click();
   await expect(title(page)).toHaveText('Sat 2 Jan');
   await expect(strip(page)).toHaveAccessibleName('Week from 28.12.2026 to 03.01.2027');
-  await page.getByLabel(/Weight/).fill('80,4');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('textbox', { name: 'Weight' }).fill('80,4');
+  await page.getByRole('button', { name: 'Save weight' }).click();
   await expect(strip(page).getByRole('button', { name: 'Saturday 02.01.2027, logged: body' })).toBeVisible();
 
   // Picking does not move the page.
@@ -178,7 +178,7 @@ test('a day picked on Today shows on Food, and Back leaves the page instead of s
   await expect(strip(page)).toHaveAccessibleName('Week from 21.12.2026 to 27.12.2026');
   await page.getByRole('button', { name: 'Today', exact: true }).tap();
   await expect(title(page)).toHaveText('Sat 2 Jan');
-  await expect(page.getByLabel(/Weight/)).toHaveValue('80.4');
+  await expect(page.getByRole('button', { name: 'Weigh-in 80.4 kg' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Today', exact: true })).toHaveCount(0);
 });
 

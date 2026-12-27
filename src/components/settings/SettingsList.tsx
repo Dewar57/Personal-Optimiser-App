@@ -6,7 +6,7 @@ import { syncRowText } from '../../storage/sync/status.ts';
 import { Card, Row, RowList } from '../Card.tsx';
 import { versionText } from '../data-management/versionText.ts';
 import { readLastBackupAt } from '../download.ts';
-import { localDate } from '../log/parseNumber.ts';
+import { localDate } from '../parseNumber.ts';
 import { PageHeader } from '../PageHeader.tsx';
 import { advancedValue, backupValue, trainingValue } from './rowValues.ts';
 

@@ -40,9 +40,9 @@ test('a day logged offline reaches a second device after sync', async ({ page, c
 
   await context.setOffline(true);
   await page.goto('/#/today');
-  await page.getByLabel(/Weight/).fill('80.4');
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText(/^Saved \d\d\.\d\d\.\d{4}/)).toBeVisible();
+  await page.getByRole('textbox', { name: 'Weight' }).fill('80.4');
+  await page.getByRole('button', { name: 'Save weight' }).click();
+  await expect(page.getByRole('button', { name: 'Weigh-in 80.4 kg' })).toBeVisible();
   // The sync 5 s after the write fails offline; the change stays queued.
   await expect(page.getByRole('button', { name: 'server not reached · 1 change waiting' })).toBeVisible({ timeout: 15_000 });
 
@@ -58,6 +58,6 @@ test('a day logged offline reaches a second device after sync', async ({ page, c
   const other = await second.newPage();
   await signIn(other);
   await other.goto('/#/today');
-  await expect(other.getByLabel(/Weight/)).toHaveValue('80.4');
+  await expect(other.getByRole('button', { name: 'Weigh-in 80.4 kg' })).toBeVisible();
   await second.close();
 });
