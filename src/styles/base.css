@@ -2,6 +2,12 @@
 
 html {
   background: var(--page);
+  /* On the Home Screen, iOS makes the page too short by the height of the clock, and the bar ends above the
+     edge of the screen; not so on a page longer than the screen (P4). So every page is a little longer.
+     Without a clock over the page this adds nothing. */
+  min-height: calc(100% + env(safe-area-inset-top) * 1.1);
+  /* Pulling the page past its end took the bar off the screen on the iPad (P4). */
+  overscroll-behavior-y: none;
   /* A focused field is never behind the clock, the rest timer or the bar. */
   scroll-padding: calc(env(safe-area-inset-top) + 4rem) 0 calc(var(--tab-bar) + env(safe-area-inset-bottom) + 1rem);
   /* The height of the tab bar, without the space for the home line. */
@@ -23,6 +29,10 @@ body {
   padding: env(safe-area-inset-top) max(1rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(1rem, env(safe-area-inset-left));
 }
 main { padding: 0.5rem 0 1rem; }
+/* iPadOS blurs the page some way below its clock, over the title. */
+@media (min-width: 700px) {
+  main { padding-top: clamp(0.5rem, env(safe-area-inset-top), 1.75rem); }
+}
 main.above-tab-bar { padding-bottom: calc(var(--tab-bar) + 1rem); }
 /* The page scrolls under the clock of the phone; this keeps its text from showing there. */
 .behind-clock { position: fixed; inset: 0 0 auto; z-index: 2; height: env(safe-area-inset-top); background: var(--page); }
