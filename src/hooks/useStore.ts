@@ -1,3 +1,5 @@
+import { dayMarks, type DayMarks } from '../adapters/day-marks.ts';
+import { addDays } from '../engines/calendar.ts';
 import { getDb, type PoeDb } from '../storage/db.ts';
 import { createDayLogRepo } from '../storage/repos/dayLogRepo.ts';
 import { createDraftRepo } from '../storage/repos/draftRepo.ts';
@@ -72,6 +74,20 @@ export function useWorkouts(db: PoeDb = getDb()): LiveResult<Workout[]> {
 /** The days with a logged workout, ascending, kept live. */
 export function useWorkoutDates(db: PoeDb = getDb()): LiveResult<string[]> {
   return useLiveQuery(() => createWorkoutRepo(db).dates(), `workoutDates:${db.name}`);
+}
+
+/** What is logged on each day of the week that starts on `week`, kept live. Reads only that week. */
+export function useWeekMarks(week: string, db: PoeDb = getDb()): LiveResult<ReadonlyMap<string, DayMarks>> {
+  return useLiveQuery(async () => {
+    const dates = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(week, i));
+    const range = [week, addDays(week, 6)] as const;
+    const [logs, foodDates, workoutDates] = await Promise.all([
+      createDayLogRepo(db).range(...range),
+      createFoodEntryRepo(db).dates(...range),
+      createWorkoutRepo(db).dates(...range),
+    ]);
+    return dayMarks({ dates, logs, foodDates, workoutDates });
+  }, `weekMarks:${db.name}:${week}`);
 }
 
 /** All routines, by name. */

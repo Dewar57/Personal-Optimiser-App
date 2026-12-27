@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { useSharedDay } from '../../app/day.ts';
 import { navigate, navigateReplacing, useHashSubPath } from '../../app/useHashRoute.ts';
 import { buildFoodDayView } from '../../adapters/food/day-view.ts';
 import { useDayLogs, useEnergyGoals, useEnergySettings, useFoodLog, useFoodSettings, useWorkoutDates } from '../../hooks/useStore.ts';
@@ -6,7 +7,6 @@ import { isRemembered } from '../../hooks/useLiveQuery.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { createFoodDayRepo } from '../../storage/repos/foodDayRepo.ts';
 import { seedStarterFoods } from '../../storage/seed/foods.ts';
-import { DateSwitcher } from '../DateSwitcher.tsx';
 import { deviceTimeZone } from '../download.ts';
 import { localDate, localTime } from '../log/parseNumber.ts';
 import { AddFood } from './AddFood.tsx';
@@ -44,13 +44,17 @@ const randomId = () => crypto.randomUUID();
 
 /** The Food tab (M3d plan §1): the day view, the add screen, the scanner, the amount picker, the quick add, the copy screen, the library and the food and recipe editors; the other views come with their commits. */
 export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTimeZone(), newId = randomId, seed = seedStarterFoods }: Props) {
-  const today = localDate(now, timeZone);
   useEffect(() => {
     void seed(db);
   }, [db, seed]);
-  const [view = '', id, mealId, ...rest] = useHashSubPath().split('/');
-  // Null follows the current day, also past midnight.
-  const [picked, setPicked] = useState<string | null>(null);
+  const path = useHashSubPath();
+  const [view = '', id, mealId, ...rest] = path.split('/');
+  // A page below the day keeps the clock it was opened with: a form that is open at midnight saves on the day it began on.
+  const [opened, setOpened] = useState({ path, now });
+  if (opened.path !== path) setOpened({ path, now });
+  const clock = view === '' ? now : opened.now;
+  const today = localDate(clock, timeZone);
+  const { date } = useSharedDay(today);
   const [libraryQuery, setLibraryQuery] = useState('');
   /** Unsaved recipes by the id in the address, kept while a missing food is added (Q53). */
   const [recipeDrafts, setRecipeDrafts] = useState<ReadonlyMap<string, RecipeDraft>>(new Map());
@@ -78,7 +82,6 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
     return <p>Loading…</p>;
   }
 
-  const date = picked ?? today;
   // Every sub-view ends on the day view, which still shows the day picked before.
   const shared = {
     db,
@@ -88,7 +91,7 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
       navigateReplacing('#/food');
     },
   };
-  const time = date === today ? localTime(now, timeZone) : null;
+  const time = date === today ? localTime(clock, timeZone) : null;
   /** A meal from the address: one picked on the add screen (Q40). */
   const mealFrom = (segment: string | undefined) => foodSettings.value.meals.find((m) => m.id === segment)?.id ?? null;
   if (view === 'add') {
@@ -281,17 +284,6 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
 
   return (
     <section className="food">
-      <p>
-        <DateSwitcher
-          date={date}
-          today={today}
-          onChange={(next) => {
-            // A typed date can be past the field's `max`.
-            setPicked(next < today ? next : null);
-          }}
-        />{' '}
-        {day.isToday && 'Today'}
-      </p>
       <p style={row}>
         <button
           type="button"

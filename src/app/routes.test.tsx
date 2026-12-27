@@ -28,6 +28,12 @@ function Probe() {
 }
 
 describe('segmentsFromHash', () => {
+  it('leaves the day behind ? out of the path', () => {
+    expect(segmentsFromHash('#/food/add/lunch?day=2026-12-24')).toEqual(['food', 'add', 'lunch']);
+    expect(segmentsFromHash('#/food/edit/new/lunch/What%3F')).toEqual(['food', 'edit', 'new', 'lunch', 'What?']);
+    expect(routeFromHash('#/food?day=today')).toBe('food');
+  });
+
   it('splits and decodes the path', () => {
     expect(segmentsFromHash('#/train/exercise/a%20b')).toEqual(['train', 'exercise', 'a b']);
     expect(segmentsFromHash('#/')).toEqual([]);
@@ -64,6 +70,7 @@ describe('Old addresses', () => {
     ['#/data', '#/settings'],
     ['#data', '#/settings'],
     ['#/data/sync', '#/settings/sync'],
+    ['#/log?day=2026-12-24', '#/today?day=2026-12-24'],
   ])('%s leads to %s', (old, present) => {
     expect(presentHash(old)).toBe(present);
     expect(routeFromHash(old)).toBe(routeFromHash(present));

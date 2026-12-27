@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
+import { deviceTimeZone } from '../components/download.ts';
+import { localDate } from '../components/log/parseNumber.ts';
 
-/** The clock for texts such as "2 min ago": moves on twice a minute, and when the app comes back to the front. */
-export function useNowMs(): number {
-  const [nowMs, setNowMs] = useState(() => Date.now());
+/** Reads the clock twice a minute, and when the app comes back to the front. Renders again only when the result changes. */
+function useClock<T>(read: () => T): T {
+  const [value, setValue] = useState(read);
   useEffect(() => {
     const update = () => {
-      setNowMs(Date.now());
+      setValue(read);
     };
     const id = window.setInterval(update, 30_000);
     document.addEventListener('visibilitychange', update);
@@ -13,6 +15,14 @@ export function useNowMs(): number {
       window.clearInterval(id);
       document.removeEventListener('visibilitychange', update);
     };
-  }, []);
-  return nowMs;
+  }, [read]);
+  return value;
 }
+
+/** The clock for texts such as "2 min ago". */
+export const useNowMs = (): number => useClock(Date.now);
+
+const readToday = () => localDate(new Date(), deviceTimeZone());
+
+/** The current day where the device is; moves on at midnight. */
+export const useToday = (): string => useClock(readToday);
