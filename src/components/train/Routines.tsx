@@ -7,6 +7,7 @@ import { createRoutineRepo } from '../../storage/repos/routineRepo.ts';
 import type { StrengthSettings } from '../../storage/schema/settings.ts';
 import { ROUTINE_SCHEMA_VERSION, type Exercise, type Routine } from '../../storage/schema/strength.ts';
 import { ValidationError } from '../../storage/validation.ts';
+import { Card } from '../Card.tsx';
 import { ChangedDialog } from '../ChangedDialog.tsx';
 import {
   buildRoutine,
@@ -82,26 +83,24 @@ function RoutineEditor({ initial, isNew, exercises, settings, onSave, onDone, on
 
   return (
     <form onSubmit={(e) => void submit(e)} aria-label="Routine" noValidate>
-      <label style={{ display: 'block', margin: '0.5rem 0' }}>
-        Routine name{' '}
-        <input
-          value={form.name}
-          onChange={(e) => {
-            setForm((f) => ({ ...f, name: e.target.value }));
-          }}
-        />
-      </label>
-      {err('name')}
+      <Card title={isNew ? 'New routine' : `Edit ${initial.name}`}>
+        <label style={{ display: 'block', margin: '0.5rem 0' }}>
+          Routine name{' '}
+          <input
+            value={form.name}
+            onChange={(e) => {
+              setForm((f) => ({ ...f, name: e.target.value }));
+            }}
+          />
+        </label>
+        {err('name')}
+      </Card>
       {form.items.map((item, k) => {
         const name = names.get(item.exerciseId) ?? item.exerciseId;
         const inGroup = item.supersetGroup !== null;
         const p = `items.${String(k)}`;
         return (
-          <fieldset
-            key={`${item.exerciseId}-${String(k)}`}
-            className={inGroup ? 'superset' : undefined}
-            style={{ margin: '0.5rem 0' }}
-          >
+          <fieldset key={`${item.exerciseId}-${String(k)}`} className={inGroup ? 'card superset' : 'card'}>
             <legend>
               {name}
               {inGroup && <span className="muted"> · superset</span>}
@@ -228,35 +227,39 @@ function RoutineEditor({ initial, isNew, exercises, settings, onSave, onDone, on
           </fieldset>
         );
       })}
-      <label>
-        Add exercise{' '}
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-          }}
-        />
-      </label>
-      <span style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', margin: '0.25rem 0' }}>
-        {matches.map((e) => (
-          <button
-            key={e.id}
-            type="button"
-            aria-label={`Add ${e.name}`}
-            onClick={() => {
-              setItems([...form.items, newItem(e.id)]);
-              setSearch('');
+      <Card label="Add exercise">
+        <label>
+          Add exercise{' '}
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
             }}
-          >
-            {e.name}
-          </button>
-        ))}
-      </span>
+          />
+        </label>
+        <span style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', margin: '0.25rem 0' }}>
+          {matches.map((e) => (
+            <button
+              key={e.id}
+              type="button"
+              aria-label={`Add ${e.name}`}
+              onClick={() => {
+                setItems([...form.items, newItem(e.id)]);
+                setSearch('');
+              }}
+            >
+              {e.name}
+            </button>
+          ))}
+        </span>
+      </Card>
       {err('')}
       {err('items')}
-      <p style={{ display: 'flex', gap: '0.5rem' }}>
-        <button type="submit">Save routine</button>
+      <p className="button-row">
+        <button type="submit" className="primary">
+          Save routine
+        </button>
         <button type="button" onClick={onCancel}>
           Cancel
         </button>
@@ -310,13 +313,18 @@ export function Routines({ db, routines, exercises, settings, newId }: Props) {
   }
 
   return (
-    <div>
-      <h3>Routines</h3>
-      <p>
+    <>
+      <p className="page-action">
         <button
           type="button"
           onClick={() => {
-            const routine: Routine = { id: newId(), name: '', archived: false, items: [], schemaVersion: ROUTINE_SCHEMA_VERSION };
+            const routine: Routine = {
+              id: newId(),
+              name: '',
+              archived: false,
+              items: [],
+              schemaVersion: ROUTINE_SCHEMA_VERSION,
+            };
             setEditing({ routine, isNew: true });
           }}
         >
@@ -324,22 +332,27 @@ export function Routines({ db, routines, exercises, settings, newId }: Props) {
         </button>
       </p>
       {message && <p role="status">{message}</p>}
-      {routines.length === 0 && <p className="muted">No routines yet.</p>}
-      <ul style={{ listStyle: 'none', padding: 0 }}>
+      {routines.length === 0 && (
+        <Card label="Routines">
+          <p className="muted">No routines yet.</p>
+        </Card>
+      )}
+      <ul className="cards" aria-label="Routines">
         {routines.map((r) => (
-          <li key={r.id} style={{ borderBottom: '1px solid var(--line)', padding: '0.5rem 0' }}>
-            <strong>{r.name}</strong>
-            {r.archived && <span className="muted"> · archived</span>}
-            <br />
-            <span className="muted">
+          <li key={r.id} className="card">
+            <h3>
+              {r.name}
+              {r.archived && <span className="detail"> · archived</span>}
+            </h3>
+            <p className="detail">
               {r.items
                 .map(
                   (i) =>
                     `${names.get(i.exerciseId) ?? '?'} ${String(i.sets)}×${String(i.repsMin)}–${String(i.repsMax)}`,
                 )
                 .join(', ')}
-            </span>
-            <span style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.25rem' }}>
+            </p>
+            <p className="button-row">
               <button
                 type="button"
                 aria-label={`Edit ${r.name}`}
@@ -359,10 +372,10 @@ export function Routines({ db, routines, exercises, settings, newId }: Props) {
               <button type="button" aria-label={`Delete ${r.name}`} onClick={() => void remove(r)}>
                 Delete
               </button>
-            </span>
+            </p>
           </li>
         ))}
       </ul>
-    </div>
+    </>
   );
 }

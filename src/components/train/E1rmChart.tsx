@@ -28,10 +28,8 @@ function E1rmDot({ cx, cy, payload }: DotProps) {
 export default function E1rmChart({ rows }: { rows: E1rmRow[] }) {
   const lowerBounds = rows.filter((r) => r.isLowerBound).length;
   return (
-    <figure style={{ margin: '0 0 1.5rem' }}>
-      <figcaption>
-        <strong>Estimated 1RM</strong> <span className="muted">(kg, best set per session)</span>
-      </figcaption>
+    <figure aria-label="Estimated 1RM in kg, best set per session">
+      <p className="detail">kg, best set per session</p>
       <ChartLegend
         items={[
           { label: 'e1RM', key: { kind: 'line', stroke: 'var(--train)' } },
@@ -75,7 +73,7 @@ export default function E1rmChart({ rows }: { rows: E1rmRow[] }) {
         </ResponsiveContainer>
       </div>
       {lowerBounds > 0 && (
-        <p className="muted">
+        <p className="detail">
           {lowerBounds} session{lowerBounds === 1 ? '' : 's'} without logged effort: the value is a lower bound (marked in the
           table).
         </p>

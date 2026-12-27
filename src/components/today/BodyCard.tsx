@@ -2,8 +2,7 @@ import { TREND_LINE_DAYS, type TrendWeight } from '../../adapters/today-view.ts'
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { isPresent } from '../../types/quality.ts';
 import { AreaIcon, Card } from '../Card.tsx';
-import { dayText } from '../dateText.ts';
-import { fmtSigned } from '../energy/format.ts';
+import { TrendHeadline, TrendNotes } from '../energy/TrendText.tsx';
 import { Icon } from '../icons.tsx';
 import { TrendLine } from './TrendLine.tsx';
 
@@ -30,15 +29,9 @@ export function BodyCard({ date, log, trend, onOpenWeight }: Props) {
         <p className="detail">The trend appears with the first weigh-in.</p>
       ) : (
         <>
-          <p className="headline">
-            <strong>{trend.kg.value.toFixed(1)}</strong> kg trend{trend.date !== date && `, ${dayText(trend.date)}`}
-          </p>
+          <TrendHeadline trend={trend} date={date} />
           <TrendLine points={trend.line} end={date} days={TREND_LINE_DAYS} />
-          <p className="detail">
-            {trend.change && `${fmtSigned(trend.change.kg, 2)} kg vs. ${dayText(trend.change.since)} · `}
-            {trend.line.length > 0 && `line = last ${String(TREND_LINE_DAYS)} days · `}
-            {`confidence ${trend.kg.confidence} · evidence ${trend.kg.evidence} (the smoothing is a convention)`}
-          </p>
+          <TrendNotes trend={trend} after={trend.line.length > 0 ? `line = last ${String(TREND_LINE_DAYS)} days` : null} />
         </>
       )}
       {log !== null && isPresent(log.weightKg) && (

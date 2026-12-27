@@ -8,6 +8,7 @@ import { createExerciseRepo } from '../../storage/repos/exerciseRepo.ts';
 import type { Exercise } from '../../storage/schema/strength.ts';
 import { ValidationError } from '../../storage/validation.ts';
 import { LOAD_TYPES, MUSCLE_GROUPS, type LoadType, type MuscleGroup } from '../../types/strength.ts';
+import { Card } from '../Card.tsx';
 import { ChangedDialog } from '../ChangedDialog.tsx';
 import { LOAD_TYPE_LABELS, MUSCLE_LABELS, newExercise } from './labels.ts';
 
@@ -69,11 +70,20 @@ export function ExerciseEditor({ initial, isNew, onSave, onDone, onCancel }: Edi
       setError('Rest must be whole seconds, or empty for the default.');
       return;
     }
-    await save({ ...initial, name: name.trim(), loadType, muscles: { direct, indirect }, restSec }, isNew ? null : initial);
+    await save(
+      { ...initial, name: name.trim(), loadType, muscles: { direct, indirect }, restSec },
+      isNew ? null : initial,
+    );
   }
 
   return (
-    <form onSubmit={(e) => void submit(e)} aria-label={isNew ? 'New exercise' : `Edit ${initial.name}`} noValidate>
+    <form
+      className="card"
+      onSubmit={(e) => void submit(e)}
+      aria-label={isNew ? 'New exercise' : `Edit ${initial.name}`}
+      noValidate
+    >
+      <h3>{isNew ? 'New exercise' : `Edit ${initial.name}`}</h3>
       <label style={{ display: 'block', margin: '0.5rem 0' }}>
         Name{' '}
         <input
@@ -149,8 +159,10 @@ export function ExerciseEditor({ initial, isNew, onSave, onDone, onCancel }: Edi
       </table>
       <p className="muted">Direct sets count 1, indirect 0.5 toward weekly volume (pelland-2026, moderate).</p>
       {error && <p role="alert">{error}</p>}
-      <p style={{ display: 'flex', gap: '0.5rem' }}>
-        <button type="submit">Save exercise</button>
+      <p className="button-row">
+        <button type="submit" className="primary">
+          Save exercise
+        </button>
         <button type="button" onClick={onCancel}>
           Cancel
         </button>
@@ -208,53 +220,53 @@ export function Library({ db, newId = () => crypto.randomUUID() }: LibraryProps)
   }
 
   return (
-    <div>
-      <h3>Exercises</h3>
-      <p style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
-        <label>
-          Search{' '}
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
+    <>
+      <Card label="Find an exercise">
+        <p className="button-row">
+          <label>
+            Search{' '}
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+              }}
+            />
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={showArchived}
+              onChange={(e) => {
+                setShowArchived(e.target.checked);
+              }}
+            />{' '}
+            Show archived
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              setEditing({ exercise: newExercise(newId()), isNew: true });
             }}
-          />
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={showArchived}
-            onChange={(e) => {
-              setShowArchived(e.target.checked);
-            }}
-          />{' '}
-          Show archived
-        </label>
-        <button
-          type="button"
-          onClick={() => {
-            setEditing({ exercise: newExercise(newId()), isNew: true });
-          }}
-        >
-          Add exercise
-        </button>
-      </p>
-      {message && <p role="status">{message}</p>}
-      <ul style={{ listStyle: 'none', padding: 0 }}>
+          >
+            Add exercise
+          </button>
+        </p>
+        {message && <p role="status">{message}</p>}
+        {shown.length === 0 && <p>No exercises match.</p>}
+      </Card>
+      <ul className="cards" aria-label="Exercises">
         {shown.map((e) => (
-          <li key={e.id} style={{ borderBottom: '1px solid var(--line)', padding: '0.5rem 0' }}>
-            <a href={`#/train/exercise/${e.id}`}>
-              <strong>{e.name}</strong>
-            </a>
-            {e.archived && <span className="muted"> · archived</span>}
-            <br />
-            <span className="muted">
+          <li key={e.id} className="card">
+            <h3 className="link-title">
+              <a href={`#/train/exercise/${e.id}`}>{e.name}</a>
+              {e.archived && <span className="detail"> · archived</span>}
+            </h3>
+            <p className="detail">
               {LOAD_TYPE_LABELS[e.loadType]} · {muscleText(e)}
               {e.restSec != null && ` · rest ${String(e.restSec)} s`}
-            </span>
-            <br />
-            <span style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.25rem' }}>
+            </p>
+            <p className="button-row">
               <button
                 type="button"
                 aria-label={`Edit ${e.name}`}
@@ -274,11 +286,10 @@ export function Library({ db, newId = () => crypto.randomUUID() }: LibraryProps)
               <button type="button" aria-label={`Delete ${e.name}`} onClick={() => void remove(e)}>
                 Delete
               </button>
-            </span>
+            </p>
           </li>
         ))}
       </ul>
-      {shown.length === 0 && <p>No exercises match.</p>}
-    </div>
+    </>
   );
 }

@@ -9,7 +9,9 @@ import { createFoodRepo, type FoodContent } from '../../storage/repos/foodRepo.t
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { ValidationError } from '../../storage/validation.ts';
 import { BASIS_UNIT, NUTRIENT_BASES } from '../../types/food.ts';
+import { Card } from '../Card.tsx';
 import { ChangedDialog } from '../ChangedDialog.tsx';
+import { PageHeader } from '../PageHeader.tsx';
 import { Chips, DeleteNote, DensityQualityChips, Field, PastEntries, RecipeUpdates, Servings } from './EditorFields.tsx';
 import { FormEnd } from './EntryFields.tsx';
 import {
@@ -110,44 +112,44 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone, 
   const title = base?.name ?? 'New food';
   return (
     <form aria-label={title} onSubmit={save} noValidate>
-      <h3 style={{ marginBottom: '0.25rem', overflowWrap: 'anywhere' }}>{title}</h3>
-      <p className="muted" style={{ marginTop: 0 }}>
-        {base?.archived && 'Archived. '}A nutrient left empty is saved as not known.
-      </p>
+      <PageHeader title={title} back={back} />
       {lookup !== undefined && <LookupNotice lookup={lookup} />}
+      <Card label="Food">
+        {base?.archived && <p className="muted">Archived.</p>}
 
-      <Field
-        label="Name (Czech)"
-        value={form.name}
-        autoFocus={prefill === null && name === ''}
-        onChange={(v) => {
-          change({ name: v });
-        }}
-      />
-      <Field
-        label="English name"
-        value={form.nameEn}
-        onChange={(v) => {
-          change({ nameEn: v });
-        }}
-      />
-      <Field
-        label="Brand"
-        value={form.brand}
-        onChange={(v) => {
-          change({ brand: v });
-        }}
-      />
-      <Field
-        label="Barcode"
-        value={form.barcode}
-        inputMode="numeric"
-        onChange={(v) => {
-          change({ barcode: v });
-        }}
-      />
+        <Field
+          label="Name (Czech)"
+          value={form.name}
+          autoFocus={prefill === null && name === ''}
+          onChange={(v) => {
+            change({ name: v });
+          }}
+        />
+        <Field
+          label="English name"
+          value={form.nameEn}
+          onChange={(v) => {
+            change({ nameEn: v });
+          }}
+        />
+        <Field
+          label="Brand"
+          value={form.brand}
+          onChange={(v) => {
+            change({ brand: v });
+          }}
+        />
+        <Field
+          label="Barcode"
+          value={form.barcode}
+          inputMode="numeric"
+          onChange={(v) => {
+            change({ barcode: v });
+          }}
+        />
+      </Card>
 
-      <fieldset>
+      <fieldset className="card">
         <legend>Nutrients per 100 {unit}</legend>
         <Chips
           label="Values are per"
@@ -190,6 +192,7 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone, 
             }}
           />
         ))}
+        <p className="detail">A nutrient left empty is saved as not known.</p>
         {warning !== null && <p role="status">{warning}</p>}
         <details open={OTHER_NUTRIENTS.some((f) => initial.nutrients[f.key] !== '')}>
           <summary style={{ padding: '0.75rem 0' }}>Caffeine, alcohol</summary>
@@ -252,7 +255,7 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone, 
         }}
       />
 
-      <fieldset>
+      <fieldset className="card">
         <legend>Source</legend>
         <Chips
           label="Source"
@@ -263,9 +266,7 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone, 
           }}
         />
         {form.source === 'fdc' && prefill?.sourceRef?.fdcId !== undefined && <FdcCitation fdcId={prefill.sourceRef.fdcId} />}
-        {form.source === 'ndb' && prefill?.sourceRef?.ndbVersion !== undefined && (
-          <NdbCitation version={prefill.sourceRef.ndbVersion} />
-        )}
+        {form.source === 'ndb' && prefill?.sourceRef?.ndbVersion !== undefined && <NdbCitation version={prefill.sourceRef.ndbVersion} />}
         {form.source === 'off' && (
           <>
             {prefill?.sourceRef?.offCode !== undefined && prefill.sourceRef.retrievedOn !== undefined && (
@@ -288,9 +289,7 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone, 
             </p>
           </>
         )}
-        {form.source === 'label' && (
-          <p className="muted">Typed from the package: saved as measured. EU label tolerances apply.</p>
-        )}
+        {form.source === 'label' && <p className="muted">Typed from the package: saved as measured. EU label tolerances apply.</p>}
         {form.source === 'own' && <p className="muted">Not from a label: saved as assumed.</p>}
         <label style={{ display: 'block', marginTop: '0.5rem' }}>
           Note (optional)
@@ -307,18 +306,13 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone, 
 
       {prefill?.facts !== undefined && <ProductFacts facts={prefill.facts} code={prefill.sourceRef?.offCode} />}
 
-      {base !== null && (
-        <PastEntries counts={logged} unit={unit} checked={updateEntries} onChange={setUpdateEntries} />
-      )}
+      {base !== null && <PastEntries counts={logged} unit={unit} checked={updateEntries} onChange={setUpdateEntries} />}
       <RecipeUpdates updates={recipes} />
       {!base?.archived && <DeleteNote isUsed={isUsed} />}
       <FormEnd
         errors={errors}
         // Archived and still used: there is nothing left to delete.
-        onDelete={
-          base !== null && !(base.archived && isUsed) ? remove : null
-        }
-        back={back}
+        onDelete={base !== null && !(base.archived && isUsed) ? remove : null}
       />
       <ChangedDialog what={`the food ${title}`} question={question} />
     </form>
@@ -361,10 +355,10 @@ export function EditFood({ id, ...rest }: Omit<EditorProps, 'food' | 'foods' | '
   const shown = opened ?? food.value;
   if (shown?.kind !== 'food') {
     return (
-      <p>
-        {shown === null ? 'Food not found.' : <a href={`#/food/recipe/${id}`}>This is a recipe: open it.</a>}{' '}
-        <a href={rest.back.href}>{rest.back.label}</a>
-      </p>
+      <>
+        <PageHeader title="Food" back={rest.back} />
+        <p>{shown === null ? 'Food not found.' : <a href={`#/food/recipe/${id}`}>This is a recipe: open it.</a>}</p>
+      </>
     );
   }
   return <EditorForm id={id} food={shown} foods={foods.value} name="" {...rest} />;

@@ -53,7 +53,7 @@ async function setup(path: string) {
 describe('History', () => {
   it('lists workouts newest first with the source', async () => {
     await setup('history');
-    expect((await screen.findByRole('link', { name: '10.12.2026 18:00' })).getAttribute('href')).toBe('#/train/history/w1');
+    expect((await screen.findByRole('link', { name: /^10\.12\.2026 18:00/ })).getAttribute('href')).toBe('#/train/history/w1');
     expect(screen.getByText(/1 set · imported from Hevy/)).toBeTruthy();
   });
 

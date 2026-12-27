@@ -1,8 +1,10 @@
 import type { PoeDb } from '../../storage/db.ts';
 import { MAX_AMOUNT, type Food, type FoodEntry, type FoodSettings } from '../../storage/schema/food.ts';
+import { Card, Row, RowList } from '../Card.tsx';
 import { ChangedDialog } from '../ChangedDialog.tsx';
 import { fmtInt } from '../energy/format.ts';
 import { dayText } from '../dateText.ts';
+import { PageHeader } from '../PageHeader.tsx';
 import {
   amountPreview,
   buildAmountEntry,
@@ -15,7 +17,7 @@ import {
   type AmountPreview,
 } from './amountModel.ts';
 import { FormEnd, FormErrors, TimeAndMeal } from './EntryFields.tsx';
-import { fmtAmount, row } from './format.ts';
+import { DAY_VIEW, fmtAmount, row } from './format.ts';
 import { useEntryForm } from './useEntryForm.ts';
 
 function Preview({ preview }: { preview: AmountPreview | null }) {
@@ -72,108 +74,110 @@ export function AmountPicker({ db, item, food, initial, settings, note, editHref
 
   return (
     <form aria-label={name} onSubmit={save} noValidate>
-      <h3 style={{ marginBottom: '0.25rem', overflowWrap: 'anywhere' }}>{name}</h3>
-      <p className="muted" style={{ marginTop: 0 }}>
-        {food?.brand && `${food.brand} · `}
-        {dayText(date)}
-        {editHref !== null && (
-          <>
-            {' · '}
-            <a href={editHref}>Edit food</a>
-          </>
-        )}
-      </p>
-      {note && <p className="muted">{note}</p>}
+      <PageHeader title={name} detail={`${food?.brand ? `${food.brand} · ` : ''}${dayText(date)}`} back={DAY_VIEW} />
+      <Card>
+        {note && <p className="muted">{note}</p>}
 
-      <p style={row}>
-        <label>
-          Amount{' '}
-          <input
-            inputMode="decimal"
-            autoComplete="off"
-            size={6}
-            // With an amount filled in, the keypad would only be in the way.
-            autoFocus={initial.amount === ''}
-            value={form.amount}
-            onFocus={(e) => {
-              e.target.select();
-            }}
-            onChange={(e) => {
-              change(withTypedAmount(form, e.target.value));
-            }}
-          />{' '}
-          {unit}
-        </label>
-        {/* Up here, because the keypad of a phone covers the end of the form. */}
-        <button type="submit">Save</button>
-        <label style={{ display: 'inline-flex', alignItems: 'center', minHeight: '44px', gap: '0.25rem' }}>
-          <input
-            type="checkbox"
-            checked={form.estimated}
-            onChange={(e) => {
-              change({ ...form, estimated: e.target.checked });
-            }}
-          />
-          Estimated
-        </label>
-      </p>
-      <FormErrors errors={errors} />
-      {ediblePortion < 1 && (
-        <p className="muted">
-          Enter only the part you eat, without peel, bones or stones (about {fmtInt(ediblePortion * 100)} % of the whole
-          food).
+        <p style={row}>
+          <label>
+            Amount{' '}
+            <input
+              inputMode="decimal"
+              autoComplete="off"
+              size={6}
+              // With an amount filled in, the keypad would only be in the way.
+              autoFocus={initial.amount === ''}
+              value={form.amount}
+              onFocus={(e) => {
+                e.target.select();
+              }}
+              onChange={(e) => {
+                change(withTypedAmount(form, e.target.value));
+              }}
+            />{' '}
+            {unit}
+          </label>
+          {/* Up here, because the keypad of a phone covers the end of the form. */}
+          <button type="submit" className="primary">
+            Save
+          </button>
+          <label style={{ display: 'inline-flex', alignItems: 'center', minHeight: '44px', gap: '0.25rem' }}>
+            <input
+              type="checkbox"
+              checked={form.estimated}
+              onChange={(e) => {
+                change({ ...form, estimated: e.target.checked });
+              }}
+            />
+            Estimated
+          </label>
         </p>
-      )}
+        <FormErrors errors={errors} />
+        {ediblePortion < 1 && (
+          <p className="muted">
+            Enter only the part you eat, without peel, bones or stones (about {fmtInt(ediblePortion * 100)} % of the
+            whole food).
+          </p>
+        )}
 
-      {item.servings.length > 0 && (
-        <div role="group" aria-label="Servings" style={row}>
-          {item.servings.map((s) => (
+        {item.servings.length > 0 && (
+          <div role="group" aria-label="Servings" style={row}>
+            {item.servings.map((s) => (
+              <button
+                key={s.label}
+                type="button"
+                className="chip"
+                aria-pressed={s === picked}
+                onClick={() => {
+                  // A second tap must not reset the count.
+                  if (s !== picked) change(withServing(form, s, 1));
+                }}
+              >
+                {s.label} = {fmtAmount(s.amount)} {s.unit}
+              </button>
+            ))}
+          </div>
+        )}
+        {picked && count !== null && (
+          <div role="group" aria-label="Number of servings" style={row}>
             <button
-              key={s.label}
               type="button"
-              className="chip"
-              aria-pressed={s === picked}
+              aria-label="One serving less"
+              disabled={count <= 1}
               onClick={() => {
-                // A second tap must not reset the count.
-                if (s !== picked) change(withServing(form, s, 1));
+                change(withServing(form, picked, count - 1));
               }}
             >
-              {s.label} = {fmtAmount(s.amount)} {s.unit}
+              −
             </button>
-          ))}
-        </div>
-      )}
-      {picked && count !== null && (
-        <div role="group" aria-label="Number of servings" style={row}>
-          <button
-            type="button"
-            aria-label="One serving less"
-            disabled={count <= 1}
-            onClick={() => {
-              change(withServing(form, picked, count - 1));
-            }}
-          >
-            −
-          </button>
-          <span role="status">
-            {count} × {picked.label}
-          </span>
-          <button
-            type="button"
-            aria-label="One serving more"
-            disabled={picked.amount * (count + 1) > MAX_AMOUNT}
-            onClick={() => {
-              change(withServing(form, picked, count + 1));
-            }}
-          >
-            +
-          </button>
-        </div>
-      )}
+            <span role="status">
+              {count} × {picked.label}
+            </span>
+            <button
+              type="button"
+              aria-label="One serving more"
+              disabled={picked.amount * (count + 1) > MAX_AMOUNT}
+              onClick={() => {
+                change(withServing(form, picked, count + 1));
+              }}
+            >
+              +
+            </button>
+          </div>
+        )}
 
-      <Preview preview={amountPreview(item, form)} />
-
-      <TimeAndMeal settings={settings} form={form} onChange={change} />
+        <Preview preview={amountPreview(item, form)} />
+      </Card>
+      <Card label="Time and meal">
+        <TimeAndMeal settings={settings} form={form} onChange={change} />
+      </Card>
+      {editHref !== null && (
+        <Card label="Food">
+          <RowList>
+            <Row title="Edit food" href={editHref} />
+          </RowList>
+        </Card>
+      )}
       <FormEnd errors={null} onDelete={logged && remove} />
       <ChangedDialog what={`${name} on ${dayText(date)}`} question={question} />
     </form>

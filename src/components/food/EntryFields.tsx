@@ -87,25 +87,25 @@ interface FormEndProps {
   errors: readonly string[] | null;
   /** Deletes a logged entry; null for a new one, which shows no Delete. */
   onDelete: (() => void) | null;
-  /** The way back; the day view when left out. */
-  back?: { href: string; label: string };
 }
 
-const DAY_VIEW = { href: '#/food', label: 'Back to the day' };
-
-/** Errors, Save, Delete and the way back. */
-export function FormEnd({ errors, onDelete, back = DAY_VIEW }: FormEndProps) {
+/** Errors, Save and Delete. The way back is the ‹ of the page. */
+export function FormEnd({ errors, onDelete }: FormEndProps) {
+  if (errors === null && onDelete === null) return null;
   return (
     <>
       {errors !== null && <FormErrors errors={errors} />}
       <p style={{ ...row, marginTop: '1rem' }}>
-        {errors !== null && <button type="submit">Save</button>}
+        {errors !== null && (
+          <button type="submit" className="primary">
+            Save
+          </button>
+        )}
         {onDelete && (
           <button type="button" onClick={onDelete}>
             Delete
           </button>
         )}
-        <a href={back.href}>{back.label}</a>
       </p>
     </>
   );

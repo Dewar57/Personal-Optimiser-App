@@ -9,9 +9,19 @@ import { createFoodRepo } from '../../storage/repos/foodRepo.ts';
 import type { DensityQuality, Food, FoodEntry } from '../../storage/schema/food.ts';
 import { ValidationError } from '../../storage/validation.ts';
 import { AMOUNT_UNITS, BASIS_UNIT } from '../../types/food.ts';
+import { Card } from '../Card.tsx';
 import { ChangedDialog } from '../ChangedDialog.tsx';
+import { PageHeader } from '../PageHeader.tsx';
 import { fmtInt } from '../energy/format.ts';
-import { Chips, DeleteNote, DensityQualityChips, Field, PastEntries, RecipeUpdates, Servings } from './EditorFields.tsx';
+import {
+  Chips,
+  DeleteNote,
+  DensityQualityChips,
+  Field,
+  PastEntries,
+  RecipeUpdates,
+  Servings,
+} from './EditorFields.tsx';
 import { FormEnd } from './EntryFields.tsx';
 import { entriesToUpdate, issueText, LABEL_NUTRIENTS, OTHER_NUTRIENTS } from './foodEditorModel.ts';
 import { fmtAmount, row } from './format.ts';
@@ -89,7 +99,7 @@ function Ingredient({
   const name = food?.name ?? 'Food no longer in the library';
   const unit = ingredientUnit(ingredient, foods);
   return (
-    <li style={{ padding: '0.4rem 0', borderBottom: '1px solid var(--line)' }}>
+    <li className="ingredient">
       <span style={{ overflowWrap: 'anywhere' }}>{name}</span>
       <span style={{ ...row, margin: 0 }}>
         {food && (
@@ -223,48 +233,46 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
   const title = base?.name ?? 'New recipe';
   return (
     <form aria-label={title} onSubmit={save} noValidate>
-      <h3 style={{ marginBottom: '0.25rem', overflowWrap: 'anywhere' }}>{title}</h3>
-      {base?.archived && (
-        <p className="muted" style={{ marginTop: 0 }}>
-          Archived.
-        </p>
-      )}
-      {draft !== null && (
-        <p className="muted" style={row}>
-          Not saved yet.
-          <button
-            type="button"
-            onClick={() => {
-              setOpened(fresh());
-              setQuery('');
-              setErrors([]);
-              onDraft(null);
-            }}
-          >
-            Discard changes
-          </button>
-        </p>
-      )}
+      <PageHeader title={title} back={back} />
+      <Card label="Recipe">
+        {base?.archived && <p className="muted">Archived.</p>}
+        {draft !== null && (
+          <p className="muted" style={row}>
+            Not saved yet.
+            <button
+              type="button"
+              onClick={() => {
+                setOpened(fresh());
+                setQuery('');
+                setErrors([]);
+                onDraft(null);
+              }}
+            >
+              Discard changes
+            </button>
+          </p>
+        )}
 
-      <Field
-        label="Name (Czech)"
-        value={form.name}
-        autoFocus={base === null && form.name === '' && form.ingredients.length === 0}
-        onChange={(v) => {
-          change({ name: v });
-        }}
-      />
-      <Field
-        label="English name"
-        value={form.nameEn}
-        onChange={(v) => {
-          change({ nameEn: v });
-        }}
-      />
+        <Field
+          label="Name (Czech)"
+          value={form.name}
+          autoFocus={base === null && form.name === '' && form.ingredients.length === 0}
+          onChange={(v) => {
+            change({ name: v });
+          }}
+        />
+        <Field
+          label="English name"
+          value={form.nameEn}
+          onChange={(v) => {
+            change({ nameEn: v });
+          }}
+        />
+      </Card>
 
-      <fieldset>
+      <fieldset className="card">
         <legend>Ingredients, raw</legend>
-        <ul aria-label="Ingredients" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+        <ul className="rows" aria-label="Ingredients">
           {form.ingredients.map((ingredient, i) => (
             // A food can be listed twice, and every input is controlled, so the position is a safe key.
             <Ingredient
@@ -274,7 +282,12 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
               density={form.densities[ingredient.foodId] ?? ''}
               densityQuality={form.densityQualities[ingredient.foodId] ?? null}
               onChange={(next) => {
-                change(withIngredients(form, form.ingredients.map((r, j) => (j === i ? { ...r, ...next } : r))));
+                change(
+                  withIngredients(
+                    form,
+                    form.ingredients.map((r, j) => (j === i ? { ...r, ...next } : r)),
+                  ),
+                );
               }}
               onDensity={(density) => {
                 change({ densities: { ...form.densities, [ingredient.foodId]: density } });
@@ -283,7 +296,12 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
                 change({ densityQualities: { ...form.densityQualities, [ingredient.foodId]: quality } });
               }}
               onRemove={() => {
-                change(withIngredients(form, form.ingredients.filter((_, j) => j !== i)));
+                change(
+                  withIngredients(
+                    form,
+                    form.ingredients.filter((_, j) => j !== i),
+                  ),
+                );
               }}
             />
           ))}
@@ -319,7 +337,12 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
                       setQuery('');
                     }}
                   >
-                    {[f.name, ...(f.brand ? [f.brand] : []), `${fmtInt(f.nutrients.kcal)} kcal per 100 ${BASIS_UNIT[f.basis]}`, f.quality].join(' · ')}
+                    {[
+                      f.name,
+                      ...(f.brand ? [f.brand] : []),
+                      `${fmtInt(f.nutrients.kcal)} kcal per 100 ${BASIS_UNIT[f.basis]}`,
+                      f.quality,
+                    ].join(' · ')}
                   </button>
                 </li>
               ))}
@@ -345,7 +368,7 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
         )}
       </fieldset>
 
-      <fieldset>
+      <fieldset className="card">
         <legend>Weight</legend>
         {rawTotalG !== null && !preview.asksRawTotal && <p>Raw total: {fmtAmount(rawTotalG)} g</p>}
         {preview.asksRawTotal && (
@@ -376,7 +399,7 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
         </p>
       </fieldset>
 
-      <fieldset>
+      <fieldset className="card">
         <legend>Per 100 g of the {form.cookedYield.trim() === '' ? 'dish' : 'cooked dish'}</legend>
         <div aria-label="Recipe nutrition" role="group">
           {preview.values ? <Nutrients values={preview.values} foods={byId} /> : preview.needs.length === 0 && <p>–</p>}
@@ -397,17 +420,19 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
         }}
       />
 
-      <label style={{ display: 'block', marginTop: '0.5rem' }}>
-        Note (optional)
-        <textarea
-          rows={2}
-          style={{ display: 'block', width: '100%', boxSizing: 'border-box', font: 'inherit' }}
-          value={form.note}
-          onChange={(e) => {
-            change({ note: e.target.value });
-          }}
-        />
-      </label>
+      <Card label="Note">
+        <label style={{ display: 'block' }}>
+          Note (optional)
+          <textarea
+            rows={2}
+            style={{ display: 'block', width: '100%', boxSizing: 'border-box', font: 'inherit' }}
+            value={form.note}
+            onChange={(e) => {
+              change({ note: e.target.value });
+            }}
+          />
+        </label>
+      </Card>
 
       <PastEntries
         counts={logged}
@@ -422,10 +447,7 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
       <FormEnd
         errors={errors}
         // Archived and still used: there is nothing left to delete.
-        onDelete={
-          base !== null && !(base.archived && isUsed) ? remove : null
-        }
-        back={back}
+        onDelete={base !== null && !(base.archived && isUsed) ? remove : null}
       />
       <ChangedDialog what={`the recipe ${title}`} question={question} />
     </form>
@@ -444,10 +466,10 @@ export function RecipeEditor({ id, ...rest }: Omit<FormProps, 'recipe' | 'foods'
   const stored = found ?? opened ?? undefined;
   if (id !== 'new' && stored?.kind !== 'recipe') {
     return (
-      <p>
-        {stored === undefined ? 'Recipe not found.' : 'This is a food, not a recipe.'}{' '}
-        <a href={rest.back.href}>{rest.back.label}</a>
-      </p>
+      <>
+        <PageHeader title="Recipe" back={rest.back} />
+        <p>{stored === undefined ? 'Recipe not found.' : 'This is a food, not a recipe.'}</p>
+      </>
     );
   }
   return <RecipeEditorForm recipe={stored ?? null} foods={foods.value} {...rest} />;

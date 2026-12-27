@@ -5,7 +5,7 @@ import { addDays } from '../engines/calendar.ts';
 import { NUTRITION_TARGETS_DEFAULT_CONFIG, trendWeightConfidence } from '../engines/nutrition/targets-v7.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
 import { isPresent, type Estimate } from '../types/quality.ts';
-import { buildEnergyView } from './energy-view.ts';
+import { buildEnergyView, type EnergyView } from './energy-view.ts';
 import { buildFoodDayView, type FoodDayInput, type FoodDayView } from './food/day-view.ts';
 import { LEGACY_ALGORITHM_VERSION } from '../engines/energy/legacy-ewma-v0/config.ts';
 
@@ -35,9 +35,8 @@ export interface TodayView {
   lastWorkoutDate: string | null;
 }
 
-function trendWeight(input: FoodDayInput): TrendWeight | null {
-  const { date, logs, energySettings, goals, food, workoutDates, today } = input;
-  const { series, customKeys } = buildEnergyView(logs, energySettings, goals, date, food, workoutDates, today);
+/** The trend weight of a view built for `date`. */
+export function trendWeight({ series, customKeys }: Pick<EnergyView, 'series' | 'customKeys'>, date: string): TrendWeight | null {
   const last = series.at(-1);
   if (last === undefined) return null;
   const before = series.filter((p) => p.date <= addDays(last.date, -CHANGE_DAYS)).at(-1);
@@ -60,14 +59,14 @@ function trendWeight(input: FoodDayInput): TrendWeight | null {
 }
 
 export function buildTodayView(input: FoodDayInput): TodayView {
-  const { date, logs, workoutDates } = input;
+  const { date, today, logs, workoutDates, food, energySettings, goals } = input;
   const log = logs.find((l) => l.date === date) ?? null;
   const lastWeighIn = logs.filter((l) => l.date < date && isPresent(l.weightKg)).at(-1);
   return {
     log,
     weightHintKg: lastWeighIn?.weightKg.value ?? null,
     food: buildFoodDayView(input),
-    trend: trendWeight(input),
+    trend: trendWeight(buildEnergyView(logs, energySettings, goals, date, food, workoutDates, today), date),
     lastWorkoutDate: workoutDates.filter((d) => d <= date).at(-1) ?? null,
   };
 }

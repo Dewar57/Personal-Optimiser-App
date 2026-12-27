@@ -1,9 +1,15 @@
 import type { KcalTarget } from '../../adapters/energy-view.ts';
 import type { NutritionTargets } from '../../engines/nutrition/targets-v7.ts';
 import type { Estimate, Reading } from '../../types/quality.ts';
+import { Card } from '../Card.tsx';
+import { EvidenceMark, EvidenceText } from '../EvidenceMark.tsx';
+import { Info } from '../Info.tsx';
 import { RANGE_KIND_TEXT } from '../rangeKind.ts';
 import { dayTypeNote } from './dayTypeNote.ts';
 import { fmtInt, fmtTarget, showsRange } from './format.ts';
+import { ratedTargets, type NamedTarget } from './ratedTargets.ts';
+
+const TITLE = "Today's targets";
 
 interface Props {
   tdee: Estimate<number> | null;
@@ -12,26 +18,20 @@ interface Props {
   trainingDay: Reading<boolean>;
 }
 
-function Row({ label, unit, digits = 0, e }: { label: string; unit: string; digits?: number; e: Estimate<number> }) {
+/** One target: its band or value, what the band is, its confidence, and the evidence mark, which also opens its basis. */
+function TargetRow({ label, unit, digits = 0, rated }: { label: string; unit: string; digits?: number; rated: NamedTarget | undefined }) {
+  if (rated === undefined) return null;
+  const { target: e, reason } = rated;
   return (
-    <tr>
-      <th scope="row" style={{ whiteSpace: 'normal', textAlign: 'left', verticalAlign: 'top' }}>
-        {label}
-        <span className="muted" style={{ display: 'block', fontWeight: 'normal', fontSize: '0.85rem' }}>
-          {e.basis}
+    <li className="row" aria-label={label}>
+      <span className="row-main">
+        {label}{' '}
+        <span className="detail">
+          {e.rangeKind && showsRange(e, digits) && `${RANGE_KIND_TEXT[e.rangeKind]} · `}confidence {e.confidence}
         </span>
-      </th>
-      <td style={{ verticalAlign: 'top' }}>
-        {fmtTarget(e, unit, digits)}
-        {e.rangeKind && showsRange(e, digits) && (
-          <span className="muted" style={{ display: 'block', fontSize: '0.85rem', whiteSpace: 'normal' }}>
-            {RANGE_KIND_TEXT[e.rangeKind]}
-          </span>
-        )}
-      </td>
-      <td style={{ verticalAlign: 'top' }}>{e.evidence}</td>
-      <td style={{ verticalAlign: 'top' }}>{e.confidence}</td>
-    </tr>
+      </span>{' '}
+      <strong className="number">{fmtTarget(e, unit, digits)}</strong> <EvidenceMark level={e.evidence} items={[{ name: label, reason }]} />
+    </li>
   );
 }
 
@@ -39,24 +39,34 @@ export function TargetsCard({ tdee, target, nutrition, trainingDay }: Props) {
   const typeNote = dayTypeNote(trainingDay, true);
   if (!tdee || !target) {
     return (
-      <section aria-labelledby="targets-h">
-        <h3 id="targets-h">Today's targets</h3>
+      <Card title={TITLE}>
         <p>Targets appear once there is a TDEE estimate.</p>
-      </section>
+      </Card>
     );
   }
+  const rated = ratedTargets(target.kcal, nutrition);
   return (
-    <section aria-labelledby="targets-h">
-      <h3 id="targets-h">Today's targets</h3>
-      <p style={{ margin: '0.25rem 0' }}>
-        <strong>{fmtInt(target.kcal.value)} kcal</strong>{' '}
-        <span>
-          · confidence {target.kcal.confidence} · evidence {target.kcal.evidence}
-        </span>
+    <Card
+      title={TITLE}
+      action={
+        <Info title={TITLE}>
+          <p>Energy: {target.kcal.basis}.</p>
+          <p>No uncertainty range is computed by {target.kcal.algorithmVersion}; treat it as a point estimate.</p>
+          {nutrition && (
+            <p>
+              Evidence rates the rule behind each target. Confidence rates the input it uses: the TDEE for calorie-based
+              targets, your recent weigh-ins for weight-based ones. A tap on the steps of a target shows its rule.
+            </p>
+          )}
+        </Info>
+      }
+    >
+      <p className="headline">
+        <strong>{fmtInt(target.kcal.value)}</strong> kcal
       </p>
-      <p className="muted" style={{ margin: '0.25rem 0' }}>
-        {target.kcal.basis}. No uncertainty range is computed by {target.kcal.algorithmVersion}; treat it as a point
-        estimate.
+      <p className="detail">
+        point estimate, no range · confidence {target.kcal.confidence} ·{' '}
+        <EvidenceText of={[{ evidence: target.kcal.evidence, reason: rated.energy.reason }]} />
       </p>
       {target.warning && (
         <p role="note">
@@ -64,37 +74,19 @@ export function TargetsCard({ tdee, target, nutrition, trainingDay }: Props) {
         </p>
       )}
       {typeNote !== null && (
-        <p role="note" className="muted">
+        <p role="note" className="detail">
           {typeNote}
         </p>
       )}
       {nutrition && (
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%' }}>
-            <thead>
-              <tr>
-                <th scope="col">Nutrient and basis</th>
-                <th scope="col">Target</th>
-                <th scope="col">Evidence</th>
-                <th scope="col">Confidence</th>
-              </tr>
-            </thead>
-            <tbody>
-              <Row label="Protein" unit="g" e={nutrition.proteinG} />
-              <Row label="Fat" unit="g" e={nutrition.fatG} />
-              <Row label="Carbohydrate" unit="g" e={nutrition.carbsG} />
-              <Row label="Fibre" unit="g" e={nutrition.fibreG} />
-              <Row label="Water" unit="L" digits={1} e={nutrition.waterL} />
-            </tbody>
-          </table>
-        </div>
+        <ul className="rows after" aria-label="Nutrients">
+          <TargetRow label="Protein" unit="g" rated={rated.proteinG} />
+          <TargetRow label="Fat" unit="g" rated={rated.fatG} />
+          <TargetRow label="Carbohydrate" unit="g" rated={rated.carbsG} />
+          <TargetRow label="Fibre" unit="g" rated={rated.fibreG} />
+          <TargetRow label="Water" unit="L" digits={1} rated={rated.waterL} />
+        </ul>
       )}
-      {nutrition && (
-        <p className="muted" style={{ fontSize: '0.85rem' }}>
-          Evidence rates the rule behind each target. Confidence rates the input it uses: the TDEE for calorie-based
-          targets, your recent weigh-ins for weight-based ones.
-        </p>
-      )}
-    </section>
+    </Card>
   );
 }

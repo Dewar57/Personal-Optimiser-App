@@ -1,5 +1,7 @@
 import type { WeekSummary } from '../../engines/energy/weekly.ts';
+import { Card } from '../Card.tsx';
 import { dayText } from '../dateText.ts';
+import { Info } from '../Info.tsx';
 import { fmtInt, fmtSigned } from './format.ts';
 
 const RECENT_WEEKS = 8;
@@ -31,7 +33,7 @@ function WeekRow({ w }: { w: WeekSummary }) {
 
 function WeekTable({ weeks, label }: { weeks: WeekSummary[]; label: string }) {
   return (
-    <div style={{ overflowX: 'auto' }}>
+    <div className="wide-table">
       <table style={{ width: '100%' }} aria-label={label}>
         <thead>
           <tr>
@@ -63,13 +65,18 @@ export function WeeklyTable({ weeks }: { weeks: readonly WeekSummary[] }) {
   const recent = newestFirst.slice(0, RECENT_WEEKS);
   const older = newestFirst.slice(RECENT_WEEKS);
   return (
-    <section aria-labelledby="weekly-h">
-      <h3 id="weekly-h">Weekly summary</h3>
-      <p className="muted">
-        Weeks run Monday to Sunday. Balance is average logged intake minus average TDEE; its confidence is the TDEE's.
-        Change is against the previous week with weigh-ins. A past day without a workout or a mark counts as a rest day
-        (assumed), from your first logged workout on.
-      </p>
+    <Card
+      title="Weekly summary"
+      action={
+        <Info title="Weekly summary">
+          <p>Weeks run Monday to Sunday. Change is against the previous week with weigh-ins.</p>
+          <p>Balance is average logged intake minus average TDEE; its confidence is the TDEE&apos;s.</p>
+          <p>
+            A past day without a workout or a mark counts as a rest day (assumed), from your first logged workout on.
+          </p>
+        </Info>
+      }
+    >
       <WeekTable weeks={recent} label="Recent weeks" />
       {older.length > 0 && (
         <details>
@@ -77,6 +84,6 @@ export function WeeklyTable({ weeks }: { weeks: readonly WeekSummary[] }) {
           <WeekTable weeks={older} label="Older weeks" />
         </details>
       )}
-    </section>
+    </Card>
   );
 }

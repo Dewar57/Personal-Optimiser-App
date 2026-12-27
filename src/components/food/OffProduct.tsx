@@ -102,7 +102,7 @@ interface FactsProps {
 
 export function ProductFacts({ facts, code }: FactsProps) {
   return (
-    <fieldset>
+    <fieldset className="card">
       <legend>Product facts</legend>
       <p className="muted" style={{ marginTop: 0 }}>
         From{' '}

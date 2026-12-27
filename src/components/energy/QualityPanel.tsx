@@ -1,6 +1,7 @@
 import type { EnergyView } from '../../adapters/energy-view.ts';
 import { LEGACY_MODERATE_CONFIDENCE_MIN_RECORDS } from '../../engines/energy/legacy-ewma-v0/estimateEnergy.ts';
 import type { CoverageCounts } from '../../engines/quality/coverage.ts';
+import { Card } from '../Card.tsx';
 import { dayText } from '../dateText.ts';
 
 function breakdown(c: CoverageCounts): string {
@@ -22,12 +23,11 @@ function tdeeReason(view: EnergyView): string {
 export function QualityPanel({ view }: { view: EnergyView }) {
   const { coverage: c } = view;
   return (
-    <section aria-labelledby="quality-h">
-      <h3 id="quality-h">Data quality</h3>
-      <p className="muted">
+    <Card title="Data quality">
+      <p className="detail">
         Last {c.windowDays} days, {dayText(c.from)} to {dayText(c.to)}.
       </p>
-      <ul>
+      <ul className="points">
         <li>
           Weight logged on {logged(c.weightKg)} of {c.windowDays} days{breakdown(c.weightKg)}.
         </li>
@@ -53,6 +53,6 @@ export function QualityPanel({ view }: { view: EnergyView }) {
           )}
         </li>
       </ul>
-    </section>
+    </Card>
   );
 }

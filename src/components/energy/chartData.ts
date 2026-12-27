@@ -77,8 +77,12 @@ export function weightSummary(rows: readonly WeightRow[]): string {
   const weekAgo = withTrend.filter((r) => r.date <= shift(last.date, -7)).at(-1);
   const change =
     weekAgo?.trendKg != null ? `, ${fmtSigned(last.trendKg - weekAgo.trendKg, 2)} kg vs. ${dayText(weekAgo.date)}` : '';
-  const weighIns = rows.filter((r) => r.rawKg !== null).length;
-  return `Trend ${last.trendKg.toFixed(1)} kg on ${dayText(last.date)}${change}. ${weighIns} of ${rows.length} days weighed.`;
+  return `Trend ${last.trendKg.toFixed(1)} kg on ${dayText(last.date)}${change}. ${weighedDays(rows)}`;
+}
+
+/** What the page itself says below the weight chart; the trend stands above it. */
+export function weighedDays(rows: readonly WeightRow[]): string {
+  return `${rows.filter((r) => r.rawKg !== null).length} of ${rows.length} days weighed.`;
 }
 
 /** One-sentence text alternative for the intake chart. */

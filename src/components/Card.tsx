@@ -9,14 +9,16 @@ interface CardProps {
   icon?: ReactNode;
   /** The one button on the right. */
   action?: ReactNode;
+  /** The one card of a tab that leads it, with a larger number (decision 56). Small things are a `Row`. */
+  size?: 'lead' | 'normal';
   children: ReactNode;
 }
 
 /** A card: thin edge, rounded corners, its own colour under the content (design step 1, §8). */
-export function Card({ title, label, icon, action, children }: CardProps) {
+export function Card({ title, label, icon, action, size = 'normal', children }: CardProps) {
   const id = useId();
   return (
-    <section className="card" aria-label={label} aria-labelledby={label === undefined && title !== undefined ? id : undefined}>
+    <section className={size === 'lead' ? 'card lead' : 'card'} aria-label={label} aria-labelledby={label === undefined && title !== undefined ? id : undefined}>
       {(title !== undefined || icon !== undefined || action !== undefined) && (
         <div className="card-head">
           {icon}
@@ -41,12 +43,25 @@ export function AreaIcon({ name }: { name: keyof typeof AREA_COLOUR }) {
 }
 
 /** Rows with a thin line between them. */
-export function RowList({ children }: { children: ReactNode }) {
-  return <ul className="rows">{children}</ul>;
+export function RowList({ label, children }: { label?: string; children: ReactNode }) {
+  return (
+    <ul className="rows" aria-label={label}>
+      {children}
+    </ul>
+  );
+}
+
+interface RowProps {
+  title: ReactNode;
+  icon?: IconName;
+  /** A second line under the title. */
+  detail?: ReactNode;
+  value?: ReactNode;
+  href?: string;
 }
 
 /** One line of a list with its present value. With `href` the whole row leads there and ends in ›. */
-export function Row({ title, icon, value, href }: { title: string; icon?: IconName; value?: ReactNode; href?: string }) {
+export function Row({ title, icon, detail, value, href }: RowProps) {
   const content = (
     <>
       {icon && (
@@ -54,7 +69,19 @@ export function Row({ title, icon, value, href }: { title: string; icon?: IconNa
           <Icon name={icon} size={20} />
         </span>
       )}
-      <span>{title}</span> <span className="row-value">{value}</span>
+      {detail === undefined ? (
+        <span>{title}</span>
+      ) : (
+        <span className="row-main">
+          {title} <span className="detail">{detail}</span>
+        </span>
+      )}
+      {(detail === undefined || value !== undefined) && (
+        <>
+          {' '}
+          <span className="row-value">{value}</span>
+        </>
+      )}
     </>
   );
   return (

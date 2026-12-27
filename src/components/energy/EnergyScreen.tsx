@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { buildEnergyView } from '../../adapters/energy-view.ts';
+import { trendWeight } from '../../adapters/today-view.ts';
 import { goalOn } from '../../engines/energy/goalHistory.ts';
 import { useDayLogs, useEnergyGoals, useEnergySettings, useFoodLog, useWorkoutDates } from '../../hooks/useStore.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
-import { Card, Row, RowList } from '../Card.tsx';
+import { AreaIcon, Card, Row, RowList } from '../Card.tsx';
 import { deviceTimeZone } from '../download.ts';
 import { localDate } from '../parseNumber.ts';
 import { goalText } from '../settings/goalForm.ts';
@@ -12,6 +13,7 @@ import { IntakeChart } from './IntakeChart.tsx';
 import { QualityPanel } from './QualityPanel.tsx';
 import { TargetsCard } from './TargetsCard.tsx';
 import { TdeeHeadline } from './TdeeHeadline.tsx';
+import { TrendHeadline, TrendNotes } from './TrendText.tsx';
 import { WeeklyTable } from './WeeklyTable.tsx';
 import { WeightChart } from './WeightChart.tsx';
 
@@ -28,7 +30,7 @@ interface Props {
   timeZone?: string;
 }
 
-/** The Body tab. It shows the former Energy screen until design step 3. */
+/** The Body tab: the former Energy screen in cards, the weight first (decision 56), until design step 3. */
 export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = deviceTimeZone() }: Props) {
   const [range, setRange] = useState<(typeof RANGES)[number]['days']>(56);
   const logs = useDayLogs(db);
@@ -59,44 +61,52 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
       </RowList>
     </Card>
   );
-  if (view.weighIns.length === 0) {
+  const trend = trendWeight(view, today);
+  if (view.weighIns.length === 0 || trend === null) {
     return (
-      <section>
+      <section className="body">
+        <Card size="lead" title="Weight" icon={<AreaIcon name="body" />}>
+          <p>No weigh-ins yet. Log your weight on Today.</p>
+        </Card>
         {goal}
-        <p>No weigh-ins yet. Log your weight on Today.</p>
       </section>
     );
   }
   const from = rangeStart(today, range, view.weighIns[0]?.date);
+  /** One range for both charts; the buttons stand on each, so that the lower one needs no way up. */
+  const ranges = (chart: string) => (
+    <div className="range-chips" role="group" aria-label={`Range of ${chart}`}>
+      {RANGES.map((r) => (
+        <button
+          key={r.label}
+          type="button"
+          className="chip"
+          aria-pressed={range === r.days}
+          onClick={() => {
+            setRange(r.days);
+          }}
+        >
+          {r.label}
+        </button>
+      ))}
+    </div>
+  );
 
   return (
-    <section>
+    <section className="body">
+      <Card size="lead" title="Weight" icon={<AreaIcon name="body" />}>
+        <TrendHeadline trend={trend} date={today} />
+        <TrendNotes trend={trend} />
+        {ranges('the weight chart')}
+        <WeightChart rows={weightRows(view, from, today)} />
+      </Card>
       {goal}
       <TdeeHeadline tdee={view.current} records={view.series.length} />
-      <TargetsCard
-        tdee={view.current}
-        target={view.target}
-        nutrition={view.nutrition}
-        trainingDay={view.trainingDay}
-      />
-      <h3>Trends</h3>
-      <p role="group" aria-label="Chart range">
-        {RANGES.map((r) => (
-          <button
-            key={r.label}
-            type="button"
-            aria-pressed={range === r.days}
-            style={{ marginRight: '0.5rem', fontWeight: range === r.days ? 'bold' : 'normal' }}
-            onClick={() => {
-              setRange(r.days);
-            }}
-          >
-            {r.label}
-          </button>
-        ))}
-      </p>
-      <WeightChart rows={weightRows(view, from, today)} />
-      <IntakeChart rows={intakeRows(view, from, today)} />
+      <TargetsCard tdee={view.current} target={view.target} nutrition={view.nutrition} trainingDay={view.trainingDay} />
+      <Card title="Intake and TDEE">
+        {ranges('the intake chart')}
+        <IntakeChart rows={intakeRows(view, from, today)} />
+      </Card>
       <WeeklyTable weeks={view.weeks} />
       <QualityPanel view={view} />
     </section>

@@ -17,8 +17,8 @@ interface FieldProps {
 export function Field({ label, value, onChange, unit, inputMode = unit === undefined ? 'text' : 'decimal', autoFocus = false, children }: FieldProps) {
   return (
     <p style={row}>
-      <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-        <span style={{ minWidth: '7rem' }}>{label}</span>
+      <label className={unit === undefined ? 'field text' : 'field'}>
+        <span>{label}</span>
         <input
           inputMode={inputMode}
           autoComplete="off"
@@ -100,7 +100,7 @@ export function Servings({ servings, unit, placeholder = '1 rohlík', onChange }
     onChange(servings.map((s, i) => (i === index ? { ...s, ...change } : s)));
   };
   return (
-    <fieldset>
+    <fieldset className="card">
       <legend>Servings (optional)</legend>
       {servings.map((s, i) => {
         const n = String(i + 1);

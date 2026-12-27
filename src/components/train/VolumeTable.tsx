@@ -3,6 +3,7 @@ import { DEFAULT_VOLUME_CONFIG, weeklyVolume } from '../../engines/strength/inde
 import type { StrengthSettings } from '../../storage/schema/settings.ts';
 import type { Exercise, Workout } from '../../storage/schema/strength.ts';
 import { MUSCLE_GROUPS } from '../../types/strength.ts';
+import { Card } from '../Card.tsx';
 import { dayText } from '../dateText.ts';
 import { MUSCLE_LABELS } from './labels.ts';
 
@@ -22,23 +23,17 @@ export function VolumeTable({ workouts, exercises, settings, today }: Props) {
     ...DEFAULT_VOLUME_CONFIG,
     hardSetMaxRir: settings.hardSetMaxRir,
   });
-  const weeks = volume.weeks;
+  // The present week first: a phone shows only the first columns (decision 55).
+  const weeks = [...volume.weeks].reverse();
   const unknown = (m: (typeof MUSCLE_GROUPS)[number]) => weeks.reduce((n, w) => n + w.muscles[m].effortUnknownSets, 0);
   const unmapped = weeks.reduce((n, w) => n + w.unmappedSets, 0);
 
   return (
-    <section aria-label="Weekly volume">
+    <Card label="Weekly volume">
       <h3>Weekly hard sets per muscle</h3>
-      <p className="muted">
-        Hard set: RIR ≤ {settings.hardSetMaxRir} (a convention with no cited threshold; change it in Settings → Training). Drop sets count like working sets (a convention). Direct sets count 1, indirect 0.5
-        (pelland-2026, moderate). Reference: ≥ 10 sets per muscle per week improved growth in studies of healthy adults
-        (high; currier-2026). That is a population finding, not a personal target.
-      </p>
-      <div style={{ overflowX: 'auto' }}>
+      <p className="detail">Present week first; weeks start Monday; {volume.algorithmVersion}</p>
+      <div className="wide-table">
         <table>
-          <caption className="muted" style={{ textAlign: 'left' }}>
-            Weeks start Monday; {volume.algorithmVersion}
-          </caption>
           <thead>
             <tr>
               <th scope="col">Muscle</th>
@@ -47,7 +42,9 @@ export function VolumeTable({ workouts, exercises, settings, today }: Props) {
                   {dayText(w.weekStart)}
                 </th>
               ))}
-              <th scope="col">No effort logged (8 wk)</th>
+              <th scope="col" style={{ whiteSpace: 'nowrap' }}>
+                No effort logged (8 wk)
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -68,10 +65,15 @@ export function VolumeTable({ workouts, exercises, settings, today }: Props) {
           </tbody>
         </table>
       </div>
-      <p className="muted">
+      <p className="detail">
         Bold: 10 or more. Sets with no logged effort are never assumed hard; they are counted in the last column.
         {unmapped > 0 && ` ${String(unmapped)} sets of exercises with no muscles mapped are not counted.`}
       </p>
-    </section>
+      <p className="detail">
+        Hard set: RIR ≤ {settings.hardSetMaxRir} (a convention with no cited threshold; change it in Settings → Training). Drop sets count like working sets (a convention). Direct sets count 1, indirect 0.5
+        (pelland-2026, moderate). Reference: ≥ 10 sets per muscle per week improved growth in studies of healthy adults
+        (high; currier-2026). That is a population finding, not a personal target.
+      </p>
+    </Card>
   );
 }

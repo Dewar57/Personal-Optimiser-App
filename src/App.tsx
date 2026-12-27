@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { useDayInAddress } from './app/day.ts';
 import { EnergyScreen, FoodScreen, GoalPage, SettingsScreen, TrainScreen } from './app/screens.ts';
+import { isSubPage } from './app/subPages.ts';
 import { TabBar } from './app/TabBar.tsx';
 import { TabHeader } from './app/TabHeader.tsx';
 import { UndoLine } from './app/UndoLine.tsx';
@@ -17,9 +18,8 @@ export function App() {
   const route = useHashRoute();
   const subPath = useHashSubPath();
   // A page has either the header and the bar of its tab, or a ‹ of its own.
-  const tab = route === 'settings' || (route === 'body' && subPath === 'goal') ? null : route;
-  // Today and the day of Food, but not the pages below it.
-  const showsDay = tab === 'today' || (tab === 'food' && subPath === '');
+  const tab = route === 'settings' || isSubPage(route, subPath) ? null : route;
+  const showsDay = tab === 'today' || tab === 'food';
   return (
     <>
       <div className="behind-clock" />

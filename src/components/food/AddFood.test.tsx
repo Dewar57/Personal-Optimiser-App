@@ -107,11 +107,11 @@ describe('add screen', () => {
     const input = await search();
     expect(document.activeElement).toBe(input);
     expect(pressed('Lunch')).toBe(true);
-    const oats = 'Ovesné vločky379 kcal per 100 g · estimated';
-    const milk = 'Mléko polotučné47 kcal per 100 ml · measured';
+    const oats = 'Ovesné vločky 379 kcal per 100 g · estimated';
+    const milk = 'Mléko polotučné 47 kcal per 100 ml · measured';
     expect(links('Recent')).toEqual([oats, milk]);
     expect(links('Favourites')).toEqual([milk]);
-    expect(links('My recipes')).toEqual(['Ovesná kaše110 kcal per 100 g · estimated']);
+    expect(links('My recipes')).toEqual(['Ovesná kaše 110 kcal per 100 g · estimated']);
     await user.click(button('Breakfast'));
     await waitFor(() => {
       expect(links('Recent')).toEqual([milk, oats]);

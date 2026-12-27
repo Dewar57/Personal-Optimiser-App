@@ -6,8 +6,10 @@ import type { PoeDb } from '../../storage/db.ts';
 import { createFoodRepo } from '../../storage/repos/foodRepo.ts';
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { BASIS_UNIT } from '../../types/food.ts';
+import { Card, RowList } from '../Card.tsx';
 import { fmtInt } from '../energy/format.ts';
-import { FOOD_SOURCE_LABELS, row } from './format.ts';
+import { PageHeader } from '../PageHeader.tsx';
+import { DAY_VIEW, FOOD_SOURCE_LABELS, row } from './format.ts';
 
 /** Most foods shown at once: the library can hold a few thousand (plan §3). */
 const MAX_SHOWN = 50;
@@ -26,17 +28,12 @@ function FoodRow({ food, onFavourite, onArchive }: RowProps) {
     ...(food.archived ? ['archived'] : []),
   ];
   return (
-    <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.4rem 0', borderBottom: '1px solid var(--line)' }}>
-      <span style={{ flex: '1 1 0', minWidth: 0, overflowWrap: 'anywhere' }}>
-        <a
-          href={`#/food/${food.kind === 'recipe' ? 'recipe' : 'edit'}/${food.id}`}
-          style={{ display: 'inline-block', padding: '0.6rem 0', color: 'inherit' }}
-        >
+    <li className="row">
+      <span className="row-main">
+        <a className="row-link" href={`#/food/${food.kind === 'recipe' ? 'recipe' : 'edit'}/${food.id}`}>
           {food.name}
         </a>
-        <span className="muted" style={{ display: 'block', fontSize: '0.85rem' }}>
-          {details.join(' · ')}
-        </span>
+        <span className="detail">{details.join(' · ')}</span>
       </span>
       <button type="button" aria-label={`Favourite ${food.name}`} aria-pressed={food.favourite} onClick={onFavourite}>
         {food.favourite ? '★' : '☆'}
@@ -87,7 +84,7 @@ export function FoodLibrary({ db, entries, today, query, onQuery }: Props) {
   };
   return (
     <>
-      <h3>Food library</h3>
+      <PageHeader title="Food library" back={DAY_VIEW} />
       <p style={row}>
         <input
           type="search"
@@ -128,25 +125,23 @@ export function FoodLibrary({ db, entries, today, query, onQuery }: Props) {
         </label>
       </p>
       {error !== null && <p role="alert">{error}</p>}
-      <ul aria-label="Foods" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-        {found.slice(0, MAX_SHOWN).map((f) => (
-          <FoodRow
-            key={f.id}
-            food={f}
-            onFavourite={() => void run(() => repo.setFavourite(f.id, !f.favourite))}
-            onArchive={() => void run(() => repo.setArchived(f.id, !f.archived))}
-          />
-        ))}
-      </ul>
-      <p role="status" className="muted">
-        {foods.length === 0 && 'No foods in the library yet.'}
-        {foods.length > 0 && found.length === 0 && 'No food found.'}
-        {found.length > MAX_SHOWN &&
-          `Showing ${String(MAX_SHOWN)} of ${fmtInt(found.length)}. Type to narrow it down.`}
-      </p>
-      <p>
-        <a href="#/food">Back to the day</a>
-      </p>
+      <Card label="Library">
+        <RowList label="Foods">
+          {found.slice(0, MAX_SHOWN).map((f) => (
+            <FoodRow
+              key={f.id}
+              food={f}
+              onFavourite={() => void run(() => repo.setFavourite(f.id, !f.favourite))}
+              onArchive={() => void run(() => repo.setArchived(f.id, !f.archived))}
+            />
+          ))}
+        </RowList>
+        <p role="status" className="muted">
+          {foods.length === 0 && 'No foods in the library yet.'}
+          {foods.length > 0 && found.length === 0 && 'No food found.'}
+          {found.length > MAX_SHOWN && `Showing ${String(MAX_SHOWN)} of ${fmtInt(found.length)}. Type to narrow it down.`}
+        </p>
+      </Card>
     </>
   );
 }

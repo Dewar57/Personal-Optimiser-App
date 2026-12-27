@@ -4,6 +4,7 @@ import { isValidEan } from '../../../engines/nutrition/foodMath.ts';
 import type { PoeDb } from '../../../storage/db.ts';
 import { createFoodRepo } from '../../../storage/repos/foodRepo.ts';
 import type { Food } from '../../../storage/schema/food.ts';
+import { PageHeader } from '../../PageHeader.tsx';
 import { NewFood } from '../FoodEditor.tsx';
 import { foodSummary, row } from '../format.ts';
 import { ScanCamera } from './ScanCamera.tsx';
@@ -124,7 +125,7 @@ export function ScanFood({ db, today, newId, back, onFood }: Props) {
   if (lookup !== null) return <NewFood db={db} name="" lookup={lookup} newId={newId} back={back} onDone={onFood} />;
   return (
     <>
-      <h3>Scan a barcode</h3>
+      <PageHeader title="Scan a barcode" back={back} />
       {choice !== null && <FoodChoice foods={choice} onFood={onFood} />}
       {code === null ? (
         <>
@@ -138,9 +139,6 @@ export function ScanFood({ db, today, newId, back, onFood }: Props) {
       ) : (
         choice === null && <p role="status">Looking up {code}…</p>
       )}
-      <p>
-        <a href={back.href}>{back.label}</a>
-      </p>
     </>
   );
 }

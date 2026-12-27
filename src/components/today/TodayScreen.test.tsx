@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { clearUndoLine } from '../../app/undo.ts';
@@ -269,8 +269,10 @@ describe('the cards', () => {
 
   it('show the trend with its confidence and evidence, and the day it is from', async () => {
     await setup(past);
-    const body = screen.getByRole('heading', { name: 'Body' }).closest('section')?.textContent;
-    expect(body).toContain('80.1 kg trend, 12.12.2026');
-    expect(body).toMatch(/confidence \w+ · evidence unknown \(the smoothing is a convention\)/);
+    const body = screen.getByRole('region', { name: 'Body' });
+    expect(body.textContent).toContain('80.1 kg trend, 12.12.2026');
+    expect(body.textContent).toMatch(/confidence \w+ · evidence/);
+    fireEvent.click(within(body).getByRole('button', { name: 'Evidence unknown' }));
+    expect(screen.getByText(/The smoothing of the trend is a convention/)).toBeDefined();
   });
 });

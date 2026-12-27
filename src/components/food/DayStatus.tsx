@@ -44,8 +44,8 @@ export function DayStatus({ view, onMark }: Props) {
   const next = action(view);
   const usesIntake = view.count === 'counts' || view.count === 'fromTomorrow' || view.count === 'dayLog';
   return (
-    <div role="group" aria-label="Day status">
-      <p style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem', margin: '0.5rem 0' }}>
+    <div role="group" aria-label="Day status" className="day-status">
+      <p className="day-status-line">
         <span role="status">{statusText(view)}</span>
         {next && (
           <button type="button" onClick={() => void onMark(next.mark)}>
@@ -54,7 +54,7 @@ export function DayStatus({ view, onMark }: Props) {
         )}
       </p>
       {usesIntake && !view.hasWeight && (
-        <p className="muted" style={{ margin: '0.5rem 0' }}>
+        <p className="detail">
           No weight logged on this day. The TDEE estimate uses only days with a weight.
         </p>
       )}

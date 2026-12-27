@@ -4,9 +4,11 @@ import { addDays } from '../../engines/calendar.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import { createFoodEntryRepo } from '../../storage/repos/foodEntryRepo.ts';
 import type { FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
+import { Card } from '../Card.tsx';
 import { DateSwitcher } from '../DateSwitcher.tsx';
 import { dayText } from '../dateText.ts';
-import { fmtAmount, row } from './format.ts';
+import { PageHeader } from '../PageHeader.tsx';
+import { DAY_VIEW, fmtAmount, row } from './format.ts';
 
 const entryCount = (n: number) => `${String(n)} ${n === 1 ? 'entry' : 'entries'}`;
 
@@ -74,10 +76,7 @@ export function CopyEntries({ db, entries, settings, date, timeZone, today, newI
 
   return (
     <>
-      <h3 style={{ marginBottom: '0.25rem' }}>Copy to {dayText(date)}</h3>
-      <p className="muted" style={{ marginTop: 0 }}>
-        Copies use each food’s current values. Times stay the same.
-      </p>
+      <PageHeader title={`Copy to ${dayText(date)}`} back={DAY_VIEW} />
       <p>
         From{' '}
         <DateSwitcher
@@ -95,7 +94,7 @@ export function CopyEntries({ db, entries, settings, date, timeZone, today, newI
       {isSameDay && <p>This is the day you are copying to. Pick another day.</p>}
       {!isSameDay && meals.length === 0 && <p>No food logged on {dayText(from)}.</p>}
       {meals.map((meal) => (
-        <section key={meal.id} aria-label={meal.name}>
+        <Card key={meal.id} label={meal.name}>
           <p style={row}>
             <button
               type="button"
@@ -111,10 +110,8 @@ export function CopyEntries({ db, entries, settings, date, timeZone, today, newI
               </span>
             )}
           </p>
-          <p className="muted" style={{ marginTop: 0, overflowWrap: 'anywhere' }}>
-            {meal.entries.map(entryText).join(' · ')}
-          </p>
-        </section>
+          <p className="detail">{meal.entries.map(entryText).join(' · ')}</p>
+        </Card>
       ))}
       {meals.length > 0 && (
         <p style={row}>
@@ -137,9 +134,7 @@ export function CopyEntries({ db, entries, settings, date, timeZone, today, newI
           )}
         </p>
       )}
-      <p>
-        <a href="#/food">Back to the day</a>
-      </p>
+      <p className="muted">Copies use each food’s current values. Times stay the same.</p>
     </>
   );
 }

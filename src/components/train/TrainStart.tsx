@@ -2,9 +2,11 @@ import { navigate } from '../../app/useHashRoute.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import { createDraftRepo } from '../../storage/repos/draftRepo.ts';
 import type { Exercise, Routine, Workout, WorkoutDraft } from '../../storage/schema/strength.ts';
+import { AreaIcon, Card, Row, RowList } from '../Card.tsx';
+import { dayTimeText } from '../dateText.ts';
+import { Icon } from '../icons.tsx';
 import { localDate, localTime } from '../parseNumber.ts';
 import { startDraft } from './loggerModel.ts';
-import { dayTimeText } from '../dateText.ts';
 
 interface Props {
   db: PoeDb;
@@ -35,58 +37,54 @@ export function TrainStart({ db, draft, exercises, workouts, routines, now, time
   const active = routines.filter((r) => !r.archived);
   const recent = [...workouts].reverse().slice(0, 5);
 
+  const exerciseNames = (ids: readonly { exerciseId: string }[]) => ids.map((i) => names.get(i.exerciseId) ?? '?').join(', ');
+
   return (
-    <div>
+    <>
       {draft ? (
-        <p>
-          <a href="#/train/workout" style={{ fontWeight: 'bold' }}>
-            Resume workout
-          </a>{' '}
-          <span className="muted">
-            started {draft.date} {draft.startTime}
-          </span>
-        </p>
+        <Card size="lead" title="Workout in progress" icon={<AreaIcon name="train" />}>
+          <RowList>
+            <Row title="Resume workout" detail={`started ${dayTimeText(draft.date, draft.startTime)}`} href="#/train/workout" />
+          </RowList>
+        </Card>
       ) : (
-        <>
-          <p>
-            <button type="button" onClick={() => void start()}>
-              Empty workout
-            </button>
-          </p>
-          <h3>Routines</h3>
+        <Card size="lead" title="Start a workout" icon={<AreaIcon name="train" />}>
           {active.length === 0 ? (
             <p className="muted">
               No routines yet. <a href="#/train/routines">Make one</a>.
             </p>
           ) : (
-            <ul style={{ listStyle: 'none', padding: 0 }}>
+            <RowList label="Routines">
               {active.map((r) => (
-                <li key={r.id} style={{ margin: '0.25rem 0' }}>
-                  <button type="button" aria-label={`Start ${r.name}`} onClick={() => void start(r)}>
-                    Start {r.name}
-                  </button>{' '}
-                  <span className="muted">{r.items.map((i) => names.get(i.exerciseId) ?? '?').join(', ')}</span>
+                <li key={r.id} className="row">
+                  <span className="row-main">
+                    {r.name} <span className="detail">{exerciseNames(r.items)}</span>
+                  </span>
+                  <button type="button" className="round-button primary" aria-label={`Start ${r.name}`} onClick={() => void start(r)}>
+                    <Icon name="play" />
+                  </button>
                 </li>
               ))}
-            </ul>
+            </RowList>
           )}
-        </>
+          <p className="card-end">
+            <button type="button" onClick={() => void start()}>
+              Empty workout
+            </button>
+          </p>
+        </Card>
       )}
-      <h3>Last workouts</h3>
-      {recent.length === 0 ? (
-        <p className="muted">None yet.</p>
-      ) : (
-        <ul>
-          {recent.map((w) => (
-            <li key={w.id}>
-              <a href={`#/train/history/${w.id}`}>
-                {dayTimeText(w.date, w.startTime)}
-              </a>{' '}
-              <span className="muted">{w.entries.map((e) => names.get(e.exerciseId) ?? '?').join(', ')}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+      <Card title="Last workouts">
+        {recent.length === 0 ? (
+          <p className="muted">None yet.</p>
+        ) : (
+          <RowList>
+            {recent.map((w) => (
+              <Row key={w.id} title={dayTimeText(w.date, w.startTime)} detail={exerciseNames(w.entries)} href={`#/train/history/${w.id}`} />
+            ))}
+          </RowList>
+        )}
+      </Card>
+    </>
   );
 }
