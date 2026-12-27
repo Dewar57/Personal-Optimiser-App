@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { DAY_MARK_AREAS, type DayMarks } from '../adapters/day-marks.ts';
 import { useSharedDay } from '../app/day.ts';
 import { addDays, weekStartOf } from '../engines/calendar.ts';
@@ -7,9 +7,6 @@ import type { PoeDb } from '../storage/db.ts';
 import { dayText, weekdayText } from './dateText.ts';
 import { Icon } from './icons.tsx';
 import { Pyramid } from './Pyramid.tsx';
-
-/** A finger that moves this far to the side turns the week. */
-const SWIPE_PX = 40;
 
 /** "Thursday 24.12.2026, logged: food, body". */
 function dayLabel(date: string, marks: DayMarks | undefined): string {
@@ -21,8 +18,8 @@ function dayLabel(date: string, marks: DayMarks | undefined): string {
 
 /**
  * Monday to Sunday with a small pyramid for each day (design step 1, §5). A tap
- * picks the day of Today and Food; a swipe, the arrows or the arrow keys show
- * another week without picking a day.
+ * picks the day of Today and Food; the arrows or the arrow keys show another
+ * week without picking a day. No swipe: on the iPhone it goes back a page (P6).
  */
 export function WeekStrip({ db, today }: { db?: PoeDb; today: string }) {
   const { date, pick } = useSharedDay(today);
@@ -36,26 +33,6 @@ export function WeekStrip({ db, today }: { db?: PoeDb; today: string }) {
   const turn = (to: string) => {
     if (to > today || to === week) return;
     setShown({ date, week: to, turned: to < week ? 'back' : 'forward' });
-  };
-
-  const swipe = useRef<{ x: number; y: number } | null>(null);
-  const swiped = useRef(false);
-  const onPointerDown = (e: PointerEvent) => {
-    swiped.current = false;
-    swipe.current = e.isPrimary && e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY } : null;
-  };
-  const onPointerUp = (e: PointerEvent) => {
-    const start = swipe.current;
-    swipe.current = null;
-    if (start === null) return;
-    const dx = e.clientX - start.x;
-    if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(e.clientY - start.y)) return;
-    swiped.current = true;
-    // Only the click that belongs to this swipe is left out.
-    window.setTimeout(() => {
-      swiped.current = false;
-    });
-    turn(addDays(week, dx > 0 ? -7 : 7));
   };
 
   const days = useRef<HTMLDivElement>(null);
@@ -97,11 +74,6 @@ export function WeekStrip({ db, today }: { db?: PoeDb; today: string }) {
         ref={days}
         className={`week-days ${shown.turned}`}
         onKeyDown={onKeyDown}
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => {
-          swipe.current = null;
-        }}
       >
         {[0, 1, 2, 3, 4, 5, 6].map((i) => {
           const day = addDays(week, i);
@@ -118,8 +90,7 @@ export function WeekStrip({ db, today }: { db?: PoeDb; today: string }) {
               aria-pressed={day === date}
               aria-current={day === today ? 'date' : undefined}
               onClick={() => {
-                // The click at the end of a swipe.
-                if (!swiped.current) pick(day);
+                pick(day);
               }}
             >
               <span>{weekdayText(day).charAt(0)}</span>
