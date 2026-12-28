@@ -32,7 +32,7 @@ function tally(counts: CoverageCounts, reading: Reading<number> | undefined): vo
   else counts[reading.quality] += 1;
 }
 
-export function coverage(days: readonly CoverageDay[], today: string, windowDays = 28): Coverage {
+export function coverage(days: readonly CoverageDay[], today: string, windowDays: number): Coverage {
   if (!Number.isInteger(windowDays) || windowDays < 1) throw new RangeError(`windowDays must be ≥ 1, got ${windowDays}`);
   const from = addDays(today, -(windowDays - 1));
   const byDate = new Map(days.map((d) => [d.date, d]));

@@ -34,6 +34,6 @@ describe('EnergyScreen', () => {
     await db.foodDays.put({ date: '2026-12-18', status: 'incomplete', schemaVersion: 1 });
 
     render(<EnergyScreen db={db} now={new Date('2026-12-20T12:00:00Z')} timeZone="Europe/Prague" />);
-    expect(await screen.findByText(/Intake logged on 2 of 28 days \(2 assumed\)/)).toBeTruthy();
+    expect(await screen.findByText(/Intake logged on 2 of 42 days \(2 assumed\)/)).toBeTruthy();
   });
 });

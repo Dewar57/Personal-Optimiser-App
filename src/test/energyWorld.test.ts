@@ -3,7 +3,16 @@
 // about a mistake in the simulation.
 import { describe, expect, it } from 'vitest';
 import { addDays } from '../engines/calendar.ts';
-import { calendarTrend, engineV1, engineV1Tdee, legacyTdee, regressionTdee, type LateRule } from './energyCandidates.ts';
+import {
+  calendarTrend,
+  engineV1,
+  engineV1Tdee,
+  engineV2,
+  engineV2Tdee,
+  legacyTdee,
+  regressionTdee,
+  type LateRule,
+} from './energyCandidates.ts';
 import {
   isWeekend,
   LATE_PATTERNS,
@@ -95,7 +104,10 @@ describe('simulated world', () => {
 });
 
 // Written apart from each other from §3 of the plan, so an error in one shows.
-describe('tdee-regression-v1 and the candidate it comes from', () => {
+describe.each([
+  { name: 'tdee-regression-v1', windowDays: 28, engine: engineV1, engineTdee: engineV1Tdee },
+  { name: 'tdee-regression-v2', windowDays: 42, engine: engineV2, engineTdee: engineV2Tdee },
+])('$name and the candidate it comes from', ({ windowDays, engine, engineTdee }) => {
   const manyGaps = { ...SCENARIOS.gaps, name: 'Many gaps', gaps: { weighIns: 0.6, weekendIntakes: 1 } };
 
   it.each([SCENARIOS.cut825, SCENARIOS.waterSpike, SCENARIOS.cutStarts, SCENARIOS.gaps, manyGaps])(
@@ -103,11 +115,11 @@ describe('tdee-regression-v1 and the candidate it comes from', () => {
     (scenario) => {
       for (const seed of seeds.slice(0, 20)) {
         const days = simulate(scenario, seed);
-        const tdee = regressionTdee(28, true)(days);
+        const tdee = regressionTdee(windowDays, true)(days);
         const trend = calendarTrend()(days);
-        const engine = engineV1(days);
-        expect(engine).toHaveLength(days.length);
-        engine.forEach((p, i) => {
+        const points = engine(days);
+        expect(points).toHaveLength(days.length);
+        points.forEach((p, i) => {
           expectClose(p.tdee?.value ?? null, tdee[i] ?? null, `TDEE of day ${i + 1}, seed ${seed}`);
           expectClose(p.trendWeightKg, trend[i] ?? null, `trend of day ${i + 1}, seed ${seed}`);
         });
@@ -115,9 +127,9 @@ describe('tdee-regression-v1 and the candidate it comes from', () => {
     },
   );
 
-  it('need only the 28 days before a day for its TDEE', () => {
+  it('need only the days of the window for the TDEE of a day', () => {
     const days = simulate(SCENARIOS.gaps, 1);
-    expect(engineV1Tdee(days, 60).slice(59)).toEqual(engineV1Tdee(days).slice(59));
+    expect(engineTdee(days, 60).slice(59)).toEqual(engineTdee(days).slice(59));
   });
 });
 

@@ -1,5 +1,5 @@
 // Builds everything the Energy screen shows, so components only render.
-// DayLogs + food log → food-intake-v1 → tdee-regression-v1 → targets (legacy
+// DayLogs + food log → food-intake-v1 → tdee-regression-v2 → targets (legacy
 // port) → nutrition-targets-v7, plus the weekly table and data coverage. The type of a
 // day (training or rest) comes from training-day-v1, its goal from the dated
 // goal changes (M3g plan §4.5).
@@ -7,8 +7,8 @@ import { goalOn } from '../engines/energy/goalHistory.ts';
 import { calculateTargets, type CalFloorWarning } from '../engines/energy/legacy-ewma-v0/calculateTargets.ts';
 import { LEGACY_DEFAULT_CONFIG } from '../engines/energy/legacy-ewma-v0/config.ts';
 import type { LegacyConfig } from '../engines/energy/legacy-ewma-v0/types.ts';
-import { TDEE_REGRESSION_VERSION } from '../engines/energy/tdee-regression-v1/config.ts';
-import { estimateEnergyRegressionV1, type TdeePoint, type TdeeShortage } from '../engines/energy/tdee-regression-v1/estimateEnergy.ts';
+import { TDEE_REGRESSION_VERSION, TDEE_WINDOW_DAYS } from '../engines/energy/tdee-regression-v2/config.ts';
+import { estimateEnergyRegressionV2, type TdeePoint, type TdeeShortage } from '../engines/energy/tdee-regression-v2/estimateEnergy.ts';
 import { weeklySummary, type WeekSummary } from '../engines/energy/weekly.ts';
 import { foodIntake } from '../engines/nutrition/foodIntake.ts';
 import {
@@ -180,7 +180,7 @@ export function energyDays(
 
 /** The energy engine on the days up to `today`, and the weigh-ins with the trend weight of their day. */
 function runEngine(days: readonly EnergyDay[], config: LegacyConfig, today: string) {
-  const { series, current } = estimateEnergyRegressionV1(days, config, today);
+  const { series, current } = estimateEnergyRegressionV2(days, config, today);
   const weightOn = new Map(days.map((d) => [d.date, d.weightKg.value]));
   const weighIns = series.flatMap(({ date, trendWeightKg }) => {
     const weightKg = weightOn.get(date) ?? null;
@@ -192,7 +192,7 @@ function runEngine(days: readonly EnergyDay[], config: LegacyConfig, today: stri
 /** What a TDEE needs when nothing is logged by `today`: the engine has no day to say it on. */
 function missingWithoutDays(today: string, config: LegacyConfig): TdeeShortage[] {
   const nothing = { date: today, weightKg: MISSING, intakeKcal: MISSING };
-  return estimateEnergyRegressionV1([nothing], config, today).series.flatMap((p) => p.missing);
+  return estimateEnergyRegressionV2([nothing], config, today).series.flatMap((p) => p.missing);
 }
 
 /** The trend weight of the last weigh-in by `today`, with its day; null without one. Food does not change it. */
@@ -287,6 +287,6 @@ export function buildEnergyView(
     nutrition,
     trainingDay: dayType,
     weeks,
-    coverage: coverage(days, today),
+    coverage: coverage(days, today, TDEE_WINDOW_DAYS),
   };
 }

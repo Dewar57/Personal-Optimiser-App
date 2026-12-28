@@ -1,5 +1,5 @@
 import type { KcalTarget } from '../../adapters/energy-view.ts';
-import type { TdeeShortage } from '../../engines/energy/tdee-regression-v1/estimateEnergy.ts';
+import type { TdeeShortage } from '../../engines/energy/tdee-regression-v2/estimateEnergy.ts';
 import type { NutritionTargets } from '../../engines/nutrition/targets-v7.ts';
 import type { Reading } from '../../types/quality.ts';
 import { Card } from '../Card.tsx';

@@ -2,11 +2,18 @@
 // people (docs/plans/2026-12-28-tdee-fix.md §2 and §5). The golden parity test
 // compares legacy-ewma-v0 with Trenda, not with the truth.
 //
-// The numbers are those of §2 for the same 600 people. A change of the
+// The numbers are those of §2 (v2: of §10) for the same 600 people. A change of the
 // simulated world moves them: run tools/compare-tdee.ts and update both.
 import { describe, expect, it } from 'vitest';
-import { engineV1Tdee, legacyTdee } from '../../test/energyCandidates.ts';
-import { deficitWhenEatingTheTarget, SCENARIOS, scoreMethods, trueTdee, type Scenario } from '../../test/energyWorld.ts';
+import { engineV1Tdee, engineV2Tdee, legacyTdee } from '../../test/energyCandidates.ts';
+import {
+  deficitWhenEatingTheTarget,
+  fourWeeksLater,
+  SCENARIOS,
+  scoreMethods,
+  trueTdee,
+  type Scenario,
+} from '../../test/energyWorld.ts';
 import { calculateTargets } from './legacy-ewma-v0/calculateTargets.ts';
 import { LEGACY_DEFAULT_CONFIG } from './legacy-ewma-v0/config.ts';
 
@@ -91,6 +98,73 @@ describe('tdee-regression-v1 against a known TDEE of 2700 kcal', () => {
 
   it('eating the target of a 550 kcal cut gives that deficit from week 3 on', () => {
     const deficits = deficitWhenEatingTheTarget(engineV1Tdee, -550, targetKcal, 10, 100);
+    expect(deficits).toHaveLength(10);
+    deficits.slice(2).forEach((deficit, i) => {
+      expect(Math.abs(deficit - 550), `week ${i + 3}: ${deficit}`).toBeLessThanOrEqual(MAX_DEFICIT_ERROR_KCAL);
+    });
+  });
+});
+
+// The app uses this one. The limits of §5, and the 42-day column of §10: scored four
+// weeks later than in §2, so that the 42 days are full. With all 600 people the
+// engine gives exactly that column (2026-12-28); fewer keep this file fast.
+describe('tdee-regression-v2 against a known TDEE of 2700 kcal', () => {
+  const V2_RUNS = 200;
+  const STEADY_RUNS = 50;
+  const TARGET_RUNS = 15;
+  const MAX_BIAS_KCAL = 30;
+  const MAX_P90_KCAL = 320;
+  const MAX_DEFICIT_ERROR_KCAL = 100;
+  /** What a third of the people may differ from the column by chance. */
+  const COLUMN_TOLERANCE_KCAL = 5;
+
+  const expectNearColumn = (meanAbsError: number, column: number) => {
+    expect(Math.abs(meanAbsError - column), `${meanAbsError} vs ${column}`).toBeLessThanOrEqual(COLUMN_TOLERANCE_KCAL);
+  };
+  const scoreV2 = (scenario: Scenario, runs = V2_RUNS) => scoreMethods(scenario, { v2: engineV2Tdee }, trueTdee, runs).v2;
+
+  it.each([
+    { scenario: fourWeeksLater(SCENARIOS.cutStarts), meanAbsError: 80 },
+    { scenario: fourWeeksLater(SCENARIOS.gaps), meanAbsError: 78 },
+    { scenario: SCENARIOS.firstWeeks, meanAbsError: 198 },
+  ])('right on average, with the mean error of the plan: $scenario.name', ({ scenario, meanAbsError }) => {
+    const score = scoreV2(scenario);
+    expect(score.answered).toBeGreaterThan(0.99);
+    expect(Math.abs(score.bias)).toBeLessThanOrEqual(MAX_BIAS_KCAL);
+    expectNearColumn(score.meanAbsError, meanAbsError);
+  });
+
+  it('steady goal, right on average and 9 of 10 errors within 320 kcal, with the numbers of the plan: Maintain', () => {
+    const score = scoreV2(fourWeeksLater(SCENARIOS.maintain));
+    expect(score.answered).toBe(1);
+    expect(Math.abs(score.bias)).toBeLessThanOrEqual(MAX_BIAS_KCAL);
+    expectNearColumn(score.meanAbsError, 75);
+    expect(score.absErrorP90).toBeLessThanOrEqual(MAX_P90_KCAL);
+    expectNearColumn(score.absErrorP90, 152);
+  });
+
+  // The same line as at maintenance, only steeper, so fewer people are enough.
+  it.each([SCENARIOS.cut550, SCENARIOS.cut825, SCENARIOS.bulk275])(
+    'steady goal, right on average and 9 of 10 errors within 320 kcal: $name',
+    (scenario) => {
+      const score = scoreV2(fourWeeksLater(scenario), STEADY_RUNS);
+      expect(score.answered).toBe(1);
+      expect(Math.abs(score.bias)).toBeLessThanOrEqual(MAX_BIAS_KCAL);
+      expect(score.absErrorP90).toBeLessThanOrEqual(MAX_P90_KCAL);
+    },
+  );
+
+  it('a water spike moves it less than v0 and v1', () => {
+    const methods = { v0: legacyTdee(), v1: engineV1Tdee, v2: engineV2Tdee };
+    const { v0, v1, v2 } = scoreMethods(fourWeeksLater(SCENARIOS.waterSpike), methods, trueTdee, V2_RUNS);
+    expect(v2.meanAbsError).toBeLessThan(v0.meanAbsError);
+    expect(v2.meanAbsError).toBeLessThan(v1.meanAbsError);
+    expectNearColumn(v2.meanAbsError, 94);
+  });
+
+  it('eating the target of a 550 kcal cut gives that deficit from week 3 on', () => {
+    // After eight weeks at maintenance, so that the 42 days are full.
+    const deficits = deficitWhenEatingTheTarget(engineV2Tdee, -550, targetKcal, 10, TARGET_RUNS, 8);
     expect(deficits).toHaveLength(10);
     deficits.slice(2).forEach((deficit, i) => {
       expect(Math.abs(deficit - 550), `week ${i + 3}: ${deficit}`).toBeLessThanOrEqual(MAX_DEFICIT_ERROR_KCAL);

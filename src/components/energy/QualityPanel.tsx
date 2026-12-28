@@ -2,7 +2,7 @@ import type { EnergyView } from '../../adapters/energy-view.ts';
 import {
   TDEE_MODERATE_MIN_LOGGED_INTAKES,
   TDEE_MODERATE_MIN_WEIGH_INS,
-} from '../../engines/energy/tdee-regression-v1/config.ts';
+} from '../../engines/energy/tdee-regression-v2/config.ts';
 import type { CoverageCounts } from '../../engines/quality/coverage.ts';
 import { Card } from '../Card.tsx';
 import { dayText } from '../dateText.ts';
@@ -25,7 +25,7 @@ function tdeeReason(view: EnergyView): string {
   );
 }
 
-/** Data coverage over the last 28 calendar days, and why the TDEE has the confidence it has, or what it lacks. */
+/** Data coverage over the days the TDEE looks at, and why the TDEE has the confidence it has, or what it lacks. */
 export function QualityPanel({ view }: { view: EnergyView }) {
   const { coverage: c } = view;
   return (

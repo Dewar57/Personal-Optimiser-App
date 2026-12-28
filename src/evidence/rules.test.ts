@@ -9,7 +9,7 @@ import {
   E1RM_VALIDATION_EVIDENCE,
   e1rmEvidence,
 } from '../engines/strength/e1rm.ts';
-import * as tdee from '../engines/energy/tdee-regression-v1/config.ts';
+import * as tdee from '../engines/energy/tdee-regression-v2/config.ts';
 import { NUTRITION_TARGETS_DEFAULT_CONFIG } from '../engines/nutrition/targets-v7.ts';
 import type { EvidenceLevel } from '../types/quality.ts';
 import { MEASURE_AGAIN_ABOVE_CM } from '../engines/body/measurements.ts';
@@ -253,6 +253,9 @@ describe('evidence entries', () => {
     expect(value('TDEE limits')).toBe(
       `${String(tdee.TDEE_MIN_WEIGH_INS)} weigh-ins, ${String(tdee.TDEE_MIN_LOGGED_INTAKES)} logged intakes, ` +
         `${String(tdee.TDEE_MIN_SPAN_DAYS)} days between the first and the last weigh-in`,
+    );
+    expect(value('Age of the last entry')).toBe(
+      `last weigh-in and last logged intake at most ${String(tdee.TDEE_MAX_AGE_DAYS)} days before the day of the estimate`,
     );
     expect(value('Moderate TDEE confidence')).toBe(
       `${String(tdee.TDEE_MODERATE_MIN_WEIGH_INS)} weigh-ins and ${String(tdee.TDEE_MODERATE_MIN_LOGGED_INTAKES)} logged intakes`,

@@ -33,7 +33,7 @@ used only to find studies and are cited in the registers.
 | Protein safety | No upper warning for healthy users; kidney-disease note | moderate |
 | Meals and timing | User's meals per day; no timing rule; no per-meal cap | moderate |
 | Time-restricted eating | Not offered | low |
-| TDEE and forecasts | Adaptive estimate from logged intake and the weight trend over 28 days (`tdee-regression-v1`; its window, limits and confidence rule are conventions, `nutrition.md`): no study validates the method, and logged intake and 7700 kcal/kg add error; no linear forecast; 7700 kcal/kg stays `assumed` | low (TDEE estimate); moderate (no linear forecast) |
+| TDEE and forecasts | Adaptive estimate from logged intake and the weight trend over 42 days (`tdee-regression-v2`; its window, limits and confidence rule are conventions, `nutrition.md`): no study validates the method, and logged intake and 7700 kcal/kg add error; no linear forecast; 7700 kcal/kg stays `assumed` | low (TDEE estimate); moderate (no linear forecast) |
 | Starting estimate | Mifflin–St Jeor ± 10 % before weight data exist | moderate |
 | Goal rates | Cut about 0.5–1 %/wk (default near 0.7); bulk 0.25–0.5 %/wk. The app lists goals up to 1 % loss and 0.5 % gain (`goal-rate-v1`) | low |
 | Weekly change of a goal | The kg (and % of body weight) per week shown for a goal: goal offset × 7 ÷ 7700 kcal/kg. A rough short-term figure, never a forecast; it says so (`goal-rate-v1`) | low |
@@ -90,7 +90,7 @@ used only to find studies and are cited in the registers.
 
 | Feature | Rule | Level |
 | --- | --- | --- |
-| "Enough data?" (M3g) | Every limit in one object that gives the reason. Set so far: TDEE from 10 weigh-ins, 10 days with food and 13 days between the first and the last weigh-in, in 28 days; change at a tape site from 2 measuring days; usual difference of two readings from 3 days (`nutrition.md`) | unknown (convention) |
+| "Enough data?" (M3g) | Every limit in one object that gives the reason. Set so far: TDEE from 10 weigh-ins, 10 days with food and 13 days between the first and the last weigh-in, in 42 days, with the last weigh-in and the last day with food at most 14 days old; change at a tape site from 2 measuring days; usual difference of two readings from 3 days (`nutrition.md`) | unknown (convention) |
 | Steps and distance (M3h) | Per hour the source with more, then the hours are added | unknown (convention) |
 | Silent inbox (M3p) | Alert after a number of hours, still to be set | unknown (convention) |
 
