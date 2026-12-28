@@ -49,7 +49,7 @@ describe('buildTodayView', () => {
   it('has the trend of the Body tab, with its confidence and the level of its rule', () => {
     const { trend } = view(TODAY, { logs });
     const { weighIns } = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, [], TODAY, NO_FOOD, [], TODAY);
-    expect(trend?.kg).toMatchObject({ value: weighIns.at(-1)?.trendWeightKg, quality: 'estimated', evidence: 'unknown', algorithmVersion: 'tdee-regression-v1' });
+    expect(trend?.kg).toMatchObject({ value: weighIns.at(-1)?.trendWeightKg, quality: 'estimated', evidence: 'unknown', algorithmVersion: 'tdee-regression-v2' });
     expect(trend?.date).toBe(TODAY);
     // Seven days earlier there was no weigh-in, so the one before that is named.
     expect(trend?.change?.since).toBe('2026-12-10');

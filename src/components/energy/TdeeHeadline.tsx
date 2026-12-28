@@ -1,5 +1,5 @@
-import { TDEE_WINDOW_DAYS } from '../../engines/energy/tdee-regression-v1/config.ts';
-import type { TdeeShortage } from '../../engines/energy/tdee-regression-v1/estimateEnergy.ts';
+import { TDEE_WINDOW_DAYS } from '../../engines/energy/tdee-regression-v2/config.ts';
+import type { TdeeShortage } from '../../engines/energy/tdee-regression-v2/estimateEnergy.ts';
 import type { Estimate } from '../../types/quality.ts';
 import { Card } from '../Card.tsx';
 import { EvidenceText } from '../EvidenceMark.tsx';
@@ -35,8 +35,8 @@ export function TdeeHeadline({ tdee, missing }: Props) {
             {TDEE_WINDOW_DAYS} days. A day without food or without a weigh-in is left out of its part; nothing is filled in.
           </p>
           <p>
-            It follows a real change over about four weeks. In the first week of a cut, water and glycogen leave quickly and look
-            like fat loss, so it reads too high for a while.
+            It follows a real change over about {TDEE_WINDOW_DAYS / 7} weeks. In the first week of a cut, water and glycogen leave
+            quickly and look like fat loss, so it reads too high for a while.
           </p>
           <p>Basis: {tdee.basis}.</p>
           <p>No uncertainty range is computed by {tdee.algorithmVersion}; treat it as a point estimate.</p>

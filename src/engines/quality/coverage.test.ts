@@ -31,8 +31,8 @@ describe('coverage', () => {
     });
   });
 
-  it('defaults to 28 days and crosses month ends', () => {
-    const c = coverage([day('2026-02-15')], '2026-03-01');
+  it('crosses month ends', () => {
+    const c = coverage([day('2026-02-15')], '2026-03-01', 28);
     expect(c.from).toBe('2026-02-02');
     expect(c.weightKg.measured + c.weightKg.missing).toBe(28);
   });

@@ -3,13 +3,14 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildEnergyView } from '../../adapters/energy-view.ts';
-import type { TdeeShortage } from '../../engines/energy/tdee-regression-v1/estimateEnergy.ts';
+import type { TdeeShortage } from '../../engines/energy/tdee-regression-v2/estimateEnergy.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { DEFAULT_ENERGY_SETTINGS } from '../../storage/schema/settings.ts';
 import { NO_FOOD } from '../../test/foodFixtures.ts';
 import { loadGolden } from '../../test/golden.ts';
 import { MISSING, type Reading } from '../../types/quality.ts';
 import { dayText } from '../dateText.ts';
+import { missingTdeeText } from './missingTdee.ts';
 import { QualityPanel } from './QualityPanel.tsx';
 import { TargetsCard } from './TargetsCard.tsx';
 import { TdeeHeadline } from './TdeeHeadline.tsx';
@@ -34,17 +35,34 @@ describe('TdeeHeadline', () => {
     render(<TdeeHeadline tdee={view.current} missing={view.missing} />);
     expect(screen.getByText(/^point estimate, no range · confidence moderate/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Evidence low' })).toBeTruthy();
-    expect(screen.queryByText(/28 weigh-ins/)).toBeNull();
+    expect(screen.queryByText(/42 weigh-ins/)).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'About Estimated TDEE' }));
-    expect(screen.getByText(/28 weigh-ins, 28 logged intakes/)).toBeTruthy();
-    expect(screen.getByText(/In the first week of a cut, water and glycogen leave quickly/)).toBeTruthy();
+    expect(screen.getByText(/42 weigh-ins, 42 logged intakes/)).toBeTruthy();
+    expect(screen.getByText(/It follows a real change over about 6 weeks\. In the first week of a cut, water and glycogen leave quickly/)).toBeTruthy();
   });
 
   it('says what is missing when there is not enough data', () => {
     const missing: TdeeShortage[] = [{ what: 'logged-intakes', have: 3, need: 10 }];
     render(<TdeeHeadline tdee={null} missing={missing} />);
-    expect(screen.getByText('Not enough data. The estimate looks at the last 28 days and needs 10 days with food, you have 3.')).toBeTruthy();
+    expect(screen.getByText('Not enough data. The estimate looks at the last 42 days and needs 10 days with food, you have 3.')).toBeTruthy();
     expect(screen.queryByText(/kcal/)).toBeNull();
+  });
+
+  it('says that the last entries are too old', () => {
+    const missing: TdeeShortage[] = [
+      { what: 'last-weigh-in', ageDays: 20, maxAgeDays: 14 },
+      { what: 'last-logged-intake', ageDays: 16, maxAgeDays: 14 },
+    ];
+    render(<TdeeHeadline tdee={null} missing={missing} />);
+    expect(
+      screen.getByText(
+        'Not enough data. The estimate looks at the last 42 days and needs a weigh-in at most 14 days old, your last one is 20 days old; ' +
+          'a day with food at most 14 days old, your last one is 16 days old.',
+      ),
+    ).toBeTruthy();
+    expect(missingTdeeText(missing.slice(0, 1), false)).toBe(
+      'The estimate looks at the 42 days up to this day and needs a weigh-in at most 14 days old, your last one was 20 days old.',
+    );
   });
 });
 
@@ -117,7 +135,7 @@ describe('TargetsCard', () => {
     render(<TargetsCard missing={early.missing} target={early.target} nutrition={early.nutrition} trainingDay={early.trainingDay} />);
     expect(
       screen.getByText(
-        'No targets without a TDEE. The estimate looks at the last 28 days and needs 10 weigh-ins, you have 9; ' +
+        'No targets without a TDEE. The estimate looks at the last 42 days and needs 10 weigh-ins, you have 9; ' +
           '10 days with food, you have 9; 13 days from the first to the last weigh-in, you have 8.',
       ),
     ).toBeTruthy();
@@ -159,11 +177,11 @@ describe('WeeklyTable', () => {
 });
 
 describe('QualityPanel', () => {
-  it('reports 28-day coverage, the TDEE confidence reason and default settings', () => {
+  it('reports coverage over the 42 days of the TDEE, the TDEE confidence reason and default settings', () => {
     render(<QualityPanel view={view} />);
-    expect(screen.getByText(/Weight logged on 28 of 28 days \(28 measured\)/)).toBeTruthy();
-    expect(screen.getByText(/Intake logged on 28 of 28 days \(28 estimated\)\.$/)).toBeTruthy();
-    expect(screen.getByText('TDEE confidence moderate: 28 weigh-ins and 28 days with food (moderate from 21 and 21).')).toBeTruthy();
+    expect(screen.getByText(/Weight logged on 42 of 42 days \(42 measured\)/)).toBeTruthy();
+    expect(screen.getByText(/Intake logged on 42 of 42 days \(42 estimated\)\.$/)).toBeTruthy();
+    expect(screen.getByText('TDEE confidence moderate: 42 weigh-ins and 42 days with food (moderate from 32 and 32).')).toBeTruthy();
     expect(screen.getByText('Energy settings: defaults.')).toBeTruthy();
   });
 
@@ -177,7 +195,7 @@ describe('QualityPanel', () => {
   it('says why confidence is low, or what an estimate needs', () => {
     const on = (count: number) => buildEnergyView(logs.slice(0, count), DEFAULT_ENERGY_SETTINGS, [], logs[count - 1]?.date ?? '', NO_FOOD, []);
     const { rerender } = render(<QualityPanel view={on(14)} />);
-    expect(screen.getByText('TDEE confidence low: 14 weigh-ins and 14 days with food (moderate from 21 and 21).')).toBeTruthy();
+    expect(screen.getByText('TDEE confidence low: 14 weigh-ins and 14 days with food (moderate from 32 and 32).')).toBeTruthy();
     rerender(<QualityPanel view={on(13)} />);
     expect(screen.getByText('No TDEE: it needs 13 days from the first to the last weigh-in, you have 12.')).toBeTruthy();
   });
