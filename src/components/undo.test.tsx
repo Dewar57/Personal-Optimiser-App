@@ -14,6 +14,7 @@ import { freshDb } from '../test/db.ts';
 import { fdcOats, labelMilk, milkEntry, noSeed, porridge, quickAdd } from '../test/foodFixtures.ts';
 import { maintain } from '../test/logRefitFixtures.ts';
 import { startAt } from '../test/weekStrip.ts';
+import { MeasurePage } from './body/MeasurePage.tsx';
 import { FoodScreen } from './food/FoodScreen.tsx';
 import { GoalPage } from './settings/GoalPage.tsx';
 import { TodayScreen } from './today/TodayScreen.tsx';
@@ -176,17 +177,14 @@ describe('deleting one value of a day', () => {
   const MISSING = { value: null, source: 'missing' } as const;
   const withoutWaist: DayLog = { ...day };
   delete withoutWaist.waistCm;
+  const today = (db: PoeDb) => <TodayScreen db={db} now={NOW} timeZone={TZ} />;
   const drank: DayLog = { ...day, flags: { sick: true, alcoholUnits: 2 } };
-  const empty = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
-    await user.click(await screen.findByRole('button', { name: /^Waist, alcohol units/ }));
-    await user.clear(screen.getByLabelText(name));
-    await user.click(screen.getByRole('button', { name: 'Save' }));
-  };
 
-  /** `gone`: the day after it. `again`: what another tab writes there before the Undo. */
+  /** `page`: where it is deleted. `gone`: the day after it. `again`: what another tab writes there before the Undo. */
   const values = [
     {
       name: 'weight',
+      page: today,
       remove: async (user: ReturnType<typeof userEvent.setup>) => {
         await user.click(await screen.findByRole('button', { name: 'Weigh-in 80 kg' }));
         await user.click(screen.getByRole('button', { name: 'Delete' }));
@@ -196,22 +194,28 @@ describe('deleting one value of a day', () => {
       again: { ...drank, weightKg: measured(81) },
     },
     {
-      name: 'waist',
-      remove: (user: ReturnType<typeof userEvent.setup>) => empty(user, 'Waist'),
+      name: 'old waist',
+      page: (db: PoeDb) => <MeasurePage db={db} now={NOW} timeZone={TZ} />,
+      remove: async (user: ReturnType<typeof userEvent.setup>) => user.click(await screen.findByRole('button', { name: 'Delete the old waist' })),
       what: 'waist 85 cm, 20.12.2026',
       gone: { ...withoutWaist, flags: drank.flags },
       again: { ...drank, waistCm: measured(84) },
     },
     {
       name: 'units',
-      remove: (user: ReturnType<typeof userEvent.setup>) => empty(user, 'Alcohol'),
+      page: today,
+      remove: async (user: ReturnType<typeof userEvent.setup>) => {
+        await user.click(await screen.findByRole('button', { name: /^Alcohol units/ }));
+        await user.clear(screen.getByLabelText('Alcohol'));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+      },
       what: '2 units of alcohol, 20.12.2026',
       gone: { ...day, flags: { sick: true } },
       again: { ...drank, flags: { sick: true, alcoholUnits: 0 } },
     },
   ];
 
-  describe.each(values)('$name', ({ remove, what, gone, again }) => {
+  describe.each(values)('$name', ({ page, remove, what, gone, again }) => {
     async function deleteIt() {
       const db = freshDb();
       await db.dayLogs.put(drank);
@@ -219,7 +223,7 @@ describe('deleting one value of a day', () => {
       const user = userEvent.setup();
       render(
         <>
-          <TodayScreen db={db} now={NOW} timeZone={TZ} />
+          {page(db)}
           <UndoLine />
         </>,
       );

@@ -196,23 +196,22 @@ describe('the values of a day', () => {
     await holds(past.date, past);
   });
 
-  it('saves the waist and the units in their sheet, and an emptied field takes the value away', async () => {
+  it('saves the alcohol units in their sheet, and an emptied field takes the value away', async () => {
     const { user, holds } = await setup();
-    await user.click(button('Waist, alcohol units'));
-    await user.type(sheet(/^Waist, alcohol units, 13.12.2026$/).getByLabelText('Waist'), '85,5');
-    await user.type(screen.getByLabelText('Alcohol'), '2{Enter}');
-    await holds(TODAY, { ...fresh, waistCm: manual(85.5), flags: { alcoholUnits: 2 } });
-    await user.click(await screen.findByRole('button', { name: 'Waist, alcohol units 85.5 cm · 2 units' }));
+    await user.click(button('Travel'));
+    await user.click(button('Alcohol units'));
+    await user.type(sheet(/^Alcohol units, 13.12.2026$/).getByLabelText('Alcohol'), '2{Enter}');
+    await holds(TODAY, { ...fresh, flags: { travel: true, alcoholUnits: 2 } });
+    await user.click(await screen.findByRole('button', { name: 'Alcohol units 2 units' }));
     await user.clear(screen.getByLabelText('Alcohol'));
     await user.click(button('Save'));
-    await holds(TODAY, { ...fresh, waistCm: manual(85.5) });
+    await holds(TODAY, { ...fresh, flags: { travel: true } });
     expect((await screen.findByText(/^Deleted: 2 units of alcohol/)).textContent).toContain('13.12.2026');
   });
 
-  it('reports a wrong value in the sheet and saves neither field', async () => {
+  it('reports a wrong value in the sheet and saves nothing', async () => {
     const { user, repo } = await setup();
-    await user.click(button('Waist, alcohol units'));
-    await user.type(screen.getByLabelText('Waist'), '85');
+    await user.click(button('Alcohol units'));
     await user.type(screen.getByLabelText('Alcohol'), '99{Enter}');
     expect((await screen.findByRole('alert')).textContent).toMatch(/at most 50/);
     expect(await repo.count()).toBe(0);
@@ -234,9 +233,9 @@ describe('the values of a day', () => {
     });
   });
 
-  it('asks only for weight, waist, the training day and flags (D33)', async () => {
+  it('asks only for weight, the training day and flags (D33); the waist is on Body', async () => {
     const { user, holds } = await setup();
-    for (const gone of [/Intake/, /Onset/, /Minutes/, /mg/]) expect(screen.queryByLabelText(gone)).toBeNull();
+    for (const gone of [/Intake/, /Onset/, /Minutes/, /mg/, /Waist/]) expect(screen.queryByLabelText(gone)).toBeNull();
     expect(screen.queryByText(/caffeine|sleep|session/i)).toBeNull();
     await user.type(weight(), '80');
     await user.click(button('Travel'));

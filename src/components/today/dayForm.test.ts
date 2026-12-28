@@ -3,7 +3,7 @@ import { newDay, withValues } from '../../storage/dayValues.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { MISSING } from '../../types/quality.ts';
 import { localDate, parseDecimal } from '../parseNumber.ts';
-import { buildPatch, buildWeightPatch, formFromLog, goneText, waistAndUnits, type DayForm } from './dayForm.ts';
+import { alcoholText, buildPatch, buildWeightPatch, formFromLog, goneText, type DayForm } from './dayForm.ts';
 
 const TZ = 'Europe/Prague';
 const imported: DayLog = {
@@ -73,15 +73,14 @@ describe('buildPatch', () => {
     expect(saved(formFromLog(imported), imported)).toEqual(imported);
   });
 
-  it('removes waist when the field is cleared', () => {
-    expect('waistCm' in saved({ waistCm: '' }, imported)).toBe(false);
+  it('keeps an old waist, which is shown in the measuring form', () => {
+    expect(saved({ weightKg: '80.5', alcoholUnits: '1' }, imported).waistCm).toEqual(imported.waistCm);
   });
 
   it('reports unparseable and out-of-range input per field', () => {
     expect(buildPatch({ weightKg: 'abc' }, null)).toEqual({ ok: false, errors: { weightKg: 'Enter a number, e.g. 80.4' } });
-    const errors = errorsOf({ weightKg: '800', waistCm: '999' });
+    const errors = errorsOf({ weightKg: '800' });
     expect(errors.weightKg).toMatch(/at most 300 kg/);
-    expect(errors.waistCm).toMatch(/at most 200 cm/);
   });
 
   it('reports a bad alcohol value', () => {
@@ -91,7 +90,7 @@ describe('buildPatch', () => {
   });
 
   it('allows a day without weight', () => {
-    expect(saved({ waistCm: '85' }, null)).toMatchObject({ weightKg: MISSING, waistCm: { value: 85 } });
+    expect(saved({ alcoholUnits: '1' }, null)).toMatchObject({ weightKg: MISSING, flags: { alcoholUnits: 1 } });
   });
 
   it('does not take an empty weight: its own button deletes it', () => {
@@ -102,8 +101,8 @@ describe('buildPatch', () => {
 
 describe('formFromLog', () => {
   it('shows stored values, and nothing on a new day', () => {
-    expect(formFromLog(imported)).toEqual({ weightKg: '80.1', waistCm: '85', alcoholUnits: '' });
-    expect(formFromLog(null)).toEqual({ weightKg: '', waistCm: '', alcoholUnits: '' });
+    expect(formFromLog(imported)).toEqual({ weightKg: '80.1', alcoholUnits: '' });
+    expect(formFromLog(null)).toEqual({ weightKg: '', alcoholUnits: '' });
     // Zero units is a value, not an empty field.
     expect(formFromLog({ ...imported, flags: { alcoholUnits: 0 } }).alcoholUnits).toBe('0');
   });
@@ -127,10 +126,10 @@ describe('flags', () => {
 describe('the words for the values of a day', () => {
   const drank: DayLog = { ...imported, flags: { alcoholUnits: 1 } };
 
-  it('lists the waist and the units that are logged', () => {
-    expect(waistAndUnits(drank)).toEqual(['85 cm', '1 unit']);
-    expect(waistAndUnits({ ...drank, flags: { alcoholUnits: 0 } })).toEqual(['85 cm', '0 units']);
-    expect(waistAndUnits(null)).toEqual([]);
+  it('names the units that are logged', () => {
+    expect(alcoholText(drank)).toBe('1 unit');
+    expect(alcoholText({ ...drank, flags: { alcoholUnits: 0 } })).toBe('0 units');
+    expect(alcoholText(null)).toBe('');
   });
 
   it('names what a save took away, and nothing else', () => {
