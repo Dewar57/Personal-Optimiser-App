@@ -15,7 +15,8 @@ change while it is built.
 tabs, Today in cards, one shared day with a week strip, themes, *Edit cards*, *Undo*, and the pyramid as icon. What it brought:
 [done](roadmap/done.md). The icon is on all devices (P16). The first screen of M3g part 1 is there too: the Train card on Today says
 whether the day is a training day, and why (commit 5). Evidence levels, sources and sentences now stand in one place in the code (`x-15`, 28.12.2026);
-nothing changed on the screen. The measuring form is there (commit 7, 28.12.2026): *Body → Tape → Measure*. Waist is no longer on Today. Next: the TDEE fix (`plans/2026-12-28-tdee-fix.md`), then the data state and limits, then
+nothing changed on the screen. The measuring form is there (commit 7, 28.12.2026): *Body → Tape → Measure*. Waist is no longer on Today. The TDEE fix (`plans/2026-12-28-tdee-fix.md`) has begun: a test now knows the true TDEE and shows
+how far too low the app reads on a cut (commit 1, 28.12.2026); the app itself has not changed yet. Next: the new engine (commit 2), then the data state and limits, then
 the measurement charts. Supplements have their storage (Dexie v13, JSON backup version 5), still without a screen.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
@@ -33,7 +34,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 10 | **Next: TDEE fix,** commits 1 to 4, one session each. The estimate runs low on a cut | `plans/2026-12-28-tdee-fix.md` §6 | from the plan; commit 1: high |
+| 10 | **Next: TDEE fix,** commits 2 to 4, one session each. The estimate runs low on a cut | `plans/2026-12-28-tdee-fix.md` §6 | from the plan; commit 2: high |
 | 11 | M3g part 1, commit 7a, the data state and the "enough data?" limits. Then 8 (measurement charts) to 11a and 16, in the new look. New addresses: `plans/2026-12-26-design-step-1.md` §3 | `plans/2026-12-22-m3g.md` §10 | from the plan; commit 7a: medium |
 
 **Kuba, once, on the iPhone:** P18, once you have a past day with a workout: open that day on Today. The Train card shows only "Training: workout logged" (`plans/2026-12-22-m3g.md` §11).
@@ -130,7 +131,7 @@ everything already decided.
 | M4 or M5 | 10 | Your sleep need |
 | M5 | 66 | A page that puts your last 28 days next to guidelines (fish, steps, fibre, sleep)? |
 | M6 | 12, 13 | May past trend values shift a little? How wide is the band for "maintain"? |
-| M6 | 28 | Weigh-ins at odd times: skip or count less? |
+| M6 | 28 | Weigh-ins at odd times: keep, skip, count less or subtract the logged food? [Numbers](plans/2026-12-28-tdee-fix.md) in §2 |
 | M6 | 45, 23 | Body goals with a history: in M6 or earlier? And goals per tape site? |
 | 1.1 | 3, 17, 18, 20 | Calisthenics skills; record noise band; belt; baseline of 28 or 60 days |
 | Evidence track | 15, 22 | Fat floor, monthly literature watch by hand or script |

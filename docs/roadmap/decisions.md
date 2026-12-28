@@ -112,6 +112,13 @@ Grouped by when they are needed. The M3d questions were answered on
 28. Weigh-ins at irregular times (M6 item 9): add a per-day "not a morning
     weigh-in" mark, and should the trend skip such weights or down-weight
     them? Built with M6, or earlier as a logging field only?
+    *Numbers since 2026-12-28* (`plans/2026-12-28-tdee-fix.md` §2, *Late weigh-ins*;
+    simulated, the extra weights are assumptions): with the 28-day window, a late
+    weigh-in now and then, only at weekends or every day hardly changes the TDEE.
+    Two weeks of only late ones after two weeks without read it up to about 100 kcal
+    (a coffee) or 400 kcal (a breakfast) too low. Subtracting the logged food and
+    drink removes most of that; counting less does not. Skipping needs no mark:
+    the weight of that day stays empty, and its food still counts in v1. Still open.
 
 **From the gap review (2026-12-21, `docs/plans/2026-12-21-gap-ideas.md`)**
 
