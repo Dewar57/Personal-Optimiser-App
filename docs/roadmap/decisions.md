@@ -118,7 +118,11 @@ Grouped by when they are needed. The M3d questions were answered on
     Two weeks of only late ones after two weeks without read it up to about 100 kcal
     (a coffee) or 400 kcal (a breakfast) too low. Subtracting the logged food and
     drink removes most of that; counting less does not. Skipping needs no mark:
-    the weight of that day stays empty, and its food still counts in v1. Still open.
+    the weight of that day stays empty, and its food still counts in v1.
+    *Decided 2026-12-28:* skip. Until M6 the weight of such a day stays empty; a
+    coffee now and then may stay in. The mark is built with M6, so that a late weight
+    can be logged and still be skipped. Known limit: after two weeks with only late
+    weigh-ins there is no TDEE.
 
 **From the gap review (2026-12-21, `docs/plans/2026-12-21-gap-ideas.md`)**
 

@@ -36,6 +36,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | --- | --- | --- | --- |
 | 10 | **Next: TDEE fix,** commits 2 to 4, one session each. The estimate runs low on a cut | `plans/2026-12-28-tdee-fix.md` §6 | from the plan; commit 2: high |
 | 11 | M3g part 1, commit 7a, the data state and the "enough data?" limits. Then 8 (measurement charts) to 11a and 16, in the new look. New addresses: `plans/2026-12-26-design-step-1.md` §3 | `plans/2026-12-22-m3g.md` §10 | from the plan; commit 7a: medium |
+| 12 | Demo year (`x-19`), any time after the TDEE fix | [later](roadmap/later.md) | medium |
 
 **Kuba, once, on the iPhone:** P18, once you have a past day with a workout: open that day on Today. The Train card shows only "Training: workout logged" (`plans/2026-12-22-m3g.md` §11).
 
@@ -131,7 +132,6 @@ everything already decided.
 | M4 or M5 | 10 | Your sleep need |
 | M5 | 66 | A page that puts your last 28 days next to guidelines (fish, steps, fibre, sleep)? |
 | M6 | 12, 13 | May past trend values shift a little? How wide is the band for "maintain"? |
-| M6 | 28 | Weigh-ins at odd times: keep, skip, count less or subtract the logged food? [Numbers](plans/2026-12-28-tdee-fix.md) in §2 |
 | M6 | 45, 23 | Body goals with a history: in M6 or earlier? And goals per tape site? |
 | 1.1 | 3, 17, 18, 20 | Calisthenics skills; record noise band; belt; baseline of 28 or 60 days |
 | Evidence track | 15, 22 | Fat floor, monthly literature watch by hand or script |

@@ -2,7 +2,7 @@
 
 Part of the [roadmap](../roadmap.md). Paths such as `research/…` are relative to `docs/`.
 
-**Before it starts:** open decisions 12, 13, 28 and 45.
+**Before it starts:** open decisions 12, 13 and 45.
 
 The MF review maps their published method onto spec §6. Every formula change
 is a new `algorithmVersion` with a changelog entry (rule 4), side by side
@@ -16,7 +16,7 @@ with v0 (rule 5).
 6. **Symmetric energy density:** if 7700 kcal/kg is revisited, use the same value for gain and loss; it stays `assumed`.
 7. **Goal ETA as a date range,** labelled `assumed`; weekly check-in **[decision: weekly vs daily target updates]**.
 8. **Wearable workout calories** (later Apple Health) never feed TDEE as `measured`; smartwatch calories during lifting disagree with lab measurement (yun-2026). LIT
-9. **Weigh-ins outside the morning routine** (Kuba, 2026-12-20): wake times vary (6:00 to 11:00), and some days only a later weigh-in is possible. The rule stays "morning, after toilet" (spec §3): a state, not a clock time. Until this is built, a day without a morning weigh-in is left empty rather than logged later. Proposal: an optional per-day mark "not a morning weigh-in" (a `Reading` source or a flag); the trend then skips or down-weights that weight. Weight would be the backtest harness's (item 1) test of the effect. A new `algorithmVersion` (rule 4). **[decision]** *Simulated 2026-12-28* (`plans/2026-12-28-tdee-fix.md` §2, *Late weigh-ins*): keep, skip, count less, or subtract the logged food and drink; numbers at decision 28.
+9. **Weigh-ins outside the morning routine** (Kuba, 2026-12-20): wake times vary (6:00 to 11:00), and some days only a later weigh-in is possible. The rule stays "morning, after toilet" (spec §3): a state, not a clock time. Until this is built, a day without a morning weigh-in is left empty rather than logged later. Proposal: an optional per-day mark "not a morning weigh-in" (a `Reading` source or a flag); the trend then skips or down-weights that weight. Weight would be the backtest harness's (item 1) test of the effect. A new `algorithmVersion` (rule 4). **[decision]** *Simulated 2026-12-28* (`plans/2026-12-28-tdee-fix.md` §2, *Late weigh-ins*): keep, skip, count less, or subtract the logged food and drink; numbers at decision 28. **Decided 2026-12-28:** the weight is skipped, its food still counts; the mark is built with M6.
 10. **Data sufficiency for `ewma-v1`** (from the external review, 2026-12-20): show what the estimate rests on: days recorded, days with complete intake, imputed days, weight coverage. Confidence comes from those numbers, not from a record count alone. `legacy-ewma-v0` and its 28-record rule stay as they are (rule 5).
 
 **From the screens digest (2026-12-23, proposed unless a line says otherwise):**
