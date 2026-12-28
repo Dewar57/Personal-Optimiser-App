@@ -16,8 +16,8 @@ tabs, Today in cards, one shared day with a week strip, themes, *Edit cards*, *U
 [done](roadmap/done.md). The icon is on all devices (P16). The first screen of M3g part 1 is there too: the Train card on Today says
 whether the day is a training day, and why (commit 5). Evidence levels, sources and sentences now stand in one place in the code (`x-15`, 28.12.2026);
 nothing changed on the screen. The measuring form is there (commit 7, 28.12.2026): *Body → Tape → Measure*. Waist is no longer on Today. The app uses the new TDEE engine (`plans/2026-12-28-tdee-fix.md`,
-commits 1 to 3, 28.12.2026): on a cut the TDEE no longer reads too low, and without enough data there are no targets, only what is missing. Next: the test
-of a longer window and of a band on simulated people (commit 4), then the data state and limits, then the measurement charts. Supplements have their storage (Dexie v13, JSON backup version 5), still without a screen.
+commits 1 to 3, 28.12.2026): on a cut the TDEE no longer reads too low, and without enough data there are no targets, only what is missing. The test
+on simulated people is done (commit 4): the window becomes 42 days, and the later band says 80 %. Next: build the 42 days (commit 5), then the data state and limits, then the measurement charts. Supplements have their storage (Dexie v13, JSON backup version 5), still without a screen.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
@@ -34,7 +34,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 10 | **Next: TDEE fix,** commit 4: the test of a longer window and of a band, on simulated people (§10) | `plans/2026-12-28-tdee-fix.md` §6 | high |
+| 10 | **Next: TDEE fix,** commit 5: `tdee-regression-v2` with a window of 42 days (§10, *For commit 5*). The shown TDEE moves once more | `plans/2026-12-28-tdee-fix.md` §6 | high |
 | 11 | M3g part 1, commit 7a, the data state and the "enough data?" limits. Then 8 (measurement charts) to 11a and 16, in the new look. New addresses: `plans/2026-12-26-design-step-1.md` §3 | `plans/2026-12-22-m3g.md` §10 | from the plan; commit 7a: medium |
 | 12 | Demo year (`x-19`), any time after the TDEE fix | [later](roadmap/later.md) | medium |
 | 13 | TDEE fix, commit 4b: the check on Kuba's own data (§7), as soon as there is real food on 10 of 28 days. The export stays out of the repo | `plans/2026-12-28-tdee-fix.md` §6 | medium |
