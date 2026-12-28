@@ -1,30 +1,25 @@
 import { TDEE_WINDOW_DAYS } from '../../engines/energy/tdee-regression-v2/config.ts';
-import type { TdeeShortage } from '../../engines/energy/tdee-regression-v2/estimateEnergy.ts';
+import type { MetricData } from '../../hooks/metricData.ts';
 import type { Estimate } from '../../types/quality.ts';
 import { Card } from '../Card.tsx';
 import { EvidenceText } from '../EvidenceMark.tsx';
 import { Info } from '../Info.tsx';
+import { MetricState } from '../MetricState.tsx';
 import { fmtInt } from './format.ts';
-import { missingTdeeText } from './missingTdee.ts';
 import { TDEE_EVIDENCE_REASON } from './ratedTargets.ts';
 
 const TITLE = 'Estimated TDEE';
 
-interface Props {
-  tdee: Estimate<number> | null;
-  /** What the estimate lacks when there is none. */
-  missing: readonly TdeeShortage[];
-}
-
 /** Current TDEE with its confidence and evidence; its basis behind ⓘ. The engine gives no range yet, so no band (M6). */
-export function TdeeHeadline({ tdee, missing }: Props) {
-  if (!tdee) {
+export function TdeeHeadline({ state }: { state: MetricData<Estimate<number>> }) {
+  if (state.status !== 'ready') {
     return (
       <Card title={TITLE}>
-        <p>Not enough data. {missingTdeeText(missing)}</p>
+        <MetricState state={state} />
       </Card>
     );
   }
+  const tdee = state.value;
   return (
     <Card
       title={TITLE}

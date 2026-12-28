@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildEnergyView } from '../../adapters/energy-view.ts';
 import type { TdeeShortage } from '../../engines/energy/tdee-regression-v2/estimateEnergy.ts';
+import type { NotEnough } from '../../engines/quality/sufficiency.ts';
+import { metricData } from '../../hooks/metricData.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { DEFAULT_ENERGY_SETTINGS } from '../../storage/schema/settings.ts';
 import { NO_FOOD } from '../../test/foodFixtures.ts';
@@ -30,9 +32,16 @@ const logs: DayLog[] = scenario.map((r) => ({
 const today = logs.at(-1)?.date ?? '';
 const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, [], today, NO_FOOD, []);
 
+const lacking = (missing: NotEnough<TdeeShortage>['missing']): NotEnough => ({
+  status: 'notEnough',
+  missing,
+  daysLeft: 7,
+  earliestDate: '2027-01-04',
+});
+
 describe('TdeeHeadline', () => {
   it('shows the estimate with confidence and evidence, says there is no range, and has the basis behind ⓘ', async () => {
-    render(<TdeeHeadline tdee={view.current} missing={view.missing} />);
+    render(<TdeeHeadline state={metricData(view.current, view.tdeeSufficiency)} />);
     expect(screen.getByText(/^point estimate, no range · confidence moderate/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Evidence low' })).toBeTruthy();
     expect(screen.queryByText(/42 weigh-ins/)).toBeNull();
@@ -42,18 +51,18 @@ describe('TdeeHeadline', () => {
   });
 
   it('says what is missing when there is not enough data', () => {
-    const missing: TdeeShortage[] = [{ what: 'logged-intakes', have: 3, need: 10 }];
-    render(<TdeeHeadline tdee={null} missing={missing} />);
+    render(<TdeeHeadline state={lacking([{ what: 'logged-intakes', have: 3, need: 10 }])} />);
     expect(screen.getByText('Not enough data. The estimate looks at the last 42 days and needs 10 days with food, you have 3.')).toBeTruthy();
+    expect(screen.getByText(/^At the earliest in 7 days \(04\.01\.2027\)/)).toBeTruthy();
     expect(screen.queryByText(/kcal/)).toBeNull();
   });
 
   it('says that the last entries are too old', () => {
-    const missing: TdeeShortage[] = [
+    const missing: [TdeeShortage, TdeeShortage] = [
       { what: 'last-weigh-in', ageDays: 20, maxAgeDays: 14 },
       { what: 'last-logged-intake', ageDays: 16, maxAgeDays: 14 },
     ];
-    render(<TdeeHeadline tdee={null} missing={missing} />);
+    render(<TdeeHeadline state={lacking(missing)} />);
     expect(
       screen.getByText(
         'Not enough data. The estimate looks at the last 42 days and needs a weigh-in at most 14 days old, your last one is 20 days old; ' +
