@@ -77,6 +77,8 @@ tools/           one-off scripts (fixture generation etc.)
    7700 kcal/kg presented as anything but an approximation; supplement or
    adaptogen efficacy claims; "biological age" outputs. The minimum-fat
    constant (0.8 g/kg) is allowed as a nutritional constraint, labelled as such.
+   A pattern in the user's own data is never presented as proof of an effect,
+   and a lab's reference range is never presented as an optimal target.
 8. **Scope.** Do not add anything listed under *Out of scope for 1.0* in
    `docs/spec.md` (wearable APIs, third-party backend or cloud, melatonin, supplement or
    nootropic recommendations, cycle module)
