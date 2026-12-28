@@ -37,8 +37,6 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 **Kuba, once, soon:** install the changed service file on the Pi (`y-3`, `server/README.md` part 4).
 
-**Kuba, once, soon:** turn on Dependabot alerts for this repo on GitHub (Settings → the security page → *Dependabot alerts*). They were off on 2026-12-28.
-
 **Kuba, any time before phase 2:** the Shortcuts test on the iPhone (M3g plan §6).
 
 **Kuba, any time before the recipes:** 5 to 10 links of recipes you really cook, from the sites you use. They show which pages can be read.
