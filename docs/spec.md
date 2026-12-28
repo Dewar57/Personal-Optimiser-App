@@ -96,9 +96,12 @@ produce "consider reducing the deficit or training load", not "good".
 
 *M3g commit 5 (2026-12-27): the training-day toggle is gone. The Train card on Today shows the result of `training-day-v1` with its reason, and the manual mark as Automatic (`null`), Training or Rest; one tap saves. On a day with a logged workout only the reason is shown; an old mark stays stored.*
 
+*M3g commit 7 (2026-12-28): waist has left Today; only alcohol units stay in that sheet, until commit 10. Body measurements have their own form on Body (below, UI). They are stored in `bodyMeasurements`; an old `DayLog.waistCm` stays where it is, is shown on its day as an old entry, and counts only where the day has no new waist.*
+
 - Sleep: onset, wake (subjective quality 1–5 optional)
 - Morning outdoor light minutes; evening light condition (bright / dim / screen-filtered)
-- Weight (morning, after toilet), waist (optional, weekly)
+- Weight (morning, after toilet)
+- Body measurements with a tape (optional; waist weekly, the rest every 2 to 4 weeks): 13 sites, one or two readings each, one note per day
 - Energy intake kcal (nullable — missing stays missing)
 - Training: duration min, type (strength / cardio / mixed / other), session RPE 1–10
 - Strength sessions : exercise, sets with load kg, reps and RPE or RIR (quick-repeat of last session)
@@ -125,7 +128,11 @@ produce "consider reducing the deficit or training load", not "good".
   opens with the last data read; the forms that copy a record wait for the fresh one
 - Shared day (design step 1, commit 4): Today and Food show the same day, which stands in the address (`#/food?day=2026-12-24`) and in the header (`Thu 24 Dec`);
   all other dates are day first (24.12.2026). A week strip shows seven days, each with a small pyramid: food, training, body from the base up, sleep
-  with the first night. A coloured step means "logged" and nothing more. Body and Train do not use the day
+  with the first night. A coloured step means "logged" and nothing more; body counts a weight or a tape measurement. Body and Train do not use the day
+- Measuring form (M3g commit 7, `#/body/measure`, from the card *Tape* on Body): waist on top, the rest folded in Torso, Arms and Legs; the second field appears
+  after the first; mean and difference while typing, as descriptions of measured values, not estimates. Above 1.0 cm (waist, chest, shoulders) or 0.5 cm (limbs)
+  it offers *Measure again?*, which clears both fields and never blocks saving. One Save for the day; leaving with unsaved values asks first. Where and how often
+  to measure are shown as conventions
 - Today (design step 1, commit 6): what is still to log (weight), and cards for food against its targets with their ranges, the last workout, and the trend weight; each opens its tab. Top 3 actions with evidence level come with M5
 - Cards (design step 1, commit 7): Body, Food and Train stand in cards of three sizes: one lead card per tab, normal cards, and rows. Every sub-page of Food, Train and Body has `‹` to
   its parent page instead of the tab bar; the sections of Train and the workout in progress keep the bar
@@ -147,7 +154,7 @@ produce "consider reducing the deficit or training load", not "good".
 #### Data
 
 - JSON export/import (full)
-- CSV export (flat: `Date,Weight,Calories,Waist,Training`), one row per logged day, also without a weight (Kuba, 2026-12-26); calories as on the screens (`food-intake-v1`), so from the food log where there is one; training day by `training-day-v1`, so "No" can be an assumed rest day
+- CSV export (flat: `Date,Weight,Calories,Waist,Training`), one row per logged day, also without a weight (Kuba, 2026-12-26); calories as on the screens (`food-intake-v1`), so from the food log where there is one; training day by `training-day-v1`, so "No" can be an assumed rest day; waist is the mean of the readings, or the old value on days that have only that, and a day with only a new waist has a row too (M3g commit 7)
 - *The Trenda CSV import of M2 is gone (D33, removed 2026-12-26); days it stored keep the source `csv-import`*
 
 ### Out of scope for 1.0
@@ -368,7 +375,7 @@ since Dexie schema v13: `energyGoals` and `bodyMeasurements`, keyed by date, and
 energy settings keep the goal before the first change, and old waist values stay
 in `DayLog.waistCm`. The goal page (`#/body/goal`) writes `energyGoals`, never the goal in
 the energy settings, because that would change all days before the first change.
-No screen uses the other three yet (M3g commits 7, 11 and 11a). Zod models in `src/storage/schema/energyGoal.ts`, `body.ts` and
+The measuring form (`#/body/measure`) writes `bodyMeasurements`. No screen uses the other two yet (M3g commits 11 and 11a). Zod models in `src/storage/schema/energyGoal.ts`, `body.ts` and
 `supplement.ts`; decisions in `docs/plans/2026-12-22-m3g.md` §2. Schema v14 will
 add the generic drinks (**planned, not built**).
 
