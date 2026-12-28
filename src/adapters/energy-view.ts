@@ -17,6 +17,7 @@ import {
   type NutritionTargets,
 } from '../engines/nutrition/targets-v7.ts';
 import { coverage, type Coverage } from '../engines/quality/coverage.ts';
+import { SUFFICIENCY, type Sufficiency } from '../engines/quality/sufficiency.ts';
 import { trainingDay } from '../engines/training/trainingDay.ts';
 import { EVIDENCE } from '../evidence/rules.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
@@ -62,7 +63,9 @@ export interface EnergyView {
   intakes: { date: string; kcal: number }[];
   current: Estimate<number> | null;
   /** Why there is no TDEE, and so no targets; empty when there is one. */
-  missing: TdeeShortage[];
+  missing: readonly TdeeShortage[];
+  /** The same answer with the earliest day of a TDEE, for the real today only: on a past day nothing more can come. */
+  tdeeSufficiency: Sufficiency<TdeeShortage>;
   latestTrendWeightKg: number | null;
   /** The goal of the day the view is built for, and whether it is a bulk. */
   goalOffsetKcal: number;
@@ -189,12 +192,6 @@ function runEngine(days: readonly EnergyDay[], config: LegacyConfig, today: stri
   return { series, current, weighIns };
 }
 
-/** What a TDEE needs when nothing is logged by `today`: the engine has no day to say it on. */
-function missingWithoutDays(today: string, config: LegacyConfig): TdeeShortage[] {
-  const nothing = { date: today, weightKg: MISSING, intakeKcal: MISSING };
-  return estimateEnergyRegressionV2([nothing], config, today).series.flatMap((p) => p.missing);
-}
-
 /** The trend weight of the last weigh-in by `today`, with its day; null without one. Food does not change it. */
 export function currentTrendWeight(
   logs: readonly DayLog[],
@@ -256,6 +253,15 @@ export function buildEnergyView(
         )
       : null;
 
+  const intakes = days.flatMap(({ date, intakeKcal }) => (date > today || intakeKcal.value === null ? [] : [{ date, kcal: intakeKcal.value }]));
+  const tdeeSufficiency = SUFFICIENCY.tdee({
+    today,
+    weighInDates: weighIns.map((w) => w.date),
+    intakeDates: intakes.map((i) => i.date),
+    // A marked day has its answer already: its food counts today, or never.
+    isTodaysFoodOpen: !food.days.some((d) => d.date === today),
+  });
+
   const dayByDate = new Map(days.map((d) => [d.date, d]));
   const weeks = weeklySummary(
     series.map(({ date, tdee }) => {
@@ -277,9 +283,10 @@ export function buildEnergyView(
     algorithmVersion: TDEE_REGRESSION_VERSION,
     series,
     weighIns,
-    intakes: days.flatMap(({ date, intakeKcal }) => (date > today || intakeKcal.value === null ? [] : [{ date, kcal: intakeKcal.value }])),
+    intakes,
     current,
-    missing: series.at(-1)?.missing ?? missingWithoutDays(today, config),
+    missing: tdeeSufficiency.status === 'notEnough' ? tdeeSufficiency.missing : [],
+    tdeeSufficiency,
     latestTrendWeightKg: lastWeighIn?.trendWeightKg ?? null,
     goalOffsetKcal: goal.goalOffsetKcal,
     isBulking,
