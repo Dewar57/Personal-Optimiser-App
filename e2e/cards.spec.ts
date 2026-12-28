@@ -81,14 +81,14 @@ test('arrows, hide and the standard order on Body', async ({ page }) => {
   await page.goto('/#/body');
   await page.getByRole('link', { name: 'Edit cards' }).tap();
   await page.getByRole('button', { name: 'Data quality' }).tap();
-  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Move Data quality up' }).tap();
+  for (let i = 0; i < 7; i++) await page.getByRole('button', { name: 'Move Data quality up' }).tap();
   await expect(page.getByRole('button', { name: 'Move Data quality up' })).toBeDisabled();
   await page.getByRole('switch', { name: 'Show Weight' }).tap();
   await page.getByRole('switch', { name: 'Show Goal' }).tap();
   expect(await names(page, 'Hidden cards')).toEqual(['Weight', 'Goal']);
   await page.getByRole('link', { name: 'Back to Body' }).tap();
   await expect(page.getByRole('heading', { name: 'Data quality' })).toBeVisible();
-  expect(await headings(page)).toEqual(['Data quality', 'Estimated TDEE', "Today's targets", 'Intake and TDEE', 'Weekly summary']);
+  expect(await headings(page)).toEqual(['Data quality', 'Tape', 'Estimated TDEE', "Today's targets", 'Intake and TDEE', 'Weekly summary']);
   await page.getByRole('link', { name: 'Edit cards' }).tap();
   await page.getByRole('button', { name: 'Back to the standard order' }).tap();
   await expect(page.getByRole('heading', { name: 'Hidden' })).toHaveCount(0);

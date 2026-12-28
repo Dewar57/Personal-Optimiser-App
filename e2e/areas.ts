@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { tapeDay } from '../src/test/logRefitFixtures.ts';
 import { fdcOats, labelMilk, milkEntry, porridge, quickAdd } from '../src/test/foodFixtures.ts';
 
 // Made-up records for the pages of Food, Train and Body.
@@ -62,6 +63,10 @@ export const MADE_UP: Readonly<Record<string, readonly unknown[]>> = {
     { foodId: 'made-up-oats', amount: 80, unit: 'g' },
     { foodId: labelMilk.id, amount: 250, unit: 'ml' },
   ] } }],
+  bodyMeasurements: [
+    { ...tapeDay, date: day(9) },
+    { ...tapeDay, date: day(2), sites: { waist: { readingsCm: [84.1, 85.6], quality: 'measured', source: 'manual' } } },
+  ],
   foodEntries: [
     { ...milkEntry, date: TODAY },
     { ...milkEntry, id: 'entry-lunch', date: TODAY, time: '12:30', meal: 'lunch', foodId: porridge.id, name: 'Kuřecí prsa s rýží basmati a restovanou zeleninou' },
@@ -117,6 +122,8 @@ export const SUB_PAGES = [
   [`#/train/exercise/${BENCH}/workout`, 'Back to the workout', /#\/train\/workout$/],
   [`#/train/exercise/${BENCH}/history/made-up-0`, 'Back to the workout', /#\/train\/history\/made-up-0$/],
   ['#/body/goal', 'Back to Body', /#\/body$/],
+  ['#/body/measure', 'Back to Body', /#\/body$/],
+  [`#/body/measure?day=${day(9)}`, 'Back to Body', /#\/body$/],
   ['#/body/cards', 'Back to Body', /#\/body$/],
   ['#/today/cards', 'Back to Today', /#\/today\?day=today$/],
 ] as const;

@@ -63,7 +63,7 @@ describe('Edit cards', () => {
     const off = screen.getByRole('switch', { name: 'Show Goal', checked: false });
     expect(document.activeElement).toBe(off);
     await user.click(off);
-    expect(titles('Shown cards').slice(0, 3)).toEqual(['Weight', 'Goal', 'Estimated TDEE']);
+    expect(titles('Shown cards').slice(0, 3)).toEqual(['Weight', 'Goal', 'Tape']);
   });
 
   it('resets only its own page', async () => {
@@ -97,7 +97,7 @@ describe('The pages', () => {
     expect(headings()).toEqual(['Body', 'Train', 'To log']);
     expect(screen.getByRole('link', { name: 'Edit cards' }).getAttribute('href')).toBe('#/today/cards');
     hide('today', 'flags');
-    for (const name of ['Sick', 'Travel', /^Waist, alcohol units/]) expect(screen.queryByRole('button', { name })).toBeNull();
+    for (const name of ['Sick', 'Travel', /^Alcohol units/]) expect(screen.queryByRole('button', { name })).toBeNull();
   });
 
   it('a weight being typed stays when the cards move, or To log is hidden, in another tab', async () => {
@@ -141,7 +141,7 @@ describe('The pages', () => {
     // Goal is a row without a heading.
     expect(headings()).toEqual(CARDS.body.map((c) => c.title).filter((title) => title !== 'Goal'));
     hide('body', 'weight');
-    expect(headings()[0]).toBe('Estimated TDEE');
+    expect(headings()[0]).toBe('Tape');
     expect(screen.getByRole('link', { name: /^Goal/ })).toBeDefined();
     hide('body', 'goal');
     expect(screen.queryByRole('link', { name: /^Goal/ })).toBeNull();

@@ -6,6 +6,7 @@ const load = {
   train: () => import('../components/train/TrainScreen.tsx'),
   body: () => import('../components/energy/EnergyScreen.tsx'),
   cards: () => import('../components/cards/EditCards.tsx'),
+  measure: () => import('../components/body/MeasurePage.tsx'),
   goal: () => import('../components/settings/GoalPage.tsx'),
   settings: () => import('../components/settings/SettingsScreen.tsx'),
 };
@@ -15,6 +16,7 @@ export const TrainScreen = lazy(() => load.train().then((m) => ({ default: m.Tra
 export const EnergyScreen = lazy(() => load.body().then((m) => ({ default: m.EnergyScreen })));
 export const EditCards = lazy(() => load.cards().then((m) => ({ default: m.EditCards })));
 export const GoalPage = lazy(() => load.goal().then((m) => ({ default: m.GoalPage })));
+export const MeasurePage = lazy(() => load.measure().then((m) => ({ default: m.MeasurePage })));
 export const SettingsScreen = lazy(() => load.settings().then((m) => ({ default: m.SettingsScreen })));
 
 /** Loads the other screens once the start is over, so that the first visit does not wait for them. */

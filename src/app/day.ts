@@ -37,10 +37,11 @@ export function hashWithDay(hash: string, day: string): string {
   return `${path}?day=${day}`;
 }
 
+/** A real day before today. */
+export const isPastDay = (day: string, today: string): boolean => IsoDateSchema.safeParse(day).success && day < today;
+
 /** A past day as it is; the current, an impossible or a future one is `today`. */
-export function pastDayOrToday(day: string, today: string): string {
-  return IsoDateSchema.safeParse(day).success && day < today ? day : TODAY;
-}
+export const pastDayOrToday = (day: string, today: string): string => (isPastDay(day, today) ? day : TODAY);
 
 /** Holds the day and writes it into the address, in place of the one there: Back never steps through days. */
 function setDay(day: string): void {

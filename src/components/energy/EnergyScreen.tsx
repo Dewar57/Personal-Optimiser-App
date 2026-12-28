@@ -1,10 +1,12 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import { buildEnergyView } from '../../adapters/energy-view.ts';
+import { buildTapeView } from '../../adapters/tape-view.ts';
 import { trendWeight } from '../../adapters/today-view.ts';
 import { useCards, type CardId } from '../../app/cards.ts';
 import { goalOn } from '../../engines/energy/goalHistory.ts';
-import { useDayLogs, useEnergyGoals, useEnergySettings, useFoodLog, useWorkoutDates } from '../../hooks/useStore.ts';
+import { useBodyMeasurements, useDayLogs, useEnergyGoals, useEnergySettings, useFoodLog, useWorkoutDates } from '../../hooks/useStore.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
+import { TapeCard } from '../body/TapeCard.tsx';
 import { AreaIcon, Card, Row, RowList } from '../Card.tsx';
 import { EditCardsLink } from '../cards/EditCardsLink.tsx';
 import { deviceTimeZone } from '../download.ts';
@@ -41,8 +43,9 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
   const workoutDates = useWorkoutDates(db);
   const settings = useEnergySettings(db);
   const goals = useEnergyGoals(db);
+  const measurements = useBodyMeasurements(db);
 
-  if ([logs, food, workoutDates, settings, goals].some((r) => r.status === 'error')) {
+  if ([logs, food, workoutDates, settings, goals, measurements].some((r) => r.status === 'error')) {
     return <p role="alert">Could not read the database.</p>;
   }
   if (
@@ -50,7 +53,8 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
     food.status !== 'ready' ||
     workoutDates.status !== 'ready' ||
     settings.status !== 'ready' ||
-    goals.status !== 'ready'
+    goals.status !== 'ready' ||
+    measurements.status !== 'ready'
   ) {
     return <p>Loading…</p>;
   }
@@ -72,6 +76,7 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
       </RowList>
     </Card>
   );
+  const tape = <TapeCard tape={buildTapeView(measurements.value, logs.value, today)} />;
   const trend = trendWeight(view, today);
   if (view.weighIns.length === 0 || trend === null) {
     return page({
@@ -81,6 +86,7 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
         </Card>
       ),
       goal,
+      tape,
     });
   }
   const from = rangeStart(today, range, view.weighIns[0]?.date);
@@ -113,6 +119,7 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
       </Card>
     ),
     goal,
+    tape,
     tdee: <TdeeHeadline tdee={view.current} records={view.series.length} />,
     targets: <TargetsCard tdee={view.current} target={view.target} nutrition={view.nutrition} trainingDay={view.trainingDay} />,
     intake: (
