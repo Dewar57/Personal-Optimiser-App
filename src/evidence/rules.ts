@@ -126,6 +126,42 @@ export const EVIDENCE = {
       'EFSA reference for total water: 2.5 L/day for men, 2.0 L/day for women, counting water in food, so it does not compare one-to-one with drinks',
   },
 
+  // Tape measurements
+  tapePlace: {
+    level: 'unknown',
+    sources: ['who-2011-waist', 'nhanes-anthropometry'],
+    checkedOn: '2026-12-22',
+    sentence: 'A convention. A protocol says how to measure alike; it is not a finding. What counts is the same place and the same position every time',
+  },
+  tapeTiming: {
+    level: 'low',
+    sources: ['agarwal-2009', 'freitas-2017', 'marchetti-2020'],
+    checkedOn: '2026-12-22',
+    sentence: 'Eating and training change the reading: a meal mostly a little, and a trained arm or thigh is larger for a while',
+  },
+  tapeError: {
+    level: 'low',
+    sources: ['verweij-2013', 'larsen-2025', 'gomezcabello-2012', 'carranza-leon-2016'],
+    checkedOn: '2026-12-22',
+    sentence:
+      'The error of a tape reading can hide the change of a month. Two readings in a row agree better than readings on two days, ' +
+      'so their difference shows only part of the error',
+  },
+  tapeFrequency: {
+    level: 'unknown',
+    sources: [],
+    checkedOn: null,
+    sentence: 'A convention: no study that was read tests how often to measure',
+  },
+  tapeMeasureAgain: {
+    level: 'unknown',
+    sources: ['who-2011-waist'],
+    checkedOn: '2026-12-22',
+    sentence:
+      'Two readings of the waist, chest or shoulders more than 1.0 cm apart, or two of a limb more than 0.5 cm apart, are better taken again, both. ' +
+      'A convention: for the waist it is the rule of an expert group, for the other sites the choice of this app',
+  },
+
   // Strength
   volumeCounting: {
     level: 'moderate',
