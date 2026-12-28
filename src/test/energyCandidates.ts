@@ -165,6 +165,14 @@ export const engineV1Tdee: Method = (days, from = 1) => {
   return [...days.slice(0, skipped).map(() => null), ...engineV1(days.slice(skipped)).map((p) => p.tdee?.value ?? null)];
 };
 
+/** The windows compared in §10, in days. */
+export const WINDOWS = [21, 28, 35, 42, 49, 56] as const;
+
+/** The method of §3 with each of them. */
+export const WINDOW_CANDIDATES: Readonly<Record<string, Method>> = Object.fromEntries(
+  WINDOWS.map((days) => [`${days} days`, regressionTdee(days, true)]),
+);
+
 /** The columns of the first table of §2. */
 export const TDEE_CANDIDATES = {
   'v0 today': legacyTdee(),

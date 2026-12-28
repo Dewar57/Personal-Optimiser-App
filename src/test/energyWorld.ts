@@ -11,7 +11,7 @@ export const START_WEIGHT_KG = 82;
 export const TRUE_KCAL_PER_KG = 7700;
 export const INTAKE_SD_KCAL = 200;
 export const WATER_NOISE_SD_KG = 0.5;
-/** Correlation of the water noise from one day to the next. */
+/** Correlation of the water noise from one day to the next, unless the scenario says otherwise. */
 export const WATER_NOISE_CORRELATION = 0.6;
 
 /**
@@ -51,6 +51,8 @@ export interface Scenario {
   /** Planned intake minus the TDEE of day 1: the person does not notice a drift. */
   goalKcal: (day: number) => number;
   waterNoiseSdKg?: number;
+  /** Correlation of that noise from one day to the next. */
+  waterNoiseCorrelation?: number;
   /** True TDEE minus the TDEE of day 1. */
   tdeeShiftKcal?: (day: number) => number;
   /** SD of a random change of the true TDEE over a week, added up day by day. */
@@ -110,6 +112,7 @@ export function simulate(
   const notLogged = randomNumbers(stream(8));
 
   const noiseSd = scenario.waterNoiseSdKg ?? WATER_NOISE_SD_KG;
+  const correlation = scenario.waterNoiseCorrelation ?? WATER_NOISE_CORRELATION;
   const { gaps, late, waterSpike } = scenario;
   const weekendExtra = scenario.weekendExtraKcal ?? 0;
   const days: WorldDay[] = [];
@@ -121,7 +124,7 @@ export function simulate(
     noiseKg =
       day === 1
         ? noiseSd * water()
-        : WATER_NOISE_CORRELATION * noiseKg + noiseSd * Math.sqrt(1 - WATER_NOISE_CORRELATION ** 2) * water();
+        : correlation * noiseKg + noiseSd * Math.sqrt(1 - correlation ** 2) * water();
     if (day > 1) wandered += ((scenario.tdeeWanderKcalPerWeek ?? 0) / Math.sqrt(7)) * wander();
     const spikeAge = waterSpike ? day - waterSpike.day : -1;
     const spikeKg = waterSpike && spikeAge >= 0 ? Math.max(0, waterSpike.kg * (1 - spikeAge / waterSpike.days)) : 0;
@@ -220,11 +223,8 @@ export function scoreMethods<K extends string>(
   ) as Record<K, Score>;
 }
 
-/** Weeks at maintenance before the target is followed. */
-const WEEKS_BEFORE_TARGET = 4;
-
 /**
- * Eats exactly the target of the app from week 5 on: the estimate of that
+ * Eats exactly the target of the app after `weeksBefore` weeks at maintenance: the estimate of that
  * morning (its own food is not logged yet) plus `goalOffsetKcal`. Returns the
  * mean real deficit of each of those weeks, which should equal the goal.
  */
@@ -234,8 +234,9 @@ export function deficitWhenEatingTheTarget(
   toTargetKcal: (tdeeKcal: number, goalOffsetKcal: number) => number,
   weeks: number,
   runs: number,
+  weeksBefore = 4,
 ): number[] {
-  const before = WEEKS_BEFORE_TARGET * 7;
+  const before = weeksBefore * 7;
   const scenario: Scenario = {
     name: 'Eats exactly the target',
     from: before + 1,
@@ -319,6 +320,50 @@ export const NOISE_SCENARIOS: readonly Scenario[] = [0.3, 0.7].flatMap((waterNoi
   { ...SCENARIOS.maintain, name: `Maintain, noise ${waterNoiseSdKg} kg`, waterNoiseSdKg },
   { ...SCENARIOS.cut550, name: `Cut 550, noise ${waterNoiseSdKg} kg`, waterNoiseSdKg },
 ]);
+
+/** A TDEE that wanders faster than the 60 kcal a week of `DRIFT_SCENARIOS`: it speaks for a shorter window. */
+export const FAST_DRIFT_SCENARIOS: readonly Scenario[] = [90, 120].map((tdeeWanderKcalPerWeek) => ({
+  ...DRIFT_SCENARIOS.wanderCut,
+  name: `Cut 550, TDEE wanders (${tdeeWanderKcalPerWeek} kcal a week)`,
+  tdeeWanderKcalPerWeek,
+}));
+
+/** The gaps of `SCENARIOS.gaps` with less and with more water noise, and far more of them. */
+export const GAP_SCENARIOS: readonly Scenario[] = [
+  { ...SCENARIOS.gaps, name: 'Gaps on a cut, noise 0.3 kg', waterNoiseSdKg: 0.3 },
+  { ...SCENARIOS.gaps, name: 'Gaps on a cut, noise 0.7 kg', waterNoiseSdKg: 0.7 },
+  {
+    ...SCENARIOS.gaps,
+    name: 'Many gaps on a cut: half of the weigh-ins and weekend intakes',
+    gaps: { weighIns: 0.5, weekendIntakes: 0.5 },
+  },
+];
+
+/** Water noise that carries over to the next day less, and more, than the 0.6 of the other scenarios. */
+export const CORRELATION_SCENARIOS: readonly Scenario[] = [0.3, 0.8].map((waterNoiseCorrelation) => ({
+  ...SCENARIOS.cut550,
+  name: `Cut 550, noise ${waterNoiseCorrelation} correlated`,
+  waterNoiseCorrelation,
+}));
+
+/** Four weeks, so that a day keeps its weekday. */
+const LATER_DAYS = 28;
+
+/**
+ * The same scenario four weeks later, so that a window of 56 days is full when
+ * the scoring starts. In §2 it would hold fewer days than its name says.
+ */
+export function fourWeeksLater(scenario: Scenario): Scenario {
+  const { from, to, goalKcal, tdeeShiftKcal, waterSpike } = scenario;
+  return {
+    ...scenario,
+    from: from + LATER_DAYS,
+    to: to + LATER_DAYS,
+    goalKcal: (day) => goalKcal(day - LATER_DAYS),
+    ...(tdeeShiftKcal && { tdeeShiftKcal: (day: number) => tdeeShiftKcal(day - LATER_DAYS) }),
+    ...(waterSpike && { waterSpike: { ...waterSpike, day: waterSpike.day + LATER_DAYS } }),
+  };
+}
 
 /** A coffee, and a breakfast with drinks. */
 export const LATE_EXTRA_KG = [0.25, 1] as const;
