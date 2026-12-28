@@ -33,7 +33,7 @@ used only to find studies and are cited in the registers.
 | Protein safety | No upper warning for healthy users; kidney-disease note | moderate |
 | Meals and timing | User's meals per day; no timing rule; no per-meal cap | moderate |
 | Time-restricted eating | Not offered | low |
-| TDEE and forecasts | Adaptive estimate from logged intake and the weight trend: no study validates the method, and logged intake and 7700 kcal/kg add error; no linear forecast; 7700 kcal/kg stays `assumed` | low (TDEE estimate); moderate (no linear forecast) |
+| TDEE and forecasts | Adaptive estimate from logged intake and the weight trend over 28 days (`tdee-regression-v1`; its window, limits and confidence rule are conventions, `nutrition.md`): no study validates the method, and logged intake and 7700 kcal/kg add error; no linear forecast; 7700 kcal/kg stays `assumed` | low (TDEE estimate); moderate (no linear forecast) |
 | Starting estimate | Mifflin–St Jeor ± 10 % before weight data exist | moderate |
 | Goal rates | Cut about 0.5–1 %/wk (default near 0.7); bulk 0.25–0.5 %/wk. The app lists goals up to 1 % loss and 0.5 % gain (`goal-rate-v1`) | low |
 | Weekly change of a goal | The kg (and % of body weight) per week shown for a goal: goal offset × 7 ÷ 7700 kcal/kg. A rough short-term figure, never a forecast; it says so (`goal-rate-v1`) | low |
@@ -46,7 +46,7 @@ used only to find studies and are cited in the registers.
 | Creatine and body water (M3g) | One note: weight can rise after starting creatine (just under 1 kg on average across trials), in the first weeks partly water, and this is not body fat; not everyone gains; no efficacy claim | moderate; low (size and timing for one person) |
 | Caffeine (D17) | 400 mg/day reference line; a neutral note when one logged dose is above 200 mg (EFSA single-dose level); the bedtime residual display mentions that about 100 mg taken near bedtime can disturb sleep in some adults (context, not a cutoff). Timing detail in `circadian.md` | high (references); moderate (sleep effect); low (100 mg as a residual threshold) |
 | Hormone claims | None in copy | low |
-| Legacy energy constants | Calorie floor 1500, baseline intake 2500, alpha 0.1, 1.5 % outlier threshold (alpha 0.02), 7-record lookback: Trenda or app conventions, labelled "app floor (convention)" in the UI. The 28-record rule for moderate TDEE confidence is an internal check on synthetic data (`nutrition.md`, Conventions) | unknown (convention) |
+| Legacy energy constants | Calorie floor 1500, baseline intake 2500, alpha 0.1, 1.5 % outlier threshold (alpha 0.02), 7-record lookback: Trenda or app conventions, labelled "app floor (convention)" in the UI. The 28-record rule for moderate TDEE confidence is an internal check on synthetic data (`nutrition.md`, Conventions). Since 2026-12-28 the app uses only the floor and alpha; the rest stays in `legacy-ewma-v0` | unknown (convention) |
 | Food log: label values (M3d) | Typed from a package label: `measured` (convention), with EU label tolerances for macros per 100 g (±2 g / ±20 % / ±8 g for carbohydrate, protein, fibre; ±1.5 g / ±20 % / ±8 g for fat); the guidance has no energy tolerance (`nutrition.md`, ec-2012-tolerances) | unknown (convention); low (label closeness) |
 | Food log: Atwater check (M3d) | Warn when 4/4/9/2 kcal/g (protein, carbohydrate, fat, fibre), plus 7 for alcohol when it is known (Reg. 1169/2011 Annex XIV, read; polyols not counted), differs from the label kcal by more than 15 % and more than 10 kcal per 100 g or ml; with protein, fat or carbohydrate not known, only when the known ones exceed the label by that much; both limits are conventions; never replaces the label value | unknown (convention) |
 | Food log: alcohol from % vol (M3d) | A drink's alcohol typed as % vol is stored in g per 100 ml: % vol × 0.789, the density of ethanol at 20 °C (`nutrition.md`, Conventions: food log) | unknown (physical constant, not a finding) |
@@ -90,7 +90,7 @@ used only to find studies and are cited in the registers.
 
 | Feature | Rule | Level |
 | --- | --- | --- |
-| "Enough data?" (M3g) | Every limit in one object that gives the reason. Set so far: first TDEE from 8 weigh-in records; change at a tape site from 2 measuring days; usual difference of two readings from 3 days (`nutrition.md`) | unknown (convention) |
+| "Enough data?" (M3g) | Every limit in one object that gives the reason. Set so far: TDEE from 10 weigh-ins, 10 days with food and 13 days between the first and the last weigh-in, in 28 days; change at a tape site from 2 measuring days; usual difference of two readings from 3 days (`nutrition.md`) | unknown (convention) |
 | Steps and distance (M3h) | Per hour the source with more, then the hours are added | unknown (convention) |
 | Silent inbox (M3p) | Alert after a number of hours, still to be set | unknown (convention) |
 

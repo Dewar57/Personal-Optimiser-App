@@ -22,6 +22,18 @@ describe('settings form', () => {
     });
   });
 
+  it('has no field for the outlier threshold and the fallback intake, and leaves stored ones as they are', () => {
+    const stored = { ...base, legacyConfig: { outlierThreshold: 0.2, baselineCals: 3000, alpha: 0.2 } };
+    const form = formFromSettings(stored);
+    expect(Object.keys(form.overrides)).not.toContain('outlierThreshold');
+    expect(Object.keys(form.overrides)).not.toContain('baselineCals');
+    expect(buildSettings(form, stored)).toEqual({ ok: true, settings: stored });
+    expect(buildSettings(resetOverrides(form), stored)).toEqual({
+      ok: true,
+      settings: { ...base, legacyConfig: { outlierThreshold: 0.2, baselineCals: 3000 } },
+    });
+  });
+
   it('marks custom fields and resets them', () => {
     const form = formFromSettings({ ...base, legacyConfig: { energyDensity: 7000 } });
     expect(isCustom(form, 'energyDensity')).toBe(true);

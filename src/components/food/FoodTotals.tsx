@@ -5,6 +5,7 @@ import { AreaIcon, Card } from '../Card.tsx';
 import { dayText } from '../dateText.ts';
 import { dayTypeNote } from '../energy/dayTypeNote.ts';
 import { fmtInt, fmtTarget } from '../energy/format.ts';
+import { missingTargetsText } from '../energy/missingTdee.ts';
 import { ratedTargets, toRated } from '../energy/ratedTargets.ts';
 import { targetNotes } from '../energy/targetNotes.ts';
 import { EvidenceText } from '../EvidenceMark.tsx';
@@ -14,7 +15,7 @@ const upper = { borderBottom: 'none', paddingBottom: 0 } as const;
 
 /** Day totals next to their targets, in neutral colours on both sides of a target (plan §1); `children`: the status of the day. */
 export function FoodTotals({ view, children }: { view: FoodDayView; children: ReactNode }) {
-  const { totals, targets, isToday, date } = view;
+  const { totals, targets, missing, isToday, date } = view;
   const { kcal, proteinG, fatG, carbsG, fibreG } = totals.totals;
   const rated = targets && ratedTargets(targets.kcal, targets.nutrition);
   const typeNote = targets && dayTypeNote(targets.trainingDay, isToday);
@@ -68,7 +69,7 @@ export function FoodTotals({ view, children }: { view: FoodDayView; children: Re
       )}
       <p className="detail">
         {isPresent(kcal.total) && `Logged totals are ${kcal.total.quality}, like the weakest entry (at best estimated). `}
-        {targets === null && 'Targets appear once there is a TDEE estimate.'}
+        {targets === null && missingTargetsText(missing, isToday)}
         {targets !== null && !isToday && `Targets are for ${dayText(date)}, from what was logged up to then and the goal of that day.`}
         {typeNote !== null && ` ${typeNote}`}
       </p>

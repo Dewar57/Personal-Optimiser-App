@@ -4,6 +4,7 @@
 // is computed here.
 import { foodIntake } from '../../engines/nutrition/foodIntake.ts';
 import { dayTotals, type DayTotals } from '../../engines/nutrition/foodMath.ts';
+import type { TdeeShortage } from '../../engines/energy/tdee-regression-v1/estimateEnergy.ts';
 import type { NutritionTargets } from '../../engines/nutrition/targets-v7.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import type { EnergyGoal } from '../../storage/schema/energyGoal.ts';
@@ -45,10 +46,10 @@ export interface FoodDayView {
   count: FoodDayCount;
   /** The intake food-intake-v1 gives the energy engine for this day. */
   intakeKcal: Reading<number>;
-  /** The energy engine leaves out days without a weight. */
-  hasWeight: boolean;
-  /** Null until there is a TDEE estimate. */
+  /** Null without a TDEE estimate. */
   targets: FoodDayTargets | null;
+  /** What the TDEE of the day lacks; empty when there are targets. */
+  missing: TdeeShortage[];
 }
 
 /** Order within a meal: time, then name, then id, so it is stable. */
@@ -124,11 +125,11 @@ export function buildFoodDayView({
     meals: groupByMeal(entries, foodSettings),
     count,
     intakeKcal,
-    hasWeight: log !== undefined && isPresent(log.weightKg),
     targets: energy.target && {
       kcal: energy.target.kcal,
       nutrition: energy.nutrition,
       trainingDay: energy.trainingDay,
     },
+    missing: energy.missing,
   };
 }

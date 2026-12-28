@@ -1,21 +1,13 @@
+import { RETIRED_CONFIG_KEYS, type ConfigKey } from '../../adapters/energy-view.ts';
 import { LEGACY_DEFAULT_CONFIG } from '../../engines/energy/legacy-ewma-v0/config.ts';
 import type { LegacyConfig } from '../../engines/energy/legacy-ewma-v0/types.ts';
 import { EnergySettingsSchema, type EnergySettings } from '../../storage/schema/settings.ts';
 import { parseDecimal } from '../parseNumber.ts';
 
-export type ConfigKey = keyof LegacyConfig;
-
-/** Advanced legacy-ewma-v0 constants, in the order shown. */
+/** The constants of the energy estimate and the targets, in the order shown. */
 export const CONFIG_FIELDS: readonly { key: ConfigKey; label: string; unit: string; help: string }[] = [
-  { key: 'alpha', label: 'Trend smoothing (alpha)', unit: '', help: 'Weight of each new day in the trend; higher reacts faster.' },
-  {
-    key: 'outlierThreshold',
-    label: 'Outlier threshold',
-    unit: 'fraction of trend weight',
-    help: 'A day-to-day swing above this is damped (alpha 0.02).',
-  },
+  { key: 'alpha', label: 'Trend smoothing (alpha)', unit: '', help: 'Weight of each new day in the trend weight; higher reacts faster. The TDEE does not use it.' },
   { key: 'energyDensity', label: 'Energy per kg of weight change', unit: 'kcal/kg', help: 'An approximation; 7700 is the common rule of thumb.' },
-  { key: 'baselineCals', label: 'Fallback intake', unit: 'kcal', help: 'Used to fill in intake when no earlier intake exists.' },
   { key: 'calFloor', label: 'Calorie target app floor (convention)', unit: 'kcal', help: 'The daily target is never set below this. An app convention, not a safety threshold.' },
   { key: 'baseFatPerKg', label: 'Fat, cut or maintain, rest day', unit: 'g/kg', help: 'Trenda default (convention). The 0.8 g/kg minimum is a nutritional constraint, not a hormone target.' },
   { key: 'minFatPerKg', label: 'Fat, cut or maintain, training day', unit: 'g/kg', help: 'Trenda default (convention). The 0.8 g/kg minimum is a nutritional constraint, not a hormone target.' },
@@ -71,12 +63,17 @@ export type BuildResult = { ok: true; settings: EnergySettings } | { ok: false; 
 
 /**
  * Parses and validates the form. Values equal to a default are not stored as
- * overrides. The goal in the settings is the one before the first dated change
- * and stays as it is: a new goal there would change all those days (M3g plan §2).
+ * overrides. Two stored values stay as they are: a retired key, which has no
+ * field, and the goal, which is the one before the first dated change, so a new
+ * goal there would change all those days (M3g plan §2).
  */
 export function buildSettings(form: SettingsForm, base: EnergySettings): BuildResult {
   const errors: Record<string, string> = {};
   const legacyConfig: Partial<LegacyConfig> = {};
+  for (const key of RETIRED_CONFIG_KEYS) {
+    const stored = base.legacyConfig[key];
+    if (stored !== undefined) legacyConfig[key] = stored;
+  }
   for (const f of CONFIG_FIELDS) {
     const v = parseDecimal(form.overrides[f.key]);
     if (v === 'invalid') errors[`legacyConfig.${f.key}`] = 'Enter a number, or leave empty for the default';

@@ -1,5 +1,6 @@
 // Maps stored DayLogs to legacy-ewma-v0 engine input (spec D5: adapters, not
-// engines, know about storage shapes).
+// engines, know about storage shapes). The app uses tdee-regression-v1 (D38);
+// this stays for the golden parity of v0 (rule 5).
 import type { LegacyLog } from '../engines/energy/legacy-ewma-v0/types.ts';
 import type { Reading } from '../types/quality.ts';
 
@@ -9,7 +10,7 @@ export interface EnergyDay {
   weightKg: Reading<number>;
   waistCm?: Reading<number> | undefined;
   intakeKcal: Reading<number>;
-  /** By `training-day-v1`. legacy-ewma-v0 does not use it. */
+  /** By `training-day-v1`. The TDEE does not use it. */
   trainingDay: Reading<boolean>;
 }
 

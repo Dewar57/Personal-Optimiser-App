@@ -1,8 +1,12 @@
 import type { EnergyView } from '../../adapters/energy-view.ts';
-import { LEGACY_MODERATE_CONFIDENCE_MIN_RECORDS } from '../../engines/energy/legacy-ewma-v0/estimateEnergy.ts';
+import {
+  TDEE_MODERATE_MIN_LOGGED_INTAKES,
+  TDEE_MODERATE_MIN_WEIGH_INS,
+} from '../../engines/energy/tdee-regression-v1/config.ts';
 import type { CoverageCounts } from '../../engines/quality/coverage.ts';
 import { Card } from '../Card.tsx';
 import { dayText } from '../dateText.ts';
+import { shortageText } from './missingTdee.ts';
 
 function breakdown(c: CoverageCounts): string {
   const parts = (['measured', 'estimated', 'assumed'] as const).filter((q) => c[q] > 0).map((q) => `${c[q]} ${q}`);
@@ -12,14 +16,16 @@ function breakdown(c: CoverageCounts): string {
 const logged = (c: CoverageCounts) => c.measured + c.estimated + c.assumed;
 
 function tdeeReason(view: EnergyView): string {
-  const records = view.series.length;
-  if (!view.current) return `no estimate yet (${records} weigh-in records)`;
-  return view.current.confidence === 'low'
-    ? `${view.current.confidence}: ${records} records, under the ${LEGACY_MODERATE_CONFIDENCE_MIN_RECORDS} needed for moderate`
-    : `${view.current.confidence}: ${records} records (moderate from ${LEGACY_MODERATE_CONFIDENCE_MIN_RECORDS})`;
+  const { current, missing, series } = view;
+  if (!current) return `No TDEE: it needs ${shortageText(missing)}.`;
+  const { weighIns, loggedIntakes } = series.at(-1) ?? { weighIns: 0, loggedIntakes: 0 };
+  return (
+    `TDEE confidence ${current.confidence}: ${weighIns} weigh-ins and ${loggedIntakes} days with food ` +
+    `(moderate from ${TDEE_MODERATE_MIN_WEIGH_INS} and ${TDEE_MODERATE_MIN_LOGGED_INTAKES}).`
+  );
 }
 
-/** Data coverage over the last 28 calendar days, and why the TDEE has the confidence it has. */
+/** Data coverage over the last 28 calendar days, and why the TDEE has the confidence it has, or what it lacks. */
 export function QualityPanel({ view }: { view: EnergyView }) {
   const { coverage: c } = view;
   return (
@@ -32,16 +38,9 @@ export function QualityPanel({ view }: { view: EnergyView }) {
           Weight logged on {logged(c.weightKg)} of {c.windowDays} days{breakdown(c.weightKg)}.
         </li>
         <li>
-          Intake logged on {logged(c.intakeKcal)} of {c.windowDays} days{breakdown(c.intakeKcal)};{' '}
-          {view.imputedIntakeDaysInWindow} filled in by the engine.
+          Intake logged on {logged(c.intakeKcal)} of {c.windowDays} days{breakdown(c.intakeKcal)}.
         </li>
-        <li>TDEE confidence {tdeeReason(view)}.</li>
-        {view.skippedNoWeight.length > 0 && (
-          <li>
-            {view.skippedNoWeight.length} logged {view.skippedNoWeight.length === 1 ? 'day has' : 'days have'} no weight
-            and {view.skippedNoWeight.length === 1 ? 'is' : 'are'} left out of the energy estimate.
-          </li>
-        )}
+        <li>{tdeeReason(view)}</li>
         <li>
           {view.customKeys.length === 0 ? (
             'Energy settings: defaults.'

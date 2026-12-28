@@ -307,7 +307,7 @@ describe('the training day on the card Train', () => {
 describe('the cards', () => {
   it('show an empty app without numbers that are not there', async () => {
     await setup();
-    expect(screen.getByText('Targets appear once there is a TDEE estimate.')).toBeDefined();
+    expect(screen.getByText(/^No targets without a TDEE\. .* needs 10 weigh-ins, you have 0; 10 days with food, you have 0;/)).toBeDefined();
     expect(screen.getByText('No workout logged yet')).toBeDefined();
     expect(screen.getByText('The trend appears with the first weigh-in.')).toBeDefined();
     expect(screen.queryByRole('img')).toBeNull();

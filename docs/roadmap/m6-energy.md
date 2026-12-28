@@ -4,6 +4,11 @@ Part of the [roadmap](../roadmap.md). Paths such as `research/…` are relative 
 
 **Before it starts:** open decisions 12, 13 and 45.
 
+**Moved forward, done 2026-12-28** (`plans/2026-12-28-tdee-fix.md`, spec D38): the simulated world with a known TDEE (part of item 1), logged
+days only (item 2, without the hold), a robust regression over 28 calendar days without a range (items 3 and 5), and limits and
+confidence from both counts (part of item 10). The engine is called `tdee-regression-v1`; where the text below says `ewma-v1`, it means
+the next version. **Still here:** the range, the hold (`n-1`), the filter as a rival, the backtest on real data, and the weekly check-in.
+
 The MF review maps their published method onto spec §6. Every formula change
 is a new `algorithmVersion` with a changelog entry (rule 4), side by side
 with v0 (rule 5).

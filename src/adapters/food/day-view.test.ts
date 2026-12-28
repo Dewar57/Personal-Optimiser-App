@@ -79,12 +79,6 @@ describe('buildFoodDayView: whether the day counts (plan §4)', () => {
   ] as const)('%s: %s', (_, patch, count) => {
     expect(view(patch).count).toBe(count);
   });
-
-  it('says whether the day has a weight', () => {
-    expect(view().hasWeight).toBe(false);
-    expect(view({ logs: [dayLog({ weightKg: MISSING })] }).hasWeight).toBe(false);
-    expect(view({ logs: [dayLog()] }).hasWeight).toBe(true);
-  });
 });
 
 describe('buildFoodDayView: targets', () => {
@@ -134,7 +128,15 @@ describe('buildFoodDayView: targets', () => {
     expect(view({ date: today, today, logs, goals }).targets?.kcal.basis).toMatch(/goal offset of \+275 kcal/);
   });
 
-  it('are missing without a TDEE', () => {
-    expect(view({ logs: logs.slice(0, 3) }).targets).toBeNull();
+  it('are missing without a TDEE, with what it lacks on that day', () => {
+    const date = logs[8]?.date ?? '';
+    const past = view({ date, today, logs });
+    expect(past.targets).toBeNull();
+    expect(past.missing).toEqual([
+      { what: 'weigh-ins', have: 9, need: 10 },
+      { what: 'logged-intakes', have: 9, need: 10 },
+      { what: 'days-between-weigh-ins', have: 8, need: 13 },
+    ]);
+    expect(view({ date: today, today, logs }).missing).toEqual([]);
   });
 });

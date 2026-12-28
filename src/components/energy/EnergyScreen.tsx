@@ -78,6 +78,10 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
   );
   const tape = <TapeCard tape={buildTapeView(measurements.value, logs.value, today)} />;
   const trend = trendWeight(view, today);
+  const tdee = <TdeeHeadline tdee={view.current} missing={view.missing} />;
+  const targets = (
+    <TargetsCard missing={view.missing} target={view.target} nutrition={view.nutrition} trainingDay={view.trainingDay} />
+  );
   if (view.weighIns.length === 0 || trend === null) {
     return page({
       weight: (
@@ -87,9 +91,10 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
       ),
       goal,
       tape,
+      tdee,
+      targets,
     });
   }
-  const from = rangeStart(today, range, view.weighIns[0]?.date);
   /** One range for both charts; the buttons stand on each, so that the lower one needs no way up. */
   const ranges = (chart: string) => (
     <div className="range-chips" role="group" aria-label={`Range of ${chart}`}>
@@ -115,17 +120,17 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
         <TrendHeadline trend={trend} date={today} />
         <TrendNotes trend={trend} />
         {ranges('the weight chart')}
-        <WeightChart rows={weightRows(view, from, today)} />
+        <WeightChart rows={weightRows(view, rangeStart(today, range, view.weighIns[0]?.date), today)} />
       </Card>
     ),
     goal,
     tape,
-    tdee: <TdeeHeadline tdee={view.current} records={view.series.length} />,
-    targets: <TargetsCard tdee={view.current} target={view.target} nutrition={view.nutrition} trainingDay={view.trainingDay} />,
+    tdee,
+    targets,
     intake: (
       <Card title="Intake and TDEE">
         {ranges('the intake chart')}
-        <IntakeChart rows={intakeRows(view, from, today)} />
+        <IntakeChart rows={intakeRows(view, rangeStart(today, range, view.series[0]?.date), today)} />
       </Card>
     ),
     weeks: <WeeklyTable weeks={view.weeks} />,

@@ -11,7 +11,7 @@ const tdee = (
   quality: 'estimated',
   evidence,
   confidence,
-  algorithmVersion: 'legacy-ewma-v0',
+  algorithmVersion: 'version-of-the-estimate',
   basis: 'test',
 });
 const day = (date: string, over: Partial<WeeklyInputDay> = {}): WeeklyInputDay => ({
@@ -89,8 +89,8 @@ describe('weeklySummary', () => {
       ],
       '2026-12-13',
     );
-    expect(w?.avgTdee).toMatchObject({ value: 2400, evidence: 'low', confidence: 'low', algorithmVersion: 'legacy-ewma-v0' });
-    expect(w?.balance).toMatchObject({ value: -300, evidence: 'low', confidence: 'low', quality: 'estimated' });
+    expect(w?.avgTdee).toMatchObject({ value: 2400, evidence: 'low', confidence: 'low', algorithmVersion: 'version-of-the-estimate' });
+    expect(w?.balance).toMatchObject({ value: -300, evidence: 'low', confidence: 'low', quality: 'estimated', algorithmVersion: 'version-of-the-estimate' });
   });
 
   it('has no balance without intake or TDEE', () => {

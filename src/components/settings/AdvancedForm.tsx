@@ -69,7 +69,7 @@ export function AdvancedForm({ settings, onSave }: EditorProps) {
     <form onSubmit={(e) => void submit(e)} noValidate>
       <Card title={<>Energy constants{anyCustom && ' · custom config'}</>}>
         <p className="muted">
-          Constants of the legacy-ewma-v0 engine. Changing them changes the estimates, not your physiology; every
+          Constants of the energy estimate and the targets. Changing them changes the estimates, not your physiology; every
           estimate made with them is labelled "custom config". Leave a field empty to use its default.
         </p>
         {CONFIG_FIELDS.map((f) => (

@@ -9,6 +9,7 @@ import {
   E1RM_VALIDATION_EVIDENCE,
   e1rmEvidence,
 } from '../engines/strength/e1rm.ts';
+import * as tdee from '../engines/energy/tdee-regression-v1/config.ts';
 import { NUTRITION_TARGETS_DEFAULT_CONFIG } from '../engines/nutrition/targets-v7.ts';
 import type { EvidenceLevel } from '../types/quality.ts';
 import { MEASURE_AGAIN_ABOVE_CM } from '../engines/body/measurements.ts';
@@ -244,6 +245,20 @@ describe('evidence entries', () => {
     expect(EVIDENCE.e1rmLegPressManyReps.sentence).toContain(`Above ${String(E1RM_LEG_PRESS_MODERATE_MAX_RTF)} reps`);
     expect(EVIDENCE.protein.sentence).toContain(`${String(NUTRITION_TARGETS_DEFAULT_CONFIG.proteinGPerKgRange[0])} g/kg`);
     expect(EVIDENCE.fatMinimum.sentence).toContain(`${String(NUTRITION_TARGETS_DEFAULT_CONFIG.macros.minFatPerKg)} g/kg`);
+  });
+
+  it('keep the window, the limits and the confidence rule of the TDEE of the register', () => {
+    const value = (constant: string) => line(REGISTERS.nutrition, constant)[1];
+    expect(value('TDEE window')).toBe(`${String(tdee.TDEE_WINDOW_DAYS)} calendar days`);
+    expect(value('TDEE limits')).toBe(
+      `${String(tdee.TDEE_MIN_WEIGH_INS)} weigh-ins, ${String(tdee.TDEE_MIN_LOGGED_INTAKES)} logged intakes, ` +
+        `${String(tdee.TDEE_MIN_SPAN_DAYS)} days between the first and the last weigh-in`,
+    );
+    expect(value('Moderate TDEE confidence')).toBe(
+      `${String(tdee.TDEE_MODERATE_MIN_WEIGH_INS)} weigh-ins and ${String(tdee.TDEE_MODERATE_MIN_LOGGED_INTAKES)} logged intakes`,
+    );
+    expect(value('Weigh-ins far from the line')).toContain(`limit ${String(tdee.HUBER_LIMIT)} × scale, scale at least ${String(tdee.MIN_SCALE_KG)} kg`);
+    expect(value('Trend weight')).toContain(`alpha ${String(tdee.TDEE_REGRESSION_DEFAULT_CONFIG.alpha)} per calendar day`);
   });
 
   it('keep the tape limits and frequencies of the register', () => {

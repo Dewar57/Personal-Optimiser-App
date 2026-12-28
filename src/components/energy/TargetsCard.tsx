@@ -1,18 +1,21 @@
 import type { KcalTarget } from '../../adapters/energy-view.ts';
+import type { TdeeShortage } from '../../engines/energy/tdee-regression-v1/estimateEnergy.ts';
 import type { NutritionTargets } from '../../engines/nutrition/targets-v7.ts';
-import type { Estimate, Reading } from '../../types/quality.ts';
+import type { Reading } from '../../types/quality.ts';
 import { Card } from '../Card.tsx';
 import { EvidenceMark, EvidenceText } from '../EvidenceMark.tsx';
 import { Info } from '../Info.tsx';
 import { RANGE_KIND_TEXT } from '../rangeKind.ts';
 import { dayTypeNote } from './dayTypeNote.ts';
 import { fmtInt, fmtTarget, showsRange } from './format.ts';
+import { missingTargetsText } from './missingTdee.ts';
 import { ratedTargets, type NamedTarget } from './ratedTargets.ts';
 
 const TITLE = "Today's targets";
 
 interface Props {
-  tdee: Estimate<number> | null;
+  /** What the TDEE lacks when there is no target. */
+  missing: readonly TdeeShortage[];
   target: KcalTarget | null;
   nutrition: NutritionTargets | null;
   trainingDay: Reading<boolean>;
@@ -35,12 +38,12 @@ function TargetRow({ label, unit, digits = 0, rated }: { label: string; unit: st
   );
 }
 
-export function TargetsCard({ tdee, target, nutrition, trainingDay }: Props) {
+export function TargetsCard({ missing, target, nutrition, trainingDay }: Props) {
   const typeNote = dayTypeNote(trainingDay, true);
-  if (!tdee || !target) {
+  if (!target) {
     return (
       <Card title={TITLE}>
-        <p>Targets appear once there is a TDEE estimate.</p>
+        <p>{missingTargetsText(missing)}</p>
       </Card>
     );
   }
