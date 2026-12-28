@@ -15,7 +15,7 @@ change while it is built.
 tabs, Today in cards, one shared day with a week strip, themes, *Edit cards*, *Undo*, and the pyramid as icon. What it brought:
 [done](roadmap/done.md). The icon is on all devices (P16). The first screen of M3g part 1 is there too: the Train card on Today says
 whether the day is a training day, and why (commit 5). Evidence levels, sources and sentences now stand in one place in the code (`x-15`, 28.12.2026);
-nothing changed on the screen. The measuring form is there (commit 7, 28.12.2026): *Body → Tape → Measure*. Waist is no longer on Today. Next: the data state and limits, then
+nothing changed on the screen. The measuring form is there (commit 7, 28.12.2026): *Body → Tape → Measure*. Waist is no longer on Today. Next: the TDEE fix (`plans/2026-12-28-tdee-fix.md`), then the data state and limits, then
 the measurement charts. Supplements have their storage (Dexie v13, JSON backup version 5), still without a screen.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
@@ -33,7 +33,8 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 10 | **Next: M3g part 1, commit 7a,** the data state and the "enough data?" limits. Then 8 (measurement charts) to 11a and 16, in the new look. New addresses: `plans/2026-12-26-design-step-1.md` §3 | `plans/2026-12-22-m3g.md` §10 | from the plan; commit 7a: medium |
+| 10 | **Next: TDEE fix,** commits 1 to 4, one session each. The estimate runs low on a cut | `plans/2026-12-28-tdee-fix.md` §6 | from the plan; commit 1: high |
+| 11 | M3g part 1, commit 7a, the data state and the "enough data?" limits. Then 8 (measurement charts) to 11a and 16, in the new look. New addresses: `plans/2026-12-26-design-step-1.md` §3 | `plans/2026-12-22-m3g.md` §10 | from the plan; commit 7a: medium |
 
 **Kuba, once, on the iPhone:** P18, once you have a past day with a workout: open that day on Today. The Train card shows only "Training: workout logged" (`plans/2026-12-22-m3g.md` §11).
 
