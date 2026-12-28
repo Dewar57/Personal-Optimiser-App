@@ -171,12 +171,16 @@ export interface Score {
   /** Mean of estimate minus truth. */
   bias: number;
   meanAbsError: number;
-  /** Share of the scored days with an estimate, 0 to 1. Without one, both errors are NaN. */
+  /** 90 % of the errors are at most this far from the truth, either way. */
+  absErrorP90: number;
+  /** Share of the scored days with an estimate, 0 to 1. Without one, the errors are NaN. */
   answered: number;
 }
 
 export const trueTdee = (d: WorldDay): number => d.trueTdeeKcal;
 export const trueWeight = (d: WorldDay): number => d.trueWeightKg;
+
+const mean = (values: readonly number[]) => values.reduce((a, b) => a + b, 0) / values.length;
 
 /** Scores methods on the same `runs` simulated people. */
 export function scoreMethods<K extends string>(
@@ -186,7 +190,7 @@ export function scoreMethods<K extends string>(
   runs: number,
 ): Record<K, Score> {
   const names = Object.keys(methods) as K[];
-  const sums = names.map((name) => ({ name, method: methods[name], error: 0, absError: 0, count: 0, days: 0 }));
+  const sums = names.map((name) => ({ name, method: methods[name], errors: [] as number[], days: 0 }));
   for (let seed = 1; seed <= runs; seed++) {
     const days = simulate(scenario, seed);
     for (const sum of sums) {
@@ -196,18 +200,23 @@ export function scoreMethods<K extends string>(
         sum.days += 1;
         const estimate = estimates[d.day - 1] ?? null;
         if (estimate === null) continue;
-        const error = estimate - truth(d);
-        sum.error += error;
-        sum.absError += Math.abs(error);
-        sum.count += 1;
+        sum.errors.push(estimate - truth(d));
       }
     }
   }
   return Object.fromEntries(
-    sums.map((s): [K, Score] => [
-      s.name,
-      { bias: s.error / s.count, meanAbsError: s.absError / s.count, answered: s.count / s.days },
-    ]),
+    sums.map(({ name, errors, days }): [K, Score] => {
+      const absErrors = Float64Array.from(errors, Math.abs).sort();
+      return [
+        name,
+        {
+          bias: mean(errors),
+          meanAbsError: mean([...absErrors]),
+          absErrorP90: absErrors[Math.ceil(absErrors.length * 0.9) - 1] ?? NaN,
+          answered: errors.length / days,
+        },
+      ];
+    }),
   ) as Record<K, Score>;
 }
 
