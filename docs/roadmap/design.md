@@ -8,7 +8,7 @@ while it is built, and the change is then written into the design file.
 
 | Step | What | When | Size | Done |
 | --- | --- | --- | --- | --- |
-| 1 | The shell: tab bar, header, shared day and week strip, cards, icons, themes, Edit cards, sheets, Undo, the new app icon. Log becomes a simple Today. Settings and Data become one list | After M3g commit 6a. Plan: `plans/2026-12-26-design-step-1.md`, 10 commits | M | 27.12.2026, PRs #102 to #116. Demo note: `plans/2026-12-27-design-step-1-demo.md`; P16, the new icon on each device, is open |
+| 1 | The shell: tab bar, header, shared day and week strip, cards, icons, themes, Edit cards, sheets, Undo, the new app icon. Log becomes a simple Today. Settings and Data become one list | After M3g commit 6a. Plan: `plans/2026-12-26-design-step-1.md`, 10 commits | M | 27.12.2026, PRs #102 to #116. Demo note: `plans/2026-12-27-design-step-1-demo.md`; P1 to P16 checked |
 | 2 | Food day, *Add food*, *Amount*, with `d-2`, `d-4`, `d-17`, `d-18`, `d-20`, `d-27`, spoons of `b-59` | Food follow-ups | M | |
 | 3 | Body, one page behind every number (`h-5`), "how is this computed" (`t-8`) | Before M3h | M | |
 | 4 | Workout table and keypad, training load, the *All* card list | M3e part 1 | L | |
@@ -16,8 +16,8 @@ while it is built, and the change is then written into the design file.
 | 6 | Sleep | M3h or the inbox, whichever is first; body clock and caffeine with M4 | M | |
 | 7 | *What to do*, the day on one clock, weekly review, two columns on the iPad and notebook | M5 | L | |
 
-**Audit of 2026-12-27** (`plans/2026-12-27-ui-audit.md`): what the running app and this design could do better, with pictures. Proposals only, questions 55 to 64
-in the [roadmap](../roadmap.md).
+**Audit of 2026-12-27** (`plans/2026-12-27-ui-audit.md`): what the running app and this design could do better, with pictures. Proposals only, questions 54 to 64
+in the [decisions](decisions.md).
 
 ## For the plan of step 1
 

@@ -69,6 +69,17 @@ describe('buildTodayView', () => {
     expect(view('2026-12-01', { logs, workoutDates: ['2026-12-02'] }).lastWorkoutDate).toBeNull();
   });
 
+  it('has the type of the day by training-day-v1, a past day measured against the current date', () => {
+    const workoutDates = ['2026-12-02', '2026-12-15'];
+    const marked = [{ ...weighed('2026-12-15', null), isTrainingDay: false }, { ...weighed('2026-12-16', null), isTrainingDay: true }];
+    const typeOf = (date: string) => view(date, { logs: marked, workoutDates }).trainingDay;
+    expect(typeOf('2026-12-15')).toEqual({ value: true, quality: 'measured', source: 'workout-log' });
+    expect(typeOf('2026-12-16')).toEqual({ value: true, quality: 'measured', source: 'manual' });
+    expect(typeOf('2026-12-10')).toEqual({ value: false, quality: 'assumed', source: 'default' });
+    expect(typeOf(TODAY)).toEqual(MISSING);
+    expect(typeOf('2026-12-01')).toEqual(MISSING);
+  });
+
   it('has no trend, change or line that nothing stands behind', () => {
     expect(view(TODAY).trend).toBeNull();
     expect(view(TODAY, { logs: [weighed(TODAY, 80)] }).trend).toMatchObject({ kg: { value: 80 }, change: null });

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openWithRecords } from './areas.ts';
 
 // Design step 1, commit 6: Today with cards, where every value of a day is
 // saved by itself. Made-up data only.
@@ -189,4 +190,33 @@ test('the plus of the card Food adds to the day that is picked', async ({ page }
   await page.getByRole('navigation', { name: 'Tabs' }).getByRole('link', { name: 'Today' }).tap();
   await expect(page.getByText('250 kcal eaten')).toBeVisible();
   await expect(page.getByRole('heading', { level: 2 })).toHaveText('Wed 30 Dec 2026');
+});
+
+test('the card Train says what the day is and why; a mark takes one tap', async ({ page }) => {
+  await openWithRecords(page);
+  await page.addStyleTag({ content: 'body { font-family: "DejaVu Sans", Verdana, sans-serif; }' });
+  const card = page.getByRole('region', { name: 'Train' });
+  const show = async (day: string) => {
+    await page.goto(`/#/today?day=${day}`);
+    await expect(card).toBeVisible();
+  };
+  // Made-up days: every third one back from 30.12. is marked as training, the others as rest; 29.12. has a workout and a mark for rest.
+  await show('2026-12-29');
+  await expect(card).toContainText('Training: workout logged');
+  await expect(card.getByRole('group', { name: 'Training day' })).toHaveCount(0);
+
+  await show('today');
+  await expect(card).toContainText('Marked as training, no workout logged');
+  await card.getByRole('button', { name: 'Automatic' }).tap();
+  await expect(card).toContainText('Not known yet');
+  await card.getByRole('button', { name: 'Training' }).tap();
+  await expect(card).toContainText('Marked as training, no workout logged');
+  await page.reload();
+  await expect(card.getByRole('button', { name: 'Training' })).toHaveAttribute('aria-pressed', 'true');
+
+  await show('2026-12-28');
+  await expect(card).toContainText('Rest: marked by hand');
+  await card.getByRole('button', { name: 'Automatic' }).tap();
+  await expect(card).toContainText('Rest: nothing logged (assumed)');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

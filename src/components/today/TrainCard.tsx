@@ -1,6 +1,7 @@
 import { useWorkoutOn } from '../../hooks/useStore.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import type { WorkoutDraft } from '../../storage/schema/strength.ts';
+import type { Reading } from '../../types/quality.ts';
 import { AreaIcon, Card } from '../Card.tsx';
 import { dayText, dayTimeText } from '../dateText.ts';
 import { Icon } from '../icons.tsx';
@@ -10,9 +11,26 @@ interface Props {
   /** The workout in progress. */
   draft: WorkoutDraft | null;
   lastWorkoutDate: string | null;
+  /** The type of the day by `training-day-v1`. */
+  trainingDay: Reading<boolean>;
+  isToday: boolean;
   /** The mark by hand; null: none. */
   mark: boolean | null;
   onMark: (mark: boolean | null) => void;
+}
+
+const MARKS = [
+  [null, 'Automatic'],
+  [true, 'Training'],
+  [false, 'Rest'],
+] as const;
+
+/** What the rule found, and why. */
+function reasonText({ value, source }: Reading<boolean>, isToday: boolean): string {
+  if (value === null) return isToday ? 'Not known yet' : 'Not known';
+  if (source === 'workout-log') return 'Training: workout logged';
+  if (source === 'manual') return value ? 'Marked as training, no workout logged' : 'Rest: marked by hand';
+  return 'Rest: nothing logged (assumed)';
 }
 
 function LastWorkout({ db, date }: { db: PoeDb; date: string }) {
@@ -28,8 +46,8 @@ function LastWorkout({ db, date }: { db: PoeDb; date: string }) {
   );
 }
 
-/** The last workout up to the day, or the one in progress, and the mark of the day. */
-export function TrainCard({ db, draft, lastWorkoutDate, mark, onMark }: Props) {
+/** The last workout up to the day, or the one in progress; then whether the day is a training day, why, and the mark by hand. */
+export function TrainCard({ db, draft, lastWorkoutDate, trainingDay, isToday, mark, onMark }: Props) {
   return (
     <Card
       title="Train"
@@ -50,22 +68,25 @@ export function TrainCard({ db, draft, lastWorkoutDate, mark, onMark }: Props) {
       ) : (
         <LastWorkout db={db} date={lastWorkoutDate} />
       )}
-      <div className="chip-row" role="group" aria-label="Training day">
-        {([true, false] as const).map((value) => (
-          <button
-            key={String(value)}
-            type="button"
-            className="chip"
-            aria-pressed={mark === value}
-            onClick={() => {
-              onMark(mark === value ? null : value);
-            }}
-          >
-            {value ? 'Training' : 'Rest'}
-          </button>
-        ))}
-        <span className="detail">{mark === null ? 'day not marked' : 'marked by hand'}</span>
-      </div>
+      <p>{reasonText(trainingDay, isToday)}</p>
+      {/* A logged workout decides by itself: a mark would change nothing. An old one stays stored. */}
+      {trainingDay.source !== 'workout-log' && (
+        <div className="chip-row" role="group" aria-label="Training day">
+          {MARKS.map(([value, label]) => (
+            <button
+              key={label}
+              type="button"
+              className="chip"
+              aria-pressed={mark === value}
+              onClick={() => {
+                onMark(mark === value ? null : value);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
     </Card>
   );
 }

@@ -6,6 +6,7 @@ import { clearUndoLine } from '../../app/undo.ts';
 import { UndoLine } from '../../app/UndoLine.tsx';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
+import type { Workout } from '../../storage/schema/strength.ts';
 import { freshDb } from '../../test/db.ts';
 import { milkEntry } from '../../test/foodFixtures.ts';
 import { pickDay, startAt } from '../../test/weekStrip.ts';
@@ -86,7 +87,7 @@ describe('the row To log', () => {
   it('makes no training mark from the same weekday a week earlier', async () => {
     const { user, repo } = await setup({ ...past, date: '2026-12-06', isTrainingDay: true });
     expect(button('Training').getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getByText('day not marked')).toBeDefined();
+    expect(button('Automatic').getAttribute('aria-pressed')).toBe('true');
     await user.type(weight(), '80.2{Enter}');
     await screen.findByRole('button', { name: /^Weigh-in/ });
     expect((await repo.get(TODAY))?.isTrainingDay).toBeNull();
@@ -221,7 +222,7 @@ describe('the values of a day', () => {
     const { user, repo, holds } = await setup();
     await user.click(button('Rest'));
     await holds(TODAY, { ...fresh, isTrainingDay: false });
-    await screen.findByText('marked by hand');
+    await screen.findByText('Rest: marked by hand');
     await user.click(button('Training'));
     await holds(TODAY, { ...fresh, isTrainingDay: true });
     await waitFor(() => {
@@ -241,6 +242,66 @@ describe('the values of a day', () => {
     await user.click(button('Travel'));
     await user.click(button('Save weight'));
     await holds(TODAY, { ...fresh, weightKg: manual(80), flags: { travel: true } });
+  });
+});
+
+describe('the training day on the card Train', () => {
+  const workout: Workout = { id: 'w1', date: '2026-12-10', timeZone: TZ, startTime: '18:00', endTime: '19:00', source: 'manual', entries: [], schemaVersion: 1 };
+  const card = () => within(screen.getByRole('region', { name: 'Train' }));
+  const pressed = () =>
+    card()
+      .queryAllByRole('button')
+      .filter((b) => b.getAttribute('aria-pressed') === 'true')
+      .map((b) => b.textContent);
+
+  it('marks a planned session in one tap (L3), and Automatic takes the mark away', async () => {
+    const { db, user, holds } = await setup();
+    await act(() => db.workouts.put(workout));
+    expect(card().getByText('Not known yet')).toBeDefined();
+    expect(pressed()).toEqual(['Automatic']);
+    let taps = 0;
+    const tap = async (name: string) => {
+      taps += 1;
+      await user.click(button(name));
+    };
+    await tap('Training');
+    await holds(TODAY, { ...fresh, isTrainingDay: true });
+    expect(taps).toBe(1);
+    await card().findByText('Marked as training, no workout logged');
+    expect(pressed()).toEqual(['Training']);
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    await tap('Automatic');
+    await holds(TODAY, undefined);
+    await card().findByText('Not known yet');
+  });
+
+  it('writes nothing when Automatic is tapped on a day without a mark', async () => {
+    const { user, repo } = await setup();
+    await user.click(button('Automatic'));
+    expect(await repo.count()).toBe(0);
+    expect(pressed()).toEqual(['Automatic']);
+  });
+
+  it('says for a past day that rest is assumed, and before the first workout that it is not known', async () => {
+    const { db, user } = await setup();
+    await act(() => db.workouts.put(workout));
+    await pickDay(user, '2026-12-11');
+    await card().findByText('Rest: nothing logged (assumed)');
+    expect(pressed()).toEqual(['Automatic']);
+    await pickDay(user, '2026-12-09');
+    await card().findByText('Not known');
+  });
+
+  it('shows only the reason on a day with a workout, and keeps an old mark', async () => {
+    const { db, user, holds } = await setup({ ...past, date: workout.date });
+    await act(() => db.workouts.put(workout));
+    await pickDay(user, workout.date);
+    await card().findByText('Training: workout logged');
+    expect(card().queryByRole('group', { name: 'Training day' })).toBeNull();
+    expect(card().queryByRole('button', { name: 'Rest' })).toBeNull();
+    // Another value of the day leaves the mark as it is.
+    await user.click(button('Sick'));
+    await holds(workout.date, { ...past, date: workout.date, flags: { sick: true } });
   });
 });
 
