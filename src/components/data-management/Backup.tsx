@@ -3,6 +3,7 @@ import { csvFileName, exportCsv } from '../../adapters/csv-export.ts';
 import { backupFileName, exportBackup, parseBackup, restoreBackup } from '../../storage/backup.ts';
 import { useSyncView } from '../../hooks/useSync.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
+import { createBodyMeasurementRepo } from '../../storage/repos/bodyMeasurementRepo.ts';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
 import { createFoodDayRepo } from '../../storage/repos/foodDayRepo.ts';
 import { createFoodEntryRepo } from '../../storage/repos/foodEntryRepo.ts';
@@ -34,13 +35,14 @@ export function Backup({ onChanged, db = getDb(), now: clock = () => new Date(),
 
   async function onExportCsv() {
     const today = localDate(clock(), timeZone);
-    const [logs, entries, days, workoutDates] = await Promise.all([
+    const [logs, entries, days, workoutDates, measurements] = await Promise.all([
       createDayLogRepo(db).all(),
       createFoodEntryRepo(db).all(),
       createFoodDayRepo(db).all(),
       createWorkoutRepo(db).dates(),
+      createBodyMeasurementRepo(db).all(),
     ]);
-    downloadText(csvFileName(today), exportCsv(logs, { entries, days }, workoutDates, today), 'text/csv');
+    downloadText(csvFileName(today), exportCsv(logs, { entries, days }, workoutDates, measurements, today), 'text/csv');
     setMessage('CSV saved.');
   }
 

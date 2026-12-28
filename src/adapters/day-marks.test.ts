@@ -6,7 +6,7 @@ import { DAY_MARK_AREAS, dayMarks } from './day-marks.ts';
 const DAY = '2026-12-31';
 const empty: DayLog = { date: DAY, timeZone: 'Europe/Prague', weightKg: MISSING, intakeKcal: MISSING, isTrainingDay: null, schemaVersion: 1 };
 const marksOf = (input: Partial<Parameters<typeof dayMarks>[0]>) =>
-  dayMarks({ dates: [DAY], logs: [], foodDates: [], workoutDates: [], ...input }).get(DAY);
+  dayMarks({ dates: [DAY], logs: [], foodDates: [], workoutDates: [], measuredDates: [], ...input }).get(DAY);
 
 describe('dayMarks', () => {
   it('has three steps, food at the base, until the first night', () => {
@@ -20,6 +20,7 @@ describe('dayMarks', () => {
     expect(marksOf({ logs: [{ ...empty, intakeKcal: { value: 2500, quality: 'estimated', source: 'manual' } }] })).toEqual({ ...none, food: true });
     expect(marksOf({ workoutDates: [DAY] })).toEqual({ ...none, training: true });
     expect(marksOf({ logs: [{ ...empty, weightKg: { value: 80, quality: 'measured', source: 'manual' } }] })).toEqual({ ...none, body: true });
+    expect(marksOf({ measuredDates: [DAY] })).toEqual({ ...none, body: true });
   });
 
   it('does not count a training mark, flags or old sleep values', () => {
@@ -28,7 +29,7 @@ describe('dayMarks', () => {
   });
 
   it('keeps the days apart over New Year', () => {
-    const marks = dayMarks({ dates: [DAY, '2027-01-01'], logs: [], foodDates: [DAY], workoutDates: ['2027-01-01'] });
+    const marks = dayMarks({ dates: [DAY, '2027-01-01'], logs: [], foodDates: [DAY], workoutDates: ['2027-01-01'], measuredDates: [] });
     expect([...marks]).toEqual([
       [DAY, { food: true, training: false, body: false }],
       ['2027-01-01', { food: false, training: true, body: false }],

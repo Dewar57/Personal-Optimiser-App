@@ -21,9 +21,11 @@ export interface DayMarksInput {
   foodDates: readonly string[];
   /** The days with a logged workout; the mark "Training" in the day log does not count. */
   workoutDates: readonly string[];
+  /** The days with a tape measurement; a waist in an old day log does not count. */
+  measuredDates: readonly string[];
 }
 
-export function dayMarks({ dates, logs, foodDates, workoutDates }: DayMarksInput): ReadonlyMap<string, DayMarks> {
+export function dayMarks({ dates, logs, foodDates, workoutDates, measuredDates }: DayMarksInput): ReadonlyMap<string, DayMarks> {
   return new Map(
     dates.map((date) => {
       const log = logs.find((l) => l.date === date);
@@ -32,7 +34,7 @@ export function dayMarks({ dates, logs, foodDates, workoutDates }: DayMarksInput
         {
           food: foodDates.includes(date) || (log !== undefined && isPresent(log.intakeKcal)),
           training: workoutDates.includes(date),
-          body: log !== undefined && isPresent(log.weightKg),
+          body: measuredDates.includes(date) || (log !== undefined && isPresent(log.weightKg)),
         },
       ];
     }),
