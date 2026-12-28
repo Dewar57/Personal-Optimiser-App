@@ -1,5 +1,6 @@
 import { addDays, weekStartOf } from '../../engines/calendar.ts';
 import { DEFAULT_VOLUME_CONFIG, weeklyVolume } from '../../engines/strength/index.ts';
+import { EVIDENCE, sourcesText } from '../../evidence/rules.ts';
 import type { StrengthSettings } from '../../storage/schema/settings.ts';
 import type { Exercise, Workout } from '../../storage/schema/strength.ts';
 import { MUSCLE_GROUPS } from '../../types/strength.ts';
@@ -13,6 +14,13 @@ interface Props {
   settings: StrengthSettings;
   today: string;
 }
+
+/** What stands behind the numbers, after the limit of a hard set. */
+const VOLUME_RULES =
+  ` (${EVIDENCE.hardSet.sentence}; change it in Settings → Training). ${EVIDENCE.dropSets.sentence}. ` +
+  `${EVIDENCE.volumeCounting.sentence} (${sourcesText('volumeCounting')}, ${EVIDENCE.volumeCounting.level}). ` +
+  `Reference: ${EVIDENCE.volumeReference.sentence} (${EVIDENCE.volumeReference.level}; ${sourcesText('volumeReference')}). ` +
+  'That is a population finding, not a personal target.';
 
 const fmt = (v: number): string => (v === 0 ? '·' : Number.isInteger(v) ? String(v) : v.toFixed(1));
 
@@ -70,9 +78,8 @@ export function VolumeTable({ workouts, exercises, settings, today }: Props) {
         {unmapped > 0 && ` ${String(unmapped)} sets of exercises with no muscles mapped are not counted.`}
       </p>
       <p className="detail">
-        Hard set: RIR ≤ {settings.hardSetMaxRir} (a convention with no cited threshold; change it in Settings → Training). Drop sets count like working sets (a convention). Direct sets count 1, indirect 0.5
-        (pelland-2026, moderate). Reference: ≥ 10 sets per muscle per week improved growth in studies of healthy adults
-        (high; currier-2026). That is a population finding, not a personal target.
+        Hard set: RIR ≤ {settings.hardSetMaxRir}
+        {VOLUME_RULES}
       </p>
     </Card>
   );

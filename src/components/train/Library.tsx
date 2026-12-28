@@ -1,5 +1,6 @@
 import { useState, type SyntheticEvent } from 'react';
 import { offerUndo } from '../../app/undo.ts';
+import { EVIDENCE, sourcesText } from '../../evidence/rules.ts';
 import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
 import { useExercises } from '../../hooks/useStore.ts';
 import type { EditBase } from '../../storage/changedMeanwhile.ts';
@@ -157,7 +158,9 @@ export function ExerciseEditor({ initial, isNew, onSave, onDone, onCancel }: Edi
           ))}
         </tbody>
       </table>
-      <p className="muted">Direct sets count 1, indirect 0.5 toward weekly volume (pelland-2026, moderate).</p>
+      <p className="muted">
+        {`${EVIDENCE.volumeCounting.sentence} toward weekly volume (${sourcesText('volumeCounting')}, ${EVIDENCE.volumeCounting.level}).`}
+      </p>
       {error && <p role="alert">{error}</p>}
       <p className="button-row">
         <button type="submit" className="primary">

@@ -10,6 +10,7 @@ import {
 } from '../../engines/energy/goal.ts';
 import { goalOn, nextChangeDate, type Goal } from '../../engines/energy/goalHistory.ts';
 import { PROTEIN_CUT_NOTE } from '../../engines/nutrition/targets-v7.ts';
+import { EVIDENCE } from '../../evidence/rules.ts';
 import { offerUndo } from '../../app/undo.ts';
 import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
 import { useLiveForm } from '../../hooks/useLiveForm.ts';
@@ -224,14 +225,14 @@ export function GoalForm({ before, changes, today, energyDensity, weight, onSave
         {!fits(shown.goalOffsetKcal) && (
           <p role="note">
             Faster than {shown.goalOffsetKcal < 0 ? `${String(MAX_LOSS_PCT_PER_WEEK)} % loss` : `${String(MAX_GAIN_PCT_PER_WEEK)} % gain`} of body weight per
-            week, the fastest the app suggests (evidence low). It stays until you choose another goal.
+            {` week, the fastest the app suggests (evidence ${EVIDENCE.goalRates.level}). It stays until you choose another goal.`}
           </p>
         )}
         <GoalWeightNote offsetKcal={shown.goalOffsetKcal} energyDensity={energyDensity} weight={weight} />
         <p className="muted">
           {weight === null
             ? 'No weight logged yet, so the list also has goals that may be too fast for you.'
-            : `Listed are goals up to ${String(MAX_LOSS_PCT_PER_WEEK)} % loss or ${String(MAX_GAIN_PCT_PER_WEEK)} % gain of body weight per week. Evidence low: one small trial and reviews.`}
+            : `Listed are goals up to ${String(MAX_LOSS_PCT_PER_WEEK)} % loss or ${String(MAX_GAIN_PCT_PER_WEEK)} % gain of body weight per week. Evidence ${EVIDENCE.goalRates.level}: ${EVIDENCE.goalRates.sentence}.`}
         </p>
       </Card>
       <Card title="Protein">
@@ -265,7 +266,7 @@ export function GoalForm({ before, changes, today, energyDensity, weight, onSave
           {error('proteinGPerKgRange.1')}
           {error('proteinGPerKgRange')}
           <p className="muted">
-            Default 1.6–2.0 g/kg (spec D13; evidence: moderate). 1.6 g/kg is where the average benefit levelled off, imprecisely; the range allows for individual variation.
+            {`Default 1.6–2.0 g/kg (spec D13; evidence: ${EVIDENCE.protein.level}). ${EVIDENCE.protein.sentence}.`}
             {shown.goalOffsetKcal < 0 && ` ${PROTEIN_CUT_NOTE}`}
           </p>
         </fieldset>

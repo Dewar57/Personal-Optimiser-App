@@ -45,7 +45,10 @@ the number of days, and never a proof. Most of them share two storage parts, *Se
   *Occasional measurements* above (`b-38`). Also kept: results that are not a plain number ("negative", "<0.5"), the unit as printed, and the lab's own flag. **No real report goes into this public repo, also not as test data**
 
 From the audit itself: `x-15` **evidence in one place**, one entry per rule that engines and screens read, so that a new review changes one entry (§6 there).
-**Decided 2026-12-27** (decision 64): a PR of its own right after M3g commit 5, before commit 7.
+**Done 2026-12-28** (decision 64, PR #120; `src/evidence/rules.ts`, plan `plans/2026-12-28-evidence-in-one-place.md`). Nothing new on the screen; sources and dates can come with design step 3.
+
+- `x-18` **Fat target, evidence per kind of day** (Kuba, 28.12.2026): the target says `low` every day, but the register gives `low` only to the 0.8 g/kg minimum. On days that use
+  more (1.0 or 1.2 g/kg, Trenda defaults) it becomes `unknown`. A PR of its own with a new `nutrition-targets` version and changelog entry. S
 
 From Kuba's questions the same day (`plans/2026-12-27-enough.md`), proposed:
 

@@ -38,6 +38,7 @@ src/engines/     pure TS math (energy, circadian, caffeine, load, strength); no 
                  no DOM, no Dexie, no Date.now()
 src/storage/     Dexie schema, repositories, migrations, import/export
 src/storage/sync/ change capture, sync client (plain fetch), conflicts (D28)
+src/evidence/    rules.ts: one entry per rule (level, sources, date checked, sentence); engines and screens read levels there, a test compares it with docs/evidence/
 src/adapters/    convert sources (manual form, CSV, Apple Health XML) to engine inputs
 src/components/  React UI; renders engine output, never computes physiology
 src/styles/      every colour by name (themes.css) and base styles; no raw colour elsewhere

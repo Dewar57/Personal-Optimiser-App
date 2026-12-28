@@ -27,6 +27,7 @@
 // v7 changes the protein basis text only (roadmap decision 14): in a cut it adds
 // PROTEIN_CUT_NOTE. The note has its own evidence level, `low`; the level of the
 // range stays `moderate`.
+import { EVIDENCE } from '../../evidence/rules.ts';
 import type { Confidence, Estimate, EvidenceLevel } from '../../types/quality.ts';
 import { utcDays } from '../calendar.ts';
 import { calculateMacros } from '../energy/legacy-ewma-v0/calculateMacros.ts';
@@ -37,10 +38,9 @@ export const NUTRITION_TARGETS_VERSION = 'nutrition-targets-v7';
 
 /**
  * Added to the protein basis in a cut, and to the protein note on the goal page.
- * Evidence `low`: lean mass held on average near 1.9 g/kg, imprecisely
- * (docs/evidence/nutrition.md, "Protein in cut mode").
+ * It names its own evidence level, not that of the range.
  */
-export const PROTEIN_CUT_NOTE = 'In a cut, aim for the upper part of the range (evidence: low).';
+export const PROTEIN_CUT_NOTE = `${EVIDENCE.proteinInCut.sentence} (evidence: ${EVIDENCE.proteinInCut.level}).`;
 
 export interface NutritionTargetsConfig {
   /** Spec D13 default 1.6–2.0 g/kg of trend weight. */
@@ -83,16 +83,15 @@ export interface NutritionTargetsInput {
 }
 
 /**
- * Evidence level of each rule (docs/evidence/feature-summary.md). Carbs are
- * the remainder of the kcal target (D13), a convention: `unknown` by
- * docs/evidence/README.md.
+ * Evidence level of the rule behind each target. For fat it is that of the
+ * minimum, also on days that use more (a convention; roadmap `x-18`).
  */
 export const NUTRITION_TARGETS_EVIDENCE: Readonly<Record<keyof NutritionTargets, EvidenceLevel>> = Object.freeze({
-  proteinG: 'moderate',
-  fatG: 'low',
-  carbsG: 'unknown',
-  fibreG: 'moderate',
-  waterL: 'low',
+  proteinG: EVIDENCE.protein.level,
+  fatG: EVIDENCE.fatMinimum.level,
+  carbsG: EVIDENCE.carbs.level,
+  fibreG: EVIDENCE.fibre.level,
+  waterL: EVIDENCE.water.level,
 });
 
 export interface NutritionTargets {
@@ -212,7 +211,7 @@ export function calculateNutritionTargets(
       sorted(low.p, high.p),
       proteinReduced ? bothConfidence : weight.confidence,
       `${proteinLowPerKg}–${proteinHighPerKg} g/kg of trend weight (spec D13). ` +
-        '1.6 g/kg is where the average benefit levelled off, imprecisely; the range allows for individual variation' +
+        EVIDENCE.protein.sentence +
         (proteinReduced ? '; reduced by the kcal target' : '') +
         `. ${isCutting ? `${PROTEIN_CUT_NOTE} ` : ''}${proteinReduced ? fromBoth : fromWeight}`,
     ),
@@ -221,7 +220,7 @@ export function calculateNutritionTargets(
       low.f,
       sorted(low.f, high.f),
       squeezed ? bothConfidence : weight.confidence,
-      `fat for ${dayType}: 0.8 g/kg minimum (nutritional constraint); ${fatPerKgUsed} g/kg on this day type is a Trenda default (convention)${squeezeNote}. ` +
+      `fat for ${dayType}: ${EVIDENCE.fatMinimum.sentence}; ${fatPerKgUsed} g/kg on this day type is ${EVIDENCE.fatDayType.sentence}${squeezeNote}. ` +
         (squeezed ? fromBoth : fromWeight),
     ),
     carbsG: target(
@@ -229,21 +228,21 @@ export function calculateNutritionTargets(
       low.c,
       sorted(low.c, high.c),
       tdeeConfidence,
-      `remainder of the kcal target (convention): kcal left after protein and fat, at 4 kcal/g${squeezeNote}. ${fromKcal}`,
+      `${EVIDENCE.carbs.sentence}: kcal left after protein and fat, at 4 kcal/g${squeezeNote}. ${fromKcal}`,
     ),
     fibreG: target(
       'fibreG',
       (targetKcal / 1000) * cfg.fibreGPer1000Kcal,
       undefined,
       tdeeConfidence,
-      `${cfg.fibreGPer1000Kcal} g per 1000 kcal of the day's target. EFSA's adequate intake for adults is 25 g/day (a reference, not this target). ${fromKcal}`,
+      `${cfg.fibreGPer1000Kcal} g per 1000 kcal of the day's target. ${EVIDENCE.fibreReference.sentence}. ${fromKcal}`,
     ),
     waterL: target(
       'waterL',
       weightKg * waterLowPerKg,
       [weightKg * waterLowPerKg, weightKg * waterHighPerKg],
       weight.confidence,
-      `${waterLowPerKg * 1000}–${waterHighPerKg * 1000} ml per kg body weight per day (rule of thumb). EFSA reference for total water: 2.5 L/day for men, 2.0 L/day for women, counting water in food, so it does not compare one-to-one with drinks. ${fromWeight}`,
+      `${waterLowPerKg * 1000}–${waterHighPerKg * 1000} ml per kg body weight per day (${EVIDENCE.water.sentence}). ${EVIDENCE.waterReference.sentence}. ${fromWeight}`,
     ),
   };
 }

@@ -17,6 +17,7 @@ import {
 } from '../engines/nutrition/targets-v7.ts';
 import { coverage, type Coverage } from '../engines/quality/coverage.ts';
 import { trainingDay } from '../engines/training/trainingDay.ts';
+import { EVIDENCE } from '../evidence/rules.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
 import type { EnergyGoal } from '../storage/schema/energyGoal.ts';
 import type { FoodDay, FoodEntry } from '../storage/schema/food.ts';
@@ -94,13 +95,13 @@ export function kcalTargetEstimate(
 ): KcalTarget {
   const from = `from the TDEE estimate (${fmtKcal(tdee.value)} kcal) and a goal offset of ${fmtSignedKcal(goalOffsetKcal)} kcal`;
   const basis = warning
-    ? `${from}, raised to the ${fmtKcal(warning.floorKcal)} kcal app floor; the floor is an app convention, not evidence, so evidence is unknown; confidence is the TDEE's`
+    ? `${from}, raised to the ${fmtKcal(warning.floorKcal)} kcal app floor; ${EVIDENCE.calorieFloor.sentence}, so evidence is ${EVIDENCE.calorieFloor.level}; confidence is the TDEE's`
     : `${from}; evidence and confidence are the TDEE's`;
   return {
     kcal: {
       value: targetKcal,
       quality: 'estimated',
-      evidence: warning ? 'unknown' : tdee.evidence,
+      evidence: warning ? EVIDENCE.calorieFloor.level : tdee.evidence,
       confidence: tdee.confidence,
       algorithmVersion: LEGACY_ALGORITHM_VERSION,
       basis,
