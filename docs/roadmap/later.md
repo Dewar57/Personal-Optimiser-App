@@ -56,6 +56,11 @@ From Kuba's questions the same day (`plans/2026-12-27-enough.md`), proposed:
   no score. Says so where no guideline exists, as for sauna. Needs its reading pass, `d-32` and `x-15` **[decision 66]**
 - `x-17` **Small steps:** every frequent step in food, training, body and recovery looked at by itself, with taps now and a goal (§5 there), one per session
 
+From Kuba, 2026-12-28, after the TDEE fix, as a PR of its own:
+
+- `x-19` **Demo year:** a made-up year of weight, food, workouts and measurements as a JSON backup, made from a seed by a script in `tools/`, to try charts, weekly tables and speed.
+  Only for an empty test browser: a restore replaces everything. The TDEE tests keep their 600 simulated people; one person is too few to score a method. S
+
 ## Export and native app
 
 From the screens digest (2026-12-23), proposed:
