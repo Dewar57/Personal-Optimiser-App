@@ -1,10 +1,13 @@
-// The TDEE methods and trend weights compared in docs/plans/2026-12-28-tdee-fix.md §2.
-// Test-only: the app uses legacy-ewma-v0. The winner is tdee-regression-v1 (§3),
-// written on its own in src/engines/energy/; energyWorld.test.ts compares the two.
+// The TDEE methods and trend weights compared in docs/plans/2026-12-28-tdee-fix.md §2 and §10.
+// Test-only. The winners are tdee-regression-v1 (§3) and, with a window of 42 days,
+// tdee-regression-v2 (§10), which the app uses. Both are written on their own in
+// src/engines/energy/; energyWorld.test.ts compares them with the methods here.
 import { LEGACY_DEFAULT_CONFIG } from '../engines/energy/legacy-ewma-v0/config.ts';
 import { estimateEnergyLegacyV0, type LegacyEnergyPoint } from '../engines/energy/legacy-ewma-v0/estimateEnergy.ts';
 import { TDEE_REGRESSION_DEFAULT_CONFIG, TDEE_WINDOW_DAYS } from '../engines/energy/tdee-regression-v1/config.ts';
 import { estimateEnergyRegressionV1, type TdeePoint } from '../engines/energy/tdee-regression-v1/estimateEnergy.ts';
+import { TDEE_WINDOW_DAYS as TDEE_WINDOW_DAYS_V2 } from '../engines/energy/tdee-regression-v2/config.ts';
+import { estimateEnergyRegressionV2, type TdeePoint as TdeePointV2 } from '../engines/energy/tdee-regression-v2/estimateEnergy.ts';
 import { MISSING, type Reading } from '../types/quality.ts';
 import type { Method, WorldDay } from './energyWorld.ts';
 
@@ -149,21 +152,27 @@ export function calendarTrend(late: LateRule = 'keep'): Method {
 const reading = (value: number | null): Reading<number> =>
   value === null ? MISSING : { value, quality: 'measured', source: 'manual' };
 
-/** The engine tdee-regression-v1 on simulated days; the last of them is today. */
-export function engineV1(days: readonly WorldDay[]): TdeePoint[] {
-  const logged = days.map((d) => ({
-    date: d.date,
-    weightKg: reading(d.weighInKg),
-    intakeKcal: reading(d.loggedIntakeKcal),
-  }));
-  return estimateEnergyRegressionV1(logged, TDEE_REGRESSION_DEFAULT_CONFIG, days.at(-1)?.date ?? '').series;
-}
+const loggedDays = (days: readonly WorldDay[]) =>
+  days.map((d) => ({ date: d.date, weightKg: reading(d.weighInKg), intakeKcal: reading(d.loggedIntakeKcal) }));
 
-/** Its TDEE. Only the days that count from `from` on are passed, to save time. */
-export const engineV1Tdee: Method = (days, from = 1) => {
-  const skipped = Math.max(0, from - TDEE_WINDOW_DAYS);
-  return [...days.slice(0, skipped).map(() => null), ...engineV1(days.slice(skipped)).map((p) => p.tdee?.value ?? null)];
-};
+/** The engine tdee-regression-v1 on simulated days; the last of them is today. */
+export const engineV1 = (days: readonly WorldDay[]): TdeePoint[] =>
+  estimateEnergyRegressionV1(loggedDays(days), TDEE_REGRESSION_DEFAULT_CONFIG, days.at(-1)?.date ?? '').series;
+
+/** The same for tdee-regression-v2. */
+export const engineV2 = (days: readonly WorldDay[]): TdeePointV2[] =>
+  estimateEnergyRegressionV2(loggedDays(days), TDEE_REGRESSION_DEFAULT_CONFIG, days.at(-1)?.date ?? '').series;
+
+/** The TDEE of an engine. Only the days that count from `from` on are passed, to save time. */
+const engineTdee =
+  (engine: (days: readonly WorldDay[]) => readonly Pick<TdeePoint, 'tdee'>[], windowDays: number): Method =>
+  (days, from = 1) => {
+    const skipped = Math.max(0, from - windowDays);
+    return [...days.slice(0, skipped).map(() => null), ...engine(days.slice(skipped)).map((p) => p.tdee?.value ?? null)];
+  };
+
+export const engineV1Tdee = engineTdee(engineV1, TDEE_WINDOW_DAYS);
+export const engineV2Tdee = engineTdee(engineV2, TDEE_WINDOW_DAYS_V2);
 
 /** The windows compared in §10, in days. */
 export const WINDOWS = [21, 28, 35, 42, 49, 56] as const;
