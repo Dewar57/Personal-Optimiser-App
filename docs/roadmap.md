@@ -14,8 +14,8 @@ change while it is built.
 **Now:** the data commits of M3g part 1 and design step 1 are finished (27.12.2026). The app is called **Baseline** and has its new shell: four
 tabs, Today in cards, one shared day with a week strip, themes, *Edit cards*, *Undo*, and the pyramid as icon. What it brought:
 [done](roadmap/done.md). The icon is on all devices (P16). The first screen of M3g part 1 is there too: the Train card on Today says
-whether the day is a training day, and why (commit 5). Next: evidence in one place (`x-15`), then the other screens. Measurements and
-supplements have their storage (Dexie v13, JSON backup version 5), still without a screen.
+whether the day is a training day, and why (commit 5). Evidence levels, sources and sentences now stand in one place in the code (`x-15`, 28.12.2026);
+nothing changed on the screen. Next: the other screens, first the measuring form. Measurements and supplements have their storage (Dexie v13, JSON backup version 5), still without a screen.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
@@ -32,8 +32,9 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 9 | **Next: evidence in one place** (`x-15`, decision 64): one entry per rule that engines and screens read. No level, number or text changes | `plans/2026-12-27-ui-audit.md` §6 | medium |
-| 10 | The rest of M3g part 1, in the new look: 7 to 11a, 16; first commit 7, the measuring form. New addresses: `plans/2026-12-26-design-step-1.md` §3 | `plans/2026-12-22-m3g.md` §10 | from the plan; commit 7: medium |
+| 10 | **Next: M3g part 1, commit 7,** the measuring form. Then 8 to 11a and 16, in the new look. New addresses: `plans/2026-12-26-design-step-1.md` §3 | `plans/2026-12-22-m3g.md` §10 | from the plan; commit 7: medium |
+
+**Kuba, once, on the iPhone:** the rest of P17 and P18: on Today tap *Training*, then *Automatic*; then open a past day with a workout (`plans/2026-12-22-m3g.md` §11).
 
 **Kuba, once, soon:** install the changed service file on the Pi (`y-3`, `server/README.md` part 4).
 

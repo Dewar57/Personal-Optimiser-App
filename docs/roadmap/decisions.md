@@ -202,6 +202,8 @@ Grouped by when they are needed. The M3d questions were answered on
     - 62: weather through the Pi with a rounded place, instead of typing (yes; `x-12`).
     - 63: which MITO LIGHT model, and is there a grip dynamometer (`x-13`, `x-9`)?
     - 64: evidence in one place in the code (`x-15`, §6)? *Decided 2026-12-27:* yes, as a PR of its own right after M3g commit 5 and before commit 7 (Opus, medium).
+      *Answer of 28.12.2026:* it shows nothing new in the app. Only the code moves; every level and text on the screen stays exactly the same. Sources and dates can be shown later, with the
+      page behind every number (design step 3). Built the same day (`plans/2026-12-28-evidence-in-one-place.md`).
 65. to 68. Questions from "Is it enough?" (2026-12-27, `plans/2026-12-27-enough.md`). **65, 66 and 68 are open**, proposed answer in brackets:
     - 65: the vitamins page has the EFSA reference from the first version and answers over 28 days (yes; `d-11`, `d-16`, `d-29`).
     - 66: a page *Against guidelines*, opened from Today, built with M5 after its reading pass (yes; `x-16`).
