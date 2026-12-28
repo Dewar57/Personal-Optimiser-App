@@ -10,6 +10,13 @@ import { EnergyScreen } from './EnergyScreen.tsx';
 afterEach(cleanup);
 
 describe('EnergyScreen', () => {
+  it('says what a TDEE needs before the first weigh-in, and shows no numbers', async () => {
+    render(<EnergyScreen db={freshDb()} now={new Date('2026-12-20T12:00:00Z')} timeZone="Europe/Prague" />);
+    expect(await screen.findByText(/^Not enough data\. .* needs 10 weigh-ins, you have 0; 10 days with food, you have 0;/)).toBeTruthy();
+    expect(screen.getByText(/^No targets without a TDEE\./)).toBeTruthy();
+    expect(screen.queryByText(/confidence/)).toBeNull();
+  });
+
   it('counts the food log as intake, without today and without an incomplete day', async () => {
     const db = freshDb();
     const dates = ['2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'];

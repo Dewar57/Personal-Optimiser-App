@@ -1,10 +1,9 @@
 // Weekly summary for the Energy table (spec §3 UI, §9). Ports Trenda's
 // renderWeeklyAverages with calendar weeks (Mon–Sun, D-Q4) and adherence over
-// calendar days (spec §6.5). Arithmetic only; no formula of legacy-ewma-v0
-// changes. `today` is an argument: engines never read the clock.
+// calendar days (spec §6.5). Arithmetic only, so the version is that of
+// the TDEE estimates. `today` is an argument: engines never read the clock.
 import type { Confidence, Estimate, EvidenceLevel } from '../../types/quality.ts';
 import { fromUtcDays, utcDays, weekStartOf } from '../calendar.ts';
-import { LEGACY_ALGORITHM_VERSION } from './legacy-ewma-v0/config.ts';
 
 export { weekStartOf };
 
@@ -12,7 +11,7 @@ export interface WeeklyInputDay {
   date: string;
   /** Raw weigh-in, kg. */
   weightKg: number | null;
-  /** Logged intake only, never an imputed value. */
+  /** Logged intake. */
   intakeKcal: number | null;
   isTrainingDay: boolean | null;
   tdee: Estimate<number> | null;
@@ -65,6 +64,7 @@ export function weeklySummary(days: readonly WeeklyInputDay[], today: string): W
     const intakes = inWeek.filter((d) => d.intakeKcal !== null);
     const intakeOf = (list: WeeklyInputDay[]) => list.flatMap((d) => (d.intakeKcal === null ? [] : [d.intakeKcal]));
     const tdees = inWeek.flatMap((d) => (d.tdee ? [d.tdee] : []));
+    const [firstTdee] = tdees;
 
     const avgWeightKg = mean(weights);
     const avgIntakeKcal = mean(intakeOf(intakes));
@@ -73,14 +73,14 @@ export function weeklySummary(days: readonly WeeklyInputDay[], today: string): W
     const evidence = lowest(tdees.map((t) => t.evidence));
 
     const avgTdee: Estimate<number> | null =
-      tdeeMean === null
+      tdeeMean === null || firstTdee === undefined
         ? null
         : {
             value: tdeeMean,
             quality: 'estimated',
             evidence,
             confidence,
-            algorithmVersion: LEGACY_ALGORITHM_VERSION,
+            algorithmVersion: firstTdee.algorithmVersion,
             basis: `mean of ${tdees.length} daily TDEE estimates`,
           };
     const balance: Estimate<number> | null =
@@ -91,7 +91,7 @@ export function weeklySummary(days: readonly WeeklyInputDay[], today: string): W
             quality: 'estimated',
             evidence,
             confidence,
-            algorithmVersion: LEGACY_ALGORITHM_VERSION,
+            algorithmVersion: avgTdee.algorithmVersion,
             basis: `average of ${intakes.length} logged intakes − mean of ${tdees.length} daily TDEE estimates`,
           };
 

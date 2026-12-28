@@ -42,7 +42,6 @@ function action({ count, isToday }: FoodDayView): { label: string; mark: Mark } 
 /** Whether the day counts for the TDEE, in plain words, with one tap to change it (plan §4). */
 export function DayStatus({ view, onMark }: Props) {
   const next = action(view);
-  const usesIntake = view.count === 'counts' || view.count === 'fromTomorrow' || view.count === 'dayLog';
   return (
     <div role="group" aria-label="Day status" className="day-status">
       <p className="day-status-line">
@@ -53,11 +52,6 @@ export function DayStatus({ view, onMark }: Props) {
           </button>
         )}
       </p>
-      {usesIntake && !view.hasWeight && (
-        <p className="detail">
-          No weight logged on this day. The TDEE estimate uses only days with a weight.
-        </p>
-      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildEnergyView } from '../../adapters/energy-view.ts';
+import type { TdeeShortage } from '../../engines/energy/tdee-regression-v1/estimateEnergy.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { DEFAULT_ENERGY_SETTINGS } from '../../storage/schema/settings.ts';
 import { NO_FOOD } from '../../test/foodFixtures.ts';
@@ -30,23 +31,26 @@ const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, [], today, NO_FOOD, 
 
 describe('TdeeHeadline', () => {
   it('shows the estimate with confidence and evidence, says there is no range, and has the basis behind ⓘ', async () => {
-    render(<TdeeHeadline tdee={view.current} records={view.series.length} />);
+    render(<TdeeHeadline tdee={view.current} missing={view.missing} />);
     expect(screen.getByText(/^point estimate, no range · confidence moderate/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Evidence low' })).toBeTruthy();
-    expect(screen.queryByText(/56 records/)).toBeNull();
+    expect(screen.queryByText(/28 weigh-ins/)).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'About Estimated TDEE' }));
-    expect(screen.getByText(/56 records/)).toBeTruthy();
+    expect(screen.getByText(/28 weigh-ins, 28 logged intakes/)).toBeTruthy();
+    expect(screen.getByText(/In the first week of a cut, water and glycogen leave quickly/)).toBeTruthy();
   });
 
-  it('explains when there is not enough data', () => {
-    render(<TdeeHeadline tdee={null} records={3} />);
-    expect(screen.getByText(/needs 8 weigh-in records; you have 3/)).toBeTruthy();
+  it('says what is missing when there is not enough data', () => {
+    const missing: TdeeShortage[] = [{ what: 'logged-intakes', have: 3, need: 10 }];
+    render(<TdeeHeadline tdee={null} missing={missing} />);
+    expect(screen.getByText('Not enough data. The estimate looks at the last 28 days and needs 10 days with food, you have 3.')).toBeTruthy();
+    expect(screen.queryByText(/kcal/)).toBeNull();
   });
 });
 
 describe('TargetsCard', () => {
   const props = {
-    tdee: view.current,
+    missing: view.missing,
     target: view.target,
     nutrition: view.nutrition,
     trainingDay: { value: true, quality: 'measured', source: 'workout-log' } as Reading<boolean>,
@@ -108,9 +112,16 @@ describe('TargetsCard', () => {
     expect(screen.getByRole('note').textContent).toMatch(/Counted as a rest day \(assumed\)/);
   });
 
-  it('waits for a TDEE', () => {
-    render(<TargetsCard {...props} tdee={null} target={null} nutrition={null} />);
-    expect(screen.getByText(/once there is a TDEE estimate/)).toBeTruthy();
+  it('shows no numbers without a TDEE, and says what is missing', () => {
+    const early = buildEnergyView(logs.slice(0, 9), DEFAULT_ENERGY_SETTINGS, [], logs[8]?.date ?? '', NO_FOOD, []);
+    render(<TargetsCard missing={early.missing} target={early.target} nutrition={early.nutrition} trainingDay={early.trainingDay} />);
+    expect(
+      screen.getByText(
+        'No targets without a TDEE. The estimate looks at the last 28 days and needs 10 weigh-ins, you have 9; ' +
+          '10 days with food, you have 9; 13 days from the first to the last weigh-in, you have 8.',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByRole('list')).toBeNull();
   });
 });
 
@@ -151,28 +162,23 @@ describe('QualityPanel', () => {
   it('reports 28-day coverage, the TDEE confidence reason and default settings', () => {
     render(<QualityPanel view={view} />);
     expect(screen.getByText(/Weight logged on 28 of 28 days \(28 measured\)/)).toBeTruthy();
-    expect(screen.getByText(/0 filled in by the engine/)).toBeTruthy();
-    expect(screen.getByText(/moderate: 56 records \(moderate from 28\)/)).toBeTruthy();
+    expect(screen.getByText(/Intake logged on 28 of 28 days \(28 estimated\)\.$/)).toBeTruthy();
+    expect(screen.getByText('TDEE confidence moderate: 28 weigh-ins and 28 days with food (moderate from 21 and 21).')).toBeTruthy();
     expect(screen.getByText('Energy settings: defaults.')).toBeTruthy();
   });
 
-  it('flags custom settings and days left out for lack of weight', () => {
-    const custom = buildEnergyView(
-      [...logs, { ...logs[0], date: '2099-01-01', weightKg: MISSING } as DayLog],
-      { ...DEFAULT_ENERGY_SETTINGS, legacyConfig: { calFloor: 1600 } }, [],
-      '2099-01-01',
-      NO_FOOD,
-      [],
-    );
+  it('flags custom settings', () => {
+    const custom = buildEnergyView(logs, { ...DEFAULT_ENERGY_SETTINGS, legacyConfig: { calFloor: 1600 } }, [], today, NO_FOOD, []);
     render(<QualityPanel view={custom} />);
     expect(screen.getByText('Custom energy settings')).toBeTruthy();
-    expect(screen.getByText(/1 logged day has no weight/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Review in Settings → Advanced' }).getAttribute('href')).toBe('#/settings/advanced');
   });
 
-  it('says why confidence is low', () => {
-    const early = buildEnergyView(logs.slice(0, 10), DEFAULT_ENERGY_SETTINGS, [], logs[9]?.date ?? '', NO_FOOD, []);
-    render(<QualityPanel view={early} />);
-    expect(screen.getByText(/low: 10 records, under the 28 needed for moderate/)).toBeTruthy();
+  it('says why confidence is low, or what an estimate needs', () => {
+    const on = (count: number) => buildEnergyView(logs.slice(0, count), DEFAULT_ENERGY_SETTINGS, [], logs[count - 1]?.date ?? '', NO_FOOD, []);
+    const { rerender } = render(<QualityPanel view={on(14)} />);
+    expect(screen.getByText('TDEE confidence low: 14 weigh-ins and 14 days with food (moderate from 21 and 21).')).toBeTruthy();
+    rerender(<QualityPanel view={on(13)} />);
+    expect(screen.getByText('No TDEE: it needs 13 days from the first to the last weigh-in, you have 12.')).toBeTruthy();
   });
 });

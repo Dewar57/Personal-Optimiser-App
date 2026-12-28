@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { LEGACY_DEFAULT_CONFIG } from '../engines/energy/legacy-ewma-v0/config.ts';
-import { estimateEnergyLegacyV0 } from '../engines/energy/legacy-ewma-v0/estimateEnergy.ts';
+import { addDays } from '../engines/calendar.ts';
+import { TDEE_REGRESSION_DEFAULT_CONFIG } from '../engines/energy/tdee-regression-v1/config.ts';
+import { estimateEnergyRegressionV1 } from '../engines/energy/tdee-regression-v1/estimateEnergy.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
 import type { EnergyGoal } from '../storage/schema/energyGoal.ts';
 import type { FoodEntry } from '../storage/schema/food.ts';
@@ -24,10 +25,14 @@ const logs: DayLog[] = scenario.map((r) => ({
 const lastDate = logs.at(-1)?.date ?? '';
 
 describe('buildEnergyView', () => {
-  it('reproduces the legacy estimate for stored logs', () => {
+  it('has the series and the TDEE of tdee-regression-v1 for stored logs', () => {
     const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, [], lastDate, NO_FOOD, []);
-    const direct = estimateEnergyLegacyV0(scenario, LEGACY_DEFAULT_CONFIG);
+    const direct = estimateEnergyRegressionV1(logs, TDEE_REGRESSION_DEFAULT_CONFIG, lastDate);
+    expect(view.series).toEqual(direct.series);
     expect(view.current).toEqual(direct.current);
+    expect(view.current?.algorithmVersion).toBe('tdee-regression-v1');
+    expect(view.algorithmVersion).toBe('tdee-regression-v1');
+    expect(view.missing).toEqual([]);
     expect(view.customKeys).toEqual([]);
     expect(view.weighIns).toHaveLength(56);
   });
@@ -41,7 +46,7 @@ describe('buildEnergyView', () => {
         quality: 'estimated',
         evidence: view.current?.evidence,
         confidence: view.current?.confidence,
-        algorithmVersion: 'legacy-ewma-v0',
+        algorithmVersion: 'tdee-regression-v1',
         basis: `from the TDEE estimate (${Math.round(tdee).toLocaleString('en')} kcal) and a goal offset of −550 kcal; evidence and confidence are the TDEE's`,
       },
       warning: null,
@@ -72,13 +77,22 @@ describe('buildEnergyView', () => {
   });
 
   it('applies config overrides and marks them as custom', () => {
-    const settings = { ...DEFAULT_ENERGY_SETTINGS, legacyConfig: { alpha: 0.2 } };
-    expect(mergedConfig(settings).customKeys).toEqual(['alpha']);
+    const settings = { ...DEFAULT_ENERGY_SETTINGS, legacyConfig: { alpha: 0.2, energyDensity: 7000 } };
+    expect(mergedConfig(settings).customKeys).toEqual(['alpha', 'energyDensity']);
     const view = buildEnergyView(logs, settings, [], lastDate, NO_FOOD, []);
     expect(view.config.alpha).toBe(0.2);
     expect(view.current?.basis).toMatch(/custom config$/);
     expect(view.target?.kcal.basis).toMatch(/custom config$/);
-    expect(view.current?.value).not.toBe(buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, [], lastDate, NO_FOOD, []).current?.value);
+    const plain = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, [], lastDate, NO_FOOD, []);
+    expect(view.current?.value).not.toBe(plain.current?.value);
+    expect(view.latestTrendWeightKg).not.toBe(plain.latestTrendWeightKg);
+  });
+
+  it('does not use the outlier threshold and the fallback intake, and does not count them as custom', () => {
+    const settings = { ...DEFAULT_ENERGY_SETTINGS, legacyConfig: { outlierThreshold: 0.2, baselineCals: 3000 } };
+    expect(mergedConfig(settings).customKeys).toEqual([]);
+    const view = buildEnergyView(logs, settings, [], lastDate, NO_FOOD, []);
+    expect(view).toEqual({ ...buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, [], lastDate, NO_FOOD, []), config: view.config });
   });
 
   it('uses rest-day floors when today’s type is not known, and the mark otherwise', () => {
@@ -101,17 +115,40 @@ describe('buildEnergyView', () => {
     expect(training.nutrition?.fatG.basis).toMatch(/training day/);
   });
 
-  it('has no targets before the first TDEE', () => {
+  it('has no targets without a TDEE, and says what is missing', () => {
     const view = buildEnergyView(logs.slice(0, 7), DEFAULT_ENERGY_SETTINGS, [], logs[6]?.date ?? '', NO_FOOD, []);
     expect(view.current).toBeNull();
     expect(view.target).toBeNull();
     expect(view.nutrition).toBeNull();
+    expect(view.missing).toEqual([
+      { what: 'weigh-ins', have: 7, need: 10 },
+      { what: 'logged-intakes', have: 7, need: 10 },
+      { what: 'days-between-weigh-ins', have: 6, need: 13 },
+    ]);
   });
 
-  it('reports the kcal floor and days without weight', () => {
+  it('has no targets with weigh-ins alone, and none again after a long gap', () => {
+    const weightOnly = logs.map((l) => ({ ...l, intakeKcal: MISSING }));
+    const view = buildEnergyView(weightOnly, DEFAULT_ENERGY_SETTINGS, [], lastDate, NO_FOOD, []);
+    expect([view.target, view.nutrition]).toEqual([null, null]);
+    expect(view.missing).toEqual([{ what: 'logged-intakes', have: 0, need: 10 }]);
+    expect(view.latestTrendWeightKg).not.toBeNull();
+    const gap = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, [], addDays(lastDate, 20), NO_FOOD, []);
+    expect(gap.target).toBeNull();
+    expect(gap.missing.map((m) => m.what)).toEqual(['weigh-ins', 'logged-intakes', 'days-between-weigh-ins']);
+  });
+
+  it('says what is missing when nothing is logged up to the day', () => {
+    for (const days of [[], logs]) {
+      const view = buildEnergyView(days, DEFAULT_ENERGY_SETTINGS, [], '2020-01-01', NO_FOOD, []);
+      expect(view.missing.map((m) => [m.have, m.need])).toEqual([[0, 10], [0, 10], [0, 13]]);
+      expect([view.series, view.weighIns, view.intakes, view.weeks]).toEqual([[], [], [], []]);
+    }
+  });
+
+  it('reports the kcal floor', () => {
     const settings = { ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -1500 };
-    const withGap = [...logs, { ...logs[0], date: '2027-01-01', weightKg: MISSING } as DayLog];
-    const view = buildEnergyView(withGap, settings, [], '2027-01-01', NO_FOOD, []);
+    const view = buildEnergyView(logs, settings, [], lastDate, NO_FOOD, []);
     expect(view.target?.warning).toEqual({ code: 'cal-floor-applied', floorKcal: 1500 });
     // The floor is an app convention: evidence unknown, confidence the TDEE's.
     expect(view.target?.kcal.value).toBe(1500);
@@ -119,7 +156,29 @@ describe('buildEnergyView', () => {
     expect(view.target?.kcal.confidence).toBe(view.current?.confidence);
     expect(view.target?.kcal.basis).toMatch(/goal offset of −1,500 kcal, raised to the 1,500 kcal app floor/);
     expect(view.target?.kcal.basis).toMatch(/app convention, not evidence/);
-    expect(view.skippedNoWeight).toEqual(['2027-01-01']);
+  });
+
+  it('counts the food of a day without a weigh-in, and dates the trend weight by the last weigh-in', () => {
+    const noWeight = logs.map((l, i) => (i >= 53 ? { ...l, weightKg: MISSING } : l));
+    const view = buildEnergyView(noWeight, DEFAULT_ENERGY_SETTINGS, [], lastDate, NO_FOOD, []);
+    expect(view.series.at(-1)).toMatchObject({ date: lastDate, weighIns: 25, loggedIntakes: 28 });
+    expect(view.weighIns.at(-1)?.date).toBe(logs[52]?.date);
+    expect(view.latestTrendWeightKg).toBe(view.weighIns.at(-1)?.trendWeightKg);
+    expect(view.nutrition?.proteinG.basis).toContain('weigh-in 3 days ago');
+    expect(currentTrendWeight(noWeight, DEFAULT_ENERGY_SETTINGS, lastDate)).toEqual({
+      weightKg: view.latestTrendWeightKg,
+      date: logs[52]?.date,
+    });
+  });
+
+  it('gives the weeks the TDEE of every day, with its version, also of days without an entry', () => {
+    const view = buildEnergyView(logs.filter((_, i) => i !== 54), DEFAULT_ENERGY_SETTINGS, [], lastDate, NO_FOOD, []);
+    const week = view.weeks.at(-1);
+    const daily = view.series.filter((p) => p.date >= (week?.weekStart ?? '')).flatMap((p) => (p.tdee ? [p.tdee.value] : []));
+    expect(daily).toHaveLength(week?.daysElapsed ?? 0);
+    expect(week?.avgTdee?.value).toBeCloseTo(daily.reduce((a, b) => a + b, 0) / daily.length, 9);
+    expect([week?.avgTdee?.algorithmVersion, week?.balance?.algorithmVersion]).toEqual(['tdee-regression-v1', 'tdee-regression-v1']);
+    expect(week?.intakeDays).toBe((week?.daysElapsed ?? 0) - 1);
   });
 
   it('ignores logs dated after today and fills the weekly table and coverage', () => {
@@ -129,12 +188,12 @@ describe('buildEnergyView', () => {
     expect(view.coverage.weightKg.measured).toBe(21);
   });
 
-  it('counts filled-in intakes inside the coverage window only', () => {
+  it('leaves missing intakes missing', () => {
     const gaps = new Set([5, 50, 51]);
     const withGaps = logs.map((l, i) => (gaps.has(i) ? { ...l, intakeKcal: MISSING } : l));
     const view = buildEnergyView(withGaps, DEFAULT_ENERGY_SETTINGS, [], lastDate, NO_FOOD, []);
-    expect(view.series.filter((p) => p.intakeImputed)).toHaveLength(3);
-    expect(view.imputedIntakeDaysInWindow).toBe(2);
+    expect(view.intakes).toHaveLength(53);
+    expect(view.series.at(-1)?.loggedIntakes).toBe(26);
     expect(view.coverage.intakeKcal.missing).toBe(2);
   });
 });
@@ -149,11 +208,11 @@ describe('buildEnergyView with the food log (food-intake-v1)', () => {
   const view = (food: FoodLog, days = logs, today = lastDate) => buildEnergyView(days, DEFAULT_ENERGY_SETTINGS, [], today, food, []);
   const withoutIntake = (date: string) => logs.map((l) => (l.date === date ? { ...l, intakeKcal: MISSING } : l));
   const pastDate = logs[50]?.date ?? '';
-  const point = (v: ReturnType<typeof view>, date: string) => v.series.find((p) => p.date === date);
+  const intakeOf = (v: ReturnType<typeof view>, date: string) => v.intakes.find((i) => i.date === date)?.kcal ?? null;
 
   it('feeds a past day’s food total to the engine instead of the manual value', () => {
     const v = view({ entries: [entry(pastDate, 1200), entry(pastDate, 900)], days: [] });
-    expect(point(v, pastDate)).toMatchObject({ effectiveIntakeKcal: 2100, intakeImputed: false });
+    expect(intakeOf(v, pastDate)).toBe(2100);
     // Same as typing 2100 kcal by hand: only the input changes.
     const typed = logs.map((l) =>
       l.date === pastDate ? { ...l, intakeKcal: { value: 2100, quality: 'estimated', source: 'manual' } as const } : l,
@@ -166,7 +225,7 @@ describe('buildEnergyView with the food log (food-intake-v1)', () => {
 
   it('treats a day marked incomplete as a missing intake, even with a manual value', () => {
     const v = view({ entries: [entry(pastDate, 300)], days: [{ date: pastDate, status: 'incomplete', schemaVersion: 1 }] });
-    expect(point(v, pastDate)?.intakeImputed).toBe(true);
+    expect(intakeOf(v, pastDate)).toBeNull();
     expect(v.series).toEqual(view(NO_FOOD, withoutIntake(pastDate)).series);
     expect(v.coverage.intakeKcal.missing).toBe(1);
   });
@@ -174,15 +233,15 @@ describe('buildEnergyView with the food log (food-intake-v1)', () => {
   it('leaves today’s food out until the day is over or marked complete, and keeps today’s weigh-in', () => {
     const entries = [entry(lastDate, 600)];
     const during = view({ entries, days: [] });
-    expect(point(during, lastDate)?.intakeImputed).toBe(true);
+    expect(intakeOf(during, lastDate)).toBeNull();
     expect(during.series).toEqual(view(NO_FOOD, withoutIntake(lastDate)).series);
     expect(during.weighIns.at(-1)?.date).toBe(lastDate);
 
     const marked = view({ entries, days: [{ date: lastDate, status: 'complete', schemaVersion: 1 }] });
-    expect(point(marked, lastDate)).toMatchObject({ effectiveIntakeKcal: 600, intakeImputed: false });
+    expect(intakeOf(marked, lastDate)).toBe(600);
 
     const nextDay = new Date(Date.parse(`${lastDate}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
-    expect(point(view({ entries, days: [] }, logs, nextDay), lastDate)?.effectiveIntakeKcal).toBe(600);
+    expect(intakeOf(view({ entries, days: [] }, logs, nextDay), lastDate)).toBe(600);
   });
 
   it('keeps the evidence and confidence of the TDEE', () => {
@@ -190,14 +249,18 @@ describe('buildEnergyView with the food log (food-intake-v1)', () => {
     const fed = view({ entries: logs.slice(0, -1).map((l) => entry(l.date, 2000)), days: [] }).current;
     expect(fed?.evidence).toBe(plain?.evidence);
     expect(fed?.confidence).toBe(plain?.confidence);
-    expect(fed?.algorithmVersion).toBe('legacy-ewma-v0');
+    expect(fed?.algorithmVersion).toBe('tdee-regression-v1');
   });
 
-  it('counts food on a day without a day log in coverage and weeks, but not in the energy engine', () => {
+  it('counts food on a day without a day log like that of any day without a weigh-in', () => {
     const days = logs.filter((l) => l.date !== pastDate);
-    const v = view({ entries: [entry(pastDate, 2000)], days: [] }, days);
-    expect(v.skippedNoWeight).toEqual([pastDate]);
-    expect(v.series).toEqual(view(NO_FOOD, days).series);
+    const v = view({ entries: [entry(pastDate, 2600)], days: [] }, days);
+    const without = view(NO_FOOD, days);
+    expect(intakeOf(v, pastDate)).toBe(2600);
+    expect(v.series.at(-1)).toMatchObject({ weighIns: 27, loggedIntakes: 28 });
+    expect(without.series.at(-1)).toMatchObject({ weighIns: 27, loggedIntakes: 27 });
+    expect(v.current?.value).not.toBe(without.current?.value);
+    expect(v.series.map((p) => p.trendWeightKg)).toEqual(without.series.map((p) => p.trendWeightKg));
     expect(v.coverage.intakeKcal.missing).toBe(0);
     expect(v.coverage.weightKg.missing).toBe(1);
   });

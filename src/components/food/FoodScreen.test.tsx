@@ -62,7 +62,7 @@ describe('FoodScreen', () => {
     expect(cells('Fat')).toEqual(['≥ 4 g', '–', 'Logged: not known for 1 of 2 entries']);
     expect(cells('Fibre')).toEqual(['not known', '–']);
     expect(screen.getByText(/Logged totals are assumed/)).toBeTruthy();
-    expect(screen.getByText(/Targets appear once there is a TDEE estimate/)).toBeTruthy();
+    expect(screen.getByText(/No targets without a TDEE\. The estimate looks at the last 28 days and needs 10 weigh-ins, you have 0; 10 days with food, you have 0;/)).toBeTruthy();
   });
 
   it('today counts from tomorrow until marked complete, and the mark can be removed', async () => {
@@ -80,7 +80,7 @@ describe('FoodScreen', () => {
     expect(screen.getByRole('status').textContent).toBe('No food logged yet');
     await pickDay(user, '2026-12-19');
     expect(screen.getByRole('status').textContent).toBe('Counts for TDEE');
-    expect(screen.getByText(/No weight logged on this day/)).toBeTruthy();
+    expect(screen.getByText(/the 28 days up to this day and needs .* 10 days with food, you had 0;/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Mark incomplete' }));
     await screen.findByText(/Incomplete day: its intake is left out/);
     expect(await db.foodDays.toArray()).toEqual([{ date: '2026-12-19', status: 'incomplete', schemaVersion: 1 }]);

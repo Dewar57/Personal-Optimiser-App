@@ -13,11 +13,9 @@ export interface WeightRow {
 
 export interface IntakeRow {
   date: string;
-  /** Logged intake (filled bar). */
+  /** Logged intake; null on a day without one, today included until it is over. */
   loggedKcal: number | null;
-  /** Value the engine filled in for a missing day (outlined bar). */
-  imputedKcal: number | null;
-  /** TDEE while confidence is low (dashed). Shares the boundary point with `tdeeModerate`. */
+  /** TDEE while confidence is low (dashed). At each switch it shares the moderate point with `tdeeModerate`. */
   tdeeLow: number | null;
   tdeeModerate: number | null;
   /** Evidence level of that day's TDEE estimate, for the table; null when there is no TDEE. */
@@ -42,31 +40,30 @@ export function rangeStart(today: string, days: number | 'all', firstDate: strin
 
 export function weightRows(view: EnergyView, from: string, to: string): WeightRow[] {
   const raw = new Map(view.weighIns.map((w) => [w.date, w.weightKg]));
-  const trend = new Map(view.series.map((p) => [p.date, p.trendWeightKg]));
+  const trend = new Map(view.weighIns.map((w) => [w.date, w.trendWeightKg]));
   return calendarDays(from, to).map((date) => ({ date, rawKg: raw.get(date) ?? null, trendKg: trend.get(date) ?? null }));
 }
 
 export function intakeRows(view: EnergyView, from: string, to: string): IntakeRow[] {
-  const byDate = new Map(view.series.map((p) => [p.date, p]));
-  const rows = calendarDays(from, to).map((date): IntakeRow => {
-    const p = byDate.get(date);
-    const tdee = p?.tdee ?? null;
+  const intake = new Map(view.intakes.map((i) => [i.date, i.kcal]));
+  const tdeeOn = new Map(view.series.map((p) => [p.date, p.tdee]));
+  const dates = calendarDays(from, to);
+  const isLow = (date: string | undefined) => {
+    const confidence = date === undefined ? undefined : tdeeOn.get(date)?.confidence;
+    return confidence === 'low' || confidence === 'unknown';
+  };
+  return dates.map((date, i): IntakeRow => {
+    const tdee = tdeeOn.get(date) ?? null;
+    // Joins the dashed and the solid line: a moderate point next to a low one stands on both.
+    const isOnLowLine = isLow(date) || isLow(dates[i - 1]) || isLow(dates[i + 1]);
     return {
       date,
-      loggedKcal: p && !p.intakeImputed ? p.effectiveIntakeKcal : null,
-      imputedKcal: p?.intakeImputed ? p.effectiveIntakeKcal : null,
-      tdeeLow: tdee && tdee.confidence !== 'moderate' && tdee.confidence !== 'high' ? tdee.value : null,
-      tdeeModerate: tdee && (tdee.confidence === 'moderate' || tdee.confidence === 'high') ? tdee.value : null,
+      loggedKcal: intake.get(date) ?? null,
+      tdeeLow: tdee && isOnLowLine ? tdee.value : null,
+      tdeeModerate: tdee && !isLow(date) ? tdee.value : null,
       tdeeEvidence: tdee?.evidence ?? null,
     };
   });
-  // Join the dashed and solid lines: the first moderate point also ends the low line.
-  const firstModerate = rows.findIndex((r) => r.tdeeModerate !== null);
-  const boundary = rows[firstModerate];
-  if (firstModerate > 0 && boundary && rows.slice(0, firstModerate).some((r) => r.tdeeLow !== null)) {
-    boundary.tdeeLow = boundary.tdeeModerate;
-  }
-  return rows;
 }
 
 /** One-sentence text alternative for the weight chart. */
@@ -88,8 +85,7 @@ export function weighedDays(rows: readonly WeightRow[]): string {
 /** One-sentence text alternative for the intake chart. */
 export function intakeSummary(rows: readonly IntakeRow[]): string {
   const logged = rows.filter((r) => r.loggedKcal !== null).length;
-  const imputed = rows.filter((r) => r.imputedKcal !== null).length;
-  return `${logged} of ${rows.length} days with logged intake; ${imputed} filled in by the engine.`;
+  return `${logged} of ${rows.length} days with logged intake.`;
 }
 
 function shift(date: string, days: number): string {
@@ -120,7 +116,7 @@ export function kgTicks(rows: readonly WeightRow[]): AxisTicks {
 /** Zero-based kcal ticks in 500 kcal steps (1000 above 4000 kcal). */
 export function kcalTicks(rows: readonly IntakeRow[]): AxisTicks {
   const values = rows
-    .flatMap((r) => [r.loggedKcal, r.imputedKcal, r.tdeeLow, r.tdeeModerate])
+    .flatMap((r) => [r.loggedKcal, r.tdeeLow, r.tdeeModerate])
     .filter((v): v is number => v !== null);
   const max = values.length === 0 ? 0 : Math.max(...values);
   const step = max > 4000 ? 1000 : 500;

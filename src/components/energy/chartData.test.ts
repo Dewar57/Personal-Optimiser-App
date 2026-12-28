@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildEnergyView } from '../../adapters/energy-view.ts';
+import { addDays } from '../../engines/calendar.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { DEFAULT_ENERGY_SETTINGS } from '../../storage/schema/settings.ts';
 import { NO_FOOD } from '../../test/foodFixtures.ts';
@@ -40,10 +41,20 @@ describe('chart data', () => {
     expect(rows[10]).toEqual({ date: input[10]?.date, rawKg: null, trendKg: null });
   });
 
-  it('separates logged and imputed intake', () => {
+  it('has logged intake only, and a TDEE on days without an entry too', () => {
     const rows = intakeRows(view, first, today);
-    expect(rows.filter((r) => r.imputedKcal !== null)).toHaveLength(6);
-    expect(rows.every((r) => r.loggedKcal === null || r.imputedKcal === null)).toBe(true);
+    expect(rows.filter((r) => r.loggedKcal === null)).toHaveLength(7);
+    const noEntry = rows[10];
+    expect(noEntry).toMatchObject({ date: input[10]?.date, loggedKcal: null });
+    const later = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, [], addDays(today, 2), NO_FOOD, []);
+    expect(intakeRows(later, first, addDays(today, 2)).at(-1)).toMatchObject({ loggedKcal: null, tdeeEvidence: 'low' });
+  });
+
+  it('draws the intake of a day without a weigh-in', () => {
+    const noWeight = logs.map((l) => (l.date === today ? { ...l, weightKg: MISSING } : l));
+    const v = buildEnergyView(noWeight, DEFAULT_ENERGY_SETTINGS, [], today, NO_FOOD, []);
+    expect(intakeRows(v, first, today).at(-1)?.loggedKcal).toBe(input.at(-1)?.cal);
+    expect(weightRows(v, first, today).at(-1)).toEqual({ date: today, rawKg: null, trendKg: null });
   });
 
   it('draws TDEE dashed while low and joins it to the solid line at the switch', () => {
@@ -55,6 +66,25 @@ describe('chart data', () => {
     expect(rows.filter((r) => r.tdeeLow !== null || r.tdeeModerate !== null).every((r) => r.tdeeEvidence !== null)).toBe(true);
   });
 
+  it('joins the lines at every switch, so that no moderate day between low ones is lost', () => {
+    const levels = ['low', 'moderate', 'low', 'moderate', 'moderate', 'moderate', 'low', null, 'moderate'] as const;
+    const series = levels.map((confidence, i) => ({
+      date: addDays('2026-12-01', i),
+      trendWeightKg: 80,
+      weighIns: 20,
+      loggedIntakes: 20,
+      missing: [],
+      tdee:
+        confidence === null
+          ? null
+          : { value: 2500 + i, quality: 'estimated' as const, evidence: 'low' as const, confidence, algorithmVersion: 'test', basis: 'test' },
+    }));
+    const rows = intakeRows({ ...view, series }, '2026-12-01', '2026-12-09');
+    const days = (key: 'tdeeLow' | 'tdeeModerate') => rows.flatMap((r, i) => (r[key] === null ? [] : [i]));
+    expect(days('tdeeLow')).toEqual([0, 1, 2, 3, 5, 6]);
+    expect(days('tdeeModerate')).toEqual([1, 3, 4, 5, 8]);
+  });
+
   it('clamps the range start to the first log', () => {
     expect(rangeStart('2026-02-15', 56, '2026-01-05')).toBe('2026-01-05');
     expect(rangeStart('2026-03-31', 7, '2026-01-05')).toBe('2026-03-25');
@@ -63,7 +93,7 @@ describe('chart data', () => {
 
   it('writes text summaries', () => {
     expect(weightSummary(weightRows(view, first, today))).toMatch(/^Trend \d+\.\d kg on .*kg vs\..* 41 of 42 days weighed\.$/);
-    expect(intakeSummary(intakeRows(view, first, today))).toBe('35 of 42 days with logged intake; 6 filled in by the engine.');
+    expect(intakeSummary(intakeRows(view, first, today))).toBe('35 of 42 days with logged intake.');
     expect(weightSummary([])).toBe('No weigh-ins in this range.');
   });
 });
@@ -73,7 +103,6 @@ describe('axis ticks', () => {
   const k = (loggedKcal: number | null, tdee: number | null): IntakeRow => ({
     date: '2026-12-01',
     loggedKcal,
-    imputedKcal: null,
     tdeeLow: null,
     tdeeModerate: tdee,
     tdeeEvidence: tdee === null ? null : 'low',

@@ -5,6 +5,7 @@ import { AreaIcon, Card } from '../Card.tsx';
 import { fmtInt, fmtTarget } from '../energy/format.ts';
 import { loggedText } from '../food/format.ts';
 import { Icon } from '../icons.tsx';
+import { missingTargetsText } from '../energy/missingTdee.ts';
 import { ratedTargets, toRated } from '../energy/ratedTargets.ts';
 import { targetNotes } from '../energy/targetNotes.ts';
 import { EvidenceText } from '../EvidenceMark.tsx';
@@ -22,7 +23,7 @@ function Macro({ name, total, target, entryCount }: { name: string; total: Nutri
 
 /** What was eaten on the day, against its targets when there are any. */
 export function FoodCard({ view }: { view: FoodDayView }) {
-  const { totals, targets, count, intakeKcal } = view;
+  const { totals, targets, missing, isToday, count, intakeKcal } = view;
   const { kcal, proteinG, carbsG, fatG } = totals.totals;
   const nutrition = targets?.nutrition ?? null;
   const rated = targets && ratedTargets(targets.kcal, nutrition);
@@ -57,7 +58,7 @@ export function FoodCard({ view }: { view: FoodDayView }) {
         ))}
       </ul>
       {shown === null ? (
-        <p className="detail">Targets appear once there is a TDEE estimate.</p>
+        <p className="detail">{missingTargetsText(missing, isToday)}</p>
       ) : (
         <p className="detail">
           {targetNotes(shown, 'drawn')} · <EvidenceText of={shown.map(toRated)} />

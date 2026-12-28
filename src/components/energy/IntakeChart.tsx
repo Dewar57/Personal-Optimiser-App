@@ -16,12 +16,6 @@ import { dayText } from '../dateText.ts';
 const fmtKcal = (v: unknown) => (typeof v === 'number' ? `${Math.round(v).toLocaleString('en')} kcal` : '–');
 const kcal = (v: number | null) => (v === null ? '–' : Math.round(v).toLocaleString('en'));
 
-function intakeCell(r: IntakeRow): string {
-  if (r.loggedKcal !== null) return kcal(r.loggedKcal);
-  if (r.imputedKcal !== null) return `${kcal(r.imputedKcal)} (filled in)`;
-  return '–';
-}
-
 function tdeeCell(r: IntakeRow): string {
   if (r.tdeeModerate !== null) return `${kcal(r.tdeeModerate)} (moderate)`;
   if (r.tdeeLow !== null) return `${kcal(r.tdeeLow)} (low)`;
@@ -35,7 +29,6 @@ export function IntakeChart({ rows }: { rows: IntakeRow[] }) {
       <ChartLegend
         items={[
           { label: 'Logged intake', key: { kind: 'bar', fill: 'var(--food)' } },
-          { label: 'Filled in by the engine', key: { kind: 'hollow-bar', stroke: 'var(--food)' } },
           { label: 'TDEE, low confidence', key: { kind: 'line', stroke: 'var(--ink)', dashed: true } },
           { label: 'TDEE, moderate confidence', key: { kind: 'line', stroke: 'var(--ink)' } },
         ]}
@@ -55,24 +48,10 @@ export function IntakeChart({ rows }: { rows: IntakeRow[] }) {
               tickLine={false}
             />
             <Tooltip formatter={fmtKcal} {...TOOLTIP_PROPS} />
-            {/* A day is either logged or filled in, never both, so each bar keeps its own rounded end.
-                Filled-in days are hollow: the state is not carried by colour alone. */}
             <Bar
               name="Logged intake"
               dataKey="loggedKcal"
-              stackId="intake"
               fill="var(--food)"
-              maxBarSize={BAR_MAX_PX}
-              radius={BAR_RADIUS}
-              isAnimationActive={false}
-            />
-            <Bar
-              name="Filled in by the engine"
-              dataKey="imputedKcal"
-              stackId="intake"
-              fill="var(--surface)"
-              stroke="var(--food)"
-              strokeWidth={1.5}
               maxBarSize={BAR_MAX_PX}
               radius={BAR_RADIUS}
               isAnimationActive={false}
@@ -116,7 +95,7 @@ export function IntakeChart({ rows }: { rows: IntakeRow[] }) {
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <p className="detail">{intakeSummary(rows)} Empty days were not logged and could not be filled in.</p>
+      <p className="detail">{intakeSummary(rows)} Days without a bar are left out of the TDEE.</p>
       <details>
         <summary>Show as table</summary>
         <div className="wide-table">
@@ -133,7 +112,7 @@ export function IntakeChart({ rows }: { rows: IntakeRow[] }) {
               {rows.map((r) => (
                 <tr key={r.date}>
                   <td>{dayText(r.date)}</td>
-                  <td>{intakeCell(r)}</td>
+                  <td>{kcal(r.loggedKcal)}</td>
                   <td>{tdeeCell(r)}</td>
                   <td>{r.tdeeEvidence ?? '–'}</td>
                 </tr>
