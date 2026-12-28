@@ -11,7 +11,6 @@ import { useSaveDayValues, writeDayValues } from './useSaveDayValues.ts';
 
 const FIELDS: Record<FieldName, { label: string; unit: string }> = {
   weightKg: { label: 'Weight', unit: 'kg' },
-  waistCm: { label: 'Waist', unit: 'cm' },
   alcoholUnits: { label: 'Alcohol', unit: 'units' },
 };
 
@@ -20,18 +19,18 @@ interface Props {
   date: string;
   timeZone: string;
   log: DayLog | null;
-  /** `weight`: to correct or delete it. `more`: the waist and the alcohol units. */
-  sheet: 'weight' | 'more';
+  /** `weight`: to correct or delete it. `units`: the alcohol units. */
+  sheet: 'weight' | 'units';
   onClose: () => void;
   onMessage: (message: string | null) => void;
 }
 
-/** The sheet with one or two values of a day. Untouched fields follow the stored day; typed text stays (`y-1`). */
+/** The sheet with one value of a day. An untouched field follows the stored day; typed text stays (`y-1`). */
 export function DaySheet({ db, date, timeZone, log, sheet, onClose, onMessage }: Props) {
   const { form, clean, opened, change } = useLiveForm(log, formFromLog);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [failure, setFailure] = useState<string | null>(null);
-  const names: FieldName[] = sheet === 'weight' ? ['weightKg'] : ['waistCm', 'alcoholUnits'];
+  const name: FieldName = sheet === 'weight' ? 'weightKg' : 'alcoholUnits';
 
   const day = { db, date, timeZone };
   const { save, question } = useSaveDayValues({
@@ -51,9 +50,8 @@ export function DaySheet({ db, date, timeZone, log, sheet, onClose, onMessage }:
 
   async function submit(event: SyntheticEvent) {
     event.preventDefault();
-    const typed = names.filter((name) => form[name] !== clean[name]);
-    const fields: Partial<DayForm> = Object.fromEntries(typed.map((name) => [name, form[name]]));
-    const result = sheet === 'weight' ? buildWeightPatch(form.weightKg, opened) : buildPatch(fields, opened);
+    const typed: Partial<DayForm> = form[name] === clean[name] ? {} : { [name]: form[name] };
+    const result = sheet === 'weight' ? buildWeightPatch(form.weightKg, opened) : buildPatch(typed, opened);
     setErrors(result.ok ? {} : result.errors);
     if (result.ok) await save(result.patch, opened);
   }
@@ -70,37 +68,33 @@ export function DaySheet({ db, date, timeZone, log, sheet, onClose, onMessage }:
 
   return (
     <>
-      <Sheet title={`${sheet === 'weight' ? 'Weight' : 'Waist, alcohol units'}, ${dayText(date)}`} onClose={onClose}>
+      <Sheet title={`${sheet === 'weight' ? 'Weight' : 'Alcohol units'}, ${dayText(date)}`} onClose={onClose}>
         <form onSubmit={(e) => void submit(e)} noValidate>
-          {names.map((name) => (
-            <div key={name}>
-              <div className="value-row">
-                <label htmlFor={`sheet-${name}`}>{FIELDS[name].label}</label>
-                <input
-                  id={`sheet-${name}`}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  value={form[name]}
-                  onChange={(e) => {
-                    const text = e.target.value;
-                    change((f) => ({ ...f, [name]: text }));
-                  }}
-                />
-                <span className="unit">{FIELDS[name].unit}</span>
-              </div>
-              {errors[name] !== undefined && (
-                <p role="alert" className="error">
-                  {errors[name]}
-                </p>
-              )}
-            </div>
-          ))}
+          <div className="value-row">
+            <label htmlFor={`sheet-${name}`}>{FIELDS[name].label}</label>
+            <input
+              id={`sheet-${name}`}
+              inputMode="decimal"
+              autoComplete="off"
+              value={form[name]}
+              onChange={(e) => {
+                const text = e.target.value;
+                change((f) => ({ ...f, [name]: text }));
+              }}
+            />
+            <span className="unit">{FIELDS[name].unit}</span>
+          </div>
+          {errors[name] !== undefined && (
+            <p role="alert" className="error">
+              {errors[name]}
+            </p>
+          )}
           {failure !== null && (
             <p role="alert" className="error">
               {failure}
             </p>
           )}
-          {sheet === 'more' && <p className="detail">An empty field takes the value away.</p>}
+          {sheet === 'units' && <p className="detail">An empty field takes the value away.</p>}
           <p className="sheet-buttons">
             <button type="submit" className="primary">
               Save

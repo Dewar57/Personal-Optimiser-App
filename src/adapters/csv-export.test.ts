@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import type { BodyMeasurement } from '../storage/schema/body.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
 import type { FoodEntry } from '../storage/schema/food.ts';
 import { NO_FOOD, quickAdd } from '../test/foodFixtures.ts';
 import { MISSING } from '../types/quality.ts';
+import { tapeDay } from '../test/logRefitFixtures.ts';
 import { csvFileName, exportCsv } from './csv-export.ts';
 
 const TODAY = '2026-01-08';
@@ -41,7 +43,7 @@ describe('exportCsv', () => {
       }),
       day('2026-01-06', { isTrainingDay: false }),
     ];
-    expect(exportCsv(logs, NO_FOOD, [], TODAY)).toBe(
+    expect(exportCsv(logs, NO_FOOD, [], [], TODAY)).toBe(
       'Date,Weight,Calories,Waist,Training\n' +
         '2026-01-05,80.4,2100,85.5,Yes\n' +
         '2026-01-06,80.4,,,No\n' +
@@ -56,22 +58,22 @@ describe('exportCsv', () => {
       entry('c', '2026-01-06', 1900),
     ];
     const logs = [day('2026-01-05'), day('2026-01-06', { intakeKcal: typed(2500) }), day('2026-01-07', { intakeKcal: typed(2200) })];
-    expect(calories(exportCsv(logs, { entries, days: [] }, [], TODAY))).toEqual(['2000', '1900', '2200']);
+    expect(calories(exportCsv(logs, { entries, days: [] }, [], [], TODAY))).toEqual(['2000', '1900', '2200']);
   });
 
   it('writes no partial total: incomplete days and an unfinished today stay empty', () => {
     const entries = [entry('a', '2026-01-07', 900), entry('b', TODAY, 700)];
     const logs = [day('2026-01-07'), day(TODAY)];
     const incomplete = { date: '2026-01-07', status: 'incomplete', schemaVersion: 1 } as const;
-    expect(calories(exportCsv(logs, { entries, days: [incomplete] }, [], TODAY))).toEqual(['', '']);
+    expect(calories(exportCsv(logs, { entries, days: [incomplete] }, [], [], TODAY))).toEqual(['', '']);
     const done = { date: TODAY, status: 'complete', schemaVersion: 1 } as const;
-    expect(calories(exportCsv(logs, { entries, days: [incomplete, done] }, [], TODAY))).toEqual(['', '700']);
+    expect(calories(exportCsv(logs, { entries, days: [incomplete, done] }, [], [], TODAY))).toEqual(['', '700']);
   });
 
   it('gives days without a weight a row with an empty cell, food-only days included', () => {
     const logs = [day('2026-01-05', { weightKg: MISSING }), day('2026-01-06')];
     const food = { entries: [entry('a', '2026-01-04', 2000)], days: [] };
-    expect(exportCsv(logs, food, [], TODAY)).toBe(
+    expect(exportCsv(logs, food, [], [], TODAY)).toBe(
       'Date,Weight,Calories,Waist,Training\n2026-01-04,,2000,,\n2026-01-05,,,,\n2026-01-06,80.4,,,\n',
     );
   });
@@ -85,7 +87,7 @@ describe('exportCsv', () => {
       day(TODAY),
     ];
     const training = (workoutDates: string[]) =>
-      exportCsv(logs, NO_FOOD, workoutDates, TODAY)
+      exportCsv(logs, NO_FOOD, workoutDates, [], TODAY)
         .trim()
         .split('\n')
         .slice(1)
@@ -96,8 +98,24 @@ describe('exportCsv', () => {
   });
 
   it('adds no row for a day with only a workout', () => {
-    expect(exportCsv([day('2026-01-06')], NO_FOOD, ['2026-01-05'], TODAY)).toBe(
+    expect(exportCsv([day('2026-01-06')], NO_FOOD, ['2026-01-05'], [], TODAY)).toBe(
       'Date,Weight,Calories,Waist,Training\n2026-01-06,80.4,,,No\n',
+    );
+  });
+
+  it('writes the mean waist of the measurements, and the old value on a day that has only that', () => {
+    const old = { waistCm: { value: 86, quality: 'measured', source: 'manual' } } as const;
+    const logs = [day('2026-01-04', old), day('2026-01-05', old), day('2026-01-06')];
+    const limbOnly: BodyMeasurement['sites'] = { upperArmLeft: { readingsCm: [36.2], quality: 'measured', source: 'manual' } };
+    const measured: BodyMeasurement[] = [
+      { ...tapeDay, date: '2026-01-05' },
+      { ...tapeDay, date: '2026-01-06', sites: limbOnly },
+      // Nothing else is logged on these two; only a waist gives a row.
+      { ...tapeDay, date: '2026-01-02', sites: limbOnly },
+      { ...tapeDay, date: '2026-01-03', sites: { waist: { readingsCm: [85.1], quality: 'measured', source: 'manual' } } },
+    ];
+    expect(exportCsv(logs, NO_FOOD, [], measured, TODAY)).toBe(
+      'Date,Weight,Calories,Waist,Training\n2026-01-03,,,85.1,\n2026-01-04,80.4,,86,\n2026-01-05,80.4,,84.7,\n2026-01-06,80.4,,,\n',
     );
   });
 

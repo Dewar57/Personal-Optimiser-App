@@ -43,6 +43,28 @@ describe('goals and measurements', () => {
     expect(await tape.all()).toEqual([]);
   });
 
+  it('lists the measuring days of a range', async () => {
+    const { db } = setup();
+    const tape = createBodyMeasurementRepo(db);
+    for (const date of ['2026-12-20', '2026-12-27', '2026-12-14', '2026-12-28']) await tape.put({ ...tapeDay, date });
+    expect(await tape.dates('2026-12-20', '2026-12-27')).toEqual(['2026-12-20', '2026-12-27']);
+  });
+
+  it('asks before an emptied form deletes a day that changed meanwhile, and keeps that version on request', async () => {
+    const { db } = setup();
+    const tape = createBodyMeasurementRepo(db);
+    const other = { ...tapeDay, note: 'jinak' };
+    await tape.put(other);
+    await expect(tape.delete(tapeDay.date, { basedOn: tapeDay })).rejects.toBeInstanceOf(ChangedMeanwhileError);
+    expect(await tape.get(tapeDay.date)).toEqual(other);
+    const deleted = await tape.delete(tapeDay.date, { basedOn: other, keepOther: true });
+    expect(await tape.get(tapeDay.date)).toBeUndefined();
+    expect(await db.syncConflicts.toArray()).toMatchObject([{ table: 'bodyMeasurements', key: tapeDay.date, local: null, remote: other }]);
+    expect(await deleted?.undo()).toBe('restored');
+    expect(await tape.get(tapeDay.date)).toEqual(other);
+    expect(await tape.delete('2026-01-01', { basedOn: null })).toBeNull();
+  });
+
   it('refuse an invalid record, writing nothing', async () => {
     const { db } = setup();
     await expect(createEnergyGoalRepo(db).put({ ...maintain, goalOffsetKcal: 9000 })).rejects.toBeInstanceOf(ValidationError);

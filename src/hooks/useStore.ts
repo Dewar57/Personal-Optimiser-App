@@ -1,6 +1,7 @@
 import { dayMarks, type DayMarks } from '../adapters/day-marks.ts';
 import { addDays } from '../engines/calendar.ts';
 import { getDb, type PoeDb } from '../storage/db.ts';
+import { createBodyMeasurementRepo } from '../storage/repos/bodyMeasurementRepo.ts';
 import { createDayLogRepo } from '../storage/repos/dayLogRepo.ts';
 import { createDraftRepo } from '../storage/repos/draftRepo.ts';
 import { createEnergyGoalRepo } from '../storage/repos/energyGoalRepo.ts';
@@ -11,6 +12,7 @@ import { createFoodRepo } from '../storage/repos/foodRepo.ts';
 import { createRoutineRepo } from '../storage/repos/routineRepo.ts';
 import { createSettingsRepo } from '../storage/repos/settingsRepo.ts';
 import { createWorkoutRepo } from '../storage/repos/workoutRepo.ts';
+import type { BodyMeasurement } from '../storage/schema/body.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
 import type { EnergyGoal } from '../storage/schema/energyGoal.ts';
 import type { Food, FoodDay, FoodEntry, FoodSettings } from '../storage/schema/food.ts';
@@ -21,6 +23,19 @@ import { useLiveQuery, type LiveResult } from './useLiveQuery.ts';
 /** All day logs, ascending by date, kept live. */
 export function useDayLogs(db: PoeDb = getDb()): LiveResult<DayLog[]> {
   return useLiveQuery(() => createDayLogRepo(db).all(), `dayLogs:${db.name}`);
+}
+
+/** All measuring days, ascending by date, kept live. */
+export function useBodyMeasurements(db: PoeDb = getDb()): LiveResult<BodyMeasurement[]> {
+  return useLiveQuery(() => createBodyMeasurementRepo(db).all(), `bodyMeasurements:${db.name}`);
+}
+
+/** The measurements of one day, and its day log, which can hold an old waist; kept live. */
+export function useMeasuringDay(date: string, db: PoeDb = getDb()): LiveResult<{ measurement: BodyMeasurement | null; log: DayLog | null }> {
+  return useLiveQuery(async () => {
+    const [measurement, log] = await Promise.all([createBodyMeasurementRepo(db).get(date), createDayLogRepo(db).get(date)]);
+    return { measurement: measurement ?? null, log: log ?? null };
+  }, `measuringDay:${db.name}:${date}`);
 }
 
 /** All food entries and marked days, kept live. */
@@ -91,12 +106,13 @@ export function useWeekMarks(week: string, db: PoeDb = getDb()): LiveResult<Read
   return useLiveQuery(async () => {
     const dates = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(week, i));
     const range = [week, addDays(week, 6)] as const;
-    const [logs, foodDates, workoutDates] = await Promise.all([
+    const [logs, foodDates, workoutDates, measuredDates] = await Promise.all([
       createDayLogRepo(db).range(...range),
       createFoodEntryRepo(db).dates(...range),
       createWorkoutRepo(db).dates(...range),
+      createBodyMeasurementRepo(db).dates(...range),
     ]);
-    return dayMarks({ dates, logs, foodDates, workoutDates });
+    return dayMarks({ dates, logs, foodDates, workoutDates, measuredDates });
   }, `weekMarks:${db.name}:${week}`);
 }
 

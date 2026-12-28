@@ -20,7 +20,7 @@ import { deviceTimeZone } from '../download.ts';
 import { Icon } from '../icons.tsx';
 import { localDate } from '../parseNumber.ts';
 import { BodyCard } from './BodyCard.tsx';
-import { waistAndUnits } from './dayForm.ts';
+import { alcoholText } from './dayForm.ts';
 import { DaySheet } from './DaySheet.tsx';
 import { FoodCard } from './FoodCard.tsx';
 import { ToLog } from './ToLog.tsx';
@@ -89,7 +89,7 @@ interface DayProps extends FoodDayInput {
 
 /** One day. Every button and field saves its own value and leaves the rest of the day as it is. */
 function Day({ db, timeZone, draft, date, today, logs, food, workoutDates, foodSettings, energySettings, goals }: DayProps) {
-  const [sheet, setSheet] = useState<'weight' | 'more' | null>(null);
+  const [sheet, setSheet] = useState<'weight' | 'units' | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const view = useMemo(
@@ -160,10 +160,10 @@ function Day({ db, timeZone, draft, date, today, logs, food, workoutDates, foodS
           type="button"
           className="line-button"
           onClick={() => {
-            setSheet('more');
+            setSheet('units');
           }}
         >
-          <span>Waist, alcohol units</span> <span className="line-value">{waistAndUnits(log).join(' · ')}</span>
+          <span>Alcohol units</span> <span className="line-value">{alcoholText(log)}</span>
           <Icon name="chevron" size={20} />
         </button>
       </>

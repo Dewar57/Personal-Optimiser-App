@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { useDayInAddress } from './app/day.ts';
-import { EditCards, EnergyScreen, FoodScreen, GoalPage, SettingsScreen, TrainScreen } from './app/screens.ts';
+import { EditCards, EnergyScreen, FoodScreen, GoalPage, MeasurePage, SettingsScreen, TrainScreen } from './app/screens.ts';
 import { isSubPage } from './app/subPages.ts';
 import { TabBar } from './app/TabBar.tsx';
 import { TabHeader } from './app/TabHeader.tsx';
@@ -30,7 +30,7 @@ export function App() {
           {route === 'today' && (subPath === 'cards' ? <EditCards page="today" /> : <TodayScreen />)}
           {route === 'food' && <FoodScreen />}
           {route === 'train' && <TrainScreen />}
-          {route === 'body' && (subPath === 'goal' ? <GoalPage /> : subPath === 'cards' ? <EditCards page="body" /> : <EnergyScreen />)}
+          {route === 'body' && (subPath === 'goal' ? <GoalPage /> : subPath === 'measure' ? <MeasurePage /> : subPath === 'cards' ? <EditCards page="body" /> : <EnergyScreen />)}
           {route === 'settings' && <SettingsScreen path={subPath} />}
         </Suspense>
       </main>

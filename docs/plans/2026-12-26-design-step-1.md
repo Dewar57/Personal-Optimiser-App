@@ -84,7 +84,7 @@ The list is in `docs/roadmap/design.md`.
 | Weight | Row in *To log*; once logged, it is on the Body card, and a tap opens it in a sheet to correct or delete it | – |
 | Training, Rest | Two chips on the Train card; a tap saves. A second tap takes the mark away, as now | M3g 5 added the reason and *Automatic* (27.12.2026) |
 | Sick, Travel | Two buttons near the end of Today; a tap saves | – |
-| Waist, alcohol units | One quiet line *Waist, alcohol units* below them opens a sheet with the two fields and Save. The line shows the values of the day | Waist goes with M3g 7, units with M3g 10; then the line is gone |
+| Waist, alcohol units | One quiet line *Waist, alcohol units* below them opens a sheet with the two fields and Save. The line shows the values of the day | Waist goes with M3g 7 (gone since 28.12.2026, the line is now *Alcohol units*), units with M3g 10; then the line is gone |
 | Save, *Delete day* | Gone. Each value is saved and deleted by itself, with Undo | – |
 
 ### The screens of M3g that come next

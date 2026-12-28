@@ -24,11 +24,12 @@ export const CARDS = {
     { id: 'food', title: 'Food', icon: { area: 'food' } },
     { id: 'train', title: 'Train', icon: { area: 'train' } },
     { id: 'body', title: 'Body', icon: { area: 'body' } },
-    { id: 'flags', title: 'Sick and travel', icon: { name: 'flag' }, detail: 'with waist and alcohol' },
+    { id: 'flags', title: 'Sick and travel', icon: { name: 'flag' }, detail: 'with alcohol units' },
   ],
   body: [
     { id: 'weight', title: 'Weight', icon: { area: 'body' } },
     { id: 'goal', title: 'Goal', icon: { name: 'flag' } },
+    { id: 'tape', title: 'Tape', icon: { name: 'tape' } },
     { id: 'tdee', title: 'Estimated TDEE', icon: { name: 'flame' } },
     { id: 'targets', title: "Today's targets", icon: { name: 'target' } },
     { id: 'intake', title: 'Intake and TDEE', icon: { name: 'chart' } },

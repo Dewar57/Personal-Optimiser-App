@@ -12,10 +12,11 @@ import { DEFAULT_ENERGY_SETTINGS, DEFAULT_STRENGTH_SETTINGS } from '../storage/s
 import type { Exercise, Routine, Workout } from '../storage/schema/strength.ts';
 import { freshDb } from '../test/db.ts';
 import { fdcOats, labelMilk, milkEntry, noSeed, porridge, quickAdd } from '../test/foodFixtures.ts';
-import { maintain } from '../test/logRefitFixtures.ts';
+import { maintain, tapeDay } from '../test/logRefitFixtures.ts';
 import { FoodScreen } from './food/FoodScreen.tsx';
 import { GoalPage } from './settings/GoalPage.tsx';
 import { SettingsScreen } from './settings/SettingsScreen.tsx';
+import { MeasurePage } from './body/MeasurePage.tsx';
 import { TodayScreen } from './today/TodayScreen.tsx';
 import { TrainScreen } from './train/TrainScreen.tsx';
 
@@ -97,15 +98,26 @@ const forms: Form[] = [
     mine: { weightKg: { value: 81 } },
   },
   {
-    name: 'the waist of a day',
+    name: 'the alcohol units of a day',
     table: 'dayLogs',
-    opened: { ...day, waistCm: { value: 84, quality: 'measured', source: 'manual' } },
-    other: { ...day, waistCm: { value: 86, quality: 'measured', source: 'manual' } },
+    opened: { ...day, flags: { alcoholUnits: 1 } },
+    other: { ...day, flags: { alcoholUnits: 3 } },
     screen: today,
-    open: async (user) => user.click(await screen.findByRole('button', { name: /^Waist, alcohol units/ })),
-    edit: (user) => retype(user, 'Waist', '85'),
+    open: async (user) => user.click(await screen.findByRole('button', { name: /^Alcohol units/ })),
+    edit: (user) => retype(user, 'Alcohol', '2'),
     save: 'Save',
-    mine: { waistCm: { value: 85 } },
+    mine: { flags: { alcoholUnits: 2 } },
+  },
+  {
+    name: 'the measurements of a day',
+    table: 'bodyMeasurements',
+    opened: tapeDay,
+    other: { ...tapeDay, sites: { waist: { readingsCm: [86], quality: 'measured', source: 'manual' } } },
+    screen: (db) => <MeasurePage db={db} now={NOW} timeZone={TZ} />,
+    open: () => field('Waist, first reading, cm'),
+    edit: (user) => retype(user, 'Waist, first reading, cm', '85'),
+    save: 'Save',
+    mine: { sites: { ...tapeDay.sites, waist: { readingsCm: [85, 84.9], quality: 'measured', source: 'manual' } } },
   },
   {
     name: 'the energy settings',

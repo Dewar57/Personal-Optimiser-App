@@ -11,6 +11,8 @@ import {
 } from '../engines/strength/e1rm.ts';
 import { NUTRITION_TARGETS_DEFAULT_CONFIG } from '../engines/nutrition/targets-v7.ts';
 import type { EvidenceLevel } from '../types/quality.ts';
+import { MEASURE_AGAIN_ABOVE_CM } from '../engines/body/measurements.ts';
+import { TAPE_PLACES } from './tapePlaces.ts';
 import { EVIDENCE, sourcesText, type EvidenceEntry, type EvidenceRule } from './rules.ts';
 
 type Register = 'nutrition' | 'strength';
@@ -69,6 +71,28 @@ const PLACES: Readonly<Record<EvidenceRule, Place>> = {
     summary: ['Water', 'reference'],
     area: ['nutrition', 'Hydration copy', 'EFSA reference'],
     leftOut: { 'kraft-2010': 'water', 'judelson-2007': 'water' },
+  },
+  tapePlace: {
+    summary: ['Body measurements: how to (M3g)', 'convention'],
+    area: ['nutrition', 'Body measurements: how to measure (M3g)', 'measuring protocol, convention'],
+    leftOut: { 'agarwal-2009': 'tapeTiming', 'freitas-2017': 'tapeTiming', 'marchetti-2020': 'tapeTiming' },
+  },
+  tapeTiming: {
+    summary: ['Body measurements: how to (M3g)', 'effect of eating and training'],
+    area: ['nutrition', 'Body measurements: how to measure (M3g)', 'eating and training change the reading'],
+    leftOut: { 'who-2011-waist': 'tapePlace', 'nhanes-anthropometry': 'tapePlace' },
+  },
+  tapeError: {
+    summary: ['Body measurements: tape error (M3g)'],
+    area: ['nutrition', 'Body measurements: tape error (M3g)', 'size of the error when a healthy adult self-measures'],
+  },
+  tapeFrequency: {
+    summary: ['Body measurements: how often (M3g)', 'convention'],
+    area: ['nutrition', 'Body measurements: how often (M3g)', 'convention'],
+  },
+  tapeMeasureAgain: {
+    summary: ['Body measurements: "measure again?" (M3g)', 'convention'],
+    area: ['nutrition', 'Body measurements: "measure again?" (M3g)', 'convention'],
   },
   volumeCounting: { summary: ['Weekly volume', 'counting, shape'], area: ['strength', 'Weekly volume per muscle'] },
   volumeReference: {
@@ -179,7 +203,8 @@ describe('evidence entries against the registers', () => {
   it.each(RULES)('%s names the sources of the register, or says why not', (rule) => {
     const { area, leftOut = {} } = PLACES[rule];
     const cell = area ? (line(REGISTERS[area[0]], area[1])[3] ?? '') : 'none';
-    const inRegister = cell === 'none' ? [] : cell.split(', ');
+    // "none for the frequency; … for the reasoning" names no source of the rule; "(waist only)" is a remark.
+    const inRegister = /^none\b/.test(cell) ? [] : cell.replace(/ \([^()]*\)/g, '').split(', ');
     expect([...entry(rule).sources, ...Object.keys(leftOut)].sort()).toEqual([...inRegister].sort());
   });
 
@@ -219,6 +244,24 @@ describe('evidence entries', () => {
     expect(EVIDENCE.e1rmLegPressManyReps.sentence).toContain(`Above ${String(E1RM_LEG_PRESS_MODERATE_MAX_RTF)} reps`);
     expect(EVIDENCE.protein.sentence).toContain(`${String(NUTRITION_TARGETS_DEFAULT_CONFIG.proteinGPerKgRange[0])} g/kg`);
     expect(EVIDENCE.fatMinimum.sentence).toContain(`${String(NUTRITION_TARGETS_DEFAULT_CONFIG.macros.minFatPerKg)} g/kg`);
+  });
+
+  it('keep the tape limits and frequencies of the register', () => {
+    const { torso, limb } = MEASURE_AGAIN_ABOVE_CM;
+    expect(EVIDENCE.tapeMeasureAgain.sentence).toContain(`more than ${torso.toFixed(1)} cm apart, or two of a limb more than ${limb.toFixed(1)} cm`);
+    expect(line(REGISTERS.nutrition, '"Measure again?", waist, chest, shoulders')[1]).toBe(`difference above ${torso.toFixed(1)} cm`);
+    expect(line(REGISTERS.nutrition, '"Measure again?", limbs')[1]).toBe(`difference above ${limb.toFixed(1)} cm`);
+    expect(line(REGISTERS.nutrition, 'Frequency')[1]).toBe('waist 7 days; limbs, chest and shoulders 14 to 28 days');
+    for (const [name, { often }] of Object.entries(TAPE_PLACES)) expect(often, name).toBe(name === 'waist' ? 'Once a week' : 'Every 2 to 4 weeks');
+  });
+
+  it('name a protocol for a place only where the register does', () => {
+    const places = { waist: 'Waist', chest: 'Chest', shoulders: 'Shoulders', upperArm: 'Upper arm', upperArmFlexed: 'Upper arm, flexed', forearm: 'Forearm', thigh: 'Thigh', calf: 'Calf' };
+    for (const [name, { source }] of Object.entries(TAPE_PLACES)) {
+      const status = line(REGISTERS.nutrition, places[name as keyof typeof places])[2] ?? '';
+      const protocol = /^App convention: no protocol was read/.test(status) ? null : /^WHO/.test(status) ? 'who-2011-waist' : 'nhanes-anthropometry';
+      expect(source, name).toBe(protocol);
+    }
   });
 
   it('give the 1RM estimate its levels by exercise and reps', () => {

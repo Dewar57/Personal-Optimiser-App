@@ -322,6 +322,30 @@ h4.detail { margin: 0.75rem 0 0; font-weight: 400; }
 .line-value { flex: 1; text-align: right; font-variant-numeric: tabular-nums; }
 .line-button .icon { color: var(--ink-2); }
 
+/* The measuring form: a place with its ⓘ, and one line per side with two fields. */
+.tape-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.tape-head h4 { margin: 0; }
+.tape-head .icon-button { margin-right: -0.625rem; }
+.tape-site + .tape-site { margin-top: 0.75rem; }
+.tape-place + .tape-place { margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
+.tape-row { display: flex; align-items: center; gap: 0.5rem; }
+.tape-side { width: 3rem; }
+.tape-row input { box-sizing: border-box; width: 5.5rem; padding: 0 0.75rem; text-align: right; font-variant-numeric: tabular-nums; }
+.card [aria-invalid='true'] { border-color: var(--danger); }
+.tape-again { display: flex; align-items: center; gap: 0.75rem; }
+.tape-again p { flex: 1; }
+.tape-again button { flex: none; }
+.old-waist { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.old-waist > div { flex: 1; min-width: 0; }
+.old-waist .detail { display: block; }
+/* The whole head of a folded group is the button. */
+.card > h3.fold:first-child:not(.rows) { margin: -0.5rem 0; }
+.card > h3.fold:first-child:not(:last-child, .rows) { margin-bottom: 0.25rem; }
+.card .fold button { display: flex; align-items: center; gap: 0.5rem; width: 100%; min-height: 48px; padding: 0; background: none; border: none; font-size: 1.17rem; font-weight: 700; text-align: left; }
+.fold .detail { font-weight: 400; }
+.fold .icon { color: var(--ink-2); }
+.body .card textarea { display: block; box-sizing: border-box; width: 100%; min-height: 44px; margin-top: 0.5rem; padding: 0.5rem 0.75rem; font-size: 1rem; }
+
 /* The last line of Today and Body, and the page it opens (design step 1, §8). */
 .edit-cards { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 48px; color: var(--ink-2); text-decoration: none; }
 .wide-button { width: 100%; min-height: 48px; font-size: 1rem; border-radius: 14px; }
