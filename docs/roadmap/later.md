@@ -25,11 +25,13 @@ the number of days, and never a proof. Most of them share two storage parts, *Se
 - `x-5` **Sickness:** an episode with start, end, symptoms and how bad, instead of only the mark *Sick*. "Prevention" as far as it is honest: a note when two or
   more own values leave their usual range (`a-1`), and what is known about sleep and colds. Never a forecast. Goes with the easier session of `b-65`
 - `x-6` **Supplements and their influence:** what is known per supplement, with level and source, and Kuba's own weeks with and without as an experiment
-  (1.1 item 3). Builds on the log of M3g (11, 11a). Still no advice to take anything; changes D16 a little, so **[decision 61]**
+  (1.1 item 3). Builds on the log of M3g (11, 11a). Still no advice to take anything; changes D16 a little, so **[decision 61]**.
+  What to measure is chosen before the start, and what else changed is written down (spec §5.4)
 - `x-7` **Swimming logger:** pool length, laps, stroke, sets, pace per 100 m, effort; from the watch where possible. Extends the activity sessions of M3f (item 5b, `f-9`) and
   the workout import of M3h
 - `x-8` **Body check through mobility:** a few fixed tests with a retest date (knee to wall `b-34`, overhead reach, sit and reach, hip rotation), left and right.
-  Shows change and difference between sides. **Not a diagnosis** and no injury forecast; pain or loss of movement goes to a physiotherapist
+  Shows change and difference between sides. **Not a diagnosis** and no injury forecast; pain or loss of movement goes to a physiotherapist.
+  Each test keeps every attempt, and whether it was before or after training
 - `x-9` **Grip strength test:** best of three, both sides, same position. Needs a dynamometer **[decision 63]**. Says whether a change is larger than the error of
   the test. Useful next to climbing
 - `x-10` **Flexibility drills:** own list with seconds and sides, ticked off, on training or rest days. One list format with the warm-up list (`e-7`, `e-33`)
@@ -40,7 +42,7 @@ the number of days, and never a proof. Most of them share two storage parts, *Se
   output of the model is known, and then marked `assumed`, because it is the maker's figure **[decision 63]**. Eye protection as in the manual
 - `x-14` **Lab reports and blood tests:** one report with date, time, fasted or not, lab, and many values with unit and the lab's own range. History per value, and
   whether a change is larger than normal variation. No interpretation; own notes "to ask the doctor". Import from a PDF later, on Kuba's own devices only. Extends
-  *Occasional measurements* above (`b-38`). **No real report goes into this public repo, also not as test data**
+  *Occasional measurements* above (`b-38`). Also kept: results that are not a plain number ("negative", "<0.5"), the unit as printed, and the lab's own flag. **No real report goes into this public repo, also not as test data**
 
 From the audit itself: `x-15` **evidence in one place**, one entry per rule that engines and screens read, so that a new review changes one entry (§6 there).
 **Decided 2026-12-27** (decision 64): a PR of its own right after M3g commit 5, before commit 7.

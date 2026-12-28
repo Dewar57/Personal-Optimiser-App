@@ -15,9 +15,10 @@ training and nutrition, with evidence levels and honest uncertainty.
 
 ## First steps
 
-1. Ask Claude Code to read `AGENTS.md` and `docs/spec.md`, then plan M0 and M1 in `docs/plans/` before writing code.
-2. The M1 port must match `fixtures/legacy-tdee-golden.json` within 1e-6.
-3. The Trenda build with `MathEngine` is in `reference/trenda/Trenda_final.html`; tests check that it still regenerates the fixture.
+1. Read `AGENTS.md` and `docs/spec.md`, then *Next steps* in `docs/roadmap.md`.
+2. `npm ci`, then `npm run dev`. Before a commit: `npm run typecheck`, `npm run test` and `npm run lint`.
+3. The legacy TDEE port must keep matching `fixtures/legacy-tdee-golden.json` within 1e-6.
+4. The Trenda build with `MathEngine` is in `reference/trenda/Trenda_final.html`; tests check that it still regenerates the fixture.
 
 ## Where health data lives
 
