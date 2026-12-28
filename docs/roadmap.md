@@ -16,8 +16,8 @@ tabs, Today in cards, one shared day with a week strip, themes, *Edit cards*, *U
 [done](roadmap/done.md). The icon is on all devices (P16). The first screen of M3g part 1 is there too: the Train card on Today says
 whether the day is a training day, and why (commit 5). Evidence levels, sources and sentences now stand in one place in the code (`x-15`, 28.12.2026);
 nothing changed on the screen. The measuring form is there (commit 7, 28.12.2026): *Body → Tape → Measure*. Waist is no longer on Today. The TDEE fix (`plans/2026-12-28-tdee-fix.md`) has begun: a test now knows the true TDEE and shows
-how far too low the app reads on a cut (commit 1, 28.12.2026); the app itself has not changed yet. Next: the new engine (commit 2), then the data state and limits, then
-the measurement charts. Supplements have their storage (Dexie v13, JSON backup version 5), still without a screen.
+how far too low the app reads on a cut (commit 1), and the new engine is built and passes that test (commit 2, both 28.12.2026). The app does not use it yet. Next: the app
+switches to it (commit 3), then the data state and limits, then the measurement charts. Supplements have their storage (Dexie v13, JSON backup version 5), still without a screen.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
@@ -34,7 +34,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 10 | **Next: TDEE fix,** commits 2 to 4, one session each. The estimate runs low on a cut | `plans/2026-12-28-tdee-fix.md` §6 | from the plan; commit 2: high |
+| 10 | **Next: TDEE fix,** commits 3 and 4, one session each. The app switches to the new engine; first a JSON backup (§7) | `plans/2026-12-28-tdee-fix.md` §6 | from the plan; commit 3: high |
 | 11 | M3g part 1, commit 7a, the data state and the "enough data?" limits. Then 8 (measurement charts) to 11a and 16, in the new look. New addresses: `plans/2026-12-26-design-step-1.md` §3 | `plans/2026-12-22-m3g.md` §10 | from the plan; commit 7a: medium |
 | 12 | Demo year (`x-19`), any time after the TDEE fix | [later](roadmap/later.md) | medium |
 

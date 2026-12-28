@@ -3,7 +3,7 @@
 // about a mistake in the simulation.
 import { describe, expect, it } from 'vitest';
 import { addDays } from '../engines/calendar.ts';
-import { calendarTrend, legacyTdee, regressionTdee, type LateRule } from './energyCandidates.ts';
+import { calendarTrend, engineV1, engineV1Tdee, legacyTdee, regressionTdee, type LateRule } from './energyCandidates.ts';
 import {
   isWeekend,
   LATE_PATTERNS,
@@ -15,6 +15,7 @@ import {
   type Method,
   type WorldDay,
 } from './energyWorld.ts';
+import { expectClose } from './golden.ts';
 
 const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
 const seeds = Array.from({ length: 200 }, (_, i) => i + 1);
@@ -90,6 +91,33 @@ describe('simulated world', () => {
     expect(lateDays / (seeds.length * 70)).toBeCloseTo(0.25, 1);
     // 0.1 for sweat and breath, 0.125 for the toilet, less 0.075 not logged.
     expect(mean(errors)).toBeCloseTo(0.15, 1);
+  });
+});
+
+// Written apart from each other from §3 of the plan, so an error in one shows.
+describe('tdee-regression-v1 and the candidate it comes from', () => {
+  const manyGaps = { ...SCENARIOS.gaps, name: 'Many gaps', gaps: { weighIns: 0.6, weekendIntakes: 1 } };
+
+  it.each([SCENARIOS.cut825, SCENARIOS.waterSpike, SCENARIOS.cutStarts, SCENARIOS.gaps, manyGaps])(
+    'give the same TDEE and trend weight: $name',
+    (scenario) => {
+      for (const seed of seeds.slice(0, 20)) {
+        const days = simulate(scenario, seed);
+        const tdee = regressionTdee(28, true)(days);
+        const trend = calendarTrend()(days);
+        const engine = engineV1(days);
+        expect(engine).toHaveLength(days.length);
+        engine.forEach((p, i) => {
+          expectClose(p.tdee?.value ?? null, tdee[i] ?? null, `TDEE of day ${i + 1}, seed ${seed}`);
+          expectClose(p.trendWeightKg, trend[i] ?? null, `trend of day ${i + 1}, seed ${seed}`);
+        });
+      }
+    },
+  );
+
+  it('need only the 28 days before a day for its TDEE', () => {
+    const days = simulate(SCENARIOS.gaps, 1);
+    expect(engineV1Tdee(days, 60).slice(59)).toEqual(engineV1Tdee(days).slice(59));
   });
 });
 
