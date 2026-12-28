@@ -75,6 +75,7 @@ produce "consider reducing the deficit or training load", not "good".
 | D35 | Gap review (owner, 2026-12-21, `docs/plans/2026-12-21-gap-ideas.md`). **Notifications** through Web Push are adopted as their own milestone M3p, right after M3g: sync and backup failures and measurement reminders first, the morning summary and caffeine later, every use off by default; the sender runs on the owner's sync server, and the encrypted messages pass through Apple's push service. **Gap items** §1–§14 are adopted in the places the plan proposes: Time in Daylight and sleeping wrist temperature from Apple Health; a pain log; dated timeline notes; benchmark retests; a flag for dieting while training hard (evidence track first); occasional measured values (lab, blood pressure, VO2max test), as their own small commit group after M3h; gear wear; a weekly review across all areas; accounts and an app lock only when sharing is planned (until then multi-user accounts stay out of scope); an analysis export; protein per meal; trip mode. **Local model:** a spike of food-text parsing after M3d, on the owner's desktop over Tailscale; it only suggests entries that the owner confirms, and never computes numbers or recommendations. **Watch:** the owner's watch is an Apple Watch Ultra 2, used through Apple's Workout app, Apple Health and Shortcuts; a native iPhone and watch app stays deferred (plan §N). *Amends D2, §3 Out of scope for 1.0 (notifications) and D34 (M3h also imports Time in Daylight and wrist temperature).* | Owner's answers to the gap review. |
 | D36 | Caffeine sources and supplement ingredients (owner, 2026-12-25). **Caffeine drinks**: the food library gets generic caffeine drinks next to the generic alcoholic drinks of D33 (espresso, filter coffee, black tea, energy drink, cola; cocoa powder is already in the starter set), per 100 ml, `assumed`, from the EFSA serving figures; a label value replaces them. **Yerba mate** is logged per filling of dry leaf, not per refill: an optional `caffeineMgPerG` on a food lets the app take the caffeine of a whole gourd filling from the grams of leaf (about 8–9 mg/g, measured over 15 successive servings), spread over the session rather than at one time; green tea and matcha stay without a value until one is read. **Non-caffeine ingredients** of a supplement (L-theanine first) are logged as a dose with a time and shown on the caffeine timeline as their own mark. They never change the caffeine curve, the residual or the bedtime copy: the human evidence is one small crossover trial, and no study shows an effect on caffeine clearance or on a “crash” (`nutrition.md`, `circadian.md`). Replacing a combined pill (such as Madmonq) with single substances is therefore logged as its parts, each with its own dose. *Amends D16 (a supplement may carry ingredient doses, still with no efficacy claim), D17 and §3 Data.* | Owner asked for mate and other caffeine sources, and for single supplements in place of combined pills. |
 | D37 | The look of the app (owner, 2026-12-26, `docs/plans/2026-12-25-ui-design.md`): five tabs, Today, Food, Train, Sleep and Body. The Log tab becomes a simple Today, Energy becomes Body, Settings and Data become one list; Sleep appears with the first night. Every number has one home tab. Light, dark, neon and red (night) themes from a fixed set of colours; cards can be hidden and moved. The mark of a day and the app icon are a pyramid: sleep at the base, then food, training and body. That order is the owner's choice for the picture, not an evidence claim, and a filled step means "logged", not a score (AGENTS rule 6). English only; food names stay as in D32. Built in seven steps (`docs/roadmap/design.md`); details may change while it is built. *Amends §3 UI and the tab names in D33.* | Owner settled the design after seven rounds. |
+| D38 | TDEE from a 28-day regression (owner, 2026-12-28, `docs/plans/2026-12-28-tdee-fix.md`): the app uses `tdee-regression-v1` instead of `legacy-ewma-v0`. TDEE = mean logged intake minus the slope of a robust line through the weigh-ins × `energyDensity`, over 28 calendar days; nothing is filled in. It needs 10 weigh-ins, 10 days with food and 13 days between the first and the last weigh-in. **Without a TDEE there are no targets**, and Food, Today and Body say what is missing instead of guessing. Past TDEE values on the chart follow the new method; the target still moves every day until the weekly check-in (M6). `calculateTargets` and `calculateMacros` stay the legacy ports, and `legacy-ewma-v0` stays in the code for its golden parity (D8). *Outlier threshold* and *Fallback intake* leave Settings; stored values still load and do nothing. *Replaces the `ewma-v1` planned in §6; range, hold and check-in stay in M6.* | On a cut the old damping of outliers read the TDEE about 140 kcal too low (550 kcal deficit) to 380 kcal too low (825), on simulated people with a known TDEE, and the target followed it down. |
 
 ## 3. Scope for 1.0 (MVP)
 
@@ -439,16 +440,24 @@ All engines: `(input, config, now) => output`, no I/O.
 ### 5.1 Energy
 
 ```ts
-estimateEnergy(days: DayLog[], cfg: EnergyConfig): {
-  series: { date: string; trendWeightKg: number | null; trendIntakeKcal: number | null;
-            tdee: Estimate<number> | null }[];
+// tdee-regression-v1; weight and intake of a day are Readings
+estimateEnergyRegressionV1(days: TdeeDay[], cfg: { alpha: number; energyDensity: number }, today: string): {
+  series: { date: string; trendWeightKg: number | null; weighIns: number; loggedIntakes: number;
+            tdee: Estimate<number> | null;
+            missing: { what: string; have: number; need: number }[] }[];  // every calendar day up to today
   current: Estimate<number> | null;
 }
 ```
 
+- `tdee-regression-v1` (D38): the TDEE and the trend weight of the app. TDEE over
+  the 28 calendar days ending on the day: mean of the logged intakes − slope of a
+  robust line (Huber) through the weigh-ins × `energyDensity`. `null` with what is
+  missing below 10 weigh-ins, 10 logged intakes or 13 days between the first and
+  the last weigh-in. Confidence `moderate` from 21 weigh-ins and 21 intakes, else
+  `low`; no range yet. Trend weight: alpha per calendar day, no damping.
 - `legacy-ewma-v0`: exact port of Trenda `processEWMA`, `calculateTargets`,
-  `calculateMacros`.
-- `ewma-v1`: see §6.
+  `calculateMacros`. The app still uses the last two; `processEWMA` stays for the
+  golden parity (rule 5).
 
 ### 5.2 Circadian
 
@@ -487,7 +496,10 @@ interface Experiment {
 ## 6. Known issues in the legacy TDEE engine (measured on fixtures)
 
 Measured by running the legacy `MathEngine` verbatim on synthetic data
-(`tools/extract-legacy-golden.mjs`).
+(`tools/extract-legacy-golden.mjs`). `tdee-regression-v1` (D38) settles 1, 3 and 5
+to 7 and eases 2, each without a range; "v1" below is what was planned before it. The largest
+flaw was found later, on simulated people with a known TDEE: the damping of item 2
+hits the low readings of a cut, so the TDEE reads too low (plan `2026-12-28-tdee-fix.md` §1).
 
 1. **Imputation bias.** Missing intake is filled with the median of the
    previous 7 `effectiveCal` values, which may themselves be imputed. In the
@@ -541,7 +553,7 @@ in `docs/plans/`. The order is in `docs/roadmap.md`.
 | – | Recipes (D24, part 1 of 1.2; after the food storage step, its own plan first) | Recipe steps, import from pasted text and from a link through the owner's server, every uncertain ingredient confirmed by hand, cook mode |
 | M4 | Circadian engine | Solar times verified against a reference table for Prague in Jan/Jun; MSFsc test cases; DLMO window; caffeine model |
 | M5 | Timeline + Today view | 24h timeline, top-3 actions with evidence level |
-| M6 | Energy v1 | `ewma-v1` with ranges; side-by-side comparison with v0 on own data |
+| M6 | Energy v1 | The next version after `tdee-regression-v1` (D38), with a tested range, held estimates and a weekly check-in; compared on own data |
 | M7 | Live use | 3–4 weeks of own data before starting 1.1 |
 
 ## 8. Open questions
@@ -555,8 +567,8 @@ in `docs/plans/`. The order is in `docs/roadmap.md`.
 
 | Trenda feature | Disposition |
 | --- | --- |
-| EWMA trend (alpha 0.1), TDEE from 7-day trend delta, 7700 kcal/kg | Port exactly as `legacy-ewma-v0`; improve in `ewma-v1` |
-| Outlier damping (1.5 % swing, alpha 0.02) | Port in v0; replace with robust update in v1 (§6.2) |
+| EWMA trend (alpha 0.1), TDEE from 7-day trend delta, 7700 kcal/kg | Ported exactly as `legacy-ewma-v0`; replaced by `tdee-regression-v1` (D38), alpha and 7700 kept |
+| Outlier damping (1.5 % swing, alpha 0.02) | Ported in v0; replaced by a robust line without damping (D38) |
 | calFloor 1500, base/min fat floors, bulk fat floors | Port in v0 as configurable constants; fat floor stays as a nutritional constraint (D13) |
 | Weekend calorie shift | Removed (D19) |
 | Training toggle per log, T/R split in weekly table | Keep; superseded by structured sessions where present |
@@ -615,5 +627,6 @@ in `docs/plans/`. The order is in `docs/roadmap.md`.
 | nutrition-targets-v6 | 2026-12-26 | Input only, no version bump: no formula or constant changes (M3g plan §4.5, roadmap decision 46). The goal offset and the protein range now have a start date: the kcal target, the protein target and whether the day is a bulk (its fat value) use the goal of the day the targets are for, the latest change on or before it, otherwise the goal in the energy settings (`goalOn`, `src/engines/energy/goalHistory.ts`, applied in `src/adapters/energy-view.ts`). **What changes in shown numbers:** targets shown for past days no longer follow a new goal. Until the goal is changed for the first time, nothing changes. An earlier start date gives the days since then, up to the next change, the new goal. The other settings (app floor, fat values, trend constants) still count for every day. The TDEE and the weekly table do not use the goal, so `legacy-ewma-v0` is untouched (rule 5; golden parity unchanged). |
 | nutrition-targets-v7 | 2026-12-26 | Basis text only; values, ranges, evidence and confidence as in v6 (roadmap decision 14). On a day whose goal is a cut (goal offset below 0), the protein basis adds "In a cut, aim for the upper part of the range (evidence: low)." The level in the sentence is that of this advice (`docs/evidence/nutrition.md`, "Protein in cut mode"); the evidence of the range stays `moderate`. New input `isCutting`, from the goal of the day the targets are for (`goalOn`), so a past day keeps the text of its own goal. The protein note in Settings adds the same sentence while the goal chosen in the form is a cut. Nothing stored changes (targets are computed when shown). |
 | goal-rate-v1 | 2026-12-26 | New. The weekly change of a goal as % of the trend weight: offset × 7 / `energyDensity` / trend weight (`src/engines/energy/goal.ts`), an `assumed` `Estimate` with evidence and confidence `low`, like the kg/week figure it is made from. Settings lists only goals up to 1 % loss or 0.5 % gain per week, the top of the ranges in `docs/evidence/nutrition.md` (*Goal-rate presets*, `low`), and shows the % in the list and in the note under it (Kuba, 2026-12-26, roadmap decision 16; the kg/week figure stays out of the list). +550 kcal is a new choice, listed from 100 kg up. The goal a day already has stays in the list and is marked when it is faster. Without a weigh-in the list is not limited, and says so. No target changes. |
+| tdee-regression-v1 | 2026-12-28 | New, and used by the app from this day on instead of `legacy-ewma-v0` (D38; `docs/plans/2026-12-28-tdee-fix.md`; `src/engines/energy/tdee-regression-v1/`, applied in `src/adapters/energy-view.ts`). TDEE = mean logged intake − robust slope of the weigh-ins × `energyDensity`, over 28 calendar days; rules in §5.1, constants in `docs/evidence/nutrition.md` (*Conventions: TDEE estimate*). Evidence stays `low`; confidence `moderate` from 21 weigh-ins and 21 logged intakes; no range. **What changes in shown numbers, also in the past:** the TDEE, the trend weight, the weekly TDEE and balance, and every target that follows from them, because they are computed when shown. No logged value changes. A day with food but without a weigh-in now counts, a missing intake is left out instead of filled in, 0 kcal is a value, and every calendar day has a TDEE, so the weekly average covers days without an entry too. The first TDEE comes after about two weeks instead of 8 weigh-ins, and there is none again after a long gap; without one there are no targets. The kcal target keeps the formula of the legacy `calculateTargets` and carries the version of its TDEE, as do the weekly figures. The settings `outlierThreshold` and `baselineCals` are read no more and do not count as custom. `legacy-ewma-v0` is untouched (rule 5; golden parity unchanged); the kg/week figure of a goal keeps that version. |
 | strength-volume-v1 | 2026-12-13 | New. Weekly hard sets per muscle group, calendar weeks Mon–Sun: direct sets 1, indirect 0.5 (pelland-2026); warm-ups excluded; hard = RIR ≤ 4 (convention, adjustable); sets without usable effort counted apart. Counts, not estimates. |
 | stall-v1 | 2026-12-13 | New. Per exercise: progressing if a record (e1RM, load at a rep count, reps at a load) was beaten in the last 4 weeks; flat with ≥ 3 sessions and none; otherwise not enough data. Heuristic, evidence low. |

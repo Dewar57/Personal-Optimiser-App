@@ -20,7 +20,7 @@ says how far each one was read; unless stated, the abstract.
 | Meals per day | No meal-count rule; user preference | moderate | schoenfeld-2015-meals |
 | Time-restricted eating | Not offered or recommended | low | lowe-2020, moro-2016 |
 | Weight forecasts | No linear forecast from a deficit; 7700 kcal/kg stays `assumed`, used only for short-term trend → TDEE | moderate | hall-2011 |
-| Adaptive TDEE estimate | TDEE = trend intake minus the trend-weight change over 7 records × 7700 kcal/kg (`legacy-ewma-v0`); confidence `low` below 28 records. No study validates this method. The closest test, recorded intake plus measured change in energy stores over 28 days in 21 adults, came out 6–14 % below doubly labelled water, too inconsistent for the authors to judge absolute expenditure. Intake-balance studies (doubly labelled water plus body composition) and a weight-only model support the energy-balance identity for groups, but miss individuals by hundreds of kcal/day; self-logged intake is mostly under-reported (diet records about 22 % below measured intake) and varies widely; 7700 kcal/kg overstates the energy per kg lost in people with less body fat. Daily weights over more than 28 days are needed for a 95 % CI under 300 kcal/day, which backs the 28-record confidence rule; the 7-record lookback is shorter | low | dejonge-2007, heymsfield-2017, sanghvi-2015, hall-chow-2011, burrows-2019, lichtman-1992, hall-2008, warwick-1996, seale-1997 |
+| Adaptive TDEE estimate | TDEE = mean logged intake minus the slope of a robust line through the weigh-ins × 7700 kcal/kg, over 28 calendar days (`tdee-regression-v1`, since 2026-12-28; before that `legacy-ewma-v0`). The window, the limits and the confidence rule are conventions (*Conventions: TDEE estimate*). No study validates this method. The closest test, recorded intake plus measured change in energy stores over 28 days in 21 adults, came out 6–14 % below doubly labelled water, too inconsistent for the authors to judge absolute expenditure. Intake-balance studies (doubly labelled water plus body composition) and a weight-only model support the energy-balance identity for groups, but miss individuals by hundreds of kcal/day; self-logged intake is mostly under-reported (diet records about 22 % below measured intake) and varies widely; 7700 kcal/kg overstates the energy per kg lost in people with less body fat. Daily weights over more than 28 days are needed for a 95 % CI under 300 kcal/day, which speaks for a window of about this length, not a shorter one | low | dejonge-2007, heymsfield-2017, sanghvi-2015, hall-chow-2011, burrows-2019, lichtman-1992, hall-2008, warwick-1996, seale-1997 |
 | Metabolic adaptation | Expect TDEE to drift down in a deficit; the adaptive estimate tracks it | low | trexler-2014 |
 | Starting estimate | If an equation seeds TDEE before weight data exist: Mifflin–St Jeor, shown with a ±10 % band | moderate | frankenfield-2005 |
 | Goal-rate presets | Cut about 0.5–1 % body weight per week (default nearer 0.7 %); bulk about 0.25–0.5 % per week | low | garthe-2011, helms-2014-jissn, iraki-2019, slater-2019 |
@@ -54,7 +54,9 @@ These constants come from Trenda's `MathEngine` (`legacy-ewma-v0`, rule 5) or
 are app choices. None is a finding of a study, so none carries an evidence
 level; each is labelled a convention (`README.md`, level `unknown`). They are
 kept unchanged for golden parity. Values are in
-`src/engines/energy/legacy-ewma-v0/config.ts`.
+`src/engines/energy/legacy-ewma-v0/config.ts`. The app still uses the floor, alpha
+and the fat values; since 2026-12-28 its TDEE comes from `tdee-regression-v1` (next
+section), so the other rows describe the old engine only.
 
 | Constant | Value | Status |
 | --- | --- | --- |
@@ -62,9 +64,25 @@ kept unchanged for golden parity. Values are in
 | `baselineCals` (starting intake before data) | 2500 kcal | Trenda convention. |
 | `alpha` (trend-weight smoothing) | 0.1 | Trenda convention. |
 | Outlier threshold and its smoothing | 1.5 % of trend weight, with alpha 0.02 | Trenda convention (the 0.02 is hard-coded in Trenda). |
-| First TDEE value | 8 weigh-in records | Follows from the lookback in the next row: the 8th record is the first with one 7 records before it. One of the "enough data?" limits (M3g plan §4.6). |
+| First TDEE value | 8 weigh-in records | Follows from the lookback in the next row: the 8th record is the first with one 7 records before it. Not used by the app any more. |
 | TDEE lookback | 7 records (not days) | Trenda convention. The TDEE-estimate row above covers the method's evidence. |
 | Moderate TDEE confidence from 28 records | 28 records | App rule: an internal check on synthetic golden scenarios, not on real people. It sets confidence only, never evidence. |
+
+## Conventions: TDEE estimate (`tdee-regression-v1`)
+
+App choices, level `unknown` (`README.md`); the evidence of the method itself is in the
+row *Adaptive TDEE estimate*. The window was chosen on **simulated** people with a known
+TDEE (`docs/plans/2026-12-28-tdee-fix.md` §2), not on real ones. Values are in
+`src/engines/energy/tdee-regression-v1/config.ts`; a test compares them with this table.
+
+| Constant | Value | Status |
+| --- | --- | --- |
+| TDEE window | 28 calendar days | App convention: smaller error than 21 days in the simulation. hall-chow-2011 points the same way: daily weights over more than 28 days for a 95 % CI under 300 kcal/day, for a change in intake. |
+| TDEE limits | 10 weigh-ins, 10 logged intakes, 13 days between the first and the last weigh-in | App convention: about two weeks of data, or every third day. Below any of them there is no TDEE and there are no targets. One of the "enough data?" limits (M3g plan §4.6). |
+| Moderate TDEE confidence | 21 weigh-ins and 21 logged intakes | App convention: three days of four. It sets confidence only, never evidence, and never `high`. |
+| Weigh-ins far from the line | five rounds of Huber weights, limit 1.345 × scale, scale at least 0.05 kg | A common statistical default (1.345) and app conventions. The simulation shows less error after a water spike. |
+| Missing days | left out, nothing filled in; 0 kcal is a value | App rule (AGENTS rule 3). |
+| Trend weight | alpha 0.1 per calendar day, no damping | Trenda's alpha, a convention; a weigh-in `n` days after the last one counts 1 − 0.9^n. The TDEE does not use it. |
 
 ## Conventions: food log (M3d)
 
@@ -386,7 +404,7 @@ Plan: `docs/plans/2026-12-22-m3g.md` (§2, §4.3). App rules, not findings, leve
 - Hall KD, Chow CC. Estimating changes in free-living energy intake and its confidence interval. *Am J Clin Nutr* 2011;94(1):66-74. doi:10.3945/ajcn.111.014399. PMID 21562087.
 - Type: Energy-balance model, tested on inpatient feeding data and simulated free-living subjects.
 - Found: The method predicted intake changes in controlled inpatient studies. With realistic water and intake fluctuations, daily weights over more than 28 days were needed for a 95 % CI of the intake change under 300 kcal/day.
-- Supports: the 28-record rule for `moderate` TDEE confidence (`estimateEnergy.ts`); the 7-record lookback that each TDEE value uses is much shorter than that.
+- Supports: a TDEE window of about 28 days rather than a shorter one (`tdee-regression-v1`), and before it the 28-record rule for `moderate` confidence of `legacy-ewma-v0`.
 - Level: low (model and simulation; the 28-day figure is for change in intake, not TDEE). Read: abstract.
 
 ### burrows-2019
