@@ -1,0 +1,205 @@
+// Evidence in one place: one entry per rule, read by engines and screens
+// (`x-15`, docs/plans/2026-12-28-evidence-in-one-place.md). The registers in
+// docs/evidence/ decide; `rules.test.ts` compares every entry with them, so
+// change the register first and then the entry.
+//
+// Data only. A rule whose level depends on the input (the 1RM estimate) keeps
+// that logic in its engine and takes the levels from here. A new level or text
+// is no new `algorithmVersion` by itself; one that changes a stored or
+// displayed estimate is (AGENTS rule 4).
+import type { EvidenceLevel } from '../types/quality.ts';
+
+export interface EvidenceEntry {
+  level: EvidenceLevel;
+  /** Ids of the register (docs/evidence/). Empty for a convention. */
+  sources: readonly string[];
+  /**
+   * The last day on which the register says that one of `sources` was checked,
+   * YYYY-MM-DD. Null for a rule without a source: there is nothing to check.
+   */
+  checkedOn: string | null;
+  /**
+   * What is known, as the app words it: without its last full stop, and in
+   * lower case where it continues a sentence of the engine or the screen.
+   */
+  sentence: string;
+}
+
+export const EVIDENCE = {
+  // Energy
+  tdee: {
+    level: 'low',
+    sources: [
+      'dejonge-2007',
+      'heymsfield-2017',
+      'sanghvi-2015',
+      'hall-chow-2011',
+      'burrows-2019',
+      'lichtman-1992',
+      'hall-2008',
+      'warwick-1996',
+      'seale-1997',
+    ],
+    checkedOn: '2026-12-20',
+    sentence:
+      'No study validates this way to estimate the TDEE, from logged intake and the weight trend. Logged intake is often too low, and 7700 kcal/kg is an approximation',
+  },
+  trendSmoothing: {
+    level: 'unknown',
+    sources: [],
+    checkedOn: null,
+    sentence: 'The smoothing of the trend is a convention',
+  },
+  calorieFloor: {
+    level: 'unknown',
+    sources: [],
+    checkedOn: null,
+    sentence: 'the floor is an app convention, not evidence',
+  },
+  goalRates: {
+    level: 'low',
+    sources: ['garthe-2011', 'helms-2014-jissn', 'iraki-2019', 'slater-2019'],
+    checkedOn: '2026-12-16',
+    sentence: 'one small trial and reviews',
+  },
+  goalWeightChange: {
+    level: 'low',
+    sources: ['hall-2011'],
+    checkedOn: '2026-12-16',
+    sentence: 'rough short-term figure, not a forecast: water, glycogen and adaptation change it',
+  },
+
+  // Nutrition
+  protein: {
+    level: 'moderate',
+    sources: ['morton-2018', 'nunes-2022', 'tagawa-2020', 'jager-2017'],
+    checkedOn: '2026-12-26',
+    sentence: '1.6 g/kg is where the average benefit levelled off, imprecisely; the range allows for individual variation',
+  },
+  proteinInCut: {
+    level: 'low',
+    sources: ['refalo-2025', 'helms-2014-ijsnem', 'helms-2014-jissn', 'jager-2017'],
+    checkedOn: '2026-12-26',
+    sentence: 'In a cut, aim for the upper part of the range',
+  },
+  fatMinimum: {
+    level: 'low',
+    sources: ['whittaker-2021', 'wang-2005'],
+    checkedOn: '2026-12-16',
+    sentence: '0.8 g/kg minimum (nutritional constraint)',
+  },
+  fatDayType: {
+    level: 'unknown',
+    sources: [],
+    checkedOn: null,
+    sentence: 'a Trenda default (convention)',
+  },
+  carbs: {
+    level: 'unknown',
+    sources: [],
+    checkedOn: null,
+    sentence: 'remainder of the kcal target (convention)',
+  },
+  fibre: {
+    level: 'moderate',
+    sources: ['reynolds-2019'],
+    checkedOn: '2026-12-16',
+    sentence: 'In pooled studies the benefits were greatest from 25 to 29 g a day',
+  },
+  fibreReference: {
+    level: 'moderate',
+    sources: ['efsa-2010-fibre'],
+    checkedOn: '2026-12-16',
+    sentence: "EFSA's adequate intake for adults is 25 g/day (a reference, not this target)",
+  },
+  water: {
+    level: 'low',
+    sources: ['kraft-2010', 'judelson-2007'],
+    checkedOn: '2026-12-16',
+    sentence: 'rule of thumb',
+  },
+  waterReference: {
+    level: 'moderate',
+    sources: ['efsa-2010-water'],
+    checkedOn: '2026-12-16',
+    sentence:
+      'EFSA reference for total water: 2.5 L/day for men, 2.0 L/day for women, counting water in food, so it does not compare one-to-one with drinks',
+  },
+
+  // Strength
+  volumeCounting: {
+    level: 'moderate',
+    sources: ['pelland-2026'],
+    checkedOn: '2026-12-13',
+    sentence: 'Direct sets count 1, indirect 0.5',
+  },
+  volumeReference: {
+    level: 'high',
+    sources: ['currier-2026'],
+    checkedOn: '2026-12-13',
+    sentence: '≥ 10 sets per muscle per week improved growth in studies of healthy adults',
+  },
+  hardSet: {
+    level: 'unknown',
+    sources: [],
+    checkedOn: null,
+    sentence: 'a convention with no cited threshold',
+  },
+  dropSets: {
+    level: 'unknown',
+    sources: [],
+    checkedOn: null,
+    sentence: 'Drop sets count like working sets (a convention)',
+  },
+  rest: {
+    level: 'low',
+    sources: ['singer-2024'],
+    checkedOn: '2026-12-13',
+    sentence: 'rest over 60 s gave slightly more growth, with no clear difference beyond 90 s',
+  },
+  progressFlag: {
+    level: 'low',
+    sources: [],
+    checkedOn: null,
+    sentence: 'not a measure of progress',
+  },
+  e1rmValidated: {
+    level: 'moderate',
+    sources: ['reynolds-2006'],
+    checkedOn: '2026-12-26',
+    sentence: 'Equations validated on bench and leg press; this is one of them',
+  },
+  e1rmExtended: {
+    level: 'low',
+    sources: ['reynolds-2006'],
+    checkedOn: '2026-12-26',
+    sentence: 'Equations validated on bench and leg press; this lift is an extension',
+  },
+  e1rmDeadlift: {
+    level: 'low',
+    sources: ['lesuer-1997'],
+    checkedOn: '2026-12-20',
+    sentence: 'Equations tend to underestimate deadlift 1RM',
+  },
+  /** Above 10 reps to failure, any lift. */
+  e1rmManyReps: {
+    level: 'low',
+    sources: ['reynolds-2006'],
+    checkedOn: '2026-12-26',
+    sentence: 'no more than 10 reps in linear equations',
+  },
+  /** Above 5 reps to failure on the leg press. */
+  e1rmLegPressManyReps: {
+    level: 'low',
+    sources: ['reynolds-2006'],
+    checkedOn: '2026-12-26',
+    sentence:
+      'Above 5 reps to failure the equations run low on the leg press: ' +
+      'on average 6–7 % at 10 reps (our calculation from reynolds-2006, which tested them at 5 reps only)',
+  },
+} as const satisfies Readonly<Record<string, EvidenceEntry>>;
+
+export type EvidenceRule = keyof typeof EVIDENCE;
+
+/** Its sources as the screens name them: "pelland-2026". */
+export const sourcesText = (rule: EvidenceRule): string => EVIDENCE[rule].sources.join(', ');

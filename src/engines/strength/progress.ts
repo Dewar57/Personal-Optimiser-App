@@ -1,5 +1,6 @@
 // Progress flag per exercise, `stall-v1` (M3b plan §2). A heuristic with low
 // evidence: "no new record lately" is not proof that progress stopped.
+import { EVIDENCE } from '../../evidence/rules.ts';
 import type { EvidenceLevel } from '../../types/quality.ts';
 import type { LoadType } from '../../types/strength.ts';
 import { addDays } from '../calendar.ts';
@@ -69,10 +70,10 @@ export function progressFlag(
   }
   return {
     status,
-    evidence: 'low',
+    evidence: EVIDENCE.progressFlag.level,
     algorithmVersion: PROGRESS_ALGORITHM_VERSION,
     windowStart,
     sessionsInWindow,
-    basis: `${basis} Heuristic (low evidence), not a measure of progress.`,
+    basis: `${basis} Heuristic (${EVIDENCE.progressFlag.level} evidence), ${EVIDENCE.progressFlag.sentence}.`,
   };
 }

@@ -1,4 +1,5 @@
 import type { TrendWeight } from '../../adapters/today-view.ts';
+import { EVIDENCE } from '../../evidence/rules.ts';
 import { dayText } from '../dateText.ts';
 import { EvidenceText } from '../EvidenceMark.tsx';
 import { fmtSigned } from './format.ts';
@@ -20,7 +21,7 @@ export function TrendNotes({ trend, after = null }: { trend: TrendWeight; after?
       {change && `${fmtSigned(change.kg, 2)} kg vs. ${dayText(change.since)} · `}
       {after !== null && `${after} · `}
       confidence {kg.confidence} ·{' '}
-      <EvidenceText of={[{ evidence: kg.evidence, reason: `The smoothing of the trend is a convention. Basis: ${kg.basis}.` }]} />
+      <EvidenceText of={[{ evidence: kg.evidence, reason: `${EVIDENCE.trendSmoothing.sentence}. Basis: ${kg.basis}.` }]} />
     </p>
   );
 }

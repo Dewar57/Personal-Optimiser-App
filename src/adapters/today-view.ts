@@ -3,6 +3,7 @@
 // is estimated here.
 import { addDays } from '../engines/calendar.ts';
 import { NUTRITION_TARGETS_DEFAULT_CONFIG, trendWeightConfidence } from '../engines/nutrition/targets-v7.ts';
+import { EVIDENCE } from '../evidence/rules.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
 import { isPresent, type Estimate, type Reading } from '../types/quality.ts';
 import { buildEnergyView, type EnergyView } from './energy-view.ts';
@@ -42,14 +43,14 @@ export function trendWeight({ series, customKeys }: Pick<EnergyView, 'series' | 
   const last = series.at(-1);
   if (last === undefined) return null;
   const before = series.filter((p) => p.date <= addDays(last.date, -CHANGE_DAYS)).at(-1);
-  // The same confidence as for the targets that use this weight; the smoothing is a convention, so its evidence is unknown.
+  // The same confidence as for the targets that use this weight; its evidence is that of the smoothing, a convention.
   const { confidence, basis } = trendWeightConfidence(last.date, date, NUTRITION_TARGETS_DEFAULT_CONFIG.recentWeighInDays);
   const from = addDays(date, 1 - TREND_LINE_DAYS);
   return {
     kg: {
       value: last.trendWeightKg,
       quality: 'estimated',
-      evidence: 'unknown',
+      evidence: EVIDENCE.trendSmoothing.level,
       confidence,
       algorithmVersion: LEGACY_ALGORITHM_VERSION,
       basis: `${basis}; the smoothing is a convention${customKeys.length > 0 ? '; custom config' : ''}`,

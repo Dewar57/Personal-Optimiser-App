@@ -1,4 +1,5 @@
 import { useState, type SyntheticEvent } from 'react';
+import { EVIDENCE, sourcesText } from '../../evidence/rules.ts';
 import { useAskBeforeOverwriting } from '../../hooks/useAskBeforeOverwriting.ts';
 import { useLiveForm } from '../../hooks/useLiveForm.ts';
 import type { EditBase } from '../../storage/changedMeanwhile.ts';
@@ -118,8 +119,7 @@ export function StrengthSettingsForm({ settings, onSave }: Props) {
             }}
           />{' '}
           <span className="muted">
-            Default 120 s: rest over 60 s gave slightly more growth, with no clear difference beyond 90 s (singer-2024, low).
-            Exercises and routine items can set their own.
+            {`Default 120 s: ${EVIDENCE.rest.sentence} (${sourcesText('rest')}, ${EVIDENCE.rest.level}). Exercises and routine items can set their own.`}
           </span>
         </label>
         <label style={fieldStyle}>

@@ -2,10 +2,9 @@
 // (review-fixes plan §9 F1). Trenda labelled them in kg/week ("Lose 0.5 kg /
 // week" for −550 kcal/day); that figure is kept only as a secondary note. It
 // rests on the 7700 kcal/kg approximation (spec §6.4, AGENTS rule 7), so it is
-// an `assumed` Estimate with low confidence and is not a forecast. Evidence is
-// low: the register (nutrition.md "Weight forecasts", hall-2011) uses
-// 7700 kcal/kg only for trend → TDEE and rules out a linear forecast from a
-// deficit, and goal rates are low evidence (feature-summary.md "Goal rates").
+// an `assumed` Estimate with low confidence and is not a forecast. Its
+// evidence level is in src/evidence/rules.ts (goalWeightChange).
+import { EVIDENCE } from '../../evidence/rules.ts';
 import type { Estimate } from '../../types/quality.ts';
 import { LEGACY_ALGORITHM_VERSION } from './legacy-ewma-v0/config.ts';
 
@@ -16,8 +15,8 @@ export const GOAL_RATE_VERSION = 'goal-rate-v1';
 
 /**
  * The fastest goals the app lists, in % of body weight per week: the top of
- * the ranges in nutrition.md "Goal-rate presets" (low). Loss: garthe-2011,
- * helms-2014-jissn. Gain: iraki-2019.
+ * the ranges in nutrition.md "Goal-rate presets" (EVIDENCE.goalRates). Loss:
+ * garthe-2011, helms-2014-jissn. Gain: iraki-2019.
  */
 export const MAX_LOSS_PCT_PER_WEEK = 1;
 export const MAX_GAIN_PCT_PER_WEEK = 0.5;
@@ -34,12 +33,11 @@ export function approxWeeklyChangeKg(goalOffsetKcal: number, energyDensityKcalPe
   return {
     value: (goalOffsetKcal * DAYS_PER_WEEK) / energyDensityKcalPerKg,
     quality: 'assumed',
-    evidence: 'low',
+    evidence: EVIDENCE.goalWeightChange.level,
     confidence: 'low',
     algorithmVersion: LEGACY_ALGORITHM_VERSION,
     basis:
-      `${energyDensityKcalPerKg} kcal/kg, an approximation; ` +
-      'rough short-term figure, not a forecast: water, glycogen and adaptation change it',
+      `${energyDensityKcalPerKg} kcal/kg, an approximation; ` + EVIDENCE.goalWeightChange.sentence,
   };
 }
 

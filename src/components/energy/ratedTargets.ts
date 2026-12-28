@@ -1,13 +1,10 @@
 import type { NutritionTargets } from '../../engines/nutrition/targets-v7.ts';
+import { EVIDENCE } from '../../evidence/rules.ts';
 import type { Estimate } from '../../types/quality.ts';
 import type { Rated } from '../EvidenceMark.tsx';
 
-/** Why the TDEE estimate has its level (docs/evidence/nutrition.md, "Adaptive TDEE estimate"). */
-export const TDEE_EVIDENCE_REASON =
-  'No study validates this way to estimate the TDEE, from logged intake and the weight trend. Logged intake is often too low, and 7700 kcal/kg is an approximation.';
-
-/** docs/evidence/nutrition.md, "Fibre". */
-const FIBRE_EVIDENCE_REASON = 'In pooled studies the benefits were greatest from 25 to 29 g a day.';
+/** Why the TDEE estimate has its level. */
+export const TDEE_EVIDENCE_REASON = `${EVIDENCE.tdee.sentence}.`;
 
 export interface NamedTarget {
   name: string;
@@ -27,7 +24,7 @@ export function ratedTargets(kcal: Estimate<number>, nutrition: NutritionTargets
     proteinG: named('protein', nutrition.proteinG),
     carbsG: named('carbs', nutrition.carbsG),
     fatG: named('fat', nutrition.fatG),
-    fibreG: named('fibre', nutrition.fibreG, `${FIBRE_EVIDENCE_REASON} `),
+    fibreG: named('fibre', nutrition.fibreG, `${EVIDENCE.fibre.sentence}. `),
     waterL: named('water', nutrition.waterL),
   };
 }

@@ -4,6 +4,7 @@
 // `evidence` comes from the exercise's validation class and is `low` beyond 10
 // reps to failure, on the leg press beyond 5; `confidence` from the set alone
 // (reps to failure and RIR).
+import { EVIDENCE, sourcesText } from '../../evidence/rules.ts';
 import type { Confidence, Estimate, EvidenceLevel } from '../../types/quality.ts';
 import type { Effort, LoadType, SetType } from '../../types/strength.ts';
 import { rirFromEffort } from './effort.ts';
@@ -46,9 +47,7 @@ export const E1RM_VALIDATED_EXERCISE_IDS: ReadonlySet<string> = new Set(['seed-b
 export const E1RM_LEG_PRESS_EXERCISE_IDS: ReadonlySet<string> = new Set(['seed-leg-press']);
 
 /** Sentence the basis adds on the leg press above E1RM_LEG_PRESS_MODERATE_MAX_RTF (reynolds-2006). */
-export const E1RM_LEG_PRESS_NOTE =
-  `Above ${E1RM_LEG_PRESS_MODERATE_MAX_RTF} reps to failure the equations run low on the leg press: ` +
-  'on average 6–7 % at 10 reps (our calculation from reynolds-2006, which tested them at 5 reps only).';
+export const E1RM_LEG_PRESS_NOTE = `${EVIDENCE.e1rmLegPressManyReps.sentence}.`;
 
 /**
  * Exercises the extended basis says the equations tend to underestimate, by
@@ -63,7 +62,7 @@ export const E1RM_DEADLIFT_EXERCISE_IDS: ReadonlySet<string> = new Set(['seed-co
 export const e1rmDeadliftNote = (exerciseId: string, deadliftIds: ReadonlySet<string>): boolean => deadliftIds.has(exerciseId);
 
 /** Sentence the extended basis adds for E1RM_DEADLIFT_EXERCISE_IDS (lesuer-1997). */
-export const E1RM_DEADLIFT_NOTE = 'Equations tend to underestimate deadlift 1RM (lesuer-1997).';
+export const E1RM_DEADLIFT_NOTE = `${EVIDENCE.e1rmDeadlift.sentence} (${sourcesText('e1rmDeadlift')}).`;
 
 /**
  * Whether the e1RM equations were validated on the exercise or are extended to
@@ -86,12 +85,12 @@ export const e1rmValidation = (
 
 /**
  * Evidence level of the equations for each class, up to its limit of reps to
- * failure (reynolds-2006 entry, feature-summary.md).
+ * failure (src/evidence/rules.ts).
  */
 export const E1RM_VALIDATION_EVIDENCE: Record<E1rmValidation, EvidenceLevel> = {
-  validated: 'moderate',
-  validatedLegPress: 'moderate',
-  extended: 'low',
+  validated: EVIDENCE.e1rmValidated.level,
+  validatedLegPress: EVIDENCE.e1rmValidated.level,
+  extended: EVIDENCE.e1rmExtended.level,
 };
 
 const aboveLegPressLimit = (validation: E1rmValidation, repsToFailure: number): boolean =>
@@ -102,16 +101,16 @@ const aboveLegPressLimit = (validation: E1rmValidation, repsToFailure: number): 
  * reps to failure, `low` beyond, whatever the lift (e1rm-v4); on the leg press
  * `low` already beyond E1RM_LEG_PRESS_MODERATE_MAX_RTF (e1rm-v7).
  */
-export const e1rmEvidence = (validation: E1rmValidation, repsToFailure: number): EvidenceLevel =>
-  repsToFailure > E1RM_MODERATE_MAX_RTF || aboveLegPressLimit(validation, repsToFailure)
-    ? 'low'
-    : E1RM_VALIDATION_EVIDENCE[validation];
+export const e1rmEvidence = (validation: E1rmValidation, repsToFailure: number): EvidenceLevel => {
+  if (repsToFailure > E1RM_MODERATE_MAX_RTF) return EVIDENCE.e1rmManyReps.level;
+  if (aboveLegPressLimit(validation, repsToFailure)) return EVIDENCE.e1rmLegPressManyReps.level;
+  return E1RM_VALIDATION_EVIDENCE[validation];
+};
 
-const VALIDATED_TEXT = 'Equations validated on bench and leg press; this is one of them';
 const VALIDATION_TEXT: Record<E1rmValidation, string> = {
-  validated: VALIDATED_TEXT,
-  validatedLegPress: VALIDATED_TEXT,
-  extended: 'Equations validated on bench and leg press; this lift is an extension',
+  validated: EVIDENCE.e1rmValidated.sentence,
+  validatedLegPress: EVIDENCE.e1rmValidated.sentence,
+  extended: EVIDENCE.e1rmExtended.sentence,
 };
 
 const evidenceText = (validation: E1rmValidation, repsToFailure: number, deadliftNote: boolean): string =>
@@ -122,8 +121,8 @@ const evidenceText = (validation: E1rmValidation, repsToFailure: number, deadlif
 const classText = (validation: E1rmValidation, repsToFailure: number): string =>
   repsToFailure > E1RM_MODERATE_MAX_RTF
     ? `${VALIDATION_TEXT[validation]}, but at more than ${E1RM_MODERATE_MAX_RTF} reps to failure ` +
-      `(reynolds-2006: no more than ${E1RM_MODERATE_MAX_RTF} reps in linear equations); ` +
-      `${E1RM_MODERATE_MAX_RTF + 1}–${E1RM_MAX_RTF} reps to failure are estimated with evidence low.`
+      `(${sourcesText('e1rmManyReps')}: ${EVIDENCE.e1rmManyReps.sentence}); ` +
+      `${E1RM_MODERATE_MAX_RTF + 1}–${E1RM_MAX_RTF} reps to failure are estimated with evidence ${e1rmEvidence(validation, repsToFailure)}.`
     : `${VALIDATION_TEXT[validation]} (evidence ${e1rmEvidence(validation, repsToFailure)}).`;
 
 export interface E1rmSetInput {
