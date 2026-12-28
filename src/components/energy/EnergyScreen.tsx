@@ -4,12 +4,14 @@ import { buildTapeView } from '../../adapters/tape-view.ts';
 import { trendWeight } from '../../adapters/today-view.ts';
 import { useCards, type CardId } from '../../app/cards.ts';
 import { goalOn } from '../../engines/energy/goalHistory.ts';
+import { metricData } from '../../hooks/metricData.ts';
 import { useBodyMeasurements, useDayLogs, useEnergyGoals, useEnergySettings, useFoodLog, useWorkoutDates } from '../../hooks/useStore.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { TapeCard } from '../body/TapeCard.tsx';
 import { AreaIcon, Card, Row, RowList } from '../Card.tsx';
 import { EditCardsLink } from '../cards/EditCardsLink.tsx';
 import { deviceTimeZone } from '../download.ts';
+import { MetricState } from '../MetricState.tsx';
 import { localDate } from '../parseNumber.ts';
 import { goalText } from '../settings/goalForm.ts';
 import { intakeRows, rangeStart, weightRows } from './chartData.ts';
@@ -45,9 +47,8 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
   const goals = useEnergyGoals(db);
   const measurements = useBodyMeasurements(db);
 
-  if ([logs, food, workoutDates, settings, goals, measurements].some((r) => r.status === 'error')) {
-    return <p role="alert">Could not read the database.</p>;
-  }
+  const failed = [logs, food, workoutDates, settings, goals, measurements].find((r) => r.status === 'error');
+  if (failed) return <MetricState state={failed} />;
   if (
     logs.status !== 'ready' ||
     food.status !== 'ready' ||
@@ -56,7 +57,7 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
     goals.status !== 'ready' ||
     measurements.status !== 'ready'
   ) {
-    return <p>Loading…</p>;
+    return <MetricState state={{ status: 'loading' }} />;
   }
 
   const today = localDate(now, timeZone);
@@ -78,7 +79,7 @@ export function EnergyScreen({ db = getDb(), now = new Date(), timeZone = device
   );
   const tape = <TapeCard tape={buildTapeView(measurements.value, logs.value, today)} />;
   const trend = trendWeight(view, today);
-  const tdee = <TdeeHeadline tdee={view.current} missing={view.missing} />;
+  const tdee = <TdeeHeadline state={metricData(view.current, view.tdeeSufficiency)} />;
   const targets = (
     <TargetsCard missing={view.missing} target={view.target} nutrition={view.nutrition} trainingDay={view.trainingDay} />
   );

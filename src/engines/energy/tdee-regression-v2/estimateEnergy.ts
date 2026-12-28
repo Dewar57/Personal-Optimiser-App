@@ -71,6 +71,24 @@ function tooOld(what: TooOld['what'], lastLogged: number | undefined, lastDay: n
   return ageDays > TDEE_MAX_AGE_DAYS ? [{ what, ageDays, maxAgeDays: TDEE_MAX_AGE_DAYS }] : [];
 }
 
+/**
+ * What keeps day number `lastDay` without a TDEE; empty when it has one. Both
+ * lists hold the day numbers inside its window, ascending.
+ */
+export function tdeeShortages(weighInDays: readonly number[], intakeDays: readonly number[], lastDay: number): TdeeShortage[] {
+  const spanDays = (weighInDays.at(-1) ?? 0) - (weighInDays[0] ?? 0);
+  const needed: TooFew[] = [
+    { what: 'weigh-ins', have: weighInDays.length, need: TDEE_MIN_WEIGH_INS },
+    { what: 'logged-intakes', have: intakeDays.length, need: TDEE_MIN_LOGGED_INTAKES },
+    { what: 'days-between-weigh-ins', have: spanDays, need: TDEE_MIN_SPAN_DAYS },
+  ];
+  return [
+    ...needed.filter((n) => n.have < n.need),
+    ...tooOld('last-weigh-in', weighInDays.at(-1), lastDay),
+    ...tooOld('last-logged-intake', intakeDays.at(-1), lastDay),
+  ];
+}
+
 /** The TDEE of `date`, which is day number `lastDay`, from the window that ends on it. */
 function tdeeOf(
   byDay: ReadonlyMap<number, TdeeDay>,
@@ -88,18 +106,11 @@ function tdeeOf(
     if (kcal !== null) intakes.push({ day, kcal });
   }
   const known = { date, weighIns: weighIns.length, loggedIntakes: intakes.length };
-  const spanDays = (weighIns.at(-1)?.day ?? 0) - (weighIns[0]?.day ?? 0);
-
-  const needed: TooFew[] = [
-    { what: 'weigh-ins', have: weighIns.length, need: TDEE_MIN_WEIGH_INS },
-    { what: 'logged-intakes', have: intakes.length, need: TDEE_MIN_LOGGED_INTAKES },
-    { what: 'days-between-weigh-ins', have: spanDays, need: TDEE_MIN_SPAN_DAYS },
-  ];
-  const missing: TdeeShortage[] = [
-    ...needed.filter((n) => n.have < n.need),
-    ...tooOld('last-weigh-in', weighIns.at(-1)?.day, lastDay),
-    ...tooOld('last-logged-intake', intakes.at(-1)?.day, lastDay),
-  ];
+  const missing = tdeeShortages(
+    weighIns.map((w) => w.day),
+    intakes.map((i) => i.day),
+    lastDay,
+  );
   if (missing.length > 0) return { ...known, tdee: null, missing };
 
   const meanIntakeKcal = intakes.reduce((sum, i) => sum + i.kcal, 0) / intakes.length;

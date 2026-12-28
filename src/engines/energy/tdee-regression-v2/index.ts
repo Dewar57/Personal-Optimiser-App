@@ -11,6 +11,7 @@ export {
 export {
   estimateEnergyRegressionV2,
   tdeeRegressionConfidence,
+  tdeeShortages,
   type TdeeDay,
   type TdeePoint,
   type TdeeRegressionResult,

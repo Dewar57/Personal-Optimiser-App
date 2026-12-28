@@ -13,6 +13,7 @@ describe('EnergyScreen', () => {
   it('says what a TDEE needs before the first weigh-in, and shows no numbers', async () => {
     render(<EnergyScreen db={freshDb()} now={new Date('2026-12-20T12:00:00Z')} timeZone="Europe/Prague" />);
     expect(await screen.findByText(/^Not enough data\. .* needs 10 weigh-ins, you have 0; 10 days with food, you have 0;/)).toBeTruthy();
+    expect(screen.getByText(/^At the earliest in 13 days \(02\.01\.2027\), if you weigh in and log food every day\./)).toBeTruthy();
     expect(screen.getByText(/^No targets without a TDEE\./)).toBeTruthy();
     expect(screen.queryByText(/confidence/)).toBeNull();
   });

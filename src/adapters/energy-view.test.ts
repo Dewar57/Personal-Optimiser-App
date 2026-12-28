@@ -143,6 +143,37 @@ describe('buildEnergyView', () => {
     ]);
   });
 
+  it('names what the engine names as missing, on every day', () => {
+    for (let days = -60; days <= 60; days += 1) {
+      const view = buildEnergyView(logs, DEFAULT_ENERGY_SETTINGS, [], addDays(lastDate, days), NO_FOOD, []);
+      expect(view.missing).toEqual(view.series.at(-1)?.missing ?? view.missing);
+      expect(view.tdeeSufficiency.status === 'enough').toBe(view.current !== null);
+    }
+  });
+
+  it('gives the earliest day of a TDEE with the food of today as it is marked', () => {
+    const today = '2026-12-20';
+    const dates = Array.from({ length: 10 }, (_, i) => addDays(today, -i));
+    const weights = Array.from({ length: 20 }, (_, i) => ({
+      ...(logs[0] as DayLog),
+      date: addDays(today, -i),
+      intakeKcal: MISSING,
+    }));
+    const entries: FoodEntry[] = dates.map((date) => ({ ...quickAdd, id: `e-${date}`, date }));
+    const answer = (status?: 'complete' | 'incomplete') =>
+      buildEnergyView(
+        weights,
+        DEFAULT_ENERGY_SETTINGS,
+        [],
+        today,
+        { entries, days: status ? [{ date: today, status, schemaVersion: 1 }] : [] },
+        [],
+      ).tdeeSufficiency;
+    expect(answer()).toMatchObject({ missing: [{ what: 'logged-intakes', have: 9, need: 10 }], daysLeft: 1 });
+    expect(answer('complete')).toEqual({ status: 'enough' });
+    expect(answer('incomplete')).toMatchObject({ daysLeft: 2, earliestDate: '2026-12-22' });
+  });
+
   it('says what is missing when nothing is logged up to the day', () => {
     for (const days of [[], logs]) {
       const view = buildEnergyView(days, DEFAULT_ENERGY_SETTINGS, [], '2020-01-01', NO_FOOD, []);

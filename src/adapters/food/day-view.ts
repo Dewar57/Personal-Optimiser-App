@@ -49,7 +49,7 @@ export interface FoodDayView {
   /** Null without a TDEE estimate. */
   targets: FoodDayTargets | null;
   /** What the TDEE of the day lacks; empty when there are targets. */
-  missing: TdeeShortage[];
+  missing: readonly TdeeShortage[];
 }
 
 /** Order within a meal: time, then name, then id, so it is stable. */
