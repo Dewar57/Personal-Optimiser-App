@@ -3,6 +3,7 @@ import type { PoeDb } from '../db.ts';
 import { updatedAtFor } from '../recipeUpdate.ts';
 import { SUPPLEMENT_SCHEMA_VERSION, SupplementSchema, type Supplement } from '../schema/supplement.ts';
 import { sameRecord } from '../sync/records.ts';
+import { deleteWithUndo, type Deleted, type UndoResult } from '../undo.ts';
 import { parseOrThrow, ValidationError } from '../validation.ts';
 
 /** What the supplement editor changes. The repository keeps the rest. */
@@ -20,8 +21,12 @@ export interface SupplementRepo {
    */
   save(content: SupplementContent, edit?: EditBase<Supplement>): Promise<Supplement>;
   setArchived(id: string, archived: boolean): Promise<void>;
-  /** Deletes a supplement; one that has entries is archived instead. */
-  delete(id: string): Promise<void>;
+  /**
+   * Deletes a supplement; one that has entries is archived instead. Null when
+   * there is nothing to delete. Undo writes it back as it was, or takes it out
+   * of the archive.
+   */
+  delete(id: string): Promise<Deleted<Supplement> | null>;
 }
 
 export function createSupplementRepo(db: PoeDb): SupplementRepo {
@@ -30,6 +35,20 @@ export function createSupplementRepo(db: PoeDb): SupplementRepo {
     if (stored === undefined) throw new ValidationError('Supplement', [{ path: 'id', message: `no supplement ${id}` }]);
     await db.supplements.put({ ...stored, archived, updatedAt: updatedAtFor(db, stored.createdAt) });
   };
+
+  const putBack = async (supplement: Supplement): Promise<void> => {
+    await db.supplements.put(parseOrThrow(SupplementSchema, supplement, `Supplement ${supplement.name}`));
+  };
+
+  /** Takes back that `supplement` was archived instead of deleted. Other changes made since stay. */
+  const unarchive = (supplement: Supplement): Promise<UndoResult> =>
+    db.transaction('rw', db.supplements, async () => {
+      const stored = await db.supplements.get(supplement.id);
+      if (stored?.archived === false) return 'exists';
+      if (stored === undefined) await putBack(supplement);
+      else await archive(supplement.id, false);
+      return 'restored';
+    });
 
   return {
     get: (id) => db.supplements.get(id),
@@ -55,9 +74,13 @@ export function createSupplementRepo(db: PoeDb): SupplementRepo {
       }),
     setArchived: (id, archived) => db.transaction('rw', db.supplements, () => archive(id, archived)),
     delete: (id) =>
-      db.transaction('rw', db.supplements, db.supplementEntries, async () => {
-        if ((await db.supplementEntries.where('supplementId').equals(id).count()) > 0) await archive(id, true);
-        else await db.supplements.delete(id);
+      db.transaction('rw', db.supplements, db.supplementEntries, async (): Promise<Deleted<Supplement> | null> => {
+        const entries = await db.supplementEntries.where('supplementId').equals(id).count();
+        if (entries === 0) return deleteWithUndo(db, 'supplements', id, { putBack, uses: [] });
+        const stored = await db.supplements.get(id);
+        if (stored === undefined || stored.archived) return null;
+        await archive(id, true);
+        return { record: stored, how: 'archived', undo: () => unarchive(stored) };
       }),
   };
 }

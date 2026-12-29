@@ -138,6 +138,38 @@ export const EVIDENCE = {
     sentence:
       'The even spread is a convention. In the one study that was read, the first four servings of a gourd gave about as much caffeine as one espresso, and later ones much less, so the real curve starts higher',
   },
+  creatineWeight: {
+    level: 'moderate',
+    sources: ['pashayee-khamene-2024', 'deminice-2016', 'powers-2003', 'antonio-2021'],
+    checkedOn: '2026-12-22',
+    sentence:
+      'Body weight can rise after starting creatine, by just under 1 kg on average across trials of different lengths. In the first weeks part of the rise is water, and the rise is not body fat. Not everyone gains. Whether the extra water lasts beyond the first weeks is disputed',
+  },
+  creatineWeightOnePerson: {
+    level: 'low',
+    sources: ['pashayee-khamene-2024', 'deminice-2016', 'powers-2003', 'antonio-2021'],
+    checkedOn: '2026-12-22',
+    sentence: 'How large the rise is for one person, and when it comes, is less certain',
+  },
+  theanineBloodPressure: {
+    level: 'moderate',
+    sources: ['haskell-2008', 'dodd-2015'],
+    checkedOn: '2026-12-25',
+    sentence: 'For L-theanine with caffeine the measured effect is on blood pressure, which the app does not track',
+  },
+  theanineSleep: {
+    level: 'low',
+    sources: ['baba-2021'],
+    checkedOn: '2026-12-25',
+    sentence: 'One small trial found less night-time waking when L-theanine was taken with caffeine; sleep onset was unchanged',
+  },
+  theanineUnknown: {
+    level: 'unknown',
+    sources: ['haskell-2008', 'dodd-2015'],
+    checkedOn: '2026-12-25',
+    sentence:
+      'No human study of caffeine clearance with and without L-theanine was found, and no study measured a “crash”. Findings on jitteriness disagree',
+  },
 
   // Tape measurements
   tapePlace: {

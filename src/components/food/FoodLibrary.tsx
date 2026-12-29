@@ -6,7 +6,7 @@ import type { PoeDb } from '../../storage/db.ts';
 import { createFoodRepo } from '../../storage/repos/foodRepo.ts';
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { BASIS_UNIT } from '../../types/food.ts';
-import { Card, RowList } from '../Card.tsx';
+import { Card, Row, RowList } from '../Card.tsx';
 import { fmtInt } from '../energy/format.ts';
 import { PageHeader } from '../PageHeader.tsx';
 import { DAY_VIEW, FOOD_SOURCE_LABELS, row } from './format.ts';
@@ -125,6 +125,11 @@ export function FoodLibrary({ db, entries, today, query, onQuery }: Props) {
         </label>
       </p>
       {error !== null && <p role="alert">{error}</p>}
+      <Card label="Supplements">
+        <RowList>
+          <Row title="Supplements" href="#/food/supplements" />
+        </RowList>
+      </Card>
       <Card label="Library">
         <RowList label="Foods">
           {found.slice(0, MAX_SHOWN).map((f) => (

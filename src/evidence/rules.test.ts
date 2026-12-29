@@ -18,10 +18,10 @@ import { MEASURE_AGAIN_ABOVE_CM } from '../engines/body/measurements.ts';
 import { TAPE_PLACES } from './tapePlaces.ts';
 import { EVIDENCE, sourcesText, type EvidenceEntry, type EvidenceRule } from './rules.ts';
 
-type Register = 'nutrition' | 'strength';
+type Register = 'nutrition' | 'strength' | 'circadian';
 const read = (name: string) => readFileSync(`docs/evidence/${name}.md`, 'utf8');
 const SUMMARY = read('feature-summary');
-const REGISTERS: Readonly<Record<Register, string>> = { nutrition: read('nutrition'), strength: read('strength') };
+const REGISTERS: Readonly<Record<Register, string>> = { nutrition: read('nutrition'), strength: read('strength'), circadian: read('circadian') };
 
 interface Place {
   /** The line in feature-summary.md, and which of its levels: the words in brackets behind it. Null: it has none there. */
@@ -83,6 +83,29 @@ const PLACES: Readonly<Record<EvidenceRule, Place>> = {
   mateSpread: {
     summary: ['Yerba mate (D36, M3g)', 'even spread over the session, convention'],
     area: ['nutrition', 'Yerba mate (D36, M3g)', 'even spread over the session, convention'],
+  },
+  creatineWeight: {
+    summary: ['Creatine and body water (M3g)'],
+    area: ['nutrition', 'Creatine and body water (M3g)', 'weight rises; water rises in the first weeks'],
+  },
+  creatineWeightOnePerson: {
+    summary: ['Creatine and body water (M3g)', 'size and timing for one person'],
+    area: ['nutrition', 'Creatine and body water (M3g)', 'size and timing for one person'],
+  },
+  theanineBloodPressure: {
+    summary: ['L-theanine with caffeine (D36, M3g)', 'blood pressure'],
+    area: ['nutrition', 'Supplement ingredients (D36, amends D16)', 'blood pressure'],
+    leftOut: { 'baba-2021': 'about sleep: theanineSleep' },
+  },
+  theanineSleep: {
+    summary: ['L-theanine with caffeine (D36, M3g)', 'the sleep trial'],
+    area: ['circadian', 'L-theanine with caffeine (D36)', 'the sleep trial'],
+    leftOut: { 'haskell-2008': 'about blood pressure: theanineBloodPressure' },
+  },
+  theanineUnknown: {
+    summary: ['L-theanine with caffeine (D36, M3g)', 'jitteriness, crash, any effect on caffeine clearance'],
+    area: ['nutrition', 'Supplement ingredients (D36, amends D16)', 'jitteriness, crash, any effect on caffeine clearance'],
+    leftOut: { 'baba-2021': 'about sleep: theanineSleep' },
   },
   tapePlace: {
     summary: ['Body measurements: how to (M3g)', 'convention'],

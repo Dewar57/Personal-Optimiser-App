@@ -3,7 +3,7 @@ import { isSubPage } from './subPages.ts';
 
 describe('isSubPage', () => {
   it('gives every page below Food, a workout, an exercise, the goal and Settings a ‹', () => {
-    for (const path of ['add', 'add/lunch', 'scan', 'quick', 'copy', 'library', 'amount/f1', 'entry/e1', 'recipe/new', 'recipe/new/food/a/b', 'edit/f1/amount']) {
+    for (const path of ['add', 'add/lunch', 'scan', 'quick', 'copy', 'library', 'supplements', 'supplement/s1', 'amount/f1', 'entry/e1', 'recipe/new', 'recipe/new/food/a/b', 'edit/f1/amount']) {
       expect(isSubPage('food', path), path).toBe(true);
     }
     expect(isSubPage('train', 'history/w1')).toBe(true);
@@ -27,5 +27,6 @@ describe('isSubPage', () => {
     expect(isSubPage('food', 'nope')).toBe(false);
     // Without an id there is nothing to open.
     expect(isSubPage('food', 'amount')).toBe(false);
+    expect(isSubPage('food', 'supplement')).toBe(false);
   });
 });

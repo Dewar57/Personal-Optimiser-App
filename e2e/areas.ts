@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { tapeDay } from '../src/test/logRefitFixtures.ts';
+import { focusPill, tapeDay } from '../src/test/logRefitFixtures.ts';
 import { fdcOats, labelMilk, milkEntry, porridge, quickAdd } from '../src/test/foodFixtures.ts';
 
 // Made-up records for the pages of Food, Train and Body.
@@ -67,6 +67,7 @@ export const MADE_UP: Readonly<Record<string, readonly unknown[]>> = {
     { ...tapeDay, date: day(9) },
     { ...tapeDay, date: day(2), sites: { waist: { readingsCm: [84.1, 85.6], quality: 'measured', source: 'manual' } } },
   ],
+  supplements: [focusPill, { ...focusPill, id: 'made-up-long', name: 'Kreatin monohydrát s velmi dlouhým názvem od výrobce', archived: true }],
   foodEntries: [
     { ...milkEntry, date: TODAY },
     { ...milkEntry, id: 'entry-lunch', date: TODAY, time: '12:30', meal: 'lunch', foodId: porridge.id, name: 'Kuřecí prsa s rýží basmati a restovanou zeleninou' },
@@ -117,6 +118,9 @@ export const SUB_PAGES = [
   ['#/food/entry/entry-quick', 'Back to the day', /#\/food\?day=today$/],
   [`#/food/edit/${labelMilk.id}`, 'Back to the library', /#\/food\/library/],
   [`#/food/recipe/${porridge.id}`, 'Back to the library', /#\/food\/library/],
+  ['#/food/supplements', 'Back to the library', /#\/food\/library/],
+  ['#/food/supplement/new', 'Back to the supplements', /#\/food\/supplements/],
+  [`#/food/supplement/${focusPill.id}`, 'Back to the supplements', /#\/food\/supplements/],
   ['#/train/history/made-up-0', 'Back to history', /#\/train\/history$/],
   [`#/train/exercise/${BENCH}`, 'Back to exercises', /#\/train\/library$/],
   [`#/train/exercise/${BENCH}/workout`, 'Back to the workout', /#\/train\/workout$/],

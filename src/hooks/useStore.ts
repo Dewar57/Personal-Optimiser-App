@@ -11,6 +11,7 @@ import { createFoodEntryRepo } from '../storage/repos/foodEntryRepo.ts';
 import { createFoodRepo } from '../storage/repos/foodRepo.ts';
 import { createRoutineRepo } from '../storage/repos/routineRepo.ts';
 import { createSettingsRepo } from '../storage/repos/settingsRepo.ts';
+import { createSupplementRepo } from '../storage/repos/supplementRepo.ts';
 import { createWorkoutRepo } from '../storage/repos/workoutRepo.ts';
 import type { BodyMeasurement } from '../storage/schema/body.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';
@@ -18,6 +19,7 @@ import type { EnergyGoal } from '../storage/schema/energyGoal.ts';
 import type { Food, FoodDay, FoodEntry, FoodSettings } from '../storage/schema/food.ts';
 import type { EnergySettings, StrengthSettings } from '../storage/schema/settings.ts';
 import type { Exercise, Routine, Workout, WorkoutDraft } from '../storage/schema/strength.ts';
+import type { Supplement } from '../storage/schema/supplement.ts';
 import { useLiveQuery, type LiveResult } from './useLiveQuery.ts';
 
 /** All day logs, ascending by date, kept live. */
@@ -54,6 +56,26 @@ export function useFoods(db: PoeDb = getDb()): LiveResult<Food[]> {
 /** One food or recipe, or null when it is not in the library. Not remembered, for the same reason. */
 export function useFood(id: string, db: PoeDb = getDb()): LiveResult<Food | null> {
   return useLiveQuery(async () => (await createFoodRepo(db).get(id)) ?? null, `food:${db.name}:${id}`, { remember: false });
+}
+
+/** The supplement library, archived included, by name, kept live. */
+export function useSupplements(db: PoeDb = getDb()): LiveResult<Supplement[]> {
+  return useLiveQuery(() => createSupplementRepo(db).all(), `supplements:${db.name}`);
+}
+
+/** One supplement, or null when it is not in the library, and whether the log has entries of it. Not remembered: the editor fills its form from it once. */
+export function useSupplement(id: string, db: PoeDb = getDb()): LiveResult<{ supplement: Supplement | null; isUsed: boolean }> {
+  return useLiveQuery(
+    async () => {
+      const [supplement, entries] = await Promise.all([
+        createSupplementRepo(db).get(id),
+        db.supplementEntries.where('supplementId').equals(id).count(),
+      ]);
+      return { supplement: supplement ?? null, isUsed: entries > 0 };
+    },
+    `supplement:${db.name}:${id}`,
+    { remember: false },
+  );
 }
 
 /** Stored food settings (or defaults), kept live. */
