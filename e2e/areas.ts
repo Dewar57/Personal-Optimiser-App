@@ -124,6 +124,7 @@ export const SUB_PAGES = [
   ['#/body/goal', 'Back to Body', /#\/body$/],
   ['#/body/measure', 'Back to Body', /#\/body$/],
   [`#/body/measure?day=${day(9)}`, 'Back to Body', /#\/body$/],
+  ['#/body/tape', 'Back to Body', /#\/body$/],
   ['#/body/cards', 'Back to Body', /#\/body$/],
   ['#/today/cards', 'Back to Today', /#\/today\?day=today$/],
 ] as const;

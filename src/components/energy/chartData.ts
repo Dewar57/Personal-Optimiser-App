@@ -97,7 +97,7 @@ export interface AxisTicks {
   ticks: number[];
 }
 
-function stepTicks(lo: number, hi: number, step: number): AxisTicks {
+export function stepTicks(lo: number, hi: number, step: number): AxisTicks {
   const ticks: number[] = [];
   for (let v = lo; v <= hi + 1e-9; v += step) ticks.push(Math.round(v * 100) / 100);
   return { domain: [lo, hi], ticks };

@@ -10,6 +10,7 @@ describe('isSubPage', () => {
     expect(isSubPage('train', 'exercise/x')).toBe(true);
     expect(isSubPage('body', 'goal')).toBe(true);
     expect(isSubPage('body', 'measure')).toBe(true);
+    expect(isSubPage('body', 'tape')).toBe(true);
     expect(isSubPage('body', 'cards')).toBe(true);
     expect(isSubPage('today', 'cards')).toBe(true);
     expect(isSubPage('settings', '')).toBe(true);

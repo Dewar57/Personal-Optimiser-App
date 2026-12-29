@@ -335,6 +335,17 @@ h4.detail { margin: 0.75rem 0 0; font-weight: 400; }
 .tape-again { display: flex; align-items: center; gap: 0.75rem; }
 .tape-again p { flex: 1; }
 .tape-again button { flex: none; }
+/* The history of a place: its numbers, and a table whose rows open their day. */
+.tape-place > h4 { margin: 0; }
+.tape-numbers { margin: 0.75rem 0 0; }
+.tape-numbers dt { margin-top: 0.75rem; }
+.tape-numbers dd { display: flex; align-items: baseline; gap: 0.5rem; margin: 0.125rem 0 0; }
+.tape-numbers .tape-side { flex: none; }
+.tape-numbers dd p { margin: 0; }
+.day-rows tbody tr { cursor: pointer; }
+.day-rows td a { display: flex; align-items: center; min-height: 44px; }
+.day-rows td .detail { display: block; }
+.day-rows .note { min-width: 5rem; text-align: left; overflow-wrap: anywhere; white-space: pre-line; }
 .old-waist { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
 .old-waist > div { flex: 1; min-width: 0; }
 .old-waist .detail { display: block; }
