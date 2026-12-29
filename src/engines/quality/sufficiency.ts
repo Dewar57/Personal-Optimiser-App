@@ -37,7 +37,7 @@ export interface TdeeSufficiencyInput {
   today: string;
   /** Days with a weigh-in, in any order. */
   weighInDates: readonly string[];
-  /** Days whose food counts by `food-intake-v2`, in any order. */
+  /** Days whose food counts by `food-intake-v3`, in any order. */
   intakeDates: readonly string[];
   /** Today is not marked, so its food counts from tomorrow on. */
   isTodaysFoodOpen: boolean;
@@ -48,7 +48,7 @@ const isNotEmpty = <M>(list: readonly M[]): list is readonly [M, ...M[]] => list
 /**
  * The earliest day comes from the engine's own rule, asked for each coming day
  * as if there were a weigh-in and food on every day from today on. The food of
- * a day counts from the next day (`food-intake-v2`), its weigh-in at once. Old
+ * a day counts from the next day (`food-intake-v3`), its weigh-in at once. Old
  * entries that leave the window until then are not counted.
  */
 function tdee({ today, weighInDates, intakeDates, isTodaysFoodOpen }: TdeeSufficiencyInput): Sufficiency<TdeeShortage> {

@@ -31,7 +31,7 @@ describe('EnergyScreen', () => {
         schemaVersion: 1,
       })),
     );
-    await db.foodEntries.bulkPut(dates.map((date) => ({ ...quickAdd, id: `e-${date}`, date })));
+    await db.foodEntries.bulkPut(dates.map((date) => ({ ...quickAdd, id: `e-${date}`, date, nutrients: { ...quickAdd.nutrients, kcal: 2000 } })));
     await db.foodDays.put({ date: '2026-12-18', status: 'incomplete', schemaVersion: 1 });
 
     render(<EnergyScreen db={db} now={new Date('2026-12-20T12:00:00Z')} timeZone="Europe/Prague" />);

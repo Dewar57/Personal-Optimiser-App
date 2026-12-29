@@ -66,8 +66,9 @@ describe('buildFoodDayView: entries', () => {
 
 describe('buildFoodDayView: whether the day counts (plan §4)', () => {
   const manual = dayLog({ intakeKcal: { value: 2400, quality: 'estimated', source: 'manual' } });
-  const entries = [milkEntry];
-  const zero = [mateEntry];
+  const lunch = { ...milkEntry, id: 'lunch', nutrients: { ...milkEntry.nutrients, kcal: 500 } };
+  const entries = [lunch];
+  const low = [mateEntry, milkEntry];
 
   it.each([
     ['a past day', { food: { entries, days: [] } }, 'counts'],
@@ -76,13 +77,13 @@ describe('buildFoodDayView: whether the day counts (plan §4)', () => {
     ['today marked complete', { today: DAY, food: { entries, days: marked('complete') } }, 'counts'],
     ['no food, kcal in the day log', { logs: [manual] }, 'dayLog'],
     ['no food, kcal in the day log, marked incomplete', { logs: [manual], food: { entries: [], days: marked('incomplete') } }, 'incomplete'],
-    ['a past day with only 0 kcal', { food: { entries: zero, days: [] } }, 'onlyZero'],
-    ['a past day with only 0 kcal, marked complete', { food: { entries: zero, days: marked('complete') } }, 'counts'],
-    ['a past day with only 0 kcal, marked incomplete', { food: { entries: zero, days: marked('incomplete') } }, 'incomplete'],
-    ['today with only 0 kcal', { today: DAY, food: { entries: zero, days: [] } }, 'onlyZero'],
-    ['today with only 0 kcal, marked complete', { today: DAY, food: { entries: zero, days: marked('complete') } }, 'counts'],
-    ['today with 0 kcal and food', { today: DAY, food: { entries: [...zero, milkEntry], days: [] } }, 'fromTomorrow'],
-    ['only 0 kcal, kcal in the day log', { logs: [manual], food: { entries: zero, days: [] } }, 'dayLog'],
+    ['a past day with under 500 kcal', { food: { entries: low, days: [] } }, 'lowDay'],
+    ['a past day with under 500 kcal, marked complete', { food: { entries: low, days: marked('complete') } }, 'counts'],
+    ['a past day with under 500 kcal, marked incomplete', { food: { entries: low, days: marked('incomplete') } }, 'incomplete'],
+    ['today with under 500 kcal', { today: DAY, food: { entries: low, days: [] } }, 'lowDay'],
+    ['today with under 500 kcal, marked complete', { today: DAY, food: { entries: low, days: marked('complete') } }, 'counts'],
+    ['today with more food', { today: DAY, food: { entries: [...low, lunch], days: [] } }, 'fromTomorrow'],
+    ['under 500 kcal, kcal in the day log', { logs: [manual], food: { entries: low, days: [] } }, 'dayLog'],
     ['nothing at all', {}, 'nothing'],
   ] as const)('%s: %s', (_, patch, count) => {
     expect(view(patch).count).toBe(count);

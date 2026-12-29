@@ -10,6 +10,7 @@ import {
   e1rmEvidence,
 } from '../engines/strength/e1rm.ts';
 import * as tdee from '../engines/energy/tdee-regression-v2/config.ts';
+import { FOOD_INTAKE_VERSION, LOW_DAY_KCAL } from '../engines/nutrition/foodIntake.ts';
 import { CAFFEINE_REFERENCE_MG } from '../engines/nutrition/foodMath.ts';
 import { NUTRITION_TARGETS_DEFAULT_CONFIG } from '../engines/nutrition/targets-v7.ts';
 import type { EvidenceLevel } from '../types/quality.ts';
@@ -257,6 +258,12 @@ describe('evidence entries', () => {
     expect(EVIDENCE.fatMinimum.sentence).toContain(`${String(NUTRITION_TARGETS_DEFAULT_CONFIG.macros.minFatPerKg)} g/kg`);
     expect(EVIDENCE.caffeineReference.sentence).toContain(`up to ${String(CAFFEINE_REFERENCE_MG)} mg`);
     expect(line(REGISTERS.nutrition, 'Caffeine (D17)')[1]).toContain(`up to ${String(CAFFEINE_REFERENCE_MG)} mg/day`);
+  });
+
+  it('keep the low day and the version of the food log of the register', () => {
+    expect(line(REGISTERS.nutrition, 'Low day')[1]).toMatch(new RegExp(`^less than ${String(LOW_DAY_KCAL)} kcal`));
+    expect(line(SUMMARY, `Food log: day rules \`${FOOD_INTAKE_VERSION}\` (M3d, M3g)`)[1]).toContain(`less than ${String(LOW_DAY_KCAL)} kcal`);
+    expect(line(REGISTERS.nutrition, `Food log: day rules \`${FOOD_INTAKE_VERSION}\` (M3d, M3g)`)[1]).toContain(`less than ${String(LOW_DAY_KCAL)} kcal`);
   });
 
   it('keep the window, the limits and the confidence rule of the TDEE of the register', () => {

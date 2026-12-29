@@ -1,5 +1,5 @@
 // Flat CSV export: one row per logged day, also without a weight. Pure: no Dexie, no DOM.
-// The intake is the one the screens use (`food-intake-v2`), so a day logged in
+// The intake is the one the screens use (`food-intake-v3`), so a day logged in
 // the Food tab has its calories, and a day that is not over or is marked
 // incomplete has an empty cell, never a partial total. An empty cell means not
 // known; 0 kcal typed, or logged on a day marked complete, is written as 0. The

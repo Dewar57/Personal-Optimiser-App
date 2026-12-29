@@ -43,6 +43,9 @@ const cells = (nutrient: string) =>
 /** The energy of the day with its target, and the notes of all targets. */
 const totals = () => screen.getByRole('region', { name: 'Totals' });
 
+/** Enough energy for a day of its own (food-intake-v3). */
+const lunch: FoodEntry = { ...milkEntry, id: 'lunch', nutrients: { ...milkEntry.nutrients, kcal: 700 } };
+
 describe('FoodScreen', () => {
   it('shows each entry under its meal with time, amount, kcal, protein and quality', async () => {
     await setup([milkEntry, quickAdd, { ...quickAdd, id: 'q2', name: 'Beer', nutrients: { ...quickAdd.nutrients, proteinG: null } }]);
@@ -79,7 +82,7 @@ describe('FoodScreen', () => {
   });
 
   it('today counts from tomorrow until marked complete, and the mark can be removed', async () => {
-    const { db, user } = await setup([milkEntry]);
+    const { db, user } = await setup([lunch]);
     const status = screen.getByRole('status');
     expect(status.textContent).toBe('Counts for TDEE from tomorrow');
     await user.click(screen.getByRole('button', { name: 'Mark complete' }));
@@ -89,7 +92,7 @@ describe('FoodScreen', () => {
   });
 
   it('a past day counts until marked incomplete with one tap', async () => {
-    const { db, user } = await setup([{ ...milkEntry, date: '2026-12-19' }]);
+    const { db, user } = await setup([{ ...lunch, date: '2026-12-19' }]);
     expect(screen.getByRole('status').textContent).toBe('No food logged yet');
     await pickDay(user, '2026-12-19');
     expect(screen.getByRole('status').textContent).toBe('Counts for TDEE');
@@ -101,19 +104,23 @@ describe('FoodScreen', () => {
     await screen.findByRole('button', { name: 'Mark incomplete' });
   });
 
-  it('a day with only 0 kcal counts only once it is marked complete', async () => {
-    const { db, user } = await setup([mateEntry, { ...mateEntry, id: 'day-before', date: '2026-12-19' }]);
+  it('a day under 500 kcal counts only once it is marked complete, and today says so without a push', async () => {
+    const { db, user } = await setup([milkEntry, { ...milkEntry, id: 'day-before', date: '2026-12-19' }]);
     const status = () => screen.getByRole('status').textContent;
-    expect(status()).toBe('Only 0 kcal logged so far: counts for TDEE only if marked complete');
+    const convention = () => screen.queryByText(/^The 500 kcal are a convention of this app: .*, not advice on how much to eat\.$/);
+    expect(status()).toBe('Counts for TDEE from tomorrow, unless it stays under 500 kcal');
+    expect(convention()).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Mark complete' }));
     await screen.findByRole('button', { name: 'Not complete yet' });
     expect(status()).toBe('Counts for TDEE');
     await pickDay(user, '2026-12-19');
-    expect(status()).toBe('Only 0 kcal logged: counts for TDEE only if marked complete');
+    expect(status()).toBe('Under 500 kcal logged: counts for TDEE only if marked complete');
+    expect(convention()).toBeTruthy();
     expect(screen.getByText(/10 days with food, you had 0;/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Mark complete' }));
     await screen.findByRole('button', { name: 'Mark incomplete' });
     expect(status()).toBe('Counts for TDEE');
+    expect(convention()).toBeNull();
     expect(screen.getByText(/10 days with food, you had 1;/)).toBeTruthy();
     expect(await db.foodDays.toArray()).toEqual(['2026-12-19', TODAY].map((date) => ({ date, status: 'complete', schemaVersion: 1 })));
   });
@@ -154,7 +161,7 @@ describe('FoodScreen', () => {
     ]);
     expect(screen.getByRole('status').textContent).toMatch(/^No food logged\. The [\d,]+ kcal in the day log count for TDEE$/);
     await act(() => db.foodEntries.put({ ...mateEntry, date: scenario.at(-1)?.date ?? '' }));
-    await screen.findByText(/^Only 0 kcal logged\. The [\d,]+ kcal in the day log count for TDEE$/);
+    await screen.findByText(/^Under 500 kcal logged\. The [\d,]+ kcal in the day log count for TDEE$/);
     await pickDay(user, scenario.at(-2)?.date ?? '');
     expect(screen.getByText(/^Targets are for \d\d\.\d\d\.\d{4}, from what was logged up to then and the goal of that day/)).toBeTruthy();
   });

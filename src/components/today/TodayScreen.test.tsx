@@ -325,10 +325,10 @@ describe('the cards', () => {
     await waitFor(() => {
       expect(food()).toContain('2,500 kcal eatenFrom the day log; no food is logged.');
     });
-    // A drink of 0 kcal does not take its place (food-intake-v2).
-    await act(() => db.foodEntries.put({ ...mateEntry, date: past.date }));
+    // A drink or a breakfast does not take its place (food-intake-v3).
+    await act(() => db.foodEntries.bulkPut([mateEntry, milkEntry].map((e) => ({ ...e, id: `${e.id}-past`, date: past.date }))));
     await waitFor(() => {
-      expect(food()).toContain('2,500 kcal eatenFrom the day log; the food logged has 0 kcal.');
+      expect(food()).toContain('2,500 kcal eatenFrom the day log; the food logged is under 500 kcal.');
     });
   });
 

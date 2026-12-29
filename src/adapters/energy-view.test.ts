@@ -159,7 +159,7 @@ describe('buildEnergyView', () => {
       date: addDays(today, -i),
       intakeKcal: MISSING,
     }));
-    const entries: FoodEntry[] = dates.map((date) => ({ ...quickAdd, id: `e-${date}`, date }));
+    const entries: FoodEntry[] = dates.map((date) => ({ ...quickAdd, id: `e-${date}`, date, nutrients: { ...quickAdd.nutrients, kcal: 2000 } }));
     const answer = (status?: 'complete' | 'incomplete') =>
       buildEnergyView(
         weights,
@@ -238,7 +238,7 @@ describe('buildEnergyView', () => {
   });
 });
 
-describe('buildEnergyView with the food log (food-intake-v2)', () => {
+describe('buildEnergyView with the food log (food-intake-v3)', () => {
   const entry = (date: string, kcal: number): FoodEntry => ({
     ...quickAdd,
     id: `e-${date}-${kcal}`,
@@ -284,9 +284,9 @@ describe('buildEnergyView with the food log (food-intake-v2)', () => {
     expect(intakeOf(view({ entries, days: [] }, logs, nextDay), lastDate)).toBe(600);
   });
 
-  it('lets a day with only 0 kcal change nothing until it is marked complete, then counts it as 0', () => {
+  it.each([0, 15, 499])('lets a day with only %s kcal change nothing until it is marked complete, then counts it with what was logged', (kcal) => {
     const dates = [50, 51, 52].map((i) => logs[i]?.date ?? '');
-    const food = (days: FoodLog['days']): FoodLog => ({ entries: dates.map((date) => entry(date, 0)), days });
+    const food = (days: FoodLog['days']): FoodLog => ({ entries: dates.map((date) => entry(date, kcal)), days });
     const complete = food(dates.map((date) => ({ date, status: 'complete', schemaVersion: 1 })));
     // Weighed but not logged, and neither weighed nor logged.
     const weighed = logs.map((l) => (dates.includes(l.date) ? { ...l, intakeKcal: MISSING } : l));
@@ -295,14 +295,14 @@ describe('buildEnergyView with the food log (food-intake-v2)', () => {
       const unmarked = view(food([]), days);
       expect(unmarked).toEqual(without);
       const fasted = view(complete, days);
-      expect(dates.map((date) => intakeOf(fasted, date))).toEqual([0, 0, 0]);
+      expect(dates.map((date) => intakeOf(fasted, date))).toEqual([kcal, kcal, kcal]);
       expect(fasted.current?.value).toBeLessThan((without.current?.value ?? 0) - 100);
     }
   });
 
-  it('gives no TDEE, not one of 0 kcal, when nothing but drinks of 0 kcal was logged', () => {
+  it.each([0, 300])('gives no TDEE, not one of %s kcal, when no day has more', (kcal) => {
     const days = logs.map((l) => ({ ...l, intakeKcal: MISSING }));
-    const v = view({ entries: logs.map((l) => entry(l.date, 0)), days: [] }, days);
+    const v = view({ entries: logs.map((l) => entry(l.date, kcal)), days: [] }, days);
     expect(v.current).toBeNull();
     expect(v.target).toBeNull();
     expect(v.missing).toEqual([{ what: 'logged-intakes', have: 0, need: 10 }]);
