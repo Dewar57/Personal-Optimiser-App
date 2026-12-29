@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { nutrientsForAmount, recipeNutrients, type EntryInput, type RecipeFoodInput } from '../../engines/nutrition/foodMath.ts';
-import { fdcOats } from '../../test/foodFixtures.ts';
+import { fdcOats, mateEntry, mateLeaf } from '../../test/foodFixtures.ts';
 import {
   DEFAULT_FOOD_SETTINGS,
   EntryNutrientsSchema,
@@ -8,6 +8,7 @@ import {
   FoodEntrySchema,
   FoodSchema,
   FoodSettingsSchema,
+  isStarterFoodId,
   NutrientsSchema,
   type Food,
   type FoodEntry,
@@ -157,6 +158,44 @@ describe('caffeine and alcohol (D33)', () => {
     expect(withNutrients({ caffeineMg: 1000, alcoholG: 1000 }).success).toBe(true);
     expect(paths(withNutrients({ caffeineMg: 1001 }))).toEqual(['nutrients.caffeineMg']);
     expect(paths(withNutrients({ alcoholG: -1 }))).toEqual(['nutrients.alcoholG']);
+  });
+});
+
+describe('yerba mate per gram of dry leaf (D36)', () => {
+  const parse = (change: object, food: Food = mateLeaf) => FoodSchema.safeParse({ ...food, ...change });
+
+  it('is optional on a food per 100 g, and bounded', () => {
+    expect(FoodSchema.parse(mateLeaf)).toEqual(mateLeaf);
+    expect(FoodSchema.parse(labelFood)).not.toHaveProperty('caffeineMgPerG');
+    for (const caffeineMgPerG of [0, 100]) expect(parse({ caffeineMgPerG }).success).toBe(true);
+    for (const caffeineMgPerG of [-1, 100.1, null, '9']) expect(paths(parse({ caffeineMgPerG }))).toEqual(['caffeineMgPerG']);
+  });
+
+  it('is not for a drink, a recipe or beside caffeine per 100 g', () => {
+    expect(paths(parse({ basis: '100ml' }))).toEqual(['caffeineMgPerG']);
+    expect(paths(parse({ caffeineMgPerG: 9 }, recipe))).toEqual(['caffeineMgPerG']);
+    expect(paths(parse({ nutrients: { ...mateLeaf.nutrients, caffeineMg: 900 } }))).toEqual(['caffeineMgPerG']);
+    expect(paths(parse({ nutrients: { ...mateLeaf.nutrients, caffeineMg: 0 } }))).toEqual(['caffeineMgPerG']);
+    expect(parse({ nutrients: { ...mateLeaf.nutrients, caffeineMg: null } }).success).toBe(true);
+  });
+
+  it('takes the length of a session in whole minutes, only on an entry of a food', () => {
+    const length = (drunkOverMin: unknown) => FoodEntrySchema.safeParse({ ...mateEntry, drunkOverMin });
+    expect(FoodEntrySchema.parse(mateEntry)).toEqual(mateEntry);
+    expect(FoodEntrySchema.parse(entry)).not.toHaveProperty('drunkOverMin');
+    for (const min of [1, 720]) expect(length(min).success).toBe(true);
+    for (const min of [0, 721, 7.5, null]) expect(paths(length(min))).toEqual(['drunkOverMin']);
+    // Without a start it still has a length.
+    expect(FoodEntrySchema.safeParse({ ...mateEntry, time: null }).success).toBe(true);
+    expect(paths(FoodEntrySchema.safeParse({ ...quickAdd, drunkOverMin: 60 }))).toEqual(['drunkOverMin']);
+  });
+});
+
+describe('isStarterFoodId', () => {
+  it('knows the foods the app adds itself, and no others', () => {
+    expect(['fdc-173904', 'drink-beer-10', 'drink-cola'].every(isStarterFoodId)).toBe(true);
+    const others = ['ndb-0101001', 'milk-1', 'drink-', 'drink', 'fdc-', 'fdc-x', 'my-drink-1', labelFood.id];
+    expect(others.filter(isStarterFoodId)).toEqual([]);
   });
 });
 

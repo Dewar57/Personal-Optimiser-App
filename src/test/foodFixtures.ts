@@ -141,6 +141,46 @@ export const energyDrinkEntry: FoodEntry = {
   schemaVersion: 1,
 };
 
+/** Yerba mate typed from a bag, per 100 g of dry leaf (D36). */
+export const mateLeaf: Food = {
+  id: 'mate-1',
+  kind: 'food',
+  name: 'Yerba maté',
+  nameEn: 'Yerba mate',
+  basis: '100g',
+  nutrients: { kcal: 0, proteinG: 0, fatG: 0, carbsG: 0, fibreG: 0 },
+  caffeineMgPerG: 9,
+  servings: [],
+  source: 'own',
+  quality: 'assumed',
+  favourite: false,
+  archived: false,
+  revision: 1,
+  createdAt: STAMP,
+  updatedAt: STAMP,
+  schemaVersion: 1,
+};
+
+/** A gourd of 50 g, drunk over an hour and a half. */
+export const mateEntry: FoodEntry = {
+  id: 'entry-mate',
+  date: '2026-12-20',
+  timeZone: 'Europe/Prague',
+  time: '08:00',
+  meal: 'breakfast',
+  foodId: mateLeaf.id,
+  name: mateLeaf.name,
+  amount: 50,
+  unit: 'g',
+  portion: 'weighed',
+  drunkOverMin: 90,
+  nutrients: { kcal: 0, proteinG: 0, fatG: 0, carbsG: 0, fibreG: 0, caffeineMg: 450 },
+  quality: 'assumed',
+  source: 'own',
+  foodRevision: 1,
+  schemaVersion: 1,
+};
+
 export const incompleteDay: FoodDay = { date: '2026-12-19', status: 'incomplete', schemaVersion: 1 };
 
 /** An empty food log: the energy view then uses the day logs' own intake. */

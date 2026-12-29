@@ -36,9 +36,12 @@ const backupTables = (db: PoeDb) => [
   db.supplementEntries,
 ];
 
-/** Ids of the starter foods deleted here. */
+/** Ids of the starter foods and generic drinks deleted here, in order. */
 async function deletedStarterFoods(db: PoeDb): Promise<string[]> {
-  const metas = await db.syncMeta.where('[table+key]').between(['foods', 'fdc-'], ['foods', 'fdc-\uffff']).toArray();
+  const metas = await db.syncMeta
+    .where('[table+key]')
+    .inAnyRange(['drink-', 'fdc-'].map((prefix) => [['foods', prefix], ['foods', `${prefix}\uffff`]]))
+    .toArray();
   return metas.filter((m) => m.deleted && isStarterFoodId(m.key)).map((m) => m.key);
 }
 
@@ -54,7 +57,7 @@ export async function createBackup(db: PoeDb, now: Date): Promise<Backup> {
       exercises: await db.exercises.orderBy('id').toArray(),
       workouts: await db.workouts.orderBy('id').toArray(),
       routines: await db.routines.orderBy('id').toArray(),
-      // All foods, seeded `fdc-…` ones too (M3d Q17).
+      // All foods, seeded `fdc-…` and `drink-…` ones too (M3d Q17).
       foods: await db.foods.orderBy('id').toArray(),
       foodEntries: await db.foodEntries.orderBy('id').toArray(),
       foodDays: await db.foodDays.orderBy('date').toArray(),
