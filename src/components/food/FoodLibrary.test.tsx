@@ -64,6 +64,26 @@ describe('food library', () => {
     expect(link.getAttribute('href')).toBe('https://fdc.nal.usda.gov/food-details/171477/nutrients');
   });
 
+  it('adds the generic drinks on the first visit, each with its note', async () => {
+    const db = freshDb();
+    const user = userEvent.setup();
+    render(<FoodScreen db={db} now={NOW} timeZone={TZ} />);
+    await screen.findByRole('heading', { name: 'Totals' });
+    await waitFor(async () => {
+      expect(await db.foods.count()).toBe(352 + 15);
+    });
+    await user.click(button('Library'));
+    await library();
+    await user.type(screen.getByLabelText('Search the library'), 'pivo');
+    await waitFor(() => {
+      expect(names()).toEqual(['Pivo 10° (světlé výčepní)', 'Pivo 12° (světlý ležák)']);
+    });
+    expect(rows()[0]?.textContent).toContain('34 kcal per 100 ml · own estimate, assumed');
+    await user.click(screen.getByRole('link', { name: 'Pivo 10° (světlé výčepní)' }));
+    expect((await field('Note')).value).toMatch(/^Mean of 24 Czech beers/);
+    expect((await field('Alcohol')).value).toBe('3.23');
+  });
+
   it('searches, marks a favourite, archives and shows archived foods', async () => {
     const { db, user } = await setup();
     await user.click(button('Library'));
@@ -234,6 +254,32 @@ describe('food editor', () => {
     await user.click(button('Save'));
     await library();
     expect((await db.foods.get(porridge.id))?.nutrients.kcal).toBeCloseTo((379 * 0.8 + 60 * 2.5) / 3.6, 5);
+  });
+
+  it('takes the caffeine of yerba mate per gram of dry leaf (D36)', async () => {
+    const { db, user } = await setup();
+    await user.click(button('Library'));
+    await library();
+    await user.click(button('New food'));
+    await user.type(await field('Name'), 'Yerba maté z obchodu');
+    await user.type(await field('Energy'), '0');
+    await user.type(await field('Caffeine'), '8.5');
+    expect(pressed('mg per 100 g')).toBe(true);
+    await user.click(button('mg per g of dry leaf'));
+    expect(screen.getByText('For yerba mate: an entry then asks for the dry leaf in the gourd.')).toBeTruthy();
+    // Shown for a drink too while it is picked, so it can be undone.
+    await user.click(button('per 100 ml'));
+    expect(pressed('mg per g of dry leaf')).toBe(true);
+    await user.click(button('mg per 100 g'));
+    expect(screen.queryByRole('group', { name: 'Unit of caffeine' })).toBeNull();
+    await user.click(button('per 100 g'));
+    await user.click(button('mg per g of dry leaf'));
+    await user.click(button('Own estimate'));
+    await user.click(button('Save'));
+    await library();
+    const saved = await db.foods.get('new-1');
+    expect(saved).toMatchObject({ caffeineMgPerG: 8.5, quality: 'assumed' });
+    expect(saved?.nutrients).not.toHaveProperty('caffeineMg');
   });
 
   it('takes alcohol in % vol for a drink (Q51)', async () => {

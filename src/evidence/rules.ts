@@ -125,6 +125,19 @@ export const EVIDENCE = {
     sentence:
       'EFSA reference for total water: 2.5 L/day for men, 2.0 L/day for women, counting water in food, so it does not compare one-to-one with drinks',
   },
+  caffeineReference: {
+    level: 'high',
+    sources: ['efsa-2015-caffeine'],
+    checkedOn: '2026-12-16',
+    sentence: 'EFSA has no safety concern about up to 400 mg of caffeine a day, from all sources, in healthy adults who are not pregnant',
+  },
+  mateSpread: {
+    level: 'unknown',
+    sources: ['fragale-2026'],
+    checkedOn: '2026-12-25',
+    sentence:
+      'The even spread is a convention. In the one study that was read, the first four servings of a gourd gave about as much caffeine as one espresso, and later ones much less, so the real curve starts higher',
+  },
 
   // Tape measurements
   tapePlace: {

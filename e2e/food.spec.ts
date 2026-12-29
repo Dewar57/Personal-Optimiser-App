@@ -79,3 +79,24 @@ test('logs a recent food again (T1) and a quick add (T4) offline, and keeps them
   await noHorizontalOverflow(page);
   await page.screenshot({ path: 'test-results/food-day.png', fullPage: true });
 });
+
+test('logs a gourd of yerba mate by its dry leaf, with the length of the session (D36)', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-20T08:00:00'));
+  await page.goto('/#/food');
+  await button(page, 'Add').tap();
+  await page.getByRole('searchbox', { name: 'Search foods' }).fill('yerba mate');
+  await page.getByRole('region', { name: 'Results' }).getByRole('link', { name: /s větvičkami/ }).tap();
+  await page.getByLabel(/^Dry leaf/).fill('50');
+  await expect(page.getByLabel('Nutrition')).toContainText('400 mg caffeine');
+  await page.getByLabel(/^Drunk over/).fill('90');
+  await expect(page.getByText(/^The caffeine is spread evenly over 90 min from 08:00/)).toBeVisible();
+  await noHorizontalOverflow(page);
+  await saveBeside(page, /^Dry leaf/);
+  await page.screenshot({ path: 'test-results/food-mate.png', fullPage: true });
+  await button(page, 'Save').tap();
+  const row = page.getByRole('region', { name: 'Breakfast' }).getByRole('link', { name: /Yerba maté/ });
+  await expect(row).toContainText('50 g · 0 kcal · 0 g protein · 400 mg caffeine over 90 min');
+  await page.reload();
+  await expect(row).toContainText('400 mg caffeine over 90 min');
+  await noHorizontalOverflow(page);
+});

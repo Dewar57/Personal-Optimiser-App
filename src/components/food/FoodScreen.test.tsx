@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
 import type { FoodEntry } from '../../storage/schema/food.ts';
 import { freshDb } from '../../test/db.ts';
-import { milkEntry, noSeed, quickAdd } from '../../test/foodFixtures.ts';
+import { energyDrinkEntry, mateEntry, milkEntry, noSeed, quickAdd } from '../../test/foodFixtures.ts';
 import { loadGolden } from '../../test/golden.ts';
 import { pickDay, pickedDay, startAt } from '../../test/weekStrip.ts';
 import { MISSING } from '../../types/quality.ts';
@@ -54,6 +54,19 @@ describe('FoodScreen', () => {
       'Quick add no time · 250 kcal · 10 g protein · assumed',
     ]);
     expect(screen.queryByRole('region', { name: 'Lunch' })).toBeNull();
+  });
+
+  it('shows the caffeine of an entry that has some, and how long a gourd of mate was drunk (D36)', async () => {
+    const { drunkOverMin, ...noLength } = mateEntry;
+    expect(drunkOverMin).toBe(90);
+    const cocoa: FoodEntry = { ...energyDrinkEntry, id: 'e2', name: 'Kakao', nutrients: { ...energyDrinkEntry.nutrients, caffeineMg: 0.4 } };
+    await setup([mateEntry, { ...noLength, id: 'm2', time: '09:00' }, energyDrinkEntry, cocoa]);
+    const rows = (meal: string) => within(screen.getByRole('region', { name: meal })).getAllByRole('listitem').map((li) => li.textContent);
+    expect(rows('Breakfast')).toEqual([
+      'Yerba maté 08:00 · 50 g · 0 kcal · 0 g protein · 450 mg caffeine over 90 min · assumed',
+      'Yerba maté 09:00 · 50 g · 0 kcal · 0 g protein · 450 mg caffeine · assumed',
+    ]);
+    expect(rows('Snacks').map((text) => /\d+ mg caffeine/.exec(text)?.[0])).toEqual(['75 mg caffeine', undefined]);
   });
 
   it('shows a total as a lower bound when an entry lacks the nutrient, and never as zero', async () => {

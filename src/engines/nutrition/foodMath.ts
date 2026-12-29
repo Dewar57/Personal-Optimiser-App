@@ -289,6 +289,9 @@ export function dayTotals(entries: readonly EntryInput[]): DayTotals {
 const minuteOfDay = (time: string | null): number =>
   time === null ? 24 * 60 : Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
 
+/** EFSA's reference for the caffeine of a day, mg (register: *Caffeine (D17)*). Shown beside a value, never a limit. */
+export const CAFFEINE_REFERENCE_MG = 400;
+
 /** Caffeine of one entry, for the caffeine model (M4). */
 export interface CaffeineDose {
   /** `HH:mm`; `null` when the entry has no time. */

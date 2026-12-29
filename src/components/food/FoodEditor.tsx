@@ -30,6 +30,7 @@ import {
   recipesToUpdate,
   sourceChoices,
   withAlcoholUnit,
+  withCaffeineUnit,
   withEnergyUnit,
   type FoodBase,
   type FoodForm,
@@ -105,6 +106,8 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone, 
   const alcoholG = convertedAlcoholG(form, prefill);
   // % vol picked, then changed to per 100 g: still shown, so it can be undone.
   const picksAlcoholUnit = form.basis === '100ml' || form.alcoholUnit === 'vol';
+  // The same the other way round: only a food per 100 g is a dry leaf.
+  const picksCaffeineUnit = form.basis === '100g' || form.caffeineUnit === 'perG';
   const asEdited = base && { ...base, basis: form.basis, densityGPerMl: densityOf(form) };
   const logged = asEdited === null ? { updatable: 0, other: 0 } : entriesToUpdate(entries, asEdited);
   const isUsed = logged.updatable + logged.other > 0 || foods.some((f) => usesFood(f, id));
@@ -200,13 +203,29 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone, 
             <Field
               key={f.key}
               label={f.label}
-              // Alcohol of a drink has its unit on the chips.
-              unit={f.key === 'alcoholG' && picksAlcoholUnit ? '' : f.unit}
+              // Its unit is on the chips where there are any.
+              unit={(f.key === 'alcoholG' ? picksAlcoholUnit : picksCaffeineUnit) ? '' : f.unit}
               value={form.nutrients[f.key]}
               onChange={(v) => {
                 change({ nutrients: { ...form.nutrients, [f.key]: v } });
               }}
             >
+              {f.key === 'caffeineMg' && picksCaffeineUnit && (
+                <Chips
+                  label="Unit of caffeine"
+                  options={[
+                    { value: 'per100', text: 'mg per 100 g' },
+                    { value: 'perG', text: 'mg per g of dry leaf' },
+                  ]}
+                  value={form.caffeineUnit}
+                  onPick={(caffeineUnit) => {
+                    change(withCaffeineUnit(form, caffeineUnit, prefill));
+                  }}
+                />
+              )}
+              {f.key === 'caffeineMg' && form.caffeineUnit === 'perG' && (
+                <span className="muted">For yerba mate: an entry then asks for the dry leaf in the gourd.</span>
+              )}
               {f.key === 'alcoholG' && picksAlcoholUnit && (
                 <Chips
                   label="Unit of alcohol"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Food } from '../../storage/schema/food.ts';
-import { energyDrink, fdcOats, labelMilk, milkEntry, porridge } from '../../test/foodFixtures.ts';
+import { energyDrink, fdcOats, labelMilk, mateLeaf, milkEntry, porridge } from '../../test/foodFixtures.ts';
 import {
   buildFood,
   convertedAlcoholG,
@@ -13,6 +13,7 @@ import {
   recipesToUpdate,
   sourceChoices,
   withAlcoholUnit,
+  withCaffeineUnit,
   withEnergyUnit,
   type FoodForm,
 } from './foodEditorModel.ts';
@@ -94,6 +95,48 @@ describe('buildFood', () => {
     const typed = form({ basis: '100ml' }, { alcoholG: '5' });
     expect(withAlcoholUnit(typed, 'vol', null).nutrients.alcoholG).toBe('5');
     expect(errorsOf({ ...vol, basis: '100g' }, beer)).toEqual(['Alcohol: % vol is only for a drink per 100 ml; enter grams.']);
+  });
+
+  it('takes the caffeine of yerba mate per gram of dry leaf (D36)', () => {
+    const leaf = form({ energy: '0', source: 'own', caffeineUnit: 'perG' }, { caffeineMg: '8,5' });
+    expect(built(leaf)).toMatchObject({ basis: '100g', caffeineMgPerG: 8.5 });
+    expect(built(leaf).nutrients).not.toHaveProperty('caffeineMg');
+    // The same number per 100 g is another food.
+    expect(built({ ...leaf, caffeineUnit: 'per100' })).toMatchObject({ nutrients: { caffeineMg: 8.5 } });
+    expect(built({ ...leaf, caffeineUnit: 'per100' })).not.toHaveProperty('caffeineMgPerG');
+    // Nothing typed: not a leaf, and not 0.
+    expect(built({ ...leaf, nutrients: { ...leaf.nutrients, caffeineMg: '' } })).not.toHaveProperty('caffeineMgPerG');
+    expect(errorsOf({ ...leaf, basis: '100ml' })).toEqual(['Caffeine: mg per g of dry leaf is only for a food per 100 g.']);
+    expect(errorsOf({ ...leaf, nutrients: { ...leaf.nutrients, caffeineMg: 'x' } })).toEqual(['Caffeine: enter a number.']);
+    expect(issueText({ path: 'caffeineMgPerG', message: 'must be at most 100 mg per g' })).toBe('Caffeine: must be at most 100 mg per g.');
+  });
+
+  it('gives back an unchanged mate, and converts its stored caffeine when the unit is switched', () => {
+    const { favourite, archived, revision, createdAt, updatedAt, schemaVersion, ...content } = mateLeaf;
+    expect([favourite, archived, revision, schemaVersion, createdAt === updatedAt]).toEqual([false, false, 1, 1, true]);
+    const opened = foodForm(mateLeaf);
+    expect(opened).toMatchObject({ caffeineUnit: 'perG', nutrients: { caffeineMg: '9' } });
+    expect(built(opened, mateLeaf)).toEqual(content);
+
+    const per100 = withCaffeineUnit(opened, 'per100', mateLeaf);
+    expect(per100.nutrients.caffeineMg).toBe('900');
+    expect(built(per100, mateLeaf)).toMatchObject({ nutrients: { caffeineMg: 900 } });
+    expect(built(per100, mateLeaf)).not.toHaveProperty('caffeineMgPerG');
+    expect(withCaffeineUnit(per100, 'perG', mateLeaf)).toEqual(opened);
+    // 8.2 × 100 = 819.9999999999999 in floating point.
+    const odd: Food = { ...mateLeaf, caffeineMgPerG: 8.2 };
+    expect(withCaffeineUnit(foodForm(odd), 'per100', odd).nutrients.caffeineMg).toBe('820');
+    // A typed number is taken as typed, in the picked unit.
+    const typed = { ...opened, nutrients: { ...opened.nutrients, caffeineMg: '11' } };
+    expect(withCaffeineUnit(typed, 'per100', mateLeaf).nutrients.caffeineMg).toBe('11');
+  });
+
+  it('asks for a new source when a database food becomes a leaf (Q46)', () => {
+    const tea: Food = { ...fdcOats, nutrients: { ...fdcOats.nutrients, caffeineMg: 0 } };
+    const leaf = { ...foodForm(tea), caffeineUnit: 'perG' as const, nutrients: { ...foodForm(tea).nutrients, caffeineMg: '20' } };
+    expect(errorsOf(leaf, tea)).toEqual(['Source: these are no longer the values of USDA FoodData Central. Pick label or own estimate.']);
+    // Its stated 0 mg per 100 g does not stand beside the value per gram.
+    expect(built({ ...leaf, source: 'own' }, tea)).toMatchObject({ caffeineMgPerG: 20, nutrients: { caffeineMg: null } });
   });
 
   it('takes the density of a drink, and keeps an empty one not known (Q27)', () => {

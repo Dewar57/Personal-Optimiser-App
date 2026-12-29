@@ -138,7 +138,7 @@ const CAFFEINE: readonly Drink[] = [
 ];
 
 const MATE_NOTE =
-  'Weigh the dry leaf that goes into the gourd. The caffeine per gram is from one study of two Argentine brands (Fragale et al. 2026). It counts the whole filling, so a gourd left half-drunk gives less. Without sugar or milk.';
+  'The caffeine per gram is from one study of two Argentine brands (Fragale et al. 2026). It counts the whole filling, so a gourd left half-drunk gives less. Without sugar or milk.';
 
 /** Per 100 g of dry leaf. */
 const MATE: readonly Drink[] = [

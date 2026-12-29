@@ -10,6 +10,7 @@ import {
   e1rmEvidence,
 } from '../engines/strength/e1rm.ts';
 import * as tdee from '../engines/energy/tdee-regression-v2/config.ts';
+import { CAFFEINE_REFERENCE_MG } from '../engines/nutrition/foodMath.ts';
 import { NUTRITION_TARGETS_DEFAULT_CONFIG } from '../engines/nutrition/targets-v7.ts';
 import type { EvidenceLevel } from '../types/quality.ts';
 import { MEASURE_AGAIN_ABOVE_CM } from '../engines/body/measurements.ts';
@@ -72,6 +73,15 @@ const PLACES: Readonly<Record<EvidenceRule, Place>> = {
     summary: ['Water', 'reference'],
     area: ['nutrition', 'Hydration copy', 'EFSA reference'],
     leftOut: { 'kraft-2010': 'water', 'judelson-2007': 'water' },
+  },
+  caffeineReference: {
+    summary: ['Caffeine (D17)', 'references'],
+    area: ['nutrition', 'Caffeine (D17)', '400 mg/day and 200 mg single-dose references'],
+    leftOut: { 'guest-2021': 'about the performance dose' },
+  },
+  mateSpread: {
+    summary: ['Yerba mate (D36, M3g)', 'even spread over the session, convention'],
+    area: ['nutrition', 'Yerba mate (D36, M3g)', 'even spread over the session, convention'],
   },
   tapePlace: {
     summary: ['Body measurements: how to (M3g)', 'convention'],
@@ -245,6 +255,8 @@ describe('evidence entries', () => {
     expect(EVIDENCE.e1rmLegPressManyReps.sentence).toContain(`Above ${String(E1RM_LEG_PRESS_MODERATE_MAX_RTF)} reps`);
     expect(EVIDENCE.protein.sentence).toContain(`${String(NUTRITION_TARGETS_DEFAULT_CONFIG.proteinGPerKgRange[0])} g/kg`);
     expect(EVIDENCE.fatMinimum.sentence).toContain(`${String(NUTRITION_TARGETS_DEFAULT_CONFIG.macros.minFatPerKg)} g/kg`);
+    expect(EVIDENCE.caffeineReference.sentence).toContain(`up to ${String(CAFFEINE_REFERENCE_MG)} mg`);
+    expect(line(REGISTERS.nutrition, 'Caffeine (D17)')[1]).toContain(`up to ${String(CAFFEINE_REFERENCE_MG)} mg/day`);
   });
 
   it('keep the window, the limits and the confidence rule of the TDEE of the register', () => {
