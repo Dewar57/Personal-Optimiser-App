@@ -238,7 +238,7 @@ describe('buildEnergyView', () => {
   });
 });
 
-describe('buildEnergyView with the food log (food-intake-v1)', () => {
+describe('buildEnergyView with the food log (food-intake-v2)', () => {
   const entry = (date: string, kcal: number): FoodEntry => ({
     ...quickAdd,
     id: `e-${date}-${kcal}`,
@@ -282,6 +282,30 @@ describe('buildEnergyView with the food log (food-intake-v1)', () => {
 
     const nextDay = new Date(Date.parse(`${lastDate}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
     expect(intakeOf(view({ entries, days: [] }, logs, nextDay), lastDate)).toBe(600);
+  });
+
+  it('lets a day with only 0 kcal change nothing until it is marked complete, then counts it as 0', () => {
+    const dates = [50, 51, 52].map((i) => logs[i]?.date ?? '');
+    const food = (days: FoodLog['days']): FoodLog => ({ entries: dates.map((date) => entry(date, 0)), days });
+    const complete = food(dates.map((date) => ({ date, status: 'complete', schemaVersion: 1 })));
+    // Weighed but not logged, and neither weighed nor logged.
+    const weighed = logs.map((l) => (dates.includes(l.date) ? { ...l, intakeKcal: MISSING } : l));
+    for (const days of [weighed, logs.filter((l) => !dates.includes(l.date))]) {
+      const without = view(NO_FOOD, days);
+      const unmarked = view(food([]), days);
+      expect(unmarked).toEqual(without);
+      const fasted = view(complete, days);
+      expect(dates.map((date) => intakeOf(fasted, date))).toEqual([0, 0, 0]);
+      expect(fasted.current?.value).toBeLessThan((without.current?.value ?? 0) - 100);
+    }
+  });
+
+  it('gives no TDEE, not one of 0 kcal, when nothing but drinks of 0 kcal was logged', () => {
+    const days = logs.map((l) => ({ ...l, intakeKcal: MISSING }));
+    const v = view({ entries: logs.map((l) => entry(l.date, 0)), days: [] }, days);
+    expect(v.current).toBeNull();
+    expect(v.target).toBeNull();
+    expect(v.missing).toEqual([{ what: 'logged-intakes', have: 0, need: 10 }]);
   });
 
   it('keeps the evidence and confidence of the TDEE', () => {

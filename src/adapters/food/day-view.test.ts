@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { DEFAULT_FOOD_SETTINGS } from '../../storage/schema/food.ts';
 import { DEFAULT_ENERGY_SETTINGS } from '../../storage/schema/settings.ts';
-import { energyDrinkEntry, milkEntry, NO_FOOD, quickAdd } from '../../test/foodFixtures.ts';
+import { energyDrinkEntry, mateEntry, milkEntry, NO_FOOD, quickAdd } from '../../test/foodFixtures.ts';
 import { loadGolden } from '../../test/golden.ts';
 import { MISSING } from '../../types/quality.ts';
 import { buildEnergyView } from '../energy-view.ts';
@@ -67,6 +67,7 @@ describe('buildFoodDayView: entries', () => {
 describe('buildFoodDayView: whether the day counts (plan §4)', () => {
   const manual = dayLog({ intakeKcal: { value: 2400, quality: 'estimated', source: 'manual' } });
   const entries = [milkEntry];
+  const zero = [mateEntry];
 
   it.each([
     ['a past day', { food: { entries, days: [] } }, 'counts'],
@@ -75,6 +76,13 @@ describe('buildFoodDayView: whether the day counts (plan §4)', () => {
     ['today marked complete', { today: DAY, food: { entries, days: marked('complete') } }, 'counts'],
     ['no food, kcal in the day log', { logs: [manual] }, 'dayLog'],
     ['no food, kcal in the day log, marked incomplete', { logs: [manual], food: { entries: [], days: marked('incomplete') } }, 'incomplete'],
+    ['a past day with only 0 kcal', { food: { entries: zero, days: [] } }, 'onlyZero'],
+    ['a past day with only 0 kcal, marked complete', { food: { entries: zero, days: marked('complete') } }, 'counts'],
+    ['a past day with only 0 kcal, marked incomplete', { food: { entries: zero, days: marked('incomplete') } }, 'incomplete'],
+    ['today with only 0 kcal', { today: DAY, food: { entries: zero, days: [] } }, 'onlyZero'],
+    ['today with only 0 kcal, marked complete', { today: DAY, food: { entries: zero, days: marked('complete') } }, 'counts'],
+    ['today with 0 kcal and food', { today: DAY, food: { entries: [...zero, milkEntry], days: [] } }, 'fromTomorrow'],
+    ['only 0 kcal, kcal in the day log', { logs: [manual], food: { entries: zero, days: [] } }, 'dayLog'],
     ['nothing at all', {}, 'nothing'],
   ] as const)('%s: %s', (_, patch, count) => {
     expect(view(patch).count).toBe(count);

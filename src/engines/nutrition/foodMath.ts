@@ -38,6 +38,8 @@ export type AmountNutrients = { kcal: number } & Record<CoreMacro, number | null
 export interface FoodInput {
   basis: NutrientBasis;
   nutrients: NutrientsPer100;
+  /** Caffeine that a gram of dry leaf gives into the drink, mg, for yerba mate per 100 g (D36); absent = not a leaf. */
+  caffeineMgPerG?: number | null | undefined;
   /** g/ml of a `100ml` food; absent or `null` = not known (Q14). */
   densityGPerMl?: number | null | undefined;
   /** How the density was found; absent = not known, which counts as `assumed` (Q60). */
@@ -77,11 +79,15 @@ export function scaleNutrients(n: EntryInput['nutrients'], amount: number, per: 
 /**
  * Nutrients of `amount` of a food; `null` when the amount cannot be turned
  * into the food's own unit (grams of a drink without a density, or millilitres
- * of a food per 100 g). Values are per edible part, so the amount is too.
+ * of a food per 100 g). Values are per edible part, so the amount is too. For
+ * yerba mate the amount is the dry leaf in the gourd, and its caffeine that of
+ * the whole filling, however many refills it makes.
  */
 export function nutrientsForAmount(food: FoodInput, amount: number, unit: AmountUnit): AmountNutrients | null {
   const own = convertAmount(food, amount, unit, BASIS_UNIT[food.basis]);
-  return own === null ? null : scaleNutrients(food.nutrients, own, 100);
+  if (own === null) return null;
+  const nutrients = scaleNutrients(food.nutrients, own, 100);
+  return food.caffeineMgPerG == null ? nutrients : { ...nutrients, caffeineMg: food.caffeineMgPerG * own };
 }
 
 const densityQualityOf = (food: FoodInput): DataQuality => food.densityQuality ?? 'assumed';
@@ -238,6 +244,8 @@ export interface EntryInput {
   time: string | null;
   nutrients: { kcal: number } & Record<CoreMacro, number | null> &
     Partial<Record<'caffeineMg' | 'alcoholG', number | null | undefined>>;
+  /** Length of a mate session, min (D36); absent = not entered. */
+  drunkOverMin?: number | undefined;
   quality: DataQuality;
 }
 
@@ -281,10 +289,19 @@ export function dayTotals(entries: readonly EntryInput[]): DayTotals {
 const minuteOfDay = (time: string | null): number =>
   time === null ? 24 * 60 : Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
 
+/** EFSA's reference for the caffeine of a day, mg (register: *Caffeine (D17)*). Shown beside a value, never a limit. */
+export const CAFFEINE_REFERENCE_MG = 400;
+
 /** Caffeine of one entry, for the caffeine model (M4). */
 export interface CaffeineDose {
   /** `HH:mm`; `null` when the entry has no time. */
   time: string | null;
+  /**
+   * Minutes from `time` over which the dose is spread evenly; `null` = all of
+   * it at `time`. The even spread is a convention for a gourd of mate, whose
+   * first servings give the most (D36; nutrition.md, Conventions: yerba mate).
+   */
+  overMin: number | null;
   /** Quality of the entry (rule 3; `2026-12-21-owner-feedback.md` §4). */
   caffeineMg: PresentReading<number>;
 }
@@ -295,8 +312,10 @@ export interface CaffeineDose {
  */
 export function caffeineDoses(entries: readonly EntryInput[]): CaffeineDose[] {
   return entries
-    .flatMap(({ time, nutrients: { caffeineMg }, quality }): CaffeineDose[] =>
-      caffeineMg != null && caffeineMg > 0 ? [{ time, caffeineMg: { value: caffeineMg, quality, source: 'food-log' } }] : [],
+    .flatMap(({ time, drunkOverMin, nutrients: { caffeineMg }, quality }): CaffeineDose[] =>
+      caffeineMg != null && caffeineMg > 0
+        ? [{ time, overMin: drunkOverMin ?? null, caffeineMg: { value: caffeineMg, quality, source: 'food-log' } }]
+        : [],
     )
     .sort((a, b) => minuteOfDay(a.time) - minuteOfDay(b.time));
 }

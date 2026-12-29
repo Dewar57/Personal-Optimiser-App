@@ -11,8 +11,11 @@ import { boundedNumber, IsoDateSchema, LocalTimeSchema, TimeZoneSchema } from '.
 import { DataQualitySchema } from './reading.ts';
 import { RecordIdSchema } from './strength.ts';
 
-/** A food of the USDA starter set: its id is fixed, the same on every device (M3d plan §2). */
-export const isStarterFoodId = (id: string): boolean => /^fdc-\d+$/.test(id);
+/**
+ * A food that the app adds itself, of the USDA starter set or a generic drink:
+ * its id is fixed, the same on every device (M3d plan §2, M3g plan §4.2).
+ */
+export const isStarterFoodId = (id: string): boolean => /^(fdc-\d+|drink-[a-z0-9-]+)$/.test(id);
 
 export const FOOD_SCHEMA_VERSION = 1;
 export const FOOD_ENTRY_SCHEMA_VERSION = 1;
@@ -72,6 +75,8 @@ const per100 = boundedNumber(0, 100, 'g per 100').nullable();
 
 /** Caffeine, mg per 100 g or 100 ml. The cap (10 % by weight) is a typo guard above dry instant coffee, not a cited figure. */
 const caffeinePer100 = boundedNumber(0, 10_000, 'mg per 100').nullable();
+/** The same cap per gram of leaf. */
+const caffeinePerG = boundedNumber(0, 100, 'mg per g');
 
 /**
  * Nutrients per 100 g, or per 100 ml for a `100ml` food. Only kcal is
@@ -177,6 +182,12 @@ export const FoodSchema = z
     barcode: BarcodeSchema.optional(),
     basis: z.enum(NUTRIENT_BASES),
     nutrients: NutrientsSchema,
+    /**
+     * Caffeine that a gram of dry leaf gives into the drink, for yerba mate
+     * (D36): the leaf is weighed into the gourd and not eaten. A food has this
+     * or `nutrients.caffeineMg`, never both.
+     */
+    caffeineMgPerG: caffeinePerG.optional(),
     /** g/ml, for a `100ml` food used by weight (e.g. in a recipe); `null` = not known (Q14). */
     densityGPerMl: boundedNumber(DENSITY_BOUNDS_G_PER_ML.min, DENSITY_BOUNDS_G_PER_ML.max, 'g/ml').nullable().optional(),
     /** Quality of the density alone (Q60); absent on one stored before v9, which counts as `assumed`. */
@@ -223,6 +234,11 @@ export const FoodSchema = z
     const labels = f.servings.map((s) => s.label.toLocaleLowerCase('cs'));
     if (new Set(labels).size !== labels.length) issue('serving listed twice', 'servings');
     if (f.basis === '100g' && f.densityGPerMl != null) issue('density is only for foods per 100 ml', 'densityGPerMl');
+    if (f.caffeineMgPerG !== undefined) {
+      if (isRecipe) issue('a recipe is not a dry leaf', 'caffeineMgPerG');
+      if (f.basis !== '100g') issue('caffeine per g of leaf is only for foods per 100 g', 'caffeineMgPerG');
+      if (f.nutrients.caffeineMg != null) issue('caffeine is either per g of leaf or per 100 g', 'caffeineMgPerG');
+    }
     if (f.densityQuality !== undefined && f.densityGPerMl == null) issue('there is no density it could belong to', 'densityQuality');
 
     const n = f.nutrients;
@@ -261,6 +277,12 @@ export const MealIdSchema = z.string().regex(/^[a-z0-9-]{1,32}$/, 'expected a lo
 
 const entryG = boundedNumber(0, 1000, 'g').nullable();
 
+/** Most caffeine in one entry, mg: the same upper bound as a caffeine dose in the daily log. */
+export const MAX_ENTRY_CAFFEINE_MG = 1000;
+
+/** Longest mate session, min (a typo guard, not a cited figure). */
+export const MAX_DRUNK_OVER_MIN = 720;
+
 /**
  * Nutrient snapshot of an entry, for its amount (not per 100). Caffeine and
  * alcohol are copied when the food has them (D33); absent or `null` = not known.
@@ -271,8 +293,7 @@ export const EntryNutrientsSchema = z.strictObject({
   fatG: entryG,
   carbsG: entryG,
   fibreG: entryG,
-  /** Same upper bound as a caffeine dose in the daily log. */
-  caffeineMg: boundedNumber(0, 1000, 'mg').nullable().optional(),
+  caffeineMg: boundedNumber(0, MAX_ENTRY_CAFFEINE_MG, 'mg').nullable().optional(),
   alcoholG: entryG.optional(),
 });
 
@@ -292,6 +313,12 @@ export const FoodEntrySchema = z
     amount: amount.nullable(),
     unit: AmountUnitSchema.nullable(),
     portion: z.enum(PORTIONS).nullable(),
+    /**
+     * How long a gourd of mate was drunk, in minutes from `time` (D36): its
+     * caffeine counts evenly over them, a convention. Absent = not entered,
+     * then all of it counts at `time`.
+     */
+    drunkOverMin: boundedNumber(1, MAX_DRUNK_OVER_MIN, 'min').int('must be whole minutes').optional(),
     /** Snapshot, never recomputed silently (Q6). */
     nutrients: EntryNutrientsSchema,
     quality: DataQualitySchema,
@@ -309,6 +336,7 @@ export const FoodEntrySchema = z
       if (e.foodId !== null) issue('a quick add has no food', 'foodId');
       if (e.amount !== null || e.unit !== null) issue('a quick add has no amount', 'amount');
       if (e.portion !== null) issue('a quick add has no portion', 'portion');
+      if (e.drunkOverMin !== undefined) issue('a quick add has no length', 'drunkOverMin');
       if (e.foodRevision !== undefined) issue('a quick add has no food revision', 'foodRevision');
       if (e.quality !== 'assumed') issue('a quick add is assumed', 'quality');
       return;
@@ -331,7 +359,8 @@ export type FoodEntry = z.infer<typeof FoodEntrySchema>;
 
 /**
  * Food-log status of a day (Q3, Q11). No row = complete, except the current
- * day (plan §4 rule 5); a row exists only once the day is marked.
+ * day and a day with only 0 kcal (plan §4 rules 5 and 6); a row exists only
+ * once the day is marked.
  */
 export const FoodDaySchema = z.strictObject({
   date: IsoDateSchema,

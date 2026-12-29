@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { energyDrinkEntry, milkEntry, quickAdd } from '../../test/foodFixtures.ts';
+import { energyDrinkEntry, mateEntry, milkEntry, quickAdd } from '../../test/foodFixtures.ts';
 import { MISSING, type Reading } from '../../types/quality.ts';
 import { FOOD_INTAKE_VERSION, foodIntake, type FoodIntakeInput } from './foodIntake.ts';
 
@@ -12,9 +12,9 @@ const foodTotal: Reading<number> = { value: 230, quality: 'estimated', source: '
 const intake = (over: Partial<FoodIntakeInput> = {}): Reading<number> =>
   foodIntake({ date: '2026-12-20', today: TODAY, manualKcal: MISSING, entries, status: null, ...over });
 
-describe('foodIntake (food-intake-v1)', () => {
+describe('foodIntake (food-intake-v2)', () => {
   it('has a version', () => {
-    expect(FOOD_INTAKE_VERSION).toBe('food-intake-v1');
+    expect(FOOD_INTAKE_VERSION).toBe('food-intake-v2');
   });
 
   describe('a past day', () => {
@@ -64,6 +64,30 @@ describe('foodIntake (food-intake-v1)', () => {
 
     it('counts a day logged only by hand as before', () => {
       expect(intake({ date: TODAY, entries: [], manualKcal: manual })).toEqual(manual);
+    });
+  });
+
+  describe.each(['2026-12-20', TODAY])('a day with only 0 kcal, %s (rule 6)', (date) => {
+    const drinks = [mateEntry, { ...mateEntry, time: '14:00' }];
+    const zero: Reading<number> = { value: 0, quality: 'assumed', source: 'food-log' };
+
+    it('has no intake until it is marked complete', () => {
+      expect(intake({ date, entries: drinks })).toEqual(MISSING);
+      expect(intake({ date, entries: drinks, status: 'complete' })).toEqual(zero);
+      expect(intake({ date, entries: drinks, status: 'incomplete' })).toEqual(MISSING);
+    });
+
+    it('keeps a manual value, as without entries, until it is marked', () => {
+      expect(intake({ date, entries: drinks, manualKcal: manual })).toEqual(manual);
+      expect(intake({ date, entries: drinks, manualKcal: manual, status: 'complete' })).toEqual(zero);
+      expect(intake({ date, entries: drinks, manualKcal: manual, status: 'incomplete' })).toEqual(MISSING);
+    });
+
+    it('is a day like any other with one entry that has energy', () => {
+      const withFood = [...drinks, milkEntry];
+      const milk: Reading<number> = { value: 117.5, quality: 'assumed', source: 'food-log' };
+      expect(intake({ date, entries: withFood, manualKcal: manual })).toEqual(date === TODAY ? MISSING : milk);
+      expect(intake({ date, entries: withFood, status: 'complete' })).toEqual(milk);
     });
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { energyDrink, energyDrinkEntry, fdcOats, labelMilk, milkEntry, quickAdd } from '../../test/foodFixtures.ts';
+import { energyDrink, energyDrinkEntry, fdcOats, labelMilk, mateEntry, mateLeaf, milkEntry, quickAdd } from '../../test/foodFixtures.ts';
 import { MISSING } from '../../types/quality.ts';
 import {
   alcoholGFromPercentVol,
@@ -66,6 +66,16 @@ describe('nutrientsForAmount', () => {
     expect(nutrientsForAmount(solid('a', { caffeineMg: null }), 50, 'g')).toHaveProperty('caffeineMg', null);
     expect(nutrientsForAmount(solid('a'), 50, 'g')).not.toHaveProperty('caffeineMg');
     expect(nutrientsForAmount(solid('a'), 50, 'g')).not.toHaveProperty('alcoholG');
+  });
+
+  it('takes the caffeine of a dry leaf from its grams, whatever is known per 100 g (D36)', () => {
+    expect(nutrientsForAmount(mateLeaf, 50, 'g')).toEqual(mateEntry.nutrients);
+    expect(nutrientsForAmount({ ...mateLeaf, caffeineMgPerG: 8 }, 30, 'g')?.caffeineMg).toBe(240);
+    expect(nutrientsForAmount({ ...mateLeaf, caffeineMgPerG: 0 }, 30, 'g')?.caffeineMg).toBe(0);
+    expect(nutrientsForAmount({ ...mateLeaf, nutrients: { ...mateLeaf.nutrients, caffeineMg: null } }, 50, 'g')?.caffeineMg).toBe(450);
+    // Not a leaf: per 100 g, as for any food.
+    expect(nutrientsForAmount(solid('cocoa', { caffeineMg: 230 }), 50, 'g')?.caffeineMg).toBe(115);
+    expect(nutrientsForAmount(mateLeaf, 50, 'ml')).toBeNull();
   });
 
   it('turns grams of a drink into ml with its density', () => {
@@ -138,6 +148,12 @@ describe('recipeNutrients', () => {
     expect(r.nutrients.saltG).toBeCloseTo(0.02 / 3, 10);
     expect(r.nutrients.alcoholG).toBeNull();
     expect(r.unknownIn.alcoholG).toEqual(['water', 'coffee']);
+  });
+
+  it('leaves the caffeine of a dry leaf not known: a dish is not a gourd (D36)', () => {
+    const r = ok(recipeNutrients([g('mate-1', 10), g('rice', 90)], [mateLeaf, { ...rice, nutrients: { ...rice.nutrients, caffeineMg: 0 } }]));
+    expect(r.nutrients.caffeineMg).toBeNull();
+    expect(r.unknownIn.caffeineMg).toEqual(['mate-1']);
   });
 
   it('has the quality of the weakest ingredient, capped at estimated (Q13)', () => {
@@ -274,9 +290,24 @@ describe('caffeineDoses', () => {
       nutrients: { ...energyDrinkEntry.nutrients, caffeineMg },
     });
     expect(caffeineDoses([at(null, 40), at('14:10', 75), at('07:05', 60), at('08:00', 0), at('09:00', null), milkEntry])).toEqual([
-      { time: '07:05', caffeineMg: { value: 60, quality: 'assumed', source: 'food-log' } },
-      { time: '14:10', caffeineMg: { value: 75, quality: 'measured', source: 'food-log' } },
-      { time: null, caffeineMg: { value: 40, quality: 'measured', source: 'food-log' } },
+      { time: '07:05', overMin: null, caffeineMg: { value: 60, quality: 'assumed', source: 'food-log' } },
+      { time: '14:10', overMin: null, caffeineMg: { value: 75, quality: 'measured', source: 'food-log' } },
+      { time: null, overMin: null, caffeineMg: { value: 40, quality: 'measured', source: 'food-log' } },
+    ]);
+  });
+
+  it('spreads a gourd of mate over its session, or counts it at the start without a length (D36)', () => {
+    const { drunkOverMin, ...noLength } = mateEntry;
+    expect(drunkOverMin).toBe(90);
+    const caffeineMg = { value: 450, quality: 'assumed', source: 'food-log' };
+    expect(caffeineDoses([mateEntry])).toEqual([{ time: '08:00', overMin: 90, caffeineMg }]);
+    expect(caffeineDoses([noLength])).toEqual([{ time: '08:00', overMin: null, caffeineMg }]);
+    // By their start, also when a session goes on past midnight.
+    const late = { ...mateEntry, time: '23:30' };
+    expect(caffeineDoses([late, energyDrinkEntry, mateEntry]).map((d) => [d.time, d.overMin])).toEqual([
+      ['08:00', 90],
+      ['14:10', null],
+      ['23:30', 90],
     ]);
   });
 });

@@ -188,6 +188,17 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
     // No data changes: new tables only. An app at schema 12 skips their records
     // from sync, and the bump makes it pull them again after the update.
   },
+  {
+    version: 14,
+    // No table or index changes. A food may carry `caffeineMgPerG`, and an entry
+    // `drunkOverMin`, both for yerba mate (M3g commit 9, D36). An app at schema 13
+    // skips such records from sync, and the bump makes it pull them again after
+    // the update. A backup made at schema 14 it refuses as a whole.
+    stores: {},
+    // No data changes: both fields are optional and stay absent on stored
+    // records. The generic drinks come with the first visit to the Food tab, like
+    // the starter foods (`seed/drinks.ts`).
+  },
 ];
 
 export const DB_SCHEMA_VERSION = SCHEMA_STEPS.at(-1)?.version ?? 0;

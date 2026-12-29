@@ -27,7 +27,7 @@ with Kuba's answers: `docs/plans/2026-12-22-m3g.md`, amended 2026-12-24. **Part
    (relaxed, and flexed: Kuba, 2026-12-25), forearm, thigh and calf, two readings each; how-to and frequency notes
    labelled as conventions.
 5. Alcohol from drinks in the food log, in grams, replacing units; generic
-   drinks added to the library.
+   drinks added to the library (drinks done 2026-12-29, commit 9).
 6. Supplement log (D16: no efficacy claims), one tap a day.
 7. Done early (2026-12-21): intake, sleep, caffeine and training sessions
    left the Log form, without a manual fallback.
@@ -44,7 +44,7 @@ tables are still empty.
 - `g-1` AutoSleep's *Time Asleep* action gives `Start`, `Until` and `Sleep` as display text: no time zone, decimal comma, AM/PM. The Shortcut turns the times into ISO dates with the zone before sending; the parser takes comma and point and rejects what it does not know. The four sleep-bank values are not sent (rule 6). `SleepNight` needs a `sessions` field from the start, `null` when the source does not say
 - `g-2` Show how fresh the inbox is: "last night received today at 07:10", or since when nothing came
 - `g-3` *(part 1, commit 11a)* Supplement log: *taken*, *skipped* and *not logged* are three different states
-- `g-11` *(Kuba, 2026-12-25, D36, part 1, commit 9)* Generic **caffeine** drinks beside the alcoholic ones: espresso, filter coffee, black tea, energy drink and cola from the EFSA serving figures, plus yerba mate by the gram of dry leaf (`caffeineMgPerG`, a filling spread over the session). Green tea and matcha are not seeded, for want of a source. Register: `nutrition.md`, *Conventions: caffeine drinks* and *Conventions: yerba mate*
+- `g-11` *(Kuba, 2026-12-25, D36; done 2026-12-29, part 1, commit 9)* Generic **caffeine** drinks beside the alcoholic ones: espresso, filter coffee, black tea, energy drink and cola from the EFSA serving figures, plus yerba mate by the gram of dry leaf (`caffeineMgPerG`; a filling is spread over the session when its length is entered). Green tea and matcha are not seeded, for want of a source. Register: `nutrition.md`, *Conventions: caffeine drinks* and *Conventions: yerba mate*
 - `g-12` *(Kuba, 2026-12-25, D36, part 1, commit 11)* A supplement may carry ingredient doses, L-theanine first, so single substances can replace a combined pill such as Madmonq. The dose and its time are logged and shown; nothing about it changes the caffeine curve or the bedtime copy (`circadian.md`). The copy carries its evidence level as the creatine note does
 - `g-4` *(approved 2026-12-24, part 1, commit 10a: a button per food, not automatic)* Alcohol: a field in quick add, and grams for the 12 imported NutriDatabáze alcoholic drinks, derived from the energy the macros do not explain (÷ 7 kcal/g). Derived, so `estimated` at most, and for drinks only
 - `g-8` *(decided 2026-12-25, part 1, commit 11a; `research/repos/supplements-and-caffeine.md`)* One dose is logged once, as a food **or** as a supplement, never both: a convention line in the register and one sentence in the supplement library, so the same caffeine cannot reach the M4 model twice. Train Libre links the two records and still has to warn in words

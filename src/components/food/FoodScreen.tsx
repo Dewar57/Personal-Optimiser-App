@@ -7,6 +7,7 @@ import { useDayLogs, useEnergyGoals, useEnergySettings, useFoodLog, useFoodSetti
 import { isRemembered } from '../../hooks/useLiveQuery.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { createFoodDayRepo } from '../../storage/repos/foodDayRepo.ts';
+import { seedDrinks } from '../../storage/seed/drinks.ts';
 import { seedStarterFoods } from '../../storage/seed/foods.ts';
 import { deviceTimeZone } from '../download.ts';
 import { PageHeader } from '../PageHeader.tsx';
@@ -31,7 +32,7 @@ interface Props {
   now?: Date;
   timeZone?: string;
   newId?: () => string;
-  /** Adds the starter foods; tests that need an exact library leave it out. */
+  /** Adds the starter foods and the generic drinks; tests that need an exact library leave it out. */
   seed?: (db: PoeDb) => Promise<unknown>;
 }
 
@@ -43,9 +44,10 @@ function callerOfEditor(foodId: string, from: string | undefined, entryId: strin
 }
 
 const randomId = () => crypto.randomUUID();
+const seedLibrary = (db: PoeDb) => Promise.all([seedStarterFoods(db), seedDrinks(db)]);
 
 /** The Food tab (M3d plan §1): the day view, the add screen, the scanner, the amount picker, the quick add, the copy screen, the library and the food and recipe editors; the other views come with their commits. */
-export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTimeZone(), newId = randomId, seed = seedStarterFoods }: Props) {
+export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTimeZone(), newId = randomId, seed = seedLibrary }: Props) {
   useEffect(() => {
     void seed(db);
   }, [db, seed]);

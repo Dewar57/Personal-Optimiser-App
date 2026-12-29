@@ -8,7 +8,7 @@ import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import type { Workout } from '../../storage/schema/strength.ts';
 import { freshDb } from '../../test/db.ts';
-import { milkEntry } from '../../test/foodFixtures.ts';
+import { mateEntry, milkEntry } from '../../test/foodFixtures.ts';
 import { pickDay, startAt } from '../../test/weekStrip.ts';
 import { WeekStrip } from '../WeekStrip.tsx';
 import { TodayScreen } from './TodayScreen.tsx';
@@ -323,7 +323,12 @@ describe('the cards', () => {
     });
     await pickDay(user, past.date);
     await waitFor(() => {
-      expect(food()).toContain('From the day log; no food is logged.');
+      expect(food()).toContain('2,500 kcal eatenFrom the day log; no food is logged.');
+    });
+    // A drink of 0 kcal does not take its place (food-intake-v2).
+    await act(() => db.foodEntries.put({ ...mateEntry, date: past.date }));
+    await waitFor(() => {
+      expect(food()).toContain('2,500 kcal eatenFrom the day log; the food logged has 0 kcal.');
     });
   });
 

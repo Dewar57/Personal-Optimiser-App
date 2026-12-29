@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { freshDb } from '../test/db.ts';
-import { energyDrink, energyDrinkEntry, fdcOats, incompleteDay, labelMilk, milkEntry, porridge, quickAdd } from '../test/foodFixtures.ts';
+import { energyDrink, energyDrinkEntry, fdcOats, incompleteDay, labelMilk, mateEntry, mateLeaf, milkEntry, porridge, quickAdd } from '../test/foodFixtures.ts';
 import { focusPill, focusSkipped, focusTaken, maintain, tapeDay } from '../test/logRefitFixtures.ts';
 import { starter326 } from '../test/starterV10.ts';
 import starter from '../data/fdc-starter.json';
@@ -20,6 +20,7 @@ import { DEFAULT_FOOD_SETTINGS } from './schema/food.ts';
 import { DEFAULT_ENERGY_SETTINGS, DEFAULT_STRENGTH_SETTINGS } from './schema/settings.ts';
 import type { SyncConflict } from './schema/sync.ts';
 import { keepVersion } from './sync/resolve.ts';
+import { seedDrinks } from './seed/drinks.ts';
 import { seedStarterFoods, starterFoods, type FdcStarter } from './seed/foods.ts';
 import { ValidationError } from './validation.ts';
 
@@ -143,6 +144,27 @@ describe('JSON backup', () => {
     expect(await target.foodEntries.get(energyDrinkEntry.id)).toEqual(energyDrinkEntry);
     // Records without the fields stay without them.
     expect(await target.foods.get(labelMilk.id)).toEqual(labelMilk);
+  });
+
+  it('keeps the caffeine per gram of leaf and the length of a session (D36)', async () => {
+    const db = await seeded();
+    await db.foods.add(mateLeaf);
+    await db.foodEntries.add(mateEntry);
+    const target = freshDb();
+    await restoreBackup(target, parseBackup(await exportBackup(db, NOW)));
+    expect(await target.foods.get(mateLeaf.id)).toEqual(mateLeaf);
+    expect(await target.foodEntries.get(mateEntry.id)).toEqual(mateEntry);
+    // Records without the fields stay without them.
+    expect(await target.foods.get(fdcOats.id)).toEqual(fdcOats);
+    expect(await target.foodEntries.get(milkEntry.id)).toEqual(milkEntry);
+  });
+
+  it('reads a version 5 file from schema 13, before yerba mate', async () => {
+    const source = await seeded();
+    const text = JSON.stringify({ ...(await createBackup(source, NOW)), dbSchemaVersion: 13 });
+    const target = freshDb();
+    await restoreBackup(target, parseBackup(text));
+    expect(await exportBackup(target, NOW)).toBe(await exportBackup(source, NOW));
   });
 
   it('reads a version 4 file from schema 5, before caffeine and alcohol', async () => {
@@ -302,6 +324,62 @@ describe('restore and the starter foods (Q79)', () => {
   it('rejects a list with a food that is not a starter food', async () => {
     const text = (await exportBackup(freshDb(), NOW)).replace('"deletedStarterFoods": []', '"deletedStarterFoods": ["milk-1"]');
     expect(() => parseBackup(text)).toThrow(/deletedStarterFoods/);
+  });
+});
+
+describe('restore and the generic drinks (M3g commit 9)', () => {
+  const COLA = 'drink-cola';
+  const BEER = 'drink-beer-12';
+  /** Starter foods and drinks as the Food tab adds them. */
+  const seedAll = async (db: PoeDb) => (await seedStarterFoods(db)) + (await seedDrinks(db));
+
+  it.each([12, 13])('a backup from schema %i, before the drinks, leaves them as they are here', async (dbVersion) => {
+    const source = freshDb();
+    await seedStarterFoods(source);
+    const text = dbVersion === 12 ? await v4Text(source, 12) : JSON.stringify({ ...(await createBackup(source, NOW)), dbSchemaVersion: 13 });
+    const db = freshDb();
+    await seedAll(db);
+    await db.foods.put(labelMilk);
+    await createFoodRepo(db).delete(COLA);
+    await createFoodRepo(db).setFavourite(BEER, true);
+    await restoreBackup(db, parseBackup(text));
+    expect(await seedAll(db)).toBe(0);
+    // 352 starter foods and 14 drinks; the own food is gone, as the backup says.
+    expect(await db.foods.count()).toBe(366);
+    expect(await db.foods.get(labelMilk.id)).toBeUndefined();
+    expect(await db.foods.get(COLA)).toBeUndefined();
+    expect((await db.foods.get(BEER))?.favourite).toBe(true);
+  });
+
+  it('an edited drink comes back edited, and one deleted before the backup stays deleted, here and on a new device', async () => {
+    const source = freshDb();
+    await seedAll(source);
+    await createFoodRepo(source).setFavourite(BEER, true);
+    await createFoodRepo(source).delete(COLA);
+    await createFoodRepo(source).delete('fdc-169593');
+    const text = await exportBackup(source, NOW);
+    expect(parseBackup(text).deletedStarterFoods).toEqual([COLA, 'fdc-169593']);
+    const seededDb = freshDb();
+    await seedAll(seededDb);
+    for (const db of [source, seededDb, freshDb()]) {
+      await restoreBackup(db, parseBackup(text));
+      expect(await seedAll(db)).toBe(0);
+      expect(await db.foods.count()).toBe(365);
+      expect((await db.foods.get(BEER))?.favourite).toBe(true);
+      expect((await db.syncMeta.get(['foods', COLA]))?.deleted).toBe(true);
+      // So the next backup says the same.
+      expect(await exportBackup(db, NOW)).toBe(text);
+    }
+  });
+
+  it('a drink deleted here comes back when the backup has it', async () => {
+    const db = freshDb();
+    await seedAll(db);
+    const text = await exportBackup(db, NOW);
+    await createFoodRepo(db).delete(COLA);
+    await restoreBackup(db, parseBackup(text));
+    expect(await db.foods.get(COLA)).toBeDefined();
+    expect(await db.foods.count()).toBe(367);
   });
 });
 

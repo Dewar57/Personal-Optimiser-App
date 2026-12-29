@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_FOOD_SETTINGS, type Food, type FoodEntry } from '../../storage/schema/food.ts';
-import { energyDrink, fdcOats, labelMilk, milkEntry, quickAdd } from '../../test/foodFixtures.ts';
+import { energyDrink, fdcOats, labelMilk, mateEntry, mateLeaf, milkEntry, quickAdd } from '../../test/foodFixtures.ts';
 import {
   amountPreview,
   buildAmountEntry,
@@ -78,7 +78,55 @@ describe('new entry', () => {
     const powder: Food = { ...energyDrink, nutrients: { ...energyDrink.nutrients, caffeineMg: 3000 } };
     const strong = newAmountItem(powder, DAY);
     const result = buildAmountEntry(strong, withTypedAmount(newAmountForm(strong, null, null), '50'), DEFAULT_FOOD_SETTINGS);
-    expect(result).toEqual({ ok: false, errors: ['nutrients.caffeineMg: must be at most 1000 mg'] });
+    expect(result).toEqual({ ok: false, errors: ['Caffeine: must be at most 1000 mg'] });
+  });
+});
+
+describe('yerba mate (D36)', () => {
+  const item = newAmountItem(mateLeaf, DAY);
+  const gourd = withTypedAmount(newAmountForm(item, null, '08:00'), '50');
+  const errorsOf = (form: AmountForm) => {
+    const result = buildAmountEntry(item, form, DEFAULT_FOOD_SETTINGS);
+    return result.ok ? [] : result.errors;
+  };
+
+  it('takes the caffeine from the grams of leaf, and the length of the session when it is typed', () => {
+    expect(item.isLeaf).toBe(true);
+    expect(newAmountItem(energyDrink, DAY).isLeaf).toBe(false);
+    expect(build(item, { ...gourd, drunkOverMin: ' 90 ' })).toEqual({ ...mateEntry, id: 'new-1' });
+    const { drunkOverMin, ...noLength } = mateEntry;
+    expect(drunkOverMin).toBe(90);
+    // Left out, not 0 and not null: it is not known.
+    expect(build(item, gourd)).toEqual({ ...noLength, id: 'new-1' });
+  });
+
+  it('never fills in a length: the next session has its own', () => {
+    const again = newAmountForm(item, asLogged(mateEntry), '09:00');
+    expect(again).toMatchObject({ amount: '50', drunkOverMin: '' });
+    expect(build(item, again)).not.toHaveProperty('drunkOverMin');
+  });
+
+  it('says why a length or a filling cannot be saved', () => {
+    expect(errorsOf({ ...gourd, drunkOverMin: 'an hour' })).toEqual(['Drunk over: enter the minutes, or leave it empty.']);
+    expect(errorsOf({ ...gourd, drunkOverMin: '7,5' })).toEqual(['Drunk over: must be whole minutes']);
+    expect(errorsOf({ ...gourd, drunkOverMin: '0' })).toEqual(['Drunk over: must be at least 1 min']);
+    expect(errorsOf({ ...gourd, drunkOverMin: '721' })).toEqual(['Drunk over: must be at most 720 min']);
+    // A bag instead of a filling.
+    expect(errorsOf(withTypedAmount(gourd, '500'))).toEqual(['Caffeine: must be at most 1000 mg']);
+  });
+
+  it('keeps a logged gourd as it was, also when its food changed or is gone', () => {
+    const logged = asLogged(mateEntry);
+    const stronger: Food = { ...mateLeaf, revision: 2, caffeineMgPerG: 12 };
+    const { caffeineMgPerG, ...noLeaf } = mateLeaf;
+    expect(caffeineMgPerG).toBe(9);
+    for (const food of [mateLeaf, stronger, noLeaf, null]) {
+      const opened = loggedAmountItem(logged, food);
+      expect(opened.isLeaf).toBe(true);
+      expect(build(opened, loggedAmountForm(opened, logged))).toEqual(mateEntry);
+      expect(build(opened, withTypedAmount(loggedAmountForm(opened, logged), '25')).nutrients.caffeineMg).toBe(225);
+      expect(build(opened, { ...loggedAmountForm(opened, logged), drunkOverMin: '' })).not.toHaveProperty('drunkOverMin');
+    }
   });
 });
 

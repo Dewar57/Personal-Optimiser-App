@@ -28,7 +28,7 @@ export function FoodCard({ view }: { view: FoodDayView }) {
   const nutrition = targets?.nutrition ?? null;
   const rated = targets && ratedTargets(targets.kcal, nutrition);
   const shown = rated && [rated.energy, rated.proteinG, rated.carbsG, rated.fatG].filter((t) => t !== undefined);
-  // Without entries, the kcal typed into the day log in December are what was eaten.
+  // Without entries that have energy, the kcal typed into the day log in December are what was eaten.
   const isFromDayLog = count === 'dayLog' && intakeKcal.value !== null;
   const eaten = isFromDayLog ? fmtInt(intakeKcal.value) : loggedText(kcal, '', totals.entryCount).trim();
   const macros = [
@@ -50,7 +50,7 @@ export function FoodCard({ view }: { view: FoodDayView }) {
       <p className="headline">
         <strong>{eaten}</strong> {targets ? `of ${fmtInt(targets.kcal.value)} kcal` : 'kcal eaten'}
       </p>
-      {isFromDayLog && <p className="detail">From the day log; no food is logged.</p>}
+      {isFromDayLog && <p className="detail">From the day log; {totals.entryCount === 0 ? 'no food is logged' : 'the food logged has 0 kcal'}.</p>}
       {targets && <TargetBar value={(isFromDayLog ? intakeKcal.value : kcal.total.value) ?? 0} target={targets.kcal} />}
       <ul className="macros">
         {macros.map((m) => (

@@ -74,6 +74,8 @@ export interface FoodForm {
   energyUnit: 'kcal' | 'kJ';
   /** '' means not known. */
   nutrients: Record<NullableNutrient, string>;
+  /** `perG`: the caffeine is typed in mg per gram of dry leaf, for yerba mate (D36). */
+  caffeineUnit: 'per100' | 'perG';
   /** `vol`: the alcohol is typed as % vol, for a drink per 100 ml (Q51). */
   alcoholUnit: 'g' | 'vol';
   /** g/ml of a drink, for recipes; '' means not known (Q27). */
@@ -93,7 +95,7 @@ export interface FoodForm {
  * edited, or a product just looked up, which may lack its kcal.
  */
 export type FoodBase = Omit<OffDraft, 'barcode' | 'source' | 'quality'> &
-  Pick<Food, 'barcode' | 'source' | 'quality' | 'note' | 'densityGPerMl' | 'densityQuality' | 'ediblePortion'>;
+  Pick<Food, 'barcode' | 'source' | 'quality' | 'note' | 'densityGPerMl' | 'densityQuality' | 'ediblePortion' | 'caffeineMgPerG'>;
 
 export function newFoodForm(name: string, barcode = ''): FoodForm {
   return {
@@ -115,6 +117,7 @@ export function newFoodForm(name: string, barcode = ''): FoodForm {
       caffeineMg: '',
       alcoholG: '',
     },
+    caffeineUnit: 'per100',
     alcoholUnit: 'g',
     density: '',
     densityQuality: null,
@@ -147,9 +150,10 @@ export function foodForm(food: FoodBase): FoodForm {
       sugarsG: text(n.sugarsG),
       saturatedFatG: text(n.saturatedFatG),
       saltG: text(n.saltG),
-      caffeineMg: text(n.caffeineMg),
+      caffeineMg: text(food.caffeineMgPerG ?? n.caffeineMg),
       alcoholG: text(n.alcoholG),
     },
+    caffeineUnit: food.caffeineMgPerG === undefined ? 'per100' : 'perG',
     alcoholUnit: 'g',
     density: text(food.densityGPerMl),
     densityQuality: food.densityQuality ?? null,
@@ -235,13 +239,32 @@ export function convertedAlcoholG(form: FoodForm, base: FoodBase | null): number
   return grams === 'invalid' ? null : grams;
 }
 
+/** The stored caffeine of `base` as its field shows it in `unit`; null when there is none. */
+function storedCaffeine(base: FoodBase | null, unit: FoodForm['caffeineUnit']): string | null {
+  const mg = base?.caffeineMgPerG ?? base?.nutrients.caffeineMg;
+  if (mg == null) return null;
+  if (unit === (base?.caffeineMgPerG === undefined ? 'per100' : 'perG')) return String(mg);
+  // Three decimals hide floating-point noise such as 8.2 × 100.
+  return String(Number((unit === 'perG' ? mg / 100 : mg * 100).toFixed(3)));
+}
+
+/** The form with another unit of caffeine; a stored value is converted, as in `withAlcoholUnit`. */
+export function withCaffeineUnit(form: FoodForm, caffeineUnit: FoodForm['caffeineUnit'], base: FoodBase | null): FoodForm {
+  const isStored = form.nutrients.caffeineMg === storedCaffeine(base, form.caffeineUnit);
+  const caffeineMg = (isStored ? storedCaffeine(base, caffeineUnit) : null) ?? form.nutrients.caffeineMg;
+  return { ...form, caffeineUnit, nutrients: { ...form.nutrients, caffeineMg } };
+}
+
 /** The density typed for a drink; null when there is none. */
 export function densityOf(form: FoodForm): number | null {
   const value = form.basis === '100ml' ? parseDecimal(form.density) : null;
   return typeof value === 'number' && value > 0 ? value : null;
 }
 
-type Parsed = { nutrients: Nutrients; errors: [] } | { nutrients: null; errors: string[] };
+/** `caffeineMgPerG` only when the caffeine was typed per gram of leaf; its per-100 value is then not known. */
+type Parsed =
+  | { nutrients: Nutrients; caffeineMgPerG?: number; errors: [] }
+  | { nutrients: null; caffeineMgPerG?: undefined; errors: string[] };
 
 function parseNutrients(form: FoodForm, base: FoodBase | null): Parsed {
   const errors: string[] = [];
@@ -262,6 +285,11 @@ function parseNutrients(form: FoodForm, base: FoodBase | null): Parsed {
     return null;
   };
   const values = new Map(ALL_NUTRIENTS.map(({ key, label }) => [key, read(key, label)] as const));
+  const perG = form.caffeineUnit === 'perG' ? (values.get('caffeineMg') ?? null) : null;
+  if (perG !== null) {
+    if (form.basis !== '100g') errors.push('Caffeine: mg per g of dry leaf is only for a food per 100 g.');
+    values.set('caffeineMg', null);
+  }
   // Absent and null both mean not known; a stored food keeps the one it has.
   const more = [...values].filter(
     ([key, value]) => !isAlwaysStored(key) && (value !== null || base?.nutrients[key] !== undefined),
@@ -276,13 +304,14 @@ function parseNutrients(form: FoodForm, base: FoodBase | null): Parsed {
       fibreG: values.get('fibreG') ?? null,
       ...Object.fromEntries(more),
     },
+    ...(perG !== null && { caffeineMgPerG: perG }),
     errors: [],
   };
 }
 
 /** The values as entered are still those of `base`. */
-const hasBaseValues = (form: FoodForm, nutrients: Nutrients, base: FoodBase): boolean =>
-  form.basis === base.basis && sameRecord(nutrients, base.nutrients);
+const hasBaseValues = (form: FoodForm, { nutrients, caffeineMgPerG }: Parsed, base: FoodBase): boolean =>
+  form.basis === base.basis && caffeineMgPerG === base.caffeineMgPerG && sameRecord(nutrients, base.nutrients);
 
 /**
  * The kcal check in words, or null (plan §3; Q24, Q25 and Q28): a possible typo,
@@ -290,9 +319,10 @@ const hasBaseValues = (form: FoodForm, nutrients: Nutrients, base: FoodBase): bo
  * energy factors differ by food, so cocoa has 228 kcal, not 359 (Q83).
  */
 export function kcalWarning(form: FoodForm, base: FoodBase | null): string | null {
-  const { nutrients } = parseNutrients(form, base);
+  const parsed = parseNutrients(form, base);
+  const { nutrients } = parsed;
   if (nutrients === null) return null;
-  if (base?.source === 'fdc' && hasBaseValues(form, nutrients, base)) return null;
+  if (base?.source === 'fdc' && hasBaseValues(form, parsed, base)) return null;
   const check = checkLabelKcal(nutrients);
   if (!check.warn) return null;
   const sum = `${check.isLowerBound ? 'The values entered alone' : 'The values entered'} add up to about ${fmtInt(check.atwaterKcal)} kcal, not ${fmtInt(nutrients.kcal)}.`;
@@ -335,8 +365,9 @@ export function buildFood(id: string, form: FoodForm, base: FoodBase | null): Fo
   const name = form.name.trim();
   if (name === '') errors.push('Name: enter a name.');
 
-  const { nutrients, errors: nutrientErrors } = parseNutrients(form, base);
-  errors.push(...nutrientErrors);
+  const parsed = parseNutrients(form, base);
+  const { nutrients } = parsed;
+  errors.push(...parsed.errors);
 
   const servings = parseServings(form.servings, BASIS_UNIT[form.basis], errors);
   const density = form.basis === '100ml' ? parseDecimal(form.density) : null;
@@ -348,7 +379,7 @@ export function buildFood(id: string, form: FoodForm, base: FoodBase | null): Fo
     errors.push('Source: pick where the values come from.');
   } else if (base !== null && nutrients !== null && source === base.source && !['label', 'own'].includes(source)) {
     // Changed values are no longer the database's (rule 3, Q46).
-    if (!hasBaseValues(form, nutrients, base)) {
+    if (!hasBaseValues(form, parsed, base)) {
       errors.push(`Source: these are no longer the values of ${FOOD_SOURCE_LABELS[source]}. Pick label or own estimate.`);
     }
   }
@@ -370,6 +401,7 @@ export function buildFood(id: string, form: FoodForm, base: FoodBase | null): Fo
       ...optional('note'),
       basis: form.basis,
       nutrients,
+      ...(parsed.caffeineMgPerG !== undefined && { caffeineMgPerG: parsed.caffeineMgPerG }),
       servings,
       source,
       // Each of the two sources to pick has one quality (plan §5).
@@ -414,6 +446,7 @@ const FIELD_LABELS: Readonly<Record<string, string>> = {
   brand: 'Brand',
   barcode: 'Barcode',
   note: 'Note',
+  caffeineMgPerG: 'Caffeine',
   servings: 'Servings',
   densityGPerMl: 'Density',
   densityQuality: 'Density',

@@ -24,6 +24,10 @@ export const FOOD_SOURCE_LABELS: Readonly<Record<FoodSource, string>> = {
 export const foodSummary = (f: Food): string =>
   [...(f.brand ? [f.brand] : []), `${fmtInt(f.nutrients.kcal)} kcal per 100 ${BASIS_UNIT[f.basis]}`, f.quality].join(' · ');
 
+/** "80 mg caffeine"; null when it is not known or rounds to 0, which is most foods. */
+export const caffeineText = ({ caffeineMg }: { caffeineMg?: number | null | undefined }): string | null =>
+  caffeineMg != null && Math.round(caffeineMg) > 0 ? `${fmtInt(caffeineMg)} mg caffeine` : null;
+
 /** The parent page of what is opened from the day. */
 export const DAY_VIEW = { href: '#/food', label: 'the day' };
 

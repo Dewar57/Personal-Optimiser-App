@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { freshDb } from '../../test/db.ts';
-import { fdcOats, labelMilk, milkEntry, noSeed } from '../../test/foodFixtures.ts';
+import { energyDrink, fdcOats, labelMilk, mateEntry, mateLeaf, milkEntry, noSeed } from '../../test/foodFixtures.ts';
 import { pickDay, pickedDay } from '../../test/weekStrip.ts';
 import { WeekStrip } from '../WeekStrip.tsx';
 import { FoodScreen } from './FoodScreen.tsx';
@@ -146,6 +146,100 @@ describe('amount picker, new entry', () => {
   it('says when the food is not in the library', async () => {
     await setup('#/food/amount/nope');
     expect(await screen.findByText(/Food not found/)).toBeTruthy();
+  });
+});
+
+describe('amount picker, yerba mate (D36)', () => {
+  const leaf = () => screen.findByLabelText<HTMLInputElement>(/^Dry leaf/);
+  const length = () => screen.getByLabelText<HTMLInputElement>(/^Drunk over/);
+  const time = (value: string) => fireEvent.change(screen.getByLabelText('Time'), { target: { value } });
+  const REFERENCE = 'For comparison: up to 400 mg of caffeine a day, from all sources';
+  /** With its day, as the app writes it: the app keeps the last one, here of an earlier test. */
+  const NEW = '#/food/amount/mate-1?day=today';
+
+  it('asks for the dry leaf and the length of the session, and says how the caffeine counts', async () => {
+    const { db, user } = await setup(NEW, { foods: [mateLeaf] });
+    const grams = await leaf();
+    expect(document.activeElement).toBe(grams);
+    expect(screen.queryByLabelText(/^Amount/)).toBeNull();
+    expect(screen.getByText(/^Weigh the dry leaf that goes into the gourd\./)).toBeTruthy();
+    expect(screen.getByText('Without a length, all the caffeine counts at the start, 12:30.')).toBeTruthy();
+    await user.type(grams, '50');
+    expect(nutrition()).toBe('0 kcal · 0 g protein · 0 g fat · 0 g carbohydrate · 0 g fibre · 450 mg caffeine · assumed');
+    await user.type(length(), '90');
+    time('08:00');
+    expect(screen.getByText(/^The caffeine is spread evenly over 90 min from 08:00\. That is a convention: the first servings give the most/)).toBeTruthy();
+    expect(screen.queryByText(/^Without a length/)).toBeNull();
+    await user.click(button('Evidence unknown: even spread'));
+    expect(screen.getByRole('dialog').textContent).toContain('the first four servings of a gourd gave about as much caffeine as one espresso');
+    await user.click(button('Close'));
+    await user.click(button('Save'));
+    await dayView();
+    expect(await db.foodEntries.toArray()).toEqual([{ ...mateEntry, id: 'new-1' }]);
+  });
+
+  it('left without a length counts all of it at the start, also on a day without a time', async () => {
+    const { db, user } = await setup(NEW, { foods: [mateLeaf] });
+    await user.type(await leaf(), '30');
+    time('');
+    expect(screen.getByText('Without a length, all the caffeine counts at the start.')).toBeTruthy();
+    await user.type(length(), '45');
+    expect(screen.getByText(/^The caffeine is spread evenly over 45 min\. That is a convention/)).toBeTruthy();
+    await user.clear(length());
+    await user.click(button('Save'));
+    await dayView();
+    const [entry] = await db.foodEntries.toArray();
+    expect(entry).toMatchObject({ amount: 30, time: null, nutrients: { caffeineMg: 270 } });
+    expect(entry).not.toHaveProperty('drunkOverMin');
+  });
+
+  it('shows the 400 mg reference the same below and above it, without a warning', async () => {
+    const { user } = await setup(NEW, { foods: [mateLeaf] });
+    const said = () => [...document.querySelectorAll('form .detail')].map((p) => [p.className, p.textContent]);
+    await user.type(await leaf(), '20');
+    expect(nutrition()).toContain('180 mg caffeine');
+    const below = said();
+    expect(below).toContainEqual(['detail', `${REFERENCE} `]);
+    await user.clear(await leaf());
+    await user.type(await leaf(), '100');
+    expect(nutrition()).toContain('900 mg caffeine');
+    expect(said()).toEqual(below);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
+    await user.click(button('Evidence high: caffeine reference'));
+    expect(screen.getByRole('dialog').textContent).toContain('EFSA has no safety concern about up to 400 mg of caffeine a day');
+  });
+
+  it('names the last length but leaves the field empty', async () => {
+    await setup(NEW, { foods: [mateLeaf], entries: [mateEntry] });
+    expect((await leaf()).value).toBe('50');
+    expect(length().value).toBe('');
+    expect(screen.getByText('Last time: 50 g over 90 min on 20.12.2026')).toBeTruthy();
+  });
+
+  it('opens a logged gourd with its length, which can be corrected or taken out', async () => {
+    const { db, user } = await setup('#/food/entry/entry-mate', { foods: [mateLeaf], entries: [mateEntry] });
+    await leaf();
+    expect(length().value).toBe('90');
+    await user.clear(length());
+    await user.type(length(), 'dlouho');
+    await user.click(button('Save'));
+    expect(screen.getByRole('alert').textContent).toBe('Drunk over: enter the minutes, or leave it empty.');
+    await user.clear(length());
+    await user.type(length(), '120');
+    await user.click(button('Save'));
+    await dayView();
+    expect(await db.foodEntries.toArray()).toEqual([{ ...mateEntry, drunkOverMin: 120 }]);
+  });
+
+  it('shows the caffeine of a drink without the fields of a leaf, and the note of the food', async () => {
+    const note = 'One figure for a wide range.';
+    const { user } = await setup('#/food/amount/energy-1', { foods: [{ ...energyDrink, id: 'energy-1', note }] });
+    await user.type(await amount(), '250');
+    expect(nutrition()).toContain('75 mg caffeine');
+    expect(screen.queryByLabelText(/^Drunk over/)).toBeNull();
+    expect(screen.queryByText(/at the start|For comparison/)).toBeNull();
+    expect(screen.getByRole('link', { name: `Edit food ${note}` })).toBeTruthy();
   });
 });
 

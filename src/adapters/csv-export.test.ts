@@ -70,6 +70,12 @@ describe('exportCsv', () => {
     expect(calories(exportCsv(logs, { entries, days: [incomplete, done] }, [], [], TODAY))).toEqual(['', '700']);
   });
 
+  it('leaves a day with only 0 kcal empty until it is marked complete', () => {
+    const entries = [entry('a', '2026-01-06', 0), entry('b', '2026-01-07', 0)];
+    const complete = { date: '2026-01-07', status: 'complete', schemaVersion: 1 } as const;
+    expect(calories(exportCsv([], { entries, days: [complete] }, [], [], TODAY))).toEqual(['', '0']);
+  });
+
   it('gives days without a weight a row with an empty cell, food-only days included', () => {
     const logs = [day('2026-01-05', { weightKg: MISSING }), day('2026-01-06')];
     const food = { entries: [entry('a', '2026-01-04', 2000)], days: [] };

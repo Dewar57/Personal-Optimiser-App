@@ -8,11 +8,12 @@ import { DEFAULT_FOOD_SETTINGS, FoodEntrySchema, FoodSchema, type Food } from '.
 import type { DayLog } from './schema/dayLog.ts';
 import { DEFAULT_ENERGY_SETTINGS, type EnergySettings } from './schema/settings.ts';
 import { SyncStateSchema, type SyncConflict } from './schema/sync.ts';
+import { seedDrinks } from './seed/drinks.ts';
 import { seedStarterFoods, starterFoods } from './seed/foods.ts';
 import { recomputeRecipes } from './sync/recipes.ts';
 import { focusPill, focusSkipped, focusTaken, maintain, tapeDay } from '../test/logRefitFixtures.ts';
 import { starterV10 } from '../test/starterV10.ts';
-import { energyDrink, energyDrinkEntry, fdcOats, incompleteDay, labelMilk, milkEntry, porridge, quickAdd } from '../test/foodFixtures.ts';
+import { energyDrink, energyDrinkEntry, fdcOats, incompleteDay, labelMilk, mateEntry, mateLeaf, milkEntry, porridge, quickAdd } from '../test/foodFixtures.ts';
 
 const opened: Dexie[] = [];
 const track = <T extends Dexie>(db: T): T => {
@@ -54,7 +55,7 @@ describe('schema history', () => {
     SCHEMA_STEPS.forEach((s, i) => {
       if (i > 0) expect(s.version).toBeGreaterThan(SCHEMA_STEPS[i - 1]?.version ?? 0);
     });
-    expect(DB_SCHEMA_VERSION).toBe(13);
+    expect(DB_SCHEMA_VERSION).toBe(14);
   });
 });
 
@@ -64,7 +65,7 @@ describe('migration: empty → current', () => {
   it('creates every table with its key', async () => {
     const db = track(new PoeDb(uniqueName()));
     await db.open();
-    expect(db.verno).toBe(13);
+    expect(db.verno).toBe(14);
     expect(db.tables.map((t) => t.name).sort()).toEqual([
       'bodyMeasurements',
       'dayLogs',
@@ -786,30 +787,31 @@ describe('migration: v11 → v12 (server records the app cannot read, M3g commit
   });
 });
 
+const custom: EnergySettings = { ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -300, proteinGPerKgRange: [1.8, 2.2] };
+const day: DayLog = {
+  date: '2026-12-20',
+  timeZone: 'Europe/Prague',
+  weightKg: { value: 80, quality: 'measured', source: 'manual' },
+  waistCm: { value: 85, quality: 'measured', source: 'manual' },
+  intakeKcal: { value: null, source: 'missing' },
+  isTrainingDay: true,
+  flags: { alcoholUnits: 2 },
+  schemaVersion: 1,
+};
+const conflict: SyncConflict = {
+  id: 'c1',
+  table: 'dayLogs',
+  key: day.date,
+  local: day,
+  remote: null,
+  kept: 'local',
+  reason: 'concurrentEdit',
+  detectedAt: 1,
+  resolvedAt: null,
+};
+
 describe('migration: v12 → v13 (goals, measurements and supplements, M3g commit 6)', () => {
   const V12_STEPS = SCHEMA_STEPS.filter((s) => s.version <= 12);
-  const custom: EnergySettings = { ...DEFAULT_ENERGY_SETTINGS, goalOffsetKcal: -300, proteinGPerKgRange: [1.8, 2.2] };
-  const day: DayLog = {
-    date: '2026-12-20',
-    timeZone: 'Europe/Prague',
-    weightKg: { value: 80, quality: 'measured', source: 'manual' },
-    waistCm: { value: 85, quality: 'measured', source: 'manual' },
-    intakeKcal: { value: null, source: 'missing' },
-    isTrainingDay: true,
-    flags: { alcoholUnits: 2 },
-    schemaVersion: 1,
-  };
-  const conflict: SyncConflict = {
-    id: 'c1',
-    table: 'dayLogs',
-    key: day.date,
-    local: day,
-    remote: null,
-    kept: 'local',
-    reason: 'concurrentEdit',
-    detectedAt: 1,
-    resolvedAt: null,
-  };
 
   it.each([
     ['custom', custom],
@@ -854,6 +856,66 @@ describe('migration: v12 → v13 (goals, measurements and supplements, M3g commi
       'supplementEntries',
       'supplements',
     ]);
+  });
+});
+
+describe('migration: v13 → v14 (generic drinks and yerba mate, M3g commit 9, D36)', () => {
+  const V13_STEPS = SCHEMA_STEPS.filter((s) => s.version <= 13);
+  const V13_TABLES = [...new Set(V13_STEPS.flatMap((s) => Object.keys(s.stores)))];
+  const rows = (db: Dexie) => Promise.all(V13_TABLES.map(async (name) => [name, await db.table<unknown>(name).toArray()] as const));
+
+  it.each([
+    ['custom', custom],
+    ['default', DEFAULT_ENERGY_SETTINGS],
+    ['no stored', null],
+  ])('keeps everything as it was, with %s energy settings', async (_name, settings) => {
+    let before: Awaited<ReturnType<typeof rows>> = [];
+    const db = await upgradeFrom(
+      uniqueName(),
+      V13_STEPS,
+      async (old) => {
+        await old.dayLogs.add(day);
+        if (settings !== null) await old.settings.add(settings);
+        await old.foods.bulkAdd([energyDrink, fdcOats, labelMilk, porridge]);
+        await createFoodRepo(old).delete(fdcOats.id);
+        await old.foodEntries.bulkAdd([energyDrinkEntry, milkEntry, quickAdd]);
+        await old.foodDays.add(incompleteDay);
+        await old.syncConflicts.add(conflict);
+        await old.energyGoals.add(maintain);
+        await old.bodyMeasurements.add(tapeDay);
+        await old.supplements.add(focusPill);
+        await old.supplementEntries.bulkAdd([focusTaken, focusSkipped]);
+        // This device could not read a record of a newer app.
+        await old.syncState.toCollection().modify({ skippedAtSchema: 13, unread: [{ id: 'record000000001', table: 'foods', key: 'drink-yerba-mate-stems' }] });
+        before = await rows(old);
+      },
+      SCHEMA_STEPS,
+    );
+    expect(db.verno).toBe(DB_SCHEMA_VERSION);
+    expect(before.filter(([name, stored]) => stored.length === 0 && !(name === 'settings' && settings === null)).map(([name]) => name)).toEqual([
+      'exercises',
+      'workouts',
+      'routines',
+      'drafts',
+    ]);
+    // No record changes and no drink is added here, so nothing is an edit for sync.
+    expect(await rows(db)).toEqual(before);
+    for (const food of await db.foods.toArray()) expect(FoodSchema.safeParse(food).success).toBe(true);
+    for (const e of await db.foodEntries.toArray()) expect(FoodEntrySchema.safeParse(e).success).toBe(true);
+    // Below the version now, so the next sync pulls everything again.
+    expect((await db.syncState.toArray()).map((s) => s.skippedAtSchema)).toEqual([13]);
+    expect(DB_SCHEMA_VERSION).toBeGreaterThan(13);
+  });
+
+  it('then takes the drinks, a leaf and the length of a session, and queues them for sync', async () => {
+    const db = await upgradeFrom(uniqueName(), V13_STEPS, (old) => old.foods.add(labelMilk).then(() => undefined), SCHEMA_STEPS);
+    expect(await seedDrinks(db)).toBe(15);
+    await db.foods.add(mateLeaf);
+    await db.foodEntries.add(mateEntry);
+    expect((await db.foods.get('drink-yerba-mate-stems'))?.caffeineMgPerG).toBe(8);
+    expect(await db.foods.get(mateLeaf.id)).toEqual(mateLeaf);
+    expect(await db.foodEntries.get(mateEntry.id)).toEqual(mateEntry);
+    expect(await db.outbox.count()).toBe(1 + 15 + 2);
   });
 });
 

@@ -17,7 +17,8 @@ export const BACKUP_FORMAT = 'poe-backup';
  * draft is never backed up (M3c Q5).
  * An optional field needs no new version, such as caffeine and alcohol per food
  * (Dexie schema 6, D33) or `deletedStarterFoods` (Dexie schema 11, M3d Q79) in
- * version 4: `dbSchemaVersion` makes an older app refuse the file.
+ * version 4, or the caffeine per gram of leaf (Dexie schema 14, D36) in version
+ * 5: `dbSchemaVersion` makes an older app refuse the file.
  */
 export const BACKUP_VERSION = 5;
 
@@ -155,8 +156,9 @@ const V4_TABLES = {
 };
 
 /**
- * USDA starter foods the owner deleted. Any other one that is not in `foods`
- * came with a later app version. Absent before schema 11.
+ * USDA starter foods, and generic drinks since schema 14, that the owner
+ * deleted. Any other one that is not in `foods` came with a later app version.
+ * Absent before schema 11.
  */
 const DeletedStarterFoodsSchema = z.array(z.string().max(64).refine(isStarterFoodId, { error: 'not a starter food' })).optional();
 
@@ -186,8 +188,8 @@ export const BackupV4Schema = z
 export type BackupV4 = z.infer<typeof BackupV4Schema>;
 
 /**
- * Full-fidelity JSON backup (D4). Every food is included, seeded `fdc-…` ones
- * too (M3d Q17). A food entry or recipe ingredient whose food is not in the
+ * Full-fidelity JSON backup (D4). Every food is included, seeded `fdc-…` and
+ * `drink-…` ones too (M3d Q17). A food entry or recipe ingredient whose food is not in the
  * backup is valid: entries keep their snapshot, recipes their nutrients, and
  * the import summary counts them (M3d Q16, Q20). A supplement entry is a
  * snapshot too, so it is valid without its supplement.

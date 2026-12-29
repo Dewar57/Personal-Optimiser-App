@@ -32,8 +32,8 @@ says how far each one was read; unless stated, the abstract.
 | Creatine (supplement log, D16) | Evidence tag only, no recommendation: with resistance training, creatine adds lean mass (≈ 1 kg, clearer in men) and upper-body strength; 3–5 g/day, optional loading at 0.3 g/kg/day for 5–7 days; safe in healthy adults | high (effect with RT); moderate (dosing, safety) | delpino-2022, lanhers-2017, kreider-2017 |
 | Creatine and body water (M3g) | One factual note: body weight can rise after starting creatine (just under 1 kg on average across trials of different lengths). In the first weeks part of the rise is water, and the rise is not body fat. Not everyone gains. Whether the extra water lasts beyond the first weeks is disputed. No claim about effect, no advice | moderate (weight rises; water rises in the first weeks); low (size and timing for one person) | pashayee-khamene-2024, deminice-2016, powers-2003, antonio-2021 |
 | Caffeine (D17) | Reference line: habitual intake up to 400 mg/day is of no safety concern for healthy non-pregnant adults (200 mg/day in pregnancy). Single doses up to 200 mg (≈ 3 mg/kg) are of no concern, also within 2 h before hard exercise; the performance range of 3–6 mg/kg goes above that single-dose level and can reach 400 mg on its own | high (400 mg/day and 200 mg single-dose references); moderate (performance dose) | efsa-2015-caffeine, guest-2021 |
-| Caffeine drinks (D36, M3g) | Generic drinks carry caffeine per 100 ml from EFSA's serving figures (filter coffee 200 ml 90 mg, espresso 60 ml 80 mg, black tea 220 ml 50 mg, energy drink 250 ml 80 mg, cola 355 ml 40 mg), all `assumed`; a label or a weighed brew replaces them. Values and arithmetic: *Conventions: caffeine drinks* | low (a serving figure stands for a wide range; brewing decides more than the drink's name) | efsa-2015-caffeine, eufic-2015-caffeine |
-| Yerba mate (D36, M3g) | Caffeine is taken from the grams of dry leaf in the gourd, about 8–9 mg/g (243 mg with stems, 273 mg stem-free from 30 g over 15 successive servings), spread over the session, not from the volume drunk. The first four servings hold about as much as one espresso, and later ones much less | low (one HPLC study, two Argentine brands, a simulated gourd) | fragale-2026 |
+| Caffeine drinks (D36, M3g) | Generic drinks carry caffeine per 100 ml from EFSA's serving figures (filter coffee 200 ml 90 mg, espresso 60 ml 80 mg, black tea 220 ml 50 mg, energy drink 250 ml 80 mg, cola 355 ml 40 mg), all `assumed`; a label or a weighed brew replaces them. Energy, `assumed` too: 0 kcal for black coffee and tea, USDA's values for cola and the energy drink. Values and arithmetic: *Conventions: caffeine drinks* | low (a serving figure stands for a wide range; brewing decides more than the drink's name) | efsa-2015-caffeine, eufic-2015-caffeine, usda-fdc-drinks |
+| Yerba mate (D36, M3g) | Caffeine is taken from the grams of dry leaf in the gourd, about 8–9 mg/g (243 mg with stems, 273 mg stem-free from 30 g over 15 successive servings), not from the volume drunk. With the length of the session typed, the dose is spread evenly over it; without one the whole dose counts at the start. The first four servings hold about as much as one espresso, and later ones much less, so the even spread is a convention | low (caffeine per gram of leaf: one HPLC study, two Argentine brands, a simulated gourd); unknown (even spread over the session, convention) | fragale-2026 |
 | Supplement ingredients (D36, amends D16) | A supplement may carry ingredient doses (L-theanine first). The log shows the dose and its time, with no efficacy claim. For L-theanine with caffeine the measured effect is on blood pressure, which the app does not track; jitteriness findings disagree; the clearest cognitive finding is short-term attention and task switching in the first two hours. No human study of caffeine clearance with and without L-theanine was found, and no study measured a “crash” | moderate (blood pressure); low (attention with caffeine); unknown (jitteriness, crash, any effect on caffeine clearance) | haskell-2008, dodd-2015, baba-2021 |
 | Caffeine and sleep (D17, circadian) | About 100 mg taken close to bedtime can lengthen sleep latency and shorten sleep in some adults; supports showing bedtime residual from the half-life model. Using 100 mg as a residual threshold would be an extrapolation (EFSA describes a dose taken near bedtime, not a residual) | moderate (dose near bedtime); low (as a residual threshold) | efsa-2015-caffeine |
 | Glycaemic index | No GI rule in the food log or planner | low | ludwig-1999, reynolds-2019 |
@@ -41,7 +41,7 @@ says how far each one was read; unless stated, the abstract.
 | Food log: label values (M3d) | Values typed from a package label count as `measured` (convention). EU label tolerances apply to them: for carbohydrate, protein and fibre ±2 g per 100 g below 10 g, ±20 % from 10 to 40 g, ±8 g above 40 g; for fat ±1.5 g, ±20 %, ±8 g at the same bands; the guidance gives no tolerance for energy (kcal), so the app states none | unknown (convention: `measured`); low (how close a label is to the food) | ec-2012-tolerances |
 | Food log: Atwater kcal check (M3d) | The editor warns when 4 × protein + 4 × carbohydrate + 9 × fat + 2 × fibre, plus 7 × alcohol when it is known (kcal per g, the factors of Reg. (EU) 1169/2011 Annex XIV; Q23), differs from the label kcal by more than 15 % of it and by more than 10 kcal per 100 g or ml (Q25). With protein, fat or carbohydrate not known, it warns only when the known ones exceed the label kcal by that much (Q24). Both limits are conventions; the warning never changes the label value | unknown (convention) | reg-1169-2011-annex-xiv |
 | Food log: quality of an entry and of a day (M3d) | Food quality by source (label `measured`; USDA FDC and NutriDatabáze `estimated`; own estimate, quick add and an unchecked Open Food Facts product `assumed`; a product ticked "checked against the label" `measured`; a recipe, computed from its ingredients, the weakest ingredient capped at `estimated`, never `measured`, Q13; a density has its own quality, which counts where values are converted with it, Q60). Entry quality is the lower of the food and the portion (`weighed` keeps it, `serving` caps at `estimated`, `guess` caps at `assumed`). The day total is capped at `estimated` (M2 Q3) | unknown (convention) | none (convention) |
-| Food log: day rules `food-intake-v1` (M3d) | A day with food entries counts as complete unless marked incomplete (Q3). An incomplete day and the current day (until it is over or marked complete, Q11) have intake missing, never a partial total. With both a manual value and food entries, the food total wins. Logged food stays an input (a `Reading`): it adds no evidence or confidence, and the TDEE keeps its own level (row *Adaptive TDEE estimate*) | unknown (convention) | none (convention); the TDEE row cites burrows-2019, seale-1997 for under-reported self-logged intake |
+| Food log: day rules `food-intake-v2` (M3d, M3g) | A day with food entries counts as complete unless marked incomplete (Q3). An incomplete day and the current day (until it is over or marked complete, Q11) have intake missing, never a partial total. A day with only entries of 0 kcal (black coffee, tea, mate) counts like one without food entries until it is marked complete, then as 0 kcal (since v2, 2026-12-29). With both a manual value and food entries, the food total wins. Logged food stays an input (a `Reading`): it adds no evidence or confidence, and the TDEE keeps its own level (row *Adaptive TDEE estimate*) | unknown (convention) | none (convention); the TDEE row cites burrows-2019, seale-1997 for under-reported self-logged intake |
 | Body measurements: how to measure (M3g) | Waist halfway between the lowest rib and the top of the hip bone, standing relaxed, at the end of a normal breath out, tape level and snug but not pressing in; upper arm at its midpoint, hanging relaxed; thigh at its midpoint; calf at its widest. Two readings, their mean is shown. In the morning, before eating and before training. Forearm, flexed upper arm, chest and shoulders have no protocol that was read. Details per site: *Conventions: body measurements* | unknown (measuring protocol, convention); low (eating and training change the reading) | who-2011-waist, nhanes-anthropometry, agarwal-2009, freitas-2017, marchetti-2020 |
 | Body measurements: tape error (M3g) | A tape reading is off by an amount that can hide a month's change. Waist, same person measuring: 0.7 to 9.2 cm between studies. Men measuring their own legs on two days: a change had to exceed 2.1 to 7.4 cm, depending on the site, to be more than error. Two readings in a row agree better than readings on two days, so the difference the app shows is only part of the error. The app never calls a change real or not real | low (size of the error when a healthy adult self-measures) | verweij-2013, larsen-2025, gomezcabello-2012, carranza-leon-2016 |
 | Body measurements: how often (M3g) | Waist weekly; limbs, chest and shoulders every 2 to 4 weeks. No study that was read tests a frequency. Weekly waist gives more points for the chart; one week's change is not expected to stand out from the error | unknown (convention) | none for the frequency; verweij-2013, larsen-2025, cureton-1988 for the reasoning |
@@ -81,10 +81,10 @@ TDEE (`docs/plans/2026-12-28-tdee-fix.md` §10), not on real ones. Values are in
 | TDEE window | 42 calendar days | App convention: of 21 to 56 days, the longest that held all limits of the plan in the simulation; mean error at a steady goal 75 kcal, against 132 with 28 days. It follows a real change over about six weeks. hall-chow-2011 points the same way: daily weights over more than 28 days for a 95 % CI under 300 kcal/day, for a change in intake. |
 | TDEE limits | 10 weigh-ins, 10 logged intakes, 13 days between the first and the last weigh-in | App convention: about two weeks of data, or every fourth day. Below any of them there is no TDEE and there are no targets. One of the "enough data?" limits (M3g plan §4.6). |
 | Age of the last entry | last weigh-in and last logged intake at most 14 days before the day of the estimate | App convention (Kuba, 2026-12-28). Otherwise there is no TDEE and there are no targets: without this limit a value could rest on weigh-ins that are 28 days old. |
-| Earliest day of a TDEE | the first day that meets the limits above with a weigh-in and food on every day from today on | Arithmetic on the limits above, not a forecast. A weigh-in counts on its day, food from the next day (`food-intake-v1`). |
+| Earliest day of a TDEE | the first day that meets the limits above with a weigh-in and food on every day from today on | Arithmetic on the limits above, not a forecast. A weigh-in counts on its day, food from the next day (`food-intake-v2`). |
 | Moderate TDEE confidence | 32 weigh-ins and 32 logged intakes | App convention: three days of four. It sets confidence only, never evidence, and never `high`. |
 | Weigh-ins far from the line | five rounds of Huber weights, limit 1.345 × scale, scale at least 0.05 kg | A common statistical default (1.345) and app conventions. The simulation shows less error after a water spike. |
-| Missing days | left out, nothing filled in; 0 kcal is a value | App rule (AGENTS rule 3). |
+| Missing days | left out, nothing filled in; 0 kcal is a value, from the food log only on a day marked complete (*Conventions: food log*) | App rule (AGENTS rule 3). |
 | Trend weight | alpha 0.1 per calendar day, no damping | Trenda's alpha, a convention; a weigh-in `n` days after the last one counts 1 − 0.9^n. The TDEE does not use it. |
 
 ## Conventions: food log (M3d)
@@ -112,6 +112,7 @@ Only the label tolerances and the Atwater factors have a source (ec-2012-toleran
 | Nutrient not known | a recipe with an ingredient that lacks it: not known for the recipe; a day total: the sum of the entries that have it, with a count of those that do not | App convention (rule 3; plan §11 Q26, plan §3). |
 | Complete day | complete unless marked incomplete | Owner decision Q3, an app convention. |
 | Current day | intake missing until the day is over or marked complete | Owner decision Q11, an app convention. |
+| Day with only 0 kcal | as without food entries until it is marked complete, then 0 kcal; one entry with any energy makes it a day like any other | Owner decision (Kuba, 2026-12-29, M3g plan §11), an app convention: a coffee on a day that was not logged says nothing about what was eaten. |
 | Food total over manual value | the food total wins when both exist | App convention (plan §4 rule 4). |
 
 ## Conventions: alcohol from energy, vitamins and minerals (M3g, `d-11`)
@@ -193,7 +194,11 @@ Nothing here comes from NutriDatabáze.
   of two (64 to 125 kcal per 100 ml). Such a drink would need the values from
   Kuba's own bottle.
 - **Fat** is 0 g in the USDA wine and spirit entries and "negligible" in beer
-  (olsovska-2019); fibre, saturated fat, sugars and salt are left not known.
+  (olsovska-2019). Added 2026-12-29: 0 g in the cider too (0 g in USDA's hard
+  cider, FDC 2710621), 0.2 g in the Cuba Libre (from USDA's cola, by the
+  arithmetic of its row) and 0 g in the gin and tonic. Fibre, saturated fat,
+  sugars and salt are left not known, and so is the caffeine that the cola
+  brings into a Cuba Libre.
 - **Servings** (M3g plan §4.2): beer and cider 0.3 and 0.5 l, wine 0.2 l,
   spirits 0.04 l. Usual glass sizes, an app convention without a source. Cuba
   Libre 0.18 l and gin and tonic 0.22 l are the volumes of the recipes above,
@@ -221,10 +226,33 @@ that figure divided by the serving volume and rounded to one decimal.
   concentration depends on the beans and the preparation. A double espresso,
   a long black or a strong home brew can be far from the row, so any of these
   is a starting point until Kuba measures or reads a label. The note on each
-  food says so.
-- **kcal and macros** are not in these rows: coffee and tea are taken as
-  negligible and stay not known, while cola and the energy drink need their
-  own label, which differs per product. Only caffeine is seeded.
+  food says so. USDA's records (usda-fdc-drinks) give 40 mg per 100 g for
+  brewed coffee, 20 for black tea, 29 for an energy drink and 9 for cola, 5 to
+  17 % under the rows, but **212 for espresso, about 60 % more** than the row.
+
+**Energy and macros** (Kuba, 2026-12-29, M3g plan §11), per 100 ml, `assumed`
+like the caffeine. Until then they were left not known, but a food in the app
+needs a kcal value.
+
+| Drink | kcal | Protein g | Fat g | Carbohydrate g | Fibre g | Sugars g | Saturated fat g | Salt g | Alcohol g | Source of the value |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Espresso | 0 | 0 | 0 | 0 | 0 | 0 | 0 | not known | 0 | Kuba's choice, black without sugar |
+| Filter coffee | 0 | 0 | 0 | 0 | 0 | 0 | 0 | not known | 0 | Kuba's choice, black without sugar |
+| Black tea | 0 | 0 | 0 | 0 | 0 | 0 | 0 | not known | 0 | Kuba's choice, without sugar or milk |
+| Energy drink | 45 | 0.5 | 0 | 10.7 | 0 | 10.7 | 0 | 0.10 | 0 | usda-fdc-drinks, FDC 2710756 (brand not specified) |
+| Cola | 44 | 0 | 0.3 | 10.9 | 0 | 10.4 | 0 | 0.01 | 0 | usda-fdc-drinks, FDC 2710541 |
+
+- **0 is a round figure, not a measurement.** USDA gives 9 kcal per 100 g for
+  espresso, 1 for brewed coffee and 1 for black tea, so a cup of the sizes above
+  has about 2 to 5 kcal. The macros are 0 with it: USDA's highest is 1.7 g
+  carbohydrate, in the espresso. Sugar and milk are logged on their own.
+- **Cola and the energy drink** are USDA's values per 100 g × 1.048 g/ml (31.0 g
+  per fl oz of 29.57 ml); salt = sodium × 2.5 (*Conventions: food log*). They are
+  for the kind with sugar; most energy drinks with sugar have 43 to 62 kcal per
+  100 g there, and the ones without sugar 1 to 5. A label replaces the values,
+  and the note on both says so.
+- Check (2026-12-29): the Atwater sum is 46.3 kcal for the cola and 44.8 for the
+  energy drink, within 6 % of their rows, so neither triggers the label check.
 - **Green tea and matcha have no row.** EFSA's list does not hold them and no
   other source was read, so they are not seeded; a value typed from a package
   is `measured` as usual.
@@ -241,17 +269,24 @@ refills are stronger and the leaf runs out.
   fragale-2026: 30 g of yerba in a gourd gave 243 mg (with stems) and 273 mg
   (stem-free) over 15 successive servings of 50 ml. The app offers
   **8 mg/g with stems and 9 mg/g stem-free**, `assumed`, and one filling of
-  50 g is then about 400 to 450 mg, above EFSA's 400 mg daily reference on its
-  own.
+  50 g is then about 400 to 450 mg, at or above EFSA's 400 mg daily reference
+  on its own.
 - **One study, two brands.** The study used a simulated gourd (a straw under
   vacuum, water in a thermos, 20 s of contact per serving) and two Argentine
   brands. Czech or Brazilian leaf, colder water, a longer soak or a bigger
   gourd would all change the number.
-- **Timing:** the filling is logged once, at the time the session starts, and
-  the dose is spread evenly over the session for the M4 residual, which is a
+- **Timing:** the filling is logged once, at the time the session starts, with
+  an optional length ("drunk over … min", Kuba, 2026-12-29). With a length the
+  dose is spread evenly over the session for the M4 residual, which is a
   convention. The measured shape is front-loaded: the first four servings held
   about as much caffeine as one espresso, so the real curve starts higher than
-  the even spread. The app says it spreads the dose.
+  the even spread. Without a length the whole dose counts at the start time.
+  The app says which of the two it does.
+- **Energy:** 0 kcal, with 0 g protein, fat, carbohydrate, fibre, sugars and
+  saturated fat, `assumed` (Kuba, 2026-12-29): mate without sugar or milk, and
+  the leaf is not eaten. No source was read for what little dissolves.
+- **Limits against typos** (conventions): 0 to 100 mg per g, the same as the
+  10,000 mg per 100 g of any other food, and a session of 1 to 720 min.
 - **What is not known:** the filling's extraction stops when Kuba stops
   drinking, so a filling left half-drunk gives less than the rows say. The log
   takes the leaf weighed in, and the note says it counts the whole filling.
@@ -526,7 +561,7 @@ Plan: `docs/plans/2026-12-22-m3g.md` (§2, §4.3). App rules, not findings, leve
 - Supports: the generic caffeine drinks. A summary of EFSA's opinion, not a measurement of its own.
 
 ### fragale-2026
-- Fragale DJ, Ghirardelli I, Simon M, Villarreal M, Santana Smersu C, Verta M, Cirio M. Comparison of Caffeine Content in Coffee and Yerba Mate Prepared According to Traditional Consumption Methods in Argentina. *Beverages* 2026;12(112). (MDPI, open access; read 2026-12-25.)
+- Fragale DJ, Ghirardelli I, Simon M, Villarreal M, Santana Smersu C, Verta M, Cirio M. Comparison of Caffeine Content in Coffee and Yerba Mate Prepared According to Traditional Consumption Methods in Argentina. *Beverages* 2026;12(112). (MDPI, open access; read on 2026-12-25.)
 - Read: highlights, abstract, methods (the gourd simulation) and the servings table.
 - Found: 30 g of yerba in a gourd, 50 ml of water per serving at a standardised 20 s of contact, 15 successive servings; total caffeine 243 mg with stems and 273 mg stem-free. The first four servings gave about as much as a single espresso, and the concentration fell with each serving (*mate lavado*).
 - Supports: caffeine per gram of dry leaf, and logging a filling rather than a refill. Limits: two Argentine brands, a laboratory rig rather than a person drinking.
@@ -700,10 +735,10 @@ Plan: `docs/plans/2026-12-22-m3g.md` (§2, §4.3). App rules, not findings, leve
 - Level: unknown (a specification). Read: section 4.2, in the copy published by the UK government.
 
 ### usda-fdc-drinks
-- U.S. Department of Agriculture, Agricultural Research Service. *FoodData Central*, https://fdc.nal.usda.gov (public domain, CC0). SR Legacy, April 2018 (the file used for the starter foods): 174837 white table wine, 173190 red table wine, 174815 spirits 80 proof, 171869 tonic water, 168156 lime juice. FNDDS survey foods, release 2024-10-31 (downloaded 2026-12-22): 2710541 cola, 2710633 gin and tonic with its ingredient list.
+- U.S. Department of Agriculture, Agricultural Research Service. *FoodData Central*, https://fdc.nal.usda.gov (public domain, CC0). SR Legacy, April 2018 (the file used for the starter foods): 174837 white table wine, 173190 red table wine, 174815 spirits 80 proof, 171869 tonic water, 168156 lime juice. FNDDS survey foods, release 2024-10-31 (downloaded 2026-12-22): 2710541 cola, 2710633 gin and tonic with its ingredient list. The same release, read on 2026-12-29: 2710756 energy drink (brand not specified), 2710375 brewed coffee, 2710378 espresso, 2710488 black leaf tea, 2710621 hard cider, 2710541 again, and the kcal of the branded and sugar-free energy drinks (2710746 to 2710768).
 - Type: Food composition database.
-- Found: per 100 g; converted to 100 ml with the database's own weight of 1 fl oz (29.57 ml): wine 29.4 g, spirits 27.8 g, cola 31.0 g, tonic 30.5 g. US 80 proof is 40 % vol.
-- Supports: wine and spirits, and the parts of the mixed drinks.
+- Found: per 100 g; converted to 100 ml with the database's own weight of 1 fl oz (29.57 ml): wine 29.4 g, spirits 27.8 g, cola 31.0 g, energy drink 31.0 g, tonic 30.5 g. US 80 proof is 40 % vol. Energy drink: 43 kcal, 0.46 g protein, 0 g fat, 10.23 g carbohydrate, 10.22 g sugars, 39 mg sodium, 29 mg caffeine. Cola: 42 kcal, 0 g protein, 0.25 g fat, 10.36 g carbohydrate, 9.94 g sugars, 3 mg sodium, 9 mg caffeine. Neither has fibre, saturated fat or alcohol. Brewed coffee: 1 kcal, 40 mg caffeine. Espresso: 9 kcal, 1.67 g carbohydrate, 212 mg caffeine. Black tea: 1 kcal, 20 mg caffeine.
+- Supports: wine and spirits, the parts of the mixed drinks, and the energy and macros of cola and the energy drink. Its caffeine is only a check: the rows keep EFSA's figures.
 - Level: low (US products, typical values). Read: the named records in the downloaded files.
 
 ### iba-cuba-libre

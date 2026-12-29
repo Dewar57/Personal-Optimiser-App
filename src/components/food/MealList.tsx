@@ -2,15 +2,17 @@ import type { FoodMealGroup } from '../../adapters/food/day-view.ts';
 import type { FoodEntry } from '../../storage/schema/food.ts';
 import { Card, Row, RowList } from '../Card.tsx';
 import { fmtInt } from '../energy/format.ts';
-import { fmtAmount } from './format.ts';
+import { caffeineText, fmtAmount } from './format.ts';
 
 function EntryRow({ entry }: { entry: FoodEntry }) {
-  const { id, time, name, amount, unit, nutrients, quality } = entry;
+  const { id, time, name, amount, unit, drunkOverMin, nutrients, quality } = entry;
+  const caffeine = caffeineText(nutrients);
   const details = [
     time ?? 'no time',
     ...(amount !== null && unit !== null ? [`${fmtAmount(amount)} ${unit}`] : []),
     `${fmtInt(nutrients.kcal)} kcal`,
     nutrients.proteinG === null ? 'protein not known' : `${fmtInt(nutrients.proteinG)} g protein`,
+    ...(caffeine === null ? [] : [drunkOverMin === undefined ? caffeine : `${caffeine} over ${String(drunkOverMin)} min`]),
     quality,
   ];
   return <Row title={name} detail={details.join(' · ')} href={`#/food/entry/${id}`} />;

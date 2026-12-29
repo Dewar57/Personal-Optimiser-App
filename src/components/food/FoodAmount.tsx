@@ -64,7 +64,11 @@ export function NewFoodEntry({ db, foodId, date, timeZone, time, meal, newId, en
   const last = lastEntryOf(entries, foodId, item.base.unit);
   const notes = [
     ...(food.value.archived ? ['Not in your library now; saving brings it back.'] : []),
-    ...(last ? [`Last time: ${fmtAmount(last.amount)} ${last.unit} on ${dayText(last.date)}`] : []),
+    ...(last
+      ? [
+          `Last time: ${fmtAmount(last.amount)} ${last.unit}${last.drunkOverMin === undefined ? '' : ` over ${String(last.drunkOverMin)} min`} on ${dayText(last.date)}`,
+        ]
+      : []),
   ];
   return (
     <AmountPicker

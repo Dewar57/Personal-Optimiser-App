@@ -67,8 +67,8 @@ function order({ table, data }: { table: string; data?: unknown }): number {
   return SYNCED_TABLES.indexOf(table) + (isRecipe ? 0.5 : 0);
 }
 
-/** Fixed ids of seeded and imported foods, the same on every device (M3d plan §2). */
-const FIXED_FOOD_ID = /^(fdc|ndb)-/;
+/** Fixed ids of seeded and imported foods, the same on every device (M3d plan §2, M3g plan §4.2). */
+const FIXED_FOOD_ID = /^(fdc|ndb|drink)-/;
 
 /**
  * A seed exactly as shipped: losing it loses nothing. Exercises are compared

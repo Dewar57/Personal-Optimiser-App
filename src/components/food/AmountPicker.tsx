@@ -1,10 +1,14 @@
+import { CAFFEINE_REFERENCE_MG } from '../../engines/nutrition/foodMath.ts';
+import { EVIDENCE } from '../../evidence/rules.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import { MAX_AMOUNT, type Food, type FoodEntry, type FoodSettings } from '../../storage/schema/food.ts';
 import { Card, Row, RowList } from '../Card.tsx';
 import { ChangedDialog } from '../ChangedDialog.tsx';
 import { fmtInt } from '../energy/format.ts';
 import { dayText } from '../dateText.ts';
+import { EvidenceMark } from '../EvidenceMark.tsx';
 import { PageHeader } from '../PageHeader.tsx';
+import { parseDecimal } from '../parseNumber.ts';
 import {
   amountPreview,
   buildAmountEntry,
@@ -17,7 +21,7 @@ import {
   type AmountPreview,
 } from './amountModel.ts';
 import { FormEnd, FormErrors, TimeAndMeal } from './EntryFields.tsx';
-import { DAY_VIEW, fmtAmount, row } from './format.ts';
+import { caffeineText, DAY_VIEW, fmtAmount, row } from './format.ts';
 import { useEntryForm } from './useEntryForm.ts';
 
 function Preview({ preview }: { preview: AmountPreview | null }) {
@@ -29,13 +33,37 @@ function Preview({ preview }: { preview: AmountPreview | null }) {
     ['carbohydrate', n.carbsG],
     ['fibre', n.fibreG],
   ] as const;
+  const caffeine = caffeineText(n);
   return (
     <p aria-label="Nutrition">
       <strong>{fmtInt(n.kcal)} kcal</strong>
       {' · '}
       {macros.map(([label, g]) => (g === null ? `${label} not known` : `${fmtInt(g)} g ${label}`)).join(' · ')}
+      {caffeine !== null && ` · ${caffeine}`}
       <span className="muted"> · {quality}</span>
     </p>
+  );
+}
+
+/** When the caffeine of a gourd of mate counts, and the reference for a day, the same below and above it (D36). */
+function MateNotes({ drunkOverMin, time }: Pick<AmountForm, 'drunkOverMin' | 'time'>) {
+  const min = parseDecimal(drunkOverMin);
+  return (
+    <>
+      {min === null && (
+        <p className="detail">Without a length, all the caffeine counts at the start{time === '' ? '' : `, ${time}`}.</p>
+      )}
+      {typeof min === 'number' && (
+        <p className="detail">
+          The caffeine is spread evenly over {fmtInt(min)} min{time === '' ? '' : ` from ${time}`}. That is a convention: the first servings give the most{' '}
+          <EvidenceMark level={EVIDENCE.mateSpread.level} items={[{ name: 'even spread', reason: `${EVIDENCE.mateSpread.sentence}.` }]} />
+        </p>
+      )}
+      <p className="detail">
+        For comparison: up to {CAFFEINE_REFERENCE_MG} mg of caffeine a day, from all sources{' '}
+        <EvidenceMark level={EVIDENCE.caffeineReference.level} items={[{ name: 'caffeine reference', reason: `${EVIDENCE.caffeineReference.sentence}.` }]} />
+      </p>
+    </>
   );
 }
 
@@ -56,7 +84,7 @@ interface Props {
   onDone: () => void;
 }
 
-/** Amount, time and meal of one food entry, new or already logged (M3d plan §1; Q33, Q35, Q37). */
+/** Amount, time and meal of one food entry, new or already logged (M3d plan §1; Q33, Q35, Q37), with the length of a mate session (D36). */
 export function AmountPicker({ db, item, food, initial, settings, note, editHref, logged, onDone }: Props) {
   const { id, date, name, unit } = item.base;
   const { form, change, errors, question, save, remove } = useEntryForm({
@@ -80,7 +108,7 @@ export function AmountPicker({ db, item, food, initial, settings, note, editHref
 
         <p style={row}>
           <label>
-            Amount{' '}
+            {item.isLeaf ? 'Dry leaf' : 'Amount'}{' '}
             <input
               inputMode="decimal"
               autoComplete="off"
@@ -113,6 +141,27 @@ export function AmountPicker({ db, item, food, initial, settings, note, editHref
           </label>
         </p>
         <FormErrors errors={errors} />
+        {item.isLeaf && (
+          <>
+            <p className="muted">Weigh the dry leaf that goes into the gourd. Refills add nothing: the caffeine is that of the whole filling.</p>
+            <p style={row}>
+              <label>
+                Drunk over{' '}
+                <input
+                  inputMode="numeric"
+                  autoComplete="off"
+                  size={4}
+                  value={form.drunkOverMin}
+                  onChange={(e) => {
+                    change({ ...form, drunkOverMin: e.target.value });
+                  }}
+                />{' '}
+                min
+              </label>
+              <span className="muted">optional</span>
+            </p>
+          </>
+        )}
         {ediblePortion < 1 && (
           <p className="muted">
             Enter only the part you eat, without peel, bones or stones (about {fmtInt(ediblePortion * 100)} % of the
@@ -167,6 +216,7 @@ export function AmountPicker({ db, item, food, initial, settings, note, editHref
         )}
 
         <Preview preview={amountPreview(item, form)} />
+        {item.isLeaf && <MateNotes drunkOverMin={form.drunkOverMin} time={form.time} />}
       </Card>
       <Card label="Time and meal">
         <TimeAndMeal settings={settings} form={form} onChange={change} />
@@ -174,7 +224,7 @@ export function AmountPicker({ db, item, food, initial, settings, note, editHref
       {editHref !== null && (
         <Card label="Food">
           <RowList>
-            <Row title="Edit food" href={editHref} />
+            <Row title="Edit food" detail={food?.note} href={editHref} />
           </RowList>
         </Card>
       )}

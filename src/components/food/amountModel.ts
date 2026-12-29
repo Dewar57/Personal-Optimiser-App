@@ -40,6 +40,8 @@ export interface AmountItem {
   /** The entry's fields that the picker does not change. */
   base: Pick<FoodAmountEntry, 'id' | 'date' | 'timeZone' | 'foodId' | 'name' | 'unit' | 'source' | 'foodRevision'>;
   foodQuality: DataQuality;
+  /** Yerba mate: the amount is the dry leaf in the gourd, and the caffeine that of the whole filling (D36). */
+  isLeaf: boolean;
   /** Servings in the entry's unit. */
   servings: Serving[];
   nutrientsFor: (amount: number) => AmountNutrients | null;
@@ -51,6 +53,7 @@ export function newAmountItem(food: Food, day: Pick<FoodEntry, 'id' | 'date' | '
   return {
     base: { ...day, foodId: food.id, name: food.name, unit, source: food.source, foodRevision: food.revision },
     foodQuality: food.quality,
+    isLeaf: food.caffeineMgPerG != null,
     servings: food.servings,
     nutrientsFor: (amount) => nutrientsForAmount(food, amount, unit),
   };
@@ -79,6 +82,7 @@ export function loggedAmountItem(entry: FoodAmountEntry, food: Food | null): Amo
   return {
     base: { id, date, timeZone, foodId, name, unit, source, foodRevision },
     foodQuality: loggedFoodQuality(entry, food),
+    isLeaf: food?.caffeineMgPerG != null || entry.drunkOverMin !== undefined,
     servings: (food?.servings ?? []).filter((s) => s.unit === unit),
     nutrientsFor: (amount) => scaleNutrients(entry.nutrients, amount, entry.amount),
   };
@@ -95,6 +99,8 @@ export interface AmountForm {
   servingLabel: string | null;
   /** The "Estimated" toggle (Q33). */
   estimated: boolean;
+  /** Length of a mate session as typed; '' = not entered. */
+  drunkOverMin: string;
   /** `HH:mm`, or '' for no time. */
   time: string;
   /** A meal Kuba picked; null follows the time. */
@@ -108,7 +114,7 @@ export function servingCount(amount: number, serving: Serving): number | null {
 }
 
 /** The amount fields as an earlier entry had them. */
-function amountFieldsOf(entry: FoodAmountEntry, servings: readonly Serving[]): Omit<AmountForm, 'time' | 'meal'> {
+function amountFieldsOf(entry: FoodAmountEntry, servings: readonly Serving[]): Omit<AmountForm, 'drunkOverMin' | 'time' | 'meal'> {
   const byServing = entry.portion === 'serving';
   // The entry does not name its serving: take the one that fits with the smallest count.
   const fitting = servings
@@ -138,18 +144,24 @@ export function lastEntryOf(entries: readonly FoodEntry[], foodId: string, unit:
  * The form of a new entry: the last amount, counted the way it was last time
  * (Q38), or empty. `time` is the current clock time, or null on a past day
  * (Q39); `meal` the pick of the add screen, or null to follow the time (Q40).
+ * The length of a mate session is never filled in: it is not known yet (rule 3).
  */
 export function newAmountForm(item: AmountItem, last: FoodAmountEntry | null, time: string | null, meal: string | null = null): AmountForm {
   const amount =
     last === null
       ? { amount: '', byServing: false, servingLabel: null, estimated: false }
       : amountFieldsOf(last, item.servings);
-  return { ...amount, time: time ?? '', meal };
+  return { ...amount, drunkOverMin: '', time: time ?? '', meal };
 }
 
 /** The form of a logged entry, filled in (Q35). */
 export function loggedAmountForm(item: AmountItem, entry: FoodAmountEntry): AmountForm {
-  return { ...amountFieldsOf(entry, item.servings), time: entry.time ?? '', meal: entry.meal };
+  return {
+    ...amountFieldsOf(entry, item.servings),
+    drunkOverMin: entry.drunkOverMin === undefined ? '' : String(entry.drunkOverMin),
+    time: entry.time ?? '',
+    meal: entry.meal,
+  };
 }
 
 /** The form after picking `count` of a serving (Q37). */
@@ -193,20 +205,26 @@ export function amountPreview(item: AmountItem, form: AmountForm): AmountPreview
   return nutrients && { nutrients, quality: lowerQuality(item.foodQuality, PORTION_QUALITY_CAP[portionOf(form)]) };
 }
 
+/** Values of an entry that the form cannot keep within bounds as they are typed. */
+const FIELD_LABELS: Readonly<Record<string, string>> = { 'nutrients.caffeineMg': 'Caffeine', drunkOverMin: 'Drunk over' };
+
 export function buildAmountEntry(item: AmountItem, form: AmountForm, settings: FoodSettings): EntryResult {
   const preview = amountPreview(item, form);
   if (preview === null) {
     return { ok: false, errors: [`Enter an amount above 0 and up to ${MAX_AMOUNT} ${item.base.unit}.`] };
   }
+  const drunkOverMin = item.isLeaf ? parseDecimal(form.drunkOverMin) : null;
+  if (drunkOverMin === 'invalid') return { ok: false, errors: ['Drunk over: enter the minutes, or leave it empty.'] };
   const result = FoodEntrySchema.safeParse({
     ...item.base,
     time: form.time === '' ? null : form.time,
     meal: form.meal ?? mealForTime(settings, form.time),
     amount: parseAmount(form.amount),
     portion: portionOf(form),
+    ...(drunkOverMin !== null && { drunkOverMin }),
     ...preview,
     schemaVersion: FOOD_ENTRY_SCHEMA_VERSION,
   });
   if (result.success) return { ok: true, entry: result.data };
-  return { ok: false, errors: toIssues(result.error).map((i) => `${i.path}: ${i.message}`) };
+  return { ok: false, errors: toIssues(result.error).map((i) => `${FIELD_LABELS[i.path] ?? i.path}: ${i.message}`) };
 }

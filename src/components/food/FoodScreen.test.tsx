@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
 import type { FoodEntry } from '../../storage/schema/food.ts';
 import { freshDb } from '../../test/db.ts';
-import { milkEntry, noSeed, quickAdd } from '../../test/foodFixtures.ts';
+import { energyDrinkEntry, mateEntry, milkEntry, noSeed, quickAdd } from '../../test/foodFixtures.ts';
 import { loadGolden } from '../../test/golden.ts';
 import { pickDay, pickedDay, startAt } from '../../test/weekStrip.ts';
 import { MISSING } from '../../types/quality.ts';
@@ -56,6 +56,19 @@ describe('FoodScreen', () => {
     expect(screen.queryByRole('region', { name: 'Lunch' })).toBeNull();
   });
 
+  it('shows the caffeine of an entry that has some, and how long a gourd of mate was drunk (D36)', async () => {
+    const { drunkOverMin, ...noLength } = mateEntry;
+    expect(drunkOverMin).toBe(90);
+    const cocoa: FoodEntry = { ...energyDrinkEntry, id: 'e2', name: 'Kakao', nutrients: { ...energyDrinkEntry.nutrients, caffeineMg: 0.4 } };
+    await setup([mateEntry, { ...noLength, id: 'm2', time: '09:00' }, energyDrinkEntry, cocoa]);
+    const rows = (meal: string) => within(screen.getByRole('region', { name: meal })).getAllByRole('listitem').map((li) => li.textContent);
+    expect(rows('Breakfast')).toEqual([
+      'Yerba maté 08:00 · 50 g · 0 kcal · 0 g protein · 450 mg caffeine over 90 min · assumed',
+      'Yerba maté 09:00 · 50 g · 0 kcal · 0 g protein · 450 mg caffeine · assumed',
+    ]);
+    expect(rows('Snacks').map((text) => /\d+ mg caffeine/.exec(text)?.[0])).toEqual(['75 mg caffeine', undefined]);
+  });
+
   it('shows a total as a lower bound when an entry lacks the nutrient, and never as zero', async () => {
     await setup([milkEntry, quickAdd]);
     expect(totals().textContent).toContain('368 kcal eaten');
@@ -86,6 +99,23 @@ describe('FoodScreen', () => {
     expect(await db.foodDays.toArray()).toEqual([{ date: '2026-12-19', status: 'incomplete', schemaVersion: 1 }]);
     await user.click(screen.getByRole('button', { name: 'Mark complete' }));
     await screen.findByRole('button', { name: 'Mark incomplete' });
+  });
+
+  it('a day with only 0 kcal counts only once it is marked complete', async () => {
+    const { db, user } = await setup([mateEntry, { ...mateEntry, id: 'day-before', date: '2026-12-19' }]);
+    const status = () => screen.getByRole('status').textContent;
+    expect(status()).toBe('Only 0 kcal logged so far: counts for TDEE only if marked complete');
+    await user.click(screen.getByRole('button', { name: 'Mark complete' }));
+    await screen.findByRole('button', { name: 'Not complete yet' });
+    expect(status()).toBe('Counts for TDEE');
+    await pickDay(user, '2026-12-19');
+    expect(status()).toBe('Only 0 kcal logged: counts for TDEE only if marked complete');
+    expect(screen.getByText(/10 days with food, you had 0;/)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Mark complete' }));
+    await screen.findByRole('button', { name: 'Mark incomplete' });
+    expect(status()).toBe('Counts for TDEE');
+    expect(screen.getByText(/10 days with food, you had 1;/)).toBeTruthy();
+    expect(await db.foodDays.toArray()).toEqual(['2026-12-19', TODAY].map((date) => ({ date, status: 'complete', schemaVersion: 1 })));
   });
 
   it('shows today for a future or an impossible day in the address', async () => {
@@ -122,7 +152,9 @@ describe('FoodScreen', () => {
       'Evidence low: energy, fat',
       'Evidence unknown: carbs',
     ]);
-    expect(screen.getByRole('status').textContent).toMatch(/The [\d,]+ kcal in the day log count for TDEE/);
+    expect(screen.getByRole('status').textContent).toMatch(/^No food logged\. The [\d,]+ kcal in the day log count for TDEE$/);
+    await act(() => db.foodEntries.put({ ...mateEntry, date: scenario.at(-1)?.date ?? '' }));
+    await screen.findByText(/^Only 0 kcal logged\. The [\d,]+ kcal in the day log count for TDEE$/);
     await pickDay(user, scenario.at(-2)?.date ?? '');
     expect(screen.getByText(/^Targets are for \d\d\.\d\d\.\d{4}, from what was logged up to then and the goal of that day/)).toBeTruthy();
   });

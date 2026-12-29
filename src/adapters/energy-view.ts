@@ -1,5 +1,5 @@
 // Builds everything the Energy screen shows, so components only render.
-// DayLogs + food log → food-intake-v1 → tdee-regression-v2 → targets (legacy
+// DayLogs + food log → food-intake-v2 → tdee-regression-v2 → targets (legacy
 // port) → nutrition-targets-v7, plus the weekly table and data coverage. The type of a
 // day (training or rest) comes from training-day-v1, its goal from the dated
 // goal changes (M3g plan §4.5).
@@ -143,7 +143,7 @@ function dayTypes(logs: readonly DayLog[], workoutDates: readonly string[], curr
 
 /**
  * The days the energy view works on, ascending by date: every logged day with
- * its intake chosen by `food-intake-v1` and its type by `training-day-v1`. A
+ * its intake chosen by `food-intake-v2` and its type by `training-day-v1`. A
  * day with food entries but no day log is a day without a weight. A day with
  * only a workout is not listed: it has neither a weight nor an intake.
  */

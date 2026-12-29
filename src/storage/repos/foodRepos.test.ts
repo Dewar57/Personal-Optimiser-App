@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PoeDb } from '../db.ts';
 import { SCHEMA_STEPS } from '../migrations.ts';
 import { freshDb } from '../../test/db.ts';
-import { fdcOats, labelMilk, milkEntry, porridge, quickAdd } from '../../test/foodFixtures.ts';
+import { fdcOats, labelMilk, mateEntry, mateLeaf, milkEntry, porridge, quickAdd } from '../../test/foodFixtures.ts';
 import type { DrinkDensity } from '../schema/food.ts';
 import { ValidationError } from '../validation.ts';
 import { createFoodDayRepo } from './foodDayRepo.ts';
@@ -75,6 +75,15 @@ describe('foodEntryRepo', () => {
       await db.foods.put({ ...fdcOats, id: labelMilk.id, revision: 3 }); // now per 100 g, no density
       await repo.copy([milkEntry], to, () => 'copy-2');
       expect(await db.foodEntries.get('copy-2')).toEqual({ ...milkEntry, ...to, id: 'copy-2' });
+    });
+
+    it('copies a gourd of mate with its length and the current caffeine of the leaf (D36)', async () => {
+      const db = freshDb();
+      await db.foods.put({ ...mateLeaf, caffeineMgPerG: 8, revision: 2 });
+      await createFoodEntryRepo(db).copy([mateEntry], to, ids());
+      expect(await db.foodEntries.toArray()).toEqual([
+        { ...mateEntry, ...to, id: 'copy-1', nutrients: { ...mateEntry.nutrients, caffeineMg: 400 }, foodRevision: 2 },
+      ]);
     });
 
     it('writes nothing when one copy would be invalid', async () => {
@@ -178,6 +187,16 @@ describe('foodRepo', () => {
     });
     expect(await db.foodEntries.get('milk-2')).toMatchObject({ amount: 100, portion: 'weighed', nutrients: { kcal: 60 }, foodRevision: 3 });
     expect(await db.foodEntries.get(quickAdd.id)).toEqual(quickAdd);
+  });
+
+  it('updates the caffeine of past gourds of mate from their grams, and keeps their length (D36)', async () => {
+    const { db, repo } = await seeded();
+    await db.foods.put(mateLeaf);
+    await db.foodEntries.put(mateEntry);
+    const { favourite, archived, revision, createdAt, updatedAt, schemaVersion, ...content } = mateLeaf;
+    expect([favourite, archived, revision, schemaVersion, createdAt === updatedAt]).toEqual([false, false, 1, 1, true]);
+    expect(await repo.save({ ...content, caffeineMgPerG: 10 }, { basedOn: 1, updateEntries: true })).toMatchObject({ caffeineMgPerG: 10, revision: 2 });
+    expect(await db.foodEntries.get(mateEntry.id)).toEqual({ ...mateEntry, nutrients: { ...mateEntry.nutrients, caffeineMg: 500 }, foodRevision: 2 });
   });
 
   it('caps an updated entry at its portion, and can update after an earlier save without a new revision', async () => {
