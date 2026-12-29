@@ -5,14 +5,18 @@ import { Card } from '../Card.tsx';
 import { ChangedDialog } from '../ChangedDialog.tsx';
 import { dayText } from '../dateText.ts';
 import { PageHeader } from '../PageHeader.tsx';
+import { Chips, Field } from './EditorFields.tsx';
 import { FormEnd, FormErrors, TimeAndMeal } from './EntryFields.tsx';
 import { DAY_VIEW, row } from './format.ts';
 import {
   buildQuickAdd,
+  convertedAlcoholG,
   loggedQuickAddForm,
   newQuickAddForm,
   QUICK_ADD_FIELDS,
   QUICK_ADD_NAME,
+  withAlcoholUnit,
+  type AlcoholFields,
   type QuickAddForm,
 } from './quickAddModel.ts';
 import { useEntryForm } from './useEntryForm.ts';
@@ -21,6 +25,43 @@ interface Shared {
   db: PoeDb;
   settings: FoodSettings;
   onDone: () => void;
+}
+
+/** Folded, so that kcal and protein stay the short way (T4); ml and % vol for what a drink's label says (`g-4`). */
+function MoreFields({ alcohol, open, onChange }: { alcohol: AlcoholFields; open: boolean; onChange: (next: AlcoholFields) => void }) {
+  const grams = convertedAlcoholG(alcohol);
+  const set = (key: 'g' | 'ml' | 'percentVol') => (value: string) => {
+    onChange({ ...alcohol, [key]: value });
+  };
+  return (
+    <details open={open}>
+      <summary style={{ padding: '0.75rem 0' }}>More</summary>
+      <p style={row}>
+        Alcohol in
+        <Chips
+          label="Unit of alcohol"
+          options={[
+            { value: 'g', text: 'g' },
+            { value: 'vol', text: 'ml and % vol' },
+          ]}
+          value={alcohol.unit}
+          onPick={(unit) => {
+            onChange(withAlcoholUnit(alcohol, unit));
+          }}
+        />
+      </p>
+      {alcohol.unit === 'g' ? (
+        <Field label="Alcohol" unit="g" value={alcohol.g} onChange={set('g')} />
+      ) : (
+        <>
+          <Field label="Drink" unit="ml" value={alcohol.ml} onChange={set('ml')} />
+          <Field label="Strength" unit="% vol" value={alcohol.percentVol} onChange={set('percentVol')}>
+            {grams !== null && <span className="muted">= {grams} g alcohol</span>}
+          </Field>
+        </>
+      )}
+    </details>
+  );
 }
 
 interface FormProps extends Shared {
@@ -70,6 +111,13 @@ function QuickAddFields({ db, day, initial, logged, settings, onDone }: FormProp
             )}
           </p>
         ))}
+        <MoreFields
+          alcohol={form.alcohol}
+          open={initial.alcohol.g !== ''}
+          onChange={(alcohol) => {
+            change({ ...form, alcohol });
+          }}
+        />
         <FormErrors errors={errors} />
         <p style={row}>
           <label className="field text">
