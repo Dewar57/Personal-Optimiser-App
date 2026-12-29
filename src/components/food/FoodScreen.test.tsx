@@ -125,6 +125,57 @@ describe('FoodScreen', () => {
     expect(await db.foodDays.toArray()).toEqual(['2026-12-19', TODAY].map((date) => ({ date, status: 'complete', schemaVersion: 1 })));
   });
 
+  describe('alcohol and caffeine of the day (M3g plan §4.2)', () => {
+    const line = (name: string) => within(totals()).queryByText(name, { selector: 'strong' })?.closest('p')?.textContent ?? null;
+    const beer: FoodEntry = { ...milkEntry, id: 'beer', name: 'Pivo 12°', nutrients: { ...milkEntry.nutrients, alcoholG: 19.35 } };
+
+    it('have a line each, with where they come from and what is not known', async () => {
+      await setup([beer, { ...beer, id: 'beer-2' }, energyDrinkEntry, { ...energyDrinkEntry, id: 'e2', name: 'Kola', nutrients: { ...energyDrinkEntry.nutrients, alcoholG: null } }]);
+      expect(line('Alcohol')).toBe('Alcohol ≥ 39 g · estimated · from 2 × Pivo 12°. Not known for 1 entry in ml: Kola');
+      expect(line('Caffeine')).toBe(
+        'Caffeine ≥ 150 mg · estimated · from Energetický nápoj, Kola. Not known for 2 entries in ml: 2 × Pivo 12°' +
+          'For comparison: up to 400 mg of caffeine a day, from all sources ',
+      );
+    });
+
+    it('show the reference in the same words below and above it, with its evidence', async () => {
+      const reference = () => screen.getByText(/^For comparison/).textContent;
+      const { user } = await setup([energyDrinkEntry]);
+      const below = reference();
+      expect(line('Caffeine')).toMatch(/^Caffeine 75 mg/);
+      cleanup();
+      await setup([mateEntry, { ...mateEntry, id: 'm2' }]);
+      expect(line('Caffeine')).toMatch(/^Caffeine 900 mg · assumed · from 2 × Yerba maté/);
+      expect(reference()).toBe(below);
+      await user.click(screen.getByRole('button', { name: 'Evidence high: caffeine reference' }));
+      expect(screen.getByText(/EFSA has no safety concern about up to 400 mg/)).toBeTruthy();
+    });
+
+    it('are not there on a day without any', async () => {
+      await setup([milkEntry, quickAdd]);
+      expect([line('Alcohol'), line('Caffeine'), line('Alcohol units')]).toEqual([null, null, null]);
+      expect(screen.queryByText(/^For comparison/)).toBeNull();
+    });
+
+    it('show old units on their day as units', async () => {
+      const db = freshDb();
+      await createDayLogRepo(db).put({
+        date: TODAY,
+        timeZone: TZ,
+        weightKg: MISSING,
+        intakeKcal: MISSING,
+        isTrainingDay: null,
+        flags: { alcoholUnits: 2 },
+        schemaVersion: 1,
+      });
+      const { user } = await setup([], db);
+      expect(line('Alcohol units')).toBe('Alcohol units 2 · logged earlier, not converted to grams');
+      expect(line('Alcohol')).toBeNull();
+      await pickDay(user, '2026-12-19');
+      expect(line('Alcohol units')).toBeNull();
+    });
+  });
+
   it('shows today for a future or an impossible day in the address', async () => {
     for (const day of ['2026-12-25', '2026-02-30', 'nope', '']) {
       startAt(`#/food?day=${day}`);

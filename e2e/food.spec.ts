@@ -18,7 +18,7 @@ async function saveBeside(page: Page, label: RegExp) {
   expect(Math.abs((await middle(button(page, 'Save'))) - (await middle(page.getByLabel(label))))).toBeLessThan(10);
 }
 
-const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true });
 const logged = (page: Page, name: RegExp) => page.getByRole('region', { name: 'Lunch' }).getByRole('link', { name });
 
 // The tap budget of the M3d plan §1; T2, T3 and T5 are counted in the component tests.
@@ -99,4 +99,30 @@ test('logs a gourd of yerba mate by its dry leaf, with the length of the session
   await page.reload();
   await expect(row).toContainText('400 mg caffeine over 90 min');
   await noHorizontalOverflow(page);
+});
+
+test('shows the alcohol and the caffeine of the day, and what a day under 500 kcal does', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-20T20:00:00'));
+  await page.goto('/#/food?day=2026-12-19');
+  const totals = page.getByRole('region', { name: 'Totals' });
+  const log = async (search: string, result: RegExp, serving: RegExp) => {
+    await button(page, 'Add').tap();
+    await page.getByRole('searchbox', { name: 'Search foods' }).fill(search);
+    await page.getByRole('region', { name: 'Results' }).getByRole('link', { name: result }).tap();
+    await button(page, serving).tap();
+    await button(page, 'Save').tap();
+    await expect(totals).toBeVisible();
+  };
+  await log('filter coffee', /Káva filtrovaná/, /^1 hrnek/);
+  await expect(totals).toContainText('Caffeine 90 mg · assumed · from Káva filtrovaná');
+  await expect(totals).not.toContainText('Alcohol');
+  await log('beer 12', /Pivo 12°/, /^1 velké/);
+  await expect(totals).toContainText('Alcohol 19 g · assumed · from Pivo 12° (světlý ležák)');
+  await expect(totals).toContainText('Caffeine ≥ 90 mg · assumed · from Káva filtrovaná. Not known for 1 entry in ml: Pivo 12° (světlý ležák)');
+  await expect(totals).toContainText('For comparison: up to 400 mg of caffeine a day, from all sources');
+  await expect(page.getByRole('status')).toHaveText('Under 500 kcal logged: counts for TDEE only if marked complete');
+  await noHorizontalOverflow(page);
+  await page.screenshot({ path: 'test-results/food-alcohol.png', fullPage: true });
+  await button(page, 'Mark complete').tap();
+  await expect(page.getByRole('status')).toHaveText('Counts for TDEE');
 });

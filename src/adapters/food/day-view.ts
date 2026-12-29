@@ -10,7 +10,7 @@ import type { DayLog } from '../../storage/schema/dayLog.ts';
 import type { EnergyGoal } from '../../storage/schema/energyGoal.ts';
 import type { FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
 import type { EnergySettings } from '../../storage/schema/settings.ts';
-import { isPresent, MISSING, type Estimate, type Reading } from '../../types/quality.ts';
+import { isPresent, MISSING, type Estimate, type PresentReading, type Reading } from '../../types/quality.ts';
 import { buildEnergyView, type FoodLog } from '../energy-view.ts';
 
 /**
@@ -31,6 +31,16 @@ export interface FoodMealGroup {
   entries: FoodEntry[];
 }
 
+/** The alcohol or the caffeine of the day, with where it comes from. */
+export interface DrinkTotal {
+  /** Of `dayTotals`, with the quality of the day. */
+  total: PresentReading<number>;
+  /** Names of the entries that have some, in the order of the day; a drink logged twice stands twice. */
+  from: string[];
+  /** Names of the entries logged in ml that do not state the value (M3g plan §4.2). */
+  notKnownFor: string[];
+}
+
 export interface FoodDayTargets {
   kcal: Estimate<number>;
   nutrition: NutritionTargets | null;
@@ -42,6 +52,12 @@ export interface FoodDayView {
   date: string;
   isToday: boolean;
   totals: DayTotals;
+  /** In g. Null on a day without alcohol, never 0. */
+  alcohol: DrinkTotal | null;
+  /** In mg. Null on a day without caffeine, never 0. */
+  caffeine: DrinkTotal | null;
+  /** Alcohol units typed into the day log before M3g; never converted to grams. */
+  oldAlcoholUnits: number | null;
   /** Meals with entries, in the order of the food settings. */
   meals: FoodMealGroup[];
   count: FoodDayCount;
@@ -68,6 +84,23 @@ export function groupByMeal(entries: readonly FoodEntry[], settings: FoodSetting
   return [...known, ...removed]
     .map((meal) => ({ ...meal, entries: sorted.filter((e) => e.meal === meal.id) }))
     .filter((meal) => meal.entries.length > 0);
+}
+
+/**
+ * Only entries logged in ml count as not known: most foods state neither value,
+ * so counting them all would say "not known" on every day. Null when the total
+ * shows as 0.
+ */
+function drinkTotal(totals: DayTotals, meals: readonly FoodMealGroup[], key: 'alcoholG' | 'caffeineMg'): DrinkTotal | null {
+  const { total } = totals.totals[key];
+  if (!isPresent(total) || Math.round(total.value) === 0) return null;
+  const entries = meals.flatMap((m) => m.entries);
+  const names = (list: readonly FoodEntry[]) => list.map((e) => e.name);
+  return {
+    total,
+    from: names(entries.filter((e) => (e.nutrients[key] ?? 0) > 0)),
+    notKnownFor: names(entries.filter((e) => e.unit === 'ml' && e.nutrients[key] == null)),
+  };
 }
 
 export interface FoodDayInput {
@@ -120,11 +153,16 @@ export function buildFoodDayView({
     today,
   );
 
+  const totals = dayTotals(entries);
+  const meals = groupByMeal(entries, foodSettings);
   return {
     date,
     isToday: date === today,
-    totals: dayTotals(entries),
-    meals: groupByMeal(entries, foodSettings),
+    totals,
+    alcohol: drinkTotal(totals, meals, 'alcoholG'),
+    caffeine: drinkTotal(totals, meals, 'caffeineMg'),
+    oldAlcoholUnits: log?.flags?.alcoholUnits ?? null,
+    meals,
     count,
     intakeKcal,
     targets: energy.target && {
