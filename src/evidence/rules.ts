@@ -149,7 +149,7 @@ export const EVIDENCE = {
     level: 'low',
     sources: ['pashayee-khamene-2024', 'deminice-2016', 'powers-2003', 'antonio-2021'],
     checkedOn: '2026-12-22',
-    sentence: 'How large the rise is for one person, and when it comes, is much less certain',
+    sentence: 'How large the rise is for one person, and when it comes, is less certain',
   },
   theanineBloodPressure: {
     level: 'moderate',

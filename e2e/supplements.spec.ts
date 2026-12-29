@@ -20,6 +20,8 @@ test('adds a supplement on the phone, and another usual dose keeps its values pe
   await page.screenshot({ path: 'test-results/supplement-editor.png', fullPage: true });
   await page.getByRole('button', { name: 'Save', exact: true }).tap();
 
+  // Saved, before the reload.
+  await expect(page).toHaveURL(/#\/food\/supplements/);
   await page.reload();
   await expect(page.getByText('2 pieces, measured · caffeine 100 mg · L-theanin 200 mg')).toBeVisible();
   await page.getByRole('link', { name: 'Kofein s L-theaninem' }).tap();
