@@ -5,7 +5,7 @@ import { Icon } from '../icons.tsx';
 
 const agoText = (days: number): string => (days === 0 ? 'today' : days === 1 ? 'yesterday' : `${String(days)} days ago`);
 
-/** When Kuba last measured, and the way to the measuring form. The charts come with M3g commit 8. */
+/** When Kuba last measured, and the ways to the measuring form and to the charts. */
 export function TapeCard({ tape }: { tape: TapeView | null }) {
   const waist = tape?.waist;
   return (
@@ -26,6 +26,7 @@ export function TapeCard({ tape }: { tape: TapeView | null }) {
           />
         )}
         <Row title="Measure" detail={tape === null ? 'Not measured yet' : `Last measured ${agoText(tape.daysAgo)}, ${dayText(tape.lastDate)}`} href="#/body/measure" />
+        {tape !== null && <Row title="History" detail="One chart per place" href="#/body/tape" />}
       </RowList>
     </Card>
   );

@@ -134,6 +134,11 @@ produce "consider reducing the deficit or training load", not "good".
   after the first; mean and difference while typing, as descriptions of measured values, not estimates. Above 1.0 cm (waist, chest, shoulders) or 0.5 cm (limbs)
   it offers *Measure again?*, which clears both fields and never blocks saving. One Save for the day; leaving with unsaved values asks first. Where and how often
   to measure are shown as conventions
+- Tape history (M3g commit 8, `#/body/tape`, from the card *Tape* on Body): one chart per place with its whole history, in the order of the form. Points are the
+  mean of each day, left and right in the same chart with their own numbers. Below it the change since the first reading and the average difference of two readings
+  of a day, which the copy calls only part of the measuring error; both are descriptions of measured values, not estimates, and wait for the limits of
+  `sufficiency.ts`. Old waist values (`DayLog.waistCm`) stand in the same series; a dashed line marks the first new waist after them. The table has the note of
+  the day, and a row opens its day in the form. Places never measured are only named
 - Today (design step 1, commit 6): what is still to log (weight), and cards for food against its targets with their ranges, the last workout, and the trend weight; each opens its tab. Top 3 actions with evidence level come with M5
 - Cards (design step 1, commit 7): Body, Food and Train stand in cards of three sizes: one lead card per tab, normal cards, and rows. Every sub-page of Food, Train and Body has `‹` to
   its parent page instead of the tab bar; the sections of Train and the workout in progress keep the bar

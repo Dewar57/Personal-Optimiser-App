@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { useDayInAddress } from './app/day.ts';
-import { EditCards, EnergyScreen, FoodScreen, GoalPage, MeasurePage, SettingsScreen, TrainScreen } from './app/screens.ts';
+import { EditCards, EnergyScreen, FoodScreen, GoalPage, MeasurePage, SettingsScreen, TapePage, TrainScreen } from './app/screens.ts';
 import { isSubPage } from './app/subPages.ts';
 import { TabBar } from './app/TabBar.tsx';
 import { TabHeader } from './app/TabHeader.tsx';
@@ -9,6 +9,21 @@ import { useHashRoute, useHashSubPath, useReplaceOldAddress, useScrollToTop } fr
 import { TodayScreen } from './components/today/TodayScreen.tsx';
 import { WeekStrip } from './components/WeekStrip.tsx';
 import { useToday } from './hooks/useNow.ts';
+
+function BodyPage({ subPath }: { subPath: string }) {
+  switch (subPath) {
+    case 'goal':
+      return <GoalPage />;
+    case 'measure':
+      return <MeasurePage />;
+    case 'tape':
+      return <TapePage />;
+    case 'cards':
+      return <EditCards page="body" />;
+    default:
+      return <EnergyScreen />;
+  }
+}
 
 export function App() {
   useReplaceOldAddress();
@@ -30,7 +45,7 @@ export function App() {
           {route === 'today' && (subPath === 'cards' ? <EditCards page="today" /> : <TodayScreen />)}
           {route === 'food' && <FoodScreen />}
           {route === 'train' && <TrainScreen />}
-          {route === 'body' && (subPath === 'goal' ? <GoalPage /> : subPath === 'measure' ? <MeasurePage /> : subPath === 'cards' ? <EditCards page="body" /> : <EnergyScreen />)}
+          {route === 'body' && <BodyPage subPath={subPath} />}
           {route === 'settings' && <SettingsScreen path={subPath} />}
         </Suspense>
       </main>

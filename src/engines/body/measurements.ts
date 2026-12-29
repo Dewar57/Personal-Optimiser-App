@@ -31,3 +31,47 @@ export function shouldMeasureAgain(site: SiteKey, readings: ReadingsCm): boolean
   const difference = differenceCm(readings);
   return difference !== null && difference > measureAgainAboveCm(site);
 }
+
+/** What one site was on one measuring day. */
+export interface SiteDay {
+  date: string;
+  /** The mean of the day's readings, cm. */
+  cm: number;
+  /** How far the two readings were apart, cm; null with one reading. */
+  differenceCm: number | null;
+}
+
+export interface SiteChange {
+  /** The last day minus the first one, cm. */
+  cm: number;
+  firstDate: string;
+  lastDate: string;
+}
+
+/** The change of a site since its first measuring day; null before the second one. `days` ascending. */
+export function changeSinceFirst(days: readonly SiteDay[]): SiteChange | null {
+  const first = days[0];
+  const last = days.at(-1);
+  if (first === undefined || last === undefined || first === last) return null;
+  return { cm: toHundredths(last.cm - first.cm), firstDate: first.date, lastDate: last.date };
+}
+
+export interface UsualDifference {
+  /** The mean of the days' differences, cm. */
+  cm: number;
+  /** The days with two readings behind it. */
+  days: number;
+}
+
+/** How far the two readings of a day are apart on average; null without a day that has two. Shows part of the measuring error, not all of it. */
+export function usualDifference(days: readonly SiteDay[]): UsualDifference | null {
+  const differences = days.flatMap(({ differenceCm: cm }) => (cm === null ? [] : [cm]));
+  if (differences.length === 0) return null;
+  return { cm: toHundredths(differences.reduce((sum, cm) => sum + cm, 0) / differences.length), days: differences.length };
+}
+
+/** The first day measured with the new method after days with the old one only; null when only one of them was used. `days` ascending. */
+export function methodChangedOn(days: readonly { date: string; isOld: boolean }[]): string | null {
+  const firstOld = days.findIndex((d) => d.isOld);
+  return firstOld === -1 ? null : (days.slice(firstOld).find((d) => !d.isOld)?.date ?? null);
+}
