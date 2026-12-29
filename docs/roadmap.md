@@ -17,7 +17,7 @@ tabs, Today in cards, one shared day with a week strip, themes, *Edit cards*, *U
 whether the day is a training day, and why (commit 5). Evidence levels, sources and sentences now stand in one place in the code (`x-15`, 28.12.2026);
 nothing changed on the screen. The measuring form is there (commit 7, 28.12.2026): *Body → Tape → Measure*. Waist is no longer on Today. The app uses the new TDEE engine (`plans/2026-12-28-tdee-fix.md`,
 commits 1 to 5, 28.12.2026): on a cut the TDEE no longer reads too low, it looks at 42 days, and without enough data, or with data older than 14 days, there are
-no targets, only what is missing. *Body* also names the earliest day of a TDEE (M3g commit 7a, 28.12.2026); the "enough data?" limits of the TDEE and the tape now stand in one place. The tape has its history (commit 8, 29.12.2026): *Body → Tape → History*, one chart per place. The food library has generic drinks (commit 9, 29.12.2026): beer, wine, spirits, coffee, tea, cola, energy drink, and yerba mate by the gram of dry leaf; every entry shows its caffeine. A day with only 0 kcal logged counts for the TDEE once it is marked complete. Next: the alcohol and caffeine of the day, and the same rule for days under 500 kcal. Supplements have their storage (Dexie v13, JSON backup version 5), still without a screen.
+no targets, only what is missing. *Body* also names the earliest day of a TDEE (M3g commit 7a, 28.12.2026); the "enough data?" limits of the TDEE and the tape now stand in one place. The tape has its history (commit 8, 29.12.2026): *Body → Tape → History*, one chart per place. The food library has generic drinks (commit 9, 29.12.2026): beer, wine, spirits, coffee, tea, cola, energy drink, and yerba mate by the gram of dry leaf; every entry shows its caffeine. *Food* shows the alcohol and the caffeine of the day (commit 10, 29.12.2026), the units field has left Today, and a day under 500 kcal counts for the TDEE only once it is marked complete. Supplements have their storage (Dexie v13, JSON backup version 5), still without a screen.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
@@ -34,7 +34,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 11 | **Next: M3g part 1,** commit 10, the alcohol and caffeine of the day on Food, days under 500 kcal; the units field leaves Today. Then 10a to 11a and 16, in the new look. New addresses: `plans/2026-12-26-design-step-1.md` §3 | `plans/2026-12-22-m3g.md` §10 | from the plan; commit 10: high |
+| 11 | **Next: M3g part 1,** commit 10a (`g-4`), alcohol in quick add and *Fill from the energy* for the NutriDatabáze drinks. Then 11, 11a and 16, in the new look. New addresses: `plans/2026-12-26-design-step-1.md` §3 | `plans/2026-12-22-m3g.md` §10 | from the plan; commit 10a: medium |
 | 12 | Demo year (`x-19`), any time after the TDEE fix | [later](roadmap/later.md) | medium |
 | 13 | TDEE fix, commit 4b: the check on Kuba's own data (§7), as soon as there is real food on 10 of the last 42 days. The export stays out of the repo | `plans/2026-12-28-tdee-fix.md` §6 | medium |
 
