@@ -121,6 +121,28 @@ describe('the supplement library', () => {
     expect(await repo.all()).toEqual([]);
     await expect(repo.setArchived('gone', true)).rejects.toBeInstanceOf(ValidationError);
   });
+
+  it('takes back a delete, and an archiving that stood in for one', async () => {
+    const { db, clock } = setup();
+    const repo = createSupplementRepo(db);
+    const stored = await repo.save(content);
+    clock.now += 60_000;
+    const deleted = await repo.delete(content.id);
+    expect(deleted).toMatchObject({ how: 'deleted', record: stored });
+    expect(await deleted?.undo()).toBe('restored');
+    // Exactly as it was, the dates too.
+    expect(await repo.get(content.id)).toEqual(stored);
+    expect(await deleted?.undo()).toBe('exists');
+
+    await createSupplementEntryRepo(db).put(focusTaken);
+    const archived = await repo.delete(content.id);
+    expect(archived?.how).toBe('archived');
+    // Archived already: nothing is left to delete.
+    expect(await repo.delete(content.id)).toBeNull();
+    expect(await archived?.undo()).toBe('restored');
+    expect((await repo.get(content.id))?.archived).toBe(false);
+    expect(await repo.delete('gone')).toBeNull();
+  });
 });
 
 describe('supplement entries', () => {
