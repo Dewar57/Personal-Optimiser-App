@@ -9,7 +9,7 @@ interface Props {
   onMark: (status: Mark) => Promise<void>;
 }
 
-function statusText({ count, intakeKcal, isToday }: FoodDayView): string {
+function statusText({ count, intakeKcal, isToday, totals }: FoodDayView): string {
   switch (count) {
     case 'counts':
       return 'Counts for TDEE';
@@ -18,7 +18,9 @@ function statusText({ count, intakeKcal, isToday }: FoodDayView): string {
     case 'incomplete':
       return 'Incomplete day: its intake is left out of the TDEE';
     case 'dayLog':
-      return `No food logged. The ${fmtInt(intakeKcal.value ?? 0)} kcal in the day log count for TDEE`;
+      return `${totals.entryCount === 0 ? 'No food' : 'Only 0 kcal'} logged. The ${fmtInt(intakeKcal.value ?? 0)} kcal in the day log count for TDEE`;
+    case 'onlyZero':
+      return `Only 0 kcal logged${isToday ? ' so far' : ''}: counts for TDEE only if marked complete`;
     case 'nothing':
       return isToday ? 'No food logged yet' : 'No food logged: no intake for TDEE on this day';
   }
@@ -32,6 +34,7 @@ function action({ count, isToday }: FoodDayView): { label: string; mark: Mark } 
       return isToday ? { label: 'Not complete yet', mark: null } : { label: 'Mark incomplete', mark: 'incomplete' };
     case 'fromTomorrow':
     case 'incomplete':
+    case 'onlyZero':
       return { label: 'Mark complete', mark: 'complete' };
     case 'dayLog':
     case 'nothing':

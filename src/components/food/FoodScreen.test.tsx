@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
@@ -101,6 +101,23 @@ describe('FoodScreen', () => {
     await screen.findByRole('button', { name: 'Mark incomplete' });
   });
 
+  it('a day with only 0 kcal counts only once it is marked complete', async () => {
+    const { db, user } = await setup([mateEntry, { ...mateEntry, id: 'day-before', date: '2026-12-19' }]);
+    const status = () => screen.getByRole('status').textContent;
+    expect(status()).toBe('Only 0 kcal logged so far: counts for TDEE only if marked complete');
+    await user.click(screen.getByRole('button', { name: 'Mark complete' }));
+    await screen.findByRole('button', { name: 'Not complete yet' });
+    expect(status()).toBe('Counts for TDEE');
+    await pickDay(user, '2026-12-19');
+    expect(status()).toBe('Only 0 kcal logged: counts for TDEE only if marked complete');
+    expect(screen.getByText(/10 days with food, you had 0;/)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Mark complete' }));
+    await screen.findByRole('button', { name: 'Mark incomplete' });
+    expect(status()).toBe('Counts for TDEE');
+    expect(screen.getByText(/10 days with food, you had 1;/)).toBeTruthy();
+    expect(await db.foodDays.toArray()).toEqual(['2026-12-19', TODAY].map((date) => ({ date, status: 'complete', schemaVersion: 1 })));
+  });
+
   it('shows today for a future or an impossible day in the address', async () => {
     for (const day of ['2026-12-25', '2026-02-30', 'nope', '']) {
       startAt(`#/food?day=${day}`);
@@ -135,7 +152,9 @@ describe('FoodScreen', () => {
       'Evidence low: energy, fat',
       'Evidence unknown: carbs',
     ]);
-    expect(screen.getByRole('status').textContent).toMatch(/The [\d,]+ kcal in the day log count for TDEE/);
+    expect(screen.getByRole('status').textContent).toMatch(/^No food logged\. The [\d,]+ kcal in the day log count for TDEE$/);
+    await act(() => db.foodEntries.put({ ...mateEntry, date: scenario.at(-1)?.date ?? '' }));
+    await screen.findByText(/^Only 0 kcal logged\. The [\d,]+ kcal in the day log count for TDEE$/);
     await pickDay(user, scenario.at(-2)?.date ?? '');
     expect(screen.getByText(/^Targets are for \d\d\.\d\d\.\d{4}, from what was logged up to then and the goal of that day/)).toBeTruthy();
   });

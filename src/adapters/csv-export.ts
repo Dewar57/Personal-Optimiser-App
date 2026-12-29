@@ -1,10 +1,11 @@
 // Flat CSV export: one row per logged day, also without a weight. Pure: no Dexie, no DOM.
-// The intake is the one the screens use (`food-intake-v1`), so a day logged in
+// The intake is the one the screens use (`food-intake-v2`), so a day logged in
 // the Food tab has its calories, and a day that is not over or is marked
 // incomplete has an empty cell, never a partial total. An empty cell means not
-// known; a logged 0 kcal is written as 0. The training day is the one the
-// screens use too (`training-day-v1`), so "No" can be an assumed rest day. The
-// waist is the mean of the day's readings, or the old value of a day that has only that.
+// known; 0 kcal typed, or logged on a day marked complete, is written as 0. The
+// training day is the one the screens use too (`training-day-v1`), so "No" can be
+// an assumed rest day. The waist is the mean of the day's readings, or the old
+// value of a day that has only that.
 import { newDay } from '../storage/dayValues.ts';
 import type { BodyMeasurement } from '../storage/schema/body.ts';
 import type { DayLog } from '../storage/schema/dayLog.ts';

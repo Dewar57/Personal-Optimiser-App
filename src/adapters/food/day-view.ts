@@ -1,8 +1,8 @@
 // Builds everything the food day view shows, so components only render (M3d
 // plan §1 `#/food` and §4). Totals come from the nutrition engine, the intake
-// rules from food-intake-v1 and the targets from the energy view: nothing new
+// rules from food-intake-v2 and the targets from the energy view: nothing new
 // is computed here.
-import { foodIntake } from '../../engines/nutrition/foodIntake.ts';
+import { foodIntake, hasNoEnergy } from '../../engines/nutrition/foodIntake.ts';
 import { dayTotals, type DayTotals } from '../../engines/nutrition/foodMath.ts';
 import type { TdeeShortage } from '../../engines/energy/tdee-regression-v2/estimateEnergy.ts';
 import type { NutritionTargets } from '../../engines/nutrition/targets-v7.ts';
@@ -14,14 +14,15 @@ import { isPresent, MISSING, type Estimate, type Reading } from '../../types/qua
 import { buildEnergyView, type FoodLog } from '../energy-view.ts';
 
 /**
- * What the day's food does for the TDEE, by food-intake-v1:
+ * What the day's food does for the TDEE, by food-intake-v2:
  * - `counts`: the food total is the day's intake;
  * - `fromTomorrow`: today, not marked complete, so not yet (rule 5);
  * - `incomplete`: marked incomplete, so the intake is missing (rule 2);
- * - `dayLog`: no food logged, the day log's own kcal count (rule 3);
+ * - `dayLog`: no food with energy logged, the day log's own kcal count (rules 3 and 6);
+ * - `onlyZero`: only entries of 0 kcal, not marked complete, so no intake (rule 6);
  * - `nothing`: no intake at all.
  */
-export type FoodDayCount = 'counts' | 'fromTomorrow' | 'incomplete' | 'dayLog' | 'nothing';
+export type FoodDayCount = 'counts' | 'fromTomorrow' | 'incomplete' | 'dayLog' | 'onlyZero' | 'nothing';
 
 export interface FoodMealGroup {
   id: string;
@@ -44,7 +45,7 @@ export interface FoodDayView {
   /** Meals with entries, in the order of the food settings. */
   meals: FoodMealGroup[];
   count: FoodDayCount;
-  /** The intake food-intake-v1 gives the energy engine for this day. */
+  /** The intake food-intake-v2 gives the energy engine for this day. */
   intakeKcal: Reading<number>;
   /** Null without a TDEE estimate. */
   targets: FoodDayTargets | null;
@@ -101,8 +102,9 @@ export function buildFoodDayView({
 
   let count: FoodDayCount;
   if (status === 'incomplete') count = 'incomplete';
-  else if (entries.length === 0) count = isPresent(intakeKcal) ? 'dayLog' : 'nothing';
-  else count = isPresent(intakeKcal) ? 'counts' : 'fromTomorrow';
+  else if (isPresent(intakeKcal)) count = intakeKcal.source === 'food-log' ? 'counts' : 'dayLog';
+  else if (entries.length === 0) count = 'nothing';
+  else count = hasNoEnergy(entries) ? 'onlyZero' : 'fromTomorrow';
 
   // The targets as the Energy screen gave them on that day: nothing logged
   // later is used. Only the day's type is the one known now: a past day without

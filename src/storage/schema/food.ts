@@ -359,7 +359,8 @@ export type FoodEntry = z.infer<typeof FoodEntrySchema>;
 
 /**
  * Food-log status of a day (Q3, Q11). No row = complete, except the current
- * day (plan §4 rule 5); a row exists only once the day is marked.
+ * day and a day with only 0 kcal (plan §4 rules 5 and 6); a row exists only
+ * once the day is marked.
  */
 export const FoodDaySchema = z.strictObject({
   date: IsoDateSchema,
