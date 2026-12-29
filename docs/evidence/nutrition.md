@@ -268,8 +268,8 @@ refills are stronger and the leaf runs out.
   fragale-2026: 30 g of yerba in a gourd gave 243 mg (with stems) and 273 mg
   (stem-free) over 15 successive servings of 50 ml. The app offers
   **8 mg/g with stems and 9 mg/g stem-free**, `assumed`, and one filling of
-  50 g is then about 400 to 450 mg, above EFSA's 400 mg daily reference on its
-  own.
+  50 g is then about 400 to 450 mg, at or above EFSA's 400 mg daily reference
+  on its own.
 - **One study, two brands.** The study used a simulated gourd (a straw under
   vacuum, water in a thermos, 20 s of contact per serving) and two Argentine
   brands. Czech or Brazilian leaf, colder water, a longer soak or a bigger
