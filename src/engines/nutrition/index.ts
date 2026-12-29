@@ -11,3 +11,4 @@ export {
 } from './targets-v7.ts';
 export * from './foodMath.ts';
 export * from './foodIntake.ts';
+export * from './supplements.ts';
