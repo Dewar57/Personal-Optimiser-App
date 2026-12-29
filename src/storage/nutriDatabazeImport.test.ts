@@ -74,6 +74,23 @@ describe('applyNdbImport', () => {
     expect(await db.foodEntries.get('e1')).toEqual(entry);
   });
 
+  it('works out alcohol filled in from the energy again, and invents none (g-4)', async () => {
+    const db = freshDb();
+    const drink = (code: string, kcal = 86) => ndbFood(code, { kcal, proteinG: 1, fatG: 0, carbsG: 3, fibreG: 0 });
+    const alcohol = async (id: string) => (await db.foods.get(id))?.nutrients.alcoholG;
+    await applyNdbImport(db, [drink('901'), drink('902'), drink('903')], '1.0');
+    await db.foods.update('ndb-901', { 'nutrients.alcoholG': 10 });
+    await db.foods.update('ndb-902', { 'nutrients.alcoholG': null });
+    const items = [drink('901'), drink('902'), drink('903')];
+    expect(await applyNdbImport(db, items, '1.0')).toEqual({ ...NOTHING, unchanged: 3 });
+
+    await applyNdbImport(db, [drink('901', 100), drink('902', 100), drink('903', 100)], '2.0');
+    expect([await alcohol('ndb-901'), await alcohol('ndb-902'), await alcohol('ndb-903')]).toEqual([12, null, undefined]);
+    // Without a gap there is nothing to work it out from.
+    await applyNdbImport(db, [drink('901', 16)], '3.0');
+    expect(await alcohol('ndb-901')).toBeNull();
+  });
+
   it('leaves a food whose source was changed to label or own (Q46)', async () => {
     const db = freshDb();
     await applyNdbImport(db, [ndbFood('901')], '1.0');
