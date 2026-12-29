@@ -1,8 +1,8 @@
 // Builds everything the food day view shows, so components only render (M3d
 // plan §1 `#/food` and §4). Totals come from the nutrition engine, the intake
-// rules from food-intake-v2 and the targets from the energy view: nothing new
+// rules from food-intake-v3 and the targets from the energy view: nothing new
 // is computed here.
-import { foodIntake, hasNoEnergy } from '../../engines/nutrition/foodIntake.ts';
+import { foodIntake, isLowDay } from '../../engines/nutrition/foodIntake.ts';
 import { dayTotals, type DayTotals } from '../../engines/nutrition/foodMath.ts';
 import type { TdeeShortage } from '../../engines/energy/tdee-regression-v2/estimateEnergy.ts';
 import type { NutritionTargets } from '../../engines/nutrition/targets-v7.ts';
@@ -10,25 +10,35 @@ import type { DayLog } from '../../storage/schema/dayLog.ts';
 import type { EnergyGoal } from '../../storage/schema/energyGoal.ts';
 import type { FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
 import type { EnergySettings } from '../../storage/schema/settings.ts';
-import { isPresent, MISSING, type Estimate, type Reading } from '../../types/quality.ts';
+import { isPresent, MISSING, type Estimate, type PresentReading, type Reading } from '../../types/quality.ts';
 import { buildEnergyView, type FoodLog } from '../energy-view.ts';
 
 /**
- * What the day's food does for the TDEE, by food-intake-v2:
+ * What the day's food does for the TDEE, by food-intake-v3:
  * - `counts`: the food total is the day's intake;
  * - `fromTomorrow`: today, not marked complete, so not yet (rule 5);
  * - `incomplete`: marked incomplete, so the intake is missing (rule 2);
- * - `dayLog`: no food with energy logged, the day log's own kcal count (rules 3 and 6);
- * - `onlyZero`: only entries of 0 kcal, not marked complete, so no intake (rule 6);
+ * - `dayLog`: no food or only a low day logged, the day log's own kcal count (rules 3 and 6);
+ * - `lowDay`: less than `LOW_DAY_KCAL` logged, not marked complete, so no intake (rule 6);
  * - `nothing`: no intake at all.
  */
-export type FoodDayCount = 'counts' | 'fromTomorrow' | 'incomplete' | 'dayLog' | 'onlyZero' | 'nothing';
+export type FoodDayCount = 'counts' | 'fromTomorrow' | 'incomplete' | 'dayLog' | 'lowDay' | 'nothing';
 
 export interface FoodMealGroup {
   id: string;
   name: string;
   /** By time, entries without a time last. */
   entries: FoodEntry[];
+}
+
+/** The alcohol or the caffeine of the day, with where it comes from. */
+export interface DrinkTotal {
+  /** Of `dayTotals`, with the quality of the day. */
+  total: PresentReading<number>;
+  /** Names of the entries that have some, in the order of the day; a drink logged twice stands twice. */
+  from: string[];
+  /** Names of the entries logged in ml that do not state the value (M3g plan §4.2). */
+  notKnownFor: string[];
 }
 
 export interface FoodDayTargets {
@@ -42,10 +52,16 @@ export interface FoodDayView {
   date: string;
   isToday: boolean;
   totals: DayTotals;
+  /** In g. Null on a day without alcohol, never 0. */
+  alcohol: DrinkTotal | null;
+  /** In mg. Null on a day without caffeine, never 0. */
+  caffeine: DrinkTotal | null;
+  /** Alcohol units typed into the day log before M3g; never converted to grams. */
+  oldAlcoholUnits: number | null;
   /** Meals with entries, in the order of the food settings. */
   meals: FoodMealGroup[];
   count: FoodDayCount;
-  /** The intake food-intake-v2 gives the energy engine for this day. */
+  /** The intake food-intake-v3 gives the energy engine for this day. */
   intakeKcal: Reading<number>;
   /** Null without a TDEE estimate. */
   targets: FoodDayTargets | null;
@@ -68,6 +84,23 @@ export function groupByMeal(entries: readonly FoodEntry[], settings: FoodSetting
   return [...known, ...removed]
     .map((meal) => ({ ...meal, entries: sorted.filter((e) => e.meal === meal.id) }))
     .filter((meal) => meal.entries.length > 0);
+}
+
+/**
+ * Only entries logged in ml count as not known: most foods state neither value,
+ * so counting them all would say "not known" on every day. Null when the total
+ * shows as 0.
+ */
+function drinkTotal(totals: DayTotals, meals: readonly FoodMealGroup[], key: 'alcoholG' | 'caffeineMg'): DrinkTotal | null {
+  const { total } = totals.totals[key];
+  if (!isPresent(total) || Math.round(total.value) === 0) return null;
+  const entries = meals.flatMap((m) => m.entries);
+  const names = (list: readonly FoodEntry[]) => list.map((e) => e.name);
+  return {
+    total,
+    from: names(entries.filter((e) => (e.nutrients[key] ?? 0) > 0)),
+    notKnownFor: names(entries.filter((e) => e.unit === 'ml' && e.nutrients[key] == null)),
+  };
 }
 
 export interface FoodDayInput {
@@ -104,7 +137,7 @@ export function buildFoodDayView({
   if (status === 'incomplete') count = 'incomplete';
   else if (isPresent(intakeKcal)) count = intakeKcal.source === 'food-log' ? 'counts' : 'dayLog';
   else if (entries.length === 0) count = 'nothing';
-  else count = hasNoEnergy(entries) ? 'onlyZero' : 'fromTomorrow';
+  else count = isLowDay(entries) ? 'lowDay' : 'fromTomorrow';
 
   // The targets as the Energy screen gave them on that day: nothing logged
   // later is used. Only the day's type is the one known now: a past day without
@@ -120,11 +153,16 @@ export function buildFoodDayView({
     today,
   );
 
+  const totals = dayTotals(entries);
+  const meals = groupByMeal(entries, foodSettings);
   return {
     date,
     isToday: date === today,
-    totals: dayTotals(entries),
-    meals: groupByMeal(entries, foodSettings),
+    totals,
+    alcohol: drinkTotal(totals, meals, 'alcoholG'),
+    caffeine: drinkTotal(totals, meals, 'caffeineMg'),
+    oldAlcoholUnits: log?.flags?.alcoholUnits ?? null,
+    meals,
     count,
     intakeKcal,
     targets: energy.target && {

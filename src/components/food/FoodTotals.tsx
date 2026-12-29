@@ -9,6 +9,7 @@ import { missingTargetsText } from '../energy/missingTdee.ts';
 import { ratedTargets, toRated } from '../energy/ratedTargets.ts';
 import { targetNotes } from '../energy/targetNotes.ts';
 import { EvidenceText } from '../EvidenceMark.tsx';
+import { DrinkLines } from './DrinkLines.tsx';
 import { loggedText } from './format.ts';
 
 const upper = { borderBottom: 'none', paddingBottom: 0 } as const;
@@ -73,6 +74,7 @@ export function FoodTotals({ view, children }: { view: FoodDayView; children: Re
         {targets !== null && !isToday && `Targets are for ${dayText(date)}, from what was logged up to then and the goal of that day.`}
         {typeNote !== null && ` ${typeNote}`}
       </p>
+      <DrinkLines view={view} />
       {children}
     </Card>
   );

@@ -1,4 +1,5 @@
 import type { FoodDayView } from '../../adapters/food/day-view.ts';
+import { LOW_DAY_KCAL } from '../../engines/nutrition/foodIntake.ts';
 import type { FoodDay } from '../../storage/schema/food.ts';
 import { fmtInt } from '../energy/format.ts';
 
@@ -9,6 +10,8 @@ interface Props {
   onMark: (status: Mark) => Promise<void>;
 }
 
+const LOW_DAY = `Under ${String(LOW_DAY_KCAL)} kcal`;
+
 function statusText({ count, intakeKcal, isToday, totals }: FoodDayView): string {
   switch (count) {
     case 'counts':
@@ -18,9 +21,12 @@ function statusText({ count, intakeKcal, isToday, totals }: FoodDayView): string
     case 'incomplete':
       return 'Incomplete day: its intake is left out of the TDEE';
     case 'dayLog':
-      return `${totals.entryCount === 0 ? 'No food' : 'Only 0 kcal'} logged. The ${fmtInt(intakeKcal.value ?? 0)} kcal in the day log count for TDEE`;
-    case 'onlyZero':
-      return `Only 0 kcal logged${isToday ? ' so far' : ''}: counts for TDEE only if marked complete`;
+      return `${totals.entryCount === 0 ? 'No food' : LOW_DAY} logged. The ${fmtInt(intakeKcal.value ?? 0)} kcal in the day log count for TDEE`;
+    case 'lowDay':
+      // Every morning is a low day, so today says only what happens by itself.
+      return isToday
+        ? `Counts for TDEE from tomorrow, unless it stays under ${String(LOW_DAY_KCAL)} kcal`
+        : `${LOW_DAY} logged: counts for TDEE only if marked complete`;
     case 'nothing':
       return isToday ? 'No food logged yet' : 'No food logged: no intake for TDEE on this day';
   }
@@ -34,7 +40,7 @@ function action({ count, isToday }: FoodDayView): { label: string; mark: Mark } 
       return isToday ? { label: 'Not complete yet', mark: null } : { label: 'Mark incomplete', mark: 'incomplete' };
     case 'fromTomorrow':
     case 'incomplete':
-    case 'onlyZero':
+    case 'lowDay':
       return { label: 'Mark complete', mark: 'complete' };
     case 'dayLog':
     case 'nothing':
@@ -55,6 +61,11 @@ export function DayStatus({ view, onMark }: Props) {
           </button>
         )}
       </p>
+      {view.count === 'lowDay' && !view.isToday && (
+        <p className="detail">
+          The {LOW_DAY_KCAL} kcal are a convention of this app: a sign that a day was not logged to the end, not advice on how much to eat.
+        </p>
+      )}
     </div>
   );
 }

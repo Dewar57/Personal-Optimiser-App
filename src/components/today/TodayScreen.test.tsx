@@ -196,25 +196,31 @@ describe('the values of a day', () => {
     await holds(past.date, past);
   });
 
-  it('saves the alcohol units in their sheet, and an emptied field takes the value away', async () => {
-    const { user, holds } = await setup();
+  it('has no field for alcohol units any more, and every save keeps old ones', async () => {
+    const drank: DayLog = { ...past, flags: { alcoholUnits: 2 } };
+    const { user, holds } = await setup(drank);
+    await pickDay(user, past.date);
+    expect(screen.queryByText(/alcohol/i)).toBeNull();
     await user.click(button('Travel'));
-    await user.click(button('Alcohol units'));
-    await user.type(sheet(/^Alcohol units, 13.12.2026$/).getByLabelText('Alcohol'), '2{Enter}');
-    await holds(TODAY, { ...fresh, flags: { travel: true, alcoholUnits: 2 } });
-    await user.click(await screen.findByRole('button', { name: 'Alcohol units 2 units' }));
-    await user.clear(screen.getByLabelText('Alcohol'));
-    await user.click(button('Save'));
-    await holds(TODAY, { ...fresh, flags: { travel: true } });
-    expect((await screen.findByText(/^Deleted: 2 units of alcohol/)).textContent).toContain('13.12.2026');
+    await holds(past.date, { ...drank, flags: { travel: true, alcoholUnits: 2 } });
+    await waitFor(() => {
+      expect(button('Travel').getAttribute('aria-pressed')).toBe('true');
+    });
+    await user.click(button('Travel'));
+    await holds(past.date, drank);
+    await user.click(await screen.findByRole('button', { name: 'Weigh-in 80.1 kg' }));
+    await user.click(button('Delete'));
+    await holds(past.date, { ...drank, weightKg: { value: null, source: 'missing' } });
   });
 
   it('reports a wrong value in the sheet and saves nothing', async () => {
-    const { user, repo } = await setup();
-    await user.click(button('Alcohol units'));
-    await user.type(screen.getByLabelText('Alcohol'), '99{Enter}');
-    expect((await screen.findByRole('alert')).textContent).toMatch(/at most 50/);
-    expect(await repo.count()).toBe(0);
+    const { user, holds } = await setup(past);
+    await pickDay(user, past.date);
+    await user.click(await screen.findByRole('button', { name: 'Weigh-in 80.1 kg' }));
+    await user.clear(screen.getByLabelText('Weight'));
+    await user.type(screen.getByLabelText('Weight'), '800{Enter}');
+    expect((await screen.findByRole('alert')).textContent).toMatch(/at most 300/);
+    await holds(past.date, past);
   });
 
   it('marks the day by a tap, and a second tap takes the mark away', async () => {
@@ -325,10 +331,10 @@ describe('the cards', () => {
     await waitFor(() => {
       expect(food()).toContain('2,500 kcal eatenFrom the day log; no food is logged.');
     });
-    // A drink of 0 kcal does not take its place (food-intake-v2).
-    await act(() => db.foodEntries.put({ ...mateEntry, date: past.date }));
+    // A drink or a breakfast does not take its place (food-intake-v3).
+    await act(() => db.foodEntries.bulkPut([mateEntry, milkEntry].map((e) => ({ ...e, id: `${e.id}-past`, date: past.date }))));
     await waitFor(() => {
-      expect(food()).toContain('2,500 kcal eatenFrom the day log; the food logged has 0 kcal.');
+      expect(food()).toContain('2,500 kcal eatenFrom the day log; the food logged is under 500 kcal.');
     });
   });
 

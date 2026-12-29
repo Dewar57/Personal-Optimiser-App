@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
-import { DEFAULT_FOOD_SETTINGS } from '../../storage/schema/food.ts';
+import { DEFAULT_FOOD_SETTINGS, type FoodEntry } from '../../storage/schema/food.ts';
 import { DEFAULT_ENERGY_SETTINGS } from '../../storage/schema/settings.ts';
 import { energyDrinkEntry, mateEntry, milkEntry, NO_FOOD, quickAdd } from '../../test/foodFixtures.ts';
 import { loadGolden } from '../../test/golden.ts';
@@ -66,8 +66,9 @@ describe('buildFoodDayView: entries', () => {
 
 describe('buildFoodDayView: whether the day counts (plan §4)', () => {
   const manual = dayLog({ intakeKcal: { value: 2400, quality: 'estimated', source: 'manual' } });
-  const entries = [milkEntry];
-  const zero = [mateEntry];
+  const lunch = { ...milkEntry, id: 'lunch', nutrients: { ...milkEntry.nutrients, kcal: 500 } };
+  const entries = [lunch];
+  const low = [mateEntry, milkEntry];
 
   it.each([
     ['a past day', { food: { entries, days: [] } }, 'counts'],
@@ -76,16 +77,67 @@ describe('buildFoodDayView: whether the day counts (plan §4)', () => {
     ['today marked complete', { today: DAY, food: { entries, days: marked('complete') } }, 'counts'],
     ['no food, kcal in the day log', { logs: [manual] }, 'dayLog'],
     ['no food, kcal in the day log, marked incomplete', { logs: [manual], food: { entries: [], days: marked('incomplete') } }, 'incomplete'],
-    ['a past day with only 0 kcal', { food: { entries: zero, days: [] } }, 'onlyZero'],
-    ['a past day with only 0 kcal, marked complete', { food: { entries: zero, days: marked('complete') } }, 'counts'],
-    ['a past day with only 0 kcal, marked incomplete', { food: { entries: zero, days: marked('incomplete') } }, 'incomplete'],
-    ['today with only 0 kcal', { today: DAY, food: { entries: zero, days: [] } }, 'onlyZero'],
-    ['today with only 0 kcal, marked complete', { today: DAY, food: { entries: zero, days: marked('complete') } }, 'counts'],
-    ['today with 0 kcal and food', { today: DAY, food: { entries: [...zero, milkEntry], days: [] } }, 'fromTomorrow'],
-    ['only 0 kcal, kcal in the day log', { logs: [manual], food: { entries: zero, days: [] } }, 'dayLog'],
+    ['a past day with under 500 kcal', { food: { entries: low, days: [] } }, 'lowDay'],
+    ['a past day with under 500 kcal, marked complete', { food: { entries: low, days: marked('complete') } }, 'counts'],
+    ['a past day with under 500 kcal, marked incomplete', { food: { entries: low, days: marked('incomplete') } }, 'incomplete'],
+    ['today with under 500 kcal', { today: DAY, food: { entries: low, days: [] } }, 'lowDay'],
+    ['today with under 500 kcal, marked complete', { today: DAY, food: { entries: low, days: marked('complete') } }, 'counts'],
+    ['today with more food', { today: DAY, food: { entries: [...low, lunch], days: [] } }, 'fromTomorrow'],
+    ['under 500 kcal, kcal in the day log', { logs: [manual], food: { entries: low, days: [] } }, 'dayLog'],
     ['nothing at all', {}, 'nothing'],
   ] as const)('%s: %s', (_, patch, count) => {
     expect(view(patch).count).toBe(count);
+  });
+});
+
+describe('buildFoodDayView: alcohol and caffeine of the day (M3g plan §4.2)', () => {
+  const drink = (name: string, nutrients: Partial<FoodEntry['nutrients']>, patch: Partial<FoodEntry> = {}): FoodEntry => ({
+    ...milkEntry,
+    id: `e-${name}-${patch.time ?? ''}`,
+    name,
+    nutrients: { ...milkEntry.nutrients, ...nutrients },
+    ...patch,
+  });
+  const beer = drink('Beer', { alcoholG: 19.35 }, { time: '19:00', meal: 'dinner' });
+  const wine = drink('Wine', { alcoholG: 20.5 }, { time: '18:00', meal: 'dinner' });
+  const coffee = drink('Coffee', { caffeineMg: 90, alcoholG: 0 }, { time: '07:00' });
+  const day = (...entries: FoodEntry[]) => view({ food: { entries, days: [] } });
+
+  it('sums the grams with the quality of the day, and names the drinks in the order of the day', () => {
+    const { alcohol } = day(beer, wine, { ...beer, id: 'second', time: '21:00' }, coffee, quickAdd);
+    expect(alcohol).toEqual({
+      total: { value: expect.closeTo(59.2) as number, quality: 'assumed', source: 'food-log' },
+      from: ['Wine', 'Beer', 'Beer'],
+      notKnownFor: [],
+    });
+  });
+
+  it('counts only entries logged in ml as not known', () => {
+    const inGrams = drink('Yoghurt', {}, { unit: 'g' });
+    const notKnown = drink('Soda', { alcoholG: null, caffeineMg: null });
+    const { alcohol, caffeine } = day(milkEntry, inGrams, quickAdd, notKnown, coffee, beer);
+    expect(alcohol).toMatchObject({ from: ['Beer'], notKnownFor: ['Mléko polotučné', 'Soda'] });
+    expect(caffeine).toMatchObject({ total: { value: 90 }, from: ['Coffee'], notKnownFor: ['Mléko polotučné', 'Soda', 'Beer'] });
+  });
+
+  it('counts the leaf of a mate, logged in g', () => {
+    expect(day(mateEntry).caffeine).toEqual({ total: { value: 450, quality: 'assumed', source: 'food-log' }, from: ['Yerba maté'], notKnownFor: [] });
+  });
+
+  it('are null, never 0, on a day without any, and on one that would show 0', () => {
+    expect(day()).toMatchObject({ alcohol: null, caffeine: null });
+    expect(day(milkEntry, quickAdd)).toMatchObject({ alcohol: null, caffeine: null });
+    expect(day(coffee).alcohol).toBeNull();
+    expect(day(beer).caffeine).toBeNull();
+    expect(day(drink('Kefir', { alcoholG: 0.4, caffeineMg: 0.4 }))).toMatchObject({ alcohol: null, caffeine: null });
+  });
+
+  it('gives old alcohol units as they are, never as grams', () => {
+    const logs = [dayLog({ flags: { alcoholUnits: 2 } })];
+    expect(view({ logs })).toMatchObject({ oldAlcoholUnits: 2, alcohol: null });
+    expect(view({ logs, food: { entries: [beer], days: [] } })).toMatchObject({ oldAlcoholUnits: 2, alcohol: { total: { value: 19.35 } } });
+    expect(view({ logs, date: NEXT }).oldAlcoholUnits).toBeNull();
+    expect(view().oldAlcoholUnits).toBeNull();
   });
 });
 

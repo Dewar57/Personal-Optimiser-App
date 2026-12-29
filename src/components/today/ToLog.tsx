@@ -62,7 +62,7 @@ export function ToLog({ db, date, timeZone, log, hintKg, isHidden, onMessage }: 
   async function submit(event: SyntheticEvent) {
     event.preventDefault();
     const result = buildWeightPatch(draft?.text ?? '', draft?.basedOn ?? null);
-    setError(result.ok ? null : (result.errors.weightKg ?? null));
+    setError(result.ok ? null : result.error);
     if (result.ok) await save(result.patch, draft?.basedOn ?? null);
   }
 

@@ -1,4 +1,5 @@
 import type { FoodDayView } from '../../adapters/food/day-view.ts';
+import { LOW_DAY_KCAL } from '../../engines/nutrition/foodIntake.ts';
 import type { NutrientTotal } from '../../engines/nutrition/foodMath.ts';
 import type { Estimate } from '../../types/quality.ts';
 import { AreaIcon, Card } from '../Card.tsx';
@@ -28,7 +29,7 @@ export function FoodCard({ view }: { view: FoodDayView }) {
   const nutrition = targets?.nutrition ?? null;
   const rated = targets && ratedTargets(targets.kcal, nutrition);
   const shown = rated && [rated.energy, rated.proteinG, rated.carbsG, rated.fatG].filter((t) => t !== undefined);
-  // Without entries that have energy, the kcal typed into the day log in December are what was eaten.
+  // Without food, or with a low day that is not marked complete, the kcal typed into the day log in December are what was eaten.
   const isFromDayLog = count === 'dayLog' && intakeKcal.value !== null;
   const eaten = isFromDayLog ? fmtInt(intakeKcal.value) : loggedText(kcal, '', totals.entryCount).trim();
   const macros = [
@@ -50,7 +51,7 @@ export function FoodCard({ view }: { view: FoodDayView }) {
       <p className="headline">
         <strong>{eaten}</strong> {targets ? `of ${fmtInt(targets.kcal.value)} kcal` : 'kcal eaten'}
       </p>
-      {isFromDayLog && <p className="detail">From the day log; {totals.entryCount === 0 ? 'no food is logged' : 'the food logged has 0 kcal'}.</p>}
+      {isFromDayLog && <p className="detail">From the day log; {totals.entryCount === 0 ? 'no food is logged' : `the food logged is under ${String(LOW_DAY_KCAL)} kcal`}.</p>}
       {targets && <TargetBar value={(isFromDayLog ? intakeKcal.value : kcal.total.value) ?? 0} target={targets.kcal} />}
       <ul className="macros">
         {macros.map((m) => (

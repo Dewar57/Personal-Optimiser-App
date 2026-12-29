@@ -43,6 +43,9 @@ const cells = (nutrient: string) =>
 /** The energy of the day with its target, and the notes of all targets. */
 const totals = () => screen.getByRole('region', { name: 'Totals' });
 
+/** Enough energy for a day of its own (food-intake-v3). */
+const lunch: FoodEntry = { ...milkEntry, id: 'lunch', nutrients: { ...milkEntry.nutrients, kcal: 700 } };
+
 describe('FoodScreen', () => {
   it('shows each entry under its meal with time, amount, kcal, protein and quality', async () => {
     await setup([milkEntry, quickAdd, { ...quickAdd, id: 'q2', name: 'Beer', nutrients: { ...quickAdd.nutrients, proteinG: null } }]);
@@ -79,7 +82,7 @@ describe('FoodScreen', () => {
   });
 
   it('today counts from tomorrow until marked complete, and the mark can be removed', async () => {
-    const { db, user } = await setup([milkEntry]);
+    const { db, user } = await setup([lunch]);
     const status = screen.getByRole('status');
     expect(status.textContent).toBe('Counts for TDEE from tomorrow');
     await user.click(screen.getByRole('button', { name: 'Mark complete' }));
@@ -89,7 +92,7 @@ describe('FoodScreen', () => {
   });
 
   it('a past day counts until marked incomplete with one tap', async () => {
-    const { db, user } = await setup([{ ...milkEntry, date: '2026-12-19' }]);
+    const { db, user } = await setup([{ ...lunch, date: '2026-12-19' }]);
     expect(screen.getByRole('status').textContent).toBe('No food logged yet');
     await pickDay(user, '2026-12-19');
     expect(screen.getByRole('status').textContent).toBe('Counts for TDEE');
@@ -101,21 +104,76 @@ describe('FoodScreen', () => {
     await screen.findByRole('button', { name: 'Mark incomplete' });
   });
 
-  it('a day with only 0 kcal counts only once it is marked complete', async () => {
-    const { db, user } = await setup([mateEntry, { ...mateEntry, id: 'day-before', date: '2026-12-19' }]);
+  it('a day under 500 kcal counts only once it is marked complete, and today says so without a push', async () => {
+    const { db, user } = await setup([milkEntry, { ...milkEntry, id: 'day-before', date: '2026-12-19' }]);
     const status = () => screen.getByRole('status').textContent;
-    expect(status()).toBe('Only 0 kcal logged so far: counts for TDEE only if marked complete');
+    const convention = () => screen.queryByText(/^The 500 kcal are a convention of this app: .*, not advice on how much to eat\.$/);
+    expect(status()).toBe('Counts for TDEE from tomorrow, unless it stays under 500 kcal');
+    expect(convention()).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Mark complete' }));
     await screen.findByRole('button', { name: 'Not complete yet' });
     expect(status()).toBe('Counts for TDEE');
     await pickDay(user, '2026-12-19');
-    expect(status()).toBe('Only 0 kcal logged: counts for TDEE only if marked complete');
+    expect(status()).toBe('Under 500 kcal logged: counts for TDEE only if marked complete');
+    expect(convention()).toBeTruthy();
     expect(screen.getByText(/10 days with food, you had 0;/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Mark complete' }));
     await screen.findByRole('button', { name: 'Mark incomplete' });
     expect(status()).toBe('Counts for TDEE');
+    expect(convention()).toBeNull();
     expect(screen.getByText(/10 days with food, you had 1;/)).toBeTruthy();
     expect(await db.foodDays.toArray()).toEqual(['2026-12-19', TODAY].map((date) => ({ date, status: 'complete', schemaVersion: 1 })));
+  });
+
+  describe('alcohol and caffeine of the day (M3g plan §4.2)', () => {
+    const line = (name: string) => within(totals()).queryByText(name, { selector: 'strong' })?.closest('p')?.textContent ?? null;
+    const beer: FoodEntry = { ...milkEntry, id: 'beer', name: 'Pivo 12°', nutrients: { ...milkEntry.nutrients, alcoholG: 19.35 } };
+
+    it('have a line each, with where they come from and what is not known', async () => {
+      await setup([beer, { ...beer, id: 'beer-2' }, energyDrinkEntry, { ...energyDrinkEntry, id: 'e2', name: 'Kola', nutrients: { ...energyDrinkEntry.nutrients, alcoholG: null } }]);
+      expect(line('Alcohol')).toBe('Alcohol ≥ 39 g · estimated · from 2 × Pivo 12°. Not known for 1 entry in ml: Kola');
+      expect(line('Caffeine')).toBe(
+        'Caffeine ≥ 150 mg · estimated · from Energetický nápoj, Kola. Not known for 2 entries in ml: 2 × Pivo 12°' +
+          'For comparison: up to 400 mg of caffeine a day, from all sources ',
+      );
+    });
+
+    it('show the reference in the same words below and above it, with its evidence', async () => {
+      const reference = () => screen.getByText(/^For comparison/).textContent;
+      const { user } = await setup([energyDrinkEntry]);
+      const below = reference();
+      expect(line('Caffeine')).toMatch(/^Caffeine 75 mg/);
+      cleanup();
+      await setup([mateEntry, { ...mateEntry, id: 'm2' }]);
+      expect(line('Caffeine')).toMatch(/^Caffeine 900 mg · assumed · from 2 × Yerba maté/);
+      expect(reference()).toBe(below);
+      await user.click(screen.getByRole('button', { name: 'Evidence high: caffeine reference' }));
+      expect(screen.getByText(/EFSA has no safety concern about up to 400 mg/)).toBeTruthy();
+    });
+
+    it('are not there on a day without any', async () => {
+      await setup([milkEntry, quickAdd]);
+      expect([line('Alcohol'), line('Caffeine'), line('Alcohol units')]).toEqual([null, null, null]);
+      expect(screen.queryByText(/^For comparison/)).toBeNull();
+    });
+
+    it('show old units on their day as units', async () => {
+      const db = freshDb();
+      await createDayLogRepo(db).put({
+        date: TODAY,
+        timeZone: TZ,
+        weightKg: MISSING,
+        intakeKcal: MISSING,
+        isTrainingDay: null,
+        flags: { alcoholUnits: 2 },
+        schemaVersion: 1,
+      });
+      const { user } = await setup([], db);
+      expect(line('Alcohol units')).toBe('Alcohol units 2 · logged earlier, not converted to grams');
+      expect(line('Alcohol')).toBeNull();
+      await pickDay(user, '2026-12-19');
+      expect(line('Alcohol units')).toBeNull();
+    });
   });
 
   it('shows today for a future or an impossible day in the address', async () => {
@@ -154,7 +212,7 @@ describe('FoodScreen', () => {
     ]);
     expect(screen.getByRole('status').textContent).toMatch(/^No food logged\. The [\d,]+ kcal in the day log count for TDEE$/);
     await act(() => db.foodEntries.put({ ...mateEntry, date: scenario.at(-1)?.date ?? '' }));
-    await screen.findByText(/^Only 0 kcal logged\. The [\d,]+ kcal in the day log count for TDEE$/);
+    await screen.findByText(/^Under 500 kcal logged\. The [\d,]+ kcal in the day log count for TDEE$/);
     await pickDay(user, scenario.at(-2)?.date ?? '');
     expect(screen.getByText(/^Targets are for \d\d\.\d\d\.\d{4}, from what was logged up to then and the goal of that day/)).toBeTruthy();
   });

@@ -6,31 +6,22 @@ import { MISSING } from '../../types/quality.ts';
 import { ChangedDialog } from '../ChangedDialog.tsx';
 import { dayText } from '../dateText.ts';
 import { Sheet } from '../Sheet.tsx';
-import { buildPatch, buildWeightPatch, formFromLog, type DayForm, type FieldErrors, type FieldName } from './dayForm.ts';
+import { buildWeightPatch, weightText } from './dayForm.ts';
 import { useSaveDayValues, writeDayValues } from './useSaveDayValues.ts';
-
-const FIELDS: Record<FieldName, { label: string; unit: string }> = {
-  weightKg: { label: 'Weight', unit: 'kg' },
-  alcoholUnits: { label: 'Alcohol', unit: 'units' },
-};
 
 interface Props {
   db: PoeDb;
   date: string;
   timeZone: string;
   log: DayLog | null;
-  /** `weight`: to correct or delete it. `units`: the alcohol units. */
-  sheet: 'weight' | 'units';
   onClose: () => void;
   onMessage: (message: string | null) => void;
 }
 
-/** The sheet with one value of a day. An untouched field follows the stored day; typed text stays (`y-1`). */
-export function DaySheet({ db, date, timeZone, log, sheet, onClose, onMessage }: Props) {
-  const { form, clean, opened, change } = useLiveForm(log, formFromLog);
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [failure, setFailure] = useState<string | null>(null);
-  const name: FieldName = sheet === 'weight' ? 'weightKg' : 'alcoholUnits';
+/** The sheet that corrects or deletes the weight of a day. An untouched field follows the stored day; typed text stays (`y-1`). */
+export function WeightSheet({ db, date, timeZone, log, onClose, onMessage }: Props) {
+  const { form, opened, change } = useLiveForm(log, weightText);
+  const [error, setError] = useState<string | null>(null);
 
   const day = { db, date, timeZone };
   const { save, question } = useSaveDayValues({
@@ -44,66 +35,57 @@ export function DaySheet({ db, date, timeZone, log, sheet, onClose, onMessage }:
       onClose();
     },
     onError: (e) => {
-      setFailure(String(e));
+      setError(String(e));
     },
   });
 
   async function submit(event: SyntheticEvent) {
     event.preventDefault();
-    const typed: Partial<DayForm> = form[name] === clean[name] ? {} : { [name]: form[name] };
-    const result = sheet === 'weight' ? buildWeightPatch(form.weightKg, opened) : buildPatch(typed, opened);
-    setErrors(result.ok ? {} : result.errors);
+    const result = buildWeightPatch(form, opened);
+    setError(result.ok ? null : result.error);
     if (result.ok) await save(result.patch, opened);
   }
 
   /** At once and whatever it is by now, as every delete. */
-  async function removeWeight() {
+  async function remove() {
     try {
       await writeDayValues(day, { weightKg: MISSING });
       onClose();
     } catch (e) {
-      setFailure(String(e));
+      setError(String(e));
     }
   }
 
   return (
     <>
-      <Sheet title={`${sheet === 'weight' ? 'Weight' : 'Alcohol units'}, ${dayText(date)}`} onClose={onClose}>
+      <Sheet title={`Weight, ${dayText(date)}`} onClose={onClose}>
         <form onSubmit={(e) => void submit(e)} noValidate>
           <div className="value-row">
-            <label htmlFor={`sheet-${name}`}>{FIELDS[name].label}</label>
+            <label htmlFor="sheet-weight">Weight</label>
             <input
-              id={`sheet-${name}`}
+              id="sheet-weight"
               inputMode="decimal"
               autoComplete="off"
-              value={form[name]}
+              value={form}
               onChange={(e) => {
                 const text = e.target.value;
-                change((f) => ({ ...f, [name]: text }));
+                change(() => text);
               }}
             />
-            <span className="unit">{FIELDS[name].unit}</span>
+            <span className="unit">kg</span>
           </div>
-          {errors[name] !== undefined && (
+          {error !== null && (
             <p role="alert" className="error">
-              {errors[name]}
+              {error}
             </p>
           )}
-          {failure !== null && (
-            <p role="alert" className="error">
-              {failure}
-            </p>
-          )}
-          {sheet === 'units' && <p className="detail">An empty field takes the value away.</p>}
           <p className="sheet-buttons">
             <button type="submit" className="primary">
               Save
             </button>
-            {sheet === 'weight' && (
-              <button type="button" onClick={() => void removeWeight()}>
-                Delete
-              </button>
-            )}
+            <button type="button" onClick={() => void remove()}>
+              Delete
+            </button>
           </p>
         </form>
       </Sheet>

@@ -1,4 +1,3 @@
-import { CAFFEINE_REFERENCE_MG } from '../../engines/nutrition/foodMath.ts';
 import { EVIDENCE } from '../../evidence/rules.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import { MAX_AMOUNT, type Food, type FoodEntry, type FoodSettings } from '../../storage/schema/food.ts';
@@ -20,6 +19,7 @@ import {
   type AmountItem,
   type AmountPreview,
 } from './amountModel.ts';
+import { CaffeineReference } from './CaffeineReference.tsx';
 import { FormEnd, FormErrors, TimeAndMeal } from './EntryFields.tsx';
 import { caffeineText, DAY_VIEW, fmtAmount, row } from './format.ts';
 import { useEntryForm } from './useEntryForm.ts';
@@ -60,8 +60,7 @@ function MateNotes({ drunkOverMin, time }: Pick<AmountForm, 'drunkOverMin' | 'ti
         </p>
       )}
       <p className="detail">
-        For comparison: up to {CAFFEINE_REFERENCE_MG} mg of caffeine a day, from all sources{' '}
-        <EvidenceMark level={EVIDENCE.caffeineReference.level} items={[{ name: 'caffeine reference', reason: `${EVIDENCE.caffeineReference.sentence}.` }]} />
+        <CaffeineReference />
       </p>
     </>
   );

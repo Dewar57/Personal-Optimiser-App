@@ -98,17 +98,6 @@ const forms: Form[] = [
     mine: { weightKg: { value: 81 } },
   },
   {
-    name: 'the alcohol units of a day',
-    table: 'dayLogs',
-    opened: { ...day, flags: { alcoholUnits: 1 } },
-    other: { ...day, flags: { alcoholUnits: 3 } },
-    screen: today,
-    open: async (user) => user.click(await screen.findByRole('button', { name: /^Alcohol units/ })),
-    edit: (user) => retype(user, 'Alcohol', '2'),
-    save: 'Save',
-    mine: { flags: { alcoholUnits: 2 } },
-  },
-  {
     name: 'the measurements of a day',
     table: 'bodyMeasurements',
     opened: tapeDay,

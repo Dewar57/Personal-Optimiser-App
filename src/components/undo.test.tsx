@@ -201,18 +201,6 @@ describe('deleting one value of a day', () => {
       gone: { ...withoutWaist, flags: drank.flags },
       again: { ...drank, waistCm: measured(84) },
     },
-    {
-      name: 'units',
-      page: today,
-      remove: async (user: ReturnType<typeof userEvent.setup>) => {
-        await user.click(await screen.findByRole('button', { name: /^Alcohol units/ }));
-        await user.clear(screen.getByLabelText('Alcohol'));
-        await user.click(screen.getByRole('button', { name: 'Save' }));
-      },
-      what: '2 units of alcohol, 20.12.2026',
-      gone: { ...day, flags: { sick: true } },
-      again: { ...drank, flags: { sick: true, alcoholUnits: 0 } },
-    },
   ];
 
   describe.each(values)('$name', ({ page, remove, what, gone, again }) => {

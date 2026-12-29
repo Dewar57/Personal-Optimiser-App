@@ -119,8 +119,9 @@ test('two tabs: another value of the day needs no question, the same value does'
 
 test('the sheet stands above the keypad, with its field and its button', async ({ page }) => {
   await open(page);
-  await button(page, /^Alcohol units/).tap();
-  const sheet = page.getByRole('dialog', { name: /^Alcohol units/ });
+  await logWeight(page, '80,4');
+  await button(page, 'Weigh-in 80.4 kg').tap();
+  const sheet = page.getByRole('dialog', { name: /^Weight/ });
   const bottom = async () => {
     const box = await sheet.boundingBox();
     return Math.round((box?.y ?? 0) + (box?.height ?? 0));
@@ -137,7 +138,7 @@ test('the sheet stands above the keypad, with its field and its button', async (
     }, height);
   await keypad(336);
   await expect.poll(bottom).toBe(844 - 336);
-  for (const part of [page.getByRole('textbox', { name: 'Alcohol' }), button(page, 'Save')]) {
+  for (const part of [weight(page), button(page, 'Save')]) {
     const box = await part.boundingBox();
     expect(box?.y).toBeGreaterThanOrEqual(0);
     expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(844 - 336);
@@ -165,15 +166,9 @@ test('every field and button is large enough for a finger, also with a wide font
   const height = async (name: string | RegExp) => (await button(page, name).boundingBox())?.height;
   expect(await bad()).toEqual([]);
   await logWeight(page, '80,4');
-  await button(page, /^Alcohol units/).tap();
-  await page.getByRole('textbox', { name: 'Alcohol' }).fill('2');
   expect(await bad()).toEqual([]);
-  await button(page, 'Save').tap();
-  await expect(button(page, 'Alcohol units 2 units')).toBeVisible();
-  expect(await bad()).toEqual([]);
-  // One line each.
+  // One line.
   expect(await height('Weigh-in 80.4 kg')).toBeLessThanOrEqual(49);
-  expect(await height(/^Alcohol units/)).toBeLessThanOrEqual(49);
   await button(page, 'Weigh-in 80.4 kg').tap();
   expect(await bad()).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
