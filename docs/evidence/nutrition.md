@@ -32,8 +32,8 @@ says how far each one was read; unless stated, the abstract.
 | Creatine (supplement log, D16) | Evidence tag only, no recommendation: with resistance training, creatine adds lean mass (≈ 1 kg, clearer in men) and upper-body strength; 3–5 g/day, optional loading at 0.3 g/kg/day for 5–7 days; safe in healthy adults | high (effect with RT); moderate (dosing, safety) | delpino-2022, lanhers-2017, kreider-2017 |
 | Creatine and body water (M3g) | One factual note: body weight can rise after starting creatine (just under 1 kg on average across trials of different lengths). In the first weeks part of the rise is water, and the rise is not body fat. Not everyone gains. Whether the extra water lasts beyond the first weeks is disputed. No claim about effect, no advice | moderate (weight rises; water rises in the first weeks); low (size and timing for one person) | pashayee-khamene-2024, deminice-2016, powers-2003, antonio-2021 |
 | Caffeine (D17) | Reference line: habitual intake up to 400 mg/day is of no safety concern for healthy non-pregnant adults (200 mg/day in pregnancy). Single doses up to 200 mg (≈ 3 mg/kg) are of no concern, also within 2 h before hard exercise; the performance range of 3–6 mg/kg goes above that single-dose level and can reach 400 mg on its own | high (400 mg/day and 200 mg single-dose references); moderate (performance dose) | efsa-2015-caffeine, guest-2021 |
-| Caffeine drinks (D36, M3g) | Generic drinks carry caffeine per 100 ml from EFSA's serving figures (filter coffee 200 ml 90 mg, espresso 60 ml 80 mg, black tea 220 ml 50 mg, energy drink 250 ml 80 mg, cola 355 ml 40 mg), all `assumed`; a label or a weighed brew replaces them. Values and arithmetic: *Conventions: caffeine drinks* | low (a serving figure stands for a wide range; brewing decides more than the drink's name) | efsa-2015-caffeine, eufic-2015-caffeine |
-| Yerba mate (D36, M3g) | Caffeine is taken from the grams of dry leaf in the gourd, about 8–9 mg/g (243 mg with stems, 273 mg stem-free from 30 g over 15 successive servings), spread over the session, not from the volume drunk. The first four servings hold about as much as one espresso, and later ones much less | low (one HPLC study, two Argentine brands, a simulated gourd) | fragale-2026 |
+| Caffeine drinks (D36, M3g) | Generic drinks carry caffeine per 100 ml from EFSA's serving figures (filter coffee 200 ml 90 mg, espresso 60 ml 80 mg, black tea 220 ml 50 mg, energy drink 250 ml 80 mg, cola 355 ml 40 mg), all `assumed`; a label or a weighed brew replaces them. Energy, `assumed` too: 0 kcal for black coffee and tea, USDA's values for cola and the energy drink. Values and arithmetic: *Conventions: caffeine drinks* | low (a serving figure stands for a wide range; brewing decides more than the drink's name) | efsa-2015-caffeine, eufic-2015-caffeine, usda-fdc-drinks |
+| Yerba mate (D36, M3g) | Caffeine is taken from the grams of dry leaf in the gourd, about 8–9 mg/g (243 mg with stems, 273 mg stem-free from 30 g over 15 successive servings), not from the volume drunk. With the length of the session typed, the dose is spread evenly over it; without one the whole dose counts at the start. The first four servings hold about as much as one espresso, and later ones much less, so the even spread is a convention | low (caffeine per gram of leaf: one HPLC study, two Argentine brands, a simulated gourd); unknown (even spread over the session, convention) | fragale-2026 |
 | Supplement ingredients (D36, amends D16) | A supplement may carry ingredient doses (L-theanine first). The log shows the dose and its time, with no efficacy claim. For L-theanine with caffeine the measured effect is on blood pressure, which the app does not track; jitteriness findings disagree; the clearest cognitive finding is short-term attention and task switching in the first two hours. No human study of caffeine clearance with and without L-theanine was found, and no study measured a “crash” | moderate (blood pressure); low (attention with caffeine); unknown (jitteriness, crash, any effect on caffeine clearance) | haskell-2008, dodd-2015, baba-2021 |
 | Caffeine and sleep (D17, circadian) | About 100 mg taken close to bedtime can lengthen sleep latency and shorten sleep in some adults; supports showing bedtime residual from the half-life model. Using 100 mg as a residual threshold would be an extrapolation (EFSA describes a dose taken near bedtime, not a residual) | moderate (dose near bedtime); low (as a residual threshold) | efsa-2015-caffeine |
 | Glycaemic index | No GI rule in the food log or planner | low | ludwig-1999, reynolds-2019 |
@@ -193,7 +193,11 @@ Nothing here comes from NutriDatabáze.
   of two (64 to 125 kcal per 100 ml). Such a drink would need the values from
   Kuba's own bottle.
 - **Fat** is 0 g in the USDA wine and spirit entries and "negligible" in beer
-  (olsovska-2019); fibre, saturated fat, sugars and salt are left not known.
+  (olsovska-2019). Added 2026-12-29: 0 g in the cider too (0 g in USDA's hard
+  cider, FDC 2710621), 0.2 g in the Cuba Libre (from USDA's cola, by the
+  arithmetic of its row) and 0 g in the gin and tonic. Fibre, saturated fat,
+  sugars and salt are left not known, and so is the caffeine that the cola
+  brings into a Cuba Libre.
 - **Servings** (M3g plan §4.2): beer and cider 0.3 and 0.5 l, wine 0.2 l,
   spirits 0.04 l. Usual glass sizes, an app convention without a source. Cuba
   Libre 0.18 l and gin and tonic 0.22 l are the volumes of the recipes above,
@@ -221,10 +225,33 @@ that figure divided by the serving volume and rounded to one decimal.
   concentration depends on the beans and the preparation. A double espresso,
   a long black or a strong home brew can be far from the row, so any of these
   is a starting point until Kuba measures or reads a label. The note on each
-  food says so.
-- **kcal and macros** are not in these rows: coffee and tea are taken as
-  negligible and stay not known, while cola and the energy drink need their
-  own label, which differs per product. Only caffeine is seeded.
+  food says so. USDA's records (usda-fdc-drinks) give 40 mg per 100 g for
+  brewed coffee, 20 for black tea, 29 for an energy drink and 9 for cola, 5 to
+  17 % under the rows, but **212 for espresso, about 60 % more** than the row.
+
+**Energy and macros** (Kuba, 2026-12-29, M3g plan §11), per 100 ml, `assumed`
+like the caffeine. Until then they were left not known, but a food in the app
+needs a kcal value.
+
+| Drink | kcal | Protein g | Fat g | Carbohydrate g | Fibre g | Sugars g | Saturated fat g | Salt g | Alcohol g | Source of the value |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Espresso | 0 | 0 | 0 | 0 | 0 | 0 | 0 | not known | 0 | Kuba's choice, black without sugar |
+| Filter coffee | 0 | 0 | 0 | 0 | 0 | 0 | 0 | not known | 0 | Kuba's choice, black without sugar |
+| Black tea | 0 | 0 | 0 | 0 | 0 | 0 | 0 | not known | 0 | Kuba's choice, without sugar or milk |
+| Energy drink | 45 | 0.5 | 0 | 10.7 | 0 | 10.7 | 0 | 0.10 | 0 | usda-fdc-drinks, FDC 2710756 (brand not specified) |
+| Cola | 44 | 0 | 0.3 | 10.9 | 0 | 10.4 | 0 | 0.01 | 0 | usda-fdc-drinks, FDC 2710541 |
+
+- **0 is a round figure, not a measurement.** USDA gives 9 kcal per 100 g for
+  espresso, 1 for brewed coffee and 1 for black tea, so a cup of the sizes above
+  has about 2 to 5 kcal. The macros are 0 with it: USDA's highest is 1.7 g
+  carbohydrate, in the espresso. Sugar and milk are logged on their own.
+- **Cola and the energy drink** are USDA's values per 100 g × 1.048 g/ml (31.0 g
+  per fl oz of 29.57 ml); salt = sodium × 2.5 (*Conventions: food log*). They are
+  for the kind with sugar; most energy drinks with sugar have 43 to 62 kcal per
+  100 g there, and the ones without sugar 1 to 5. A label replaces the values,
+  and the note on both says so.
+- Check (2026-12-29): the Atwater sum is 46.3 kcal for the cola and 44.8 for the
+  energy drink, within 6 % of their rows, so neither triggers the label check.
 - **Green tea and matcha have no row.** EFSA's list does not hold them and no
   other source was read, so they are not seeded; a value typed from a package
   is `measured` as usual.
@@ -247,11 +274,18 @@ refills are stronger and the leaf runs out.
   vacuum, water in a thermos, 20 s of contact per serving) and two Argentine
   brands. Czech or Brazilian leaf, colder water, a longer soak or a bigger
   gourd would all change the number.
-- **Timing:** the filling is logged once, at the time the session starts, and
-  the dose is spread evenly over the session for the M4 residual, which is a
+- **Timing:** the filling is logged once, at the time the session starts, with
+  an optional length ("drunk over … min", Kuba, 2026-12-29). With a length the
+  dose is spread evenly over the session for the M4 residual, which is a
   convention. The measured shape is front-loaded: the first four servings held
   about as much caffeine as one espresso, so the real curve starts higher than
-  the even spread. The app says it spreads the dose.
+  the even spread. Without a length the whole dose counts at the start time.
+  The app says which of the two it does.
+- **Energy:** 0 kcal, with 0 g protein, fat, carbohydrate, fibre, sugars and
+  saturated fat, `assumed` (Kuba, 2026-12-29): mate without sugar or milk, and
+  the leaf is not eaten. No source was read for what little dissolves.
+- **Limits against typos** (conventions): 0 to 100 mg per g, the same as the
+  10,000 mg per 100 g of any other food, and a session of 1 to 720 min.
 - **What is not known:** the filling's extraction stops when Kuba stops
   drinking, so a filling left half-drunk gives less than the rows say. The log
   takes the leaf weighed in, and the note says it counts the whole filling.
@@ -526,7 +560,7 @@ Plan: `docs/plans/2026-12-22-m3g.md` (§2, §4.3). App rules, not findings, leve
 - Supports: the generic caffeine drinks. A summary of EFSA's opinion, not a measurement of its own.
 
 ### fragale-2026
-- Fragale DJ, Ghirardelli I, Simon M, Villarreal M, Santana Smersu C, Verta M, Cirio M. Comparison of Caffeine Content in Coffee and Yerba Mate Prepared According to Traditional Consumption Methods in Argentina. *Beverages* 2026;12(112). (MDPI, open access; read 2026-12-25.)
+- Fragale DJ, Ghirardelli I, Simon M, Villarreal M, Santana Smersu C, Verta M, Cirio M. Comparison of Caffeine Content in Coffee and Yerba Mate Prepared According to Traditional Consumption Methods in Argentina. *Beverages* 2026;12(112). (MDPI, open access; read on 2026-12-25.)
 - Read: highlights, abstract, methods (the gourd simulation) and the servings table.
 - Found: 30 g of yerba in a gourd, 50 ml of water per serving at a standardised 20 s of contact, 15 successive servings; total caffeine 243 mg with stems and 273 mg stem-free. The first four servings gave about as much as a single espresso, and the concentration fell with each serving (*mate lavado*).
 - Supports: caffeine per gram of dry leaf, and logging a filling rather than a refill. Limits: two Argentine brands, a laboratory rig rather than a person drinking.
@@ -700,10 +734,10 @@ Plan: `docs/plans/2026-12-22-m3g.md` (§2, §4.3). App rules, not findings, leve
 - Level: unknown (a specification). Read: section 4.2, in the copy published by the UK government.
 
 ### usda-fdc-drinks
-- U.S. Department of Agriculture, Agricultural Research Service. *FoodData Central*, https://fdc.nal.usda.gov (public domain, CC0). SR Legacy, April 2018 (the file used for the starter foods): 174837 white table wine, 173190 red table wine, 174815 spirits 80 proof, 171869 tonic water, 168156 lime juice. FNDDS survey foods, release 2024-10-31 (downloaded 2026-12-22): 2710541 cola, 2710633 gin and tonic with its ingredient list.
+- U.S. Department of Agriculture, Agricultural Research Service. *FoodData Central*, https://fdc.nal.usda.gov (public domain, CC0). SR Legacy, April 2018 (the file used for the starter foods): 174837 white table wine, 173190 red table wine, 174815 spirits 80 proof, 171869 tonic water, 168156 lime juice. FNDDS survey foods, release 2024-10-31 (downloaded 2026-12-22): 2710541 cola, 2710633 gin and tonic with its ingredient list. The same release, read on 2026-12-29: 2710756 energy drink (brand not specified), 2710375 brewed coffee, 2710378 espresso, 2710488 black leaf tea, 2710621 hard cider, 2710541 again, and the kcal of the branded and sugar-free energy drinks (2710746 to 2710768).
 - Type: Food composition database.
-- Found: per 100 g; converted to 100 ml with the database's own weight of 1 fl oz (29.57 ml): wine 29.4 g, spirits 27.8 g, cola 31.0 g, tonic 30.5 g. US 80 proof is 40 % vol.
-- Supports: wine and spirits, and the parts of the mixed drinks.
+- Found: per 100 g; converted to 100 ml with the database's own weight of 1 fl oz (29.57 ml): wine 29.4 g, spirits 27.8 g, cola 31.0 g, energy drink 31.0 g, tonic 30.5 g. US 80 proof is 40 % vol. Energy drink: 43 kcal, 0.46 g protein, 0 g fat, 10.23 g carbohydrate, 10.22 g sugars, 39 mg sodium, 29 mg caffeine. Cola: 42 kcal, 0 g protein, 0.25 g fat, 10.36 g carbohydrate, 9.94 g sugars, 3 mg sodium, 9 mg caffeine. Neither has fibre, saturated fat or alcohol. Brewed coffee: 1 kcal, 40 mg caffeine. Espresso: 9 kcal, 1.67 g carbohydrate, 212 mg caffeine. Black tea: 1 kcal, 20 mg caffeine.
+- Supports: wine and spirits, the parts of the mixed drinks, and the energy and macros of cola and the energy drink. Its caffeine is only a check: the rows keep EFSA's figures.
 - Level: low (US products, typical values). Read: the named records in the downloaded files.
 
 ### iba-cuba-libre
