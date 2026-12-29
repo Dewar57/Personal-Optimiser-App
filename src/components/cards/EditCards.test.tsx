@@ -99,7 +99,7 @@ describe('The pages', () => {
     hide('today', 'flags');
     // The page can be on screen a moment before it listens for changes; React then catches up by itself.
     await waitFor(() => {
-      for (const name of ['Sick', 'Travel', /^Alcohol units/]) expect(screen.queryByRole('button', { name })).toBeNull();
+      for (const name of ['Sick', 'Travel']) expect(screen.queryByRole('button', { name })).toBeNull();
     });
   });
 

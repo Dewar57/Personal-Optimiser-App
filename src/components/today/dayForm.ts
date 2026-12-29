@@ -1,76 +1,34 @@
-// Pure model behind the fields of Today: a value of the day ⇄ what is typed.
+// Pure model behind the weight field of Today: the value of the day ⇄ what is typed.
 // Today holds only what Kuba measures himself (D33); all else on a stored day is
 // kept by `dayLogRepo.saveValues`, which writes only the values given here.
-import type { z } from 'zod';
 import { dayValues, type DayPatch } from '../../storage/dayValues.ts';
-import { AlcoholUnitsSchema, WeightKgSchema, type DayLog } from '../../storage/schema/dayLog.ts';
-import { isPresent, MISSING } from '../../types/quality.ts';
+import { WeightKgSchema, type DayLog } from '../../storage/schema/dayLog.ts';
+import { isPresent } from '../../types/quality.ts';
 import { dayText } from '../dateText.ts';
 import { parseDecimal } from '../parseNumber.ts';
 
-type Reading = DayLog['weightKg'];
+const NOT_A_WEIGHT = 'Enter a number, e.g. 80.4';
 
-export type FieldName = 'weightKg' | 'alcoholUnits';
-
-/** As typed; parsed on save. */
-export type DayForm = Record<FieldName, string>;
-
-const SCHEMAS: Record<FieldName, z.ZodType<number>> = {
-  weightKg: WeightKgSchema,
-  alcoholUnits: AlcoholUnitsSchema,
-};
-
-const NOT_A_NUMBER: Record<FieldName, string> = {
-  weightKg: 'Enter a number, e.g. 80.4',
-  alcoholUnits: 'Enter a number',
-};
-
-const show = (value: number | null): string => (value === null ? '' : String(value));
-
-export function formFromLog(log: DayLog | null): DayForm {
-  const { weightKg, alcoholUnits } = dayValues(log);
-  return { weightKg: show(weightKg.value), alcoholUnits: show(alcoholUnits) };
+/** The weight of the day as the field shows it; empty when there is none. */
+export function weightText(log: DayLog | null): string {
+  const { weightKg } = dayValues(log);
+  return isPresent(weightKg) ? String(weightKg.value) : '';
 }
 
-export type FieldErrors = Partial<Record<FieldName, string>>;
-export type PatchResult = { ok: true; patch: DayPatch } | { ok: false; errors: FieldErrors };
+export type PatchResult = { ok: true; patch: DayPatch } | { ok: false; error: string };
 
-/** An unchanged value keeps its original reading (and source); a changed one is measured by hand. */
-const toReading = (value: number | null, existing: Reading): Reading => {
-  if (value === null) return MISSING;
-  return existing.value === value ? existing : { value, quality: 'measured', source: 'manual' };
-};
-
-/** What saving the typed fields writes into the day `log`; an empty field takes the value away. */
-export function buildPatch(fields: Partial<DayForm>, log: DayLog | null): PatchResult {
-  const existing = dayValues(log);
-  const errors: FieldErrors = {};
-  const patch: DayPatch = {};
-  for (const [name, text] of Object.entries(fields) as [FieldName, string][]) {
-    const value = parseDecimal(text);
-    if (value === 'invalid') {
-      errors[name] = NOT_A_NUMBER[name];
-      continue;
-    }
-    const checked = value === null ? null : SCHEMAS[name].safeParse(value);
-    if (checked?.success === false) errors[name] = checked.error.issues[0]?.message ?? NOT_A_NUMBER[name];
-    else if (name === 'alcoholUnits') patch.alcoholUnits = value;
-    else patch[name] = toReading(value, existing[name]);
-  }
-  return Object.keys(errors).length > 0 ? { ok: false, errors } : { ok: true, patch };
-}
-
-/** The weight must be there: it is deleted with its own button. */
+/**
+ * What saving the typed weight writes into the day `log`. The same value keeps
+ * its reading and source; a changed one is measured by hand. It must be there:
+ * a weight is deleted with its own button.
+ */
 export function buildWeightPatch(text: string, log: DayLog | null): PatchResult {
-  return text.trim() === '' ? { ok: false, errors: { weightKg: NOT_A_NUMBER.weightKg } } : buildPatch({ weightKg: text }, log);
-}
-
-const unitsText = (units: number): string => `${String(units)} ${units === 1 ? 'unit' : 'units'}`;
-
-/** `2 units`: the alcohol of a day; empty when none is logged. */
-export function alcoholText(log: DayLog | null): string {
-  const { alcoholUnits } = dayValues(log);
-  return alcoholUnits === null ? '' : unitsText(alcoholUnits);
+  const value = parseDecimal(text);
+  if (value === null || value === 'invalid') return { ok: false, error: NOT_A_WEIGHT };
+  const checked = WeightKgSchema.safeParse(value);
+  if (!checked.success) return { ok: false, error: checked.error.issues[0]?.message ?? NOT_A_WEIGHT };
+  const { weightKg } = dayValues(log);
+  return { ok: true, patch: { weightKg: weightKg.value === value ? weightKg : { value, quality: 'measured', source: 'manual' } } };
 }
 
 /** What the Undo line calls the typed values that a patch took away from `before`; null when it took none. */
@@ -79,7 +37,6 @@ export function goneText(before: DayLog, patch: DayPatch): string | null {
   const names = [
     ...(patch.weightKg?.source === 'missing' && isPresent(was.weightKg) ? [`weight ${String(was.weightKg.value)} kg`] : []),
     ...(patch.waistCm?.source === 'missing' && isPresent(was.waistCm) ? [`waist ${String(was.waistCm.value)} cm`] : []),
-    ...(patch.alcoholUnits === null && was.alcoholUnits !== null ? [`${unitsText(was.alcoholUnits)} of alcohol`] : []),
   ];
   return names.length === 0 ? null : `${names.join(' and ')}, ${dayText(before.date)}`;
 }

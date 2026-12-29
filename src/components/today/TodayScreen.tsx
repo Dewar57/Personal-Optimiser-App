@@ -20,12 +20,11 @@ import { deviceTimeZone } from '../download.ts';
 import { Icon } from '../icons.tsx';
 import { localDate } from '../parseNumber.ts';
 import { BodyCard } from './BodyCard.tsx';
-import { alcoholText } from './dayForm.ts';
-import { DaySheet } from './DaySheet.tsx';
 import { FoodCard } from './FoodCard.tsx';
 import { ToLog } from './ToLog.tsx';
 import { TrainCard } from './TrainCard.tsx';
 import { writeDayValues } from './useSaveDayValues.ts';
+import { WeightSheet } from './WeightSheet.tsx';
 
 interface Props {
   db?: PoeDb;
@@ -89,7 +88,7 @@ interface DayProps extends FoodDayInput {
 
 /** One day. Every button and field saves its own value and leaves the rest of the day as it is. */
 function Day({ db, timeZone, draft, date, today, logs, food, workoutDates, foodSettings, energySettings, goals }: DayProps) {
-  const [sheet, setSheet] = useState<'weight' | 'units' | null>(null);
+  const [isWeightOpen, setIsWeightOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const view = useMemo(
@@ -134,39 +133,27 @@ function Day({ db, timeZone, draft, date, today, logs, food, workoutDates, foodS
         log={log}
         trend={view.trend}
         onOpenWeight={() => {
-          setSheet('weight');
+          setIsWeightOpen(true);
         }}
       />
     ),
     flags: (
-      <>
-        <div className="flags">
-          {FLAGS.map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              className="chip"
-              aria-pressed={values[key]}
-              onClick={() => {
-                void tap({ [key]: !values[key] });
-              }}
-            >
-              <Icon name="flag" size={20} />
-              {label}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          className="line-button"
-          onClick={() => {
-            setSheet('units');
-          }}
-        >
-          <span>Alcohol units</span> <span className="line-value">{alcoholText(log)}</span>
-          <Icon name="chevron" size={20} />
-        </button>
-      </>
+      <div className="flags">
+        {FLAGS.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            className="chip"
+            aria-pressed={values[key]}
+            onClick={() => {
+              void tap({ [key]: !values[key] });
+            }}
+          >
+            <Icon name="flag" size={20} />
+            {label}
+          </button>
+        ))}
+      </div>
     ),
   };
 
@@ -182,15 +169,14 @@ function Day({ db, timeZone, draft, date, today, logs, food, workoutDates, foodS
         <Fragment key={id}>{(id === 'toLog' || !isHidden(id)) && content[id]}</Fragment>
       ))}
       <EditCardsLink page="today" />
-      {sheet !== null && (
-        <DaySheet
+      {isWeightOpen && (
+        <WeightSheet
           db={db}
           date={date}
           timeZone={timeZone}
           log={log}
-          sheet={sheet}
           onClose={() => {
-            setSheet(null);
+            setIsWeightOpen(false);
           }}
           onMessage={setMessage}
         />
