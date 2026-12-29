@@ -191,6 +191,29 @@ describe('quick add', () => {
     ]);
   });
 
+  it('logs alcohol as ml and % vol, shows the grams on Food, and opens in g (g-4)', async () => {
+    const { db, user } = await setup({ entries: [] });
+    await user.click(button('Quick add'));
+    await user.type(await field('Energy'), '200');
+    const fold = screen.getByText('More').closest('details');
+    expect(fold?.open).toBe(false);
+    await user.click(screen.getByText('More'));
+    await user.click(button('ml and % vol'));
+    await user.type(await field('Drink'), '500');
+    await user.click(button('Save'));
+    expect(screen.getByRole('alert').textContent).toBe('Alcohol: enter the % vol too.');
+    await user.type(await field('Strength'), '5');
+    expect(screen.getByText('= 19.73 g alcohol')).toBeTruthy();
+    await user.click(button('Save'));
+    await dayView();
+    expect(await db.foodEntries.toArray()).toMatchObject([{ nutrients: { kcal: 200, alcoholG: 19.73 } }]);
+    expect(screen.getByText('Alcohol').parentElement?.textContent).toBe('Alcohol 20 g · assumed · from Quick add');
+
+    await user.click(screen.getByRole('link', { name: /Quick add/ }));
+    expect((await field('Alcohol')).value).toBe('19.73');
+    expect(screen.getByText('More').closest('details')?.open).toBe(true);
+  });
+
   it('says why it cannot save, and saves nothing', async () => {
     const { db, user } = await setup({ entries: [] });
     await user.click(button('Quick add'));

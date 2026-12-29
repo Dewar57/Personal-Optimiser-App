@@ -20,8 +20,10 @@ import {
   convertedAlcoholG,
   convertedKcal,
   densityOf,
+  energyAlcohol,
   entriesToUpdate,
   foodForm,
+  isEnergyAlcohol,
   issueText,
   kcalWarning,
   LABEL_NUTRIENTS,
@@ -31,10 +33,12 @@ import {
   sourceChoices,
   withAlcoholUnit,
   withCaffeineUnit,
+  withEnergyAlcohol,
   withEnergyUnit,
   type FoodBase,
   type FoodForm,
 } from './foodEditorModel.ts';
+import { fmtInt } from '../energy/format.ts';
 import { FOOD_SOURCE_LABELS, fmtAmount } from './format.ts';
 import { FdcCitation } from './FdcCitation.tsx';
 import { NdbCitation } from './NdbCitation.tsx';
@@ -104,6 +108,7 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone, 
   const kcal = convertedKcal(form, prefill);
   const warning = kcalWarning(form, prefill);
   const alcoholG = convertedAlcoholG(form, prefill);
+  const fromEnergy = energyAlcohol(form, prefill);
   // % vol picked, then changed to per 100 g: still shown, so it can be undone.
   const picksAlcoholUnit = form.basis === '100ml' || form.alcoholUnit === 'vol';
   // The same the other way round: only a food per 100 g is a dry leaf.
@@ -197,7 +202,7 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone, 
         ))}
         <p className="detail">A nutrient left empty is saved as not known.</p>
         {warning !== null && <p role="status">{warning}</p>}
-        <details open={OTHER_NUTRIENTS.some((f) => initial.nutrients[f.key] !== '')}>
+        <details open={OTHER_NUTRIENTS.some((f) => initial.nutrients[f.key] !== '') || energyAlcohol(initial, prefill) !== null}>
           <summary style={{ padding: '0.75rem 0' }}>Caffeine, alcohol</summary>
           {OTHER_NUTRIENTS.map((f) => (
             <Field
@@ -240,8 +245,27 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone, 
                 />
               )}
               {f.key === 'alcoholG' && alcoholG !== null && <span className="muted">= {alcoholG} g</span>}
+              {f.key === 'alcoholG' && fromEnergy !== null && !isEnergyAlcohol(form, fromEnergy) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    change(withEnergyAlcohol(form, fromEnergy));
+                  }}
+                >
+                  Fill from the energy
+                </button>
+              )}
             </Field>
           ))}
+          {fromEnergy !== null && (
+            <p className="detail">
+              {fmtInt(fromEnergy.gapKcal)} of the {fmtInt(prefill?.nutrients.kcal ?? 0)} kcal are not explained by protein,
+              fat, carbohydrate and fibre.{' '}
+              {isEnergyAlcohol(form, fromEnergy)
+                ? 'The alcohol is found from them: divided by 7 kcal per g, as if all of them were alcohol. A convention of the app, so estimated.'
+                : 'In an alcoholic drink that is mostly the alcohol, which NutriDatabáze does not state. Fill it in only for such a drink.'}
+            </p>
+          )}
         </details>
         {form.basis === '100ml' && (
           <Field

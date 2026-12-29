@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { toFood } from '../../adapters/food/nutriDatabaze.ts';
 import type { Food } from '../../storage/schema/food.ts';
 import { energyDrink, fdcOats, labelMilk, mateLeaf, milkEntry, porridge } from '../../test/foodFixtures.ts';
+import { ndbFood } from '../../test/nutriDatabazeFixture.ts';
 import {
   buildFood,
   convertedAlcoholG,
   convertedKcal,
+  energyAlcohol,
   entriesToUpdate,
   foodForm,
+  isEnergyAlcohol,
   issueText,
   kcalWarning,
   newFoodForm,
@@ -14,6 +18,7 @@ import {
   sourceChoices,
   withAlcoholUnit,
   withCaffeineUnit,
+  withEnergyAlcohol,
   withEnergyUnit,
   type FoodForm,
 } from './foodEditorModel.ts';
@@ -209,6 +214,55 @@ describe('buildFood', () => {
     expect(errorsOf({ ...foodForm(fdcOats), basis: '100ml' }, fdcOats)).toHaveLength(1);
     expect(built({ ...changed, source: 'label' }, fdcOats)).toMatchObject({ source: 'label', quality: 'measured' });
     expect(built({ ...foodForm(fdcOats), name: 'Vločky' }, fdcOats)).toMatchObject({ name: 'Vločky', source: 'fdc', quality: 'estimated' });
+  });
+});
+
+describe('alcohol from the energy (g-4)', () => {
+  // Invented: 16 kcal of macros, so 70 kcal are left.
+  const drink = toFood(ndbFood('901', { kcal: 86, proteinG: 1, fatG: 0, carbsG: 3, fibreG: 0 }), '1.0', fdcOats.createdAt);
+  const opened = foodForm(drink);
+  const fill = (f: FoodForm, base: Food) => {
+    const found = energyAlcohol(f, base);
+    if (found === null) throw new Error('No gap');
+    return withEnergyAlcohol(f, found);
+  };
+  const withAlcohol = (f: FoodForm, alcoholG: string): FoodForm => ({ ...f, nutrients: { ...f.nutrients, alcoholG } });
+
+  it('fills in the grams; the food stays an estimated one of NutriDatabáze', () => {
+    expect(energyAlcohol(opened, drink)).toEqual({ gapKcal: 70, alcoholG: 10 });
+    const filled = fill(opened, drink);
+    expect(built(filled, drink)).toMatchObject({
+      nutrients: { ...drink.nutrients, alcoholG: 10 },
+      source: 'ndb',
+      quality: 'estimated',
+      sourceRef: drink.sourceRef,
+    });
+    expect(kcalWarning(filled, drink)).toBeNull();
+  });
+
+  it('is recognised when opened again, and can be taken out', () => {
+    const stored: Food = { ...drink, nutrients: { ...drink.nutrients, alcoholG: 10 } };
+    const form = foodForm(stored);
+    const found = energyAlcohol(form, stored);
+    expect(found !== null && isEnergyAlcohol(form, found)).toBe(true);
+    expect(built(withAlcohol(form, ''), stored)).toMatchObject({ nutrients: { alcoholG: null }, source: 'ndb' });
+  });
+
+  it('any other alcohol, or another changed value, still needs a new source (Q46)', () => {
+    const refused = [expect.stringMatching(/^Source: these are no longer the values of NutriDatabáze/)];
+    expect(errorsOf(withAlcohol(opened, '12'), drink)).toEqual(refused);
+    const changed = { ...fill(opened, drink), energy: '100' };
+    expect(energyAlcohol(changed, drink)).toBeNull();
+    expect(errorsOf(changed, drink)).toEqual(refused);
+  });
+
+  it('is there only for a NutriDatabáze food with a gap', () => {
+    const noGap = toFood(ndbFood('902'), '1.0', fdcOats.createdAt);
+    expect(energyAlcohol(foodForm(noGap), noGap)).toBeNull();
+    const own: Food = { ...drink, source: 'own', quality: 'assumed' };
+    expect(energyAlcohol(foodForm(own), own)).toBeNull();
+    expect(energyAlcohol({ ...opened, source: 'own' }, drink)).toBeNull();
+    expect(energyAlcohol(opened, null)).toBeNull();
   });
 });
 

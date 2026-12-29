@@ -2,12 +2,14 @@
 // Q5, Q27, Q28, Q43, Q45, Q46, Q49 and Q51 in §11). The kcal check and the
 // conversions from kJ and % vol are the nutrition engine's; the food schema has the bounds.
 import {
+  alcoholFromEnergy,
   alcoholGFromPercentVol,
   checkLabelKcal,
   kcalFromKj,
   kjFromKcal,
   nutrientsForAmount,
   percentVolFromAlcoholG,
+  type AlcoholFromEnergy,
   type NullableNutrient,
 } from '../../engines/nutrition/foodMath.ts';
 import type { OffDraft, RejectedValue } from '../../adapters/food/openFoodFacts.ts';
@@ -47,7 +49,7 @@ export const LABEL_NUTRIENTS = [
   { key: 'saltG', label: 'Salt', unit: 'g' },
 ] as const satisfies readonly NutrientField[];
 
-/** Not on every label; only here, not in the quick add (Q43). */
+/** Not on every label (Q43); quick add has the alcohol too (`g-4`). */
 export const OTHER_NUTRIENTS = [
   { key: 'caffeineMg', label: 'Caffeine', unit: 'mg' },
   { key: 'alcoholG', label: 'Alcohol', unit: 'g' },
@@ -314,6 +316,39 @@ const hasBaseValues = (form: FoodForm, { nutrients, caffeineMgPerG }: Parsed, ba
   form.basis === base.basis && caffeineMgPerG === base.caffeineMgPerG && sameRecord(nutrients, base.nutrients);
 
 /**
+ * The alcohol that "Fill from the energy" gives (`g-4`), or null: only for a
+ * NutriDatabáze food with an energy gap whose own values are unchanged. What
+ * is in the alcohol field does not matter.
+ */
+export function energyAlcohol(form: FoodForm, base: FoodBase | null): AlcoholFromEnergy | null {
+  if (base?.source !== 'ndb' || form.source !== 'ndb') return null;
+  const own = { ...base, nutrients: { ...base.nutrients, alcoholG: null } };
+  const parsed = parseNutrients({ ...form, alcoholUnit: 'g', nutrients: { ...form.nutrients, alcoholG: '' } }, own);
+  return parsed.nutrients !== null && hasBaseValues(form, parsed, own) ? alcoholFromEnergy(parsed.nutrients) : null;
+}
+
+/** The alcohol field holds the value that `energyAlcohol` gives. */
+export const isEnergyAlcohol = (form: FoodForm, found: AlcoholFromEnergy): boolean =>
+  form.alcoholUnit === 'g' && parseDecimal(form.nutrients.alcoholG) === found.alcoholG;
+
+/** The form after "Fill from the energy". */
+export const withEnergyAlcohol = (form: FoodForm, { alcoholG }: AlcoholFromEnergy): FoodForm => ({
+  ...form,
+  alcoholUnit: 'g',
+  nutrients: { ...form.nutrients, alcoholG: String(alcoholG) },
+});
+
+/**
+ * The only change to its values that a NutriDatabáze food keeps its source
+ * with: alcohol, which the database does not have, filled in from its energy
+ * or taken out again. It stays `estimated` like the food (M3g plan §4.2).
+ */
+function onlyFillsAlcohol(form: FoodForm, base: FoodBase): boolean {
+  const found = energyAlcohol(form, base);
+  return found !== null && (form.nutrients.alcoholG.trim() === '' || isEnergyAlcohol(form, found));
+}
+
+/**
  * The kcal check in words, or null (plan §3; Q24, Q25 and Q28): a possible typo,
  * never an error, and it changes nothing. USDA's own values are no typo: its
  * energy factors differ by food, so cocoa has 228 kcal, not 359 (Q83).
@@ -379,7 +414,7 @@ export function buildFood(id: string, form: FoodForm, base: FoodBase | null): Fo
     errors.push('Source: pick where the values come from.');
   } else if (base !== null && nutrients !== null && source === base.source && !['label', 'own'].includes(source)) {
     // Changed values are no longer the database's (rule 3, Q46).
-    if (!hasBaseValues(form, parsed, base)) {
+    if (!hasBaseValues(form, parsed, base) && !onlyFillsAlcohol(form, base)) {
       errors.push(`Source: these are no longer the values of ${FOOD_SOURCE_LABELS[source]}. Pick label or own estimate.`);
     }
   }

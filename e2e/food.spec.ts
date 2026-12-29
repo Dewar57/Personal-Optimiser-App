@@ -80,6 +80,22 @@ test('logs a recent food again (T1) and a quick add (T4) offline, and keeps them
   await page.screenshot({ path: 'test-results/food-day.png', fullPage: true });
 });
 
+test('logs the alcohol of a quick add as ml and % vol (g-4)', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-20T19:00:00'));
+  await page.goto('/#/food');
+  await button(page, 'Quick add').tap();
+  await page.getByLabel(/^Energy/).fill('200');
+  await page.getByText('More', { exact: true }).tap();
+  await button(page, 'ml and % vol').tap();
+  await page.getByLabel(/^Drink/).fill('500');
+  await page.getByLabel(/^Strength/).fill('5');
+  await expect(page.getByText('= 19.73 g alcohol')).toBeVisible();
+  await noHorizontalOverflow(page);
+  await page.screenshot({ path: 'test-results/quick-add-alcohol.png', fullPage: true });
+  await button(page, 'Save').tap();
+  await expect(page.getByText(/20 g · assumed · from Quick add/)).toBeVisible();
+});
+
 test('logs a gourd of yerba mate by its dry leaf, with the length of the session (D36)', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-20T08:00:00'));
   await page.goto('/#/food');

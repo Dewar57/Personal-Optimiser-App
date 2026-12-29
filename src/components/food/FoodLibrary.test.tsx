@@ -127,6 +127,22 @@ describe('food editor', () => {
     expect(screen.queryByRole('link', { name: 'NutriDatabaze.cz' })).toBeNull();
   });
 
+  it('fills the alcohol of a NutriDatabáze drink from its energy, and says how (g-4)', async () => {
+    const drink = toFood(ndbFood('901', { kcal: 86, proteinG: 1, fatG: 0, carbsG: 3, fibreG: 0 }), '1.0', fdcOats.createdAt);
+    const { db, user } = await setup({ foods: [drink, toFood(ndbFood('902'), '1.0', fdcOats.createdAt)], entries: [] });
+    await user.click(button('Library'));
+    await user.click(await screen.findByRole('link', { name: 'Potravina 901' }));
+    await user.click(await screen.findByRole('button', { name: 'Fill from the energy' }));
+    expect((await field('Alcohol')).value).toBe('10');
+    expect(screen.getByText(/70 of the 86 kcal/).textContent).toContain('divided by 7 kcal per g');
+    expect(screen.queryByRole('button', { name: 'Fill from the energy' })).toBeNull();
+    await user.click(button('Save'));
+    await user.click(await screen.findByRole('link', { name: 'Potravina 902' }));
+    await field('Energy');
+    expect(screen.queryByRole('button', { name: 'Fill from the energy' })).toBeNull();
+    expect(await db.foods.get('ndb-901')).toMatchObject({ source: 'ndb', quality: 'estimated', nutrients: { kcal: 86, alcoholG: 10 } });
+  });
+
   it('has the nutrients in the order of a label', async () => {
     const { user } = await setup();
     await user.click(button('Library'));

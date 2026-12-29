@@ -2,9 +2,10 @@
 // new foods, new values of the ones already here, and the recipes made with
 // those, all or nothing. Logged entries keep their snapshots (Q6).
 import { toFood, type NdbFood } from '../adapters/food/nutriDatabaze.ts';
+import { alcoholFromEnergy } from '../engines/nutrition/foodMath.ts';
 import type { PoeDb } from './db.ts';
 import { recomputeRecipe, updatedAtFor } from './recipeUpdate.ts';
-import { FoodSchema, type Food } from './schema/food.ts';
+import { FoodSchema, type Food, type Nutrients } from './schema/food.ts';
 import { writeAs } from './sync/capture.ts';
 import { sameRecord } from './sync/records.ts';
 import { parseOrThrow } from './validation.ts';
@@ -16,6 +17,15 @@ export interface NdbImportPlan {
   unchanged: number;
   /** Foods here that are no longer the database's: their source was changed to label or own (Q46). */
   kept: Food[];
+}
+
+/**
+ * The database's values. It has no alcohol, so what the owner filled in from
+ * the energy (`g-4`) is worked out again from the new values, not lost.
+ */
+function newNutrients({ nutrients }: NdbFood, { nutrients: { alcoholG } }: Food): Nutrients {
+  if (alcoholG === undefined) return nutrients;
+  return { ...nutrients, alcoholG: alcoholG === null ? null : (alcoholFromEnergy(nutrients)?.alcoholG ?? null) };
 }
 
 /**
@@ -33,8 +43,12 @@ export function planNdbImport(items: readonly NdbFood[], version: string, stored
     } else if (food.source !== 'ndb') {
       plan.kept.push(food);
     } else {
-      const { nutrients, ediblePortion } = item;
-      const next: Food = { ...food, nutrients, ediblePortion, sourceRef: { ndbCode: item.code, ndbVersion: version } };
+      const next: Food = {
+        ...food,
+        nutrients: newNutrients(item, food),
+        ediblePortion: item.ediblePortion,
+        sourceRef: { ndbCode: item.code, ndbVersion: version },
+      };
       if (sameRecord(food, next)) plan.unchanged += 1;
       else plan.updated.push(next);
     }
