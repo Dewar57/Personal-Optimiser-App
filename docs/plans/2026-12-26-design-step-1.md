@@ -97,7 +97,7 @@ The M3g plan §1 names old addresses. These replace them; what the screens do do
 | 7 Measuring form | Opened from the Tape card on Body | `#/log/measure` → `#/body/measure` |
 | 8 Measurement history | Card *Tape* on Body, one page with a chart per site | `#/log/measurements` → `#/body/tape` |
 | 10 Alcohol and caffeine of the day | Two lines on Food | `#/food` |
-| 11 Supplement library | Behind *Library* on Food, *Foods* from step 2 on | `#/log/supplements` → `#/food/supplements` |
+| 11 Supplement library | Behind *Library* on Food, *Foods* from step 2 on | `#/log/supplements` → `#/food/supplements`, its form `#/food/supplement/<id>` |
 | 11a Supplement log | Row *Supplements* in *To log*, "Take daily (2)" | `#/log/supplement/<id>` → `#/today/supplement/<id>`, `#/log/supplement-entry/<id>` → `#/today/supplement-entry/<id>` |
 
 M3g commit 5 asks what "Delete day" says: nothing, because there is no such button any more.
