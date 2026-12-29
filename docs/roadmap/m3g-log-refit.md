@@ -27,7 +27,8 @@ with Kuba's answers: `docs/plans/2026-12-22-m3g.md`, amended 2026-12-24. **Part
    (relaxed, and flexed: Kuba, 2026-12-25), forearm, thigh and calf, two readings each; how-to and frequency notes
    labelled as conventions.
 5. Alcohol from drinks in the food log, in grams, replacing units; generic
-   drinks added to the library (drinks done 2026-12-29, commit 9).
+   drinks added to the library (drinks done 2026-12-29, commit 9). With commit
+   10 also the caffeine of the day, beside the alcohol (Kuba, 2026-12-29).
 6. Supplement log (D16: no efficacy claims), one tap a day.
 7. Done early (2026-12-21): intake, sleep, caffeine and training sessions
    left the Log form, without a manual fallback.

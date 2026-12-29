@@ -96,7 +96,7 @@ The M3g plan §1 names old addresses. These replace them; what the screens do do
 | 5 Training day | Train card on Today | `#/log` → `#/today` |
 | 7 Measuring form | Opened from the Tape card on Body | `#/log/measure` → `#/body/measure` |
 | 8 Measurement history | Card *Tape* on Body, one page with a chart per site | `#/log/measurements` → `#/body/tape` |
-| 10 Alcohol of the day | A line on Food | `#/food` |
+| 10 Alcohol and caffeine of the day | Two lines on Food | `#/food` |
 | 11 Supplement library | Behind *Library* on Food, *Foods* from step 2 on | `#/log/supplements` → `#/food/supplements` |
 | 11a Supplement log | Row *Supplements* in *To log*, "Take daily (2)" | `#/log/supplement/<id>` → `#/today/supplement/<id>`, `#/log/supplement-entry/<id>` → `#/today/supplement-entry/<id>` |
 
