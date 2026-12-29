@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { energyDrink, energyDrinkEntry, fdcOats, labelMilk, mateEntry, mateLeaf, milkEntry, quickAdd } from '../../test/foodFixtures.ts';
 import { MISSING } from '../../types/quality.ts';
 import {
+  alcoholFromEnergy,
   alcoholGFromPercentVol,
+  alcoholGFromVolume,
   amountQuality,
   atwaterKcal,
   caffeineDoses,
@@ -325,6 +327,14 @@ describe('alcoholGFromPercentVol', () => {
   });
 });
 
+describe('alcoholGFromVolume', () => {
+  it('is ml × % vol ÷ 100 × 0.789 (g-4)', () => {
+    expect(alcoholGFromVolume(500, 5)).toBeCloseTo(19.725, 10);
+    expect(alcoholGFromVolume(40, 40)).toBeCloseTo(12.624, 10);
+    expect(alcoholGFromVolume(500, 0)).toBe(0);
+  });
+});
+
 describe('kcalFromKj', () => {
   it('uses 4.184 kJ per kcal', () => {
     expect(kcalFromKj(418.4)).toBeCloseTo(100, 10);
@@ -391,6 +401,36 @@ describe('checkLabelKcal', () => {
     const n = { kcal: 200, proteinG: 55, fatG: 0, carbsG: 0, fibreG: 0 };
     expect(checkLabelKcal(n).warn).toBe(false);
     expect(checkLabelKcal(n, { maxDiffFraction: 0.05, maxDiffKcalPer100: 10 }).warn).toBe(true);
+  });
+});
+
+describe('alcoholFromEnergy', () => {
+  // Invented drink: 16 kcal of macros.
+  const drink = { kcal: 86, proteinG: 1, fatG: 0, carbsG: 3, fibreG: 0 };
+
+  it('divides the energy the macros do not explain by 7 kcal per g (g-4)', () => {
+    expect(alcoholFromEnergy(drink)).toEqual({ gapKcal: 70, alcoholG: 10 });
+    expect(alcoholFromEnergy({ ...drink, kcal: 87 })).toEqual({ gapKcal: 71, alcoholG: 10.1 });
+    expect(alcoholFromEnergy({ ...drink, fibreG: null })?.alcoholG).toBe(10);
+  });
+
+  it('ignores an alcohol value that is there', () => {
+    expect(alcoholFromEnergy({ ...drink, alcoholG: 10 })).toEqual({ gapKcal: 70, alcoholG: 10 });
+  });
+
+  it('needs a gap above the limits of checkLabelKcal, and in this direction', () => {
+    const food = (kcal: number, proteinG: number) => alcoholFromEnergy({ kcal, proteinG, fatG: 0, carbsG: 0, fibreG: 0 });
+    expect(food(200, 42.5)).toBeNull(); // exactly 15 %
+    expect(food(200, 42)).toEqual({ gapKcal: 32, alcoholG: 4.6 });
+    expect(food(20, 2.5)).toBeNull(); // exactly 10 kcal
+    expect(food(20, 2)).toEqual({ gapKcal: 12, alcoholG: 1.7 });
+    expect(food(100, 50)).toBeNull(); // the macros give more than the label
+  });
+
+  it('gives none with protein, fat or carbohydrate not known: they could explain the gap', () => {
+    expect(alcoholFromEnergy({ ...drink, carbsG: null })).toBeNull();
+    expect(alcoholFromEnergy({ ...drink, proteinG: null })).toBeNull();
+    expect(alcoholFromEnergy({ ...drink, fatG: null })).toBeNull();
   });
 });
 

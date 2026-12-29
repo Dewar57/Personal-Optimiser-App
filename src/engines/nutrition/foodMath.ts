@@ -1,7 +1,8 @@
 // Food math for the food log (M3d plan §3, spec D25 and D32; Kuba's answers
 // Q12–Q15, Q23–Q27 and Q51 in plan §11). Arithmetic on logged food, not physiology:
 // totals are inputs with a quality and a source (rule 3), never `Estimate`s.
-// A nutrient that is not known stays `null`, never 0. Nothing is rounded here.
+// A nutrient that is not known stays `null`, never 0. Nothing is rounded here,
+// except the alcohol worked out from the energy.
 // Constants and quality rules: docs/evidence/nutrition.md, Conventions: food log.
 import { BASIS_UNIT, type AmountUnit, type NutrientBasis } from '../../types/food.ts';
 import { lowerQuality, MISSING, type DataQuality, type PresentReading, type Reading } from '../../types/quality.ts';
@@ -337,6 +338,9 @@ export const ETHANOL_G_PER_ML = 0.789;
 /** Alcohol in g per 100 ml of a drink from its label's % vol (ml of ethanol per 100 ml). */
 export const alcoholGFromPercentVol = (percentVol: number): number => percentVol * ETHANOL_G_PER_ML;
 
+/** Alcohol in g of `ml` of a drink with `percentVol` % vol, for a quick add (`g-4`). */
+export const alcoholGFromVolume = (ml: number, percentVol: number): number => (ml * alcoholGFromPercentVol(percentVol)) / 100;
+
 /** The reverse: % vol of a drink from its alcohol in g per 100 ml. */
 export const percentVolFromAlcoholG = (alcoholG: number): number => alcoholG / ETHANOL_G_PER_ML;
 
@@ -388,6 +392,30 @@ export function checkLabelKcal(
     isLowerBound,
     warn: diff > config.maxDiffFraction * n.kcal && diff > config.maxDiffKcalPer100,
   };
+}
+
+export interface AlcoholFromEnergy {
+  /** kcal per 100 that the known macros do not explain. */
+  gapKcal: number;
+  /** The gap as alcohol, g per 100, rounded to one decimal: a kcal of the energy is about 0.14 g. */
+  alcoholG: number;
+}
+
+/**
+ * Alcohol of a food whose table states none, if all the energy that its macros
+ * do not explain is alcohol (`g-4`). An assumption, so `estimated` at most and
+ * only for a drink, which this cannot tell. `null` without a gap above the
+ * limits of `checkLabelKcal`, or with protein, fat or carbohydrate not known,
+ * which could explain it. An alcohol value the food already has is ignored.
+ */
+export function alcoholFromEnergy(
+  n: AtwaterInput & { kcal: number },
+  config: LabelKcalConfig = DEFAULT_LABEL_KCAL_CONFIG,
+): AlcoholFromEnergy | null {
+  const check = checkLabelKcal({ ...n, alcoholG: null }, config);
+  const gapKcal = n.kcal - check.atwaterKcal;
+  if (!check.warn || gapKcal <= 0) return null;
+  return { gapKcal, alcoholG: Number((gapKcal / ATWATER_KCAL_PER_G.alcoholG).toFixed(1)) };
 }
 
 // ---- Barcode ---------------------------------------------------------------------
