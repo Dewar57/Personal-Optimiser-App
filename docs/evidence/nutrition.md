@@ -301,6 +301,7 @@ Plan: `docs/plans/2026-12-22-m3g.md` (§2, §4.3). App rules, not findings, leve
 | --- | --- | --- |
 | Quality of a dose | weighed or counted `measured`; a scoop `estimated` | App convention, like the portion rule of the food log. It is about the amount, not about what the product really contains |
 | Caffeine of a dose | caffeine per unit from the label × dose, with the quality of the dose; empty = not known | App convention; a label value counts as `measured`, as in the food log |
+| Label values | caffeine and other ingredients are typed for the usual dose and stored per unit, not rounded; when the usual dose changes, a stored value per unit stays and the amount in the dose follows; empty = not known | App convention (Kuba 2026-12-29); arithmetic only |
 | Three states | *taken* and *skipped* are entries; *not logged* is no entry and is never counted as skipped or missed | App convention (rule 3; Kuba 2026-12-23) |
 
 ## Sources
@@ -569,18 +570,18 @@ Plan: `docs/plans/2026-12-22-m3g.md` (§2, §4.3). App rules, not findings, leve
 
 ### haskell-2008
 - Haskell CF, Kennedy DO, Milne AL, Wesnes KA, Scholey AB. The effects of L-theanine, caffeine and their combination on cognition and mood. *Biol Psychol* 2008;77(2):113-22. PMID 18006208.
-- Read: abstract (search result), 2026-12-25. **Not verified against PubMed.**
+- Read: abstract, read in a search result on 2026-12-25. **Not verified against PubMed.**
 - Found: 250 mg L-theanine and 150 mg caffeine, alone and together, in 48 adults, randomised placebo-controlled crossover. The combination improved several measures that neither alone did; theanine did not significantly change jitteriness or alertness, and it antagonised caffeine's effect on blood pressure. The trial drinks were donated by a tea company.
 - Supports: showing the dose beside caffeine with no claim on alertness or jitteriness. Does not report caffeine clearance.
 
 ### dodd-2015
 - Dodd FL, Kennedy DO, Riby LM, Haskell-Ramsay CF. A double-blind, placebo-controlled study evaluating the effects of caffeine and L-theanine both alone and in combination on cerebral blood flow, cognition and mood. *Psychopharmacology* 2015;232(14):2563-76. PMID 25761837.
-- Read: abstract (search result), 2026-12-25. **Not verified against PubMed.** It is reported to have recorded salivary caffeine, which would bear on clearance; the full text is not read.
+- Read: abstract, read in a search result on 2026-12-25. **Not verified against PubMed.** It is reported to have recorded salivary caffeine, which would bear on clearance; the full text is not read.
 - Found: caffeine's effects on blood flow and alertness, with theanine attenuating part of the vascular effect.
 - Supports: the same row. Flagged for the evidence track: read the full text for the salivary caffeine data, which is the closest thing found to a clearance measurement.
 
 ### baba-2021
-- Baba Y, Takihara T, Okamura N. Theanine maintains sleep quality in healthy young women by suppressing the increase in caffeine-induced wakefulness after sleep onset. (Crossover trial of theanine 50 mg, caffeine 30 mg, both, and placebo.) Citation taken from a search result on 2026-12-25; **journal, year and PMID are not verified and the abstract alone was read.**
+- Baba Y, Takihara T, Okamura N. Theanine maintains sleep quality in healthy young women by suppressing the increase in caffeine-induced wakefulness after sleep onset. (Crossover trial of theanine 50 mg, caffeine 30 mg, both, and placebo.) Citation taken from a search result, abstract read there on 2026-12-25; **journal, year and PMID are not verified and the abstract alone was read.**
 - Found: no difference in sleep-onset latency or the number of awakenings; with theanine, only the caffeine-related rise in wake time after sleep onset was suppressed.
 - Supports: nothing in the app beyond one sentence of context. Small, one sex, doses far below what Kuba would take, and the measurement method is not confirmed. **The bedtime caffeine copy is not softened by a theanine dose.**
 
