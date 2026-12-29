@@ -23,6 +23,8 @@ import { DAY_VIEW } from './format.ts';
 import { MealList } from './MealList.tsx';
 import { NewQuickAdd } from './QuickAdd.tsx';
 import { RecipeEditor } from './RecipeEditor.tsx';
+import { EditSupplement, NewSupplement } from './SupplementEditor.tsx';
+import { SupplementLibrary } from './SupplementLibrary.tsx';
 import { newRecipeDraft, withIngredient, type RecipeDraft } from './recipeEditorModel.ts';
 
 const ScanFood = lazy(() => import('./scan/ScanFood.tsx').then((m) => ({ default: m.ScanFood })));
@@ -194,6 +196,28 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
     navigateReplacing('#/food/library');
   };
   const library = { href: '#/food/library', label: 'the library' };
+  if (view === 'supplements') {
+    return (
+      <section className="food">
+        <SupplementLibrary db={db} back={library} />
+      </section>
+    );
+  }
+  if (view === 'supplement' && id !== undefined) {
+    const supplements = { href: '#/food/supplements', label: 'the supplements' };
+    const editor = {
+      db,
+      back: supplements,
+      onDone: () => {
+        navigateReplacing(supplements.href);
+      },
+    };
+    return (
+      <section className="food">
+        {id === 'new' ? <NewSupplement newId={newId} {...editor} /> : <EditSupplement key={id} id={id} {...editor} />}
+      </section>
+    );
+  }
   if (view === 'recipe' && id !== undefined) {
     const draft = recipeDrafts.get(id) ?? null;
     const keepDraft = (next: RecipeDraft | null) => {

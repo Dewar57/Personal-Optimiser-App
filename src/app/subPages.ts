@@ -1,8 +1,8 @@
 import type { Route } from './useHashRoute.ts';
 
 /** The pages below the day of Food; those in the second list only with an id behind them. */
-const FOOD = ['add', 'scan', 'quick', 'copy', 'library'];
-const FOOD_WITH_ID = ['amount', 'entry', 'recipe', 'edit'];
+const FOOD = ['add', 'scan', 'quick', 'copy', 'library', 'supplements'];
+const FOOD_WITH_ID = ['amount', 'entry', 'recipe', 'edit', 'supplement'];
 
 /**
  * Whether an address is a page below another one, which has a ‹ instead of the
