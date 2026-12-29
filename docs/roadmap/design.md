@@ -26,7 +26,7 @@ Answered point by point in `plans/2026-12-26-design-step-1.md` §2.
 - **Until step 3, Body shows the present Energy screen.** The measurement pages of M3g commits 7 and 8 are added there. There is no Sleep tab
   yet; it comes with the first night.
 - **Room for the screens of M3g** that come right after: a Train card on Today with the training day and its mark (5), measurements in Body (7, 8), the
-  alcohol line in Food (10), supplements on Today and their library behind *Foods* (11, 11a).
+  lines for alcohol and caffeine in Food (10), supplements on Today and their library behind *Foods* (11, 11a).
 - **The pyramid has three steps until the first night is in the app,** then sleep joins as the base (Kuba, 2026-12-26), because a base that
   stays pale for months would look like something is missing.
 - **Old addresses** (`#/log`, `#/energy`, `#/data`) lead to the new places. The M3g plan §1 still names the old ones.
