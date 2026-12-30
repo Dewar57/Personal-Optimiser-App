@@ -126,5 +126,7 @@ export const SyncStateSchema = z.strictObject({
   unread: z.array(UnreadRecordSchema),
   /** Highest updatedAt seen here or remotely (hybrid clock). */
   clock: z.number().int().min(0),
+  /** This device holds restored made-up data (roadmap `x-19`), so it cannot be set up for sync; absent otherwise. */
+  madeUp: z.literal(true).optional(),
 });
 export type SyncState = z.infer<typeof SyncStateSchema>;

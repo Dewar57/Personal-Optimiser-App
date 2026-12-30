@@ -17,6 +17,8 @@ export interface SyncView {
   signedIn: boolean;
   /** Was signed in, and the sign-in expired: the password is needed again. */
   signInAgain: boolean;
+  /** Holds made-up data, so sync cannot be set up here (roadmap `x-19`). */
+  madeUp: boolean;
   pending: number;
   openConflicts: number;
   /** Server records this app cannot read: they need a newer version of it (`y-2`). */
@@ -78,6 +80,7 @@ export function syncView({ state, outbox, openConflicts, running, nowMs }: SyncV
     email: state?.email ?? null,
     signedIn,
     signInAgain,
+    madeUp: state?.madeUp === true,
     pending,
     openConflicts,
     unread,

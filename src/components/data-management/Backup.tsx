@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent } from 'react';
 import { csvFileName, exportCsv } from '../../adapters/csv-export.ts';
-import { backupFileName, exportBackup, parseBackup, restoreBackup } from '../../storage/backup.ts';
+import { backupFileName, exportBackup, parseBackup, restoreBackup, restoreRefusal } from '../../storage/backup.ts';
 import { useSyncView } from '../../hooks/useSync.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { createBodyMeasurementRepo } from '../../storage/repos/bodyMeasurementRepo.ts';
@@ -24,7 +24,8 @@ interface Props {
 export function Backup({ onChanged, db = getDb(), now: clock = () => new Date(), timeZone = deviceTimeZone() }: Props) {
   const [pending, setPending] = useState<{ fileName: string; backup: BackupData } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const synced = useSyncView()?.signedIn === true;
+  const view = useSyncView(db);
+  const synced = view?.signedIn === true;
 
   async function onExportJson() {
     const now = clock();
@@ -52,7 +53,10 @@ export function Backup({ onChanged, db = getDb(), now: clock = () => new Date(),
     setMessage(null);
     if (!file) return;
     try {
-      setPending({ fileName: file.name, backup: parseBackup(await file.text()) });
+      const backup = parseBackup(await file.text());
+      const refusal = await restoreRefusal(db, backup);
+      if (refusal === null) setPending({ fileName: file.name, backup });
+      else setMessage(refusal);
     } catch (error) {
       setMessage(`This backup cannot be restored: ${error instanceof Error ? error.message : String(error)}`);
     }
@@ -60,7 +64,14 @@ export function Backup({ onChanged, db = getDb(), now: clock = () => new Date(),
 
   async function onRestore() {
     if (!pending) return;
-    await restoreBackup(db, pending.backup);
+    try {
+      await restoreBackup(db, pending.backup);
+    } catch (error) {
+      // Sync can have been set up in another tab since the file was picked.
+      setMessage(error instanceof Error ? error.message : String(error));
+      setPending(null);
+      return;
+    }
     const { dayLogs, workouts } = pending.backup.tables;
     setMessage(`Restored ${dayLogs.length} days and ${workouts.length} workouts from ${pending.fileName}.`);
     setPending(null);
@@ -73,6 +84,12 @@ export function Backup({ onChanged, db = getDb(), now: clock = () => new Date(),
         {synced ? 'Your data is in this browser and on your sync server.' : 'Your data exists only in this browser.'} Keep
         backups somewhere safe; never put them in the code repository.
       </p>
+      {view?.madeUp === true && (
+        <p>
+          <strong>This browser holds made-up data.</strong> A backup made here is marked as made-up too. Restoring a real
+          backup removes all of it.
+        </p>
+      )}
       <button type="button" onClick={() => void onExportJson()}>
         Download JSON backup
       </button>{' '}
@@ -88,6 +105,12 @@ export function Backup({ onChanged, db = getDb(), now: clock = () => new Date(),
       />
       {pending && (
         <div>
+          {pending.backup.madeUp && (
+            <p>
+              <strong>This file holds made-up data.</strong> Sync cannot be set up in this browser until a real backup
+              replaces it.
+            </p>
+          )}
           <p>
             {pending.fileName}: {pending.backup.tables.dayLogs.length} days, {pending.backup.tables.workouts.length} workouts, made {localTime(Date.parse(pending.backup.exportedAt))}. Restoring
             replaces <strong>all</strong> current data

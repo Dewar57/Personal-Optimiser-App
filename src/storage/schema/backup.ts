@@ -18,7 +18,8 @@ export const BACKUP_FORMAT = 'poe-backup';
  * An optional field needs no new version, such as caffeine and alcohol per food
  * (Dexie schema 6, D33) or `deletedStarterFoods` (Dexie schema 11, M3d Q79) in
  * version 4, or the caffeine per gram of leaf (Dexie schema 14, D36) in version
- * 5: `dbSchemaVersion` makes an older app refuse the file.
+ * 5: `dbSchemaVersion` makes an older app refuse the file. `madeUp` (roadmap
+ * `x-19`) came without a new schema: an older app refuses it as an unknown key.
  */
 export const BACKUP_VERSION = 5;
 
@@ -200,6 +201,8 @@ export const BackupSchema = z
     backupVersion: z.literal(BACKUP_VERSION),
     dbSchemaVersion: z.number().int().min(13),
     exportedAt: z.iso.datetime(),
+    /** Made-up data, such as the demo year (roadmap `x-19`); absent in a real backup. */
+    madeUp: z.literal(true).optional(),
     tables: z.strictObject({
       ...V4_TABLES,
       energyGoals: z.array(EnergyGoalSchema),
