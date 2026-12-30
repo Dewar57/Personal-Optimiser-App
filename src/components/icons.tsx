@@ -47,6 +47,8 @@ const PATHS = {
   calendar: ['M4 5.5h16v15H4z', 'M4 10h16', 'M8 3v4', 'M16 3v4'],
   /** Tape measurements: a ruler. */
   tape: ['M2.5 8h19v8h-19z', 'M6.5 8v3', 'M10.2 8v4', 'M13.8 8v3', 'M17.5 8v4'],
+  /** Supplements: a capsule with its seam. */
+  pill: ['M5.6 18.4a4.6 4.6 0 0 1 0-6.5l6.3-6.3a4.6 4.6 0 0 1 6.5 6.5l-6.3 6.3a4.6 4.6 0 0 1-6.5 0z', 'M8.8 8.8l6.4 6.4'],
   info: ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z', 'M12 11v5.5', 'M12 7.5v.01'],
 } as const satisfies Record<string, readonly string[]>;
 

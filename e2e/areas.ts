@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { focusPill, tapeDay } from '../src/test/logRefitFixtures.ts';
+import { creatine, focusPill, focusTaken, tapeDay } from '../src/test/logRefitFixtures.ts';
 import { fdcOats, labelMilk, milkEntry, porridge, quickAdd } from '../src/test/foodFixtures.ts';
 
 // Made-up records for the pages of Food, Train and Body.
@@ -55,6 +55,18 @@ const routines = ['Upper body', 'Upper body with a longer name than the others h
   schemaVersion: 1,
 }));
 
+const loggedPill = { ...focusTaken, id: `${TODAY}-${focusPill.id}`, date: TODAY };
+const skippedCreatine = {
+  id: `${TODAY}-${creatine.id}`,
+  date: TODAY,
+  timeZone: TZ,
+  supplementId: creatine.id,
+  name: creatine.name,
+  source: 'manual',
+  schemaVersion: 1,
+  status: 'skipped',
+};
+
 export const MADE_UP: Readonly<Record<string, readonly unknown[]>> = {
   dayLogs,
   workouts,
@@ -67,7 +79,8 @@ export const MADE_UP: Readonly<Record<string, readonly unknown[]>> = {
     { ...tapeDay, date: day(9) },
     { ...tapeDay, date: day(2), sites: { waist: { readingsCm: [84.1, 85.6], quality: 'measured', source: 'manual' } } },
   ],
-  supplements: [focusPill, { ...focusPill, id: 'made-up-long', name: 'Kreatin monohydrát s velmi dlouhým názvem od výrobce', archived: true }],
+  supplements: [focusPill, creatine, { ...focusPill, id: 'made-up-long', name: 'Kreatin monohydrát s velmi dlouhým názvem od výrobce', archived: true }],
+  supplementEntries: [loggedPill, skippedCreatine],
   foodEntries: [
     { ...milkEntry, date: TODAY },
     { ...milkEntry, id: 'entry-lunch', date: TODAY, time: '12:30', meal: 'lunch', foodId: porridge.id, name: 'Kuřecí prsa s rýží basmati a restovanou zeleninou' },
@@ -131,6 +144,9 @@ export const SUB_PAGES = [
   ['#/body/tape', 'Back to Body', /#\/body$/],
   ['#/body/cards', 'Back to Body', /#\/body$/],
   ['#/today/cards', 'Back to Today', /#\/today\?day=today$/],
+  [`#/today/supplement/${focusPill.id}`, 'Back to Today', /#\/today\?day=today$/],
+  [`#/today/supplement-entry/${loggedPill.id}`, 'Back to Today', /#\/today\?day=today$/],
+  [`#/today/supplement-entry/${skippedCreatine.id}`, 'Back to Today', /#\/today\?day=today$/],
 ] as const;
 
-export const MAIN_PAGES = ['#/food', '#/train', '#/train/routines', '#/train/history', '#/train/volume', '#/train/library', '#/body'] as const;
+export const MAIN_PAGES = ['#/today', '#/food', '#/train', '#/train/routines', '#/train/history', '#/train/volume', '#/train/library', '#/body'] as const;

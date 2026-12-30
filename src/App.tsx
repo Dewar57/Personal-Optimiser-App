@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { useDayInAddress } from './app/day.ts';
-import { EditCards, EnergyScreen, FoodScreen, GoalPage, MeasurePage, SettingsScreen, TapePage, TrainScreen } from './app/screens.ts';
+import { EditCards, EnergyScreen, FoodScreen, GoalPage, MeasurePage, SettingsScreen, SupplementLog, TapePage, TrainScreen } from './app/screens.ts';
 import { isSubPage } from './app/subPages.ts';
 import { TabBar } from './app/TabBar.tsx';
 import { TabHeader } from './app/TabHeader.tsx';
@@ -25,6 +25,12 @@ function BodyPage({ subPath }: { subPath: string }) {
   }
 }
 
+function TodayPage({ subPath }: { subPath: string }) {
+  if (subPath === 'cards') return <EditCards page="today" />;
+  // The pages of the supplement log; an address without an id shows the tab.
+  return isSubPage('today', subPath) ? <SupplementLog /> : <TodayScreen />;
+}
+
 export function App() {
   useReplaceOldAddress();
   useScrollToTop();
@@ -42,7 +48,7 @@ export function App() {
         {tab !== null && <TabHeader tab={tab} today={showsDay ? today : null} />}
         {showsDay && <WeekStrip key={tab} today={today} />}
         <Suspense fallback={<p>Loading…</p>}>
-          {route === 'today' && (subPath === 'cards' ? <EditCards page="today" /> : <TodayScreen />)}
+          {route === 'today' && <TodayPage subPath={subPath} />}
           {route === 'food' && <FoodScreen />}
           {route === 'train' && <TrainScreen />}
           {route === 'body' && <BodyPage subPath={subPath} />}

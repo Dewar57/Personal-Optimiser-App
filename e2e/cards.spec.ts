@@ -60,12 +60,12 @@ test('a card dragged with the finger moves on Today, stays after a reload, and t
   await expect(page.locator('.card-row.dragged')).toHaveCount(1);
   expect(await page.evaluate(() => scrollY)).toBe(0);
   await lift();
-  await expect.poll(() => names(page)).toEqual(['To log', 'Body', 'Food', 'Train', 'Sick and travel']);
+  await expect.poll(() => names(page)).toEqual(['To log', 'Body', 'Food', 'Train', 'Supplements', 'Sick and travel']);
   await expect(page.locator('.dragging')).toHaveCount(0);
   expect(await page.evaluate(() => scrollY)).toBe(0);
 
   await finger(page, await centre(page, 'To log'), 900);
-  await expect.poll(() => names(page)).toEqual(['Body', 'Food', 'Train', 'Sick and travel', 'To log']);
+  await expect.poll(() => names(page)).toEqual(['Body', 'Food', 'Train', 'Supplements', 'Sick and travel', 'To log']);
 
   await page.getByRole('link', { name: 'Back to Today' }).tap();
   await expect(page).toHaveURL(/#\/today\?day=today$/);
@@ -73,7 +73,7 @@ test('a card dragged with the finger moves on Today, stays after a reload, and t
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Body' })).toBeVisible();
   // The weight of the day is logged, so there is nothing to log.
-  expect(await headings(page)).toEqual(['Body', 'Food', 'Train']);
+  expect(await headings(page)).toEqual(['Body', 'Food', 'Train', 'Supplements']);
 });
 
 test('arrows, hide and the standard order on Body', async ({ page }) => {
@@ -101,14 +101,14 @@ test('a card new to the stored order stands at its standard place, and a broken 
   await page.goto('/#/today/cards');
   await page.reload();
   await expect(shown(page)).toBeVisible();
-  expect(await names(page)).toEqual(['Sick and travel', 'Food', 'Train', 'To log']);
+  expect(await names(page)).toEqual(['Sick and travel', 'Food', 'Train', 'To log', 'Supplements']);
   expect(await names(page, 'Hidden cards')).toEqual(['Body']);
   await page.evaluate(() => {
     localStorage.setItem('poe.cards', '{"today":');
   });
   await page.reload();
   await expect(shown(page)).toBeVisible();
-  expect(await names(page)).toEqual(['To log', 'Food', 'Train', 'Body', 'Sick and travel']);
+  expect(await names(page)).toEqual(['To log', 'Food', 'Train', 'Body', 'Supplements', 'Sick and travel']);
 });
 
 test('the cards never stand in the standard order first', async ({ page }) => {
