@@ -163,6 +163,9 @@ produce "consider reducing the deficit or training load", not "good".
 - Add food (design step 2, commit 1, `#/food/add`): the title names the meal and changes it; below it the search with *Scan* and *Quick add*, then *Recent*, *Favourites* and *Recipes*, one list at a time. A food logged before shows its last
   amount with its present values and has a `+`, which logs exactly what opening the food and saving at once would log: the last amount in the same meal, else in any, counted the same way (weighed, portion or guess), at the time of the tap, on a
   past day without a time. The amount screen is filled in by the same rule. The list stays open and keeps its order; a double tap logs once. *Undo* for 8 seconds takes the entry back, only if it is still as it was logged
+- The last such meal (design step 2, commit 2): one row above the lists, "Breakfast yesterday · 4 foods · 520 kcal" with the quality of the sum. It is the latest day before the picked one with food in this meal. *Add* copies all of it at once, also
+  into a meal that has entries, with the present values of the foods, which the kcal already show, and the times as they were; then the row is gone until the page is opened again. *Undo* for 8 seconds takes back all copied entries together; one
+  that was changed meanwhile stays, and the line says so. *Copy from another day* works the same way and no longer asks first
 - Day status (Food): a day under 500 kcal counts for the TDEE only once it is marked complete (`food-intake-v3`). On the current day the line only says that it counts from tomorrow, unless it stays under 500 kcal; on a
   past day it says what is missing, and that the 500 kcal are a convention and not advice on how much to eat
 - Today (design step 1, commit 6): what is still to log (weight), and cards for food against its targets with their ranges, the last workout, and the trend weight; each opens its tab. Top 3 actions with evidence level come with M5

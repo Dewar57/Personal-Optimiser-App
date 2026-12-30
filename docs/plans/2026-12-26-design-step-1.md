@@ -269,7 +269,7 @@ line. The delete happens at once; Undo writes the record back, and sync sees a n
 
 - **Undo never overwrites.** If the record exists again by then (a sync, another tab), nothing is written, and the line says so.
 - **Questions that stay,** because there is no way back: *Replace all data with this backup*, *Discard workout*, and "Changed while you were editing". Also
-  *Confirm copy* on a meal that has entries, which goes with design step 2.
+  *Confirm copy* on a meal that has entries, which goes with design step 2 (gone since 2026-12-30, its commit 2).
 - Every "Confirm delete" and `window.confirm` goes.
 - A record goes back through its repository, so it is checked like any other save. Food needs its own call there, because a normal save would refuse or change `updatedAt`.
 

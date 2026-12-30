@@ -1,6 +1,6 @@
 # Plan: design step 2 (Food day, Add food, Amount)
 
-Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commit 1 is built (§9).
+Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commits 1 and 2 are built (§9).
 Base: `main` after PR #150. Spec D25, D32 and D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `2026-12-27-ui-audit.md`,
 `docs/roadmap/food-follow-ups.md`, decision 58, and the code on `main`.
 
@@ -90,6 +90,14 @@ Undo deletes the entry only if it is still as it was logged; otherwise nothing c
 - The kcal are what the copy will log, so with the present values of the foods (Q55). Times are copied as they are, as now.
 - *Add* copies at once, also into a meal that has entries, and Undo takes back all copied entries together. This replaces *Confirm copy* (Q56), also on the page *Copy from another day*; design step 1 §6 planned it so.
 - After the tap the row is gone until the page is opened again, so the meal is not copied twice by accident.
+
+**As built (commit 2):**
+
+- The row also names the quality of the sum, as every row does: "4 foods · 520 kcal · estimated". Every entry counts as one food, a quick add too.
+- "Yesterday" is always the day before the current one. On a past day the row names the date, so for 15 December it says "Mon 14 Dec".
+- The button shows its tick for 0.4 seconds, then the row goes. So the second tap of a double tap does not land on the list that moves up. The row is gone for this meal and day; another meal has its own row. It does not come back after Undo.
+- The line says "Logged: Breakfast, 4 foods"; from *Copy from another day* also "Logged: Whole day, 12 foods". After Undo: "Removed again: …", or "Removed again, but 1 was changed meanwhile and stays: …". Undo takes all entries back in one step or none.
+- If one entry cannot be copied, nothing is, and the page says why.
 
 ### Search
 
@@ -253,7 +261,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | # | Commit | Size | Model | Effort | Done |
 | --- | --- | --- | --- | --- | --- |
 | 1 | **First.** Add food: new page, `+` with the last amount, Undo of a logged entry (§3, `d-2`) | M | Opus | high | 2026-12-30, PR #152 |
-| 2 | The last such meal as a row; Undo instead of *Confirm copy* (§3, `d-17`) | S | Opus | high | |
+| 2 | The last such meal as a row; Undo instead of *Confirm copy* (§3, `d-17`) | S | Opus | high | 2026-12-30, PR #153 |
 | 3 | Food day: meals with sums and `+`, `▤ Foods`, `⋮`, day status as last line (§4, `d-4`) | M | Opus | medium | |
 | 4 | Food day: bars, macro colours, *Eaten / Left*, thin line; the bars on Today; the purer red for errors (§4, §5 *Colours*) | M | Opus | medium | |
 | 5 | Week strip with kcal and macros, `macro-energy-v1`, register and spec (§5, decision 58) | M | Opus | high | |
