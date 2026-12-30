@@ -14,6 +14,7 @@ import {
   issueText,
   kcalWarning,
   newFoodForm,
+  parseServings,
   recipesToUpdate,
   sourceChoices,
   withAlcoholUnit,
@@ -21,6 +22,7 @@ import {
   withEnergyAlcohol,
   withEnergyUnit,
   type FoodForm,
+  type ServingRow,
 } from './foodEditorModel.ts';
 
 const form = (change: Partial<Omit<FoodForm, 'nutrients'>> = {}, nutrients: Partial<FoodForm['nutrients']> = {}): FoodForm => {
@@ -263,6 +265,27 @@ describe('alcohol from the energy (g-4)', () => {
     expect(energyAlcohol(foodForm(own), own)).toBeNull();
     expect(energyAlcohol({ ...opened, source: 'own' }, drink)).toBeNull();
     expect(energyAlcohol(opened, null)).toBeNull();
+  });
+});
+
+describe('parseServings', () => {
+  const read = (rows: ServingRow[]) => {
+    const errors: string[] = [];
+    return { servings: parseServings(rows, 'ml', errors), errors };
+  };
+
+  it('asks for the name of a package, and for its size when that was deleted (d-33)', () => {
+    const pick = 'Package: pick what it is called (plechovka, lahev, krabice, balení).';
+    expect(read([{ label: '', amount: '500', isPackage: true }])).toEqual({ servings: [], errors: [pick] });
+    expect(read([{ label: '', amount: '', isPackage: true }]).errors).toEqual([pick, 'Package: enter the ml.']);
+    expect(read([{ label: '1 lahev', amount: '', isPackage: true }]).errors).toEqual(['Package: enter the ml.']);
+  });
+
+  it('makes a named package a normal serving', () => {
+    expect(read([{ label: '1 lahev', amount: '500', isPackage: true }, { label: '', amount: '' }])).toEqual({
+      servings: [{ label: '1 lahev', amount: 500, unit: 'ml' }],
+      errors: [],
+    });
   });
 });
 

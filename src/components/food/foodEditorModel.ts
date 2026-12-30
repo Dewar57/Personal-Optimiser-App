@@ -60,9 +60,14 @@ const ALL_NUTRIENTS: readonly NutrientField[] = [...LABEL_NUTRIENTS, ...OTHER_NU
 /** Always stored, null when not known; the others are left out of a food when empty. */
 const isAlwaysStored = (key: NullableNutrient): boolean => ['proteinG', 'fatG', 'carbsG', 'fibreG'].includes(key);
 
+/** What a package sold in ml can be called (`d-33`). */
+export const PACKAGE_WORDS = ['plechovka', 'lahev', 'krabice', 'balení'] as const;
+
 export interface ServingRow {
   label: string;
   amount: string;
+  /** A package in ml from a lookup: its name is picked from `PACKAGE_WORDS`, and is '' until then. */
+  isPackage?: true;
 }
 
 /** Everything as typed. */
@@ -159,7 +164,10 @@ export function foodForm(food: FoodBase): FoodForm {
     alcoholUnit: 'g',
     density: text(food.densityGPerMl),
     densityQuality: food.densityQuality ?? null,
-    servings: food.servings.map((s) => ({ label: s.label, amount: String(s.amount) })),
+    servings: [
+      ...(food.packageMl === undefined ? [] : [{ label: '', amount: String(food.packageMl), isPackage: true as const }]),
+      ...food.servings.map((s) => ({ label: s.label, amount: String(s.amount) })),
+    ],
     // Values without kcal cannot be saved as the product's own.
     source: n.kcal === null ? null : food.source,
     labelChecked: food.source === 'off' && food.quality === 'measured',
@@ -376,13 +384,15 @@ export function kcalWarning(form: FoodForm, base: FoodBase | null): string | nul
 /** The servings as entered, for a food or a recipe; what is missing goes to `errors`. */
 export function parseServings(rows: readonly ServingRow[], unit: AmountUnit, errors: string[]): Serving[] {
   return rows
-    .map((s) => ({ label: s.label.trim(), amount: s.amount.trim() }))
+    .map((s) => ({ label: s.label.trim(), amount: s.amount.trim(), isPackage: s.isPackage === true }))
     // An empty row was added and not used.
-    .filter((s) => s.label !== '' || s.amount !== '')
-    .flatMap(({ label, amount: typed }) => {
+    .filter((s) => s.isPackage || s.label !== '' || s.amount !== '')
+    .flatMap(({ label, amount: typed, isPackage }) => {
       const amount = parseDecimal(typed);
-      if (label === '') errors.push(`Serving of ${typed} ${unit}: enter a name.`);
-      if (typeof amount !== 'number') errors.push(`Serving ${label}: enter the ${unit}.`);
+      if (label === '') {
+        errors.push(isPackage ? `Package: pick what it is called (${PACKAGE_WORDS.join(', ')}).` : `Serving of ${typed} ${unit}: enter a name.`);
+      }
+      if (typeof amount !== 'number') errors.push(`${isPackage ? 'Package' : `Serving ${label}`}: enter the ${unit}.`);
       return label === '' || typeof amount !== 'number' ? [] : [{ label, amount, unit }];
     });
 }
