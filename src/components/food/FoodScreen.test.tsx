@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
@@ -145,13 +145,18 @@ describe('FoodScreen', () => {
       const unknown: SupplementEntry = { ...focusTaken, id: 'c1', name: 'Kreatin', caffeineMg: null };
       await db.supplementEntries.bulkPut([focusTaken, unknown]);
       await setup([energyDrinkEntry, { ...milkEntry, name: 'Kefír' }], db);
-      expect(line('Caffeine')).toMatch(
-        /^Caffeine ≥ 275 mg · estimated · from Energetický nápoj, Kofein s L-theaninem\. Not known for 1 entry in ml: Kefír, and for 1 supplement: KreatinFor comparison/,
-      );
+      await waitFor(() => {
+        expect(line('Caffeine')).toMatch(
+          /^Caffeine ≥ 275 mg · estimated · from Energetický nápoj, Kofein s L-theaninem\. Not known for 1 entry in ml: Kefír, and for 1 supplement: KreatinFor comparison/,
+        );
+      });
       cleanup();
       await db.foodEntries.clear();
+      // The page opens with the remembered foods of the first one, until the fresh ones are read.
       await setup([], db);
-      expect(line('Caffeine')).toMatch(/^Caffeine ≥ 200 mg · estimated · from Kofein s L-theaninem\. Not known for 1 supplement: KreatinFor/);
+      await waitFor(() => {
+        expect(line('Caffeine')).toMatch(/^Caffeine ≥ 200 mg · estimated · from Kofein s L-theaninem\. Not known for 1 supplement: KreatinFor/);
+      });
     });
 
     it('show the reference in the same words below and above it, with its evidence', async () => {
