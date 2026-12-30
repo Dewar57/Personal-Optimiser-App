@@ -1,6 +1,6 @@
 # Plan: design step 2 (Food day, Add food, Amount)
 
-Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commits 1 to 5 are built (§9).
+Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commits 1 to 6 are built (§9).
 Base: `main` after PR #150. Spec D25, D32 and D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `2026-12-27-ui-audit.md`,
 `docs/roadmap/food-follow-ups.md`, decision 58, and the code on `main`.
 
@@ -250,6 +250,19 @@ opened, whole counts are tried first over all servings, then quarters; an own se
 **A jar before and after (`d-18`).** The field takes "450-120" and shows "= 330 g". It counts as weighed. Spaces, a comma and every kind of dash are fine; a result of 0 or less is an error, and "450-" is not finished yet. **The number keypad of
 the iPhone has no minus,** so a button `−` stands beside the field, named "Weigh before and after". It puts the minus in and keeps the keypad open. It is there only while the field has a number that was typed, not beside a serving, so it is not mixed up with the count.
 
+**As built (commit 6):**
+
+- **On top** "Amount" and "Last time: 250 g on 28.12.2026". Below it one line: the field, its unit, `−`, *Log* and *Log and next* (its words on two lines). With a very wide font on a narrow phone the two buttons go one line lower, still above the keypad.
+  Then "= 330 g" with *Estimated*, and kcal, protein, carbs, fat and fibre in five columns as in the drawing of the design, with the quality and any caffeine below. The columns keep their place without an amount, so nothing moves while typing.
+- **`−`** is there after a number was typed on this page, not beside an amount that was only filled in from last time. Its place is always kept, so *Log* does not move. After "450−" a tap into the field no longer marks the whole text.
+  In a food per 100 ml the difference counts as ml, like any other typed number. The recipe editor does not take "450−120".
+- **Messages:** "The second weight must be less than the first." stands there while typing; "Type the second weight too, for example 450−120." only after *Log*.
+- **The serving used last** is that of the same meal, else of any meal, also when the food was weighed since. A tap on *More* shows all servings.
+- **Quarters:** of several servings that fit, the smallest count is taken. The grams have three decimals at most, and the count is found again from them.
+- **A double tap logs once.** The button shows a tick, and the page changes 0.4 seconds after the tap, as with the last such meal; else the second tap would land on the week strip or on *Add* of the last such meal.
+- ***Log and next*** goes to the meal the entry was logged in, also when it was changed on this page. After midnight both ways stay on the day of the entry.
+- **Quick add and the other forms** keep *Save*, and a new quick add still has no *Undo* line. *(So T4 in §2 ends with Save.)*
+
 **The day after this (`d-8`).** Energy and protein as two bars with their targets, for the day with this entry in it. For a logged entry its old amount is taken out first. Only sums, no advice. Without a target only the numbers.
 
 ## 7. Scan, Open Food Facts, spoons
@@ -299,7 +312,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 3 | Food day: meals with sums and `+`, `▤ Foods`, `⋮`, day status as last line (§4, `d-4`) | M | Opus | medium | 2026-12-30, PR #154 |
 | 4 | Food day: bars, macro colours, *Eaten / Left*, thin line; the bars on Today; the purer red for errors (§4, §5 *Colours*) | M | Opus | medium | 2026-12-30, PR #155 |
 | 5 | Week strip with kcal and macros, `macro-energy-v1`, register and spec (§5, decision 58) | M | Opus | high | 2026-12-30, PR #156 |
-| 6 | Amount: new order, quarters, "450−120", *Log and next* (§6, `d-27`, `d-18`) | M | Opus | high | |
+| 6 | Amount: new order, quarters, "450−120", *Log and next* (§6, `d-27`, `d-18`) | M | Opus | high | 2026-12-30, PR #157 |
 | 7 | Amount: the day after this, and the star (§6, `d-8`) | S | Opus | medium | |
 | 8 | Barcode in the search (§3, `d-3`) | S | Opus | medium | |
 | 9 | Open Food Facts: "as sold" and one portion (§7, `d-19`, `d-20`) | S | Opus | medium | |
@@ -329,7 +342,7 @@ button at least 44 px, nothing hidden behind the bar.
 | 9 | Sold, prepared and both; the three rules for a portion; `openFoodFacts.test.ts`, `ScanFood.test.tsx` | Scan one product with a portion |
 | 10 | Offer, empty grams, word already there; `foodEditorModel.test.ts` | – |
 
-**iPhone checks.** Each commit takes its numbers when it is built; the next free number is P29.
+**iPhone checks.** Each commit takes its numbers when it is built; the next free number is P30.
 
 | # | Commit | Do this | It is right when | Answer |
 | --- | ---: | --- | --- | --- |
@@ -337,8 +350,8 @@ button at least 44 px, nothing hidden behind the bar.
 | P25 | 1 | *Food → `+` on a meal*: tap the title "Add to …" and pick another meal; then tap into the search | The phone's own picker opens, and the title and the amounts follow. No keypad opens before you tap the search, and the page does not zoom in | open |
 | P26 | 4 | *Food*, on a day with some food: scroll slowly down until the large number is gone, then up and down a little around that place | The thin line "… kcal · … g protein" stands right below the clock, not behind it, and comes and goes once, without flicker | ok (Kuba, 2026-12-30) |
 | P27 | 4 | *Today → half circle → Red*, turn on the red colour filter of the iPhone, open *Food* with some food logged | Protein, carbs and fat are three shades you can tell apart, and the edge of the bars of carbs and fat can be seen. The same on the small bars of Today | ok (Kuba, 2026-12-30) |
-
 | P28 | 5 | *Food* with the made-up year: look at this week and, with `‹`, at the week before, first in white or black, then in *Red* with the red colour filter of the iPhone | The parts of a day can be told apart, also fat from carbs with the filter; the stripes can be seen; `≥` and its number stand below their day and touch no other number; the kcal of the picked day are the large number of the card | ok (Kuba, 2026-12-30) |
+| P29 | 6 | *Food → `+` on a meal → a food*: tap the number, type 450, tap `−` beside it, type 120 | The keypad stays open after `−`. The field shows "450−120", below it stands "= 330 g", and *Log* and *Log and next* can be seen above the keypad | open |
 
 P26, P27 and P28 were checked on the iPhone in Safari with the made-up year.
 
