@@ -19,7 +19,7 @@ export function weekdayText(date: string): string {
   return WEEKDAYS[utcDays(date) - utcDays(weekStartOf(date))] ?? '';
 }
 
-/** The day in the header of Today and Food, and only there: `Sat 26 Dec`, with the year when it is not this year. */
+/** The day in the header of Today and Food, and of the last such meal on Add food, and only there: `Sat 26 Dec`, with the year when it is not this year. */
 export function headerDayText(date: string, today: string): string {
   const year = date.slice(0, 4);
   const day = `${weekdayText(date).slice(0, 3)} ${String(Number(date.slice(8)))} ${MONTHS[Number(date.slice(5, 7)) - 1] ?? ''}`;

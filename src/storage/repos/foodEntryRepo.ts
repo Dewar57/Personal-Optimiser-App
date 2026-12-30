@@ -3,7 +3,7 @@ import type { PoeDb } from '../db.ts';
 import { copyEntry } from '../foodEntryUpdate.ts';
 import { updatedAtFor } from '../recipeUpdate.ts';
 import { FoodEntrySchema, type FoodEntry } from '../schema/food.ts';
-import { deleteWithUndo, undoOfLogged, type Deleted, type Logged } from '../undo.ts';
+import { deleteWithUndo, undoOfAllLogged, undoOfLogged, type Deleted, type Logged, type LoggedTogether } from '../undo.ts';
 import { parseOrThrow, ValidationError } from '../validation.ts';
 
 export interface FoodEntryRepo {
@@ -24,9 +24,9 @@ export interface FoodEntryRepo {
   /**
    * Copies entries to another day as new ones, with their foods' current
    * values (`copyEntry`); all of them or none. An entry whose food is gone is
-   * copied too (Q55).
+   * copied too (Q55). Says how to take the copies back together.
    */
-  copy(entries: readonly FoodEntry[], to: Pick<FoodEntry, 'date' | 'timeZone'>, newId: () => string): Promise<void>;
+  copy(entries: readonly FoodEntry[], to: Pick<FoodEntry, 'date' | 'timeZone'>, newId: () => string): Promise<LoggedTogether>;
   /**
    * Null when there is none. Undo is no new use: the food may be gone from
    * the library by then, and an archived one stays archived.
@@ -65,7 +65,7 @@ export function createFoodEntryRepo(db: PoeDb): FoodEntryRepo {
     },
     log: async (entry) => undoOfLogged(db, 'foodEntries', entry.id, await write(entry, { basedOn: null })),
     copy: async (entries, { date, timeZone }, newId) => {
-      await db.transaction('rw', db.foods, db.foodEntries, async () => {
+      const copied = await db.transaction('rw', db.foods, db.foodEntries, async () => {
         const foodIds = [...new Set(entries.flatMap((e) => (e.foodId === null ? [] : [e.foodId])))];
         const foods = new Map((await db.foods.bulkGet(foodIds)).flatMap((f) => (f === undefined ? [] : [[f.id, f]])));
         const copies = entries.map((e) => {
@@ -73,7 +73,9 @@ export function createFoodEntryRepo(db: PoeDb): FoodEntryRepo {
           return parseOrThrow(FoodEntrySchema, copyEntry(e, food, { id: newId(), date, timeZone }), `Food entry ${e.name}`);
         });
         await db.foodEntries.bulkAdd(copies);
+        return copies;
       });
+      return undoOfAllLogged(db, 'foodEntries', copied);
     },
     delete: (id) =>
       deleteWithUndo<FoodEntry>(db, 'foodEntries', id, {

@@ -21,7 +21,7 @@ async function saveBeside(page: Page, label: RegExp) {
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true });
 const logged = (page: Page, name: RegExp) => page.getByRole('region', { name: 'Lunch' }).getByRole('link', { name });
 
-// The tap budget of the M3d plan §1; T2, T3 and T5 are counted in the component tests.
+// The tap budget of the M3d plan §1; T2 and T3 are counted in the component tests.
 test('logs a recent food again with + (T1), takes one back, and a quick add (T4) offline, and keeps them after a reload', async ({ page, context }) => {
   await page.clock.setFixedTime(new Date('2026-12-20T12:30:00'));
   await page.goto('/#/food');
@@ -95,6 +95,50 @@ test('logs a recent food again with + (T1), takes one back, and a quick add (T4)
   await expect(logged(page, /Quick add/)).toContainText('250 kcal');
   await noHorizontalOverflow(page);
   await page.screenshot({ path: 'test-results/food-day.png', fullPage: true });
+});
+
+test('logs the breakfast of yesterday again (T5), takes it back whole, and keeps a second copy after a reload', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-20T08:30:00'));
+  const breakfast = page.getByRole('region', { name: 'Breakfast' }).getByRole('link');
+  const undoLine = page.locator('.undo-line');
+  await page.goto('/#/food?day=2026-12-19');
+  await button(page, 'Add').tap();
+  await page.getByRole('combobox', { name: 'Meal' }).selectOption({ label: 'Breakfast' });
+  await expect(page.getByRole('heading', { name: 'Add to Breakfast' })).toBeVisible();
+  await button(page, 'Quick add').tap();
+  await page.getByLabel(/^Energy/).fill('320');
+  await button(page, 'Save').tap();
+  await expect(breakfast).toHaveCount(1);
+  await button(page, 'Today').tap();
+
+  // T5: Add, Add on the row. The second tap of a double tap does nothing, also not on what moves up.
+  await expect(breakfast).toHaveCount(0);
+  await button(page, 'Add').tap();
+  const row = page.getByRole('region', { name: 'Last such meal' });
+  await expect(row).toContainText('Breakfast yesterday 1 food · 320 kcal · assumed');
+  await noHorizontalOverflow(page);
+  await page.screenshot({ path: 'test-results/add-last-meal.png' });
+  const box = await button(page, 'Add Breakfast yesterday').boundingBox();
+  if (box === null) throw new Error('Not on the screen');
+  const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
+  await page.touchscreen.tap(...at);
+  await page.touchscreen.tap(...at);
+  await expect(undoLine).toContainText('Logged: Breakfast, 1 food');
+  await expect(row).toHaveCount(0);
+  await expect(button(page, 'Recent')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, 'Undo').tap();
+  await expect(undoLine).toContainText('Removed again: Breakfast, 1 food');
+  await page.getByRole('link', { name: 'Back to the day' }).tap();
+  await expect(page.getByRole('heading', { name: 'Totals' })).toBeVisible();
+  await expect(breakfast).toHaveCount(0);
+
+  await button(page, 'Add').tap();
+  await button(page, 'Add Breakfast yesterday').tap();
+  await expect(undoLine).toContainText('Logged: Breakfast, 1 food');
+  await page.getByRole('link', { name: 'Back to the day' }).tap();
+  await expect(breakfast).toHaveCount(1);
+  await page.reload();
+  await expect(breakfast).toHaveCount(1);
 });
 
 test('logs the alcohol of a quick add as ml and % vol (g-4)', async ({ page }) => {

@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { clearUndoLine } from '../../app/undo.ts';
+import { UndoLine } from '../../app/UndoLine.tsx';
 import type { FoodEntry } from '../../storage/schema/food.ts';
 import { freshDb } from '../../test/db.ts';
 import { labelMilk, milkEntry, noSeed, quickAdd } from '../../test/foodFixtures.ts';
@@ -20,7 +22,10 @@ function goTo(hash: string) {
 beforeEach(() => {
   goTo('#/food?day=today');
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  act(clearUndoLine);
+});
 
 /** Yesterday (2026-12-20) has a breakfast and a snack. */
 async function setup(more: FoodEntry[] = []) {
@@ -33,33 +38,32 @@ async function setup(more: FoodEntry[] = []) {
     <>
       <WeekStrip db={db} today={TODAY} />
       <FoodScreen seed={noSeed} db={db} now={NOW} timeZone="Europe/Prague" newId={() => `new-${String((n += 1))}`} />
+      <UndoLine />
     </>,
   );
   await dayView();
-  let taps = 0;
   const tap = async (name: string) => {
-    taps += 1;
     await user.click(await screen.findByRole('button', { name }));
   };
   const on = (date: string) => db.foodEntries.where('date').equals(date).toArray();
-  return { db, user, tap, on, taps: () => taps };
+  return { db, user, tap, on };
 }
 
 const dayView = () => screen.findByRole('heading', { name: 'Totals' });
+const line = () => document.querySelector('.undo-line')?.textContent ?? null;
 const button = (name: string) => screen.queryByRole('button', { name });
 
 describe('copy screen', () => {
-  it("copies yesterday's breakfast to today within 3 taps (T5)", async () => {
-    const { tap, on, taps } = await setup();
+  it("copies yesterday's breakfast to today", async () => {
+    const { tap, on } = await setup();
     await tap('Copy from another day');
     await tap('Copy Breakfast');
     await dayView();
-    expect(taps()).toBeLessThanOrEqual(3);
     expect(await on(TODAY)).toEqual([{ ...milkEntry, id: 'new-1', date: TODAY }]);
     expect(await on('2026-12-20')).toHaveLength(2);
   });
 
-  it('copies the whole day without asking when only other meals have entries', async () => {
+  it('copies the whole day next to what is there', async () => {
     const { tap, on } = await setup([{ ...quickAdd, id: 'lunch', date: TODAY, meal: 'lunch' }]);
     await tap('Copy from another day');
     await tap('Copy the whole day');
@@ -71,19 +75,20 @@ describe('copy screen', () => {
     ]);
   });
 
-  it('asks to confirm before adding to a meal that has entries (Q56)', async () => {
-    const { tap, on } = await setup([{ ...milkEntry, id: 'today', date: TODAY }]);
+  it('adds to a meal that has entries at once, and Undo takes back only the copies (design step 2, §3)', async () => {
+    const before = { ...milkEntry, id: 'today', date: TODAY };
+    const { tap, on } = await setup([before]);
     await tap('Copy from another day');
     await tap('Copy the whole day');
-    expect(screen.getByRole('status').textContent).toBe('Already on 21.12.2026: Breakfast (1 entry).');
-    // Asking about one copy does not confirm another.
-    await tap('Copy Breakfast');
-    expect(screen.getByRole('status').textContent).toBe('Breakfast already has 1 entry on 21.12.2026.');
-    expect(button('Copy the whole day')).toBeTruthy();
-    expect(await on(TODAY)).toHaveLength(1);
-    await tap('Confirm copy of Breakfast');
     await dayView();
-    expect(await on(TODAY)).toHaveLength(2);
+    expect(line()).toBe('Logged: Whole day, 2 foodsUndo');
+    expect(await on(TODAY)).toHaveLength(3);
+    await tap('Undo');
+    await waitFor(() => {
+      expect(line()).toBe('Removed again: Whole day, 2 foods');
+    });
+    expect(await on(TODAY)).toEqual([before]);
+    expect(await on('2026-12-20')).toHaveLength(2);
   });
 
   it('copies once on a double tap', async () => {

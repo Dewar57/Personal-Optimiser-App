@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { groupByMeal } from '../../adapters/food/day-view.ts';
 import { addDays } from '../../engines/calendar.ts';
+import { offerUndoOfCopy } from '../../app/undo.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import { createFoodEntryRepo } from '../../storage/repos/foodEntryRepo.ts';
 import type { FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
@@ -8,17 +9,12 @@ import { Card } from '../Card.tsx';
 import { DateSwitcher } from '../DateSwitcher.tsx';
 import { dayText } from '../dateText.ts';
 import { PageHeader } from '../PageHeader.tsx';
-import { amountText, DAY_VIEW, row } from './format.ts';
-
-const entryCount = (n: number) => `${String(n)} ${n === 1 ? 'entry' : 'entries'}`;
+import { amountText, DAY_VIEW, foodCount, row } from './format.ts';
 
 const entryText = (e: FoodEntry) => {
   const amount = amountText(e);
   return amount === null ? e.name : `${e.name} ${amount}`;
 };
-
-/** Stands for the whole day where a meal id is expected; meal ids are lowercase. */
-const WHOLE_DAY = 'DAY';
 
 interface Props {
   db: PoeDb;
@@ -36,12 +32,11 @@ interface Props {
 
 /**
  * `#/food/copy`: a meal or the whole day from another day, the day before by
- * default (M3d plan §7; Q55, Q56, Q65). Give it a `key` of the day copied to.
+ * default (M3d plan §7; Q55, Q65). It copies at once, with Undo (design step 2,
+ * §3). Give it a `key` of the day copied to.
  */
 export function CopyEntries({ db, entries, settings, date, timeZone, today, newId, onDone }: Props) {
   const [from, setFrom] = useState(() => addDays(date, -1));
-  /** The meal, or the whole day, that asks to confirm (Q56). */
-  const [confirming, setConfirming] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   // A double tap copies once.
   const copying = useRef(false);
@@ -53,27 +48,20 @@ export function CopyEntries({ db, entries, settings, date, timeZone, today, newI
         entries.filter((e) => e.date === from),
         settings,
       );
-  const loggedIn = (meal: string) => entries.filter((e) => e.date === date && e.meal === meal).length;
-  const filled = meals.filter((m) => loggedIn(m.id) > 0);
 
-  async function copy(selected: readonly FoodEntry[]) {
+  async function copy(what: string, selected: readonly FoodEntry[]) {
     if (copying.current) return;
     copying.current = true;
+    setError(null);
     try {
-      await createFoodEntryRepo(db).copy(selected, { date, timeZone }, newId);
+      const copied = await createFoodEntryRepo(db).copy(selected, { date, timeZone }, newId);
+      offerUndoOfCopy(`${what}, ${foodCount(selected.length)}`, copied);
     } catch (e) {
       copying.current = false;
       setError(e instanceof Error ? e.message : String(e));
       return;
     }
     onDone();
-  }
-
-  /** Copies, or asks first when a meal it goes into already has entries. */
-  function tap(key: string, selected: readonly FoodEntry[], needsConfirm: boolean) {
-    setError(null);
-    if (needsConfirm && confirming !== key) setConfirming(key);
-    else void copy(selected);
   }
 
   return (
@@ -87,7 +75,6 @@ export function CopyEntries({ db, entries, settings, date, timeZone, today, newI
           onChange={(next) => {
             // A typed date can be past the field's `max`.
             setFrom(next < today ? next : today);
-            setConfirming(null);
             setError(null);
           }}
         />
@@ -101,16 +88,11 @@ export function CopyEntries({ db, entries, settings, date, timeZone, today, newI
             <button
               type="button"
               onClick={() => {
-                tap(meal.id, meal.entries, loggedIn(meal.id) > 0);
+                void copy(meal.name, meal.entries);
               }}
             >
-              {confirming === meal.id ? `Confirm copy of ${meal.name}` : `Copy ${meal.name}`}
+              Copy {meal.name}
             </button>
-            {confirming === meal.id && (
-              <span role="status">
-                {meal.name} already has {entryCount(loggedIn(meal.id))} on {dayText(date)}.
-              </span>
-            )}
           </p>
           <p className="detail">{meal.entries.map(entryText).join(' · ')}</p>
         </Card>
@@ -120,20 +102,14 @@ export function CopyEntries({ db, entries, settings, date, timeZone, today, newI
           <button
             type="button"
             onClick={() => {
-              tap(
-                WHOLE_DAY,
+              void copy(
+                'Whole day',
                 meals.flatMap((m) => m.entries),
-                filled.length > 0,
               );
             }}
           >
-            {confirming === WHOLE_DAY ? 'Confirm copy of the whole day' : 'Copy the whole day'}
+            Copy the whole day
           </button>
-          {confirming === WHOLE_DAY && (
-            <span role="status">
-              Already on {dayText(date)}: {filled.map((m) => `${m.name} (${entryCount(loggedIn(m.id))})`).join(', ')}.
-            </span>
-          )}
         </p>
       )}
       <p className="muted">Copies use each food’s current values. Times stay the same.</p>
