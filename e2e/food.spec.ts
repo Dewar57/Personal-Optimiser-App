@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openWithRecords } from './areas.ts';
+import { milkEntry } from '../src/test/foodFixtures.ts';
+import { openWithRecords, putRecords, TODAY } from './areas.ts';
 
 async function noHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -230,4 +231,60 @@ test('has every meal with its + and the way to Foods and to the copy, also on a 
   await page.getByRole('dialog', { name: 'More' }).getByRole('link', { name: 'Copy from another day' }).tap();
   await expect(page.getByRole('heading', { name: 'Copy to 29.12.2026' })).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('the lead card says eaten or left with the same bars; the thin line stands below the clock once the large number is gone', async ({ page }) => {
+  await openWithRecords(page);
+  // A real meal instead of the kcal of the day log.
+  await putRecords(page, { foodEntries: [{ ...milkEntry, id: 'big-lunch', date: TODAY, nutrients: { ...milkEntry.nutrients, kcal: 900, proteinG: 60 } }] });
+  await page.setViewportSize({ width: 360, height: 780 });
+  // The clock of an iPhone; Chromium has none.
+  const phone = await page.context().newCDPSession(page);
+  await phone.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59 } });
+  await page.goto('/#/food?day=today');
+  await page.reload();
+  await page.addStyleTag({ content: 'body { font-family: "DejaVu Sans", Verdana, sans-serif; }' });
+  const totals = page.getByRole('region', { name: 'Totals' });
+  const headline = totals.locator('.headline');
+  await expect(headline).toHaveText(/^1,\d{3} kcal eaten$/);
+  const bars = () => totals.locator('.target-bar').evaluateAll((all) => all.map((bar) => [bar.getBoundingClientRect().width, bar.innerHTML]));
+  const drawn = await bars();
+  expect(drawn).toHaveLength(5);
+  await button(page, 'Left').tap();
+  await expect(headline).toHaveText(/^\s*[\d,]+ kcal left$/);
+  expect(await bars()).toEqual(drawn);
+  await noHorizontalOverflow(page);
+  await page.reload();
+  await expect(headline).toHaveText(/^\s*[\d,]+ kcal left$/);
+
+  const thin = page.locator('.thin-totals');
+  await expect(thin).toBeHidden();
+  const end = await headline.evaluate((e) => e.getBoundingClientRect().bottom + scrollY);
+  const scrollTo = (y: number) =>
+    page.evaluate((top) => {
+      window.scrollTo(0, top);
+    }, y);
+  // Still a little of the number below the clock, then none.
+  await scrollTo(end - 59 - 10);
+  await expect(thin).toBeHidden();
+  await scrollTo(end - 59 + 4);
+  await expect(thin).toBeVisible();
+  await expect(thin).toHaveText(/^1,\d{3} of [\d,]+ kcal · ≥ \d+ g protein$|^1,\d{3} of [\d,]+ kcal · \d+ g protein$/);
+  expect((await thin.boundingBox())?.y).toBe(59);
+  expect((await thin.boundingBox())?.height).toBeLessThanOrEqual(30);
+  await page.screenshot({ path: 'test-results/food-thin-line.png' });
+  // A button half under it still takes the tap.
+  const add = addTo(page, 'Breakfast');
+  await scrollTo((await add.evaluate((e) => e.getBoundingClientRect().top + scrollY)) - 59 - 5);
+  const box = await add.boundingBox();
+  await page.touchscreen.tap((box?.x ?? 0) + 22, 59 + 12);
+  await expect(page).toHaveURL(/#\/food\/add\/breakfast/);
+
+  // A past day shows what was eaten, and today keeps the choice.
+  await page.goto('/#/food?day=2026-12-29');
+  await expect(headline).toHaveText(/kcal eaten$/);
+  await expect(button(page, 'Left')).toHaveCount(0);
+  await expect(totals).toContainText('From the day log; no food is logged.');
+  await page.goto('/#/food?day=today');
+  await expect(headline).toHaveText(/kcal left$/);
 });

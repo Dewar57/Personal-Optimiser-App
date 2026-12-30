@@ -1,3 +1,5 @@
+import type { FoodDayView } from '../../adapters/food/day-view.ts';
+import { LOW_DAY_KCAL } from '../../engines/nutrition/foodIntake.ts';
 import type { NutrientTotal } from '../../engines/nutrition/foodMath.ts';
 import type { Food, FoodEntry, FoodSource } from '../../storage/schema/food.ts';
 import { BASIS_UNIT } from '../../types/food.ts';
@@ -66,4 +68,21 @@ export function loggedText({ total, unknownEntries }: NutrientTotal, unit: strin
   if (entryCount === 0) return '–';
   if (!isPresent(total)) return 'not known';
   return `${unknownEntries > 0 ? '≥ ' : ''}${fmtInt(total.value)} ${unit}`;
+}
+
+/**
+ * The kcal of a day as Today and Food show them. Without food, or with a low day that is not
+ * marked complete, the kcal typed into the day log in December are what was eaten (Q13).
+ */
+export function dayKcal({ count, intakeKcal, totals }: FoodDayView) {
+  const { kcal } = totals.totals;
+  if (count !== 'dayLog' || intakeKcal.value === null) {
+    return { value: kcal.total.value, text: loggedText(kcal, '', totals.entryCount).trim(), isFromDayLog: false, note: null };
+  }
+  return {
+    value: intakeKcal.value,
+    text: fmtInt(intakeKcal.value),
+    isFromDayLog: true,
+    note: `From the day log; ${totals.entryCount === 0 ? 'no food is logged' : `the food logged is under ${String(LOW_DAY_KCAL)} kcal`}.`,
+  };
 }

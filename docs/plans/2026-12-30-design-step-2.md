@@ -1,6 +1,6 @@
 # Plan: design step 2 (Food day, Add food, Amount)
 
-Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commits 1 to 3 are built (§9).
+Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commits 1 to 4 are built (§9).
 Base: `main` after PR #150. Spec D25, D32 and D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `2026-12-27-ui-audit.md`,
 `docs/roadmap/food-follow-ups.md`, decision 58, and the code on `main`.
 
@@ -119,7 +119,7 @@ Undo deletes the entry only if it is still as it was logged; otherwise nothing c
    An entry shows its name, time, amount, quality and caffeine; kcal and protein stand on the right. A tap opens it, as now.
 5. **Day status,** the last line: what the day does for the TDEE, in today's words, and a picker *Automatic, Complete, Incomplete*. The sentence about 500 kcal stays.
 
-**As built (commit 3):** points 1, 4 and 5. The lead card stays as it was until commit 4.
+**As built (commit 3):** points 1, 4 and 5. The lead card followed with commit 4 (below).
 
 - **Header:** the word *Foods* stands below its sign, as in the tab bar. Beside it there is no room next to a day with its year and the button *Today*. `⋮` opens a sheet from the bottom, as every choice in the app.
   A page below *Foods* says "Back to Foods".
@@ -134,6 +134,17 @@ Undo deletes the entry only if it is still as it was logged; otherwise nothing c
 **The thin line** appears below the clock once the large number has left the screen: "1,109 of 2,150 kcal · 100 g protein". It covers no button, and a screen reader does not read it a second time.
 
 **Bars on Today:** protein, carbs and fat get the same colours there (Q7). The energy bar and the pyramid keep the colour of Food.
+
+**As built (commit 4):** point 3, *Eaten / Left*, the thin line, and the colours of §5.
+
+- **Card:** as in the drawing, so without a visible title; a screen reader still has the heading "Totals". The numbers have their unit ("100 g of 127–159 g"). Without targets there are words and numbers, but no bars.
+  The line "In the week above …" comes with the strip in commit 5.
+- **Left:** "27–59 g left" takes the place of eaten and target, so the bars keep their width; *Eaten* shows the target number again. Inside a band it says "0–19 g left", up to the end of the band. "Over" counts from the end of the band and has its unit: "130 kcal over",
+  "≥ 11 g over" where something is not known. It counts with the rounded numbers on the screen, so eaten and left add up. A nutrient that no entry states stays "not known".
+  In the morning, without food, the whole target is left. On a day marked incomplete every number has "at most".
+- **Past day:** always *Eaten*, without the switch (Q12).
+- **Kcal from the day log** (Q13): also in the thin line. With *Left* a macro then says "at most … left", or "–" without food, because something was eaten that the food log does not know.
+- **Thin line:** always says what was eaten, also with *Left*. It is as wide as the screen and about 28 px high. A button that scrolls half under it still takes the tap, because taps go through the line.
 
 ## 5. The week strip on Food (decision 58)
 
@@ -202,7 +213,7 @@ Lowest contrast, calculated for this plan; the rule is 3 : 1 for a bar:
 **Never by colour alone:** the order is always the same, with a gap of 1 px between the parts. The bars of the card stand below the strip in the same order with word and number, so they are its legend, and one line says how to read it. The rest is
 striped, an incomplete day has a dashed line and `≥`. **In the red theme** the parts are three shades of red:
 protein bright, carbs medium, fat dark, fibre a thin bright line. Carbs and fat have a bright edge of 1 px, because their fill alone is too dark on black. No lines and no dots (Kuba, Q9). The bars with the amounts have the same shades, with word and
-number beside them, so they are the legend there too; so have the small bars on Today. The shades differ in brightness, so they should also stay apart under the phone's red filter; Kuba looks after commit 4.
+number beside them, so they are the legend there too; so have the small bars on Today. The shades differ in brightness, so they should also stay apart under the phone's red filter; Kuba looks after commit 4 (P27).
 
 **Tests:** the table test of the themes gets the new names (3 : 1 on page, card and `track`; `danger` 4.5 : 1 as text), and the red theme stays without green and blue.
 
@@ -272,7 +283,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 1 | **First.** Add food: new page, `+` with the last amount, Undo of a logged entry (§3, `d-2`) | M | Opus | high | 2026-12-30, PR #152 |
 | 2 | The last such meal as a row; Undo instead of *Confirm copy* (§3, `d-17`) | S | Opus | high | 2026-12-30, PR #153 |
 | 3 | Food day: meals with sums and `+`, `▤ Foods`, `⋮`, day status as last line (§4, `d-4`) | M | Opus | medium | 2026-12-30, PR #154 |
-| 4 | Food day: bars, macro colours, *Eaten / Left*, thin line; the bars on Today; the purer red for errors (§4, §5 *Colours*) | M | Opus | medium | |
+| 4 | Food day: bars, macro colours, *Eaten / Left*, thin line; the bars on Today; the purer red for errors (§4, §5 *Colours*) | M | Opus | medium | 2026-12-30, PR #155 |
 | 5 | Week strip with kcal and macros, `macro-energy-v1`, register and spec (§5, decision 58) | M | Opus | high | |
 | 6 | Amount: new order, quarters, "450−120", *Log and next* (§6, `d-27`, `d-18`) | M | Opus | medium | |
 | 7 | Amount: the day after this, and the star (§6, `d-8`) | S | Opus | medium | |
@@ -304,12 +315,14 @@ button at least 44 px, nothing hidden behind the bar.
 | 9 | Sold, prepared and both; the three rules for a portion; `openFoodFacts.test.ts`, `ScanFood.test.tsx` | Scan one product with a portion |
 | 10 | Offer, empty grams, word already there; `foodEditorModel.test.ts` | – |
 
-**iPhone checks.** Each commit takes its numbers when it is built; the next free number is P26.
+**iPhone checks.** Each commit takes its numbers when it is built; the next free number is P28.
 
 | # | Commit | Do this | It is right when | Answer |
 | --- | ---: | --- | --- | --- |
 | P24 | 1 | *Food → `+` on a meal*: tap `+` on two foods, then *Undo* | The list does not move. The line names the second food, and only that one is gone from the day | open |
 | P25 | 1 | *Food → `+` on a meal*: tap the title "Add to …" and pick another meal; then tap into the search | The phone's own picker opens, and the title and the amounts follow. No keypad opens before you tap the search, and the page does not zoom in | open |
+| P26 | 4 | *Food*, on a day with some food: scroll slowly down until the large number is gone, then up and down a little around that place | The thin line "… kcal · … g protein" stands right below the clock, not behind it, and comes and goes once, without flicker | open |
+| P27 | 4 | *Today → half circle → Red*, turn on the red colour filter of the iPhone, open *Food* with some food logged | Protein, carbs and fat are three shades you can tell apart, and the edge of the bars of carbs and fat can be seen. The same on the small bars of Today | open |
 
 **Commit 1 also repairs one test** that can fail on a busy computer: "count the supplements in one sum" in `FoodScreen.test.tsx` reads the page before the fresh data has replaced the remembered one. It should wait for the text. The app itself is right.
 
@@ -361,7 +374,12 @@ The locked decisions of spec §2 stay as they are.
 - **Q11 The picker on a day without logged food** (for commit 3, asked after commit 2). **Answer: such a day shows only the sentence, as now.** The picker appears with the first food of the day, or if the day already has a mark, so that Kuba can
   remove it.
 
-No question is open for commit 3. Decided in this plan, not asked:
+- **Q12 *Eaten / Left* on a past day** (for commit 4, asked after commit 3). **Answer: a past day always shows *Eaten*.** The switch is only there for today, and the choice stays stored.
+
+- **Q13 A day whose kcal come from the day log** (no food logged, or under 500 kcal and not marked complete; for commit 4, asked after commit 3). **Answer: the large number and the energy bar on Food show the kcal of the day log,** with the line
+  "From the day log", as the Food card on Today does. The macros show only what was logged, "–" without food.
+
+No question is open for commit 4. Decided in this plan, not asked:
 
 - The search field does not take the focus by itself.
 - *Log* leads to the day, *Log and next* to the list; `+` always stays on the list.

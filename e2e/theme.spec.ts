@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openWithRecords } from './areas.ts';
 
 // Design step 1, commit 1: dark from the first paint, and the app follows the phone.
 test('has the theme of the phone before the app runs, and follows it while open', async ({ page }) => {
@@ -22,4 +23,24 @@ test('has the theme of the phone before the app runs, and follows it while open'
   await expect(html).toHaveCSS('background-color', WHITE);
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(html).toHaveCSS('background-color', BLACK);
+});
+
+// Design step 2, commit 4: the macros have the colours of the background, on Food and on Today; energy has the colour of Food.
+test('the bars of the macros have their colours, and three shades in the red theme', async ({ page }) => {
+  await openWithRecords(page);
+  const fills = (list: string) => page.locator(`${list} [data-part="value"] rect`).evaluateAll((all) => all.map((bar) => getComputedStyle(bar).fill));
+  const WHITE = ['rgb(235, 64, 52)', 'rgb(245, 196, 0)', 'rgb(31, 111, 201)'];
+  const RED = ['rgb(245, 0, 0)', 'rgb(160, 0, 0)', 'rgb(72, 0, 0)'];
+  const check = async ([protein, carbs, fat]: string[], energy: string, fibre: string) => {
+    await page.goto('/#/food?day=today');
+    await expect.poll(() => fills('.nutrients')).toEqual([energy, protein, carbs, fat, fibre]);
+    await page.goto('/#/today?day=today');
+    await expect.poll(() => fills('.macros')).toEqual([protein, carbs, fat]);
+  };
+  await page.emulateMedia({ colorScheme: 'light' });
+  await check(WHITE, 'rgb(0, 127, 105)', 'rgb(17, 122, 31)');
+  await page.getByRole('button', { name: 'Light, dark or red' }).tap();
+  await page.getByRole('dialog').getByRole('button', { name: /^Red/ }).tap();
+  await expect(page.locator('html')).toHaveAttribute('data-background', 'red');
+  await check(RED, 'rgb(245, 0, 0)', 'rgb(245, 0, 0)');
 });

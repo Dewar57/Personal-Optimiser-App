@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
 import type { FoodEntry } from '../../storage/schema/food.ts';
 import type { SupplementEntry } from '../../storage/schema/supplement.ts';
@@ -36,11 +36,14 @@ async function setup(entries: FoodEntry[] = [], db = freshDb(), now = NOW) {
   return { db, user };
 }
 
-/** Logged, target, and what is not known. */
-const cells = (nutrient: string) =>
-  within(screen.getByRole('rowgroup', { name: nutrient }))
-    .getAllByRole('cell')
-    .map((c) => c.textContent);
+/** The rows of the lead card: word, numbers, and what is not known. */
+const nutrients = () =>
+  within(screen.getByRole('list', { name: 'Energy and nutrients' }))
+    .getAllByRole('listitem')
+    .map((li) => li.textContent.replace(/\s+/g, ' ').trim());
+const nutrient = (name: string) => nutrients().find((text) => text.startsWith(name));
+const headline = () => document.querySelector('.headline')?.textContent.trim();
+const thinLine = () => document.querySelector('.thin-totals');
 
 /** The energy of the day with its target, and the notes of all targets. */
 const totals = () => screen.getByRole('region', { name: 'Totals' });
@@ -105,8 +108,11 @@ describe('FoodScreen', () => {
   it('shows a total as a lower bound when an entry lacks the nutrient, and never as zero', async () => {
     await setup([milkEntry, quickAdd]);
     expect(totals().textContent).toContain('368 kcal eaten');
-    expect(cells('Fat')).toEqual(['≥ 4 g', '–', 'Logged: not known for 1 of 2 entries']);
-    expect(cells('Fibre')).toEqual(['not known', '–']);
+    expect(nutrient('Fat')).toBe('Fat ≥ 4 g Logged: not known for 1 of 2 entries');
+    expect(nutrient('Fibre')).toBe('Fibre not known');
+    // Without a target there is no bar and nothing to be left.
+    expect(document.querySelector('.target-bar')).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Numbers' })).toBeNull();
     expect(screen.getByText(/Logged totals are assumed/)).toBeTruthy();
     expect(screen.getByText(/No targets without a TDEE\. The estimate looks at the last 42 days and needs 10 weigh-ins, you have 0; 10 days with food, you have 0;/)).toBeTruthy();
   });
@@ -285,10 +291,15 @@ describe('FoodScreen', () => {
       })),
     );
     const { user } = await setup([], db, new Date(`${scenario.at(-1)?.date ?? ''}T12:00:00Z`));
-    expect(totals().textContent).toMatch(/– of [\d,]+ kcal/);
-    expect(cells('Protein')).toEqual(['–', expect.stringMatching(/^\d+–\d+ g$/)]);
-    expect(cells('Fibre')).toEqual(['–', expect.stringMatching(/^\d+ g$/)]);
-    expect(totals().textContent).toContain('range = recommended band, not an uncertainty · confidence moderate · evidence');
+    expect(nutrients()).toEqual([
+      expect.stringMatching(/^Energy [\d,]+ of [\d,]+ kcal$/),
+      expect.stringMatching(/^Protein – of \d+–\d+ g$/),
+      expect.stringMatching(/^Carbs – of \d+–\d+ g$/),
+      expect.stringMatching(/^Fat – of [\d–]+ g$/),
+      expect.stringMatching(/^Fibre – of \d+ g$/),
+    ]);
+    expect(document.querySelectorAll('.nutrients .target-bar')).toHaveLength(5);
+    expect(totals().textContent).toContain('line = target · shaded = recommended band, not an uncertainty · confidence moderate · evidence');
     const marks = within(totals()).getAllByRole('button', { name: /^Evidence/ });
     expect(marks.map((m) => m.getAttribute('aria-label'))).toEqual([
       'Evidence moderate: protein, fibre',
@@ -334,5 +345,153 @@ describe('FoodScreen', () => {
     expect(screen.queryByText(/rest day|training day/)).toBeNull();
     await previous();
     expect(screen.getByText(/Not known if this was a training day/)).toBeTruthy();
+  });
+
+  describe('Eaten and Left', () => {
+    const golden = loadGolden().processEWMA['deficit_half_kg_week']?.input ?? [];
+    const last = golden.at(-1)?.date ?? '';
+    const before = golden.at(-2)?.date ?? '';
+    /** A day with targets. Its own kcal in the day log only where a test asks for them. */
+    async function withTargets(entries: FoodEntry[], todayKcal: number | null = null) {
+      const db = freshDb();
+      await createDayLogRepo(db).putMany(
+        golden.map((r) => {
+          const kcal = r.date === last ? todayKcal : r.cal;
+          return {
+            date: r.date,
+            timeZone: TZ,
+            weightKg: { value: r.wt, quality: 'measured' as const, source: 'manual' as const },
+            intakeKcal: kcal ? { value: kcal, quality: 'estimated' as const, source: 'manual' as const } : MISSING,
+            isTrainingDay: true,
+            schemaVersion: 1 as const,
+          };
+        }),
+      );
+      return setup(entries, db, new Date(`${last}T12:00:00Z`));
+    }
+    const eat = (nutrients: Partial<FoodEntry['nutrients']>, date = last): FoodEntry => ({ ...lunch, id: `eaten-${date}`, date, nutrients: { ...lunch.nutrients, ...nutrients } });
+    const numbers = (name: string) => screen.getByRole('button', { name });
+    const bars = () => [...document.querySelectorAll('.nutrients .target-bar')].map((bar) => bar.innerHTML);
+    const target = (name: string) => (/of ([\d,]+)(?:–([\d,]+))? k?c?a?l?g?/.exec(nutrient(name) ?? '')?.slice(1) ?? []).map((n) => (n ? Number(n.replace(',', '')) : null));
+
+    beforeEach(() => {
+      localStorage.clear();
+    });
+    afterEach(() => {
+      localStorage.clear();
+    });
+
+    it('change the numbers and not the bars, and the choice stays on the device', async () => {
+      const { user } = await withTargets([eat({ kcal: 1109, proteinG: 20, fibreG: null })]);
+      expect(headline()).toBe('1,109 kcal eaten');
+      const [kcal = 0] = target('Energy');
+      const [from = 0, to = 0] = target('Protein');
+      const drawn = bars();
+      await user.click(numbers('Left'));
+      const left = ((kcal ?? 0) - 1109).toLocaleString('en');
+      expect(headline()).toBe(`${left} kcal left`);
+      expect(nutrient('Energy')).toBe(`Energy ${left} kcal left`);
+      expect(nutrient('Protein')).toBe(`Protein ${String((from ?? 0) - 20)}–${String((to ?? 0) - 20)} g left`);
+      // Nothing is known, so nothing can be said about what is left.
+      expect(nutrient('Fibre')).toMatch(/^Fibre not known of \d+ g$/);
+      expect(bars()).toEqual(drawn);
+      expect(localStorage.getItem('poe.foodNumbers')).toBe('left');
+      expect(numbers('Left').getAttribute('aria-pressed')).toBe('true');
+      cleanup();
+      await withTargets([]);
+      expect(headline()).toMatch(/^[\d,]+ kcal left$/);
+      expect(nutrient('Protein')).toMatch(/^Protein \d+–\d+ g left$/);
+    });
+
+    it('say over without a verdict, and at most where something is not known', async () => {
+      localStorage.setItem('poe.foodNumbers', 'left');
+      await withTargets([eat({ kcal: 9000, proteinG: 20 }), { ...quickAdd, date: last, nutrients: { ...quickAdd.nutrients, kcal: 100, proteinG: null } }]);
+      expect(headline()).toMatch(/^[\d,]+ kcal over$/);
+      expect(nutrient('Protein')).toMatch(/^Protein at most \d+ g left Logged: not known for 1 of 2 entries$/);
+      expect(totals().innerHTML).not.toContain('error');
+    });
+
+    it('say at most on a day marked incomplete, because something is missing', async () => {
+      localStorage.setItem('poe.foodNumbers', 'left');
+      const { db } = await withTargets([eat({ kcal: 700 })]);
+      await act(() => db.foodDays.put({ date: last, status: 'incomplete', schemaVersion: 1 }));
+      await waitFor(() => {
+        expect(headline()).toMatch(/^at most [\d,]+ kcal left$/);
+      });
+    });
+
+    it('have no switch on a past day, which shows what was eaten; the choice stays (Q12)', async () => {
+      localStorage.setItem('poe.foodNumbers', 'left');
+      const { user } = await withTargets([eat({ kcal: 700 }, before)]);
+      expect(headline()).toMatch(/kcal left$/);
+      await pickDay(user, before);
+      expect(headline()).toBe('700 kcal eaten');
+      expect(nutrient('Protein')).toMatch(/ of \d+–\d+ g$/);
+      expect(screen.queryByRole('group', { name: 'Numbers' })).toBeNull();
+      await pickDay(user, last);
+      expect(headline()).toMatch(/kcal left$/);
+    });
+
+    it('take the kcal of the day log where they count, and the macros only from the food (Q13)', async () => {
+      const { user, db } = await withTargets([], 1500);
+      expect(headline()).toBe('1,500 kcal eaten');
+      expect(screen.getByText('From the day log; no food is logged.')).toBeTruthy();
+      expect(nutrient('Energy')).toMatch(/^Energy 1,500 of [\d,]+ kcal$/);
+      expect(nutrient('Protein')).toMatch(/^Protein – of/);
+      const [kcal = 0] = target('Energy');
+      await user.click(numbers('Left'));
+      expect(headline()).toBe(`${Math.abs((kcal ?? 0) - 1500).toLocaleString('en')} kcal ${(kcal ?? 0) >= 1500 ? 'left' : 'over'}`);
+      // Something was eaten, but not what: no full target is left.
+      expect(nutrient('Protein')).toMatch(/^Protein – of/);
+      await act(() => db.foodEntries.put({ ...milkEntry, date: last }));
+      await screen.findByText('From the day log; the food logged is under 500 kcal.');
+      expect(nutrient('Protein')).toMatch(/^Protein at most \d+ g left$/);
+    });
+  });
+
+  describe('the thin line', () => {
+    let notify: ((entry: { isIntersecting: boolean; top: number }) => void) | null = null;
+    beforeEach(() => {
+      vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+          constructor(callback: (entries: unknown[]) => void) {
+            notify = ({ isIntersecting, top }) => {
+              act(() => {
+                callback([{ isIntersecting, boundingClientRect: { top } }]);
+              });
+            };
+          }
+          observe = vi.fn();
+          disconnect = vi.fn();
+        },
+      );
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('shows once the large number is above the screen, and a screen reader skips it', async () => {
+      await setup([milkEntry, quickAdd]);
+      expect(thinLine()?.textContent).toBe('368 kcal · 19 g protein');
+      expect(thinLine()?.getAttribute('aria-hidden')).toBe('true');
+      const shown = () => thinLine()?.getAttribute('data-shown');
+      expect(shown()).toBe('false');
+      notify?.({ isIntersecting: false, top: -80 });
+      expect(shown()).toBe('true');
+      notify?.({ isIntersecting: true, top: -10 });
+      expect(shown()).toBe('false');
+      // Below a very low window.
+      notify?.({ isIntersecting: false, top: 900 });
+      expect(shown()).toBe('false');
+    });
+
+    it('says what is not known, and only the kcal on a day without food', async () => {
+      await setup([{ ...quickAdd, nutrients: { ...quickAdd.nutrients, proteinG: null } }]);
+      expect(thinLine()?.textContent).toBe('250 kcal · protein not known');
+      cleanup();
+      await setup();
+      expect(thinLine()?.textContent).toBe('– kcal');
+    });
   });
 });

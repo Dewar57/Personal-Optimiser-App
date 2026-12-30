@@ -113,7 +113,10 @@ describe('Take daily and Skip on Today', () => {
     act(() => {
       changeCards('today', { order: [], hidden: ['supplements'] });
     });
-    expect(screen.queryByRole('region', { name: 'Supplements' })).toBeNull();
+    // On a busy computer the page can be drawn a moment before it listens to the cards; React then catches up by itself.
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: 'Supplements' })).toBeNull();
+    });
     expect(takeDaily()).toBeTruthy();
     act(() => {
       changeCards('today', { order: [], hidden: ['toLog'] });

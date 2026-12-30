@@ -22,7 +22,7 @@
   --quiet: #eceff2;
   --ink: #191919;
   --ink-2: #5c6066;
-  --danger: #b3261e;
+  --danger: #d60000;
 }
 
 [data-background='beige'] {
@@ -37,7 +37,7 @@
   --quiet: #f4ead9;
   --ink: #4e321e;
   --ink-2: #705a45;
-  --danger: #b3261e;
+  --danger: #d60000;
 }
 
 [data-background='grey'] {
@@ -67,7 +67,7 @@
   --quiet: #282828;
   --ink: #efefef;
   --ink-2: #a3a3a3;
-  --danger: #ff6b6b;
+  --danger: #ff0000;
 }
 
 /* For the night: no green and no blue part in any value. */
@@ -178,6 +178,62 @@
   --on-button: #000000;
   --done: #ff0000;
   --on-done: #000000;
+}
+
+/*
+ * ---- The macros (docs/plans/2026-12-30-design-step-2.md §5): for bars only, never for text or a button ----
+ * They belong to the background, not to a set: protein is red in Neon and Cool too. The edge is what can be seen of
+ * yellow on white, and of the two darker shades in the red theme.
+ */
+
+[data-background='white'] {
+  --macro-protein: #eb4034;
+  --macro-carbs: #f5c400;
+  --macro-carbs-edge: #8a6600;
+  --macro-fat: #1f6fc9;
+  --macro-fat-edge: var(--macro-fat);
+  --macro-fibre: #117a1f;
+  --macro-rest: #767b82;
+}
+
+[data-background='beige'] {
+  --macro-protein: #eb4034;
+  --macro-carbs: #f5c400;
+  --macro-carbs-edge: #8a6600;
+  --macro-fat: #1f6fc9;
+  --macro-fat-edge: var(--macro-fat);
+  --macro-fibre: #117a1f;
+  --macro-rest: #857962;
+}
+
+[data-background='grey'] {
+  --macro-protein: #ff6257;
+  --macro-carbs: #f2c93a;
+  --macro-carbs-edge: var(--macro-carbs);
+  --macro-fat: #5aa5f5;
+  --macro-fat-edge: var(--macro-fat);
+  --macro-fibre: #3ecb55;
+  --macro-rest: #a3a3a3;
+}
+
+[data-background='black'] {
+  --macro-protein: #eb4034;
+  --macro-carbs: #f2c93a;
+  --macro-carbs-edge: var(--macro-carbs);
+  --macro-fat: #5aa5f5;
+  --macro-fat-edge: var(--macro-fat);
+  --macro-fibre: #3ecb55;
+  --macro-rest: #a3a3a3;
+}
+
+[data-background='red'] {
+  --macro-protein: #f50000;
+  --macro-carbs: #a00000;
+  --macro-carbs-edge: #f50000;
+  --macro-fat: #480000;
+  --macro-fat-edge: #f50000;
+  --macro-fibre: #f50000;
+  --macro-rest: #f50000;
 }
 
 /* The browser on a notebook draws this sign in white; in the red theme it stays as an invisible button. */
