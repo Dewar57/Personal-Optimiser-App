@@ -1,6 +1,6 @@
 # Plan: design step 2 (Food day, Add food, Amount)
 
-Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commits 1 and 2 are built (§9).
+Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commits 1 to 3 are built (§9).
 Base: `main` after PR #150. Spec D25, D32 and D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `2026-12-27-ui-audit.md`,
 `docs/roadmap/food-follow-ups.md`, decision 58, and the code on `main`.
 
@@ -46,7 +46,7 @@ Counted as in the M3d plan §1: a press, or typing into one field, starting on t
 | T5 Yesterday's meal again | 3 | **2** | `+` on the meal → *Add* on its row | 2 |
 | Half a portion, food logged by portion last time | – | 4 | `+` → food → ½ → *Log* | 6 |
 
-- Until commit 3 the first tap is today's button *Add* instead of the meal's `+`; the numbers are the same.
+- Until commit 3 the first tap was the button *Add* instead of the meal's `+`; the numbers are the same.
 - T4 gets longer, as settled in the design §6: quick add then has one place instead of two.
 - Each budget stays a Testing Library test; T1, T4 and T5 are also counted as touches in `e2e/food.spec.ts`.
 
@@ -118,6 +118,15 @@ Undo deletes the entry only if it is still as it was logged; otherwise nothing c
 4. **Meals:** all of the settings, also empty ones ("nothing yet"), each with "380 kcal · 36 g protein" and `+`. A protein sum with unknown entries has `≥`.
    An entry shows its name, time, amount, quality and caffeine; kcal and protein stand on the right. A tap opens it, as now.
 5. **Day status,** the last line: what the day does for the TDEE, in today's words, and a picker *Automatic, Complete, Incomplete*. The sentence about 500 kcal stays.
+
+**As built (commit 3):** points 1, 4 and 5. The lead card stays as it was until commit 4.
+
+- **Header:** the word *Foods* stands below its sign, as in the tab bar. Beside it there is no room next to a day with its year and the button *Today*. `⋮` opens a sheet from the bottom, as every choice in the app.
+  A page below *Foods* says "Back to Foods".
+- **Meals:** `+` opens *Add food* for that meal, also when the clock is in another one. A sum where no entry states its protein says "protein not known". A meal removed from the settings shows its entries and sums under its id, without a `+`,
+  because nothing can be added to it. The page *Copy from another day* still lists only meals with entries.
+- **Day status:** a card of its own after the meals, with three buttons side by side, like the training day on Today. *Automatic* means no mark. A tap on the picked state writes nothing. A day without food has only the sentence, unless it has a mark (Q11).
+- `‹` on *Quick add* leads to the day, as before.
 
 **Eaten / Left.** *Left* changes the numbers, not the bars: "1,041 kcal left", "27–59 g left" for a band. Above a target it says "130 over" in the normal text colour, without a verdict. Where something is not known, it says
 "at most … left". Without a target there is no switch. The choice is kept on the device, like the look (`localStorage`).
@@ -262,7 +271,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | --- | --- | --- | --- | --- | --- |
 | 1 | **First.** Add food: new page, `+` with the last amount, Undo of a logged entry (§3, `d-2`) | M | Opus | high | 2026-12-30, PR #152 |
 | 2 | The last such meal as a row; Undo instead of *Confirm copy* (§3, `d-17`) | S | Opus | high | 2026-12-30, PR #153 |
-| 3 | Food day: meals with sums and `+`, `▤ Foods`, `⋮`, day status as last line (§4, `d-4`) | M | Opus | medium | |
+| 3 | Food day: meals with sums and `+`, `▤ Foods`, `⋮`, day status as last line (§4, `d-4`) | M | Opus | medium | 2026-12-30, PR #154 |
 | 4 | Food day: bars, macro colours, *Eaten / Left*, thin line; the bars on Today; the purer red for errors (§4, §5 *Colours*) | M | Opus | medium | |
 | 5 | Week strip with kcal and macros, `macro-energy-v1`, register and spec (§5, decision 58) | M | Opus | high | |
 | 6 | Amount: new order, quarters, "450−120", *Log and next* (§6, `d-27`, `d-18`) | M | Opus | medium | |
@@ -299,8 +308,8 @@ button at least 44 px, nothing hidden behind the bar.
 
 | # | Commit | Do this | It is right when | Answer |
 | --- | ---: | --- | --- | --- |
-| P24 | 1 | *Food → Add*: tap `+` on two foods, then *Undo* | The list does not move. The line names the second food, and only that one is gone from the day | open |
-| P25 | 1 | *Food → Add*: tap the title "Add to …" and pick another meal; then tap into the search | The phone's own picker opens, and the title and the amounts follow. No keypad opens before you tap the search, and the page does not zoom in | open |
+| P24 | 1 | *Food → `+` on a meal*: tap `+` on two foods, then *Undo* | The list does not move. The line names the second food, and only that one is gone from the day | open |
+| P25 | 1 | *Food → `+` on a meal*: tap the title "Add to …" and pick another meal; then tap into the search | The phone's own picker opens, and the title and the amounts follow. No keypad opens before you tap the search, and the page does not zoom in | open |
 
 **Commit 1 also repairs one test** that can fail on a busy computer: "count the supplements in one sum" in `FoodScreen.test.tsx` reads the page before the fresh data has replaced the remembered one. It should wait for the text. The app itself is right.
 
@@ -349,7 +358,10 @@ The locked decisions of spec §2 stay as they are.
 - **Q10 Undo of a copied meal, when one of its entries was changed meanwhile** (for commit 2, asked after commit 1). **Answer: the copied entries that are still as they were copied go, the changed one stays,** and the line says so. The same
   rule as for a single `+`.
 
-No question is open for commit 2. Decided in this plan, not asked:
+- **Q11 The picker on a day without logged food** (for commit 3, asked after commit 2). **Answer: such a day shows only the sentence, as now.** The picker appears with the first food of the day, or if the day already has a mark, so that Kuba can
+  remove it.
+
+No question is open for commit 3. Decided in this plan, not asked:
 
 - The search field does not take the focus by itself.
 - *Log* leads to the day, *Log and next* to the list; `+` always stays on the list.
