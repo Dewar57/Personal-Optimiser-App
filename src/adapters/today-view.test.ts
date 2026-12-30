@@ -23,6 +23,7 @@ const view = (date: string, patch: Partial<FoodDayInput> = {}) =>
     today: TODAY,
     logs: [],
     food: NO_FOOD,
+    supplements: [],
     workoutDates: [],
     foodSettings: DEFAULT_FOOD_SETTINGS,
     energySettings: DEFAULT_ENERGY_SETTINGS,

@@ -300,6 +300,8 @@ h4.detail { margin: 0.75rem 0 0; font-weight: 400; }
 /* A name, a field and its unit; the field takes as much as a weight needs. */
 .value-row { display: flex; align-items: center; gap: 0.5rem; }
 .value-row label { flex: 1; }
+.value-row > span:first-child { flex: 1; }
+:is(p, form) + .to-log-daily { margin-top: 0.75rem; }
 .value-row input { box-sizing: border-box; width: 6rem; padding: 0 0.75rem; text-align: right; font-variant-numeric: tabular-nums; }
 .sheet .value-row + * , .sheet form > div + div { margin-top: 0.5rem; }
 .value-row .unit { width: 2.75rem; }

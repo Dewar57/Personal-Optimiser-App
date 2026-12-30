@@ -13,6 +13,8 @@ describe('isSubPage', () => {
     expect(isSubPage('body', 'tape')).toBe(true);
     expect(isSubPage('body', 'cards')).toBe(true);
     expect(isSubPage('today', 'cards')).toBe(true);
+    expect(isSubPage('today', 'supplement/s1')).toBe(true);
+    expect(isSubPage('today', 'supplement-entry/2026-12-30-s1')).toBe(true);
     expect(isSubPage('settings', '')).toBe(true);
   });
 
@@ -28,5 +30,6 @@ describe('isSubPage', () => {
     // Without an id there is nothing to open.
     expect(isSubPage('food', 'amount')).toBe(false);
     expect(isSubPage('food', 'supplement')).toBe(false);
+    expect(isSubPage('today', 'supplement')).toBe(false);
   });
 });

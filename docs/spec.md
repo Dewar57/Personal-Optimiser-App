@@ -1,6 +1,6 @@
 # Personal Optimization Engine — Specification
 
-Status: draft 8 (2026-12-19; amended 2026-12-29: D36, §3 UI, §4 schema v14 and §5.3, generic drinks, energy of the caffeine drinks, length of a mate session, alcohol and caffeine of the day, alcohol in quick add and from the energy, supplement library, §3 Daily log, alcohol units gone; §12, a day under 500 kcal; amended 2026-12-28: §5.4, what else changed during an experiment; §3 UI and D26, where evidence levels live in the code; amended 2026-12-27: D24, recipes before 1.0; amended 2026-12-26: D37, the look of the app, §3 UI (cards, the evidence mark, appearance, Edit cards, icon and name: 2026-12-27), §7; D28, forms that were open during a sync, §4 schema v12 and v13, backup version 5; amended 2026-12-25: D36, caffeine drinks, yerba mate per filling and supplement ingredients beside the caffeine curve, §5.3; amended 2026-12-21: §4 food-log data model and a D32 note, M3d Q12–Q15; amended 2026-12-24: M3g in two parts and dated goals, D33, §3 Profile, §4, §7, §9): D29–D31 (owner decisions after the app and literature research in `docs/research/`: logger additions, climbing module, barcode scanning; numbered D28–D30 on the research branch before the sync decision took D28) and proposed milestones M3e and M3f added; D32 (M3d food log answers) added, §8 food questions closed; D29 amended (multi-week programs, forearm split); §8 sync question closed with the M3s spike result (2026-12-20); D35 (gap review: notifications, new scope items, a local model spike) and milestone M3p added (2026-12-21). Draft 7 (2026-12-19): D28 (self-hosted sync) and milestone M3s added; D2 and D22 amended. Draft 6 (2026-12-16): D27 (logger UX) and the M3c storage types (routines, workout draft, strength settings, supersets) added. Draft 5 (2026-12-13): D26 (evidence policy) and the strength data model (M3b) added. Draft 4 (2026-12-13): D25 (food logging in 1.0) added. Draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
+Status: draft 8 (2026-12-19; amended 2026-12-30: §3 UI, §4 and §5.3, supplement log; amended 2026-12-29: D36, §3 UI, §4 schema v14 and §5.3, generic drinks, energy of the caffeine drinks, length of a mate session, alcohol and caffeine of the day, alcohol in quick add and from the energy, supplement library, §3 Daily log, alcohol units gone; §12, a day under 500 kcal; amended 2026-12-28: §5.4, what else changed during an experiment; §3 UI and D26, where evidence levels live in the code; amended 2026-12-27: D24, recipes before 1.0; amended 2026-12-26: D37, the look of the app, §3 UI (cards, the evidence mark, appearance, Edit cards, icon and name: 2026-12-27), §7; D28, forms that were open during a sync, §4 schema v12 and v13, backup version 5; amended 2026-12-25: D36, caffeine drinks, yerba mate per filling and supplement ingredients beside the caffeine curve, §5.3; amended 2026-12-21: §4 food-log data model and a D32 note, M3d Q12–Q15; amended 2026-12-24: M3g in two parts and dated goals, D33, §3 Profile, §4, §7, §9): D29–D31 (owner decisions after the app and literature research in `docs/research/`: logger additions, climbing module, barcode scanning; numbered D28–D30 on the research branch before the sync decision took D28) and proposed milestones M3e and M3f added; D32 (M3d food log answers) added, §8 food questions closed; D29 amended (multi-week programs, forearm split); §8 sync question closed with the M3s spike result (2026-12-20); D35 (gap review: notifications, new scope items, a local model spike) and milestone M3p added (2026-12-21). Draft 7 (2026-12-19): D28 (self-hosted sync) and milestone M3s added; D2 and D22 amended. Draft 6 (2026-12-16): D27 (logger UX) and the M3c storage types (routines, workout draft, strength settings, supersets) added. Draft 5 (2026-12-13): D26 (evidence policy) and the strength data model (M3b) added. Draft 4 (2026-12-13): D25 (food logging in 1.0) added. Draft 3 (2026-12-06), merged; D14, D15, D18 confirmed by Kuba. Draft 1 plus the Trenda review chat
 (Claude, Gemini, Grok feedback), a Gemini caffeine/biohacking chat, and the
 owner's expanded scope (strength training and nutrition). Items marked
  are not yet confirmed by Kuba. Distilled from design
@@ -151,6 +151,9 @@ produce "consider reducing the deficit or training load", not "good".
 - Supplement library (M3g commit 11, `#/food/supplements`, from the food library): add, edit, archive and bring back. Caffeine and other ingredients are typed for the usual dose; the form shows the value per unit
   beside each and stores that, unrounded. Another usual dose leaves a stored value per unit as it is, and the amount shown follows. Empty is not known, never 0. Nothing but the fields decides what a supplement is:
   the notes on creatine and L-theanine are one folded part at the end, always the same, each sentence with its evidence level; no efficacy claim and no advice (D16)
+- Supplement log (M3g commit 11a, Today): *Take daily* in *To log* logs with one tap the usual dose of every daily supplement without an entry that day, at the current time, on a past day without a time. The card
+  *Supplements* shows each as taken, skipped or not logged, with *Skip* and *Log another*; it is not there while the library is empty. One dose has a page (`#/today/supplement/<id>`), an entry too (`#/today/supplement-entry/<id>`).
+  An entry is a snapshot. Nothing says "missed"; no count of days, no percentage. The caffeine goes into the caffeine line of the day on Food, one sum with the foods; the other ingredients are only shown
 - Day status (Food): a day under 500 kcal counts for the TDEE only once it is marked complete (`food-intake-v3`). On the current day the line only says that it counts from tomorrow, unless it stays under 500 kcal; on a
   past day it says what is missing, and that the 500 kcal are a convention and not advice on how much to eat
 - Today (design step 1, commit 6): what is still to log (weight), and cards for food against its targets with their ranges, the last workout, and the trend weight; each opens its tab. Top 3 actions with evidence level come with M5
@@ -403,7 +406,8 @@ since Dexie schema v13: `energyGoals` and `bodyMeasurements`, keyed by date, and
 energy settings keep the goal before the first change, and old waist values stay
 in `DayLog.waistCm`. The goal page (`#/body/goal`) writes `energyGoals`, never the goal in
 the energy settings, because that would change all days before the first change.
-The measuring form (`#/body/measure`) writes `bodyMeasurements`, the supplement form (`#/food/supplement/<id>`) `supplements`. No screen uses `supplementEntries` yet (M3g commit 11a). Zod models in `src/storage/schema/energyGoal.ts`, `body.ts` and
+The measuring form (`#/body/measure`) writes `bodyMeasurements`, the supplement form (`#/food/supplement/<id>`) `supplements`. Today and its pages (`#/today/supplement/<id>`, `#/today/supplement-entry/<id>`) write `supplementEntries`. A day
+never holds a supplement as both taken and skipped. Zod models in `src/storage/schema/energyGoal.ts`, `body.ts` and
 `supplement.ts`; decisions in `docs/plans/2026-12-22-m3g.md` §2.
 
 ```ts
@@ -506,8 +510,9 @@ shown as a window, with quality `estimated` and the basis stated.
 `residualCaffeine(doses, halfLifeH, at) -> Estimate<number>`; half-life shown
 as a range because individual variation is large. Doses come from food entries,
 from supplement entries and from mate fillings, spread evenly over the session
-when its length is logged, else at the start (D36). Other supplement
-ingredients are drawn next to the curve and never enter it.
+when its length is logged, else at the start (D36); `caffeineDoses` lists them
+from both logs. Other supplement ingredients are drawn next to the curve and
+never enter it.
 
 ### 5.4 Experiments (1.1)
 

@@ -4,12 +4,14 @@
 // is computed here.
 import { foodIntake, isLowDay } from '../../engines/nutrition/foodIntake.ts';
 import { dayTotals, type DayTotals } from '../../engines/nutrition/foodMath.ts';
+import { dayCaffeine } from '../../engines/nutrition/supplements.ts';
 import type { TdeeShortage } from '../../engines/energy/tdee-regression-v2/estimateEnergy.ts';
 import type { NutritionTargets } from '../../engines/nutrition/targets-v7.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import type { EnergyGoal } from '../../storage/schema/energyGoal.ts';
 import type { FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
 import type { EnergySettings } from '../../storage/schema/settings.ts';
+import type { SupplementEntry } from '../../storage/schema/supplement.ts';
 import { isPresent, MISSING, type Estimate, type PresentReading, type Reading } from '../../types/quality.ts';
 import { buildEnergyView, type FoodLog } from '../energy-view.ts';
 
@@ -33,12 +35,14 @@ export interface FoodMealGroup {
 
 /** The alcohol or the caffeine of the day, with where it comes from. */
 export interface DrinkTotal {
-  /** Of `dayTotals`, with the quality of the day. */
+  /** Of `dayTotals`, with the quality of the day; the caffeine with that of the supplements (`dayCaffeine`). */
   total: PresentReading<number>;
-  /** Names of the entries that have some, in the order of the day; a drink logged twice stands twice. */
+  /** Names of the entries that have some, in the order of the day, supplements last; a drink logged twice stands twice. */
   from: string[];
   /** Names of the entries logged in ml that do not state the value (M3g plan §4.2). */
   notKnownFor: string[];
+  /** Names of the supplements taken whose caffeine is not known. They are not counted as 0. */
+  notKnownSupplements: string[];
 }
 
 export interface FoodDayTargets {
@@ -86,20 +90,28 @@ export function groupByMeal(entries: readonly FoodEntry[], settings: FoodSetting
     .filter((meal) => meal.entries.length > 0);
 }
 
+type TakenEntry = Extract<SupplementEntry, { status: 'taken' }>;
+
 /**
  * Only entries logged in ml count as not known: most foods state neither value,
- * so counting them all would say "not known" on every day. Null when the total
- * shows as 0.
+ * so counting them all would say "not known" on every day. A supplement counts
+ * always: its form asks for the caffeine. Null when the total shows as 0.
+ * `supplements`: those taken, by time, for the caffeine only.
  */
-function drinkTotal(totals: DayTotals, meals: readonly FoodMealGroup[], key: 'alcoholG' | 'caffeineMg'): DrinkTotal | null {
-  const { total } = totals.totals[key];
+function drinkTotal(
+  total: Reading<number>,
+  key: 'alcoholG' | 'caffeineMg',
+  meals: readonly FoodMealGroup[],
+  supplements: readonly TakenEntry[],
+): DrinkTotal | null {
   if (!isPresent(total) || Math.round(total.value) === 0) return null;
   const entries = meals.flatMap((m) => m.entries);
   const names = (list: readonly FoodEntry[]) => list.map((e) => e.name);
   return {
     total,
-    from: names(entries.filter((e) => (e.nutrients[key] ?? 0) > 0)),
+    from: [...names(entries.filter((e) => (e.nutrients[key] ?? 0) > 0)), ...supplements.filter((s) => (s.caffeineMg ?? 0) > 0).map((s) => s.name)],
     notKnownFor: names(entries.filter((e) => e.unit === 'ml' && e.nutrients[key] == null)),
+    notKnownSupplements: supplements.filter((s) => s.caffeineMg === null).map((s) => s.name),
   };
 }
 
@@ -110,6 +122,8 @@ export interface FoodDayInput {
   today: string;
   logs: readonly DayLog[];
   food: FoodLog;
+  /** The supplement log; only its caffeine is used here. */
+  supplements: readonly SupplementEntry[];
   /** The days with a logged workout. */
   workoutDates: readonly string[];
   foodSettings: FoodSettings;
@@ -123,6 +137,7 @@ export function buildFoodDayView({
   today,
   logs,
   food,
+  supplements,
   workoutDates,
   foodSettings,
   energySettings,
@@ -155,12 +170,16 @@ export function buildFoodDayView({
 
   const totals = dayTotals(entries);
   const meals = groupByMeal(entries, foodSettings);
+  const taken = supplements
+    .filter((s) => s.date === date)
+    .filter((s) => s.status === 'taken')
+    .sort((a, b) => (a.time ?? '99:99').localeCompare(b.time ?? '99:99'));
   return {
     date,
     isToday: date === today,
     totals,
-    alcohol: drinkTotal(totals, meals, 'alcoholG'),
-    caffeine: drinkTotal(totals, meals, 'caffeineMg'),
+    alcohol: drinkTotal(totals.totals.alcoholG.total, 'alcoholG', meals, []),
+    caffeine: drinkTotal(dayCaffeine(totals.totals.caffeineMg.total, taken), 'caffeineMg', meals, taken),
     oldAlcoholUnits: log?.flags?.alcoholUnits ?? null,
     meals,
     count,

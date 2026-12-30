@@ -291,7 +291,7 @@ describe('caffeineDoses', () => {
       quality: caffeineMg === 60 ? 'assumed' : 'measured',
       nutrients: { ...energyDrinkEntry.nutrients, caffeineMg },
     });
-    expect(caffeineDoses([at(null, 40), at('14:10', 75), at('07:05', 60), at('08:00', 0), at('09:00', null), milkEntry])).toEqual([
+    expect(caffeineDoses([at(null, 40), at('14:10', 75), at('07:05', 60), at('08:00', 0), at('09:00', null), milkEntry], [])).toEqual([
       { time: '07:05', overMin: null, caffeineMg: { value: 60, quality: 'assumed', source: 'food-log' } },
       { time: '14:10', overMin: null, caffeineMg: { value: 75, quality: 'measured', source: 'food-log' } },
       { time: null, overMin: null, caffeineMg: { value: 40, quality: 'measured', source: 'food-log' } },
@@ -302,14 +302,23 @@ describe('caffeineDoses', () => {
     const { drunkOverMin, ...noLength } = mateEntry;
     expect(drunkOverMin).toBe(90);
     const caffeineMg = { value: 450, quality: 'assumed', source: 'food-log' };
-    expect(caffeineDoses([mateEntry])).toEqual([{ time: '08:00', overMin: 90, caffeineMg }]);
-    expect(caffeineDoses([noLength])).toEqual([{ time: '08:00', overMin: null, caffeineMg }]);
+    expect(caffeineDoses([mateEntry], [])).toEqual([{ time: '08:00', overMin: 90, caffeineMg }]);
+    expect(caffeineDoses([noLength], [])).toEqual([{ time: '08:00', overMin: null, caffeineMg }]);
     // By their start, also when a session goes on past midnight.
     const late = { ...mateEntry, time: '23:30' };
-    expect(caffeineDoses([late, energyDrinkEntry, mateEntry]).map((d) => [d.time, d.overMin])).toEqual([
+    expect(caffeineDoses([late, energyDrinkEntry, mateEntry], []).map((d) => [d.time, d.overMin])).toEqual([
       ['08:00', 90],
       ['14:10', null],
       ['23:30', 90],
+    ]);
+  });
+
+  it('lists the supplements between the foods, all at their time (M3g plan §4.3)', () => {
+    const pill = { status: 'taken', time: '07:30', caffeineMg: 200, quality: 'measured' } as const;
+    expect(caffeineDoses([mateEntry], [{ ...pill, time: null }, pill, { status: 'skipped' }])).toEqual([
+      { time: '07:30', overMin: null, caffeineMg: { value: 200, quality: 'measured', source: 'supplement-log' } },
+      { time: '08:00', overMin: 90, caffeineMg: { value: 450, quality: 'assumed', source: 'food-log' } },
+      { time: null, overMin: null, caffeineMg: { value: 200, quality: 'measured', source: 'supplement-log' } },
     ]);
   });
 });

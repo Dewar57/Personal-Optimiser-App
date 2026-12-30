@@ -23,7 +23,8 @@ export type EvidenceLevel = 'high' | 'moderate' | 'low' | 'unknown';
 /**
  * Computed when shown, never stored as a reading:
  * - `food-log`: summed from food entries (M3d plan §4);
- * - `workout-log`: from the logged workouts (M3g plan §3).
+ * - `workout-log`: from the logged workouts (M3g plan §3);
+ * - `supplement-log`: from supplement entries (M3g plan §4.3).
  */
 export type Source =
   | 'manual'
@@ -31,6 +32,7 @@ export type Source =
   | 'apple-health'
   | 'food-log'
   | 'workout-log'
+  | 'supplement-log'
   | 'imputed'
   | 'missing'
   | 'default';

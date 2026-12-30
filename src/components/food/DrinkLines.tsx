@@ -12,13 +12,19 @@ function namesText(names: readonly string[]): string {
     .join(', ');
 }
 
-/** The amount with its quality, the entries it comes from, and those logged in ml that do not state it. */
-function amountText({ total, from, notKnownFor }: DrinkTotal, unit: string): string {
-  const isLowerBound = notKnownFor.length > 0;
-  const count = `${String(notKnownFor.length)} ${notKnownFor.length === 1 ? 'entry' : 'entries'}`;
+const countText = (count: number, one: string, more: string): string => `${String(count)} ${count === 1 ? one : more}`;
+
+/** The amount with its quality, the entries it comes from, and those that do not state it: logged in ml, or a supplement. */
+function amountText({ total, from, notKnownFor, notKnownSupplements }: DrinkTotal, unit: string): string {
+  const notKnown = [
+    ...(notKnownFor.length > 0 ? [`${countText(notKnownFor.length, 'entry', 'entries')} in ml: ${namesText(notKnownFor)}`] : []),
+    ...(notKnownSupplements.length > 0
+      ? [`${countText(notKnownSupplements.length, 'supplement', 'supplements')}: ${namesText(notKnownSupplements)}`]
+      : []),
+  ];
   return (
-    `${isLowerBound ? '≥ ' : ''}${fmtInt(total.value)} ${unit} · ${total.quality} · from ${namesText(from)}` +
-    (isLowerBound ? `. Not known for ${count} in ml: ${namesText(notKnownFor)}` : '')
+    `${notKnown.length > 0 ? '≥ ' : ''}${fmtInt(total.value)} ${unit} · ${total.quality} · from ${namesText(from)}` +
+    (notKnown.length > 0 ? `. Not known for ${notKnown.join(', and for ')}` : '')
   );
 }
 

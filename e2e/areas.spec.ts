@@ -8,7 +8,7 @@ const tabBar = (page: Page) => page.getByRole('navigation', { name: 'Tabs' });
 /** What a finger would miss, what iOS would zoom into, and what leaves the screen. Links inside a sentence are text. */
 const bad = (page: Page) =>
   page.evaluate(() => {
-    const found = [...document.querySelectorAll('main :is(.food, .train, .body) :is(button, select, textarea, a, input:not([type=checkbox], [type=radio]))')]
+    const found = [...document.querySelectorAll('main :is(.today, .food, .train, .body) :is(button, select, textarea, a, input:not([type=checkbox], [type=radio]))')]
       .filter((e) => e.getClientRects().length > 0 && !(e.tagName === 'A' && getComputedStyle(e).display === 'inline'))
       .flatMap((e) => {
         const box = e.getBoundingClientRect();

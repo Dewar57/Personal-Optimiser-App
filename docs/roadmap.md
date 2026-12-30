@@ -17,7 +17,10 @@ tabs, Today in cards, one shared day with a week strip, themes, *Edit cards*, *U
 whether the day is a training day, and why (commit 5). Evidence levels, sources and sentences now stand in one place in the code (`x-15`, 28.12.2026);
 nothing changed on the screen. The measuring form is there (commit 7, 28.12.2026): *Body → Tape → Measure*. Waist is no longer on Today. The app uses the new TDEE engine (`plans/2026-12-28-tdee-fix.md`,
 commits 1 to 5, 28.12.2026): on a cut the TDEE no longer reads too low, it looks at 42 days, and without enough data, or with data older than 14 days, there are
-no targets, only what is missing. *Body* also names the earliest day of a TDEE (M3g commit 7a, 28.12.2026); the "enough data?" limits of the TDEE and the tape now stand in one place. The tape has its history (commit 8, 29.12.2026): *Body → Tape → History*, one chart per place. The food library has generic drinks (commit 9, 29.12.2026): beer, wine, spirits, coffee, tea, cola, energy drink, and yerba mate by the gram of dry leaf; every entry shows its caffeine. *Food* shows the alcohol and the caffeine of the day (commit 10, 29.12.2026), the units field has left Today, and a day under 500 kcal counts for the TDEE only once it is marked complete. Quick add takes alcohol, in g or as ml and % vol, and the NutriDatabáze drinks can get theirs from the energy (commit 10a, 29.12.2026). The supplement library is there (commit 11, 29.12.2026): *Food → Library → Supplements*, with the notes on creatine and L-theanine. Logging a supplement comes with commit 11a.
+no targets, only what is missing. *Body* also names the earliest day of a TDEE (M3g commit 7a, 28.12.2026); the "enough data?" limits of the TDEE and the tape now stand in one place. M3g part 1 since then: the tape history
+(*Body → Tape → History*, commit 8), generic drinks, coffee and yerba mate (9), alcohol and caffeine of the day on *Food*, where a day under 500 kcal counts for the TDEE only once it is marked complete (10), alcohol in
+quick add (10a), all 29.12.2026; the supplement library (11, 29.12.2026, *Food → Library → Supplements*) and the supplement log (11a, 30.12.2026): *Take daily* and a card *Supplements* on Today, and one caffeine line on
+*Food* for foods and supplements. Only commit 16 is left of part 1.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
@@ -34,9 +37,10 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 11 | **Next: M3g part 1,** commit 11a, the supplement log. Then 16, which closes part 1. New addresses: `plans/2026-12-26-design-step-1.md` §3 | `plans/2026-12-22-m3g.md` §10 | from the plan; commit 11a: high |
-| 12 | Demo year (`x-19`), any time after the TDEE fix | [later](roadmap/later.md) | medium |
-| 13 | TDEE fix, commit 4b: the check on Kuba's own data (§7), as soon as there is real food on 10 of the last 42 days. The export stays out of the repo | `plans/2026-12-28-tdee-fix.md` §6 | medium |
+| 11 | **Next: M3g part 1,** commit 16, which closes part 1: tap budget, smoke test, demo note, roadmap | `plans/2026-12-22-m3g.md` §10 | medium |
+| 12 | What a scanned drink is called: tap *plechovka*, *lahev*, *krabice* or *balení* (`d-33`), small | [food follow-ups](roadmap/food-follow-ups.md) | medium |
+| 13 | Demo year (`x-19`), any time after the TDEE fix | [later](roadmap/later.md) | medium |
+| 14 | TDEE fix, commit 4b: the check on Kuba's own data (§7), as soon as there is real food on 10 of the last 42 days. The export stays out of the repo | `plans/2026-12-28-tdee-fix.md` §6 | medium |
 
 **Kuba, once, on the iPhone:** P18, once you have a past day with a workout: open that day on Today. The Train card shows only "Training: workout logged" (`plans/2026-12-22-m3g.md` §11).
 
@@ -66,7 +70,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | [M3p](roadmap/m3p-notifications.md) | Notifications, sync and backup failures first | M |
 | Food storage step (`d-5`, `d-6`, `d-10`, `d-23` to `d-25`) | Sugars, saturated fat, salt; servings; recipe portions | M |
 | Recipes ([1.2](roadmap/v1.2.md) part 1) | Recipe from a link or pasted text, with steps and nutrition facts; cook mode. Moved here 2026-12-27 | L |
-| Design step 3 | Body tab, one page behind every number, "how is this computed" | M |
+| Design step 3 | Body tab, one page behind every number, "how is this computed", a drawing per tape place (`x-22`) | M |
 | [M3h](roadmap/m3h-history-import.md) with design step 6 | Five years of AutoSleep, Apple Health history, the Sleep tab | L |
 | [M6](roadmap/m6-energy.md) item 1, test bench | Scores TDEE methods on past data, in `tools/`, no screens. Moved here from phase 4 so that logged data can show early what M6 needs | – |
 
@@ -135,6 +139,7 @@ everything already decided.
 | M6 | 45, 23 | Body goals with a history: in M6 or earlier? And goals per tape site? |
 | 1.1 | 3, 17, 18, 20 | Calisthenics skills; record noise band; belt; baseline of 28 or 60 days |
 | Evidence track | 15, 22 | Fat floor, monthly literature watch by hand or script |
+| Any time | `g-13` | Supplement library: names to pick from, or the name from a barcode? ([M3g](roadmap/m3g-log-refit.md)) |
 | Any time | 36, 37 | Columns of the analysis export; sharing with friends |
 
 Technique notes (content track) and the sources for a TopLogger import also still wait for a yes; they have no number.

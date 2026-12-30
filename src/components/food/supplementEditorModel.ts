@@ -9,6 +9,7 @@ import type { DOSE_UNITS, INGREDIENT_UNITS, Supplement } from '../../storage/sch
 import type { ValidationIssue } from '../../storage/validation.ts';
 import { parseDecimal } from '../parseNumber.ts';
 import { capitalized } from './foodEditorModel.ts';
+import { doseText, plain } from './supplementText.ts';
 
 export type DoseUnit = (typeof DOSE_UNITS)[number];
 export type IngredientUnit = (typeof INGREDIENT_UNITS)[number];
@@ -63,10 +64,6 @@ export const supplementForm = (s: Supplement): SupplementForm => ({
   daily: s.daily,
   note: s.note ?? '',
 });
-
-/** An amount without the noise of a division, as it can be typed. */
-const plain = (value: number, digits: number): string =>
-  value.toLocaleString('en', { maximumSignificantDigits: digits, useGrouping: false });
 
 /** The usual dose typed; null while it is not a number above 0. */
 function doseOf(form: SupplementForm): number | null {
@@ -145,9 +142,6 @@ export const caffeinePerUnitText = (form: SupplementForm, base: Supplement | nul
 
 export const ingredientPerUnitText = (row: IngredientRow, form: SupplementForm, base: Supplement | null): string | null =>
   perUnitText(perUnitOf(row.typed, rowPerUnit(row), form, base), row.unit, form);
-
-/** "2 pieces", "5 g". */
-export const doseText = (dose: number, unit: DoseUnit): string => `${plain(dose, 6)} ${unit === 'piece' && dose !== 1 ? 'pieces' : unit}`;
 
 /** The usual dose in words, once there is one. */
 export function usualDoseText(form: SupplementForm): string | null {

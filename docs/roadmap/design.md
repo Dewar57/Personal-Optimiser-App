@@ -23,6 +23,8 @@ in the [decisions](decisions.md).
 
 Answered point by point in `plans/2026-12-26-design-step-1.md` §2.
 
+- `x-22` **Step 3 brings a drawing per tape place** (Kuba, 2026-12-30): where the tape goes, as a line drawing in the style of the icons, in the measuring form beside the text of `src/evidence/tapePlaces.ts`, which it must
+  match. It helps to find the same place again and so makes the error smaller; it does not remove it, so the two readings stay.
 - **Until step 3, Body shows the present Energy screen.** The measurement pages of M3g commits 7 and 8 are added there. There is no Sleep tab
   yet; it comes with the first night.
 - **Room for the screens of M3g** that come right after: a Train card on Today with the training day and its mark (5), measurements in Body (7, 8), the

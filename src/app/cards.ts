@@ -24,6 +24,7 @@ export const CARDS = {
     { id: 'food', title: 'Food', icon: { area: 'food' } },
     { id: 'train', title: 'Train', icon: { area: 'train' } },
     { id: 'body', title: 'Body', icon: { area: 'body' } },
+    { id: 'supplements', title: 'Supplements', icon: { name: 'pill' }, detail: 'once the library has one' },
     { id: 'flags', title: 'Sick and travel', icon: { name: 'flag' } },
   ],
   body: [

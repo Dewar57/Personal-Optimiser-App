@@ -6,6 +6,7 @@
 // Constants and quality rules: docs/evidence/nutrition.md, Conventions: food log.
 import { BASIS_UNIT, type AmountUnit, type NutrientBasis } from '../../types/food.ts';
 import { lowerQuality, MISSING, type DataQuality, type PresentReading, type Reading } from '../../types/quality.ts';
+import { supplementCaffeineDoses, type SupplementEntryInput } from './supplements.ts';
 
 // ---- Nutrients -----------------------------------------------------------------
 
@@ -293,7 +294,7 @@ const minuteOfDay = (time: string | null): number =>
 /** EFSA's reference for the caffeine of a day, mg (register: *Caffeine (D17)*). Shown beside a value, never a limit. */
 export const CAFFEINE_REFERENCE_MG = 400;
 
-/** Caffeine of one entry, for the caffeine model (M4). */
+/** Caffeine of one entry of the food or the supplement log, for the caffeine model (M4). */
 export interface CaffeineDose {
   /** `HH:mm`; `null` when the entry has no time. */
   time: string | null;
@@ -308,17 +309,17 @@ export interface CaffeineDose {
 }
 
 /**
- * One dose per entry with caffeine, by time, untimed doses last. Entries whose
- * caffeine is not known are counted by `dayTotals`, not listed.
+ * One dose per entry with caffeine, from both logs, by time, untimed doses last.
+ * The supplements are no optional argument, so that no caller can forget them.
+ * Entries whose caffeine is not known are not listed; the view names them.
  */
-export function caffeineDoses(entries: readonly EntryInput[]): CaffeineDose[] {
-  return entries
-    .flatMap(({ time, drunkOverMin, nutrients: { caffeineMg }, quality }): CaffeineDose[] =>
-      caffeineMg != null && caffeineMg > 0
-        ? [{ time, overMin: drunkOverMin ?? null, caffeineMg: { value: caffeineMg, quality, source: 'food-log' } }]
-        : [],
-    )
-    .sort((a, b) => minuteOfDay(a.time) - minuteOfDay(b.time));
+export function caffeineDoses(foods: readonly EntryInput[], supplements: readonly SupplementEntryInput[]): CaffeineDose[] {
+  const fromFood = foods.flatMap(({ time, drunkOverMin, nutrients: { caffeineMg }, quality }): CaffeineDose[] =>
+    caffeineMg != null && caffeineMg > 0
+      ? [{ time, overMin: drunkOverMin ?? null, caffeineMg: { value: caffeineMg, quality, source: 'food-log' } }]
+      : [],
+  );
+  return [...fromFood, ...supplementCaffeineDoses(supplements)].sort((a, b) => minuteOfDay(a.time) - minuteOfDay(b.time));
 }
 
 // ---- Label energy ----------------------------------------------------------------

@@ -3,7 +3,7 @@ import { useSharedDay } from '../../app/day.ts';
 import { isSubPage } from '../../app/subPages.ts';
 import { navigate, navigateReplacing, useHashSubPath } from '../../app/useHashRoute.ts';
 import { buildFoodDayView } from '../../adapters/food/day-view.ts';
-import { useDayLogs, useEnergyGoals, useEnergySettings, useFoodLog, useFoodSettings, useWorkoutDates } from '../../hooks/useStore.ts';
+import { useDayLogs, useEnergyGoals, useEnergySettings, useFoodLog, useFoodSettings, useSupplementEntries, useWorkoutDates } from '../../hooks/useStore.ts';
 import { isRemembered } from '../../hooks/useLiveQuery.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { createFoodDayRepo } from '../../storage/repos/foodDayRepo.ts';
@@ -70,8 +70,9 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
   const foodSettings = useFoodSettings(db);
   const energySettings = useEnergySettings(db);
   const goals = useEnergyGoals(db);
+  const supplements = useSupplementEntries(db);
 
-  const all = [logs, food, workoutDates, foodSettings, energySettings, goals];
+  const all = [logs, food, workoutDates, foodSettings, energySettings, goals, supplements];
   if (all.some((r) => r.status === 'error')) {
     return (
       <section className="food">
@@ -87,6 +88,7 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
     foodSettings.status !== 'ready' ||
     energySettings.status !== 'ready' ||
     goals.status !== 'ready' ||
+    supplements.status !== 'ready' ||
     // The forms of the sub-pages copy their record once.
     (view !== '' && isRemembered(all))
   ) {
@@ -309,6 +311,7 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
     today,
     logs: logs.value,
     food: food.value,
+    supplements: supplements.value,
     workoutDates: workoutDates.value,
     foodSettings: foodSettings.value,
     energySettings: energySettings.value,

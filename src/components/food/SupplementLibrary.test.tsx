@@ -49,6 +49,8 @@ describe('supplement library', () => {
   it('adds a supplement with values typed for the usual dose', async () => {
     const { db, user } = await setup({ supplements: [] });
     expect(await screen.findByText('No supplements yet.')).toBeTruthy();
+    // `g-8`
+    expect(screen.getByText(/^Log one dose once: as a food or as a supplement, never as both\./)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Back to the library' }).getAttribute('href')).toBe('#/food/library');
     await user.click(button('New supplement'));
     await user.type(await field('Name'), 'Kofein s theaninem');

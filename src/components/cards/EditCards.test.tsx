@@ -40,18 +40,18 @@ describe('Edit cards', () => {
   it('moves with the arrows of the tapped row, and saves at once', async () => {
     const user = userEvent.setup();
     render(<EditCards page="today" />);
-    expect(titles('Shown cards')).toEqual(['To log', 'Food', 'Train', 'Body', 'Sick and travel']);
+    expect(titles('Shown cards')).toEqual(['To log', 'Food', 'Train', 'Body', 'Supplements', 'Sick and travel']);
     await user.click(button('Train'));
     await user.click(button('Move Train up'));
     await user.click(button('Move Train up'));
     expect(button('Move Train up').disabled).toBe(true);
     expect(button('Move Train down').disabled).toBe(false);
     expect(JSON.parse(localStorage.getItem(CARDS_KEY) ?? '')).toEqual({
-      today: { order: ['train', 'toLog', 'food', 'body', 'flags'], hidden: [] },
+      today: { order: ['train', 'toLog', 'food', 'body', 'supplements', 'flags'], hidden: [] },
     });
     // The second tap puts the switch back.
     await user.click(button('Train'));
-    expect(titles('Shown cards')).toEqual(['Train', 'To log', 'Food', 'Body', 'Sick and travel']);
+    expect(titles('Shown cards')).toEqual(['Train', 'To log', 'Food', 'Body', 'Supplements', 'Sick and travel']);
   });
 
   it('hides into a list of its own and brings back; the focus goes with the card', async () => {
@@ -72,7 +72,7 @@ describe('Edit cards', () => {
     hide('body', 'goal');
     render(<EditCards page="today" />);
     await user.click(button('Back to the standard order'));
-    expect(titles('Shown cards')).toEqual(['To log', 'Food', 'Train', 'Body', 'Sick and travel']);
+    expect(titles('Shown cards')).toEqual(['To log', 'Food', 'Train', 'Body', 'Supplements', 'Sick and travel']);
     expect(Object.keys(JSON.parse(localStorage.getItem(CARDS_KEY) ?? '') as object)).toEqual(['body']);
   });
 
