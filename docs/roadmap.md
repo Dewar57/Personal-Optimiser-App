@@ -30,11 +30,10 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 12 | **Next:** what a scanned drink is called: tap *plechovka*, *lahev*, *krabice* or *balení* (`d-33`), small | [food follow-ups](roadmap/food-follow-ups.md) | medium |
-| 13 | Demo year (`x-19`), any time after the TDEE fix | [later](roadmap/later.md) | medium |
+| 13 | **Next:** demo year (`x-19`) | [later](roadmap/later.md) | medium |
 | 14 | TDEE fix, commit 4b: the check on Kuba's own data (§7), as soon as there is real food on 10 of the last 42 days. The export stays out of the repo | `plans/2026-12-28-tdee-fix.md` §6 | medium |
 
-**Kuba, on the iPhone, when it comes up:** P18 to P22, the short list in `plans/2026-12-30-m3g-part-1-demo.md`.
+**Kuba, on the iPhone, when it comes up:** P18 to P23, the short list in `plans/2026-12-30-m3g-part-1-demo.md`.
 
 **Kuba, once, soon:** install the changed service file on the Pi (`y-3`, `server/README.md` part 4).
 
