@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { focusPill, focusSkipped, focusTaken, maintain, tapeDay } from '../../test/logRefitFixtures.ts';
+import { creatine, focusPill, focusSkipped, focusTaken, maintain, tapeDay } from '../../test/logRefitFixtures.ts';
 import { PoeDb } from '../db.ts';
 import { ChangedMeanwhileError } from '../changedMeanwhile.ts';
 import { SCHEMA_STEPS } from '../migrations.ts';
@@ -174,5 +174,79 @@ describe('supplement entries', () => {
     await repo.put(focusTaken);
     await library.save({ ...content, usualDose: 1, caffeineMgPerUnit: 50, ingredients: [{ name: 'L-theanin', perUnit: 50, unit: 'mg' }] });
     expect(await repo.all()).toEqual([focusTaken]);
+  });
+
+  it('gives back what it deletes, and Undo needs no supplement', async () => {
+    const { db } = setup();
+    const repo = createSupplementEntryRepo(db);
+    await db.supplementEntries.put(focusTaken);
+    const deleted = await repo.delete(focusTaken.id);
+    expect(deleted).toMatchObject({ how: 'deleted', record: focusTaken });
+    expect(await repo.all()).toEqual([]);
+    expect(await deleted?.undo()).toBe('restored');
+    expect(await repo.all()).toEqual([focusTaken]);
+    expect(await deleted?.undo()).toBe('exists');
+    expect(await repo.delete('gone')).toBeNull();
+  });
+});
+
+describe('"Take daily" and "Skip"', () => {
+  const DAY = { date: '2026-12-20', timeZone: 'Europe/Prague' };
+  async function withLibrary() {
+    const { db } = setup();
+    const occasional = { ...focusPill, id: 'occasional', name: 'Hořčík', daily: false };
+    await db.supplements.bulkPut([focusPill, creatine, occasional, { ...creatine, id: 'old', name: 'Zinek', archived: true }]);
+    const repo = createSupplementEntryRepo(db);
+    /** Per entry: what, and how. */
+    const states = async () => Object.fromEntries((await repo.all()).map((e) => [e.id, e.status === 'taken' ? e.time : e.status]));
+    return { db, repo, states };
+  }
+
+  it('logs the usual dose of every daily one, once', async () => {
+    const { repo, states } = await withLibrary();
+    await repo.takeDaily({ ...DAY, time: '07:30' });
+    const [pill, scoop] = (await repo.all()).sort((a, b) => b.id.localeCompare(a.id));
+    expect(pill).toEqual(focusTaken);
+    // Neither caffeine nor ingredients known: not known, not 0.
+    expect(scoop).toEqual({
+      id: '2026-12-20-creatine', ...DAY, supplementId: 'creatine', name: 'Kreatin', source: 'manual', schemaVersion: 1,
+      status: 'taken', time: '07:30', dose: 5, unit: 'g', caffeineMg: null, quality: 'estimated',
+    });
+    const before = await states();
+    await Promise.all([repo.takeDaily({ ...DAY, time: '07:31' }), repo.takeDaily({ ...DAY, time: '07:32' })]);
+    expect(await states()).toEqual(before);
+  });
+
+  it('leaves alone what is skipped or logged by hand', async () => {
+    const { repo, states } = await withLibrary();
+    await repo.skip('creatine', DAY);
+    await repo.put({ ...focusTaken, id: 'by-hand', time: '06:00' });
+    await repo.takeDaily({ ...DAY, time: null });
+    expect(await states()).toEqual({ '2026-12-20-creatine': 'skipped', 'by-hand': '06:00' });
+    // Another day is open.
+    await repo.takeDaily({ ...DAY, date: '2026-12-19', time: null });
+    expect(await states()).toMatchObject({ '2026-12-19-creatine': null, [`2026-12-19-${focusPill.id}`]: null });
+  });
+
+  it('Skip never replaces a dose that came in meanwhile', async () => {
+    const { repo, states } = await withLibrary();
+    await repo.takeDaily({ ...DAY, time: '07:30' });
+    await repo.skip('creatine', DAY);
+    expect((await states())['2026-12-20-creatine']).toBe('07:30');
+    await expect(repo.skip('gone', DAY)).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('never leaves one both taken and skipped on a day', async () => {
+    const { repo, states } = await withLibrary();
+    const skipped = { ...focusSkipped, id: focusTaken.id, date: focusTaken.date };
+    await repo.put(skipped);
+    const deleted = await repo.delete(skipped.id);
+    await repo.put(skipped);
+    // Skipped on another device while the form of a new dose was open.
+    await repo.put({ ...focusTaken, id: 'by-hand' });
+    expect(await states()).toEqual({ 'by-hand': '07:30' });
+    await expect(repo.put(skipped)).rejects.toThrow(/logged as taken/);
+    await expect(deleted?.undo()).rejects.toThrow(/logged as taken/);
+    expect(await states()).toEqual({ 'by-hand': '07:30' });
   });
 });

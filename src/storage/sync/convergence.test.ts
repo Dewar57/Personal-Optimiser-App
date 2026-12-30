@@ -14,6 +14,7 @@ import { SCHEMA_STEPS } from '../migrations.ts';
 import { createDayLogRepo } from '../repos/dayLogRepo.ts';
 import { createExerciseRepo } from '../repos/exerciseRepo.ts';
 import { createFoodRepo, type FoodContent } from '../repos/foodRepo.ts';
+import { createSupplementEntryRepo } from '../repos/supplementEntryRepo.ts';
 import { createSettingsRepo } from '../repos/settingsRepo.ts';
 import { createWorkoutRepo } from '../repos/workoutRepo.ts';
 import type { DayLog } from '../schema/dayLog.ts';
@@ -723,6 +724,23 @@ const SCENARIOS: Scenario[] = [
     check: async ({ a }) => {
       expect(await a.db.supplementEntries.toArray()).toEqual([focusTaken]);
       expect(await a.db.supplements.toArray()).toEqual([{ ...focusPill, archived: true }]);
+    },
+  },
+  {
+    name: '"Take daily" on both devices: one entry, the later one',
+    shared: async ({ a }) => {
+      await a.db.supplements.put(focusPill);
+    },
+    edits: async ({ a, b }) => {
+      const day = { date: focusTaken.date, timeZone: focusTaken.timeZone };
+      at(a, 1 * MINUTE);
+      await createSupplementEntryRepo(a.db).takeDaily({ ...day, time: '07:00' });
+      at(b, 2 * MINUTE);
+      await createSupplementEntryRepo(b.db).takeDaily({ ...day, time: focusTaken.time });
+    },
+    check: async ({ a }, conflicts) => {
+      expect(await a.db.supplementEntries.toArray()).toEqual([focusTaken]);
+      expect(conflicts.map((c) => [c.table, sides(c).lost])).toEqual([['supplementEntries', { ...focusTaken, time: '07:00' }]]);
     },
   },
   {

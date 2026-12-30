@@ -34,6 +34,20 @@ export const focusPill: Supplement = {
   schemaVersion: 1,
 };
 
+/** A scoop, with nothing known about its caffeine. */
+export const creatine: Supplement = {
+  id: 'creatine',
+  name: 'Kreatin',
+  doseUnit: 'g',
+  usualDose: 5,
+  doseQuality: 'estimated',
+  daily: true,
+  archived: false,
+  createdAt: STAMP,
+  updatedAt: STAMP,
+  schemaVersion: 1,
+};
+
 /** Taken with "Take daily". */
 export const focusTaken = {
   id: `2026-12-20-${focusPill.id}`,
