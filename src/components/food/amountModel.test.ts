@@ -11,7 +11,9 @@ import {
   mealForTime,
   newAmountForm,
   newAmountItem,
+  newEntryOf,
   parseAmount,
+  repeatedEntry,
   servingCount,
   withServing,
   withTypedAmount,
@@ -142,8 +144,19 @@ describe('last amount (Q38)', () => {
       { ...milk, id: 'grams', date: '2026-12-21', unit: 'g' },
       quickAdd,
     ];
-    expect(lastEntryOf(entries, labelMilk.id, 'ml')?.id).toBe('b');
-    expect(lastEntryOf(entries, fdcOats.id, 'g')).toBeNull();
+    expect(lastEntryOf(entries, labelMilk.id, 'ml', 'breakfast')?.id).toBe('b');
+    expect(lastEntryOf(entries, fdcOats.id, 'g', 'breakfast')).toBeNull();
+  });
+
+  it('takes the latest of the same meal, else of any meal (design step 2, §3)', () => {
+    const entries: FoodEntry[] = [
+      { ...milk, id: 'old-snack', date: '2026-12-01', meal: 'snacks', amount: 100 },
+      { ...milk, id: 'snack', date: '2026-12-10', meal: 'snacks', amount: 125 },
+      { ...milk, id: 'snack-g', date: '2026-12-15', meal: 'snacks', unit: 'g' },
+      milk,
+    ];
+    expect(lastEntryOf(entries, labelMilk.id, 'ml', 'snacks')?.id).toBe('snack');
+    expect(lastEntryOf(entries, labelMilk.id, 'ml', 'dinner')?.id).toBe(milk.id);
   });
 
   it('counts the way it did last time', () => {
@@ -220,5 +233,53 @@ describe('mealForTime', () => {
   it('uses the window with the time, its end not included, else the default meal', () => {
     const meals = ['04:59', '05:00', '10:29', '10:30', '12:00', '18:00', ''].map((t) => mealForTime(DEFAULT_FOOD_SETTINGS, t));
     expect(meals).toEqual(['snacks', 'breakfast', 'breakfast', 'snacks', 'lunch', 'dinner', 'snacks']);
+  });
+});
+
+describe('repeatedEntry, what + logs (design step 2, §3)', () => {
+  const at = { ...DAY, time: '12:30', meal: 'lunch' };
+  const S = DEFAULT_FOOD_SETTINGS;
+
+  it('is the entry of the amount screen, opened and saved at once', () => {
+    const half: Food = { ...labelMilk, revision: 5, nutrients: { ...labelMilk.nutrients, kcal: 50, proteinG: null } };
+    const cases: [Food, FoodEntry][] = [
+      [labelMilk, milk],
+      [labelMilk, { ...milk, portion: 'weighed', amount: 212.5 }],
+      [labelMilk, { ...milk, portion: 'guess', quality: 'assumed' }],
+      [half, milk],
+      [mateLeaf, mateEntry],
+    ];
+    for (const [food, last] of cases) {
+      for (const where of [at, { ...at, meal: null }, { ...at, time: null, meal: null }]) {
+        const { item, form } = newEntryOf(food, [last], S, where);
+        expect(repeatedEntry(food, [last], S, where)).toEqual(build(item, form));
+      }
+    }
+  });
+
+  it('has the present values, the amount and portion of last time, and the time and meal it is logged at', () => {
+    const now: Food = { ...labelMilk, revision: 5, nutrients: { ...labelMilk.nutrients, kcal: 50, proteinG: null } };
+    expect(repeatedEntry(now, [milk], S, at)).toMatchObject({
+      ...DAY,
+      time: '12:30',
+      meal: 'lunch',
+      amount: 250,
+      portion: 'serving',
+      nutrients: { kcal: 125, proteinG: null },
+      foodRevision: 5,
+    });
+    expect(repeatedEntry(now, [milk], S, { ...at, time: null, meal: null })).toMatchObject({ time: null, meal: 'snacks' });
+  });
+
+  it('never copies the length of a mate session', () => {
+    const again = repeatedEntry(mateLeaf, [mateEntry], S, at);
+    expect(again).toMatchObject({ amount: 50, nutrients: { caffeineMg: 450 } });
+    expect(again).not.toHaveProperty('drunkOverMin');
+  });
+
+  it('is not there without an entry in the present unit, or when it could not be saved', () => {
+    expect(repeatedEntry(labelMilk, [quickAdd, mateEntry], S, at)).toBeNull();
+    expect(repeatedEntry({ ...labelMilk, basis: '100g' }, [milk], S, at)).toBeNull();
+    expect(repeatedEntry({ ...mateLeaf, caffeineMgPerG: 25 }, [mateEntry], S, at)).toBeNull();
   });
 });

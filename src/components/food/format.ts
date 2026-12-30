@@ -1,5 +1,5 @@
 import type { NutrientTotal } from '../../engines/nutrition/foodMath.ts';
-import type { Food, FoodSource } from '../../storage/schema/food.ts';
+import type { Food, FoodEntry, FoodSource } from '../../storage/schema/food.ts';
 import { BASIS_UNIT } from '../../types/food.ts';
 import { isPresent } from '../../types/quality.ts';
 import { fmtInt } from '../energy/format.ts';
@@ -27,6 +27,23 @@ export const foodSummary = (f: Food): string =>
 /** "80 mg caffeine"; null when it is not known or rounds to 0, which is most foods. */
 export const caffeineText = ({ caffeineMg }: { caffeineMg?: number | null | undefined }): string | null =>
   caffeineMg != null && Math.round(caffeineMg) > 0 ? `${fmtInt(caffeineMg)} mg caffeine` : null;
+
+/** "250 ml"; null for a quick add, which has no amount. */
+export const amountText = ({ amount, unit }: Pick<FoodEntry, 'amount' | 'unit'>): string | null =>
+  amount === null || unit === null ? null : `${fmtAmount(amount)} ${unit}`;
+
+/** What an entry holds, in the same words on the day and on Add food: amount, kcal, protein, caffeine, quality. */
+export function entryValues({ amount, unit, nutrients, drunkOverMin, quality }: FoodEntry): string[] {
+  const weight = amountText({ amount, unit });
+  const caffeine = caffeineText(nutrients);
+  return [
+    ...(weight === null ? [] : [weight]),
+    `${fmtInt(nutrients.kcal)} kcal`,
+    nutrients.proteinG === null ? 'protein not known' : `${fmtInt(nutrients.proteinG)} g protein`,
+    ...(caffeine === null ? [] : [drunkOverMin === undefined ? caffeine : `${caffeine} over ${String(drunkOverMin)} min`]),
+    quality,
+  ];
+}
 
 /** The parent page of what is opened from the day. */
 export const DAY_VIEW = { href: '#/food', label: 'the day' };

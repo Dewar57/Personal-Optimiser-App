@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { clearUndoLine } from '../../app/undo.ts';
+import { UndoLine } from '../../app/UndoLine.tsx';
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { freshDb } from '../../test/db.ts';
-import { fdcOats, labelMilk, milkEntry, noSeed, porridge, quickAdd } from '../../test/foodFixtures.ts';
+import { fdcOats, labelMilk, mateEntry, mateLeaf, milkEntry, noSeed, porridge, quickAdd } from '../../test/foodFixtures.ts';
 import { pickDay } from '../../test/weekStrip.ts';
 import { WeekStrip } from '../WeekStrip.tsx';
+import { TICK_MS } from './AddFood.tsx';
 import { FoodScreen } from './FoodScreen.tsx';
 
 const TZ = 'Europe/Prague';
@@ -20,7 +23,11 @@ function goTo(hash: string) {
 beforeEach(() => {
   goTo('#/food?day=today');
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  act(clearUndoLine);
+  vi.useRealTimers();
+});
 
 const oatsEntry: FoodEntry = {
   ...milkEntry,
@@ -37,15 +44,24 @@ const oatsEntry: FoodEntry = {
   foodRevision: 1,
 };
 
-async function setup({ foods = [fdcOats, labelMilk, porridge], entries = [milkEntry, oatsEntry] }: { foods?: Food[]; entries?: FoodEntry[] } = {}) {
+interface Options {
+  foods?: Food[];
+  entries?: FoodEntry[];
+  /** `null`: the real clock, which a test can set. */
+  now?: Date | null;
+}
+
+async function setup({ foods = [fdcOats, labelMilk, porridge], entries = [milkEntry, oatsEntry], now = NOW }: Options = {}) {
   const db = freshDb();
   await db.foods.bulkPut(foods);
   await db.foodEntries.bulkPut(entries);
   const user = userEvent.setup();
+  let ids = 0;
   render(
     <>
       <WeekStrip db={db} today="2026-12-20" />
-      <FoodScreen seed={noSeed} db={db} now={NOW} timeZone={TZ} newId={() => 'new-1'} />
+      <FoodScreen seed={noSeed} db={db} {...(now !== null && { now })} timeZone={TZ} newId={() => `new-${String((ids += 1))}`} />
+      <UndoLine />
     </>,
   );
   await dayView();
@@ -68,22 +84,53 @@ const search = () => screen.findByLabelText<HTMLInputElement>('Search foods');
 const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
 const pressed = (name: string) => button(name).getAttribute('aria-pressed') === 'true';
 const field = (name: string) => screen.findByLabelText<HTMLInputElement>(new RegExp(`^${name}`));
+const plus = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name: new RegExp(`^Log ${name}, `) });
+const line = () => document.querySelector('.undo-line')?.textContent ?? null;
+const logged = (text: string) =>
+  waitFor(() => {
+    expect(line()).toBe(`Logged: ${text}Undo`);
+  });
+const pickMeal = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Meal' }), name);
+  await screen.findByRole('heading', { name: `Add to ${name}` });
+};
+const OATS = 'Ovesné vločky 80 g · 303 kcal · 11 g protein · estimated';
+const MILK = 'Mléko polotučné 250 ml · 118 kcal · 9 g protein · estimated';
+const PORRIDGE = 'Ovesná kaše 110 kcal per 100 g · estimated';
 const links = (section: string) =>
   within(screen.getByRole('region', { name: section }))
     .getAllByRole('link')
     .map((l) => l.textContent);
 
 describe('add screen', () => {
-  it('logs a recent food again with its last amount within 3 taps (T1)', async () => {
+  it('logs a recent food again with its last amount within 2 taps (T1)', async () => {
     const { db, tap, taps } = await setup();
     await tap(button('Add'));
     await search();
-    await tap(within(screen.getByRole('region', { name: 'Recent' })).getByRole('link', { name: /Ovesné vločky/ }));
-    await field('Amount');
-    await tap(button('Save'));
-    await dayView();
-    expect(taps()).toBeLessThanOrEqual(3);
-    expect(await db.foodEntries.get('new-1')).toMatchObject({ foodId: fdcOats.id, amount: 80, time: '12:30', meal: 'lunch' });
+    await tap(plus('Ovesné vločky'));
+    await logged('Ovesné vločky, 80 g');
+    expect(taps()).toBeLessThanOrEqual(2);
+    expect(await db.foodEntries.get('new-1')).toMatchObject({ date: '2026-12-20', foodId: fdcOats.id, amount: 80, time: '12:30', meal: 'lunch' });
+  });
+
+  it('logs three known foods in one meal within 4 taps, and the list neither closes nor jumps', async () => {
+    const porridgeEntry: FoodEntry = { ...oatsEntry, id: 'entry-porridge', time: '08:00', meal: 'breakfast', foodId: porridge.id, name: porridge.name, amount: 350, source: 'recipe', portion: 'serving' };
+    const { db, tap, taps } = await setup({ entries: [milkEntry, oatsEntry, porridgeEntry] });
+    await tap(button('Add'));
+    await search();
+    const before = links('Recent');
+    expect(before[0]).toBe(OATS);
+    for (const name of ['Ovesná kaše', 'Mléko polotučné', 'Ovesné vločky']) {
+      await tap(plus(name));
+      await waitFor(() => {
+        expect(line()).toContain(`Logged: ${name}, `);
+      });
+      expect(links('Recent')).toEqual(before);
+    }
+    expect(taps()).toBeLessThanOrEqual(4);
+    expect(await db.foodEntries.bulkGet(['new-1', 'new-2', 'new-3'])).toMatchObject(
+      [porridge, labelMilk, fdcOats].map((f) => ({ foodId: f.id, date: '2026-12-20', time: '12:30', meal: 'lunch' })),
+    );
   });
 
   it.each([
@@ -101,31 +148,30 @@ describe('add screen', () => {
     expect(await db.foodEntries.get('new-1')).toMatchObject({ foodId: fdcOats.id, amount: 120, portion: 'weighed', meal: 'lunch' });
   });
 
-  it('shows recents of the picked meal first, then favourites and recipes', async () => {
+  it('shows one list at a time, recents of the picked meal first', async () => {
     const { user } = await setup();
     await user.click(button('Add'));
     const input = await search();
-    expect(document.activeElement).toBe(input);
-    expect(pressed('Lunch')).toBe(true);
-    const oats = 'Ovesné vločky 379 kcal per 100 g · estimated';
-    const milk = 'Mléko polotučné 47 kcal per 100 ml · measured';
-    expect(links('Recent')).toEqual([oats, milk]);
-    expect(links('Favourites')).toEqual([milk]);
-    expect(links('My recipes')).toEqual(['Ovesná kaše 110 kcal per 100 g · estimated']);
-    await user.click(button('Breakfast'));
-    await waitFor(() => {
-      expect(links('Recent')).toEqual([milk, oats]);
-    });
+    // The keypad would cover the list.
+    expect(document.activeElement).not.toBe(input);
+    expect(screen.getByRole('heading', { name: 'Add to Lunch' })).toBeTruthy();
+    expect(pressed('Recent')).toBe(true);
+    expect(links('Recent')).toEqual([OATS, MILK]);
+    await user.click(button('Favourites'));
+    expect(links('Favourites')).toEqual([MILK]);
+    expect(screen.queryByRole('region', { name: 'Recent' })).toBeNull();
+    await user.click(button('Recipes'));
+    expect(links('Recipes')).toEqual([PORRIDGE]);
+    await user.click(button('Recent'));
+    await pickMeal(user, 'Breakfast');
+    expect(links('Recent')).toEqual([MILK, OATS]);
   });
 
   it('carries a picked meal over to the amount picker (Q40)', async () => {
     const { db, user } = await setup();
     await user.click(button('Add'));
     await search();
-    await user.click(button('Dinner'));
-    await waitFor(() => {
-      expect(pressed('Dinner')).toBe(true);
-    });
+    await pickMeal(user, 'Dinner');
     await user.type(await search(), 'mleko');
     await user.click(screen.getByRole('link', { name: /Mléko/ }));
     await field('Amount');
@@ -155,6 +201,156 @@ describe('add screen', () => {
     await user.click(button('Add'));
     expect(await screen.findByText(/No foods in the library yet/)).toBeTruthy();
   });
+
+  it('says in one line when a list is empty', async () => {
+    const { user } = await setup({ foods: [fdcOats], entries: [] });
+    await user.click(button('Add'));
+    expect(await screen.findByText(/^No recent foods yet/)).toBeTruthy();
+    await user.click(button('Favourites'));
+    expect(screen.getByText(/^No favourites yet/)).toBeTruthy();
+    await user.click(button('Recipes'));
+    expect(screen.getByText(/^No recipes yet/)).toBeTruthy();
+  });
+});
+
+describe('+ on a food (design step 2, §3)', () => {
+  it('takes the last amount of the same meal first, and so does the amount screen', async () => {
+    const { db, user } = await setup({ entries: [milkEntry, { ...milkEntry, id: 'dinner', date: '2026-12-01', meal: 'dinner', amount: 100, portion: 'weighed' }] });
+    await user.click(button('Add'));
+    await search();
+    expect(links('Recent')).toEqual([MILK]);
+    await pickMeal(user, 'Dinner');
+    expect(links('Recent')).toEqual(['Mléko polotučné 100 ml · 47 kcal · 3 g protein · measured']);
+    await user.click(plus('Mléko polotučné'));
+    await logged('Mléko polotučné, 100 ml');
+    await user.click(screen.getByRole('link', { name: /Mléko/ }));
+    expect((await field('Amount')).value).toBe('100');
+    await user.click(button('Save'));
+    await dayView();
+    const [byPlus, byForm] = await db.foodEntries.bulkGet(['new-1', 'new-2']);
+    expect(byPlus).toMatchObject({ amount: 100, portion: 'weighed', meal: 'dinner', time: '12:30' });
+    expect(byForm).toEqual({ ...byPlus, id: 'new-2' });
+  });
+
+  it('is there for search results too, not for a food never logged in its unit, and a log does not change their order', async () => {
+    const inGrams: Food = { ...labelMilk, id: 'milk-g', name: 'Mléko sušené', basis: '100g', servings: [] };
+    const { user } = await setup({ foods: [labelMilk, inGrams, { ...labelMilk, id: 'milk-3', name: 'Mléko plnotučné' }], entries: [milkEntry, { ...milkEntry, id: 'e3', foodId: 'milk-3', name: 'Mléko plnotučné', date: '2026-12-19' }, { ...milkEntry, id: 'ml', foodId: 'milk-g' }] });
+    await user.click(button('Add'));
+    await user.type(await search(), 'mleko');
+    const before = links('Results');
+    expect(before).toContain('Mléko sušené 47 kcal per 100 g · measured');
+    expect(screen.queryByRole('button', { name: /^Log Mléko sušené/ })).toBeNull();
+    await user.click(plus('Mléko plnotučné'));
+    await logged('Mléko plnotučné, 250 ml');
+    expect(links('Results')).toEqual(before);
+  });
+
+  it('logs once for a double tap, and one more after its tick is gone', async () => {
+    const { db, user } = await setup();
+    await user.click(button('Add'));
+    await search();
+    await user.dblClick(plus('Ovesné vločky'));
+    await logged('Ovesné vločky, 80 g');
+    expect(plus('Ovesné vločky').getAttribute('aria-disabled')).toBe('true');
+    expect(plus('Mléko polotučné').getAttribute('aria-disabled')).toBe('false');
+    expect(await db.foodEntries.count()).toBe(3);
+    await waitFor(
+      () => {
+        expect(plus('Ovesné vločky').getAttribute('aria-disabled')).toBe('false');
+      },
+      { timeout: TICK_MS + 1000 },
+    );
+    await user.click(plus('Ovesné vločky'));
+    await waitFor(async () => {
+      expect(await db.foodEntries.count()).toBe(4);
+    });
+  });
+
+  it('has no time on a past day, and copies no length of a mate session', async () => {
+    const { db, user } = await setup({ foods: [mateLeaf], entries: [mateEntry] });
+    await pickDay(user, '2026-12-18');
+    await user.click(button('Add'));
+    await search();
+    expect(links('Recent')).toEqual(['Yerba maté 50 g · 0 kcal · 0 g protein · 450 mg caffeine · assumed']);
+    await user.click(plus('Yerba maté'));
+    await logged('Yerba maté, 50 g');
+    const entry = await db.foodEntries.get('new-1');
+    expect(entry).toMatchObject({ date: '2026-12-18', time: null, meal: 'snacks', nutrients: { caffeineMg: 450 } });
+    expect(entry).not.toHaveProperty('drunkOverMin');
+  });
+
+  it('logs the time of the tap into the meal of the title, also when the clock has moved on', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-20T09:25:00Z') }); // 10:25, breakfast
+    const { db, user } = await setup({ now: null });
+    await user.click(button('Add'));
+    await search();
+    vi.setSystemTime(new Date('2026-12-20T09:35:00Z')); // 10:35, the meal of the clock is snacks
+    await user.click(plus('Mléko polotučné'));
+    await logged('Mléko polotučné, 250 ml');
+    expect(await db.foodEntries.get('new-1')).toMatchObject({ time: '10:35', meal: 'breakfast' });
+    expect(screen.getByRole('heading', { name: 'Add to Breakfast' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Mléko/ }).getAttribute('href')).toBe('#/food/amount/milk-1/breakfast');
+  });
+
+  it('after midnight never puts a time of the new day on the day before, and goes on with the new day', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-20T22:58:00Z') }); // 23:58
+    const { db, user } = await setup({ now: null });
+    await user.click(button('Add'));
+    await search();
+    vi.setSystemTime(new Date('2026-12-21T06:30:00Z')); // 07:30 the next morning
+    await user.click(plus('Mléko polotučné'));
+    await logged('Mléko polotučné, 250 ml');
+    expect(await db.foodEntries.get('new-1')).toMatchObject({ date: '2026-12-20', time: null, meal: 'snacks' });
+    expect(await screen.findByRole('heading', { name: 'Add to Breakfast' })).toBeTruthy();
+    expect(screen.getByText('21.12.2026')).toBeTruthy();
+  });
+
+  it('says why nothing was logged, and can be tapped again', async () => {
+    const { db, user } = await setup();
+    await user.click(button('Add'));
+    await search();
+    const failing = () => {
+      throw new Error('disk full');
+    };
+    db.foodEntries.hook('creating', failing);
+    await user.click(plus('Ovesné vločky'));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/^Ovesné vločky was not logged: .*disk full/);
+    expect(line()).toBeNull();
+    db.foodEntries.hook('creating').unsubscribe(failing);
+    await user.click(plus('Ovesné vločky'));
+    await logged('Ovesné vločky, 80 g');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('Undo takes back the last one only', async () => {
+    const { db, user } = await setup();
+    await user.click(button('Add'));
+    await search();
+    await user.click(plus('Ovesné vločky'));
+    await logged('Ovesné vločky, 80 g');
+    await user.click(plus('Mléko polotučné'));
+    await logged('Mléko polotučné, 250 ml');
+    await user.click(button('Undo'));
+    await waitFor(() => {
+      expect(line()).toBe('Removed again: Mléko polotučné, 250 ml');
+    });
+    expect(await db.foodEntries.get('new-1')).toBeTruthy();
+    expect(await db.foodEntries.get('new-2')).toBeUndefined();
+  });
+
+  it('Undo leaves an entry alone that was changed meanwhile, and says so', async () => {
+    const { db, user } = await setup();
+    await user.click(button('Add'));
+    await search();
+    await user.click(plus('Ovesné vločky'));
+    await logged('Ovesné vločky, 80 g');
+    await act(() => db.foodEntries.update('new-1', { time: '09:00' }));
+    await user.click(button('Undo'));
+    await waitFor(() => {
+      expect(line()).toBe('It was changed meanwhile, so it stays: Ovesné vločky, 80 g');
+    });
+    expect(await db.foodEntries.get('new-1')).toMatchObject({ time: '09:00' });
+  });
 });
 
 describe('quick add', () => {
@@ -176,11 +372,8 @@ describe('quick add', () => {
     await pickDay(user, '2026-12-19');
     await user.click(button('Add'));
     await search();
-    expect(pressed('Snacks')).toBe(true);
-    await user.click(button('Breakfast'));
-    await waitFor(() => {
-      expect(pressed('Breakfast')).toBe(true);
-    });
+    expect(screen.getByRole('heading', { name: 'Add to Snacks' })).toBeTruthy();
+    await pickMeal(user, 'Breakfast');
     await user.click(button('Quick add'));
     await user.type(await field('Energy'), '90');
     await user.type(await field('Name'), 'Rohlík');

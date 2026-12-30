@@ -8,12 +8,14 @@ import { Card } from '../Card.tsx';
 import { DateSwitcher } from '../DateSwitcher.tsx';
 import { dayText } from '../dateText.ts';
 import { PageHeader } from '../PageHeader.tsx';
-import { DAY_VIEW, fmtAmount, row } from './format.ts';
+import { amountText, DAY_VIEW, row } from './format.ts';
 
 const entryCount = (n: number) => `${String(n)} ${n === 1 ? 'entry' : 'entries'}`;
 
-const entryText = ({ name, amount, unit }: FoodEntry) =>
-  amount === null || unit === null ? name : `${name} ${fmtAmount(amount)} ${unit}`;
+const entryText = (e: FoodEntry) => {
+  const amount = amountText(e);
+  return amount === null ? e.name : `${e.name} ${amount}`;
+};
 
 /** Stands for the whole day where a meal id is expected; meal ids are lowercase. */
 const WHOLE_DAY = 'DAY';

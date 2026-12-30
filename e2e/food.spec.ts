@@ -22,7 +22,7 @@ const button = (page: Page, name: string | RegExp) => page.getByRole('button', {
 const logged = (page: Page, name: RegExp) => page.getByRole('region', { name: 'Lunch' }).getByRole('link', { name });
 
 // The tap budget of the M3d plan §1; T2, T3 and T5 are counted in the component tests.
-test('logs a recent food again (T1) and a quick add (T4) offline, and keeps them after a reload', async ({ page, context }) => {
+test('logs a recent food again with + (T1), takes one back, and a quick add (T4) offline, and keeps them after a reload', async ({ page, context }) => {
   await page.clock.setFixedTime(new Date('2026-12-20T12:30:00'));
   await page.goto('/#/food');
   // Wait for the service worker, then reload once so it controls the page.
@@ -52,15 +52,32 @@ test('logs a recent food again (T1) and a quick add (T4) offline, and keeps them
     await page.keyboard.type(value);
   };
 
-  // T1: Add, the food, Save.
+  // T1: Add, + on the food.
+  const recent = page.getByRole('region', { name: 'Recent' });
+  const plus = recent.getByRole('button', { name: /^Log .*ovesné.*, 80 g$/i });
+  const undoLine = page.locator('.undo-line');
   await tap(button(page, 'Add'));
-  await tap(page.getByRole('region', { name: 'Recent' }).getByRole('link', { name: /ovesné/i }));
+  await expect(page.getByRole('searchbox', { name: 'Search foods' })).not.toBeFocused();
+  await tap(plus);
+  await expect(undoLine).toContainText(/^Logged: .*, 80 g/i);
+  expect(taps).toBeLessThanOrEqual(2);
+  await noHorizontalOverflow(page);
+  await page.screenshot({ path: 'test-results/add-food.png' });
+
+  // One more after the tick, and Undo takes only that one back.
+  await expect(plus).toHaveAttribute('aria-disabled', 'false');
+  await plus.tap();
+  await expect(plus).toHaveAttribute('aria-disabled', 'true');
+  await button(page, 'Undo').tap();
+  await expect(undoLine).toContainText(/^Removed again: .*, 80 g/i);
+
+  // A tap on the name opens the amount, filled in the same way.
+  await recent.getByRole('link', { name: /ovesné/i }).tap();
   await expect(page.getByLabel(/^Amount/)).toHaveValue('80');
   await noHorizontalOverflow(page);
   await saveBeside(page, /^Amount/);
-  await tap(button(page, 'Save'));
+  await page.getByRole('link', { name: 'Back to the day' }).tap();
   await expect(logged(page, /ovesné/i)).toHaveCount(2);
-  expect(taps).toBeLessThanOrEqual(3);
 
   // T4: Quick add, kcal, protein, Save.
   taps = 0;
