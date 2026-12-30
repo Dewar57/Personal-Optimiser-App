@@ -321,8 +321,13 @@ button at least 44 px, nothing hidden behind the bar.
 | --- | ---: | --- | --- | --- |
 | P24 | 1 | *Food → `+` on a meal*: tap `+` on two foods, then *Undo* | The list does not move. The line names the second food, and only that one is gone from the day | open |
 | P25 | 1 | *Food → `+` on a meal*: tap the title "Add to …" and pick another meal; then tap into the search | The phone's own picker opens, and the title and the amounts follow. No keypad opens before you tap the search, and the page does not zoom in | open |
-| P26 | 4 | *Food*, on a day with some food: scroll slowly down until the large number is gone, then up and down a little around that place | The thin line "… kcal · … g protein" stands right below the clock, not behind it, and comes and goes once, without flicker | open |
-| P27 | 4 | *Today → half circle → Red*, turn on the red colour filter of the iPhone, open *Food* with some food logged | Protein, carbs and fat are three shades you can tell apart, and the edge of the bars of carbs and fat can be seen. The same on the small bars of Today | open |
+| P26 | 4 | *Food*, on a day with some food: scroll slowly down until the large number is gone, then up and down a little around that place | The thin line "… kcal · … g protein" stands right below the clock, not behind it, and comes and goes once, without flicker | ok (Kuba, 2026-12-30) |
+| P27 | 4 | *Today → half circle → Red*, turn on the red colour filter of the iPhone, open *Food* with some food logged | Protein, carbs and fat are three shades you can tell apart, and the edge of the bars of carbs and fat can be seen. The same on the small bars of Today | ok (Kuba, 2026-12-30) |
+
+P26 and P27 were checked on the iPhone in Safari with the made-up year.
+
+**Long texts behind an `ⓘ` (`d-34`, Kuba, 2026-12-30).** The line is in `docs/roadmap/food-follow-ups.md`. *Proposed place, not decided:* commit 10. No later commit of step 2 changes the two cards, so the texts are sorted once, and the demo note
+of that commit can explain the `ⓘ`. It then has size M instead of S. The other place is design step 3, whose "how is this computed" (`t-8`) needs the same texts; but until then the card stays long.
 
 **Commit 1 also repairs one test** that can fail on a busy computer: "count the supplements in one sum" in `FoodScreen.test.tsx` reads the page before the fresh data has replaced the remembered one. It should wait for the text. The app itself is right.
 
@@ -379,7 +384,13 @@ The locked decisions of spec §2 stay as they are.
 - **Q13 A day whose kcal come from the day log** (no food logged, or under 500 kcal and not marked complete; for commit 4, asked after commit 3). **Answer: the large number and the energy bar on Food show the kcal of the day log,** with the line
   "From the day log", as the Food card on Today does. The macros show only what was logged, "–" without food.
 
-No question is open for commit 4. Decided in this plan, not asked:
+- **Q14 A day whose day log kcal count, with a little food logged too** (for commit 5, asked after commit 4). **Answer: the bar has the full height of the day log kcal,** the same number as the large one. The macros of the logged food stand at the
+  bottom in their colours, the rest is striped.
+
+- **Q15 `≥` on the card too?** (for commit 5, asked after commit 4). **Answer: yes.** A day that does not count for the TDEE (marked incomplete, or a past day under 500 kcal that is not marked complete) shows `≥` in the strip and also on the Food card: at the
+  large number, in the energy row and in the thin line.
+
+No question is open for commit 5. Decided in this plan, not asked:
 
 - The search field does not take the focus by itself.
 - *Log* leads to the day, *Log and next* to the list; `+` always stays on the list.

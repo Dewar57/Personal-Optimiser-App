@@ -32,7 +32,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | --- | --- | --- | --- |
 | 16 | **Next:** design step 2, commit 5: the week strip on Food with the kcal of each day, made up of the macros (`macro-energy-v1`, register and spec; decision 58). Then commits 6 to 10, one session each | `plans/2026-12-30-design-step-2.md` §5, §9, §10 | high |
 
-**Kuba, on the iPhone, when it comes up:** P18 to P23, the short list in `plans/2026-12-30-m3g-part-1-demo.md`; P24 to P27 in `plans/2026-12-30-design-step-2.md` §9.
+**Kuba, on the iPhone, when it comes up:** P18 to P23, the short list in `plans/2026-12-30-m3g-part-1-demo.md`; P24 and P25 in `plans/2026-12-30-design-step-2.md` §9.
 
 **Kuba, once, soon:** install the changed service file on the Pi (`y-3`, `server/README.md` part 4).
 
