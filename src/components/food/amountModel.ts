@@ -131,13 +131,13 @@ function amountFieldsOf(entry: FoodAmountEntry, servings: readonly Serving[]): O
   };
 }
 
-/** The last logged entry of a food in this unit, or null. */
-export function lastEntryOf(entries: readonly FoodEntry[], foodId: string, unit: AmountUnit): FoodAmountEntry | null {
+/** The last logged entry of a food in this unit: in this meal, else in any (design step 2, §3), or null. */
+export function lastEntryOf(entries: readonly FoodEntry[], foodId: string, unit: AmountUnit, meal: string): FoodAmountEntry | null {
   const loggedAt = (e: FoodEntry): string => `${e.date} ${e.time ?? ''}`;
-  return entries
-    .filter(isFoodAmountEntry)
-    .filter((e) => e.foodId === foodId && e.unit === unit)
-    .reduce<FoodAmountEntry | null>((last, e) => (last === null || loggedAt(e) > loggedAt(last) ? e : last), null);
+  const latest = (all: readonly FoodAmountEntry[]) =>
+    all.reduce<FoodAmountEntry | null>((last, e) => (last === null || loggedAt(e) > loggedAt(last) ? e : last), null);
+  const ofFood = entries.filter(isFoodAmountEntry).filter((e) => e.foodId === foodId && e.unit === unit);
+  return latest(ofFood.filter((e) => e.meal === meal)) ?? latest(ofFood);
 }
 
 /**
@@ -227,4 +227,33 @@ export function buildAmountEntry(item: AmountItem, form: AmountForm, settings: F
   });
   if (result.success) return { ok: true, entry: result.data };
   return { ok: false, errors: toIssues(result.error).map((i) => `${FIELD_LABELS[i.path] ?? i.path}: ${i.message}`) };
+}
+
+// ---- A new entry, opened or with one tap -------------------------------------------
+
+/** When and where a new entry is logged. */
+export interface NewEntryAt extends Pick<FoodEntry, 'id' | 'date' | 'timeZone'> {
+  /** The current clock time; null on a past day (Q39). */
+  time: string | null;
+  /** The meal picked; null follows the time (Q40). */
+  meal: string | null;
+}
+
+/** What the amount screen opens with for a new entry of a food; `last` is the entry it was filled in from. */
+export function newEntryOf(food: Food, entries: readonly FoodEntry[], settings: FoodSettings, { time, meal, ...day }: NewEntryAt) {
+  const item = newAmountItem(food, day);
+  const last = lastEntryOf(entries, food.id, item.base.unit, meal ?? mealForTime(settings, time ?? ''));
+  return { item, last, form: newAmountForm(item, last, time, meal) };
+}
+
+/**
+ * What `+` logs: the entry that the amount screen makes when it is opened and
+ * saved at once (design step 2, §3). Null when the food was never logged in
+ * its present unit, or when the entry could not be saved.
+ */
+export function repeatedEntry(food: Food, entries: readonly FoodEntry[], settings: FoodSettings, at: NewEntryAt): FoodEntry | null {
+  const { item, last, form } = newEntryOf(food, entries, settings, at);
+  if (last === null) return null;
+  const result = buildAmountEntry(item, form, settings);
+  return result.ok ? result.entry : null;
 }

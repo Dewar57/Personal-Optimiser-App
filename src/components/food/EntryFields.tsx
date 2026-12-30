@@ -8,7 +8,7 @@ interface MealChipsProps {
   onPick: (meal: string) => void;
 }
 
-export function MealChips({ settings, meal, onPick }: MealChipsProps) {
+function MealChips({ settings, meal, onPick }: MealChipsProps) {
   const meals = settings.meals.some((m) => m.id === meal)
     ? settings.meals
     : // A meal removed from the settings still shows, by its id, as in the day view.

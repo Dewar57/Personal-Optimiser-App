@@ -7,11 +7,9 @@ import { PageHeader } from '../PageHeader.tsx';
 import { AmountPicker } from './AmountPicker.tsx';
 import {
   isFoodAmountEntry,
-  lastEntryOf,
   loggedAmountForm,
   loggedAmountItem,
-  newAmountForm,
-  newAmountItem,
+  newEntryOf,
   type FoodAmountEntry,
 } from './amountModel.ts';
 import { DAY_VIEW, fmtAmount } from './format.ts';
@@ -60,8 +58,7 @@ export function NewFoodEntry({ db, foodId, date, timeZone, time, meal, newId, en
   if (food.status === 'loading') return <p>Loading…</p>;
   if (food.value === null) return <NotFound what="Food" />;
 
-  const item = newAmountItem(food.value, { id, date, timeZone });
-  const last = lastEntryOf(entries, foodId, item.base.unit);
+  const { item, last, form } = newEntryOf(food.value, entries, settings, { id, date, timeZone, time, meal });
   const notes = [
     ...(food.value.archived ? ['Not in your library now; saving brings it back.'] : []),
     ...(last
@@ -75,7 +72,7 @@ export function NewFoodEntry({ db, foodId, date, timeZone, time, meal, newId, en
       db={db}
       item={item}
       food={food.value}
-      initial={newAmountForm(item, last, time, meal)}
+      initial={form}
       settings={settings}
       note={notes.length > 0 ? notes.join(' ') : null}
       editHref={editHrefOf(food.value, meal === null ? 'amount' : `amount/${meal}`)}

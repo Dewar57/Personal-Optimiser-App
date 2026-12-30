@@ -398,10 +398,8 @@ describe('new food from the search (Q44, Q47)', () => {
     const { db, user } = await setup();
     await user.click(button('Add'));
     await screen.findByLabelText('Search foods');
-    await user.click(button('Dinner'));
-    await waitFor(() => {
-      expect(pressed('Dinner')).toBe(true);
-    });
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Meal' }), 'Dinner');
+    await screen.findByRole('heading', { name: 'Add to Dinner' });
     await user.type(screen.getByLabelText('Search foods'), 'Džus 1/2 & 50 %');
     await user.click(button('New food “Džus 1/2 & 50 %”'));
     expect((await field('Name')).value).toBe('Džus 1/2 & 50 %');

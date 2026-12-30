@@ -49,7 +49,10 @@ const randomId = () => crypto.randomUUID();
 const seedLibrary = (db: PoeDb) => Promise.all([seedStarterFoods(db), seedDrinks(db)]);
 
 /** The Food tab (M3d plan §1): the day view, the add screen, the scanner, the amount picker, the quick add, the copy screen, the library and the food and recipe editors; the other views come with their commits. */
-export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTimeZone(), newId = randomId, seed = seedLibrary }: Props) {
+export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZone(), newId = randomId, seed = seedLibrary }: Props) {
+  /** The clock when it is asked, for a page that logs without a new render. */
+  const readNow = () => fixedNow ?? new Date();
+  const now = readNow();
   useEffect(() => {
     void seed(db);
   }, [db, seed]);
@@ -57,7 +60,9 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
   const [view = '', id, mealId, ...rest] = path.split('/');
   // A page below the day keeps the clock it was opened with: a form that is open at midnight saves on the day it began on.
   const [opened, setOpened] = useState({ path, now });
-  if (opened.path !== path) setOpened({ path, now });
+  // Add food can stay open for long, and is no form: after midnight it goes on with the new day.
+  const isNextDay = view === 'add' && localDate(opened.now, timeZone) !== localDate(now, timeZone);
+  if (opened.path !== path || isNextDay) setOpened({ path, now });
   const clock = view === '' ? now : opened.now;
   const today = localDate(clock, timeZone);
   const { date } = useSharedDay(today);
@@ -109,7 +114,7 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
   const mealFrom = (segment: string | undefined) => foodSettings.value.meals.find((m) => m.id === segment)?.id ?? null;
   if (view === 'add') {
     return (
-      <section className="food">
+      <section className="food add-food">
         <AddFood
           db={db}
           entries={food.value.entries}
@@ -118,6 +123,9 @@ export function FoodScreen({ db = getDb(), now = new Date(), timeZone = deviceTi
           today={today}
           time={time}
           picked={mealFrom(id)}
+          timeZone={timeZone}
+          newId={newId}
+          readNow={readNow}
         />
       </section>
     );

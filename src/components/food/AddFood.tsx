@@ -1,41 +1,84 @@
-import { useMemo, useState } from 'react';
-import { buildAddLists } from '../../adapters/food/add-lists.ts';
+import { useMemo, useRef, useState } from 'react';
+import { buildAddLists, type AddLists } from '../../adapters/food/add-lists.ts';
 import { buildFoodSearchIndex, foodUse, searchFoods } from '../../adapters/food/search.ts';
+import { offerUndoOfLog } from '../../app/undo.ts';
 import { navigate, navigateReplacing } from '../../app/useHashRoute.ts';
 import { useFoods } from '../../hooks/useStore.ts';
 import type { PoeDb } from '../../storage/db.ts';
+import { createFoodEntryRepo } from '../../storage/repos/foodEntryRepo.ts';
 import type { Food, FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
 import { Card, Row, RowList } from '../Card.tsx';
 import { fmtInt } from '../energy/format.ts';
 import { dayText } from '../dateText.ts';
+import { Icon } from '../icons.tsx';
 import { PageHeader } from '../PageHeader.tsx';
-import { mealForTime } from './amountModel.ts';
-import { MealChips } from './EntryFields.tsx';
-import { DAY_VIEW, foodSummary, NO_MEAL, row } from './format.ts';
+import { localDate, localTime } from '../parseNumber.ts';
+import { mealForTime, repeatedEntry } from './amountModel.ts';
+import { amountText, DAY_VIEW, entryValues, foodSummary, NO_MEAL } from './format.ts';
 import { openCameraForScan } from './scan/camera.ts';
 
 /** Most search results shown at once, so a one-letter query stays fast on a phone. */
 const MAX_RESULTS = 30;
 
-/** A picked meal goes along in the address (Q40); one from the clock does not, so it still follows the time. */
+/** How long `+` shows its tick and logs nothing more, so that a double tap logs once, ms. */
+export const TICK_MS = 1000;
+
+const LISTS: readonly { id: keyof AddLists; name: string; empty: string }[] = [
+  { id: 'recent', name: 'Recent', empty: 'No recent foods yet. Search for a food, or use quick add.' },
+  { id: 'favourites', name: 'Favourites', empty: 'No favourites yet. The star in the food library makes one.' },
+  { id: 'recipes', name: 'Recipes', empty: 'No recipes yet. New recipe is in the food library.' },
+];
+
 const withMeal = (path: string, meal: string | null) => (meal === null ? path : `${path}/${meal}`);
 
-function FoodLinks({ foods, meal }: { foods: readonly Food[]; meal: string | null }) {
+interface FoodRowProps {
+  food: Food;
+  href: string;
+  /** What `+` logs; null for a food without a last amount, which has no `+`. */
+  repeat: FoodEntry | null;
+  /** Logged a moment ago. */
+  ticked: boolean;
+  onLog: () => void;
+}
+
+/** A tap on the name opens the amount; `+` logs the last one. */
+function FoodRow({ food, href, repeat, ticked, onLog }: FoodRowProps) {
+  if (repeat === null) return <Row title={food.name} detail={foodSummary(food)} href={href} />;
   return (
-    <RowList>
-      {foods.map((f) => (
-        <Row key={f.id} title={f.name} detail={foodSummary(f)} href={withMeal(`#/food/amount/${f.id}`, meal)} />
-      ))}
-    </RowList>
+    <li className="row">
+      <a className="row-main" href={href}>
+        {food.name} <span className="detail">{entryValues(repeat).join(' · ')}</span>
+      </a>
+      <button type="button" className="round-button" aria-label={`Log ${food.name}, ${amountText(repeat) ?? ''}`} aria-disabled={ticked} onClick={onLog}>
+        <Icon name={ticked ? 'check' : 'plus'} />
+      </button>
+    </li>
   );
 }
 
-function FoodSection({ title, foods, meal }: { title: string; foods: readonly Food[]; meal: string | null }) {
-  if (foods.length === 0) return null;
+interface FoodRowsProps {
+  foods: readonly Food[];
+  meal: string | null;
+  /** What `+` would log now, for each food. */
+  repeatOf: (food: Food) => FoodEntry | null;
+  ticked: ReadonlySet<string>;
+  onLog: (food: Food) => Promise<void>;
+}
+
+function FoodRows({ foods, meal, repeatOf, ticked, onLog }: FoodRowsProps) {
   return (
-    <Card title={title}>
-      <FoodLinks foods={foods} meal={meal} />
-    </Card>
+    <RowList>
+      {foods.map((f) => (
+        <FoodRow
+          key={f.id}
+          food={f}
+          href={withMeal(`#/food/amount/${f.id}`, meal)}
+          repeat={repeatOf(f)}
+          ticked={ticked.has(f.id)}
+          onLog={() => void onLog(f)}
+        />
+      ))}
+    </RowList>
   );
 }
 
@@ -43,53 +86,118 @@ interface Props {
   db: PoeDb;
   entries: readonly FoodEntry[];
   settings: FoodSettings;
-  /** The day being logged, and the current one. */
+  /** The day being logged, its time zone, and the current day. */
   date: string;
+  timeZone: string;
   today: string;
-  /** The current clock time; null on a past day (Q39). */
+  /** The clock time when the page was opened; null on a past day (Q39). */
   time: string | null;
-  /** The meal picked here, from the address; null follows the clock (Q40). */
+  /** The meal picked here, from the address; null: the one of the clock when the page was opened (Q40). */
   picked: string | null;
+  newId: () => string;
+  /** The clock now: `+` logs the time of the tap. */
+  readNow: () => Date;
 }
 
-/** `#/food/add`: every way to log something (M3d plan §1; Q40, Q41). */
-export function AddFood({ db, entries, settings, date, today, time, picked }: Props) {
+/** `#/food/add`: every way to log something (design step 2, §3; M3d Q40, Q41). */
+export function AddFood({ db, entries, settings, date, timeZone, today, time, picked, newId, readNow }: Props) {
   const library = useFoods(db);
   const [query, setQuery] = useState('');
+  const [list, setList] = useState<keyof AddLists>('recent');
+  /** Foods with a tick on their `+`; the ref already knows of a tap before the next render. */
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  const busy = useRef(new Set<string>());
+  const [error, setError] = useState<string | null>(null);
   const foods = library.status === 'ready' ? library.value : null;
   const meal = picked ?? mealForTime(settings, time ?? '');
 
+  // The order is that of the entries when the list was opened, so a logged food does not jump away under the finger.
+  const listKey = `${date} ${meal}`;
+  const [opened, setOpened] = useState({ listKey, entries });
+  if (opened.listKey !== listKey) setOpened({ listKey, entries });
+
   const index = useMemo(() => buildFoodSearchIndex(foods ?? []), [foods]);
-  const use = useMemo(() => foodUse(entries, today), [entries, today]);
-  const lists = useMemo(
-    () => buildAddLists({ foods: foods ?? [], entries, meal, today }),
-    [foods, entries, meal, today],
-  );
+  const use = useMemo(() => foodUse(opened.entries, today), [opened.entries, today]);
+  const lists = useMemo(() => buildAddLists({ foods: foods ?? [], entries: opened.entries, meal, today }), [foods, opened.entries, meal, today]);
+  const byFood = useMemo(() => {
+    const map = new Map<string, FoodEntry[]>();
+    for (const e of entries) {
+      if (e.foodId === null) continue;
+      const ofFood = map.get(e.foodId);
+      if (ofFood === undefined) map.set(e.foodId, [e]);
+      else ofFood.push(e);
+    }
+    return map;
+  }, [entries]);
 
   if (library.status === 'error') return <p role="alert">Could not read the database.</p>;
   if (foods === null) return <p>Loading…</p>;
 
+  /** On a past day no time; so also in the moment after midnight, while the page still shows the day before. */
+  const timeNow = () => {
+    const now = readNow();
+    return date === localDate(now, timeZone) ? localTime(now, timeZone) : null;
+  };
+  const repeat = (food: Food, id: string) => repeatedEntry(food, byFood.get(food.id) ?? [], settings, { id, date, timeZone, time: timeNow(), meal });
+  // The meal of the clock does not go along, so the next page still follows the time (Q40), unless the clock has moved on since.
+  const mealInLinks = picked ?? (mealForTime(settings, timeNow() ?? '') === meal ? null : meal);
+
+  async function log(food: Food) {
+    if (busy.current.has(food.id)) return;
+    const entry = repeat(food, newId());
+    if (entry === null) return;
+    const show = () => {
+      setTicked(new Set(busy.current));
+    };
+    busy.current.add(food.id);
+    show();
+    setError(null);
+    const tick = new Promise((resolve) => setTimeout(resolve, TICK_MS));
+    try {
+      const logged = await createFoodEntryRepo(db).log(entry);
+      offerUndoOfLog(`${entry.name}, ${amountText(entry) ?? ''}`, logged);
+      await tick;
+    } catch (e) {
+      setError(`${food.name} was not logged: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    busy.current.delete(food.id);
+    show();
+  }
+
+  const inRows = { meal: mealInLinks, repeatOf: (food: Food) => repeat(food, 'shown'), ticked, onLog: log };
+
   const searching = query.trim() !== '';
   const results = searching ? searchFoods(index, query, use) : [];
+  const { name: listName, empty } = LISTS.find((l) => l.id === list) ?? { name: '', empty: '' };
   return (
     <>
-      <PageHeader title="Add food" detail={dayText(date)} back={DAY_VIEW} />
-      <MealChips
-        settings={settings}
-        meal={meal}
-        onPick={(id) => {
-          // Kept in the address, so the meal is still picked after Back from the amount picker.
-          navigateReplacing(`#/food/add/${id}`);
-        }}
+      <PageHeader
+        title={`Add to ${settings.meals.find((m) => m.id === meal)?.name ?? meal}`}
+        detail={dayText(date)}
+        back={DAY_VIEW}
+        picker={
+          <select
+            aria-label="Meal"
+            value={meal}
+            onChange={(e) => {
+              // Kept in the address, so the meal is still picked after Back from the amount picker.
+              navigateReplacing(`#/food/add/${e.target.value}`);
+            }}
+          >
+            {settings.meals.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        }
       />
-      <p style={row}>
+      <div className="food-search">
         <input
           type="search"
           aria-label="Search foods"
           placeholder="Search foods"
           autoComplete="off"
-          autoFocus
-          style={{ flex: '1 1 12rem' }}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -97,26 +205,29 @@ export function AddFood({ db, entries, settings, date, today, time, picked }: Pr
         />
         <button
           type="button"
+          aria-label="Scan"
           onClick={() => {
-            navigate(withMeal('#/food/quick', picked));
+            openCameraForScan();
+            navigate(withMeal('#/food/scan', mealInLinks));
           }}
         >
-          Quick add
+          <Icon name="barcode" />
         </button>
         <button
           type="button"
+          aria-label="Quick add"
           onClick={() => {
-            openCameraForScan();
-            navigate(withMeal('#/food/scan', picked));
+            navigate(withMeal('#/food/quick', mealInLinks));
           }}
         >
-          Scan
+          <Icon name="bolt" />
         </button>
-      </p>
+      </div>
+      {error !== null && <p role="alert">{error}</p>}
 
       {searching ? (
         <Card label="Results">
-          <FoodLinks foods={results.slice(0, MAX_RESULTS)} meal={picked} />
+          <FoodRows foods={results.slice(0, MAX_RESULTS)} {...inRows} />
           <p role="status" className="muted">
             {results.length === 0 && 'No food found.'}
             {results.length > MAX_RESULTS &&
@@ -126,7 +237,7 @@ export function AddFood({ db, entries, settings, date, today, time, picked }: Pr
             <button
               type="button"
               onClick={() => {
-                navigate(`#/food/edit/new/${picked ?? NO_MEAL}/${encodeURIComponent(query.trim())}`);
+                navigate(`#/food/edit/new/${mealInLinks ?? NO_MEAL}/${encodeURIComponent(query.trim())}`);
               }}
             >
               New food “{query.trim()}”
@@ -135,10 +246,30 @@ export function AddFood({ db, entries, settings, date, today, time, picked }: Pr
         </Card>
       ) : (
         <>
-          <FoodSection title="Recent" foods={lists.recent} meal={picked} />
-          <FoodSection title="Favourites" foods={lists.favourites} meal={picked} />
-          <FoodSection title="My recipes" foods={lists.recipes} meal={picked} />
-          {foods.length === 0 && <p className="muted">No foods in the library yet. Type a name to add one; quick add works without a food.</p>}
+          <div className="list-chips" role="group" aria-label="List">
+            {LISTS.map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                className="chip"
+                aria-pressed={l.id === list}
+                onClick={() => {
+                  setList(l.id);
+                }}
+              >
+                {l.name}
+              </button>
+            ))}
+          </div>
+          <Card label={listName}>
+            {lists[list].length > 0 ? (
+              <FoodRows foods={lists[list]} {...inRows} />
+            ) : (
+              <p className="muted">
+                {foods.length === 0 ? 'No foods in the library yet. Type a name to add one; quick add works without a food.' : empty}
+              </p>
+            )}
+          </Card>
         </>
       )}
     </>

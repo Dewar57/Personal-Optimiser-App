@@ -49,6 +49,10 @@ const PATHS = {
   tape: ['M2.5 8h19v8h-19z', 'M6.5 8v3', 'M10.2 8v4', 'M13.8 8v3', 'M17.5 8v4'],
   /** Supplements: a capsule with its seam. */
   pill: ['M5.6 18.4a4.6 4.6 0 0 1 0-6.5l6.3-6.3a4.6 4.6 0 0 1 6.5 6.5l-6.3 6.3a4.6 4.6 0 0 1-6.5 0z', 'M8.8 8.8l6.4 6.4'],
+  /** Scan: a barcode. */
+  barcode: ['M4 6v12', 'M7.5 6v12', 'M11 6v12', 'M13.5 6v12', 'M17 6v12', 'M20 6v12'],
+  /** Quick add: a flash. */
+  bolt: ['M13 3L5.5 13.5H11L10 21l8-11h-5.5z'],
   info: ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z', 'M12 11v5.5', 'M12 7.5v.01'],
 } as const satisfies Record<string, readonly string[]>;
 
