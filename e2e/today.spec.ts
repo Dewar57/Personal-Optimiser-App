@@ -2,7 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { openWithRecords } from './areas.ts';
 
 // Design step 1, commit 6: Today with cards, where every value of a day is
-// saved by itself. Made-up data only.
+// saved by itself. Made-up data only. The two taps of a weight are counted in
+// log-refit.spec.ts; without network it is in supplements.spec.ts.
 
 const NOW = new Date('2027-01-02T12:00:00');
 const weight = (page: Page) => page.getByRole('textbox', { name: 'Weight' });
@@ -19,27 +20,6 @@ async function logWeight(page: Page, kg: string) {
   await button(page, 'Save weight').tap();
   await expect(button(page, `Weigh-in ${kg.replace(',', '.')} kg`)).toBeVisible();
 }
-
-test('a weight takes two taps and is still there after a reload without network', async ({ page, context }) => {
-  await open(page);
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-  });
-  await page.reload();
-  await context.setOffline(true);
-
-  // Tap 1: the field. The keypad of the phone types a comma.
-  await weight(page).tap();
-  await expect(weight(page)).toBeFocused();
-  await page.keyboard.type('80,4');
-  // Tap 2: the check.
-  await button(page, 'Save weight').tap();
-  await expect(button(page, 'Weigh-in 80.4 kg')).toBeVisible();
-  await expect(weight(page)).toHaveCount(0);
-
-  await page.reload();
-  await expect(button(page, 'Weigh-in 80.4 kg')).toBeVisible();
-});
 
 test('Today shows without the code of any other screen, Recharts included', async ({ page }) => {
   await page.route(/\/assets\/(?!index-).*\.js$/, (route) => route.abort());
