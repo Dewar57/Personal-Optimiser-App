@@ -30,9 +30,9 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 16 | **Next:** design step 2, commit 6: *Amount* with the new order, ¼ · ½ · ¾ · 1, "450−120" and *Log and next* (`d-27`, `d-18`, `d-2`). Then commits 7 to 10, one session each | `plans/2026-12-30-design-step-2.md` §6, §9, §10 | medium |
+| 16 | **Next:** design step 2, commit 6: *Amount* with the new order, ¼ · ½ · ¾ · 1, "450−120" and *Log and next* (`d-27`, `d-18`, `d-2`). Then commits 7 to 10, one session each | `plans/2026-12-30-design-step-2.md` §6, §9, §10 | high |
 
-**Kuba, on the iPhone, when it comes up:** P18 to P23, the short list in `plans/2026-12-30-m3g-part-1-demo.md`; P24, P25 and P28 in `plans/2026-12-30-design-step-2.md` §9.
+**Kuba, on the iPhone, when it comes up:** P18 to P23, the short list in `plans/2026-12-30-m3g-part-1-demo.md`; P24 and P25 in `plans/2026-12-30-design-step-2.md` §9.
 
 **Kuba, once, soon:** install the changed service file on the Pi (`y-3`, `server/README.md` part 4).
 

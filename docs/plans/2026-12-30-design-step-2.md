@@ -299,15 +299,15 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 3 | Food day: meals with sums and `+`, `▤ Foods`, `⋮`, day status as last line (§4, `d-4`) | M | Opus | medium | 2026-12-30, PR #154 |
 | 4 | Food day: bars, macro colours, *Eaten / Left*, thin line; the bars on Today; the purer red for errors (§4, §5 *Colours*) | M | Opus | medium | 2026-12-30, PR #155 |
 | 5 | Week strip with kcal and macros, `macro-energy-v1`, register and spec (§5, decision 58) | M | Opus | high | 2026-12-30, PR #156 |
-| 6 | Amount: new order, quarters, "450−120", *Log and next* (§6, `d-27`, `d-18`) | M | Opus | medium | |
+| 6 | Amount: new order, quarters, "450−120", *Log and next* (§6, `d-27`, `d-18`) | M | Opus | high | |
 | 7 | Amount: the day after this, and the star (§6, `d-8`) | S | Opus | medium | |
 | 8 | Barcode in the search (§3, `d-3`) | S | Opus | medium | |
 | 9 | Open Food Facts: "as sold" and one portion (§7, `d-19`, `d-20`) | S | Opus | medium | |
-| 10 | Spoons (§7, `b-59`). **Closes step 2:** demo note, `design.md`, roadmap | S | Opus | medium | |
+| 10 | Spoons (§7, `b-59`), and the long texts of the two Food cards behind an `ⓘ` (`d-34`, below). **Closes step 2:** demo note, `design.md`, roadmap | M | Opus | medium | |
 
 - **Why 1 first** (Kuba, Q8): it saves the most taps, and it works with the present day page. More logged food also brings the TDEE check (fix commit 4b) nearer.
 - **Fixed order:** 1 before 2; 4 before 5; 6 before 7; 10 last. The others can change places; 8 and 9 can come any time after 1.
-- 1 and 2 have effort `high`, because they write and take back records that sync carries to every device; 5, because of the new rule and its cases.
+- 1 and 2 have effort `high`, because they write and take back records that sync carries to every device; 5, because of the new rule and its cases; 6, because it writes such records in two new ways (Kuba, 2026-12-30).
 - **If a session gets too long:** 4 can leave the thin line, and 6 "450−120", to a small PR of their own.
 - Each session ticks its commit here with date and PR number, and writes a changed detail into the design file.
 
@@ -338,12 +338,15 @@ button at least 44 px, nothing hidden behind the bar.
 | P26 | 4 | *Food*, on a day with some food: scroll slowly down until the large number is gone, then up and down a little around that place | The thin line "… kcal · … g protein" stands right below the clock, not behind it, and comes and goes once, without flicker | ok (Kuba, 2026-12-30) |
 | P27 | 4 | *Today → half circle → Red*, turn on the red colour filter of the iPhone, open *Food* with some food logged | Protein, carbs and fat are three shades you can tell apart, and the edge of the bars of carbs and fat can be seen. The same on the small bars of Today | ok (Kuba, 2026-12-30) |
 
-| P28 | 5 | *Food* with the made-up year: look at this week and, with `‹`, at the week before, first in white or black, then in *Red* with the red colour filter of the iPhone | The parts of a day can be told apart, also fat from carbs with the filter; the stripes can be seen; `≥` and its number stand below their day and touch no other number; the kcal of the picked day are the large number of the card | open |
+| P28 | 5 | *Food* with the made-up year: look at this week and, with `‹`, at the week before, first in white or black, then in *Red* with the red colour filter of the iPhone | The parts of a day can be told apart, also fat from carbs with the filter; the stripes can be seen; `≥` and its number stand below their day and touch no other number; the kcal of the picked day are the large number of the card | ok (Kuba, 2026-12-30) |
 
-P26 and P27 were checked on the iPhone in Safari with the made-up year.
+P26, P27 and P28 were checked on the iPhone in Safari with the made-up year.
 
-**Long texts behind an `ⓘ` (`d-34`, Kuba, 2026-12-30).** The line is in `docs/roadmap/food-follow-ups.md`. *Proposed place, not decided:* commit 10. No later commit of step 2 changes the two cards, so the texts are sorted once, and the demo note
-of that commit can explain the `ⓘ`. It then has size M instead of S. The other place is design step 3, whose "how is this computed" (`t-8`) needs the same texts; but until then the card stays long.
+**The red filter needs the app's own *Red* look too** (P28, Kuba, 2026-12-30). In *Black* with only the filter of the iPhone on, protein and carbs look the same and fibre is almost invisible. This is expected: the filter keeps only the red part
+of a colour, and an app cannot see that the filter is on. The colours stay as they are.
+
+**Long texts behind an `ⓘ` (`d-34`, Kuba, 2026-12-30).** The line is in `docs/roadmap/food-follow-ups.md`. **Decided (Kuba, 2026-12-30):** commit 10. No later commit of step 2 changes the two cards, so the texts are sorted once, and the demo note
+of that commit can explain the `ⓘ`. It has size M instead of S for this. Design step 3, whose "how is this computed" (`t-8`) needs the same texts, takes them over from there.
 
 **Commit 1 also repairs one test** that can fail on a busy computer: "count the supplements in one sum" in `FoodScreen.test.tsx` reads the page before the fresh data has replaced the remembered one. It should wait for the text. The app itself is right.
 
@@ -408,7 +411,13 @@ The locked decisions of spec §2 stay as they are.
 
 - **Q16 The target line on all seven days,** although Food does not open within 100 ms on the slowed-down processor (asked during commit 5)? **Answer: yes, all seven,** because the lines are not the reason: Food took as long without the strip.
 
-No question is open for commit 5. Decided in this plan, not asked:
+- **Q17 The list after *Log and next*** (for commit 6, asked after commit 5). **Answer: an empty search,** also when the food was found by a search.
+
+- **Q18 *Undo* after *Log* and after *Log and next*** (for commit 6, asked after commit 5). **Answer: yes, after both,** the line "Logged: … · Undo" for 8 seconds, the same as after `+`.
+
+- **Q19 The scale of the week strip** (asked after commit 5). **Answer: it stays as built:** the highest day or target of the week fills the space and the other days shrink. A very high day is meant to stand out.
+
+No question is open for commit 6. Decided in this plan, not asked:
 
 - The search field does not take the focus by itself.
 - *Log* leads to the day, *Log and next* to the list; `+` always stays on the list.
