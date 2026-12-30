@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { makeDemoYear } from '../src/test/demoYear.ts';
 import { focusPill, focusTaken, maintain, tapeDay } from '../src/test/logRefitFixtures.ts';
 
 // Habit 4 of docs/working-with-claude.md: what the JSON backup holds comes
@@ -352,4 +353,23 @@ test('a version 4 backup still restores, and leaves the tables it did not have e
 
   expect(only(await readTables(page), BACKUP_TABLES)).toEqual({ ...V4_BACKUP.tables, ...empty(NEW_TABLES) });
   await expectOnScreens(page, { weight: '79.3', goalKcal: '275', load: '72.5 kg', food: /Testovací tvaroh/ });
+});
+
+test('the demo year keeps sync off, and a real backup replaces all of it (x-19)', async ({ page }) => {
+  await openApp(page);
+  const demo = { name: 'backup-demo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(makeDemoYear(1, TODAY))) };
+  await restore(page, demo, 'from backup-demo.json.');
+  await expect(page.getByText('This browser holds made-up data.')).toBeVisible();
+  await page.goto('/#/settings/sync');
+  await expect(page.getByText(/^This browser holds made-up data, so sync cannot be set up here/)).toBeVisible();
+  await expect(button(page, 'Sign in')).toHaveCount(0);
+
+  // In a real browser: the made-up data goes in the same transaction in which the real data comes.
+  const real = { name: 'backup-v4.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(V4_BACKUP)) };
+  await restore(page, real, 'Restored 1 days and 1 workouts from backup-v4.json.');
+  const after = await readTables(page);
+  expect(only(after, BACKUP_TABLES)).toEqual({ ...V4_BACKUP.tables, ...empty(NEW_TABLES) });
+  expect(after['syncMeta']?.filter((m) => (m as { deleted: boolean }).deleted)).toEqual([]);
+  await page.goto('/#/settings/sync');
+  await expect(button(page, 'Sign in')).toBeVisible();
 });

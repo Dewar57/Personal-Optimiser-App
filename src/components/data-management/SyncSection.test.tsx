@@ -6,9 +6,11 @@ import { createSync } from '../../app/sync.ts';
 import { SyncLine } from '../../app/SyncLine.tsx';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
+import { restoreBackup } from '../../storage/backup.ts';
 import { recordId } from '../../storage/sync/api.ts';
-import { OFFLINE_TEXT, SIGN_IN_AGAIN_TEXT } from '../../storage/sync/engine.ts';
+import { MADE_UP_TEXT, OFFLINE_TEXT, SIGN_IN_AGAIN_TEXT } from '../../storage/sync/engine.ts';
 import { freshDb } from '../../test/db.ts';
+import { makeDemoYear } from '../../test/demoYear.ts';
 import { FakePocketBase } from '../../test/fakePocketBase.ts';
 import { SyncSection } from './SyncSection.tsx';
 
@@ -169,5 +171,12 @@ describe('SyncSection', () => {
     expect(await screen.findByText('Signed out. The data stays on this device; sync is paused.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
     expect(await db.dayLogs.count()).toBe(2);
+  });
+
+  it('says why sync cannot be set up while the device holds made-up data (x-19)', async () => {
+    const { db } = await setup();
+    await restoreBackup(db, makeDemoYear(1, '2026-12-30'));
+    expect(await screen.findByText(MADE_UP_TEXT)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull();
   });
 });
