@@ -32,6 +32,9 @@ export const caffeineText = ({ caffeineMg }: { caffeineMg?: number | null | unde
 export const amountText = ({ amount, unit }: Pick<FoodEntry, 'amount' | 'unit'>): string | null =>
   amount === null || unit === null ? null : `${fmtAmount(amount)} ${unit}`;
 
+/** How many entries a copied meal has, in words. */
+export const foodCount = (n: number): string => `${String(n)} ${n === 1 ? 'food' : 'foods'}`;
+
 /** What an entry holds, in the same words on the day and on Add food: amount, kcal, protein, caffeine, quality. */
 export function entryValues({ amount, unit, nutrients, drunkOverMin, quality }: FoodEntry): string[] {
   const weight = amountText({ amount, unit });

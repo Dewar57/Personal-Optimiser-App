@@ -3,7 +3,7 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Deleted, UndoResult, UnlogResult } from '../storage/undo.ts';
 import { ValidationError } from '../storage/validation.ts';
-import { clearUndoLine, offerUndo, offerUndoOfLog, UNDO_MS } from './undo.ts';
+import { clearUndoLine, offerUndo, offerUndoOfCopy, offerUndoOfLog, UNDO_MS } from './undo.ts';
 import { UndoLine } from './UndoLine.tsx';
 
 const deleted = (undo: () => Promise<UndoResult> = () => Promise.resolve('restored'), how: Deleted['how'] = 'deleted'): Deleted => ({ record: {}, how, undo });
@@ -99,6 +99,26 @@ describe('the Undo line', () => {
       expect(line()).toBe('Logged: Banana, 120 gUndo');
       await tapUndo();
       expect(line()).toBe(text);
+    }
+  });
+
+  it('says what came of taking a copied meal back, and how many entries stay', async () => {
+    const cases: [UnlogResult[], string][] = [
+      [['removed', 'removed'], 'Removed again'],
+      [['removed', 'gone'], 'Removed again'],
+      [['removed', 'changed', 'removed'], 'Removed again, but 1 was changed meanwhile and stays'],
+      [['removed', 'changed', 'changed'], 'Removed again, but 2 were changed meanwhile and stay'],
+      [['changed', 'changed'], 'They were changed meanwhile, so they stay'],
+      [['gone', 'gone'], 'They are deleted already'],
+      [['changed'], 'It was changed meanwhile, so it stays'],
+    ];
+    for (const [results, text] of cases) {
+      act(() => {
+        offerUndoOfCopy('Breakfast, 3 foods', { undo: () => Promise.resolve(results) });
+      });
+      expect(line()).toBe('Logged: Breakfast, 3 foodsUndo');
+      await tapUndo();
+      expect(line()).toBe(`${text}: Breakfast, 3 foods`);
     }
   });
 

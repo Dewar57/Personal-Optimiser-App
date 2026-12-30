@@ -41,6 +41,24 @@ export function undoOfLogged(db: PoeDb, table: SyncedTable, key: string, logged:
   };
 }
 
+/** Records logged together with one tap, such as a copied meal: what came of each when they were taken back. */
+export interface LoggedTogether {
+  undo: () => Promise<UnlogResult[]>;
+}
+
+/** Takes back every record that is still as it was logged, in one step; a changed one stays, the others go (design step 2, Q10). */
+export function undoOfAllLogged(db: PoeDb, table: SyncedTable, records: readonly { id: string }[]): LoggedTogether {
+  const all = records.map((r) => undoOfLogged(db, table, r.id, r));
+  return {
+    undo: () =>
+      db.transaction('rw', syncedTable(db, table), async () => {
+        const results: UnlogResult[] = [];
+        for (const one of all) results.push(await one.undo());
+        return results;
+      }),
+  };
+}
+
 interface PutBack<T> {
   /** Writes the record through its repository, so it is checked like any other save. */
   putBack: (record: T) => Promise<unknown>;

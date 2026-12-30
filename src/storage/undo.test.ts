@@ -182,6 +182,32 @@ describe('a logged entry that can be taken back (design step 2, §3)', () => {
     expect(await db.syncMeta.toArray()).toEqual(before);
   });
 
+  it('takes a copied meal back in one step: what is as it was copied goes, a changed one stays (Q10)', async () => {
+    const { db } = await log();
+    let n = 0;
+    const copied = await createFoodEntryRepo(db).copy([milkEntry, milkEntry, milkEntry], { date: '2026-12-21', timeZone: 'Europe/Prague' }, () => `copy-${String((n += 1))}`);
+    expect(await db.foodEntries.count()).toBe(4);
+    const changed = { ...milkEntry, id: 'copy-2', date: '2026-12-21', amount: 200 };
+    await db.foodEntries.put(changed);
+    await db.foodEntries.delete('copy-3');
+    expect(await copied.undo()).toEqual(['removed', 'changed', 'gone']);
+    expect(await db.foodEntries.toArray()).toEqual([changed, milkEntry]);
+    expect((await db.syncMeta.get(['foodEntries', 'copy-1']))?.deleted).toBe(true);
+    expect((await db.syncMeta.get(['foodEntries', 'copy-2']))?.deleted).toBe(false);
+  });
+
+  it('takes nothing back when one delete of a copied meal fails', async () => {
+    const { db } = await log();
+    let n = 0;
+    const copied = await createFoodEntryRepo(db).copy([milkEntry, milkEntry], { date: '2026-12-21', timeZone: 'Europe/Prague' }, () => `copy-${String((n += 1))}`);
+    db.foodEntries.hook('deleting', (key) => {
+      if (key === 'copy-2') throw new Error('disk full');
+    });
+    await expect(copied.undo()).rejects.toThrow(/disk full/);
+    expect(await db.foodEntries.count()).toBe(3);
+    expect((await db.syncMeta.get(['foodEntries', 'copy-1']))?.deleted).toBe(false);
+  });
+
   it('is refused when its food is not in the library', async () => {
     const db = freshDb();
     await expect(createFoodEntryRepo(db).log(milkEntry)).rejects.toThrow(/unknown food/);

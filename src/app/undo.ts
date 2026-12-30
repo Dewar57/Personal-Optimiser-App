@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { Deleted, Logged, UnlogResult } from '../storage/undo.ts';
+import type { Deleted, Logged, LoggedTogether, UnlogResult } from '../storage/undo.ts';
 import { ValidationError } from '../storage/validation.ts';
 
 // The one line that says what was deleted, or logged with one tap, and takes it back (design step 1, §6; step 2, §3).
@@ -71,6 +71,21 @@ const UNLOGGED: Readonly<Record<UnlogResult, string>> = {
 /** Shows "Logged: Banana, 120 g" with Undo; the entry before it stays logged. */
 export function offerUndoOfLog(what: string, logged: Logged): void {
   offer('Logged', what, async () => UNLOGGED[await logged.undo()]);
+}
+
+/** What came of taking back several entries. One that was deleted meanwhile is where Undo wanted it, so only the changed ones are named. */
+function unloggedText(results: readonly UnlogResult[]): string {
+  const [only] = results;
+  if (only !== undefined && results.length === 1) return UNLOGGED[only];
+  const changed = results.filter((r) => r === 'changed').length;
+  if (changed === 0) return results.includes('removed') ? UNLOGGED.removed : 'They are deleted already';
+  if (changed === results.length) return 'They were changed meanwhile, so they stay';
+  return `Removed again, but ${String(changed)} ${changed === 1 ? 'was changed meanwhile and stays' : 'were changed meanwhile and stay'}`;
+}
+
+/** Shows "Logged: Breakfast, 4 foods" with one Undo for all of them (design step 2, §3). */
+export function offerUndoOfCopy(what: string, copied: LoggedTogether): void {
+  offer('Logged', what, async () => unloggedText(await copied.undo()));
 }
 
 /** Takes the line away. For tests: one must not see the line of another. */
