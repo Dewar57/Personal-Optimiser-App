@@ -38,8 +38,9 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
 | 11 | **Next: M3g part 1,** commit 16, which closes part 1: tap budget, smoke test, demo note, roadmap | `plans/2026-12-22-m3g.md` §10 | medium |
-| 12 | Demo year (`x-19`), any time after the TDEE fix | [later](roadmap/later.md) | medium |
-| 13 | TDEE fix, commit 4b: the check on Kuba's own data (§7), as soon as there is real food on 10 of the last 42 days. The export stays out of the repo | `plans/2026-12-28-tdee-fix.md` §6 | medium |
+| 12 | What a scanned drink is called: tap *plechovka*, *lahev*, *krabice* or *balení* (`d-33`), small | [food follow-ups](roadmap/food-follow-ups.md) | medium |
+| 13 | Demo year (`x-19`), any time after the TDEE fix | [later](roadmap/later.md) | medium |
+| 14 | TDEE fix, commit 4b: the check on Kuba's own data (§7), as soon as there is real food on 10 of the last 42 days. The export stays out of the repo | `plans/2026-12-28-tdee-fix.md` §6 | medium |
 
 **Kuba, once, on the iPhone:** P18, once you have a past day with a workout: open that day on Today. The Train card shows only "Training: workout logged" (`plans/2026-12-22-m3g.md` §11).
 
@@ -138,6 +139,7 @@ everything already decided.
 | M6 | 45, 23 | Body goals with a history: in M6 or earlier? And goals per tape site? |
 | 1.1 | 3, 17, 18, 20 | Calisthenics skills; record noise band; belt; baseline of 28 or 60 days |
 | Evidence track | 15, 22 | Fat floor, monthly literature watch by hand or script |
+| Any time | `g-13` | Supplement library: names to pick from, or the name from a barcode? ([M3g](roadmap/m3g-log-refit.md)) |
 | Any time | 36, 37 | Columns of the analysis export; sharing with friends |
 
 Technique notes (content track) and the sources for a TopLogger import also still wait for a yes; they have no number.
