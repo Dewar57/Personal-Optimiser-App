@@ -200,13 +200,15 @@ Grouped by when they are needed. The M3d questions were answered on
     leg press, where the average falls outside the app's range. *Decided the same day:* `moderate` for the leg press only up to 5 reps to failure, `low`
     above, with a sentence that the equations run low there; the bench press stays as it is (`e1rm-v7`).
     *Built 2026-12-26.*
-54. to 64. Questions from the UI audit (2026-12-27, `plans/2026-12-27-ui-audit.md`; reasons in the sections given). **58 to 63 are open**, proposed answer in brackets:
+54. to 64. Questions from the UI audit (2026-12-27, `plans/2026-12-27-ui-audit.md`; reasons in the sections given). **59 to 63 are open**, proposed answer in brackets:
     - 54: fields and buttons on Today at 44 px with 16 px text now, before commit 5 (§3)? *Decided 2026-12-27:* no, with design commit 6, as planned.
     - 55: commit 7 also folds the long texts on Body and shows the present week first on *Volume* (§3)? *Decided 2026-12-27:* yes, both.
     - 56: three card sizes, one lead card per tab (§4, §6)? *Decided 2026-12-27:* yes; on Body the weight leads.
     - 57: evidence as a small mark of three steps, the reason on tap (§5)? *Decided 2026-12-27:* yes. Three steps filled = high, two = moderate, one = low, none = unknown; a tap shows
       the level in words and the reason. Confidence stays a word.
-    - 58: the week strip shows kcal on Food and hours on Sleep; Today keeps the pyramid (yes; §5).
+    - 58: the week strip shows kcal on Food and hours on Sleep; Today keeps the pyramid (§5)? *Decided 2026-12-30:* yes, kcal on Food, and each day's bar is made up of the
+      macros: protein red, carbohydrate yellow, fat blue; fibre green. The colours are a habit of some apps, not a standard. *Details decided the same day*
+      (`plans/2026-12-30-design-step-2.md` §5): energy that no macro explains is a striped rest; fibre is at least 2 px high; a past day that does not count for the TDEE has `≥` and a dashed line; the target is a line.
     - 59: "Log something else" as the last line on Today, with the first new kind (yes; §4).
     - 60: Sleep becomes *Recover* when sauna, cold water or the lamp is built (yes; §4).
     - 61: supplements show evidence and Kuba's own comparison, without advice; a small change of D16 (yes; `x-6`).
@@ -220,3 +222,11 @@ Grouped by when they are needed. The M3d questions were answered on
     - 66: a page *Against guidelines*, opened from Today, built with M5 after its reading pass (yes; `x-16`).
     - 67: recipes, 1.2 part 1, right after the food storage step in phase 2? *Decided 2026-12-27:* yes. Everything after it comes later by one large milestone; week plan, things at home and shopping list stay after 1.0.
     - 68: the same food from several sources is one row, NutriDatabáze first where it is imported (yes; `d-31`).
+69. *Decided 2026-12-30:* the questions of the plan of design step 2 (`plans/2026-12-30-design-step-2.md` §12):
+    - Protein may be red although the design keeps red for delete and errors: in bars only, about `#EB4034`; errors get a purer red, about `#FF0000`, as far as it stays readable in each theme.
+    - The factors 4/4/9/2/7 kcal per g may also divide the logged kcal in the week strip. Before, the register had them only for the typo check. A convention of the app; the label value is never replaced.
+    - The macro colours also stand on the Food card of Today. The pyramids stay as they are.
+    - In the red theme the macros are three shades of red (protein bright, carbs medium, fat dark, with a bright edge), without lines and dots; the bars with the amounts have the same shades, so they are the legend of the strip. The parts of a day are rounded, not boxes.
+    - Servings on *Amount* stay buttons, not a drop-down as drawn.
+    - "The day after this" and the star (part of `d-8`) are built in this step, as a commit of their own.
+    - First commit: `+` on *Add food* (Opus, high).

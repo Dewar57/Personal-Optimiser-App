@@ -4,6 +4,7 @@ Part of the [roadmap](../roadmap.md). Paths such as `research/…` are relative 
 
 **From the design (2026-12-25):** `d-2`, `d-4`, `d-17`, `d-18` and, since 2026-12-26, `d-20`, `d-27` and the spoons of `b-59` come together with the new Food day, *Add food* and *Amount*
 screens (design step 2), right after M3g part 1. The order of the rest is open decision 44.
+**Planned 2026-12-30** (`plans/2026-12-30-design-step-2.md`, 10 commits): these lines, `d-19`, the barcode part of `d-3`, and of `d-8` the day after the entry and the star.
 
 Small steps after M3d, from the screens digest (2026-12-23). Proposed unless a line says
 otherwise. Lines marked *L* were decided by Kuba on 2026-12-25, from the review of five food
@@ -21,7 +22,7 @@ fields of `d-10`, `d-23`, `d-24` and `d-25` → recipes, part 1 of [1.2](v1.2.md
 - `d-5` Day totals for sugars, saturated fat and salt (wanted by Kuba, 2026-12-23); storage change. Older entries are filled when their food was not edited since, the others stay "not known"; recipes with a gap show "at least" (decided 2026-12-23, `research/repos/food-data.md`)
 - `d-6` Entries show the serving used, "piece (150 g)"; new optional field. *L:* in one storage step with `d-5`. The entry keeps the serving's name and the size of one; the count comes from the amount. Half servings moved to `d-27` (2026-12-26). Old entries are filled when the food is unchanged and exactly one serving fits. The filling happens after a sync, not in the migration (`y-6`, Kuba, 2026-12-25)
 - `d-7` Tap a nutrient to see the day's foods sorted by how much they gave, unknown ones listed too. *L:* also for one meal, from the kcal in its heading (`d-4`)
-- `d-8` Amount screen: the day after this entry for energy and protein, the three values of d-5, favourite. Quick add shows the energy summed from the macros
+- `d-8` Amount screen: the day after this entry for energy and protein, the three values of d-5, favourite (the day after and the star come with design step 2, Kuba, 2026-12-30). Quick add shows the energy summed from the macros
 - `d-9` A food shows its barcode and the date its values were last checked. *L:* "check again" compares it with Open Food Facts, and Kuba accepts each changed value
 - `d-10` Recipes that make N portions, next to weighing (wanted by Kuba, 2026-12-23), with values per portion; create and log in one go. *R:* the number and its word ("portions", "pieces") go into the storage step of `d-5` and `d-6`
 - `d-11` Vitamins and minerals on their own page with the share of kcal that has data, no targets (agreed 2026-12-23 as a second step). Decided 2026-12-24 (`research/repos/food-databases.md`): European values first, from the Danish, Dutch (NEVO) and German (BLS) databases, in that order; which of the three stay is decided later; USDA only for starter foods without a European match, never for selenium, enriched foods in the version without additions. Ten nutrients on top, the rest behind "show all"; no iodine for now. Foods can be linked by hand to a similar one (decided 2026-12-23, `research/repos/food-data.md`)
