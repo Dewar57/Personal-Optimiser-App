@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseOffResponse, type OffLookup } from '../../adapters/food/openFoodFacts.ts';
 import { freshDb } from '../../test/db.ts';
+import { labelMilk } from '../../test/foodFixtures.ts';
 import { OFF_EAN, offBareProduct, offMiss, offProduct } from '../../test/openFoodFactsFixture.ts';
 import { EditFood, NewFood } from './FoodEditor.tsx';
 
@@ -110,6 +111,72 @@ describe('a product from Open Food Facts in the food editor', () => {
   it('names values that cannot be used', () => {
     setup(parsed(offProduct({ nutriments: { 'energy-kcal_100g': 452, fat_100g: 160, 'saturated-fat_100g': 'x' } })));
     expect(screen.getByRole('status').textContent).toMatch(/not usable: Fat, Saturated fat\./);
+  });
+});
+
+describe('the name of a package in ml (d-33)', () => {
+  const drink = (change = {}) => parsed(offProduct({ product_quantity: 500, product_quantity_unit: 'ml', ...change }));
+  const words = () => screen.queryByRole('group', { name: 'Name of the package' });
+
+  it.each(['plechovka', 'lahev', 'krabice', 'balení'])('asks before saving, with nothing picked, and saves "1 %s"', async (word) => {
+    const { db, user, onDone } = setup(drink());
+    const options = within(words() ?? document.body).getAllByRole('button');
+    expect(options.map((o) => [o.textContent, o.getAttribute('aria-pressed')])).toEqual(
+      ['plechovka', 'lahev', 'krabice', 'balení'].map((w) => [w, 'false']),
+    );
+    await user.click(button('Save'));
+    expect(screen.getByRole('alert').textContent).toMatch(/^Package: pick what it is called/);
+    expect(await db.foods.count()).toBe(0);
+
+    await user.click(button(word));
+    expect(button(word).getAttribute('aria-pressed')).toBe('true');
+    await user.click(button('Save'));
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalled();
+    });
+    const saved = await db.foods.get('new-1');
+    expect(saved?.servings).toEqual([{ label: `1 ${word}`, amount: 500, unit: 'ml' }]);
+    expect(saved).not.toHaveProperty('packageMl');
+  });
+
+  it('leaves the size of a multipack as found, to correct before saving', async () => {
+    const { db, user, onDone } = setup(drink({ quantity: '6 x 500 ml', product_quantity: 3000 }));
+    const size = field('Serving 1 amount');
+    expect(size.value).toBe('3000');
+    await user.click(button('plechovka'));
+    await user.clear(size);
+    await user.type(size, '500');
+    await user.click(button('Save'));
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalled();
+    });
+    expect((await db.foods.get('new-1'))?.servings).toEqual([{ label: '1 plechovka', amount: 500, unit: 'ml' }]);
+  });
+
+  it('asks nothing once the package is removed', async () => {
+    const { db, user, onDone } = setup(drink());
+    await user.click(button('Remove serving 1'));
+    expect(words()).toBeNull();
+    await user.click(button('Save'));
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalled();
+    });
+    expect((await db.foods.get('new-1'))?.servings).toEqual([]);
+  });
+
+  it('asks nothing for a product in g, without a size, or already saved', async () => {
+    setup(parsed(offProduct()));
+    expect(words()).toBeNull();
+    expect(field('Serving 1 name').value).toBe('1 balení');
+    cleanup();
+    const { db } = setup(drink({ product_quantity: undefined }));
+    expect(words()).toBeNull();
+    expect(screen.queryByLabelText('Serving 1 amount')).toBeNull();
+    cleanup();
+    await db.foods.put({ ...labelMilk, servings: [{ label: '1 balení', amount: 1000, unit: 'ml' }] });
+    render(<EditFood db={db} id={labelMilk.id} entries={[]} back={back} onDone={vi.fn()} />);
+    expect((await screen.findByLabelText<HTMLInputElement>('Serving 1 name')).value).toBe('1 balení');
+    expect(words()).toBeNull();
   });
 });
 

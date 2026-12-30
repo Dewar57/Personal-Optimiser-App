@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { ean13Modules } from '../src/test/ean.ts';
+import { offProduct } from '../src/test/openFoodFactsFixture.ts';
 
 const CODE = '8590000000015';
 
@@ -39,4 +40,25 @@ test('reads a barcode offline, with the wasm from the precache', async ({ page, 
   await expect(page.getByLabel('Barcode', { exact: true })).toHaveValue(CODE);
   await expect(page.getByRole('status').first()).toContainText('Offline');
   expect(outside).toEqual([]);
+});
+
+test('asks what a drink in ml is called, and offers that name as its serving (d-33)', async ({ page }) => {
+  await page.route('https://world.openfoodfacts.org/**', (route) =>
+    route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: offProduct({ product_name_cs: 'Testovací pivo', product_quantity: 500, product_quantity_unit: 'ml' }),
+    }),
+  );
+  await page.goto('/#/food/scan');
+  await page.getByLabel('Or type the number under the barcode').fill(CODE);
+  await page.getByRole('button', { name: 'Find' }).click();
+  const words = page.getByRole('group', { name: 'Name of the package' });
+  await expect(words.getByRole('button')).toHaveText(['plechovka', 'lahev', 'krabice', 'balení']);
+  await expect(words.locator('[aria-pressed=true]')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('alert')).toContainText('Package: pick what it is called');
+  await words.getByRole('button', { name: 'plechovka' }).click();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('button', { name: /1 plechovka/ })).toBeVisible();
 });

@@ -63,6 +63,8 @@ export interface OffDraft extends Pick<Food, 'nameEn' | 'brand' | 'basis' | 'ser
   barcode: string;
   /** Without kcal the values cannot be saved as they are. */
   nutrients: Omit<Nutrients, 'kcal'> & { kcal: number | null };
+  /** Size of a package sold in ml. It has no name yet: Kuba picks one, the app does not guess it (`d-33`). */
+  packageMl?: number;
   source: 'off';
   quality: 'assumed';
 }
@@ -185,6 +187,7 @@ export function parseOffResponse(json: unknown, barcode: string, today: string):
   const brand = product.brands.slice(0, 80).trim();
   const unit = BASIS_UNIT[basis];
   const pack = ServingSchema.safeParse({ label: '1 balení', amount: toNumber(product.product_quantity), unit });
+  const hasPack = pack.success && quantityUnit === unit;
   const facts = readFacts(product, today);
   return {
     status: 'found',
@@ -196,7 +199,8 @@ export function parseOffResponse(json: unknown, barcode: string, today: string):
       barcode,
       basis,
       nutrients,
-      servings: pack.success && quantityUnit === unit ? [pack.data] : [],
+      servings: hasPack && unit === 'g' ? [pack.data] : [],
+      ...(hasPack && unit === 'ml' && { packageMl: pack.data.amount }),
       source: 'off',
       quality: 'assumed',
       // Their own code can have leading zeros that the package does not show.

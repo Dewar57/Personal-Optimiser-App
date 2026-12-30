@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import type { DensityQuality } from '../../storage/schema/food.ts';
-import type { ServingRow } from './foodEditorModel.ts';
+import { PACKAGE_WORDS, type ServingRow } from './foodEditorModel.ts';
 import { row } from './format.ts';
 
 interface FieldProps {
@@ -104,20 +104,23 @@ export function Servings({ servings, unit, placeholder = '1 rohlík', onChange }
       <legend>Servings (optional)</legend>
       {servings.map((s, i) => {
         const n = String(i + 1);
-        return (
-          // Rows have no id, and every input is controlled, so the position is a safe key.
-          <p key={i} style={{ ...row, flexWrap: 'nowrap' }}>
-            <input
-              aria-label={`Serving ${n} name`}
-              placeholder={placeholder}
-              autoComplete="off"
-              size={8}
-              style={{ flex: '1 1 0', minWidth: 0 }}
-              value={s.label}
-              onChange={(e) => {
-                set(i, { label: e.target.value });
-              }}
-            />
+        const size = (
+          <p style={{ ...row, flexWrap: 'nowrap' }}>
+            {s.isPackage ? (
+              <span>{s.label === '' ? 'Package' : s.label}</span>
+            ) : (
+              <input
+                aria-label={`Serving ${n} name`}
+                placeholder={placeholder}
+                autoComplete="off"
+                size={8}
+                style={{ flex: '1 1 0', minWidth: 0 }}
+                value={s.label}
+                onChange={(e) => {
+                  set(i, { label: e.target.value });
+                }}
+              />
+            )}
             =
             <label style={{ whiteSpace: 'nowrap' }}>
               <input
@@ -142,6 +145,25 @@ export function Servings({ servings, unit, placeholder = '1 rohlík', onChange }
               ×
             </button>
           </p>
+        );
+        return (
+          // Rows have no id, and every input is controlled, so the position is a safe key.
+          <Fragment key={i}>
+            {s.isPackage && (
+              <>
+                <p style={{ marginBottom: '0.5rem' }}>What is this package called? For a multipack, check the size too.</p>
+                <Chips
+                  label="Name of the package"
+                  options={PACKAGE_WORDS.map((word) => ({ value: `1 ${word}`, text: word }))}
+                  value={s.label}
+                  onPick={(label) => {
+                    set(i, { label });
+                  }}
+                />
+              </>
+            )}
+            {size}
+          </Fragment>
         );
       })}
       <button

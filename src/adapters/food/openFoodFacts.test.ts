@@ -59,8 +59,26 @@ describe('parseOffResponse', () => {
     const { draft } = found(offProduct(drink));
     expect(draft.basis).toBe('100ml');
     expect(draft.nutrients).toMatchObject({ caffeineMg: 32, alcoholG: 3.95 });
-    expect(draft.servings).toEqual([{ label: '1 balení', amount: 330, unit: 'ml' }]);
-    expect(found(offProduct({ nutrition_data_per: '100ml', product_quantity_unit: '' })).draft).toMatchObject({ basis: '100ml', servings: [] });
+  });
+
+  it('gives the size of a package in ml without a name, for any product and never divided (d-33)', () => {
+    const read = (change: Record<string, unknown>) => found(offProduct(change)).draft;
+    expect(read({ product_quantity: '330', product_quantity_unit: 'ml' })).toMatchObject({ servings: [], packageMl: 330 });
+    expect(read({ quantity: '6 x 500 ml', product_quantity: 3000, product_quantity_unit: 'ml', packaging: 'can' }).packageMl).toBe(3000);
+    // In g it keeps its name, and nothing is asked.
+    expect(read({})).not.toHaveProperty('packageMl');
+    expect(read({}).servings).toEqual([{ label: '1 balení', amount: 150, unit: 'g' }]);
+    // No size, no usable size, or a size in g of a drink per 100 ml.
+    for (const change of [
+      { product_quantity_unit: '' },
+      { product_quantity_unit: 'ml', product_quantity: undefined },
+      { product_quantity_unit: 'ml', product_quantity: 0 },
+      { product_quantity_unit: 'g' },
+    ]) {
+      const draft = read({ nutrition_data_per: '100ml', ...change });
+      expect(draft).toMatchObject({ basis: '100ml', servings: [] });
+      expect(draft).not.toHaveProperty('packageMl');
+    }
   });
 
   it('does not turn % vol into grams per 100 g, and says so', () => {

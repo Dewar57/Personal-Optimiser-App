@@ -83,6 +83,8 @@ Done (2026-12-30): M3g part 1, the log refit (`docs/plans/2026-12-22-m3g.md` §1
 - Dexie v12 to v14, backup version 5. The tap budget is tested in the built app: weight 2, all daily supplements 1, a planned session 1.
 - Still open: the iPhone checks P18 to P22 in the demo note.
 
+Done (2026-12-30): a scanned package in ml gets its name from Kuba, *plechovka*, *lahev*, *krabice* or *balení* (`d-33`, PR #149; iPhone check P23).
+
 ## How the order came about
 
 Next (order set by Kuba, 2026-12-23): the search of similar open-source
