@@ -15,10 +15,10 @@ test('reads a barcode offline, with the wasm from the precache', async ({ page, 
     await navigator.serviceWorker.ready;
   });
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Add', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Add to Lunch' })).toBeVisible();
   await context.setOffline(true);
 
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('link', { name: 'Add to Lunch' }).click();
   await page.getByRole('button', { name: 'Scan' }).click();
   await expect(page.getByRole('alert')).toContainText('camera');
   const png = await page.evaluate((modules) => {

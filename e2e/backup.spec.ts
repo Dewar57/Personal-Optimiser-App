@@ -160,13 +160,13 @@ test('a JSON backup brings everything back into an empty browser', async ({ page
     await expect(page.getByRole('region', { name: 'Workout finished' })).toBeVisible();
 
     await page.goto('/#/food');
-    await button(page, 'Add').click();
+    await page.getByRole('link', { name: 'Add to Lunch' }).click();
     await page.getByRole('searchbox', { name: 'Search foods' }).fill('ovesne vlocky');
     await page.getByRole('region', { name: 'Results' }).getByRole('link', { name: /ovesné/i }).first().click();
     await page.getByLabel(/^Amount/).fill('80');
     await button(page, 'Save').click();
-    await button(page, 'Mark complete').click();
-    await expect(button(page, 'Not complete yet')).toBeVisible();
+    await button(page, 'Complete').click();
+    await expect(button(page, 'Complete')).toHaveAttribute('aria-pressed', 'true');
 
     await page.goto('/#/body/goal');
     await page.getByLabel(/^Daily target/).selectOption('-275');

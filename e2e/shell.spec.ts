@@ -217,6 +217,7 @@ test('an impossible or a future day in the address is today, and today moves on 
 
   // A form that is open at midnight saves on the day it began on.
   await page.clock.setSystemTime(new Date('2027-01-01T23:59:00'));
+  await page.getByRole('link', { name: 'Add to Snacks' }).tap();
   await page.getByRole('button', { name: 'Quick add' }).tap();
   await page.getByRole('textbox', { name: /^Energy/ }).fill('250');
   await page.clock.runFor(90_000);
@@ -252,8 +253,7 @@ const hiddenByLine = (page: Page) =>
   });
 
 test('a deleted entry comes back with Undo, also from another page', async ({ page }) => {
-  await page.goto('/#/food');
-  await page.getByRole('button', { name: 'Quick add' }).tap();
+  await page.goto('/#/food/quick');
   await page.getByRole('textbox', { name: /^Energy/ }).fill('250');
   await page.getByRole('textbox', { name: /^Name/ }).fill('Houska se šunkou, sýrem a zeleninou z pekárny na rohu, velká');
   await page.getByRole('button', { name: 'Save' }).tap();

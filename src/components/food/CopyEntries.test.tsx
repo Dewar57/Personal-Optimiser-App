@@ -9,6 +9,7 @@ import { freshDb } from '../../test/db.ts';
 import { labelMilk, milkEntry, noSeed, quickAdd } from '../../test/foodFixtures.ts';
 import { pickDay } from '../../test/weekStrip.ts';
 import { WeekStrip } from '../WeekStrip.tsx';
+import { FoodActions } from './FoodActions.tsx';
 import { FoodScreen } from './FoodScreen.tsx';
 
 const TODAY = '2026-12-21';
@@ -36,6 +37,7 @@ async function setup(more: FoodEntry[] = []) {
   let n = 0;
   render(
     <>
+      <FoodActions />
       <WeekStrip db={db} today={TODAY} />
       <FoodScreen seed={noSeed} db={db} now={NOW} timeZone="Europe/Prague" newId={() => `new-${String((n += 1))}`} />
       <UndoLine />
@@ -46,7 +48,11 @@ async function setup(more: FoodEntry[] = []) {
     await user.click(await screen.findByRole('button', { name }));
   };
   const on = (date: string) => db.foodEntries.where('date').equals(date).toArray();
-  return { db, user, tap, on };
+  const openCopy = async () => {
+    await tap('More');
+    await user.click(screen.getByRole('link', { name: 'Copy from another day' }));
+  };
+  return { db, user, tap, openCopy, on };
 }
 
 const dayView = () => screen.findByRole('heading', { name: 'Totals' });
@@ -55,8 +61,8 @@ const button = (name: string) => screen.queryByRole('button', { name });
 
 describe('copy screen', () => {
   it("copies yesterday's breakfast to today", async () => {
-    const { tap, on } = await setup();
-    await tap('Copy from another day');
+    const { tap, openCopy, on } = await setup();
+    await openCopy();
     await tap('Copy Breakfast');
     await dayView();
     expect(await on(TODAY)).toEqual([{ ...milkEntry, id: 'new-1', date: TODAY }]);
@@ -64,8 +70,8 @@ describe('copy screen', () => {
   });
 
   it('copies the whole day next to what is there', async () => {
-    const { tap, on } = await setup([{ ...quickAdd, id: 'lunch', date: TODAY, meal: 'lunch' }]);
-    await tap('Copy from another day');
+    const { tap, openCopy, on } = await setup([{ ...quickAdd, id: 'lunch', date: TODAY, meal: 'lunch' }]);
+    await openCopy();
     await tap('Copy the whole day');
     await dayView();
     expect((await on(TODAY)).map((e) => [e.id, e.meal, e.time])).toEqual([
@@ -77,8 +83,8 @@ describe('copy screen', () => {
 
   it('adds to a meal that has entries at once, and Undo takes back only the copies (design step 2, §3)', async () => {
     const before = { ...milkEntry, id: 'today', date: TODAY };
-    const { tap, on } = await setup([before]);
-    await tap('Copy from another day');
+    const { tap, openCopy, on } = await setup([before]);
+    await openCopy();
     await tap('Copy the whole day');
     await dayView();
     expect(line()).toBe('Logged: Whole day, 2 foodsUndo');
@@ -92,17 +98,17 @@ describe('copy screen', () => {
   });
 
   it('copies once on a double tap', async () => {
-    const { user, tap, on } = await setup();
-    await tap('Copy from another day');
+    const { user, openCopy, on } = await setup();
+    await openCopy();
     await user.dblClick(await screen.findByRole('button', { name: 'Copy Breakfast' }));
     await dayView();
     expect(await on(TODAY)).toHaveLength(1);
   });
 
   it('copies to the past day shown, from any other day up to today', async () => {
-    const { user, tap, on } = await setup();
+    const { user, tap, openCopy, on } = await setup();
     await pickDay(user, '2026-12-19');
-    await tap('Copy from another day');
+    await openCopy();
     expect(await screen.findByText('No food logged on 18.12.2026.')).toBeTruthy();
     expect(button('Copy the whole day')).toBeNull();
     await tap('Next day');
@@ -116,9 +122,9 @@ describe('copy screen', () => {
   });
 
   it('shows why a copy was refused, and copies nothing', async () => {
-    const { db, tap, on } = await setup();
+    const { db, tap, openCopy, on } = await setup();
     await db.foods.put({ ...labelMilk, nutrients: { ...labelMilk.nutrients, caffeineMg: 900 }, revision: 3 });
-    await tap('Copy from another day');
+    await openCopy();
     await tap('Copy the whole day');
     expect((await screen.findByRole('alert')).textContent).toMatch(/Mléko polotučné.*caffeineMg/s);
     expect(await on(TODAY)).toEqual([]);

@@ -7,7 +7,7 @@ import { focusSkipped, focusTaken } from '../../test/logRefitFixtures.ts';
 import { loadGolden } from '../../test/golden.ts';
 import { MISSING } from '../../types/quality.ts';
 import { buildEnergyView } from '../energy-view.ts';
-import { buildFoodDayView, type FoodDayInput } from './day-view.ts';
+import { groupByMeal, buildFoodDayView, type FoodDayInput } from './day-view.ts';
 
 const DAY = '2026-12-20';
 const NEXT = '2026-12-21';
@@ -54,6 +54,8 @@ describe('buildFoodDayView: entries', () => {
     });
     expect(meals.map((m) => [m.name, m.entries.map((e) => e.id)])).toEqual([
       ['Breakfast', ['entry-milk', 'late']],
+      ['Lunch', []],
+      ['Dinner', []],
       ['Snacks', ['entry-energy-drink', 'entry-quick']],
     ]);
     expect(totals.entryCount).toBe(4);
@@ -62,7 +64,24 @@ describe('buildFoodDayView: entries', () => {
 
   it('still shows entries of a meal that is no longer in the settings', () => {
     const { meals } = view({ food: { entries: [{ ...milkEntry, meal: 'brunch' }, quickAdd], days: [] } });
-    expect(meals.map((m) => m.name)).toEqual(['Snacks', 'brunch']);
+    expect(meals.map((m) => [m.name, m.totals.entryCount, m.isInSettings])).toEqual([
+      ['Breakfast', 0, true],
+      ['Lunch', 0, true],
+      ['Dinner', 0, true],
+      ['Snacks', 1, true],
+      ['brunch', 1, false],
+    ]);
+  });
+
+  it('sums each meal, and counts the entries that do not state a value', () => {
+    const { meals } = view({ food: { entries: [quickAdd, energyDrinkEntry, { ...quickAdd, id: 'q2', nutrients: { ...quickAdd.nutrients, proteinG: null } }], days: [] } });
+    expect(meals.at(-1)?.totals.totals.kcal).toEqual({ total: { value: 612.5, quality: 'assumed', source: 'food-log' }, unknownEntries: 0 });
+    expect(meals.at(-1)?.totals.totals.proteinG).toEqual({ total: { value: 10, quality: 'assumed', source: 'food-log' }, unknownEntries: 1 });
+    expect(meals[0]?.totals.totals.kcal.total).toEqual(MISSING);
+  });
+
+  it('gives the copy screen only meals with entries', () => {
+    expect(groupByMeal([quickAdd, { ...milkEntry, meal: 'brunch' }], DEFAULT_FOOD_SETTINGS).map((m) => m.name)).toEqual(['Snacks', 'brunch']);
   });
 });
 
@@ -89,6 +108,7 @@ describe('buildFoodDayView: whether the day counts (plan §4)', () => {
     ['nothing at all', {}, 'nothing'],
   ] as const)('%s: %s', (_, patch, count) => {
     expect(view(patch).count).toBe(count);
+    expect(view(patch).mark).toBe('food' in patch ? (patch.food.days[0]?.status ?? null) : null);
   });
 });
 

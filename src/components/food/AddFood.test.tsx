@@ -79,6 +79,14 @@ async function setup({ foods = [fdcOats, labelMilk, porridge], entries = [milkEn
   return { db, user, tap, typeInto, taps: () => taps };
 }
 
+/** The + of a meal on the day. */
+const addTo = (meal: string) => screen.getByRole('link', { name: `Add to ${meal}` });
+/** Another page, without a tap on the day; without a meal the clock decides. */
+const open = (hash: string) => {
+  act(() => {
+    goTo(hash);
+  });
+};
 const dayView = () => screen.findByRole('heading', { name: 'Totals' });
 const search = () => screen.findByLabelText<HTMLInputElement>('Search foods');
 const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
@@ -105,7 +113,7 @@ const links = (section: string) =>
 describe('add screen', () => {
   it('logs a recent food again with its last amount within 2 taps (T1)', async () => {
     const { db, tap, taps } = await setup();
-    await tap(button('Add'));
+    await tap(addTo('Lunch'));
     await search();
     await tap(plus('Ovesné vločky'));
     await logged('Ovesné vločky, 80 g');
@@ -116,7 +124,7 @@ describe('add screen', () => {
   it('logs three known foods in one meal within 4 taps, and the list neither closes nor jumps', async () => {
     const porridgeEntry: FoodEntry = { ...oatsEntry, id: 'entry-porridge', time: '08:00', meal: 'breakfast', foodId: porridge.id, name: porridge.name, amount: 350, source: 'recipe', portion: 'serving' };
     const { db, tap, taps } = await setup({ entries: [milkEntry, oatsEntry, porridgeEntry] });
-    await tap(button('Add'));
+    await tap(addTo('Lunch'));
     await search();
     const before = links('Recent');
     expect(before[0]).toBe(OATS);
@@ -138,7 +146,7 @@ describe('add screen', () => {
     ['with a last amount to type over', [milkEntry, oatsEntry]],
   ])('logs a food found by search with another amount within 5 taps (T2), %s', async (_, entries) => {
     const { db, tap, typeInto, taps } = await setup({ entries });
-    await tap(button('Add'));
+    await tap(addTo('Lunch'));
     await typeInto(await search(), 'vlocky');
     await tap(within(screen.getByRole('region', { name: 'Results' })).getByRole('link', { name: /Ovesné vločky/ }));
     await typeInto(await field('Amount'), '120');
@@ -150,7 +158,7 @@ describe('add screen', () => {
 
   it('shows one list at a time, recents of the picked meal first', async () => {
     const { user } = await setup();
-    await user.click(button('Add'));
+    open('#/food/add');
     const input = await search();
     // The keypad would cover the list.
     expect(document.activeElement).not.toBe(input);
@@ -169,7 +177,7 @@ describe('add screen', () => {
 
   it('carries a picked meal over to the amount picker (Q40)', async () => {
     const { db, user } = await setup();
-    await user.click(button('Add'));
+    open('#/food/add');
     await search();
     await pickMeal(user, 'Dinner');
     await user.type(await search(), 'mleko');
@@ -184,7 +192,7 @@ describe('add screen', () => {
   it('finds foods as you type, and says when there are none or too many', async () => {
     const many = Array.from({ length: 35 }, (_, i): Food => ({ ...fdcOats, id: `rice-${String(i)}`, name: `Rýže ${String(i)}`, nameEn: 'Rice' }));
     const { user } = await setup({ foods: [fdcOats, ...many] });
-    await user.click(button('Add'));
+    open('#/food/add');
     await user.type(await search(), 'oats');
     expect(links('Results')).toHaveLength(1);
     expect(screen.queryByRole('region', { name: 'Recent' })).toBeNull();
@@ -197,14 +205,14 @@ describe('add screen', () => {
   });
 
   it('says when the library is empty', async () => {
-    const { user } = await setup({ foods: [], entries: [] });
-    await user.click(button('Add'));
+    await setup({ foods: [], entries: [] });
+    open('#/food/add');
     expect(await screen.findByText(/No foods in the library yet/)).toBeTruthy();
   });
 
   it('says in one line when a list is empty', async () => {
     const { user } = await setup({ foods: [fdcOats], entries: [] });
-    await user.click(button('Add'));
+    open('#/food/add');
     expect(await screen.findByText(/^No recent foods yet/)).toBeTruthy();
     await user.click(button('Favourites'));
     expect(screen.getByText(/^No favourites yet/)).toBeTruthy();
@@ -216,7 +224,7 @@ describe('add screen', () => {
 describe('+ on a food (design step 2, §3)', () => {
   it('takes the last amount of the same meal first, and so does the amount screen', async () => {
     const { db, user } = await setup({ entries: [milkEntry, { ...milkEntry, id: 'dinner', date: '2026-12-01', meal: 'dinner', amount: 100, portion: 'weighed' }] });
-    await user.click(button('Add'));
+    open('#/food/add');
     await search();
     expect(links('Recent')).toEqual([MILK]);
     await pickMeal(user, 'Dinner');
@@ -235,7 +243,7 @@ describe('+ on a food (design step 2, §3)', () => {
   it('is there for search results too, not for a food never logged in its unit, and a log does not change their order', async () => {
     const inGrams: Food = { ...labelMilk, id: 'milk-g', name: 'Mléko sušené', basis: '100g', servings: [] };
     const { user } = await setup({ foods: [labelMilk, inGrams, { ...labelMilk, id: 'milk-3', name: 'Mléko plnotučné' }], entries: [milkEntry, { ...milkEntry, id: 'e3', foodId: 'milk-3', name: 'Mléko plnotučné', date: '2026-12-19' }, { ...milkEntry, id: 'ml', foodId: 'milk-g' }] });
-    await user.click(button('Add'));
+    open('#/food/add');
     await user.type(await search(), 'mleko');
     const before = links('Results');
     expect(before).toContain('Mléko sušené 47 kcal per 100 g · measured');
@@ -247,7 +255,7 @@ describe('+ on a food (design step 2, §3)', () => {
 
   it('logs once for a double tap, and one more after its tick is gone', async () => {
     const { db, user } = await setup();
-    await user.click(button('Add'));
+    open('#/food/add');
     await search();
     await user.dblClick(plus('Ovesné vločky'));
     await logged('Ovesné vločky, 80 g');
@@ -269,7 +277,7 @@ describe('+ on a food (design step 2, §3)', () => {
   it('has no time on a past day, and copies no length of a mate session', async () => {
     const { db, user } = await setup({ foods: [mateLeaf], entries: [mateEntry] });
     await pickDay(user, '2026-12-18');
-    await user.click(button('Add'));
+    open('#/food/add');
     await search();
     expect(links('Recent')).toEqual(['Yerba maté 50 g · 0 kcal · 0 g protein · 450 mg caffeine · assumed']);
     await user.click(plus('Yerba maté'));
@@ -282,7 +290,7 @@ describe('+ on a food (design step 2, §3)', () => {
   it('logs the time of the tap into the meal of the title, also when the clock has moved on', async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-20T09:25:00Z') }); // 10:25, breakfast
     const { db, user } = await setup({ now: null });
-    await user.click(button('Add'));
+    open('#/food/add');
     await search();
     vi.setSystemTime(new Date('2026-12-20T09:35:00Z')); // 10:35, the meal of the clock is snacks
     await user.click(plus('Mléko polotučné'));
@@ -295,7 +303,7 @@ describe('+ on a food (design step 2, §3)', () => {
   it('after midnight never puts a time of the new day on the day before, and goes on with the new day', async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-20T22:58:00Z') }); // 23:58
     const { db, user } = await setup({ now: null });
-    await user.click(button('Add'));
+    open('#/food/add');
     await search();
     vi.setSystemTime(new Date('2026-12-21T06:30:00Z')); // 07:30 the next morning
     await user.click(plus('Mléko polotučné'));
@@ -307,7 +315,7 @@ describe('+ on a food (design step 2, §3)', () => {
 
   it('says why nothing was logged, and can be tapped again', async () => {
     const { db, user } = await setup();
-    await user.click(button('Add'));
+    open('#/food/add');
     await search();
     const failing = () => {
       throw new Error('disk full');
@@ -324,7 +332,7 @@ describe('+ on a food (design step 2, §3)', () => {
 
   it('Undo takes back the last one only', async () => {
     const { db, user } = await setup();
-    await user.click(button('Add'));
+    open('#/food/add');
     await search();
     await user.click(plus('Ovesné vločky'));
     await logged('Ovesné vločky, 80 g');
@@ -340,7 +348,7 @@ describe('+ on a food (design step 2, §3)', () => {
 
   it('Undo leaves an entry alone that was changed meanwhile, and says so', async () => {
     const { db, user } = await setup();
-    await user.click(button('Add'));
+    open('#/food/add');
     await search();
     await user.click(plus('Ovesné vločky'));
     await logged('Ovesné vločky, 80 g');
@@ -364,7 +372,7 @@ describe('the last such meal (design step 2, §3)', () => {
 
   it('logs the meal of yesterday again within 2 taps, with the values of now and the times of then (T5)', async () => {
     const { db, tap, taps } = await setup({ now: MORNING, entries: breakfast, foods: [fdcOats, { ...labelMilk, nutrients: { ...labelMilk.nutrients, kcal: 60 }, revision: 3 }] });
-    await tap(button('Add'));
+    await tap(addTo('Breakfast'));
     await search();
     expect(lastMeal()).toBe('Breakfast yesterday 2 foods · 453 kcal · estimatedAdd');
     await tap(button('Add Breakfast yesterday'));
@@ -380,7 +388,7 @@ describe('the last such meal (design step 2, §3)', () => {
 
   it('names the day when it was not yesterday, follows the picked meal and day, and is not there without one', async () => {
     const { user } = await setup({ entries: breakfast });
-    await user.click(button('Add'));
+    open('#/food/add');
     await search();
     expect(lastMeal()).toBeNull();
     await pickMeal(user, 'Breakfast');
@@ -392,7 +400,7 @@ describe('the last such meal (design step 2, §3)', () => {
     goTo('#/food?day=today');
     const second = await setup({ entries: breakfast.map((e) => ({ ...e, date: '2026-12-14' })) });
     await pickDay(second.user, '2026-12-18');
-    await second.user.click(button('Add'));
+    open('#/food/add');
     await search();
     await pickMeal(second.user, 'Breakfast');
     expect(lastMeal()).toMatch(/^Breakfast Mon 14 Dec 2 foods /);
@@ -400,7 +408,7 @@ describe('the last such meal (design step 2, §3)', () => {
 
   it('copies once on a double tap, also into a meal that has entries, and is gone until the page is opened again', async () => {
     const { db, user } = await setup({ now: MORNING, entries: [...breakfast, milkEntry] });
-    await user.click(button('Add'));
+    open('#/food/add');
     await search();
     await user.dblClick(button('Add Breakfast yesterday'));
     await logged('Breakfast, 2 foods');
@@ -412,14 +420,14 @@ describe('the last such meal (design step 2, §3)', () => {
     expect(lastMeal()).toBeNull();
     await user.click(screen.getByRole('link', { name: 'Back to the day' }));
     await dayView();
-    await user.click(button('Add'));
+    open('#/food/add');
     await search();
     expect(lastMeal()).toMatch(/^Breakfast yesterday /);
   });
 
   it('Undo takes back all copied entries together, and leaves one that was changed meanwhile', async () => {
     const { db, user } = await setup({ now: MORNING, entries: [...breakfast, milkEntry] });
-    await user.click(button('Add'));
+    open('#/food/add');
     await search();
     await user.click(button('Add Breakfast yesterday'));
     await logged('Breakfast, 2 foods');
@@ -433,7 +441,7 @@ describe('the last such meal (design step 2, §3)', () => {
 
   it('says why nothing was copied, and keeps its row', async () => {
     const { db, user } = await setup({ now: MORNING, entries: breakfast, foods: [fdcOats, { ...labelMilk, nutrients: { ...labelMilk.nutrients, caffeineMg: 900 }, revision: 3 }] });
-    await user.click(button('Add'));
+    open('#/food/add');
     await search();
     await user.click(button('Add Breakfast yesterday'));
     expect((await screen.findByRole('alert')).textContent).toMatch(/^Breakfast was not copied: .*caffeineMg/s);
@@ -445,7 +453,7 @@ describe('the last such meal (design step 2, §3)', () => {
   it('after midnight copies to the day the page shows, and then offers the meal for the new day', async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-20T22:58:00Z') }); // 23:58
     const { db, user } = await setup({ now: null, entries: breakfast });
-    await user.click(button('Add'));
+    open('#/food/add');
     await search();
     await pickMeal(user, 'Breakfast');
     vi.setSystemTime(new Date('2026-12-21T06:30:00Z'));
@@ -458,8 +466,10 @@ describe('the last such meal (design step 2, §3)', () => {
 });
 
 describe('quick add', () => {
-  it('logs kcal and protein within 4 taps (T4)', async () => {
+  it('logs kcal and protein within 5 taps (T4)', async () => {
     const { db, tap, typeInto, taps } = await setup({ entries: [] });
+    await tap(addTo('Lunch'));
+    await search();
     await tap(button('Quick add'));
     const energy = await field('Energy');
     expect(document.activeElement).toBe(energy);
@@ -467,14 +477,14 @@ describe('quick add', () => {
     await typeInto(await field('Protein'), '10');
     await tap(button('Save'));
     await dayView();
-    expect(taps()).toBeLessThanOrEqual(4);
+    expect(taps()).toBeLessThanOrEqual(5);
     expect(await db.foodEntries.toArray()).toEqual([{ ...quickAdd, id: 'new-1', time: '12:30', meal: 'lunch' }]);
   });
 
   it('takes the meal picked on the add screen, and on a past day has no time (Q39, Q40)', async () => {
     const { db, user } = await setup({ entries: [] });
     await pickDay(user, '2026-12-19');
-    await user.click(button('Add'));
+    open('#/food/add');
     await search();
     expect(screen.getByRole('heading', { name: 'Add to Snacks' })).toBeTruthy();
     await pickMeal(user, 'Breakfast');
@@ -490,7 +500,7 @@ describe('quick add', () => {
 
   it('logs alcohol as ml and % vol, shows the grams on Food, and opens in g (g-4)', async () => {
     const { db, user } = await setup({ entries: [] });
-    await user.click(button('Quick add'));
+    open('#/food/quick');
     await user.type(await field('Energy'), '200');
     const fold = screen.getByText('More').closest('details');
     expect(fold?.open).toBe(false);
@@ -513,7 +523,7 @@ describe('quick add', () => {
 
   it('says why it cannot save, and saves nothing', async () => {
     const { db, user } = await setup({ entries: [] });
-    await user.click(button('Quick add'));
+    open('#/food/quick');
     await field('Energy');
     await user.click(button('Save'));
     expect(screen.getByRole('alert').textContent).toBe('Energy: enter the kcal.');

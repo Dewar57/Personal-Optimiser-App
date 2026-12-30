@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FoodActions } from '../components/food/FoodActions.tsx';
 import { DateInput } from '../components/DateField.tsx';
 import { headerDayText } from '../components/dateText.ts';
 import { Icon } from '../components/icons.tsx';
@@ -31,7 +32,7 @@ function DayTitle({ today }: { today: string }) {
   );
 }
 
-/** The top of a tab: its title, or the day when `today` is given; the sync line and, on Today, the look and the way to Settings. */
+/** The top of a tab: its title, or the day when `today` is given; the sync line; on Today the look and the way to Settings, on Food the library and what else the day can do. */
 export function TabHeader({ tab, today }: { tab: Tab; today: string | null }) {
   const [choosesMode, setChoosesMode] = useState(false);
   return (
@@ -57,6 +58,7 @@ export function TabHeader({ tab, today }: { tab: Tab; today: string | null }) {
           </a>
         </div>
       )}
+      {tab === 'food' && <FoodActions />}
       {choosesMode && (
         <ModeSheet
           onClose={() => {

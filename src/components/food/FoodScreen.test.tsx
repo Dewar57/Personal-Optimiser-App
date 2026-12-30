@@ -52,13 +52,41 @@ describe('FoodScreen', () => {
   it('shows each entry under its meal with time, amount, kcal, protein and quality', async () => {
     await setup([milkEntry, quickAdd, { ...quickAdd, id: 'q2', name: 'Beer', nutrients: { ...quickAdd.nutrients, proteinG: null } }]);
     const breakfast = within(screen.getByRole('region', { name: 'Breakfast' })).getByRole('listitem');
-    expect(breakfast.textContent).toBe('Mléko polotučné 07:45 · 250 ml · 118 kcal · 9 g protein · estimated');
+    expect(breakfast.textContent).toBe('Mléko polotučné 07:45 · 250 ml · estimated 118 kcal 9 g protein');
     const snacks = within(screen.getByRole('region', { name: 'Snacks' })).getAllByRole('listitem');
     expect(snacks.map((s) => s.textContent)).toEqual([
-      'Beer no time · 250 kcal · protein not known · assumed',
-      'Quick add no time · 250 kcal · 10 g protein · assumed',
+      'Beer no time · assumed 250 kcal protein not known',
+      'Quick add no time · assumed 250 kcal 10 g protein',
     ]);
-    expect(screen.queryByRole('region', { name: 'Lunch' })).toBeNull();
+  });
+
+  it('shows every meal with its sums and its own +, also an empty one, and a removed one without +', async () => {
+    const noProtein = { ...quickAdd, nutrients: { ...quickAdd.nutrients, proteinG: null } };
+    await setup([milkEntry, quickAdd, { ...noProtein, id: 'q2' }, { ...noProtein, id: 'q3', meal: 'brunch' }]);
+    const meals = ['Breakfast', 'Lunch', 'Dinner', 'Snacks', 'brunch'];
+    const cards = meals.map((name) => screen.getByRole('region', { name }));
+    expect(cards.map((c) => c.querySelector('.title-detail .detail')?.textContent)).toEqual([
+      '118 kcal · 9 g protein',
+      'nothing yet',
+      'nothing yet',
+      '500 kcal · ≥ 10 g protein',
+      '250 kcal · protein not known',
+    ]);
+    expect(cards.map((c) => c.querySelector('.card-head a')?.getAttribute('href') ?? null)).toEqual([
+      '#/food/add/breakfast',
+      '#/food/add/lunch',
+      '#/food/add/dinner',
+      '#/food/add/snacks',
+      null,
+    ]);
+    expect(screen.getByRole('link', { name: 'Add to Lunch' })).toBeTruthy();
+    // The status of the day is the last line.
+    expect(document.querySelector('.food')?.lastElementChild).toBe(screen.getByRole('region', { name: 'Day status' }));
+  });
+
+  it('has the four buttons of before no more: quick add is on Add food, the rest in the header', async () => {
+    await setup([milkEntry]);
+    for (const name of ['Add', 'Quick add', 'Copy from another day', 'Library']) expect(screen.queryByRole('button', { name })).toBeNull();
   });
 
   it('shows the caffeine of an entry that has some, and how long a gourd of mate was drunk (D36)', async () => {
@@ -68,8 +96,8 @@ describe('FoodScreen', () => {
     await setup([mateEntry, { ...noLength, id: 'm2', time: '09:00' }, energyDrinkEntry, cocoa]);
     const rows = (meal: string) => within(screen.getByRole('region', { name: meal })).getAllByRole('listitem').map((li) => li.textContent);
     expect(rows('Breakfast')).toEqual([
-      'Yerba maté 08:00 · 50 g · 0 kcal · 0 g protein · 450 mg caffeine over 90 min · assumed',
-      'Yerba maté 09:00 · 50 g · 0 kcal · 0 g protein · 450 mg caffeine · assumed',
+      'Yerba maté 08:00 · 50 g · assumed · 450 mg caffeine over 90 min 0 kcal 0 g protein',
+      'Yerba maté 09:00 · 50 g · assumed · 450 mg caffeine 0 kcal 0 g protein',
     ]);
     expect(rows('Snacks').map((text) => /\d+ mg caffeine/.exec(text)?.[0])).toEqual(['75 mg caffeine', undefined]);
   });
@@ -83,44 +111,80 @@ describe('FoodScreen', () => {
     expect(screen.getByText(/No targets without a TDEE\. The estimate looks at the last 42 days and needs 10 weigh-ins, you have 0; 10 days with food, you have 0;/)).toBeTruthy();
   });
 
-  it('today counts from tomorrow until marked complete, and the mark can be removed', async () => {
+  /** The picked state of the day; null without the picker. */
+  const picked = () => {
+    const picker = screen.queryByRole('group', { name: 'Mark of the day' });
+    return picker && within(picker).getAllByRole('button').filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent).join();
+  };
+  const mark = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+    await user.click(screen.getByRole('button', { name }));
+    await waitFor(() => {
+      expect(picked()).toBe(name);
+    });
+  };
+  const status = () => screen.getByRole('status').textContent;
+
+  it('today counts from tomorrow until marked complete, and Automatic removes the mark', async () => {
     const { db, user } = await setup([lunch]);
-    const status = screen.getByRole('status');
-    expect(status.textContent).toBe('Counts for TDEE from tomorrow');
-    await user.click(screen.getByRole('button', { name: 'Mark complete' }));
-    await user.click(await screen.findByRole('button', { name: 'Not complete yet' }));
-    await screen.findByRole('button', { name: 'Mark complete' });
+    expect([status(), picked()]).toEqual(['Counts for TDEE from tomorrow', 'Automatic']);
+    await mark(user, 'Complete');
+    expect(status()).toBe('Counts for TDEE');
+    await mark(user, 'Automatic');
+    expect(status()).toBe('Counts for TDEE from tomorrow');
     expect(await db.foodDays.count()).toBe(0);
   });
 
-  it('a past day counts until marked incomplete with one tap', async () => {
+  it('a past day counts until marked incomplete with one tap, and has three states', async () => {
     const { db, user } = await setup([{ ...lunch, date: '2026-12-19' }]);
-    expect(screen.getByRole('status').textContent).toBe('No food logged yet');
     await pickDay(user, '2026-12-19');
-    expect(screen.getByRole('status').textContent).toBe('Counts for TDEE');
+    expect([status(), picked()]).toEqual(['Counts for TDEE', 'Automatic']);
     expect(screen.getByText(/the 42 days up to this day and needs .* 10 days with food, you had 0;/)).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: 'Mark incomplete' }));
-    await screen.findByText(/Incomplete day: its intake is left out/);
+    await mark(user, 'Incomplete');
+    expect(status()).toMatch(/^Incomplete day: its intake is left out/);
     expect(await db.foodDays.toArray()).toEqual([{ date: '2026-12-19', status: 'incomplete', schemaVersion: 1 }]);
-    await user.click(screen.getByRole('button', { name: 'Mark complete' }));
-    await screen.findByRole('button', { name: 'Mark incomplete' });
+    await mark(user, 'Complete');
+    expect(status()).toBe('Counts for TDEE');
+    expect(await db.foodDays.toArray()).toEqual([{ date: '2026-12-19', status: 'complete', schemaVersion: 1 }]);
+  });
+
+  it('a day without food has only the sentence, unless it has a mark, which can be removed (Q11)', async () => {
+    const db = freshDb();
+    await db.foodDays.put({ date: '2026-12-19', status: 'incomplete', schemaVersion: 1 });
+    const { user } = await setup([], db);
+    expect([status(), picked()]).toEqual(['No food logged yet', null]);
+    await pickDay(user, '2026-12-19');
+    expect(status()).toMatch(/^Incomplete day/);
+    expect(picked()).toBe('Incomplete');
+    await user.click(screen.getByRole('button', { name: 'Automatic' }));
+    await waitFor(() => {
+      expect([status(), picked()]).toEqual(['No food logged: no intake for TDEE on this day', null]);
+    });
+    expect(await db.foodDays.count()).toBe(0);
+  });
+
+  it('a tap on the picked state writes nothing', async () => {
+    const { db, user } = await setup([lunch]);
+    let writes = 0;
+    db.foodDays.hook('creating', () => void (writes += 1));
+    db.foodDays.hook('updating', () => void (writes += 1));
+    await mark(user, 'Complete');
+    await user.click(screen.getByRole('button', { name: 'Complete' }));
+    await mark(user, 'Automatic');
+    expect(writes).toBe(1);
   });
 
   it('a day under 500 kcal counts only once it is marked complete, and today says so without a push', async () => {
     const { db, user } = await setup([milkEntry, { ...milkEntry, id: 'day-before', date: '2026-12-19' }]);
-    const status = () => screen.getByRole('status').textContent;
     const convention = () => screen.queryByText(/^The 500 kcal are a convention of this app: .*, not advice on how much to eat\.$/);
     expect(status()).toBe('Counts for TDEE from tomorrow, unless it stays under 500 kcal');
     expect(convention()).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Mark complete' }));
-    await screen.findByRole('button', { name: 'Not complete yet' });
+    await mark(user, 'Complete');
     expect(status()).toBe('Counts for TDEE');
     await pickDay(user, '2026-12-19');
-    expect(status()).toBe('Under 500 kcal logged: counts for TDEE only if marked complete');
+    expect([status(), picked()]).toEqual(['Under 500 kcal logged: counts for TDEE only if marked complete', 'Automatic']);
     expect(convention()).toBeTruthy();
     expect(screen.getByText(/10 days with food, you had 0;/)).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: 'Mark complete' }));
-    await screen.findByRole('button', { name: 'Mark incomplete' });
+    await mark(user, 'Complete');
     expect(status()).toBe('Counts for TDEE');
     expect(convention()).toBeNull();
     expect(screen.getByText(/10 days with food, you had 1;/)).toBeTruthy();

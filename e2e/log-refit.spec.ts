@@ -62,7 +62,7 @@ test('one day of part 1: weight in two taps (L1), Take daily (L2) and a training
 
   // A generic drink. The caffeine of the day is one sum of the food and the supplements.
   await tab(page, 'Food').tap();
-  await button(page, 'Add').tap();
+  await page.getByRole('link', { name: 'Add to Dinner' }).tap();
   await page.getByRole('searchbox', { name: 'Search foods' }).fill('beer 12');
   await page.getByRole('region', { name: 'Results' }).getByRole('link', { name: /Pivo 12°/ }).tap();
   await button(page, /^1 velké/).tap();

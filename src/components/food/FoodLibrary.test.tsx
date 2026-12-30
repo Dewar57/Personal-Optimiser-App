@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { toFood } from '../../adapters/food/nutriDatabaze.ts';
@@ -28,17 +28,24 @@ async function setup({ foods = [fdcOats, labelMilk, porridge], entries = [milkEn
   return { db, user };
 }
 
+/** Another page, without a tap on the day. */
+const open = (hash: string) => {
+  act(() => {
+    window.location.hash = hash;
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+};
 const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
 const pressed = (name: string) => button(name).getAttribute('aria-pressed') === 'true';
 const field = (name: string) => screen.findByLabelText<HTMLInputElement>(new RegExp(`^${name}`));
-const library = () => screen.findByRole('heading', { name: 'Food library' });
+const library = () => screen.findByRole('heading', { name: 'Foods' });
 const rows = () => within(screen.getByRole('list', { name: 'Foods' })).queryAllByRole('listitem');
 const names = () => rows().map((r) => r.querySelector('span')?.firstChild?.textContent);
 
 describe('food library', () => {
   it('lists foods and recipes by name, with source and quality', async () => {
-    const { user } = await setup();
-    await user.click(button('Library'));
+    await setup();
+    open('#/food/library');
     await library();
     await waitFor(() => {
       expect(names()).toEqual(['Mléko polotučné', 'Ovesná kaše', 'Ovesné vločky']);
@@ -56,7 +63,7 @@ describe('food library', () => {
     await waitFor(async () => {
       expect(await db.foods.count()).toBeGreaterThan(300);
     });
-    await user.click(button('Library'));
+    open('#/food/library');
     await library();
     await user.type(screen.getByLabelText('Search the library'), 'kureci prsa pecena');
     await user.click(await screen.findByRole('link', { name: 'Kuřecí prsa bez kůže, pečená' }));
@@ -72,7 +79,7 @@ describe('food library', () => {
     await waitFor(async () => {
       expect(await db.foods.count()).toBe(352 + 15);
     });
-    await user.click(button('Library'));
+    open('#/food/library');
     await library();
     await user.type(screen.getByLabelText('Search the library'), 'pivo');
     await waitFor(() => {
@@ -86,7 +93,7 @@ describe('food library', () => {
 
   it('searches, marks a favourite, archives and shows archived foods', async () => {
     const { db, user } = await setup();
-    await user.click(button('Library'));
+    open('#/food/library');
     await library();
     await user.type(screen.getByLabelText('Search the library'), 'oats');
     await waitFor(() => {
@@ -108,8 +115,8 @@ describe('food library', () => {
 
   it('shows the first 50 of a large library', async () => {
     const foods = Array.from({ length: 60 }, (_, i): Food => ({ ...fdcOats, id: `rice-${String(i)}`, name: `Rýže ${String(i)}` }));
-    const { user } = await setup({ foods });
-    await user.click(button('Library'));
+    await setup({ foods });
+    open('#/food/library');
     expect(await screen.findByText('Showing 50 of 60. Type to narrow it down.')).toBeTruthy();
     expect(rows()).toHaveLength(50);
   });
@@ -118,7 +125,7 @@ describe('food library', () => {
 describe('food editor', () => {
   it('cites NutriDatabáze with its version and link while the values are its own', async () => {
     const { user } = await setup({ foods: [toFood(ndbFood('901'), '1.0', fdcOats.createdAt)], entries: [] });
-    await user.click(button('Library'));
+    open('#/food/library');
     await user.click(await screen.findByRole('link', { name: 'Potravina 901' }));
     const link = await screen.findByRole('link', { name: 'NutriDatabaze.cz' });
     expect(link.getAttribute('href')).toBe('https://www.nutridatabaze.cz');
@@ -130,7 +137,7 @@ describe('food editor', () => {
   it('fills the alcohol of a NutriDatabáze drink from its energy, and says how (g-4)', async () => {
     const drink = toFood(ndbFood('901', { kcal: 86, proteinG: 1, fatG: 0, carbsG: 3, fibreG: 0 }), '1.0', fdcOats.createdAt);
     const { db, user } = await setup({ foods: [drink, toFood(ndbFood('902'), '1.0', fdcOats.createdAt)], entries: [] });
-    await user.click(button('Library'));
+    open('#/food/library');
     await user.click(await screen.findByRole('link', { name: 'Potravina 901' }));
     await user.click(await screen.findByRole('button', { name: 'Fill from the energy' }));
     expect((await field('Alcohol')).value).toBe('10');
@@ -145,7 +152,7 @@ describe('food editor', () => {
 
   it('has the nutrients in the order of a label', async () => {
     const { user } = await setup();
-    await user.click(button('Library'));
+    open('#/food/library');
     await library();
     await user.click(button('New food'));
     await field('Name');
@@ -157,7 +164,7 @@ describe('food editor', () => {
 
   it('adds a food from the library, and keeps the search after it', async () => {
     const { db, user } = await setup();
-    await user.click(button('Library'));
+    open('#/food/library');
     await library();
     await user.type(screen.getByLabelText('Search the library'), 'chleb');
     await user.click(button('New food'));
@@ -193,7 +200,7 @@ describe('food editor', () => {
 
   it('warns about a kcal typo but still saves, and leaves past entries as logged', async () => {
     const { db, user } = await setup();
-    await user.click(button('Library'));
+    open('#/food/library');
     await library();
     await user.click(await screen.findByRole('link', { name: 'Mléko polotučné' }));
     const energy = await field('Energy');
@@ -243,7 +250,7 @@ describe('food editor', () => {
 
   it('updates past entries when ticked (Q6)', async () => {
     const { db, user } = await setup();
-    await user.click(button('Library'));
+    open('#/food/library');
     await library();
     await user.click(await screen.findByRole('link', { name: 'Mléko polotučné' }));
     const energy = await field('Energy');
@@ -257,7 +264,7 @@ describe('food editor', () => {
 
   it('says that recipes are recomputed, and does it (Q49)', async () => {
     const { db, user } = await setup();
-    await user.click(button('Library'));
+    open('#/food/library');
     await library();
     await user.click(await screen.findByRole('link', { name: 'Mléko polotučné' }));
     const energy = await field('Energy');
@@ -274,7 +281,7 @@ describe('food editor', () => {
 
   it('takes the caffeine of yerba mate per gram of dry leaf (D36)', async () => {
     const { db, user } = await setup();
-    await user.click(button('Library'));
+    open('#/food/library');
     await library();
     await user.click(button('New food'));
     await user.type(await field('Name'), 'Yerba maté z obchodu');
@@ -300,7 +307,7 @@ describe('food editor', () => {
 
   it('takes alcohol in % vol for a drink (Q51)', async () => {
     const { db, user } = await setup();
-    await user.click(button('Library'));
+    open('#/food/library');
     await library();
     await user.click(button('New food'));
     await user.type(await field('Name'), 'Pivo');
@@ -319,7 +326,7 @@ describe('food editor', () => {
   it('shows a stored alcohol in % vol without changing it', async () => {
     const beer: Food = { ...labelMilk, id: 'beer', name: 'Pivo', nutrients: { ...labelMilk.nutrients, alcoholG: 3.95 } };
     const { db, user } = await setup({ foods: [beer] });
-    await user.click(button('Library'));
+    open('#/food/library');
     await library();
     await user.click(await screen.findByRole('link', { name: 'Pivo' }));
     await field('Alcohol');
@@ -333,7 +340,7 @@ describe('food editor', () => {
 
   it('shows a stored energy in kJ without changing it, and saves how a density was found (Q60, Q61)', async () => {
     const { db, user } = await setup({ foods: [labelMilk], entries: [] });
-    await user.click(button('Library'));
+    open('#/food/library');
     await library();
     await user.click(await screen.findByRole('link', { name: 'Mléko polotučné' }));
     await field('Energy');
@@ -349,7 +356,7 @@ describe('food editor', () => {
 
   it('deletes an unused food at once', async () => {
     const { db, user } = await setup({ foods: [fdcOats, labelMilk], entries: [] });
-    await user.click(button('Library'));
+    open('#/food/library');
     await library();
     await user.click(await screen.findByRole('link', { name: 'Ovesné vločky' }));
     await field('Energy');
@@ -361,7 +368,7 @@ describe('food editor', () => {
 
   it('deletes a logged food from the library only; logging it again brings it back', async () => {
     const { db, user } = await setup();
-    await user.click(button('Library'));
+    open('#/food/library');
     await library();
     await user.click(await screen.findByRole('link', { name: 'Mléko polotučné' }));
     await field('Energy');
@@ -396,7 +403,7 @@ describe('food editor', () => {
 describe('new food from the search (Q44, Q47)', () => {
   it('takes the typed name and the picked meal, and goes on to the amount picker', async () => {
     const { db, user } = await setup();
-    await user.click(button('Add'));
+    open('#/food/add');
     await screen.findByLabelText('Search foods');
     await user.selectOptions(screen.getByRole('combobox', { name: 'Meal' }), 'Dinner');
     await screen.findByRole('heading', { name: 'Add to Dinner' });
@@ -425,7 +432,7 @@ describe('new food from the search (Q44, Q47)', () => {
 
   it('is offered below results too', async () => {
     const { user } = await setup();
-    await user.click(button('Add'));
+    open('#/food/add');
     await user.type(await screen.findByLabelText('Search foods'), 'mleko');
     expect(screen.getByRole('link', { name: /Mléko/ })).toBeTruthy();
     expect(button('New food “mleko”')).toBeTruthy();

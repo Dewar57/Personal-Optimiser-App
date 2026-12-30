@@ -1,8 +1,10 @@
 import type { FoodDayView } from '../../adapters/food/day-view.ts';
 import { LOW_DAY_KCAL } from '../../engines/nutrition/foodIntake.ts';
 import type { FoodDay } from '../../storage/schema/food.ts';
+import { Card } from '../Card.tsx';
 import { fmtInt } from '../energy/format.ts';
 
+/** Null: not marked, *Automatic*. */
 type Mark = FoodDay['status'] | null;
 
 interface Props {
@@ -32,40 +34,44 @@ function statusText({ count, intakeKcal, isToday, totals }: FoodDayView): string
   }
 }
 
-/** The one mark that makes sense from here, if any (plan §4). */
-function action({ count, isToday }: FoodDayView): { label: string; mark: Mark } | null {
-  switch (count) {
-    case 'counts':
-      // Today counts only because it was marked complete, so the way back is to remove the mark.
-      return isToday ? { label: 'Not complete yet', mark: null } : { label: 'Mark incomplete', mark: 'incomplete' };
-    case 'fromTomorrow':
-    case 'incomplete':
-    case 'lowDay':
-      return { label: 'Mark complete', mark: 'complete' };
-    case 'dayLog':
-    case 'nothing':
-      return null;
-  }
-}
+const MARKS: readonly { mark: Mark; label: string }[] = [
+  { mark: null, label: 'Automatic' },
+  { mark: 'complete', label: 'Complete' },
+  { mark: 'incomplete', label: 'Incomplete' },
+];
 
-/** Whether the day counts for the TDEE, in plain words, with one tap to change it (plan §4). */
+/**
+ * The last line of the day: what it does for the TDEE, in plain words, and how
+ * it is marked (M3d plan §4; design step 2, §4). A day without food has only
+ * the sentence, unless it has a mark, which can then be removed (Q11 there).
+ */
 export function DayStatus({ view, onMark }: Props) {
-  const next = action(view);
   return (
-    <div role="group" aria-label="Day status" className="day-status">
-      <p className="day-status-line">
-        <span role="status">{statusText(view)}</span>
-        {next && (
-          <button type="button" onClick={() => void onMark(next.mark)}>
-            {next.label}
-          </button>
-        )}
-      </p>
+    <Card label="Day status">
+      <p role="status">{statusText(view)}</p>
+      {(view.totals.entryCount > 0 || view.mark !== null) && (
+        <div className="chip-row day-mark" role="group" aria-label="Mark of the day">
+          {MARKS.map(({ mark, label }) => (
+            <button
+              key={label}
+              type="button"
+              className="chip"
+              aria-pressed={view.mark === mark}
+              onClick={() => {
+                // Nothing to store, and so nothing to sync.
+                if (view.mark !== mark) void onMark(mark);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       {view.count === 'lowDay' && !view.isToday && (
         <p className="detail">
           The {LOW_DAY_KCAL} kcal are a convention of this app: a sign that a day was not logged to the end, not advice on how much to eat.
         </p>
       )}
-    </div>
+    </Card>
   );
 }

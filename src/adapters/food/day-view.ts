@@ -9,7 +9,7 @@ import type { TdeeShortage } from '../../engines/energy/tdee-regression-v2/estim
 import type { NutritionTargets } from '../../engines/nutrition/targets-v7.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import type { EnergyGoal } from '../../storage/schema/energyGoal.ts';
-import type { FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
+import type { FoodDay, FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
 import type { EnergySettings } from '../../storage/schema/settings.ts';
 import type { SupplementEntry } from '../../storage/schema/supplement.ts';
 import { isPresent, MISSING, type Estimate, type PresentReading, type Reading } from '../../types/quality.ts';
@@ -31,6 +31,14 @@ export interface FoodMealGroup {
   name: string;
   /** By time, entries without a time last. */
   entries: FoodEntry[];
+}
+
+/** A meal of the day view, also without entries. */
+export interface FoodDayMeal extends FoodMealGroup {
+  /** Sums of its entries. */
+  totals: DayTotals;
+  /** False for a meal removed from the settings: it still shows its entries, but nothing can be added to it. */
+  isInSettings: boolean;
 }
 
 /** The alcohol or the caffeine of the day, with where it comes from. */
@@ -62,9 +70,11 @@ export interface FoodDayView {
   caffeine: DrinkTotal | null;
   /** Alcohol units typed into the day log before M3g; never converted to grams. */
   oldAlcoholUnits: number | null;
-  /** Meals with entries, in the order of the food settings. */
-  meals: FoodMealGroup[];
+  /** Every meal of the food settings in their order, then removed ones that have entries. */
+  meals: FoodDayMeal[];
   count: FoodDayCount;
+  /** How the day is marked; null: not marked, so the rules decide. */
+  mark: FoodDay['status'] | null;
   /** The intake food-intake-v3 gives the energy engine for this day. */
   intakeKcal: Reading<number>;
   /** Null without a TDEE estimate. */
@@ -76,8 +86,8 @@ export interface FoodDayView {
 /** Order within a meal: time, then name, then id, so it is stable. */
 const sortKey = (e: FoodEntry): string => `${e.time ?? '99:99'} ${e.name} ${e.id}`;
 
-/** Entries of one day by meal, for the day view and the copy screen. */
-export function groupByMeal(entries: readonly FoodEntry[], settings: FoodSettings): FoodMealGroup[] {
+/** Entries of one day by meal: every meal of the settings, then removed ones that have entries. */
+function allMeals(entries: readonly FoodEntry[], settings: FoodSettings): FoodMealGroup[] {
   const sorted = [...entries].sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : 1));
   const known = settings.meals.map(({ id, name }) => ({ id, name }));
   // A meal removed from the settings still shows, by its id, after the others.
@@ -85,10 +95,12 @@ export function groupByMeal(entries: readonly FoodEntry[], settings: FoodSetting
     .filter((id) => !known.some((m) => m.id === id))
     .sort()
     .map((id) => ({ id, name: id }));
-  return [...known, ...removed]
-    .map((meal) => ({ ...meal, entries: sorted.filter((e) => e.meal === meal.id) }))
-    .filter((meal) => meal.entries.length > 0);
+  return [...known, ...removed].map((meal) => ({ ...meal, entries: sorted.filter((e) => e.meal === meal.id) }));
 }
+
+/** The meals that have entries, for the copy screen. */
+export const groupByMeal = (entries: readonly FoodEntry[], settings: FoodSettings): FoodMealGroup[] =>
+  allMeals(entries, settings).filter((meal) => meal.entries.length > 0);
 
 type TakenEntry = Extract<SupplementEntry, { status: 'taken' }>;
 
@@ -169,7 +181,11 @@ export function buildFoodDayView({
   );
 
   const totals = dayTotals(entries);
-  const meals = groupByMeal(entries, foodSettings);
+  const meals = allMeals(entries, foodSettings).map((meal) => ({
+    ...meal,
+    totals: dayTotals(meal.entries),
+    isInSettings: foodSettings.meals.some((m) => m.id === meal.id),
+  }));
   const taken = supplements
     .filter((s) => s.date === date)
     .filter((s) => s.status === 'taken')
@@ -183,6 +199,7 @@ export function buildFoodDayView({
     oldAlcoholUnits: log?.flags?.alcoholUnits ?? null,
     meals,
     count,
+    mark: status,
     intakeKcal,
     targets: energy.target && {
       kcal: energy.target.kcal,

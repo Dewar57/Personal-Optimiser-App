@@ -55,7 +55,7 @@ interface Props {
   onQuery: (query: string) => void;
 }
 
-/** `#/food/library`: my foods and recipes (M3d plan §1). */
+/** `#/food/library`: the page Foods, with my foods, recipes and supplements (M3d plan §1). */
 export function FoodLibrary({ db, entries, today, query, onQuery }: Props) {
   const library = useFoods(db);
   const [showArchived, setShowArchived] = useState(false);
@@ -84,7 +84,7 @@ export function FoodLibrary({ db, entries, today, query, onQuery }: Props) {
   };
   return (
     <>
-      <PageHeader title="Food library" back={DAY_VIEW} />
+      <PageHeader title="Foods" back={DAY_VIEW} />
       <p style={row}>
         <input
           type="search"

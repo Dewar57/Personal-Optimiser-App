@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useSharedDay } from '../../app/day.ts';
 import { isSubPage } from '../../app/subPages.ts';
-import { navigate, navigateReplacing, useHashSubPath } from '../../app/useHashRoute.ts';
+import { navigateReplacing, useHashSubPath } from '../../app/useHashRoute.ts';
 import { buildFoodDayView } from '../../adapters/food/day-view.ts';
 import { useDayLogs, useEnergyGoals, useEnergySettings, useFoodLog, useFoodSettings, useSupplementEntries, useWorkoutDates } from '../../hooks/useStore.ts';
 import { isRemembered } from '../../hooks/useLiveQuery.ts';
@@ -38,7 +38,7 @@ interface Props {
   seed?: (db: PoeDb) => Promise<unknown>;
 }
 
-/** Where `#/food/edit/<id>/amount[/<meal>]` and `#/food/edit/<id>/entry/<entryId>` go back to; null: the library. */
+/** Where `#/food/edit/<id>/amount[/<meal>]` and `#/food/edit/<id>/entry/<entryId>` go back to; null: Foods. */
 function callerOfEditor(foodId: string, from: string | undefined, entryId: string | undefined, meal: string | null) {
   if (from === 'amount') return { href: `#/food/amount/${foodId}${meal === null ? '' : `/${meal}`}`, label: 'the amount' };
   if (from === 'entry' && entryId !== undefined) return { href: `#/food/entry/${entryId}`, label: 'the entry' };
@@ -205,7 +205,7 @@ export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZ
   const toLibrary = () => {
     navigateReplacing('#/food/library');
   };
-  const library = { href: '#/food/library', label: 'the library' };
+  const library = { href: '#/food/library', label: 'Foods' };
   if (view === 'supplements') {
     return (
       <section className="food">
@@ -328,45 +328,9 @@ export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZ
 
   return (
     <section className="food">
-      <p className="day-actions">
-        <button
-          type="button"
-          className="primary"
-          onClick={() => {
-            navigate('#/food/add');
-          }}
-        >
-          Add
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            navigate('#/food/quick');
-          }}
-        >
-          Quick add
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            navigate('#/food/copy');
-          }}
-        >
-          Copy from another day
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            navigate('#/food/library');
-          }}
-        >
-          Library
-        </button>
-      </p>
-      <FoodTotals view={day}>
-        <DayStatus view={day} onMark={(status) => createFoodDayRepo(db).setStatus(date, status)} />
-      </FoodTotals>
+      <FoodTotals view={day} />
       <MealList meals={day.meals} />
+      <DayStatus view={day} onMark={(mark) => createFoodDayRepo(db).setStatus(date, mark)} />
     </section>
   );
 }
