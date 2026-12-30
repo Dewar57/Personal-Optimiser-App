@@ -1,20 +1,23 @@
 import { useMemo, useRef, useState } from 'react';
 import { buildAddLists, type AddLists } from '../../adapters/food/add-lists.ts';
+import { lastMealBefore, type LastMeal } from '../../adapters/food/last-meal.ts';
 import { buildFoodSearchIndex, foodUse, searchFoods } from '../../adapters/food/search.ts';
-import { offerUndoOfLog } from '../../app/undo.ts';
+import { offerUndoOfCopy, offerUndoOfLog } from '../../app/undo.ts';
 import { navigate, navigateReplacing } from '../../app/useHashRoute.ts';
+import { addDays } from '../../engines/calendar.ts';
 import { useFoods } from '../../hooks/useStore.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import { createFoodEntryRepo } from '../../storage/repos/foodEntryRepo.ts';
 import type { Food, FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
 import { Card, Row, RowList } from '../Card.tsx';
 import { fmtInt } from '../energy/format.ts';
-import { dayText } from '../dateText.ts';
+import { isPresent } from '../../types/quality.ts';
+import { dayText, headerDayText } from '../dateText.ts';
 import { Icon } from '../icons.tsx';
 import { PageHeader } from '../PageHeader.tsx';
 import { localDate, localTime } from '../parseNumber.ts';
 import { mealForTime, repeatedEntry } from './amountModel.ts';
-import { amountText, DAY_VIEW, entryValues, foodSummary, NO_MEAL } from './format.ts';
+import { amountText, DAY_VIEW, entryValues, foodCount, foodSummary, NO_MEAL } from './format.ts';
 import { openCameraForScan } from './scan/camera.ts';
 
 /** Most search results shown at once, so a one-letter query stays fast on a phone. */
@@ -22,6 +25,9 @@ const MAX_RESULTS = 30;
 
 /** How long `+` shows its tick and logs nothing more, so that a double tap logs once, ms. */
 export const TICK_MS = 1000;
+
+/** How long the last such meal shows its tick before its row goes, ms: the second tap of a double tap must not land on what moves up into its place. */
+const COPIED_MS = 400;
 
 const LISTS: readonly { id: keyof AddLists; name: string; empty: string }[] = [
   { id: 'recent', name: 'Recent', empty: 'No recent foods yet. Search for a food, or use quick add.' },
@@ -82,6 +88,47 @@ function FoodRows({ foods, meal, repeatOf, ticked, onLog }: FoodRowsProps) {
   );
 }
 
+interface LastMealRowProps {
+  /** "Breakfast yesterday". */
+  title: string;
+  last: LastMeal;
+  /** Copies the meal; false when it could not. */
+  onCopy: () => Promise<boolean>;
+  /** The copy is made, and the row can go. */
+  onCopied: () => void;
+}
+
+/** The last such meal, logged again as a whole with one tap (design step 2, §3). */
+function LastMealRow({ title, last, onCopy, onCopied }: LastMealRowProps) {
+  const [copied, setCopied] = useState(false);
+  const busy = useRef(false);
+  const values = [foodCount(last.entries.length), ...(isPresent(last.kcal) ? [`${fmtInt(last.kcal.value)} kcal`, last.kcal.quality] : [])];
+
+  async function copy() {
+    if (busy.current) return;
+    busy.current = true;
+    if (await onCopy()) {
+      setCopied(true);
+      setTimeout(onCopied, COPIED_MS);
+    } else busy.current = false;
+  }
+
+  return (
+    <Card label="Last such meal">
+      <div className="rows">
+        <div className="row">
+          <span className="row-main">
+            {title} <span className="detail">{values.join(' · ')}</span>
+          </span>
+          <button type="button" className="add-meal" aria-label={`Add ${title}`} aria-disabled={copied} onClick={() => void copy()}>
+            {copied ? <Icon name="check" /> : 'Add'}
+          </button>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 interface Props {
   db: PoeDb;
   entries: readonly FoodEntry[];
@@ -108,6 +155,8 @@ export function AddFood({ db, entries, settings, date, timeZone, today, time, pi
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const busy = useRef(new Set<string>());
   const [error, setError] = useState<string | null>(null);
+  /** Days and meals whose last such meal was copied: its row is gone until the page is opened again. */
+  const [copied, setCopied] = useState<ReadonlySet<string>>(new Set());
   const foods = library.status === 'ready' ? library.value : null;
   const meal = picked ?? mealForTime(settings, time ?? '');
 
@@ -119,6 +168,7 @@ export function AddFood({ db, entries, settings, date, timeZone, today, time, pi
   const index = useMemo(() => buildFoodSearchIndex(foods ?? []), [foods]);
   const use = useMemo(() => foodUse(opened.entries, today), [opened.entries, today]);
   const lists = useMemo(() => buildAddLists({ foods: foods ?? [], entries: opened.entries, meal, today }), [foods, opened.entries, meal, today]);
+  const lastMeal = useMemo(() => lastMealBefore({ foods: foods ?? [], entries, meal, date }), [foods, entries, meal, date]);
   const byFood = useMemo(() => {
     const map = new Map<string, FoodEntry[]>();
     for (const e of entries) {
@@ -164,6 +214,21 @@ export function AddFood({ db, entries, settings, date, timeZone, today, time, pi
     show();
   }
 
+  const mealName = settings.meals.find((m) => m.id === meal)?.name ?? meal;
+
+  /** Also after midnight, while the page still shows the day before, the copy goes to the day it shows. */
+  async function copyMeal({ entries: ofMeal }: LastMeal): Promise<boolean> {
+    setError(null);
+    try {
+      const done = await createFoodEntryRepo(db).copy(ofMeal, { date, timeZone }, newId);
+      offerUndoOfCopy(`${mealName}, ${foodCount(ofMeal.length)}`, done);
+      return true;
+    } catch (e) {
+      setError(`${mealName} was not copied: ${e instanceof Error ? e.message : String(e)}`);
+      return false;
+    }
+  }
+
   const inRows = { meal: mealInLinks, repeatOf: (food: Food) => repeat(food, 'shown'), ticked, onLog: log };
 
   const searching = query.trim() !== '';
@@ -172,7 +237,7 @@ export function AddFood({ db, entries, settings, date, timeZone, today, time, pi
   return (
     <>
       <PageHeader
-        title={`Add to ${settings.meals.find((m) => m.id === meal)?.name ?? meal}`}
+        title={`Add to ${mealName}`}
         detail={dayText(date)}
         back={DAY_VIEW}
         picker={
@@ -246,6 +311,17 @@ export function AddFood({ db, entries, settings, date, timeZone, today, time, pi
         </Card>
       ) : (
         <>
+          {lastMeal !== null && !copied.has(listKey) && (
+            <LastMealRow
+              key={listKey}
+              title={`${mealName} ${lastMeal.date === addDays(today, -1) ? 'yesterday' : headerDayText(lastMeal.date, today)}`}
+              last={lastMeal}
+              onCopy={() => copyMeal(lastMeal)}
+              onCopied={() => {
+                setCopied((before) => new Set([...before, listKey]));
+              }}
+            />
+          )}
           <div className="list-chips" role="group" aria-label="List">
             {LISTS.map((l) => (
               <button

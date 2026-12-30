@@ -353,6 +353,110 @@ describe('+ on a food (design step 2, §3)', () => {
   });
 });
 
+describe('the last such meal (design step 2, §3)', () => {
+  const breakfast = [{ ...milkEntry, id: 'milk-b' }, { ...oatsEntry, id: 'oats-b', time: '08:00', meal: 'breakfast' }].map((e) => ({ ...e, date: '2026-12-19' }));
+  const lastMeal = () => screen.queryByRole('region', { name: 'Last such meal' })?.textContent ?? null;
+  const gone = () =>
+    waitFor(() => {
+      expect(lastMeal()).toBeNull();
+    });
+  const MORNING = new Date('2026-12-20T07:00:00Z');
+
+  it('logs the meal of yesterday again within 2 taps, with the values of now and the times of then (T5)', async () => {
+    const { db, tap, taps } = await setup({ now: MORNING, entries: breakfast, foods: [fdcOats, { ...labelMilk, nutrients: { ...labelMilk.nutrients, kcal: 60 }, revision: 3 }] });
+    await tap(button('Add'));
+    await search();
+    expect(lastMeal()).toBe('Breakfast yesterday 2 foods · 453 kcal · estimatedAdd');
+    await tap(button('Add Breakfast yesterday'));
+    await logged('Breakfast, 2 foods');
+    expect(taps()).toBeLessThanOrEqual(2);
+    const copies = await db.foodEntries.where('date').equals('2026-12-20').toArray();
+    expect(copies.map((e) => [e.id, e.meal, e.time])).toEqual([
+      ['new-1', 'breakfast', '07:45'],
+      ['new-2', 'breakfast', '08:00'],
+    ]);
+    expect(copies.reduce((sum, e) => sum + e.nutrients.kcal, 0)).toBeCloseTo(453.2, 6);
+  });
+
+  it('names the day when it was not yesterday, follows the picked meal and day, and is not there without one', async () => {
+    const { user } = await setup({ entries: breakfast });
+    await user.click(button('Add'));
+    await search();
+    expect(lastMeal()).toBeNull();
+    await pickMeal(user, 'Breakfast');
+    expect(lastMeal()).toMatch(/^Breakfast yesterday /);
+    await user.type(await search(), 'mleko');
+    expect(lastMeal()).toBeNull();
+    cleanup();
+
+    goTo('#/food?day=today');
+    const second = await setup({ entries: breakfast.map((e) => ({ ...e, date: '2026-12-14' })) });
+    await pickDay(second.user, '2026-12-18');
+    await second.user.click(button('Add'));
+    await search();
+    await pickMeal(second.user, 'Breakfast');
+    expect(lastMeal()).toMatch(/^Breakfast Mon 14 Dec 2 foods /);
+  });
+
+  it('copies once on a double tap, also into a meal that has entries, and is gone until the page is opened again', async () => {
+    const { db, user } = await setup({ now: MORNING, entries: [...breakfast, milkEntry] });
+    await user.click(button('Add'));
+    await search();
+    await user.dblClick(button('Add Breakfast yesterday'));
+    await logged('Breakfast, 2 foods');
+    await gone();
+    expect(await db.foodEntries.where('date').equals('2026-12-20').count()).toBe(3);
+    // Another meal has its own row; back on this one it is still gone.
+    await pickMeal(user, 'Lunch');
+    await pickMeal(user, 'Breakfast');
+    expect(lastMeal()).toBeNull();
+    await user.click(screen.getByRole('link', { name: 'Back to the day' }));
+    await dayView();
+    await user.click(button('Add'));
+    await search();
+    expect(lastMeal()).toMatch(/^Breakfast yesterday /);
+  });
+
+  it('Undo takes back all copied entries together, and leaves one that was changed meanwhile', async () => {
+    const { db, user } = await setup({ now: MORNING, entries: [...breakfast, milkEntry] });
+    await user.click(button('Add'));
+    await search();
+    await user.click(button('Add Breakfast yesterday'));
+    await logged('Breakfast, 2 foods');
+    await act(() => db.foodEntries.update('new-2', { time: '09:00' }));
+    await user.click(button('Undo'));
+    await waitFor(() => {
+      expect(line()).toBe('Removed again, but 1 was changed meanwhile and stays: Breakfast, 2 foods');
+    });
+    expect((await db.foodEntries.where('date').equals('2026-12-20').toArray()).map((e) => e.id)).toEqual([milkEntry.id, 'new-2']);
+  });
+
+  it('says why nothing was copied, and keeps its row', async () => {
+    const { db, user } = await setup({ now: MORNING, entries: breakfast, foods: [fdcOats, { ...labelMilk, nutrients: { ...labelMilk.nutrients, caffeineMg: 900 }, revision: 3 }] });
+    await user.click(button('Add'));
+    await search();
+    await user.click(button('Add Breakfast yesterday'));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/^Breakfast was not copied: .*caffeineMg/s);
+    expect(lastMeal()).toMatch(/^Breakfast yesterday /);
+    expect(line()).toBeNull();
+    expect(await db.foodEntries.count()).toBe(2);
+  });
+
+  it('after midnight copies to the day the page shows, and then offers the meal for the new day', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-20T22:58:00Z') }); // 23:58
+    const { db, user } = await setup({ now: null, entries: breakfast });
+    await user.click(button('Add'));
+    await search();
+    await pickMeal(user, 'Breakfast');
+    vi.setSystemTime(new Date('2026-12-21T06:30:00Z'));
+    await user.click(button('Add Breakfast yesterday'));
+    await logged('Breakfast, 2 foods');
+    expect(await db.foodEntries.where('date').equals('2026-12-20').count()).toBe(2);
+    expect(await screen.findByText('21.12.2026')).toBeTruthy();
+    expect(lastMeal()).toMatch(/^Breakfast yesterday 2 foods /);
+  });
+});
+
 describe('quick add', () => {
   it('logs kcal and protein within 4 taps (T4)', async () => {
     const { db, tap, typeInto, taps } = await setup({ entries: [] });
