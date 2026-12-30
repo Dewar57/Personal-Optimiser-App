@@ -1,6 +1,6 @@
 # Plan: design step 2 (Food day, Add food, Amount)
 
-Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151; nothing is built yet.
+Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commit 1 is built (§9).
 Base: `main` after PR #150. Spec D25, D32 and D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `2026-12-27-ui-audit.md`,
 `docs/roadmap/food-follow-ups.md`, decision 58, and the code on `main`.
 
@@ -76,6 +76,13 @@ Counted as in the M3d plan §1: a press, or typing into one field, starting on t
 
 The line above the tab bar says "Logged: Banana, 120 g · Undo" for 8 seconds, as after a delete. A new `+` replaces it, and the entry before it stays and can be deleted on the day.
 Undo deletes the entry only if it is still as it was logged; otherwise nothing changes and the line says so. Sync sees a normal new entry and a normal delete.
+
+**As built (commit 1):**
+
+- The row and the day use the same words, so a row also has the caffeine, where there is some, and the quality: "60 ml · 0 kcal · 0 g protein · 80 mg caffeine · assumed".
+- The meal in the title is the one of the clock when the page was opened, and stays while it is open, also when the clock moves on to the next meal. After midnight the page goes on with the new day.
+- The order of the search results stays as well.
+- After Undo the line says "Removed again: Banana, 120 g", else "It was changed meanwhile, so it stays: …" or "It is deleted already: …".
 
 ### The last such meal
 
@@ -245,7 +252,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 
 | # | Commit | Size | Model | Effort | Done |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **First.** Add food: new page, `+` with the last amount, Undo of a logged entry (§3, `d-2`) | M | Opus | high | |
+| 1 | **First.** Add food: new page, `+` with the last amount, Undo of a logged entry (§3, `d-2`) | M | Opus | high | 2026-12-30, PR #152 |
 | 2 | The last such meal as a row; Undo instead of *Confirm copy* (§3, `d-17`) | S | Opus | high | |
 | 3 | Food day: meals with sums and `+`, `▤ Foods`, `⋮`, day status as last line (§4, `d-4`) | M | Opus | medium | |
 | 4 | Food day: bars, macro colours, *Eaten / Left*, thin line; the bars on Today; the purer red for errors (§4, §5 *Colours*) | M | Opus | medium | |
@@ -280,7 +287,12 @@ button at least 44 px, nothing hidden behind the bar.
 | 9 | Sold, prepared and both; the three rules for a portion; `openFoodFacts.test.ts`, `ScanFood.test.tsx` | Scan one product with a portion |
 | 10 | Offer, empty grams, word already there; `foodEditorModel.test.ts` | – |
 
-**This plan needs no iPhone check.** The next free number is P24; each commit takes its numbers when it is built.
+**iPhone checks.** Each commit takes its numbers when it is built; the next free number is P26.
+
+| # | Commit | Do this | It is right when | Answer |
+| --- | ---: | --- | --- | --- |
+| P24 | 1 | *Food → Add*: tap `+` on two foods, then *Undo* | The list does not move. The line names the second food, and only that one is gone from the day | open |
+| P25 | 1 | *Food → Add*: tap the title "Add to …" and pick another meal; then tap into the search | The phone's own picker opens, and the title and the amounts follow. No keypad opens before you tap the search, and the page does not zoom in | open |
 
 **Commit 1 also repairs one test** that can fail on a busy computer: "count the supplements in one sum" in `FoodScreen.test.tsx` reads the page before the fresh data has replaced the remembered one. It should wait for the text. The app itself is right.
 

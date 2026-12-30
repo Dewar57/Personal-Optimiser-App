@@ -13,7 +13,7 @@ change while it is built.
 
 **Now (30.12.2026):** M3g part 1, the log refit, is finished, after design step 1 (27.12.2026) and the new TDEE engine (28.12.2026). The app is called **Baseline**. You type only weight, tape, sick and travel;
 the training day comes from Train, alcohol and caffeine from Food, and daily supplements take one tap. What each step brought: [done](roadmap/done.md). How to try part 1: `plans/2026-12-30-m3g-part-1-demo.md`.
-Phase 1 goes on with design step 2 and the food follow-ups; the plan is `plans/2026-12-30-design-step-2.md` (10 commits).
+Phase 1 goes on with design step 2 and the food follow-ups; the plan is `plans/2026-12-30-design-step-2.md` (10 commits). Built so far: commit 1, a known food takes two taps (`+` on *Add food*).
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
@@ -30,10 +30,10 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 15 | **Next:** design step 2, commit 1: *Add food* with `+` for the last amount and Undo (`d-2`). Then commits 2 to 10, one session each | `plans/2026-12-30-design-step-2.md` §3, §9 | high |
+| 16 | **Next:** design step 2, commit 2: the last such meal as one row on *Add food*, and Undo instead of *Confirm copy* (`d-17`). Then commits 3 to 10, one session each | `plans/2026-12-30-design-step-2.md` §3, §9 | high |
 | 14 | Waits (not enough days yet, 30.12.2026): TDEE fix, commit 4b: the check on Kuba's own data (§7), as soon as there is real food on 10 of the last 42 days. The export stays out of the repo | `plans/2026-12-28-tdee-fix.md` §6 | medium |
 
-**Kuba, on the iPhone, when it comes up:** P18 to P23, the short list in `plans/2026-12-30-m3g-part-1-demo.md`.
+**Kuba, on the iPhone, when it comes up:** P18 to P23, the short list in `plans/2026-12-30-m3g-part-1-demo.md`; P24 and P25 in `plans/2026-12-30-design-step-2.md` §9.
 
 **Kuba, once, soon:** install the changed service file on the Pi (`y-3`, `server/README.md` part 4).
 
