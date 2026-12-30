@@ -207,7 +207,7 @@ test('shows the alcohol and the caffeine of the day, and what a day under 500 kc
   await expect(page.getByRole('status')).toHaveText('Counts for TDEE');
 });
 
-test('has every meal with its + and the way to Foods and to the copy, also on a narrow phone with a wide font', async ({ page }) => {
+test('has every meal with its + and the way to the Food library and to the copy, also on a narrow phone with a wide font', async ({ page }) => {
   await openWithRecords(page);
   await page.setViewportSize({ width: 360, height: 780 });
   await page.addStyleTag({ content: 'body { font-family: "DejaVu Sans", Verdana, sans-serif; }' });
@@ -217,15 +217,18 @@ test('has every meal with its + and the way to Foods and to the copy, also on a 
   await expect(page.getByRole('group', { name: 'Mark of the day' })).toHaveCount(0);
   await noHorizontalOverflow(page);
   // The header stays on one line beside the button Today.
-  const foods = page.getByRole('link', { name: 'Foods', exact: true });
+  const foods = page.getByRole('link', { name: 'Food library', exact: true });
   const [today, library, more] = await Promise.all([button(page, 'Today').boundingBox(), foods.boundingBox(), button(page, 'More').boundingBox()]);
   if (today === null || library === null || more === null) throw new Error('Not on the screen');
   expect(today.x + today.width).toBeLessThanOrEqual(library.x);
   for (const box of [library, more]) expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
   expect(more.x + more.width).toBeLessThanOrEqual(360);
+  // Both signs are equally large and stand at the same height.
+  const signs = await page.locator('.tab-actions .icon').evaluateAll((all) => all.map((sign) => sign.getBoundingClientRect()).map((box) => [box.y, box.height]));
+  expect(signs[0]).toEqual(signs[1]);
 
   await foods.tap();
-  await expect(page.getByRole('heading', { name: 'Foods', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Food library', level: 2 })).toBeVisible();
   await page.getByRole('link', { name: 'Back to the day' }).tap();
   await button(page, 'More').tap();
   await page.getByRole('dialog', { name: 'More' }).getByRole('link', { name: 'Copy from another day' }).tap();

@@ -6,7 +6,7 @@ import { putRecords } from './areas.ts';
 
 test('adds a supplement on the phone, and another usual dose keeps its values per unit', async ({ page }) => {
   await page.goto('/#/food');
-  await page.getByRole('link', { name: 'Foods', exact: true }).tap();
+  await page.getByRole('link', { name: 'Food library', exact: true }).tap();
   await page.getByRole('link', { name: 'Supplements', exact: true }).tap();
   await page.getByRole('button', { name: 'New supplement' }).tap();
   await page.getByLabel('Name', { exact: true }).fill('Kofein s L-theaninem');

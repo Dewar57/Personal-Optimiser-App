@@ -44,7 +44,7 @@ function BarcodeField({ onCode }: { onCode: (code: string) => void }) {
 function FoodChoice({ foods, onFood }: { foods: readonly Food[]; onFood: (id: string) => void }) {
   return (
     <>
-      <p role="status">Your library has this barcode more than once. Pick one; you can archive the other in Foods.</p>
+      <p role="status">Your library has this barcode more than once. Pick one; you can archive the other in the Food library.</p>
       <ul style={{ listStyle: 'none', padding: 0 }}>
         {foods.map((f) => (
           <li key={f.id} style={{ marginBottom: '0.5rem' }}>

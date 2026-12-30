@@ -121,8 +121,8 @@ Undo deletes the entry only if it is still as it was logged; otherwise nothing c
 
 **As built (commit 3):** points 1, 4 and 5. The lead card followed with commit 4 (below).
 
-- **Header:** the word *Foods* stands below its sign, as in the tab bar. Beside it there is no room next to a day with its year and the button *Today*. `⋮` opens a sheet from the bottom, as every choice in the app.
-  A page below *Foods* says "Back to Foods".
+- **Header:** *(changed with commit 5, Kuba, 2026-12-30: the word is gone, because it moved the sign out of line with `⋮`. The sign is now an open book with fork and knife; the page is called *Food library* since then, and a screen reader says the same.)* The word *Foods* stands below its sign, as in the tab bar. Beside it there is no room next to a day with its year and the button *Today*. `⋮` opens a sheet from the bottom, as every choice in the app.
+  A page below it says "Back to Food library".
 - **Meals:** `+` opens *Add food* for that meal, also when the clock is in another one. A sum where no entry states its protein says "protein not known". A meal removed from the settings shows its entries and sums under its id, without a `+`,
   because nothing can be added to it. The page *Copy from another day* still lists only meals with entries.
 - **Day status:** a card of its own after the meals, with three buttons side by side, like the training day on Today. *Automatic* means no mark. A tap on the picked state writes nothing. A day without food has only the sentence, unless it has a mark (Q11).
@@ -271,7 +271,7 @@ serving. A word that is already there is not offered again. No table of weights,
 | `#/food/add`, `#/food/add/<meal>` | Stay. Without a meal the clock decides, as now (the `+` on Today) |
 | `#/food/quick`, `#/food/quick/<meal>` | Stay; opened by `⚡` only, from commit 3 on |
 | `#/food/copy` | Stays; opened from `⋮` |
-| `#/food/library` | Stays; the page is called *Foods* |
+| `#/food/library` | Stays; the page is called *Food library* |
 | `#/food/scan/<meal>` | Stays; new: `#/food/scan/<meal>/<barcode>` for a typed number, `-` for "no meal picked" |
 | `#/food/amount/…`, `entry`, `edit`, `recipe`, `supplements`, `supplement` | Unchanged |
 

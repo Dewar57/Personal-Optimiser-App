@@ -72,8 +72,6 @@ button.icon-button { padding: 0; background: none; border: none; }
 .tab-header { display: flex; align-items: flex-start; justify-content: space-between; min-height: 44px; margin: 0 0 0.75rem; }
 .tab-header h2 { margin: 0.375rem 0 0; }
 .tab-actions { display: flex; flex: none; margin-right: -0.625rem; }
-/* The word stands below its sign, as in the tab bar: beside it there is no room for a day with its year and the button Today. */
-.tab-actions .icon-word { gap: 1px; justify-items: center; width: auto; min-width: 48px; font-size: 0.75rem; line-height: 1.1; text-decoration: none; }
 /* The day of Today and Food, with the invisible date field of the phone over it. Always one line, as high as the
    button Today, so that the strip below never moves under the finger: "Wed 30 Dec 2026" is a little smaller on a narrow phone. */
 .day-title { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem; white-space: nowrap; }

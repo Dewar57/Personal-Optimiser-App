@@ -3,14 +3,13 @@ import { Row, RowList } from '../Card.tsx';
 import { Icon } from '../icons.tsx';
 import { Sheet } from '../Sheet.tsx';
 
-/** Beside the day of Food: the page Foods, and behind ⋮ what is needed less often (design step 2, §4). */
+/** Beside the day of Food: the Food library, and behind ⋮ what is needed less often (design step 2, §4). */
 export function FoodActions() {
   const [showsMore, setShowsMore] = useState(false);
   return (
     <div className="tab-actions">
-      <a className="icon-button icon-word" href="#/food/library">
-        <Icon name="list" />
-        Foods
+      <a className="icon-button" href="#/food/library" aria-label="Food library">
+        <Icon name="foodBook" />
       </a>
       <button
         type="button"

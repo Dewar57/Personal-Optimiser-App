@@ -38,7 +38,7 @@ interface Props {
   seed?: (db: PoeDb) => Promise<unknown>;
 }
 
-/** Where `#/food/edit/<id>/amount[/<meal>]` and `#/food/edit/<id>/entry/<entryId>` go back to; null: Foods. */
+/** Where `#/food/edit/<id>/amount[/<meal>]` and `#/food/edit/<id>/entry/<entryId>` go back to; null: the Food library. */
 function callerOfEditor(foodId: string, from: string | undefined, entryId: string | undefined, meal: string | null) {
   if (from === 'amount') return { href: `#/food/amount/${foodId}${meal === null ? '' : `/${meal}`}`, label: 'the amount' };
   if (from === 'entry' && entryId !== undefined) return { href: `#/food/entry/${entryId}`, label: 'the entry' };
@@ -205,7 +205,7 @@ export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZ
   const toLibrary = () => {
     navigateReplacing('#/food/library');
   };
-  const library = { href: '#/food/library', label: 'Foods' };
+  const library = { href: '#/food/library', label: 'Food library' };
   if (view === 'supplements') {
     return (
       <section className="food">
