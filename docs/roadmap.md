@@ -30,8 +30,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 13 | **Next:** demo year (`x-19`) | [later](roadmap/later.md) | medium |
-| 14 | TDEE fix, commit 4b: the check on Kuba's own data (§7), as soon as there is real food on 10 of the last 42 days. The export stays out of the repo | `plans/2026-12-28-tdee-fix.md` §6 | medium |
+| 14 | **Next:** TDEE fix, commit 4b: the check on Kuba's own data (§7), as soon as there is real food on 10 of the last 42 days. The export stays out of the repo | `plans/2026-12-28-tdee-fix.md` §6 | medium |
 
 **Kuba, on the iPhone, when it comes up:** P18 to P23, the short list in `plans/2026-12-30-m3g-part-1-demo.md`.
 

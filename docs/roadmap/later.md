@@ -58,8 +58,17 @@ From Kuba's questions the same day (`plans/2026-12-27-enough.md`), proposed:
 
 From Kuba, 2026-12-28, after the TDEE fix, as a PR of its own:
 
-- `x-19` **Demo year:** a made-up year of weight, food, workouts and measurements as a JSON backup, made from a seed by a script in `tools/`, to try charts, weekly tables and speed.
+- `x-19` **Demo year:** a made-up year of weight, food, workouts, tape measurements and supplements as a JSON backup, made from a seed by a script in `tools/`, to try charts, weekly tables and speed.
   Only for an empty test browser: a restore replaces everything. The TDEE tests keep their 600 simulated people; one person is too few to score a method. S
+  **Answers (Kuba, 2026-12-30):** the file is marked as made-up, and the app refuses to restore it on a device where sync is set up, and says why; Kuba opens it in a separate browser profile on the notebook.
+  The year is realistic, with gaps: a cut, maintenance and a bulk, a holiday, illness, missed days and incomplete food days. Only the script goes into the repo, never the file; the same seed and end date give the
+  same file, which Claude sends to Kuba in the chat. **Done 2026-12-30 (PR #150):** `node tools/make-demo-year.ts [seed] [end date] [folder]`. Sync cannot be set up later either while the made-up data is there (spec §4)
+
+Found with the demo year (`x-19`), 2026-12-30, proposed:
+
+- `x-23` **Weight chart over a long time:** at 6 months and *All* the dots of the weigh-ins cover the trend line almost completely. For example smaller and paler dots without a white edge, and the line on top. The
+  same choice also takes longest: about 0.9 s for *All* on a processor slowed down four times, against about 0.02 s for the intake chart. S
+- `x-24` **Train → History after a year:** all 172 workouts stand in one list, about 26 iPhone screens long. For example by month, with the older months closed. It still opens fast. S
 
 From Kuba, 2026-12-30, while M3g commit 11a was in review:
 
