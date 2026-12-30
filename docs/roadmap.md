@@ -11,16 +11,9 @@ with barcodes (M0 to M3d). Checked on the iPhone on 2026-12-25. More in [done](r
 **Settled 2026-12-26:** the design of the whole app (`plans/2026-12-25-ui-design.md`, spec D37). The main idea stays; details may
 change while it is built.
 
-**Now:** the data commits of M3g part 1 and design step 1 are finished (27.12.2026). The app is called **Baseline** and has its new shell: four
-tabs, Today in cards, one shared day with a week strip, themes, *Edit cards*, *Undo*, and the pyramid as icon. What it brought:
-[done](roadmap/done.md). The icon is on all devices (P16). The first screen of M3g part 1 is there too: the Train card on Today says
-whether the day is a training day, and why (commit 5). Evidence levels, sources and sentences now stand in one place in the code (`x-15`, 28.12.2026);
-nothing changed on the screen. The measuring form is there (commit 7, 28.12.2026): *Body → Tape → Measure*. Waist is no longer on Today. The app uses the new TDEE engine (`plans/2026-12-28-tdee-fix.md`,
-commits 1 to 5, 28.12.2026): on a cut the TDEE no longer reads too low, it looks at 42 days, and without enough data, or with data older than 14 days, there are
-no targets, only what is missing. *Body* also names the earliest day of a TDEE (M3g commit 7a, 28.12.2026); the "enough data?" limits of the TDEE and the tape now stand in one place. M3g part 1 since then: the tape history
-(*Body → Tape → History*, commit 8), generic drinks, coffee and yerba mate (9), alcohol and caffeine of the day on *Food*, where a day under 500 kcal counts for the TDEE only once it is marked complete (10), alcohol in
-quick add (10a), all 29.12.2026; the supplement library (11, 29.12.2026, *Food → Library → Supplements*) and the supplement log (11a, 30.12.2026): *Take daily* and a card *Supplements* on Today, and one caffeine line on
-*Food* for foods and supplements. Only commit 16 is left of part 1.
+**Now (30.12.2026):** M3g part 1, the log refit, is finished, after design step 1 (27.12.2026) and the new TDEE engine (28.12.2026). The app is called **Baseline**. You type only weight, tape, sick and travel;
+the training day comes from Train, alcohol and caffeine from Food, and daily supplements take one tap. What each step brought: [done](roadmap/done.md). How to try part 1: `plans/2026-12-30-m3g-part-1-demo.md`.
+Phase 1 goes on with the small steps below, then the food follow-ups with design step 2.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
@@ -37,12 +30,11 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 11 | **Next: M3g part 1,** commit 16, which closes part 1: tap budget, smoke test, demo note, roadmap | `plans/2026-12-22-m3g.md` §10 | medium |
-| 12 | What a scanned drink is called: tap *plechovka*, *lahev*, *krabice* or *balení* (`d-33`), small | [food follow-ups](roadmap/food-follow-ups.md) | medium |
+| 12 | **Next:** what a scanned drink is called: tap *plechovka*, *lahev*, *krabice* or *balení* (`d-33`), small | [food follow-ups](roadmap/food-follow-ups.md) | medium |
 | 13 | Demo year (`x-19`), any time after the TDEE fix | [later](roadmap/later.md) | medium |
 | 14 | TDEE fix, commit 4b: the check on Kuba's own data (§7), as soon as there is real food on 10 of the last 42 days. The export stays out of the repo | `plans/2026-12-28-tdee-fix.md` §6 | medium |
 
-**Kuba, once, on the iPhone:** P18, once you have a past day with a workout: open that day on Today. The Train card shows only "Training: workout logged" (`plans/2026-12-22-m3g.md` §11).
+**Kuba, on the iPhone, when it comes up:** P18 to P22, the short list in `plans/2026-12-30-m3g-part-1-demo.md`.
 
 **Kuba, once, soon:** install the changed service file on the Pi (`y-3`, `server/README.md` part 4).
 
@@ -58,7 +50,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | --- | --- | --- |
 | [M3g](roadmap/m3g-log-refit.md) part 1, data | Training day from Train, dated goals, new tables. Done 2026-12-26 | M |
 | [Design](roadmap/design.md) step 1 | The new shell: tabs, Today, cards, themes, icon. Done 2026-12-27 | M |
-| M3g part 1, screens | Measurements, drinks and alcohol, supplements | M |
+| M3g part 1, screens | Measurements, drinks and alcohol, supplements. Done 2026-12-30 | M |
 | [Food follow-ups](roadmap/food-follow-ups.md) with design step 2 | New Food day; "+" on recent foods and meals; ¼ and ½ portions, spoons (`d-2`, `d-4`, `d-17` to `d-20`, `d-27`, barcode part of `d-3`, spoons of `b-59`) | M |
 | [Sync](roadmap/m3s-sync.md) check `y-4` | Weekly comparison with the server | S |
 

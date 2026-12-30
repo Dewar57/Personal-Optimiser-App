@@ -70,6 +70,19 @@ In the same days (2026-12-26): goals have a start date, so past days keep the go
 (decision 16); in a cut the protein target says "aim for the upper part of the range" (`nutrition-targets-v7`); the 1RM estimate on the leg
 press has evidence `low` above 5 reps (`e1rm-v7`, decision 53).
 
+Done (2026-12-28): the new TDEE engine (`docs/plans/2026-12-28-tdee-fix.md`, commits 1 to 5; 4b, the check on Kuba's own data, waits for real food entries). On a cut the TDEE no
+longer reads too low; it looks at 42 days, and without enough data, or with data older than 14 days, there are no targets, only what is missing. The same day evidence levels,
+sources and sentences moved into one place in the code (`x-15`).
+
+Done (2026-12-30): M3g part 1, the log refit (`docs/plans/2026-12-22-m3g.md` §10, commits 2 to 11a and 16; demo note `docs/plans/2026-12-30-m3g-part-1-demo.md`):
+
+- The training day comes from Train, with the reason and a mark on Today; the goal has a start date; the Trenda import is gone.
+- *Body → Tape*: a form for 13 places with two readings, and the history with one chart per place. The "enough data?" limits stand in one place, and Body names the earliest day of a TDEE.
+- Generic drinks, coffee and yerba mate; alcohol and caffeine of the day on Food; alcohol in quick add. A past day under 500 kcal counts for the TDEE only once it is marked complete (`food-intake-v3`).
+- A supplement library, and *Take daily*, *Skip* and a card on Today; one caffeine line on Food for foods and supplements.
+- Dexie v12 to v14, backup version 5. The tap budget is tested in the built app: weight 2, all daily supplements 1, a planned session 1.
+- Still open: the iPhone checks P18 to P22 in the demo note.
+
 ## How the order came about
 
 Next (order set by Kuba, 2026-12-23): the search of similar open-source

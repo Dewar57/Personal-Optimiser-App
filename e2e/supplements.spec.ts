@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { creatine, focusPill } from '../src/test/logRefitFixtures.ts';
+import { putRecords } from './areas.ts';
 
 // M3g commits 11 and 11a: the supplement library behind the food library, and the log on Today.
 
@@ -39,22 +40,7 @@ test('adds a supplement on the phone, and another usual dose keeps its values pe
 
 /** Puts made-up supplements in the library of an open app. */
 async function addSupplements(page: Page, supplements: readonly object[]) {
-  await page.evaluate(async (all) => {
-    await new Promise<void>((resolve, reject) => {
-      const open = indexedDB.open('poe');
-      open.onerror = () => {
-        reject(new Error('Cannot open the database'));
-      };
-      open.onsuccess = () => {
-        const tx = open.result.transaction('supplements', 'readwrite');
-        for (const s of all) tx.objectStore('supplements').put(s);
-        tx.oncomplete = () => {
-          open.result.close();
-          resolve();
-        };
-      };
-    });
-  }, supplements);
+  await putRecords(page, { supplements });
   await page.reload();
 }
 

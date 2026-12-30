@@ -88,14 +88,8 @@ export const MADE_UP: Readonly<Record<string, readonly unknown[]>> = {
   ],
 };
 
-/** Opens the app at noon of `TODAY` with the made-up records. */
-export async function openWithRecords(page: Page) {
-  await page.clock.setFixedTime(new Date(`${TODAY}T12:00:00`));
-  // Food and Train add their starter records first.
-  await page.goto('/#/train/library');
-  await page.getByRole('link', { name: 'Barbell row', exact: true }).waitFor();
-  await page.goto('/#/food/library');
-  await page.getByRole('list', { name: 'Foods' }).getByRole('listitem').first().waitFor();
+/** Writes made-up records, by table, into the database of an open app. The page shows them after a reload. */
+export async function putRecords(page: Page, records: Readonly<Record<string, readonly unknown[]>>) {
   await page.evaluate(async (all) => {
     await new Promise<void>((resolve, reject) => {
       const open = indexedDB.open('poe');
@@ -115,7 +109,18 @@ export async function openWithRecords(page: Page) {
         };
       };
     });
-  }, MADE_UP);
+  }, records);
+}
+
+/** Opens the app at noon of `TODAY` with the made-up records. */
+export async function openWithRecords(page: Page) {
+  await page.clock.setFixedTime(new Date(`${TODAY}T12:00:00`));
+  // Food and Train add their starter records first.
+  await page.goto('/#/train/library');
+  await page.getByRole('link', { name: 'Barbell row', exact: true }).waitFor();
+  await page.goto('/#/food/library');
+  await page.getByRole('list', { name: 'Foods' }).getByRole('listitem').first().waitFor();
+  await putRecords(page, MADE_UP);
   await page.reload();
 }
 
