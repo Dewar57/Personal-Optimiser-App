@@ -114,7 +114,7 @@ function LoggedEntry({ db, entry, entries, settings, onDone }: Shared & { entry:
       settings={settings}
       note={note}
       lastTime={null}
-      lastServing={form.servingLabel ?? lastServingLabel(item, entries, entry.meal)}
+      lastServing={form.serving?.label ?? lastServingLabel(item, entries, entry.meal)}
       back={DAY_VIEW}
       editHref={editHrefOf(food.value, `entry/${entry.id}`)}
       logged={entry}

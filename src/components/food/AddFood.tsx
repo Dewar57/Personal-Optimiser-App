@@ -29,7 +29,7 @@ export const TICK_MS = 1000;
 const LISTS: readonly { id: keyof AddLists; name: string; empty: string }[] = [
   { id: 'recent', name: 'Recent', empty: 'No recent foods yet. Search for a food, or use quick add.' },
   { id: 'favourites', name: 'Favourites', empty: 'No favourites yet. The star in the Food library makes one.' },
-  { id: 'recipes', name: 'Recipes', empty: 'No recipes yet. New recipe is in the Food library.' },
+  { id: 'recipes', name: 'Recipes', empty: 'No recipes yet.' },
 ];
 
 const withMeal = (path: string, meal: string | null) => (meal === null ? path : `${path}/${meal}`);
@@ -339,7 +339,19 @@ export function AddFood({ db, entries, settings, date, timeZone, today, time, pi
               <FoodRows foods={lists[list]} {...inRows} />
             ) : (
               <p className="muted">
-                {foods.length === 0 ? 'No foods in the library yet. Type a name to add one; quick add works without a food.' : empty}
+                {foods.length === 0 && list !== 'recipes' ? 'No foods in the library yet. Type a name to add one; quick add works without a food.' : empty}
+              </p>
+            )}
+            {list === 'recipes' && (
+              <p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigate(`#/food/recipe/new/add/${mealInLinks ?? NO_MEAL}`);
+                  }}
+                >
+                  New recipe
+                </button>
               </p>
             )}
           </Card>

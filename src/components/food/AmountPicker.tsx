@@ -1,9 +1,8 @@
-import { useId, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useId, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { EVIDENCE } from '../../evidence/rules.ts';
 import type { PoeDb } from '../../storage/db.ts';
-import { MAX_AMOUNT, type Food, type FoodEntry, type FoodSettings, type Serving } from '../../storage/schema/food.ts';
-import type { AmountUnit } from '../../types/food.ts';
+import type { Food, FoodEntry, FoodSettings, Serving } from '../../storage/schema/food.ts';
 import { Card, Row, RowList } from '../Card.tsx';
 import { ChangedDialog } from '../ChangedDialog.tsx';
 import { fmtInt } from '../energy/format.ts';
@@ -13,17 +12,10 @@ import { Icon } from '../icons.tsx';
 import { PageHeader } from '../PageHeader.tsx';
 import { parseDecimal } from '../parseNumber.ts';
 import {
-  amountError,
   amountOf,
   amountPreview,
   buildAmountEntry,
-  canSubtract,
-  countText,
-  MIN_COUNT,
-  readAmount,
-  SERVING_PARTS,
-  servingCount,
-  withMinus,
+  withoutServing,
   withServing,
   withTypedAmount,
   type AmountForm,
@@ -93,91 +85,45 @@ interface ServingsProps {
   onChange: (next: AmountForm) => void;
 }
 
-/** The servings as buttons, and how many of the picked one: its parts, then one less or more (Q37, `d-27`). */
+/** The servings as buttons. The picked one is what the number field counts; a second tap goes back to g or ml. */
 function Servings({ servings, form, onChange }: ServingsProps) {
   const [showsAll, setShowsAll] = useState(servings.length <= MAX_SERVINGS);
-  const picked = servings.find((s) => form.byServing && s.label === form.servingLabel);
-  const amount = amountOf(form);
-  const count = picked && amount !== null ? servingCount(amount, picked) : null;
   return (
-    <>
-      <div role="group" aria-label="Servings" style={row}>
-        {(showsAll ? servings : servings.slice(0, MAX_SERVINGS)).map((s) => (
+    <div role="group" aria-label="Servings" style={row}>
+      {(showsAll ? servings : servings.slice(0, MAX_SERVINGS)).map((s) => {
+        const isPicked = s.label === form.serving?.label;
+        return (
           <button
             key={s.label}
             type="button"
             className="chip"
-            aria-pressed={s === picked}
+            aria-pressed={isPicked}
             onClick={() => {
-              // A second tap must not reset the count.
-              if (s !== picked) onChange(withServing(form, s, 1));
+              onChange(isPicked ? withoutServing(form) : withServing(form, s));
             }}
           >
             {s.label} = {fmtAmount(s.amount)} {s.unit}
           </button>
-        ))}
-        {!showsAll && (
-          <button
-            type="button"
-            aria-label="More servings"
-            onClick={() => {
-              setShowsAll(true);
-            }}
-          >
-            More
-          </button>
-        )}
-      </div>
-      {picked && count !== null && (
-        <div role="group" aria-label="Number of servings">
-          <div className="serving-parts">
-            {SERVING_PARTS.map((part) => (
-              <button
-                key={part.text}
-                type="button"
-                className="chip"
-                aria-pressed={count === part.count}
-                onClick={() => {
-                  onChange(withServing(form, picked, part.count));
-                }}
-              >
-                {part.text}
-              </button>
-            ))}
-          </div>
-          <div style={row}>
-            <button
-              type="button"
-              aria-label="One serving less"
-              disabled={count - 1 < MIN_COUNT}
-              onClick={() => {
-                onChange(withServing(form, picked, count - 1));
-              }}
-            >
-              −
-            </button>
-            <span role="status">
-              {countText(count)} × {picked.label}
-            </span>
-            <button
-              type="button"
-              aria-label="One serving more"
-              disabled={picked.amount * (count + 1) > MAX_AMOUNT}
-              onClick={() => {
-                onChange(withServing(form, picked, count + 1));
-              }}
-            >
-              +
-            </button>
-          </div>
-        </div>
+        );
+      })}
+      {!showsAll && (
+        <button
+          type="button"
+          aria-label="More servings"
+          onClick={() => {
+            setShowsAll(true);
+          }}
+        >
+          More
+        </button>
       )}
-    </>
+    </div>
   );
 }
 
 interface AmountLineProps extends Pick<ServingsProps, 'form' | 'onChange'> {
   item: AmountItem;
+  inputRef: RefObject<HTMLInputElement | null>;
   /** The last entry it was filled in from, in words. */
   lastTime: string | null;
   autoFocus: boolean;
@@ -185,11 +131,9 @@ interface AmountLineProps extends Pick<ServingsProps, 'form' | 'onChange'> {
   children: ReactNode;
 }
 
-/** The number field with its unit, "450−120" (`d-18`), and the buttons on its line, where the keypad of a phone does not cover them. */
-function AmountLine({ item, form, onChange, lastTime, autoFocus, children }: AmountLineProps) {
+/** The number field with its unit or serving, and the buttons on its line, where the keypad of a phone does not cover them. */
+function AmountLine({ item, inputRef, form, onChange, lastTime, autoFocus, children }: AmountLineProps) {
   const id = useId();
-  const input = useRef<HTMLInputElement>(null);
-  const isDifference = ['unfinished', 'difference'].includes(readAmount(form.amount).kind);
   return (
     <>
       <div className="amount-head">
@@ -198,7 +142,7 @@ function AmountLine({ item, form, onChange, lastTime, autoFocus, children }: Amo
       </div>
       <div className="amount-line">
         <input
-          ref={input}
+          ref={inputRef}
           id={id}
           inputMode="decimal"
           autoComplete="off"
@@ -206,51 +150,18 @@ function AmountLine({ item, form, onChange, lastTime, autoFocus, children }: Amo
           aria-describedby={`${id}-unit`}
           value={form.amount}
           onFocus={(e) => {
-            // The next digits replace a number, but go on after "450−".
-            if (!isDifference) e.target.select();
+            e.target.select();
           }}
           onChange={(e) => {
             onChange(withTypedAmount(form, e.target.value));
           }}
         />
-        <span id={`${id}-unit`}>{item.base.unit}</span>
-        {/* The number keypad of the iPhone has no minus. Its place is always kept, so that Log does not move. */}
-        <button
-          type="button"
-          aria-label="Weigh before and after"
-          style={{ visibility: canSubtract(form) ? 'visible' : 'hidden' }}
-          // The field keeps the focus, so the keypad stays open.
-          onMouseDown={(e) => {
-            e.preventDefault();
-          }}
-          onClick={() => {
-            flushSync(() => {
-              onChange(withMinus(form));
-            });
-            // Typing goes on after the minus.
-            const field = input.current;
-            field?.focus();
-            field?.setSelectionRange(field.value.length, field.value.length);
-          }}
-        >
-          −
-        </button>
+        <span id={`${id}-unit`} className={form.serving === null ? 'amount-unit' : 'amount-unit detail'}>
+          {form.serving === null ? item.base.unit : `× ${form.serving.label}`}
+        </span>
         <div className="amount-buttons">{children}</div>
       </div>
     </>
-  );
-}
-
-/** "= 330 g" after "450−120", or why that is no amount. */
-function Difference({ form, unit }: { form: AmountForm; unit: AmountUnit }) {
-  const typed = readAmount(form.amount);
-  if (typed.kind !== 'difference') return null;
-  return typed.amount > 0 ? (
-    <strong role="status">
-      = {fmtAmount(typed.amount)} {unit}
-    </strong>
-  ) : (
-    <span className="error">{amountError(form, unit)}</span>
   );
 }
 
@@ -295,6 +206,7 @@ type WaysOut =
 export function AmountPicker({ db, item, food, initial, settings, note, lastTime, lastServing, back, editHref, ...ways }: Props & WaysOut) {
   const { logged } = ways;
   const { id, date, name, unit } = item.base;
+  const input = useRef<HTMLInputElement>(null);
   const { form, change, errors, question, save, remove, log, isLogged } = useEntryForm({
     db,
     id,
@@ -311,6 +223,7 @@ export function AmountPicker({ db, item, food, initial, settings, note, lastTime
   const [opened] = useState({ lastTime, lastServing });
   const isFirst = (s: Serving) => Number(s.label === opened.lastServing);
   const servings = [...item.servings].sort((a, b) => isFirst(b) - isFirst(a));
+  const total = amountOf(form);
   const ediblePortion = food?.ediblePortion ?? 1;
 
   return (
@@ -331,7 +244,7 @@ export function AmountPicker({ db, item, food, initial, settings, note, lastTime
       <Card label="How much">
         {note && <p className="muted">{note}</p>}
         {/* With an amount filled in, the keypad would only be in the way. */}
-        <AmountLine item={item} form={form} onChange={change} lastTime={opened.lastTime} autoFocus={initial.amount === ''}>
+        <AmountLine item={item} inputRef={input} form={form} onChange={change} lastTime={opened.lastTime} autoFocus={initial.amount === ''}>
           {ways.logged !== null ? (
             <button type="submit" className="primary">
               Save
@@ -352,7 +265,11 @@ export function AmountPicker({ db, item, food, initial, settings, note, lastTime
           )}
         </AmountLine>
         <div className="amount-under">
-          {errors.length === 0 && <Difference form={form} unit={unit} />}
+          {form.serving !== null && total !== null && (
+            <strong role="status">
+              = {fmtAmount(total)} {unit}
+            </strong>
+          )}
           <label>
             <input
               type="checkbox"
@@ -394,7 +311,20 @@ export function AmountPicker({ db, item, food, initial, settings, note, lastTime
             <MateNotes drunkOverMin={form.drunkOverMin} time={form.time} />
           </>
         )}
-        {servings.length > 0 && <Servings servings={servings} form={form} onChange={change} />}
+        {servings.length > 0 && (
+          <Servings
+            servings={servings}
+            form={form}
+            onChange={(next) => {
+              // The next digits replace the number, without one more tap into the field.
+              flushSync(() => {
+                change(next);
+              });
+              input.current?.focus();
+              input.current?.select();
+            }}
+          />
+        )}
       </Card>
       <Card label="Time and meal">
         <TimeAndMeal settings={settings} form={form} onChange={change} />

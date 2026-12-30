@@ -436,6 +436,9 @@ h4.detail { margin: 0.75rem 0 0; font-weight: 400; }
 .amount-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; margin-top: 0.25rem; }
 .food .amount-line input { width: 5.5rem; min-width: 0; font-variant-numeric: tabular-nums; }
 .food .amount-line button { padding: 0 0.625rem; }
+/* A long serving takes two lines; its button below has the whole name. */
+.amount-unit { flex: 1 1 2.5rem; min-width: 0; overflow-wrap: anywhere; }
+.amount-unit.detail { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .amount-buttons { display: flex; gap: 0.375rem; margin-left: auto; }
 /* On two lines, so that Log and next has room beside the field. */
 .food .amount-buttons [data-ticked] { position: relative; max-width: 5.75rem; line-height: 1.15; }
@@ -448,8 +451,6 @@ h4.detail { margin: 0.75rem 0 0; font-weight: 400; }
 .entry-nutrition ul { display: flex; gap: 0.25rem; margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; text-align: center; }
 .entry-nutrition li { display: flex; flex: 1 1 0; flex-direction: column; justify-content: flex-end; min-width: 0; overflow-wrap: normal; }
 .food .card .entry-nutrition p { margin: 0.25rem 0 0; text-align: center; }
-.serving-parts { display: flex; gap: 0.5rem; }
-.serving-parts button { flex: 1; }
 .food .chip { padding: 0 0.75rem; }
 /* Three on one line, also on a narrow phone. */
 .day-mark { flex-wrap: nowrap; }

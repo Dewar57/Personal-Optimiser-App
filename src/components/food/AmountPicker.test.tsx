@@ -58,6 +58,7 @@ const pressed = (name: string | RegExp) => button(name).getAttribute('aria-press
 const nutrition = () => screen.getByLabelText('Nutrition').textContent;
 const line = () => document.querySelector('.undo-line')?.textContent ?? null;
 const list = (meal: string) => screen.findByRole('heading', { name: `Add to ${meal}` });
+const CUP = '1 hrnek = 250 ml';
 const dayView = () => screen.findByRole('heading', { name: 'Totals' });
 
 describe('amount picker, new entry', () => {
@@ -89,30 +90,31 @@ describe('amount picker, new entry', () => {
     ]);
   });
 
-  it('counts servings with − and + (Q37)', async () => {
+  it('counts servings on the numpad after a tap on one (d-27), and in ml again after a second tap', async () => {
     const { db, user } = await setup('#/food/amount/milk-1');
-    await amount();
-    await user.click(button('1 hrnek = 250 ml'));
-    expect(button('One serving less').disabled).toBe(true);
-    await user.click(button('One serving more'));
-    expect((await amount()).value).toBe('500');
-    expect(screen.getByText('2 × 1 hrnek')).toBeTruthy();
-    // A second tap on the chip keeps the count.
-    await user.click(button('1 hrnek = 250 ml'));
-    expect((await amount()).value).toBe('500');
-    for (let i = 2; i < 20; i += 1) await user.click(button('One serving more'));
-    expect(button('One serving more').disabled).toBe(true);
-    await user.clear(await amount());
-    expect(pressed('1 hrnek = 250 ml')).toBe(false);
-    await user.click(button('1 hrnek = 250 ml'));
+    const input = await amount();
+    await user.click(button(CUP));
+    // Marked, so the next digits replace it without a tap into the field.
+    expect([input.value, document.activeElement === input]).toEqual(['1', true]);
+    expect(screen.getByRole('status').textContent).toBe('= 250 ml');
+    await user.keyboard('0,5');
+    expect([input.value, screen.getByRole('status').textContent, pressed(CUP)]).toEqual(['0,5', '= 125 ml', true]);
+    expect(nutrition()).toMatch(/^59 kcal.*estimated$/);
+    expect(screen.queryByRole('button', { name: /½|One serving|Weigh/ })).toBeNull();
+    await user.click(button(CUP));
+    expect([input.value, pressed(CUP), screen.queryByRole('status')]).toEqual(['125', false, null]);
+    await user.keyboard('130');
+    expect(nutrition()).toMatch(/measured$/);
+    await user.click(button(CUP));
+    await user.keyboard('1,5');
     await user.click(button('Log'));
     await dayView();
-    expect(await db.foodEntries.toArray()).toMatchObject([{ amount: 250, portion: 'serving', quality: 'estimated' }]);
+    expect(await db.foodEntries.toArray()).toMatchObject([{ amount: 375, portion: 'serving', quality: 'estimated' }]);
   });
 
   it('logs a food again with its last amount in one tap', async () => {
     const { db, user } = await setup('#/food/amount/milk-1', { entries: [milkEntry] });
-    expect((await amount()).value).toBe('250');
+    expect((await amount()).value).toBe('1');
     expect(screen.getByText('Last time: 250 ml on 20.12.2026')).toBeTruthy();
     expect(pressed('1 hrnek = 250 ml')).toBe(true);
     await user.click(button('Log'));
@@ -166,38 +168,11 @@ describe('amount picker, new entry', () => {
   });
 });
 
-describe('servings and their parts (d-27)', () => {
-  const CUP = '1 hrnek = 250 ml';
-  const counted = () => within(screen.getByRole('group', { name: 'Number of servings' })).getByRole('status').textContent;
-
-  it('has ¼ · ½ · ¾ · 1 after a tap on a serving; − and + keep the part, down to ¼', async () => {
-    const { db, user } = await setup('#/food/amount/milk-1');
-    await amount();
-    expect(screen.queryByRole('button', { name: '½' })).toBeNull();
-    await user.click(button(CUP));
-    expect(pressed('1')).toBe(true);
-    await user.click(button('½'));
-    expect((await amount()).value).toBe('125');
-    expect([pressed('½'), pressed('1'), counted()]).toEqual([true, false, '½ × 1 hrnek']);
-    expect(button('One serving less').disabled).toBe(true);
-    await user.click(button('One serving more'));
-    expect([(await amount()).value, counted(), pressed('½')]).toEqual(['375', '1½ × 1 hrnek', false]);
-    await user.click(button('One serving less'));
-    expect(counted()).toBe('½ × 1 hrnek');
-    await user.click(button('¼'));
-    await user.click(button('One serving more'));
-    await user.click(button('One serving less'));
-    expect([(await amount()).value, button('One serving less').disabled]).toEqual(['62.5', true]);
-    await user.click(button('¾'));
-    await user.click(button('Log'));
-    await dayView();
-    expect(await db.foodEntries.toArray()).toMatchObject([{ amount: 187.5, portion: 'serving', quality: 'estimated' }]);
-  });
-
-  it('opens a logged part of a serving as that part', async () => {
+describe('servings (d-27)', () => {
+  it('opens a logged part of a serving as its count', async () => {
     await setup('#/food/entry/entry-milk', { entries: [{ ...milkEntry, amount: 375 }] });
-    await amount();
-    expect([pressed(CUP), counted()]).toEqual([true, '1½ × 1 hrnek']);
+    expect((await amount()).value).toBe('1.5');
+    expect([pressed(CUP), screen.getByRole('status').textContent]).toEqual([true, '= 375 ml']);
   });
 
   it('shows four servings, the one used last first, and the others behind More', async () => {
@@ -214,67 +189,7 @@ describe('servings and their parts (d-27)', () => {
     await user.click(button('More servings'));
     expect(shown()).toEqual(['s5', 's1', 's2', 's3', 's4', 's6']);
     await user.click(button('s6 = 600 ml'));
-    expect((await amount()).value).toBe('600');
-  });
-});
-
-describe('a jar before and after (d-18)', () => {
-  const minus = () => screen.queryByRole('button', { name: 'Weigh before and after' });
-
-  it('takes 450−120 with the button −, which keeps the focus in the field, and logs the difference as weighed', async () => {
-    const { db, user } = await setup('#/food/amount/milk-1');
-    const input = await amount();
-    expect(minus()).toBeNull();
-    await user.type(input, '450');
-    await user.click(button('Weigh before and after'));
-    expect(input.value).toBe('450−');
-    expect(document.activeElement).toBe(input);
-    expect(minus()).toBeNull();
-    // Not finished yet, and no error before Log is tapped.
-    expect(screen.queryByText(/second weight/)).toBeNull();
-    await user.click(button('Log'));
-    expect(screen.getByRole('alert').textContent).toBe('Type the second weight too, for example 450−120.');
-    await user.type(input, '120');
-    expect(input.value).toBe('450−120');
-    expect(screen.getByText('= 330 ml')).toBeTruthy();
-    expect(nutrition()).toMatch(/^155 kcal.*measured$/);
-    await user.click(button('Log'));
-    await dayView();
-    expect(await db.foodEntries.toArray()).toMatchObject([{ amount: 330, portion: 'weighed', quality: 'measured' }]);
-  });
-
-  it('goes on after the minus also when the field had lost the focus', async () => {
-    const { user } = await setup('#/food/amount/milk-1');
-    const input = await amount();
-    await user.type(input, '450');
-    act(() => {
-      input.blur();
-    });
-    await user.click(button('Weigh before and after'));
-    await user.keyboard('120');
-    expect(input.value).toBe('450−120');
-  });
-
-  it('says why 120−450 is no amount', async () => {
-    const { db, user } = await setup('#/food/amount/milk-1');
-    await user.type(await amount(), '120 - 450');
-    expect(screen.getByText('The second weight must be less than the first.')).toBeTruthy();
-    await user.click(button('Log'));
-    expect(screen.getAllByText('The second weight must be less than the first.')).toHaveLength(1);
-    expect(screen.getByRole('alert')).toBeTruthy();
-    expect(await db.foodEntries.count()).toBe(0);
-  });
-
-  it('has no − beside a serving or an amount that was filled in', async () => {
-    const { user } = await setup('#/food/amount/milk-1', { entries: [{ ...milkEntry, amount: 230, portion: 'weighed' }] });
-    const input = await amount();
-    expect(input.value).toBe('230');
-    expect(minus()).toBeNull();
-    await user.clear(input);
-    await user.type(input, '230');
-    expect(minus()).toBeTruthy();
-    await user.click(button('1 hrnek = 250 ml'));
-    expect(minus()).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('= 600 ml');
   });
 });
 
@@ -482,12 +397,13 @@ describe('amount picker, logged entry (Q35)', () => {
   it('opens from the day view filled in, and saves the change in place', async () => {
     const { db, user } = await setup('#/food?day=today', { entries: [milkEntry] });
     await user.click(await screen.findByRole('link', { name: /Mléko polotučné/ }));
-    expect((await amount()).value).toBe('250');
+    expect((await amount()).value).toBe('1');
     expect(screen.queryByRole('button', { name: /^Log/ })).toBeNull();
     expect(screen.getByRole('link', { name: 'Back to the day' })).toBeTruthy();
     expect(screen.getByLabelText<HTMLInputElement>('Time').value).toBe('07:45');
     expect(pressed('Breakfast')).toBe(true);
-    await user.click(button('One serving more'));
+    await user.clear(await amount());
+    await user.type(await amount(), '2');
     // The logged meal stays when the time changes.
     fireEvent.change(screen.getByLabelText('Time'), { target: { value: '12:00' } });
     await user.click(button('Save'));
@@ -516,6 +432,8 @@ describe('amount picker, logged entry (Q35)', () => {
     cleanup();
     const { db, user } = await setup('#/food/entry/entry-milk', { entries: [milkEntry], foods: [] });
     expect(await screen.findByText(/no longer in the library/)).toBeTruthy();
+    // Its serving is gone with the food, so in ml.
+    expect((await amount()).value).toBe('250');
     await user.clear(await amount());
     await user.type(await amount(), '125');
     await user.click(button('Save'));

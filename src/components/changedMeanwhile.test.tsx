@@ -184,7 +184,8 @@ const forms: Form[] = [
     hash: `#/food/entry/${milkEntry.id}`,
     screen: food,
     open: () => field(/^Amount/),
-    edit: (user) => retype(user, /^Amount/, '300'),
+    // Of the cup of 250 ml.
+    edit: (user) => retype(user, /^Amount/, '1,2'),
     save: 'Save',
     mine: { amount: 300, time: milkEntry.time },
   },

@@ -5,8 +5,7 @@ import {
   amountOf,
   amountPreview,
   buildAmountEntry,
-  canSubtract,
-  countText,
+  countedIn,
   isFoodAmountEntry,
   lastEntryOf,
   lastServingLabel,
@@ -17,10 +16,8 @@ import {
   newAmountItem,
   newEntryOf,
   parseAmount,
-  readAmount,
   repeatedEntry,
-  servingCount,
-  withMinus,
+  withoutServing,
   withServing,
   withTypedAmount,
   type AmountForm,
@@ -48,7 +45,7 @@ describe('new entry', () => {
   const empty = newAmountForm(item, null, '07:45');
 
   it('from a serving chip matches the logged fixture', () => {
-    expect(build(item, withServing(empty, CUP, 1))).toEqual({ ...milkEntry, id: 'new-1' });
+    expect(build(item, withServing(empty, CUP))).toEqual({ ...milkEntry, id: 'new-1' });
   });
 
   it('typed is weighed, a chip is a serving, Estimated is a guess (Q33)', () => {
@@ -58,11 +55,12 @@ describe('new entry', () => {
     };
     const typed = withTypedAmount(empty, '250');
     expect(saved(typed)).toEqual(['weighed', 'measured']);
-    expect(saved(withServing(empty, CUP, 1))).toEqual(['serving', 'estimated']);
+    expect(saved(withServing(empty, CUP))).toEqual(['serving', 'estimated']);
     expect(saved({ ...typed, estimated: true })).toEqual(['guess', 'assumed']);
-    expect(saved({ ...withServing(empty, CUP, 1), estimated: true })).toEqual(['guess', 'assumed']);
-    // Typing after a chip is no longer a serving.
-    expect(saved(withTypedAmount(withServing(empty, CUP, 1), '240'))).toEqual(['weighed', 'measured']);
+    expect(saved({ ...withServing(empty, CUP), estimated: true })).toEqual(['guess', 'assumed']);
+    // Typing after a chip is a count of it, and weighed only once it is off again.
+    expect(saved(withTypedAmount(withServing(empty, CUP), '2'))).toEqual(['serving', 'estimated']);
+    expect(saved(withTypedAmount(withoutServing(withServing(empty, CUP)), '240'))).toEqual(['weighed', 'measured']);
   });
 
   it('is never better than its food', () => {
@@ -179,44 +177,57 @@ describe('last amount (Q38)', () => {
 });
 
 describe('servings (Q37)', () => {
-  it('counts whole servings and quarters (d-27)', () => {
-    expect(servingCount(500, CUP)).toBe(2);
-    expect([62.5, 125, 187.5, 250, 312.5, 625].map((ml) => servingCount(ml, CUP))).toEqual([0.25, 0.5, 0.75, 1, 1.25, 2.5]);
-    expect(servingCount(300, CUP)).toBeNull();
-    expect(servingCount(30, CUP)).toBeNull();
-    expect(servingCount(0.3, { label: 'x', amount: 0.1, unit: 'g' })).toBe(3);
+  it('finds the count again: whole ones, quarters, and others with two decimals (d-27)', () => {
+    const count = (amount: number) => countedIn(amount, [CUP])?.count ?? null;
+    expect([500, 62.5, 125, 187.5, 625, 300, 82.5].map(count)).toEqual([2, 0.25, 0.5, 0.75, 2.5, 1.2, 0.33]);
+    expect([101, 1].map(count)).toEqual([null, null]);
+    expect(countedIn(0.3, [{ label: 'x', amount: 0.1, unit: 'g' }])?.count).toBe(3);
+  });
+
+  it('opens and logs again every typed count with the same grams', () => {
+    for (const size of [43, 33.3, 37.55, 60, 1234.567]) {
+      const serving = { label: 'x', amount: size, unit: 'ml' } as const;
+      const item = newAmountItem({ ...labelMilk, servings: [serving] }, DAY);
+      for (const count of ['0.25', '0,5', '0.75', '1', '1,5', '2', '3.75', '1,2']) {
+        const entry = asLogged(build(item, withTypedAmount(withServing(newAmountForm(item, null, null), serving), count)));
+        expect(entry).toMatchObject({ portion: 'serving', quality: 'estimated' });
+        const again = newAmountForm(item, entry, null);
+        expect(again).toMatchObject({ amount: count.replace(',', '.'), byServing: true, serving });
+        expect(build(item, again).amount).toBe(entry.amount);
+      }
+    }
+  });
+
+  it('counts servings while one is picked, and goes back to the same amount', () => {
+    const item = newAmountItem(labelMilk, DAY);
+    const half = withTypedAmount(withServing(newAmountForm(item, null, null), CUP), '0,5');
+    expect(amountOf(half)).toBe(125);
+    const inMl = withoutServing(half);
+    expect(inMl).toMatchObject({ amount: '125', serving: null });
+    // Not weighed until it is typed over.
+    expect(build(item, inMl)).toMatchObject({ amount: 125, portion: 'serving' });
+    expect(build(item, withTypedAmount(inMl, '130'))).toMatchObject({ amount: 130, portion: 'weighed' });
+    expect(withoutServing(withTypedAmount(half, '')).amount).toBe('');
+    for (const count of ['0', '', 'x', '21']) {
+      expect(buildAmountEntry(item, withTypedAmount(half, count), DEFAULT_FOOD_SETTINGS)).toEqual({ ok: false, errors: ['Enter how many, above 0 and up to 5000 ml in all.'] });
+    }
   });
 
   it('picks the serving with the smallest count when two fit', () => {
     const food: Food = { ...labelMilk, servings: [{ label: 'half', amount: 125, unit: 'ml' }, CUP] };
     const item = newAmountItem(food, DAY);
-    expect(newAmountForm(item, { ...milk, amount: 500 }, null).servingLabel).toBe('1 hrnek');
-    expect(newAmountForm(item, { ...milk, amount: 375 }, null).servingLabel).toBe('half');
-  });
-
-  it('finds every quarter again in the grams it was saved with', () => {
-    for (const size of [43, 33.3, 37.55, 0.1, 1234.567]) {
-      const item = newAmountItem({ ...labelMilk, servings: [{ label: 'x', amount: size, unit: 'ml' }] }, DAY);
-      const [serving] = item.servings;
-      if (serving === undefined) throw new Error('no serving');
-      for (const count of [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3.75]) {
-        const entry = asLogged(build(item, withServing(newAmountForm(item, null, null), serving, count)));
-        expect(entry).toMatchObject({ portion: 'serving', quality: 'estimated' });
-        expect(newAmountForm(item, entry, null)).toMatchObject({ byServing: true, servingLabel: 'x' });
-        expect([size, servingCount(entry.amount, serving)]).toEqual([size, count]);
-      }
-    }
-    expect([0.25, 0.5, 0.75, 1, 1.5, 12, 2.25].map(countText)).toEqual(['¼', '½', '¾', '1', '1½', '12', '2¼']);
+    expect(newAmountForm(item, { ...milk, amount: 500 }, null)).toMatchObject({ amount: '2', serving: CUP });
+    expect(newAmountForm(item, { ...milk, amount: 375 }, null)).toMatchObject({ amount: '3', serving: { label: 'half' } });
   });
 
   it('tries whole counts of every serving first, so an own "1/2 balení" shows as one', () => {
     const pack = { label: '1 balení', amount: 200, unit: 'ml' } as const;
     const half = { label: '1/2 balení', amount: 100, unit: 'ml' } as const;
-    const opened = (servings: Food['servings'], amount: number) => newAmountForm(newAmountItem({ ...labelMilk, servings }, DAY), { ...milk, amount }, null).servingLabel;
+    const opened = (servings: Food['servings'], amount: number) => newAmountForm(newAmountItem({ ...labelMilk, servings }, DAY), { ...milk, amount }, null).serving?.label;
     expect(opened([pack, half], 100)).toBe('1/2 balení');
     expect(opened([pack], 100)).toBe('1 balení');
     expect(opened([pack, half], 50)).toBe('1 balení');
-    expect(opened([pack, half], 70)).toBeNull();
+    expect(opened([pack, half], 33.333)).toBeUndefined();
   });
 
   it('names the serving used last: of the same meal, else of any, weighed ones aside', () => {
@@ -229,49 +240,7 @@ describe('servings (Q37)', () => {
 
   it('writes the amount without floating-point noise', () => {
     const form = newAmountForm(newAmountItem(labelMilk, DAY), null, null);
-    expect(withServing(form, { label: 'x', amount: 0.1, unit: 'ml' }, 3).amount).toBe('0.3');
-  });
-});
-
-describe('a jar before and after (d-18)', () => {
-  const item = newAmountItem(labelMilk, DAY);
-  const typed = (amount: string) => withTypedAmount(newAmountForm(item, null, null), amount);
-
-  it('takes spaces, a comma and every kind of dash, and counts as weighed', () => {
-    for (const text of ['450-120', ' 450 - 120 ', '450−120', '450–120', '450—120', '450‐120', '450‑120', '450‒120', '450－120', '450,0-120,0']) {
-      expect([text, readAmount(text)]).toEqual([text, { kind: 'difference', amount: 330 }]);
-      expect(build(item, typed(text))).toMatchObject({ amount: 330, portion: 'weighed', quality: 'measured' });
-    }
-    expect(amountOf(typed('450,5-120,2'))).toBe(330.3);
-    // A heavy pot: only the result has to be an amount an entry can have.
-    expect(amountOf(typed('6000-1200'))).toBe(4800);
-    expect(amountOf(typed('6000-500'))).toBeNull();
-  });
-
-  it('says what is wrong, and "450-" is not finished yet', () => {
-    const errorOf = (text: string) => {
-      const result = buildAmountEntry(item, typed(text), DEFAULT_FOOD_SETTINGS);
-      return result.ok ? null : result.errors[0];
-    };
-    expect(readAmount('450-')).toEqual({ kind: 'unfinished' });
-    expect(errorOf('450 − ')).toBe('Type the second weight too, for example 450−120.');
-    expect(errorOf('120-450')).toBe('The second weight must be less than the first.');
-    expect(errorOf('120-120')).toBe('The second weight must be less than the first.');
-    for (const text of ['-120', '450--120', '450-120-30', '450-12a', '-']) {
-      expect([text, readAmount(text).kind, errorOf(text)]).toEqual([text, 'unreadable', 'Enter an amount above 0 and up to 5000 ml.']);
-    }
-  });
-
-  it('has its button only beside a number typed here', () => {
-    expect(canSubtract(typed('450'))).toBe(true);
-    expect(withMinus(typed('450 ')).amount).toBe('450−');
-    for (const form of [typed(''), typed('0'), typed('450−'), typed('450−120'), withServing(typed('450'), CUP, 1), newAmountForm(item, milk, null)]) {
-      expect(canSubtract(form)).toBe(false);
-    }
-  });
-
-  it('stays out of the recipe editor, which reads its amounts with parseAmount', () => {
-    expect(parseAmount('450-120')).toBeNull();
+    expect(amountOf(withTypedAmount(withServing(form, { label: 'x', amount: 0.1, unit: 'ml' }), '3'))).toBe(0.3);
   });
 });
 
@@ -290,7 +259,7 @@ describe('logged entry (Q35)', () => {
   });
 
   it('a new amount scales the logged values, not the current ones of the food (Q6)', () => {
-    const half = { amount: '125', byServing: false, servingLabel: null };
+    const half = { amount: '125', byServing: false, serving: null };
     for (const food of [labelMilk, changedMilk, null]) {
       expect(edit(milk, food, half)).toMatchObject({
         amount: 125,

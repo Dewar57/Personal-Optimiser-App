@@ -170,12 +170,14 @@ interface FormProps {
   draft: RecipeDraft | null;
   onDraft: (draft: RecipeDraft | null) => void;
   newId: () => string;
+  /** The address of this page; a missing food is added on a page below it. */
+  href: string;
   back: { href: string; label: string };
-  /** After saving or deleting. */
-  onDone: () => void;
+  /** After saving or deleting; null when the recipe is gone. */
+  onDone: (recipeId: string | null) => void;
 }
 
-function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, newId, back, onDone }: FormProps) {
+function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, newId, href, back, onDone }: FormProps) {
   const byId = useMemo(() => new Map(foods.map((f) => [f.id, f])), [foods]);
   const fresh = () => (recipe === null ? newRecipeDraft(newId()) : recipeDraftOf(recipe, byId));
   // As opened: a version that sync brings in meanwhile must not be overwritten unseen.
@@ -201,8 +203,12 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
   const { save: put, question } = useAskBeforeOverwriting<Extract<RecipeFormResult, { ok: true }>, Food>({
     write: ({ content, densities }, { basedOn, keepOther = false }) =>
       createFoodRepo(db).saveRecipe(content, { basedOn, keepOther, updateEntries, densities }),
-    onSaved: onDone,
-    onTakeOther: onDone,
+    onSaved: () => {
+      onDone(id);
+    },
+    onTakeOther: (other) => {
+      onDone(other?.id ?? null);
+    },
     onError,
   });
   const remove = () => {
@@ -210,7 +216,7 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
       .delete(id)
       .then((deleted) => {
         if (deleted !== null) offerUndo(deleted.record.name, deleted);
-        onDone();
+        onDone(null);
       }, onError);
   };
   const save = (event: SyntheticEvent) => {
@@ -358,7 +364,7 @@ function RecipeEditorForm({ db, recipe, foods, entries, today, draft, onDraft, n
                 onClick={() => {
                   // Kept as a draft, so the recipe is still here after the food is saved (Q53).
                   onDraft(current);
-                  navigate(`#/food/recipe/${recipe?.id ?? 'new'}/food/${encodeURIComponent(typed)}`);
+                  navigate(`${href}/food/${encodeURIComponent(typed)}`);
                 }}
               >
                 New food “{typed}”

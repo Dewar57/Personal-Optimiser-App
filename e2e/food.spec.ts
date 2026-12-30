@@ -182,7 +182,7 @@ test('logs a gourd of yerba mate by its dry leaf, with the length of the session
   await noHorizontalOverflow(page);
 });
 
-test('Amount: half a serving, a jar before and after, and Log and next, which a double tap does not carry on to the list', async ({ page }) => {
+test('Amount: one and a half servings typed on the keypad, and Log and next, which a double tap does not carry on to the list', async ({ page }) => {
   await openWithRecords(page);
   const undoLine = page.locator('.undo-line');
   const amount = page.getByLabel(/^Amount/);
@@ -191,11 +191,17 @@ test('Amount: half a serving, a jar before and after, and Log and next, which a 
   await page.goto('/#/food/add/dinner');
   await search.fill('mleko');
   await milk.tap();
+  // Logged by the cup last time, so it is picked already: a tap goes to ml, the next one back to cups.
+  await expect(amount).toHaveValue('1');
   await button(page, /^1 hrnek/).tap();
-  await button(page, '½').tap();
-  await expect(amount).toHaveValue('125');
-  await button(page, 'One serving more').tap();
-  await expect(page.getByText('1½ × 1 hrnek')).toBeVisible();
+  await expect(amount).toHaveValue('250');
+  await button(page, /^1 hrnek/).tap();
+  await expect(amount).toHaveValue('1');
+  // The number is marked, and the keypad open.
+  await expect(amount).toBeFocused();
+  await page.keyboard.type('1,5');
+  await expect(amount).toHaveValue('1,5');
+  await expect(page.getByText('= 375 ml')).toBeVisible();
   await noHorizontalOverflow(page);
   await page.screenshot({ path: 'test-results/amount-serving.png' });
   const box = await button(page, 'Log and next').boundingBox();
@@ -209,19 +215,10 @@ test('Amount: half a serving, a jar before and after, and Log and next, which a 
 
   await search.fill('mleko');
   await milk.tap();
-  await amount.fill('');
-  await amount.pressSequentially('450');
-  const log = await button(page, 'Log').boundingBox();
-  const minus = button(page, 'Weigh before and after');
-  await minus.tap();
-  // The focus stays, and with it the keypad of the phone.
-  await expect(amount).toBeFocused();
-  await expect(minus).toBeHidden();
-  await page.keyboard.type('120');
-  await expect(amount).toHaveValue('450−120');
-  await expect(page.getByText('= 330 ml')).toBeVisible();
-  expect(await button(page, 'Log').boundingBox()).toEqual(log);
-  await page.screenshot({ path: 'test-results/amount-jar.png' });
+  await expect(amount).toHaveValue('1.5');
+  await button(page, /^1 hrnek/).tap();
+  await expect(amount).toHaveValue('375');
+  await page.keyboard.type('330');
   await button(page, 'Log').tap();
   const dinner = page.getByRole('region', { name: 'Dinner' }).getByRole('listitem');
   await expect(dinner).toHaveCount(2);

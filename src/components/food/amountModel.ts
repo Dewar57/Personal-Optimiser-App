@@ -91,14 +91,12 @@ export function loggedAmountItem(entry: FoodAmountEntry, food: Food | null): Amo
 // ---- Form ------------------------------------------------------------------------
 
 export interface AmountForm {
-  /** As typed. */
+  /** As typed: how many of `serving`, else g or ml. */
   amount: string;
-  /** The amount came from a serving chip, not typed (Q33). */
+  /** Counted in a serving, also one that is no longer on the food; not weighed (Q33). */
   byServing: boolean;
-  /** It was typed since the form was opened, not filled in. */
-  isTyped: boolean;
-  /** The chip picked; null when typed, or when the serving is no longer on the food. */
-  servingLabel: string | null;
+  /** The serving counted in, as it was picked: a sync meanwhile must not turn a count into grams. */
+  serving: Serving | null;
   /** The "Estimated" toggle (Q33). */
   estimated: boolean;
   /** Length of a mate session as typed; '' = not entered. */
@@ -112,57 +110,41 @@ export interface AmountForm {
 /** Three decimals hide floating-point noise such as 3 × 0.1. */
 const tidy = (amount: number): number => Number(amount.toFixed(3));
 
-/** The parts of a serving that have a button (d-27). */
-export const SERVING_PARTS = [
-  { count: 0.25, text: '¼' },
-  { count: 0.5, text: '½' },
-  { count: 0.75, text: '¾' },
-  { count: 1, text: '1' },
-] as const;
+/** Steps of the count that are looked for in an amount, per serving: whole ones, quarters, then what else is typed with two decimals. */
+const COUNT_STEPS = [1, 4, 10, 100] as const;
 
-/** The smallest count of a serving. */
-export const MIN_COUNT = 0.25;
-
-/** "½", "2", "1½". */
-export function countText(count: number): string {
-  const whole = Math.floor(count);
-  const part = SERVING_PARTS.find((p) => p.count === count - whole)?.text ?? '';
-  return `${whole === 0 ? '' : String(whole)}${part}`;
-}
-
-/** The count in steps of 1 / `perServing`, or null when the amount is none of them. */
-function countIn(perServing: 1 | 4, amount: number, serving: Serving): number | null {
+/** The count in steps of 1 / `perServing`, or null when it does not give exactly this amount. */
+function countIn(perServing: number, amount: number, serving: Serving): number | null {
   const count = Math.round((amount / serving.amount) * perServing) / perServing;
-  return count > 0 && Math.abs(amount - tidy(count * serving.amount)) < 1e-6 ? count : null;
+  return count > 0 && tidy(count * serving.amount) === amount ? count : null;
 }
-
-/** How many of a serving an amount is, in whole ones or in quarters from ¼; else null (Q37, d-27). */
-export const servingCount = (amount: number, serving: Serving): number | null => countIn(1, amount, serving) ?? countIn(4, amount, serving);
 
 /**
- * The serving an amount was counted in, which the entry does not name: the one
- * with the smallest count. Whole counts of any serving come before quarters,
- * so an own serving "1/2 balení" still shows as one.
+ * How an amount was counted, which the entry does not name: the serving with
+ * the smallest count. Whole counts of any serving come first, so an own
+ * serving "1/2 balení" still shows as one (Q37, d-27).
  */
-function fittingServing(amount: number, servings: readonly Serving[]): Serving | null {
-  const best = (perServing: 1 | 4) =>
-    servings
+export function countedIn(amount: number, servings: readonly Serving[]): { serving: Serving; count: number } | null {
+  for (const perServing of COUNT_STEPS) {
+    const [best] = servings
       .flatMap((serving) => {
         const count = countIn(perServing, amount, serving);
         return count === null ? [] : [{ serving, count }];
       })
-      .sort((a, b) => a.count - b.count)[0]?.serving;
-  return best(1) ?? best(4) ?? null;
+      .sort((a, b) => a.count - b.count);
+    if (best !== undefined) return best;
+  }
+  return null;
 }
 
 /** The amount fields as an earlier entry had them. */
 function amountFieldsOf(entry: FoodAmountEntry, servings: readonly Serving[]): Omit<AmountForm, 'drunkOverMin' | 'time' | 'meal'> {
   const byServing = entry.portion === 'serving';
+  const counted = byServing ? countedIn(entry.amount, servings) : null;
   return {
-    amount: String(entry.amount),
+    amount: String(counted?.count ?? entry.amount),
     byServing,
-    isTyped: false,
-    servingLabel: byServing ? (fittingServing(entry.amount, servings)?.label ?? null) : null,
+    serving: counted?.serving ?? null,
     estimated: entry.portion === 'guess',
   };
 }
@@ -180,7 +162,7 @@ export function lastEntryOf(entries: readonly FoodEntry[], foodId: string, unit:
 export function lastServingLabel(item: AmountItem, entries: readonly FoodEntry[], meal: string): string | null {
   const { foodId, unit } = item.base;
   const last = lastEntryOf(entries.filter((e) => e.portion === 'serving'), foodId, unit, meal);
-  return last === null ? null : (fittingServing(last.amount, item.servings)?.label ?? null);
+  return last === null ? null : (countedIn(last.amount, item.servings)?.serving.label ?? null);
 }
 
 /**
@@ -192,7 +174,7 @@ export function lastServingLabel(item: AmountItem, entries: readonly FoodEntry[]
 export function newAmountForm(item: AmountItem, last: FoodAmountEntry | null, time: string | null, meal: string | null = null): AmountForm {
   const amount =
     last === null
-      ? { amount: '', byServing: false, isTyped: false, servingLabel: null, estimated: false }
+      ? { amount: '', byServing: false, serving: null, estimated: false }
       : amountFieldsOf(last, item.servings);
   return { ...amount, drunkOverMin: '', time: time ?? '', meal };
 }
@@ -207,59 +189,20 @@ export function loggedAmountForm(item: AmountItem, entry: FoodAmountEntry): Amou
   };
 }
 
-/** The form after picking `count` of a serving (Q37, d-27). */
-export function withServing(form: AmountForm, serving: Serving, count: number): AmountForm {
-  return { ...form, amount: String(tidy(serving.amount * count)), byServing: true, isTyped: false, servingLabel: serving.label };
-}
+/** The form after a tap on a serving: one of it, and the field counts servings (d-27). */
+export const withServing = (form: AmountForm, serving: Serving): AmountForm => ({ ...form, amount: '1', byServing: true, serving });
 
-/** The form after typing an amount: no longer a serving (Q33). */
-export function withTypedAmount(form: AmountForm, amount: string): AmountForm {
-  return { ...form, amount, byServing: false, isTyped: true, servingLabel: null };
-}
+/** The form after a second tap on its serving: the same amount in g or ml. It counts as a serving until it is typed over. */
+export const withoutServing = (form: AmountForm): AmountForm => ({ ...form, amount: String(amountOf(form) ?? ''), serving: null });
 
-/** What the amount field says. */
-export type TypedAmount =
-  | { kind: 'number'; amount: number }
-  /** "450-120", a jar weighed before and after (d-18); the amount can be 0 or less. */
-  | { kind: 'difference'; amount: number }
-  /** "450-": the second number is still to come. */
-  | { kind: 'unfinished' }
-  | { kind: 'unreadable' };
+/** The form after typing: how many of its serving, else a weighed amount (Q33). */
+export const withTypedAmount = (form: AmountForm, amount: string): AmountForm => ({ ...form, amount, byServing: form.serving !== null });
 
-/** Every dash of Unicode, and the minus sign, which is none. */
-const DASH = /[\p{Pd}\u2212]/u;
-
-export function readAmount(text: string): TypedAmount {
-  const [before = '', after, ...more] = text.split(DASH);
-  const first = parseDecimal(before);
-  if (typeof first !== 'number' || more.length > 0) return { kind: 'unreadable' };
-  if (after === undefined) return { kind: 'number', amount: first };
-  const second = parseDecimal(after);
-  if (second === null) return { kind: 'unfinished' };
-  return second === 'invalid' ? { kind: 'unreadable' } : { kind: 'difference', amount: tidy(first - second) };
-}
-
-/** Whether the button − can start "450−120": beside a number typed here, not beside a serving. */
-export function canSubtract({ amount, isTyped }: AmountForm): boolean {
-  const typed = readAmount(amount);
-  return isTyped && typed.kind === 'number' && typed.amount > 0;
-}
-
-/** The form after the button −: the next number typed is the weight after. */
-export const withMinus = (form: AmountForm): AmountForm => withTypedAmount(form, `${form.amount.trim()}−`);
-
-/** The amount of the form; null unless it is one that an entry can have. */
-export function amountOf(form: AmountForm): number | null {
-  const typed = readAmount(form.amount);
-  return 'amount' in typed && typed.amount > 0 && typed.amount <= MAX_AMOUNT ? typed.amount : null;
-}
-
-/** Why the form has no amount, for "450-" and "120-450" in words of their own. */
-export function amountError(form: AmountForm, unit: AmountUnit): string {
-  const typed = readAmount(form.amount);
-  if (typed.kind === 'unfinished') return 'Type the second weight too, for example 450−120.';
-  if (typed.kind === 'difference' && typed.amount <= 0) return 'The second weight must be less than the first.';
-  return `Enter an amount above 0 and up to ${String(MAX_AMOUNT)} ${unit}.`;
+/** The amount of the form in g or ml; null unless an entry can have it. */
+export function amountOf({ amount, serving }: AmountForm): number | null {
+  if (serving === null) return parseAmount(amount);
+  const count = parseDecimal(amount);
+  return typeof count === 'number' ? parseAmount(String(tidy(count * serving.amount))) : null;
 }
 
 /** The meal whose window holds the time (start included, end not), else the default meal (Q1). */
@@ -296,7 +239,10 @@ const FIELD_LABELS: Readonly<Record<string, string>> = { 'nutrients.caffeineMg':
 
 export function buildAmountEntry(item: AmountItem, form: AmountForm, settings: FoodSettings): EntryResult {
   const preview = amountPreview(item, form);
-  if (preview === null) return { ok: false, errors: [amountError(form, item.base.unit)] };
+  if (preview === null) {
+    const most = `${String(MAX_AMOUNT)} ${item.base.unit}`;
+    return { ok: false, errors: [form.serving === null ? `Enter an amount above 0 and up to ${most}.` : `Enter how many, above 0 and up to ${most} in all.`] };
+  }
   const drunkOverMin = item.isLeaf ? parseDecimal(form.drunkOverMin) : null;
   if (drunkOverMin === 'invalid') return { ok: false, errors: ['Drunk over: enter the minutes, or leave it empty.'] };
   const result = FoodEntrySchema.safeParse({

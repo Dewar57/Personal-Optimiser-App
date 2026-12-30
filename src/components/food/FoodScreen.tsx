@@ -20,7 +20,7 @@ import { EditFoodEntry, NewFoodEntry } from './FoodAmount.tsx';
 import { EditFood, NewFood } from './FoodEditor.tsx';
 import { FoodLibrary } from './FoodLibrary.tsx';
 import { FoodTotals } from './FoodTotals.tsx';
-import { DAY_VIEW } from './format.ts';
+import { DAY_VIEW, NO_MEAL } from './format.ts';
 import { MealList } from './MealList.tsx';
 import { NewQuickAdd } from './QuickAdd.tsx';
 import { RecipeEditor } from './RecipeEditor.tsx';
@@ -252,14 +252,19 @@ export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZ
         return new Map(next === null ? others : [...others, [id, next]]);
       });
     };
-    const href = `#/food/recipe/${id}`;
+    // From Add food the address has its meal; a new recipe then goes on to its amount there, as a new food does (Q44).
+    const fromAdd = id === 'new' && mealId === 'add';
+    const meal = fromAdd ? mealFrom(rest[0]) : null;
+    const mealPath = meal === null ? '' : `/${meal}`;
+    const href = `#/food/recipe/${id}${fromAdd ? `/add/${meal ?? NO_MEAL}` : ''}`;
+    const [below, ...name] = fromAdd ? rest.slice(1) : [mealId, ...rest];
     return (
       <section className="food">
-        {mealId === 'food' ? (
+        {below === 'food' ? (
           // A new food for this recipe, with the typed name, which can hold a "/".
           <NewFood
             db={db}
-            name={rest.join('/')}
+            name={name.join('/')}
             newId={newId}
             back={{ href, label: 'the recipe' }}
             onDone={(foodId) => {
@@ -279,10 +284,12 @@ export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZ
             draft={draft}
             onDraft={keepDraft}
             newId={newId}
-            back={library}
-            onDone={() => {
+            href={href}
+            back={fromAdd ? { href: `#/food/add${mealPath}`, label: 'Add food' } : library}
+            onDone={(recipeId) => {
               keepDraft(null);
-              toLibrary();
+              if (fromAdd) navigateReplacing(recipeId === null ? `#/food/add${mealPath}` : `#/food/amount/${recipeId}${mealPath}`);
+              else toLibrary();
             }}
           />
         )}
