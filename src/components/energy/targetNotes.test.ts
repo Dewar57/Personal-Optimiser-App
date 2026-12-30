@@ -14,7 +14,7 @@ const target = (patch: object): Estimate<number> => ({
 
 describe('targetNotes', () => {
   it('says once what all targets share', () => {
-    expect(targetNotes([{ name: 'energy', target: target({}) }], 'drawn')).toBe('line = target · confidence low');
+    expect(targetNotes([{ name: 'energy', target: target({}) }])).toBe('line = target · confidence low');
   });
 
   it('names the targets of each level, and the kind of a range', () => {
@@ -23,9 +23,8 @@ describe('targetNotes', () => {
       { name: 'protein', target: target({ confidence: 'moderate', range: [90, 110], rangeKind: 'target' }) },
       { name: 'fat', target: target({}) },
     ];
-    expect(targetNotes(targets, 'drawn')).toBe(
+    expect(targetNotes(targets)).toBe(
       'line = target · shaded = recommended band, not an uncertainty · confidence: protein moderate; energy, fat low',
     );
-    expect(targetNotes(targets, 'written')).toBe('range = recommended band, not an uncertainty · confidence: protein moderate; energy, fat low');
   });
 });

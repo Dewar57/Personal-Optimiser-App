@@ -102,6 +102,13 @@ describe.each(THEMES)('$background, $set', ({ background, set }) => {
     expect(ratio('done', 'card')).toBeGreaterThanOrEqual(3);
   });
 
+  it('has visible bars of the macros on the page, the card and the empty bar (3 : 1)', () => {
+    // Of carbs and fat the edge counts: yellow on white and the darker reds are too weak by themselves.
+    for (const part of ['macro-protein', 'macro-carbs-edge', 'macro-fat-edge', 'macro-fibre', 'macro-rest']) {
+      for (const under of ['page', 'card', 'track']) expect(ratio(part, under), `${part} on ${under}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it('gives every area and the buttons their own colour', () => {
     const used = [...AREAS, 'accent'].map(c);
     expect(new Set(used).size).toBe(background === 'red' ? 1 : used.length);
@@ -162,6 +169,10 @@ describe('raw colours', () => {
 
   it.each(files)('has none in %s', (file) => {
     expect(rawColours(readFileSync(file, 'utf8'))).toEqual([]);
+  });
+
+  it('has the colours of the macros in bars only, never in text or on a button', () => {
+    expect(files.filter((file) => readFileSync(file, 'utf8').includes('--macro-'))).toEqual(['src/components/today/TargetBar.tsx']);
   });
 
   it('uses only names that exist', () => {

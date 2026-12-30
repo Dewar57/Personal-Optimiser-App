@@ -17,15 +17,15 @@ function confidenceNote(targets: Named): string {
 
 /**
  * What the ranges of several targets are and how sure the targets are, in one
- * line (AGENTS rule 2); the evidence stands beside it as marks. `drawn` for
- * targets that stand as lines and zones on bars, `written` for numbers.
+ * line (AGENTS rule 2); the evidence stands beside it as marks. The targets
+ * stand as lines and zones on bars.
  */
-export function targetNotes(targets: Named, form: 'drawn' | 'written'): string {
+export function targetNotes(targets: Named): string {
   const kinds = new Set<RangeKind>();
   for (const { target } of targets) if (target.rangeKind && showsRange(target)) kinds.add(target.rangeKind);
   return [
-    ...(form === 'drawn' && targets.some(({ target }) => !showsRange(target)) ? ['line = target'] : []),
-    ...[...kinds].map((kind) => `${form === 'drawn' ? 'shaded' : 'range'} = ${RANGE_KIND_TEXT[kind]}`),
+    ...(targets.some(({ target }) => !showsRange(target)) ? ['line = target'] : []),
+    ...[...kinds].map((kind) => `shaded = ${RANGE_KIND_TEXT[kind]}`),
     confidenceNote(targets),
   ].join(' · ');
 }
