@@ -2,6 +2,9 @@
 
 Part of the [roadmap](../roadmap.md). Paths such as `research/…` are relative to `docs/`.
 
+**Part 1 is finished (2026-12-30);** demo note `plans/2026-12-30-m3g-part-1-demo.md`. Part 2, the inbox (items 1 and 2), waits for the Shortcuts test.
+Open lines for part 2: `g-1`, `g-2`, `g-5`; `g-13` waits for Kuba.
+
 **Order since 2026-12-26** (Kuba): commits 3, 4, 5a, 6 and 6a, then design step 1 (`roadmap/design.md`), then the
 screens (5, 7 to 11a, 16) straight in the new look. So the training day, supplements, weight and flags go to Today, the
 measurements to Body and alcohol to Food, not to the old Log tab. The plan's §10 has the table.
@@ -25,11 +28,11 @@ with Kuba's answers: `docs/plans/2026-12-22-m3g.md`, amended 2026-12-24. **Part
    2026-12-26 (commit 4); the reason and the mark on the screen 2026-12-27 (commit 5).
 4. Body measurements: waist, chest, shoulders, and left and right upper arm
    (relaxed, and flexed: Kuba, 2026-12-25), forearm, thigh and calf, two readings each; how-to and frequency notes
-   labelled as conventions.
+   labelled as conventions. Done: the form 2026-12-28 (commit 7), the history 2026-12-29 (commit 8).
 5. Alcohol from drinks in the food log, in grams, replacing units; generic
    drinks added to the library (drinks done 2026-12-29, commit 9; the alcohol
    and the caffeine of the day on Food the same day, commit 10).
-6. Supplement log (D16: no efficacy claims), one tap a day.
+6. Supplement log (D16: no efficacy claims), one tap a day. Done: the library 2026-12-29 (commit 11), the log 2026-12-30 (commit 11a).
 7. Done early (2026-12-21): intake, sleep, caffeine and training sessions
    left the Log form, without a manual fallback.
 8. Done 2026-12-26 (commit 3): Trenda import removed from the Data tab; the CSV
@@ -52,7 +55,7 @@ tables are still empty.
 - `g-9` *(decided 2026-12-25, part 1, commit 11a, done 2026-12-30)* Say when the typed dose multiplies the usual dose ("2 × the label amount"), under the caffeine figure: the tablet-versus-serving mix-up
 - `g-13` *(asked 2026-12-30, Kuba decides later)* Ready-made entries in the supplement library, or its name from a barcode. Kuba looked at three packages: vitamin C had no barcode, omega-3 (GymBeam) had one that is not in Open Food Facts, magnesium bisglycinate was there. So a scan helps only sometimes, and the doses are typed either way. Until then the library starts empty; never a list with doses (D16)
 - `g-5` Watch quick-log menu: three or four large rows, each with one line of text and one of detail
-- `g-7` **Split in two** (Kuba, 2026-12-24, `research/repo-merge.md`): first commits 3–11 with the dated goals and the data state; then the inbox, commits 12–15, after the spike. Commit 16 (tap budget, demo note) closes part 1
+- `g-7` **Split in two** (Kuba, 2026-12-24, `research/repo-merge.md`): first commits 3–11 with the dated goals and the data state; then the inbox, commits 12–15, after the spike. Commit 16 (tap budget, demo note) closed part 1 on 2026-12-30
 - `g-6` *Changed 2026-12-24:* only the data state and the limits stay in M3g; the "how is this computed" sheet moves to M5 as a short text next to each engine, not the file from `docs/` (`research/repo-merge.md`). **Three shared pieces, built with the measurements page** (Kuba, 2026-12-24, from `research/repos/energy-and-body-clock.md`): a "how is this computed" sheet whose technical half loads the matching file in `docs/` so the maths on screen cannot drift from the register (`t-8`); the state of a metric's data as a type — loading, empty, not enough yet, error, ready — with one place that renders each (`t-3`); and every sufficiency threshold in one object that returns the reason, so no screen invents its own. The "not enough yet" text names what is missing and how many days are left, which Train Libre's does not
 
-- `g-10` *(Kuba, 2026-12-25, part 1)* **Freshness line in place of pull-to-refresh.** A quiet "synced 2 min ago" line in the header of the main tabs, tappable to sync, with a spinner while it runs and the reason when the last sync failed. Pull-to-refresh was considered and dropped: sync already runs at start, on becoming visible, 5 s after a change, every 15 min and from "Sync now" (`storage/sync/scheduler.ts`), so the gesture would add no behaviour, and custom touch handling can fire by accident in the gym. The line is what M3p's failure notice reads from
+- `g-10` *(Kuba, 2026-12-25; done 2026-12-26 with design step 1, commit 3)* **Freshness line in place of pull-to-refresh.** A quiet "synced 2 min ago" line in the header of the main tabs, tappable to sync, with a spinner while it runs and the reason when the last sync failed. Pull-to-refresh was considered and dropped: sync already runs at start, on becoming visible, 5 s after a change, every 15 min and from "Sync now" (`storage/sync/scheduler.ts`), so the gesture would add no behaviour, and custom touch handling can fire by accident in the gym. The line is what M3p's failure notice reads from
