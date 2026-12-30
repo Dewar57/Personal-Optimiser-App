@@ -46,7 +46,7 @@ export function App() {
       <div className="behind-clock" />
       <main className={tab === null ? undefined : 'above-tab-bar'}>
         {tab !== null && <TabHeader tab={tab} today={showsDay ? today : null} />}
-        {showsDay && <WeekStrip key={tab} today={today} />}
+        {showsDay && <WeekStrip key={tab} tab={tab} today={today} />}
         <Suspense fallback={<p>Loading…</p>}>
           {route === 'today' && <TodayPage subPath={subPath} />}
           {route === 'food' && <FoodScreen />}

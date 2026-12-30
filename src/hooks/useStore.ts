@@ -1,4 +1,5 @@
 import { dayMarks, type DayMarks } from '../adapters/day-marks.ts';
+import { buildFoodWeek, firstDayFor, type FoodWeekDay } from '../adapters/food/week-view.ts';
 import { addDays } from '../engines/calendar.ts';
 import { getDb, type PoeDb } from '../storage/db.ts';
 import { createBodyMeasurementRepo } from '../storage/repos/bodyMeasurementRepo.ts';
@@ -142,6 +143,21 @@ export function useWeekMarks(week: string, db: PoeDb = getDb()): LiveResult<Read
     ]);
     return dayMarks({ dates, logs, foodDates, workoutDates, measuredDates });
   }, `weekMarks:${db.name}:${week}`);
+}
+
+/** What was eaten on each day of the week that starts on `week`, with its target, kept live. Reads only the days that its targets look at. */
+export function useFoodWeek(week: string, today: string, db: PoeDb = getDb()): LiveResult<ReadonlyMap<string, FoodWeekDay>> {
+  return useLiveQuery(async () => {
+    const range = [firstDayFor(week), addDays(week, 6)] as const;
+    const [logs, entries, days, energySettings, goals] = await Promise.all([
+      createDayLogRepo(db).range(...range),
+      createFoodEntryRepo(db).range(...range),
+      createFoodDayRepo(db).all(),
+      createSettingsRepo(db).getEnergy(),
+      createEnergyGoalRepo(db).all(),
+    ]);
+    return buildFoodWeek({ week, today, logs, food: { entries, days }, energySettings, goals });
+  }, `foodWeek:${db.name}:${week}:${today}`);
 }
 
 /** All routines, by name. */

@@ -209,6 +209,7 @@ Grouped by when they are needed. The M3d questions were answered on
     - 58: the week strip shows kcal on Food and hours on Sleep; Today keeps the pyramid (§5)? *Decided 2026-12-30:* yes, kcal on Food, and each day's bar is made up of the
       macros: protein red, carbohydrate yellow, fat blue; fibre green. The colours are a habit of some apps, not a standard. *Details decided the same day*
       (`plans/2026-12-30-design-step-2.md` §5): energy that no macro explains is a striped rest; fibre is at least 2 px high; a past day that does not count for the TDEE has `≥` and a dashed line; the target is a line.
+      *Built for Food 2026-12-30* (PR #156).
     - 59: "Log something else" as the last line on Today, with the first new kind (yes; §4).
     - 60: Sleep becomes *Recover* when sauna, cold water or the lamp is built (yes; §4).
     - 61: supplements show evidence and Kuba's own comparison, without advice; a small change of D16 (yes; `x-6`).

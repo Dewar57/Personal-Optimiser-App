@@ -336,6 +336,11 @@ describe('the cards', () => {
     await waitFor(() => {
       expect(food()).toContain('2,500 kcal eatenFrom the day log; the food logged is under 500 kcal.');
     });
+    // A day that does not count for the TDEE has ≥, as on Food (Q15 of design step 2).
+    await act(() => db.foodDays.put({ date: past.date, status: 'incomplete', schemaVersion: 1 }));
+    await waitFor(() => {
+      expect(food()).toContain(`≥ ${kcal} kcal eaten`);
+    });
   });
 
   it('show the trend with its confidence and evidence, and the day it is from', async () => {

@@ -28,7 +28,7 @@ async function setup(entries: FoodEntry[] = [], db = freshDb(), now = NOW) {
   const user = userEvent.setup();
   render(
     <>
-      <WeekStrip db={db} today={now.toISOString().slice(0, 10)} />
+      <WeekStrip db={db} tab="food" today={now.toISOString().slice(0, 10)} />
       <FoodScreen seed={noSeed} db={db} now={now} timeZone={TZ} />
     </>,
   );
@@ -47,6 +47,9 @@ const thinLine = () => document.querySelector('.thin-totals');
 
 /** The energy of the day with its target, and the notes of all targets. */
 const totals = () => screen.getByRole('region', { name: 'Totals' });
+
+/** What the button of a day in the week above says. */
+const weekDay = (date: string) => document.querySelector(`[data-day="${date}"]`)?.getAttribute('aria-label');
 
 /** Enough energy for a day of its own (food-intake-v3). */
 const lunch: FoodEntry = { ...milkEntry, id: 'lunch', nutrients: { ...milkEntry.nutrients, kcal: 700 } };
@@ -197,6 +200,40 @@ describe('FoodScreen', () => {
     expect(await db.foodDays.toArray()).toEqual(['2026-12-19', TODAY].map((date) => ({ date, status: 'complete', schemaVersion: 1 })));
   });
 
+  it('has ≥ at the kcal of a day that does not count for the TDEE, as in the week above (Q15)', async () => {
+    const { user } = await setup([
+      { ...lunch, date: '2026-12-19' },
+      { ...milkEntry, date: '2026-12-18' },
+      { ...milkEntry, id: 'today' },
+    ]);
+    const shown = () => [headline(), nutrient('Energy'), thinLine()?.textContent];
+    // Today it is only early.
+    expect(shown()).toEqual(['118 kcal eaten', 'Energy 118', '118 kcal · 9 g protein']);
+    await pickDay(user, '2026-12-18');
+    expect(shown()).toEqual(['≥ 118 kcal eaten', 'Energy ≥ 118', '≥ 118 kcal · 9 g protein']);
+    await waitFor(() => {
+      expect(weekDay('2026-12-18')).toMatch(/, at least 118 kcal, does not count for the TDEE: /);
+    });
+    await mark(user, 'Complete');
+    expect(shown()[0]).toBe('118 kcal eaten');
+    await pickDay(user, '2026-12-19');
+    expect(shown()[0]).toBe('700 kcal eaten');
+    await mark(user, 'Incomplete');
+    expect(shown()[0]).toBe('≥ 700 kcal eaten');
+  });
+
+  it('says how to read the week above, and names known alcohol in it', async () => {
+    const legend = () => screen.getByText(/^In the week above/).textContent.trim();
+    const { db, user } = await setup([milkEntry]);
+    expect(legend()).toBe('In the week above, from the bottom: protein, carbs, fat, fibre. Striped: energy that no nutrient explains · evidence');
+    await act(() => db.foodEntries.put({ ...quickAdd, id: 'wine', nutrients: { ...quickAdd.nutrients, alcoholG: 20 } }));
+    await waitFor(() => {
+      expect(legend()).toContain('explains, on this day about 140 kcal of it from alcohol (7 kcal per g) · evidence');
+    });
+    await user.click(screen.getByRole('button', { name: 'Evidence unknown: kcal by nutrient' }));
+    expect(screen.getByText(/A convention: 4 kcal per g of protein and carbohydrate/)).toBeTruthy();
+  });
+
   describe('alcohol and caffeine of the day (M3g plan §4.2)', () => {
     const line = (name: string) => within(totals()).queryByText(name, { selector: 'strong' })?.closest('p')?.textContent ?? null;
     const beer: FoodEntry = { ...milkEntry, id: 'beer', name: 'Pivo 12°', nutrients: { ...milkEntry.nutrients, alcoholG: 19.35 } };
@@ -305,6 +342,7 @@ describe('FoodScreen', () => {
       'Evidence moderate: protein, fibre',
       'Evidence low: energy, fat',
       'Evidence unknown: carbs',
+      'Evidence unknown: kcal by nutrient',
     ]);
     expect(screen.getByRole('status').textContent).toMatch(/^No food logged\. The [\d,]+ kcal in the day log count for TDEE$/);
     await act(() => db.foodEntries.put({ ...mateEntry, date: scenario.at(-1)?.date ?? '' }));
@@ -420,6 +458,20 @@ describe('FoodScreen', () => {
       });
     });
 
+    it('draw the target of each day in the week above, as the card of that day has it', async () => {
+      const { user } = await withTargets([eat({ kcal: 700 })]);
+      const inWeek = (date: string) => /target ([\d,]+)/.exec(weekDay(date) ?? '')?.[1];
+      const onCard = () => target('Energy')[0]?.toLocaleString('en');
+      await waitFor(() => {
+        expect(inWeek(last)).toBe(onCard());
+      });
+      expect(document.querySelectorAll('[data-day] [data-part="target"]').length).toBe(document.querySelectorAll('[data-day]:not(:disabled)').length);
+      await pickDay(user, before);
+      await waitFor(() => {
+        expect(inWeek(before)).toBe(onCard());
+      });
+    });
+
     it('have no switch on a past day, which shows what was eaten; the choice stays (Q12)', async () => {
       localStorage.setItem('poe.foodNumbers', 'left');
       const { user } = await withTargets([eat({ kcal: 700 }, before)]);
@@ -445,6 +497,10 @@ describe('FoodScreen', () => {
       expect(nutrient('Protein')).toMatch(/^Protein – of/);
       await act(() => db.foodEntries.put({ ...milkEntry, date: last }));
       await screen.findByText('From the day log; the food logged is under 500 kcal.');
+      // The bar in the week has the same number, with the food at its bottom (Q14).
+      await waitFor(() => {
+        expect(weekDay(last)).toMatch(/, 1,500 kcal so far, from the day log, target [\d,]+: protein 34, carbs 49, fat 34, not explained 1,383 kcal$/);
+      });
       expect(nutrient('Protein')).toMatch(/^Protein at most \d+ g left$/);
     });
   });
@@ -477,8 +533,11 @@ describe('FoodScreen', () => {
       expect(thinLine()?.getAttribute('aria-hidden')).toBe('true');
       const shown = () => thinLine()?.getAttribute('data-shown');
       expect(shown()).toBe('false');
-      notify?.({ isIntersecting: false, top: -80 });
-      expect(shown()).toBe('true');
+      // The line listens a moment after it is drawn.
+      await waitFor(() => {
+        notify?.({ isIntersecting: false, top: -80 });
+        expect(shown()).toBe('true');
+      });
       notify?.({ isIntersecting: true, top: -10 });
       expect(shown()).toBe('false');
       // Below a very low window.

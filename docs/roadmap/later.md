@@ -70,6 +70,11 @@ Found with the demo year (`x-19`), 2026-12-30; when they are built was decided b
   same choice also takes longest: about 0.9 s for *All* on a processor slowed down four times, against about 0.02 s for the intake chart. S
 - `x-24` **Train → History after a year**, with M3e part 1: all 172 workouts stand in one list, about 26 iPhone screens long. For example by month, with the older months closed. It still opens fast. S
 
+Found while building the week strip on Food, 2026-12-30; no place yet:
+
+- `x-25` **Food and Today open slower than planned** with a year of data: about 0.25 to 0.4 s with the processor slowed down four times (about 0.06 s at full speed), against the 0.1 s of the design. Both work out the TDEE of every day of the year to show
+  the targets of one day; `kcalTargetOn` in `src/adapters/energy-view.ts` shows how one day can do with 42 days. Measure on the iPhone first. S
+
 From Kuba, 2026-12-30, while M3g commit 11a was in review:
 
 - `x-20` **Blood pressure** (Kuba has a monitor). With the *occasional measurements* above, after M3h. Not single readings but **blocks**: 3 to 7 days, two readings each morning and evening, the first

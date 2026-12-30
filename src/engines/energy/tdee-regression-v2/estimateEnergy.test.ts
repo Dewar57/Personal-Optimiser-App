@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { MISSING, type Reading } from '../../../types/quality.ts';
 import { addDays } from '../../calendar.ts';
 import { estimateEnergyRegressionV1 } from '../tdee-regression-v1/estimateEnergy.ts';
-import { TDEE_REGRESSION_DEFAULT_CONFIG as CONFIG } from './config.ts';
-import { estimateEnergyRegressionV2, tdeeRegressionConfidence, type TdeeDay } from './estimateEnergy.ts';
+import { TDEE_REGRESSION_DEFAULT_CONFIG as CONFIG, TDEE_WINDOW_DAYS } from './config.ts';
+import { estimateEnergyRegressionV2, tdeeRegressionConfidence, tdeeRegressionOn, type TdeeDay } from './estimateEnergy.ts';
 
 const START = '2026-02-10';
 /** Date of day `n`; day 1 is START. The first 42 days cross a month end. */
@@ -220,6 +220,23 @@ describe('tdee-regression-v2: the estimate', () => {
     expect(estimate(exactDays(42)).series.map((p) => p.tdee?.confidence ?? null)).toEqual(
       Array.from({ length: 42 }, (_, i) => (i < 13 ? null : i < 31 ? 'low' : 'moderate')),
     );
+  });
+});
+
+describe('tdeeRegressionOn', () => {
+  it('gives the TDEE of one day as the series does, from the days of its window alone', () => {
+    const days: TdeeDay[] = Array.from({ length: 90 }, (_, i) => ({
+      date: dayDate(i + 1),
+      weightKg: reading(i % 3 === 1 ? null : 82 - i * 0.04 + Math.sin(i * 2)),
+      intakeKcal: reading(i % 5 === 2 ? null : 2300 + ((i * 97) % 400)),
+    }));
+    const { series } = estimateEnergyRegressionV2(days, CONFIG, days.at(-1)?.date ?? START);
+    expect(series.filter((p) => p.tdee !== null).length).toBeGreaterThan(70);
+    for (const { date, tdee } of series) {
+      const window = days.filter((d) => d.date > addDays(date, -TDEE_WINDOW_DAYS) && d.date <= date);
+      expect(tdeeRegressionOn(window, CONFIG, date), date).toEqual(tdee);
+    }
+    expect(tdeeRegressionOn([], CONFIG, START)).toBeNull();
   });
 });
 

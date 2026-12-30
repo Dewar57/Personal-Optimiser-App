@@ -92,7 +92,11 @@ button.icon-button { padding: 0; background: none; border: none; }
 .week-days button { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 0.25rem; min-width: 0; margin: 0; padding: 0.5rem 0; background: none; border: 1px solid transparent; border-radius: 14px; font: inherit; font-size: 0.8125rem; }
 .week-days button > span { color: var(--ink-2); }
 .week-days b { font-size: 1.0625rem; line-height: 1.2; }
-.week-days button[aria-pressed='true'] { background: var(--card); border-color: var(--accent); }
+/* Food: the kcal of the day as a bar, always in the same space, and as a number, on two lines where a wide font needs it. */
+.week-bar { height: 56px; }
+.day-bar { display: block; }
+.week-days button > .week-kcal { align-self: stretch; min-height: 1.2em; margin: 0 -1px; color: var(--ink); font-size: 0.75rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.2; text-align: center; }
+.week-days button[aria-pressed='true'] { --surface: var(--card); background: var(--card); border-color: var(--accent); }
 /* The space of the pyramid also before it is known. */
 .week-mark { height: 15px; }
 .pyramid { display: block; }

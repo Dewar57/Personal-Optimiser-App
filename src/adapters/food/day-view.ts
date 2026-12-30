@@ -2,29 +2,18 @@
 // plan §1 `#/food` and §4). Totals come from the nutrition engine, the intake
 // rules from food-intake-v3 and the targets from the energy view: nothing new
 // is computed here.
-import { foodIntake, isLowDay } from '../../engines/nutrition/foodIntake.ts';
 import { dayTotals, type DayTotals } from '../../engines/nutrition/foodMath.ts';
 import { dayCaffeine } from '../../engines/nutrition/supplements.ts';
 import type { TdeeShortage } from '../../engines/energy/tdee-regression-v2/estimateEnergy.ts';
 import type { NutritionTargets } from '../../engines/nutrition/targets-v7.ts';
 import type { DayLog } from '../../storage/schema/dayLog.ts';
 import type { EnergyGoal } from '../../storage/schema/energyGoal.ts';
-import type { FoodDay, FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
+import type { FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
 import type { EnergySettings } from '../../storage/schema/settings.ts';
 import type { SupplementEntry } from '../../storage/schema/supplement.ts';
-import { isPresent, MISSING, type Estimate, type PresentReading, type Reading } from '../../types/quality.ts';
+import { isPresent, type Estimate, type PresentReading, type Reading } from '../../types/quality.ts';
 import { buildEnergyView, type FoodLog } from '../energy-view.ts';
-
-/**
- * What the day's food does for the TDEE, by food-intake-v3:
- * - `counts`: the food total is the day's intake;
- * - `fromTomorrow`: today, not marked complete, so not yet (rule 5);
- * - `incomplete`: marked incomplete, so the intake is missing (rule 2);
- * - `dayLog`: no food or only a low day logged, the day log's own kcal count (rules 3 and 6);
- * - `lowDay`: less than `LOW_DAY_KCAL` logged, not marked complete, so no intake (rule 6);
- * - `nothing`: no intake at all.
- */
-export type FoodDayCount = 'counts' | 'fromTomorrow' | 'incomplete' | 'dayLog' | 'lowDay' | 'nothing';
+import { dayIntake, type DayIntake } from './day-intake.ts';
 
 export interface FoodMealGroup {
   id: string;
@@ -60,10 +49,8 @@ export interface FoodDayTargets {
   trainingDay: Reading<boolean>;
 }
 
-export interface FoodDayView {
+export interface FoodDayView extends DayIntake {
   date: string;
-  isToday: boolean;
-  totals: DayTotals;
   /** In g. Null on a day without alcohol, never 0. */
   alcohol: DrinkTotal | null;
   /** In mg. Null on a day without caffeine, never 0. */
@@ -72,11 +59,6 @@ export interface FoodDayView {
   oldAlcoholUnits: number | null;
   /** Every meal of the food settings in their order, then removed ones that have entries. */
   meals: FoodDayMeal[];
-  count: FoodDayCount;
-  /** How the day is marked; null: not marked, so the rules decide. */
-  mark: FoodDay['status'] | null;
-  /** The intake food-intake-v3 gives the energy engine for this day. */
-  intakeKcal: Reading<number>;
   /** Null without a TDEE estimate. */
   targets: FoodDayTargets | null;
   /** What the TDEE of the day lacks; empty when there are targets. */
@@ -158,13 +140,8 @@ export function buildFoodDayView({
   const entries = food.entries.filter((e) => e.date === date);
   const status = food.days.find((d) => d.date === date)?.status ?? null;
   const log = logs.find((l) => l.date === date);
-  const intakeKcal = foodIntake({ date, today, manualKcal: log?.intakeKcal ?? MISSING, entries, status });
-
-  let count: FoodDayCount;
-  if (status === 'incomplete') count = 'incomplete';
-  else if (isPresent(intakeKcal)) count = intakeKcal.source === 'food-log' ? 'counts' : 'dayLog';
-  else if (entries.length === 0) count = 'nothing';
-  else count = isLowDay(entries) ? 'lowDay' : 'fromTomorrow';
+  const intake = dayIntake({ date, today, log, entries, status });
+  const { totals } = intake;
 
   // The targets as the Energy screen gave them on that day: nothing logged
   // later is used. Only the day's type is the one known now: a past day without
@@ -180,7 +157,6 @@ export function buildFoodDayView({
     today,
   );
 
-  const totals = dayTotals(entries);
   const meals = allMeals(entries, foodSettings).map((meal) => ({
     ...meal,
     totals: dayTotals(meal.entries),
@@ -192,15 +168,11 @@ export function buildFoodDayView({
     .sort((a, b) => (a.time ?? '99:99').localeCompare(b.time ?? '99:99'));
   return {
     date,
-    isToday: date === today,
-    totals,
+    ...intake,
     alcohol: drinkTotal(totals.totals.alcoholG.total, 'alcoholG', meals, []),
     caffeine: drinkTotal(dayCaffeine(totals.totals.caffeineMg.total, taken), 'caffeineMg', meals, taken),
     oldAlcoholUnits: log?.flags?.alcoholUnits ?? null,
     meals,
-    count,
-    mark: status,
-    intakeKcal,
     targets: energy.target && {
       kcal: energy.target.kcal,
       nutrition: energy.nutrition,

@@ -1,6 +1,6 @@
 # Plan: design step 2 (Food day, Add food, Amount)
 
-Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commits 1 to 4 are built (§9).
+Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commits 1 to 5 are built (§9).
 Base: `main` after PR #150. Spec D25, D32 and D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `2026-12-27-ui-audit.md`,
 `docs/roadmap/food-follow-ups.md`, decision 58, and the code on `main`.
 
@@ -180,6 +180,20 @@ It is a new pure function, `macro-energy-v1`, in `src/engines/nutrition/`, with 
   picked day, so nothing is said without them. No colour changes above the line (design rule 8).
 - **Speed:** seven targets mean seven energy views. The commit measures it with the demo year and the processor slowed down four times: a tab still opens within 100 ms. If not, only the picked day has a line.
 
+**As built (commit 5):**
+
+- **Space:** 52 px for the highest day or target, and 4 px above it for the dashed line. The target line is wider than the bar and has a gap around the bar, so it also shows in the red theme.
+- **Low bars:** where a day is too low for all its parts at 2 px, the largest ones stay (738 kcal beside 3,500: protein, carbs, fat). If one part cannot give all the difference, the next larger one gives too. A rest of 2 to 4 px has only stripes and no
+  edge, because with an edge it looked like the line of fibre in the red theme.
+- **Number:** `≥` stands close to the number, so that "≥ 1,240" fits on one line at 390 px. With a wide font at 360 px it takes two lines, and the bars stay on one base line.
+- **Words:** as in the table, also with "from the day log" where those kcal count, "of it about 140 from alcohol" after the rest, and the target on a day without food. Once today is marked complete, "so far" goes away.
+- **Line on the card:** below the notes, with the evidence mark (unknown, a convention); on a day with known alcohol it says how many kcal of the striped part come from it. The parts keep their amounts as they are, so on a day that does not
+  count only the kcal have `≥`, not the macros.
+- **`≥` on Today** (Q15): the large number there comes from the same place, so it has the `≥` too: "≥ 320 of 2,150 kcal".
+- **Data:** the strip reads only the 42 days that the targets of its week look at, and remembers a week it has shown. A test compares its kcal and targets with those of the card, day by day, with the demo year.
+- **Speed** (demo year, processor slowed down four times): the seven targets take about 10 ms. Food opens in 250 to 310 ms and did so in about 250 ms before this commit; the difference is within the noise, and at full speed it is about 60 ms.
+  So the 100 ms were not kept before either, and fewer lines would not help. Kuba kept all seven (Q16); the opening itself is `x-25` in `docs/roadmap/later.md`.
+
 ### Colours
 
 New names in `src/styles/themes.css`. They belong to the background, not to a set, so protein is red in Neon and Cool too.
@@ -284,7 +298,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 2 | The last such meal as a row; Undo instead of *Confirm copy* (§3, `d-17`) | S | Opus | high | 2026-12-30, PR #153 |
 | 3 | Food day: meals with sums and `+`, `▤ Foods`, `⋮`, day status as last line (§4, `d-4`) | M | Opus | medium | 2026-12-30, PR #154 |
 | 4 | Food day: bars, macro colours, *Eaten / Left*, thin line; the bars on Today; the purer red for errors (§4, §5 *Colours*) | M | Opus | medium | 2026-12-30, PR #155 |
-| 5 | Week strip with kcal and macros, `macro-energy-v1`, register and spec (§5, decision 58) | M | Opus | high | |
+| 5 | Week strip with kcal and macros, `macro-energy-v1`, register and spec (§5, decision 58) | M | Opus | high | 2026-12-30, PR #156 |
 | 6 | Amount: new order, quarters, "450−120", *Log and next* (§6, `d-27`, `d-18`) | M | Opus | medium | |
 | 7 | Amount: the day after this, and the star (§6, `d-8`) | S | Opus | medium | |
 | 8 | Barcode in the search (§3, `d-3`) | S | Opus | medium | |
@@ -315,7 +329,7 @@ button at least 44 px, nothing hidden behind the bar.
 | 9 | Sold, prepared and both; the three rules for a portion; `openFoodFacts.test.ts`, `ScanFood.test.tsx` | Scan one product with a portion |
 | 10 | Offer, empty grams, word already there; `foodEditorModel.test.ts` | – |
 
-**iPhone checks.** Each commit takes its numbers when it is built; the next free number is P28.
+**iPhone checks.** Each commit takes its numbers when it is built; the next free number is P29.
 
 | # | Commit | Do this | It is right when | Answer |
 | --- | ---: | --- | --- | --- |
@@ -323,6 +337,8 @@ button at least 44 px, nothing hidden behind the bar.
 | P25 | 1 | *Food → `+` on a meal*: tap the title "Add to …" and pick another meal; then tap into the search | The phone's own picker opens, and the title and the amounts follow. No keypad opens before you tap the search, and the page does not zoom in | open |
 | P26 | 4 | *Food*, on a day with some food: scroll slowly down until the large number is gone, then up and down a little around that place | The thin line "… kcal · … g protein" stands right below the clock, not behind it, and comes and goes once, without flicker | ok (Kuba, 2026-12-30) |
 | P27 | 4 | *Today → half circle → Red*, turn on the red colour filter of the iPhone, open *Food* with some food logged | Protein, carbs and fat are three shades you can tell apart, and the edge of the bars of carbs and fat can be seen. The same on the small bars of Today | ok (Kuba, 2026-12-30) |
+
+| P28 | 5 | *Food* with the made-up year: look at this week and, with `‹`, at the week before, first in white or black, then in *Red* with the red colour filter of the iPhone | The parts of a day can be told apart, also fat from carbs with the filter; the stripes can be seen; `≥` and its number stand below their day and touch no other number; the kcal of the picked day are the large number of the card | open |
 
 P26 and P27 were checked on the iPhone in Safari with the made-up year.
 
@@ -389,6 +405,8 @@ The locked decisions of spec §2 stay as they are.
 
 - **Q15 `≥` on the card too?** (for commit 5, asked after commit 4). **Answer: yes.** A day that does not count for the TDEE (marked incomplete, or a past day under 500 kcal that is not marked complete) shows `≥` in the strip and also on the Food card: at the
   large number, in the energy row and in the thin line.
+
+- **Q16 The target line on all seven days,** although Food does not open within 100 ms on the slowed-down processor (asked during commit 5)? **Answer: yes, all seven,** because the lines are not the reason: Food took as long without the strip.
 
 No question is open for commit 5. Decided in this plan, not asked:
 

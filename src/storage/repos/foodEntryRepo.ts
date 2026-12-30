@@ -9,6 +9,8 @@ import { parseOrThrow, ValidationError } from '../validation.ts';
 export interface FoodEntryRepo {
   /** All food entries, ascending by date. */
   all(): Promise<FoodEntry[]>;
+  /** The entries of from ≤ date ≤ to, ascending by date. */
+  range(from: string, to: string): Promise<FoodEntry[]>;
   /** The days with an entry, from ≤ date ≤ to, each once, ascending. Reads only the index. */
   dates(from: string, to: string): Promise<string[]>;
   /**
@@ -59,6 +61,7 @@ export function createFoodEntryRepo(db: PoeDb): FoodEntryRepo {
   };
   return {
     all: () => db.foodEntries.orderBy('date').toArray(),
+    range: (from, to) => db.foodEntries.where('date').between(from, to, true, true).sortBy('date'),
     dates: async (from, to) => (await db.foodEntries.where('date').between(from, to, true, true).uniqueKeys()).map(String),
     put: async (entry, edit) => {
       await write(entry, edit);

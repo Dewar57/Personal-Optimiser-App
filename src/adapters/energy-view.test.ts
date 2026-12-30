@@ -9,7 +9,7 @@ import { DEFAULT_ENERGY_SETTINGS } from '../storage/schema/settings.ts';
 import { NO_FOOD, quickAdd } from '../test/foodFixtures.ts';
 import { loadGolden } from '../test/golden.ts';
 import { MISSING } from '../types/quality.ts';
-import { buildEnergyView, currentTrendWeight, energyDays, mergedConfig, type FoodLog } from './energy-view.ts';
+import { buildEnergyView, currentTrendWeight, energyDays, kcalTargetOn, mergedConfig, type FoodLog } from './energy-view.ts';
 
 const golden = loadGolden();
 const scenario = golden.processEWMA['deficit_half_kg_week']?.input ?? [];
@@ -454,6 +454,25 @@ describe('buildEnergyView with dated goals (M3g plan §4.5)', () => {
     const { series, current, weeks } = view([change(past, 275)]);
     const plain = view([]);
     expect({ series, current, weeks }).toEqual({ series: plain.series, current: plain.current, weeks: plain.weeks });
+  });
+});
+
+describe('kcalTargetOn', () => {
+  it('is the kcal target of the whole view on every day, with its goal, its food and an own config', () => {
+    const goals: EnergyGoal[] = [{ date: logs[40]?.date ?? '', goalOffsetKcal: 0, proteinGPerKgRange: [1.6, 2], schemaVersion: 1 }];
+    const food: FoodLog = {
+      entries: logs.slice(20, 45).map(({ date }, i) => ({ ...quickAdd, id: date, date, nutrients: { ...quickAdd.nutrients, kcal: 300 + i * 100 } })),
+      days: [{ date: logs[30]?.date ?? '', status: 'incomplete', schemaVersion: 1 }],
+    };
+    const settings = { ...DEFAULT_ENERGY_SETTINGS, legacyConfig: { calFloor: 1900 } };
+    const targets = logs.map(({ date }) => {
+      const target = kcalTargetOn(date, logs, settings, goals, food);
+      const upTo = { ...food, entries: food.entries.filter((e) => e.date <= date) };
+      expect(target, date).toEqual(buildEnergyView(logs.filter((l) => l.date <= date), settings, goals, date, upTo, [], lastDate).target?.kcal ?? null);
+      return target;
+    });
+    expect(targets[0]).toBeNull();
+    expect(targets.at(-1)?.basis).toContain('custom config');
   });
 });
 

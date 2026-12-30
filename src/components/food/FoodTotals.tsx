@@ -1,8 +1,9 @@
 import { useRef } from 'react';
 import type { FoodDayView } from '../../adapters/food/day-view.ts';
 import { changeFoodNumbers, useFoodNumbers } from '../../app/foodNumbers.ts';
-import type { NutrientTotal } from '../../engines/nutrition/foodMath.ts';
+import { ATWATER_KCAL_PER_G, type NutrientTotal } from '../../engines/nutrition/foodMath.ts';
 import type { Estimate } from '../../types/quality.ts';
+import { EVIDENCE } from '../../evidence/rules.ts';
 import { isPresent } from '../../types/quality.ts';
 import { Card } from '../Card.tsx';
 import { dayText } from '../dateText.ts';
@@ -17,6 +18,8 @@ import { DrinkLines } from './DrinkLines.tsx';
 import { dayKcal, loggedText } from './format.ts';
 import { leftText, type LeftText } from './leftText.ts';
 import { ThinTotals } from './ThinTotals.tsx';
+
+const WEEK_SPLIT = { name: 'kcal by nutrient', evidence: EVIDENCE.macroEnergy.level, reason: `${EVIDENCE.macroEnergy.sentence}.` };
 
 const NUMBERS = [
   ['eaten', 'Eaten'],
@@ -92,6 +95,7 @@ export function FoodTotals({ view }: { view: FoodDayView }) {
   const typeNote = targets && dayTypeNote(targets.trainingDay, isToday);
   const eaten = dayKcal(view);
   const isIncomplete = mark === 'incomplete';
+  const alcoholKcal = Math.round(view.split?.alcoholKcal ?? 0);
 
   const macros: { label: string; colour: BarColour; total: NutrientTotal; target: Estimate<number> | undefined }[] = [
     { label: 'Protein', colour: 'protein', total: proteinG, target: rated?.proteinG?.target },
@@ -160,6 +164,12 @@ export function FoodTotals({ view }: { view: FoodDayView }) {
         {targets === null && missingTargetsText(missing, isToday)}
         {targets !== null && !isToday && `Targets are for ${dayText(date)}, from what was logged up to then and the goal of that day.`}
         {typeNote !== null && ` ${typeNote}`}
+      </p>
+      <p className="detail">
+        In the week above, from the bottom: protein, carbs, fat, fibre. Striped: energy that no nutrient explains
+        {alcoholKcal > 0 && `, on this day about ${fmtInt(alcoholKcal)} kcal of it from alcohol (${String(ATWATER_KCAL_PER_G.alcoholG)} kcal per g)`}
+        {' · '}
+        <EvidenceText of={[WEEK_SPLIT]} />
       </p>
       <DrinkLines view={view} />
       <ThinTotals below={headline} text={thin} />

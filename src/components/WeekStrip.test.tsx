@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { freshDb } from '../test/db.ts';
-import { milkEntry } from '../test/foodFixtures.ts';
+import type { FoodEntry } from '../storage/schema/food.ts';
+import { milkEntry, quickAdd } from '../test/foodFixtures.ts';
 import { pickedDay, startAt } from '../test/weekStrip.ts';
 import { MISSING } from '../types/quality.ts';
 import { WeekStrip } from './WeekStrip.tsx';
@@ -94,5 +95,98 @@ describe('WeekStrip', () => {
     day(TODAY)?.focus();
     await user.keyboard('{ArrowRight}');
     expect(document.activeElement).toBe(day(TODAY));
+  });
+});
+
+describe('WeekStrip on Food', () => {
+  const eat = (date: string, nutrients: Partial<FoodEntry['nutrients']>): FoodEntry => ({ ...quickAdd, id: `eaten-${date}`, date, nutrients: { ...quickAdd.nutrients, ...nutrients } });
+  /** The parts of the bar of a day, from the bottom, with what else is drawn. */
+  const drawn = (date: string) => [...(day(date)?.querySelectorAll<SVGElement>('[data-part]') ?? [])].map((part) => part.dataset['part']);
+  const height = (date: string) => {
+    const parts = [...(day(date)?.querySelectorAll<SVGElement>('[data-height]') ?? [])].map((part) => Number(part.dataset['height']));
+    return parts.reduce((sum, h) => sum + h, Math.max(0, parts.length - 1));
+  };
+  const label = (date: string) => day(date)?.getAttribute('aria-label');
+  const number = (date: string) => day(date)?.querySelector('.week-kcal')?.textContent;
+
+  async function setupFood() {
+    startAt('#/food?day=today');
+    const db = freshDb();
+    await db.foodEntries.bulkPut([
+      eat('2026-12-28', { kcal: 2140, proteinG: 150, carbsG: 210, fatG: 65, fibreG: 30 }),
+      eat('2026-12-29', { kcal: 1240, proteinG: 100, alcoholG: 20 }),
+      eat('2026-12-30', { kcal: 320, proteinG: 10 }),
+      eat('2026-12-31', { kcal: 200, proteinG: 25, carbsG: 25, fatG: 0, fibreG: 0 }),
+      eat(TODAY, { kcal: 400, proteinG: 100 }),
+      eat('2026-12-27', { kcal: 900 }),
+    ]);
+    await db.foodDays.put({ date: '2026-12-29', status: 'incomplete', schemaVersion: 1 });
+    await db.dayLogs.put({
+      date: '2026-12-31',
+      timeZone: 'Europe/Prague',
+      weightKg: MISSING,
+      intakeKcal: { value: 1500, quality: 'estimated', source: 'manual' },
+      isTrainingDay: null,
+      schemaVersion: 1,
+    });
+    render(<WeekStrip db={db} tab="food" today={TODAY} />);
+    await waitFor(() => {
+      expect(number(TODAY)).toBe('400');
+    });
+    return { db, user: userEvent.setup() };
+  }
+
+  it('says every kind of day in words, over New Year', async () => {
+    await setupFood();
+    expect(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', TODAY, '2027-01-03'].map(label)).toEqual([
+      'Monday 28.12.2026, 2,140 kcal: protein 600, carbs 840, fat 585, fibre 60, not explained 55 kcal',
+      'Tuesday 29.12.2026, at least 1,240 kcal, does not count for the TDEE: protein 400, not explained 840 kcal, of it about 140 from alcohol',
+      'Wednesday 30.12.2026, at least 320 kcal, does not count for the TDEE: protein 40, not explained 280 kcal',
+      'Thursday 31.12.2026, 1,500 kcal, from the day log: protein 100, carbs 100, not explained 1,300 kcal',
+      'Friday 01.01.2027, nothing logged',
+      'Saturday 02.01.2027, 400 kcal so far: protein 400 kcal',
+      'Sunday 03.01.2027',
+    ]);
+  });
+
+  it('shows the kcal of the day below its bar', async () => {
+    await setupFood();
+    expect(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', TODAY, '2027-01-03'].map(number)).toEqual([
+      '2,140',
+      '≥\u200a1,240',
+      '≥\u200a320',
+      '1,500',
+      '–',
+      '400',
+      '',
+    ]);
+    expect(document.querySelector('.pyramid')).toBeNull();
+  });
+
+  it('draws the parts from the bottom, a line on top of an incomplete day, and one scale for the week', async () => {
+    await setupFood();
+    // A rest of 55 kcal is under 2 px, so only the words have it.
+    expect(drawn('2026-12-28')).toEqual(['protein', 'carbs', 'fat', 'fibre']);
+    expect(drawn('2026-12-29')).toEqual(['protein', 'rest', 'at-least']);
+    expect(drawn('2026-12-31')).toEqual(['protein', 'carbs', 'rest']);
+    expect([drawn('2027-01-01'), drawn(TODAY), drawn('2027-01-03')]).toEqual([[], ['protein'], []]);
+    expect(height('2026-12-28')).toBeCloseTo(52, 6);
+    expect(height('2026-12-31')).toBeCloseTo((52 * 1500) / 2140, 6);
+    expect(height(TODAY)).toBeCloseTo((52 * 400) / 2140, 6);
+  });
+
+  it('counts a low day once it is marked complete, and turns the week like on Today', async () => {
+    const { db, user } = await setupFood();
+    await act(() => db.foodDays.put({ date: '2026-12-30', status: 'complete', schemaVersion: 1 }));
+    await waitFor(() => {
+      expect(label('2026-12-30')).toBe('Wednesday 30.12.2026, 320 kcal: protein 40, not explained 280 kcal');
+    });
+    await user.click(screen.getByRole('button', { name: 'Previous week' }));
+    await screen.findByRole('button', { name: 'Sunday 27.12.2026, 900 kcal: protein 40, not explained 860 kcal' });
+    expect(pickedDay()).toBeUndefined();
+    await user.click(screen.getByRole('button', { name: 'Next week' }));
+    await user.click(screen.getByRole('button', { name: /^Tuesday 29.12.2026/ }));
+    expect(pickedDay()).toBe('2026-12-29');
+    expect(window.location.hash).toBe('#/food?day=2026-12-29');
   });
 });
