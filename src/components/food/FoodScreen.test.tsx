@@ -4,8 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
 import type { FoodEntry } from '../../storage/schema/food.ts';
+import type { SupplementEntry } from '../../storage/schema/supplement.ts';
 import { freshDb } from '../../test/db.ts';
 import { energyDrinkEntry, mateEntry, milkEntry, noSeed, quickAdd } from '../../test/foodFixtures.ts';
+import { focusTaken } from '../../test/logRefitFixtures.ts';
 import { loadGolden } from '../../test/golden.ts';
 import { pickDay, pickedDay, startAt } from '../../test/weekStrip.ts';
 import { MISSING } from '../../types/quality.ts';
@@ -136,6 +138,20 @@ describe('FoodScreen', () => {
         'Caffeine ≥ 150 mg · estimated · from Energetický nápoj, Kola. Not known for 2 entries in ml: 2 × Pivo 12°' +
           'For comparison: up to 400 mg of caffeine a day, from all sources ',
       );
+    });
+
+    it('count the supplements in one sum, and say for which the caffeine is not known', async () => {
+      const db = freshDb();
+      const unknown: SupplementEntry = { ...focusTaken, id: 'c1', name: 'Kreatin', caffeineMg: null };
+      await db.supplementEntries.bulkPut([focusTaken, unknown]);
+      await setup([energyDrinkEntry, { ...milkEntry, name: 'Kefír' }], db);
+      expect(line('Caffeine')).toMatch(
+        /^Caffeine ≥ 275 mg · estimated · from Energetický nápoj, Kofein s L-theaninem\. Not known for 1 entry in ml: Kefír, and for 1 supplement: KreatinFor comparison/,
+      );
+      cleanup();
+      await db.foodEntries.clear();
+      await setup([], db);
+      expect(line('Caffeine')).toMatch(/^Caffeine ≥ 200 mg · estimated · from Kofein s L-theaninem\. Not known for 1 supplement: KreatinFor/);
     });
 
     it('show the reference in the same words below and above it, with its evidence', async () => {

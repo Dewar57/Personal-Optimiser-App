@@ -108,6 +108,7 @@ export function SupplementLibrary({ db, back }: { db: PoeDb; back: { href: strin
         ) : (
           <p className="muted">{all.length === 0 ? 'No supplements yet.' : 'All supplements are archived.'}</p>
         )}
+        <p className="detail">Log one dose once: as a food or as a supplement, never as both. Otherwise its caffeine counts twice.</p>
       </Card>
       <Notes />
     </>

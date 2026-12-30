@@ -197,7 +197,7 @@ function EditorForm({ db, id, supplement, isUsed, back, onDone }: EditorProps) {
 
       <fieldset className="card">
         <legend>In the usual dose{dose === null ? '' : `, ${dose}`}</legend>
-        <p className="detail">Type what the label says for this dose; the app stores it per unit. Left empty, it is saved as not known.</p>
+        <p className="detail">Type what the label says for this dose; the app stores it per unit. Left empty, it is saved as not known. If it has no caffeine, type 0.</p>
         {doseChange !== null && <p role="status">{doseChange}</p>}
         <Field
           label="Caffeine"

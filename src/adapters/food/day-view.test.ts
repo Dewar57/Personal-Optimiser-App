@@ -3,6 +3,7 @@ import type { DayLog } from '../../storage/schema/dayLog.ts';
 import { DEFAULT_FOOD_SETTINGS, type FoodEntry } from '../../storage/schema/food.ts';
 import { DEFAULT_ENERGY_SETTINGS } from '../../storage/schema/settings.ts';
 import { energyDrinkEntry, mateEntry, milkEntry, NO_FOOD, quickAdd } from '../../test/foodFixtures.ts';
+import { focusSkipped, focusTaken } from '../../test/logRefitFixtures.ts';
 import { loadGolden } from '../../test/golden.ts';
 import { MISSING } from '../../types/quality.ts';
 import { buildEnergyView } from '../energy-view.ts';
@@ -27,6 +28,7 @@ const view = (patch: Partial<FoodDayInput> = {}) =>
     today: NEXT,
     logs: [],
     food: NO_FOOD,
+    supplements: [],
     workoutDates: [],
     foodSettings: DEFAULT_FOOD_SETTINGS,
     energySettings: DEFAULT_ENERGY_SETTINGS,
@@ -109,6 +111,7 @@ describe('buildFoodDayView: alcohol and caffeine of the day (M3g plan §4.2)', (
       total: { value: expect.closeTo(59.2) as number, quality: 'assumed', source: 'food-log' },
       from: ['Wine', 'Beer', 'Beer'],
       notKnownFor: [],
+      notKnownSupplements: [],
     });
   });
 
@@ -121,7 +124,28 @@ describe('buildFoodDayView: alcohol and caffeine of the day (M3g plan §4.2)', (
   });
 
   it('counts the leaf of a mate, logged in g', () => {
-    expect(day(mateEntry).caffeine).toEqual({ total: { value: 450, quality: 'assumed', source: 'food-log' }, from: ['Yerba maté'], notKnownFor: [] });
+    expect(day(mateEntry).caffeine).toEqual({ total: { value: 450, quality: 'assumed', source: 'food-log' }, from: ['Yerba maté'], notKnownFor: [], notKnownSupplements: [] });
+  });
+
+  it('adds the supplements taken to the caffeine, by time behind the foods, and names the ones not known', () => {
+    const creatine = { ...focusTaken, id: 'c1', name: 'Creatine', caffeineMg: null };
+    const supplements = [{ ...focusTaken, id: 'late', name: 'Pill', time: null, caffeineMg: 50 }, creatine, focusTaken, { ...focusTaken, date: NEXT, id: 'x' }];
+    const { caffeine, alcohol, totals, count } = view({ food: { entries: [coffee], days: [] }, supplements });
+    expect(caffeine).toEqual({
+      total: { value: 340, quality: 'estimated', source: 'food-log' },
+      from: ['Coffee', focusTaken.name, 'Pill'],
+      notKnownFor: [],
+      notKnownSupplements: ['Creatine'],
+    });
+    expect(alcohol).toBeNull();
+    // They are no food: the totals and the status of the day are those of the coffee.
+    expect({ totals, count }).toEqual({ totals: day(coffee).totals, count: day(coffee).count });
+  });
+
+  it('shows the caffeine of supplements on a day without food, and none for a skipped or unknown one', () => {
+    expect(view({ supplements: [focusTaken] })).toMatchObject({ count: 'nothing', caffeine: { total: { value: 200, source: 'supplement-log' } } });
+    expect(view({ supplements: [{ ...focusTaken, caffeineMg: null }] }).caffeine).toBeNull();
+    expect(view({ date: focusSkipped.date, today: focusSkipped.date, supplements: [focusSkipped] }).caffeine).toBeNull();
   });
 
   it('are null, never 0, on a day without any, and on one that would show 0', () => {
