@@ -13,7 +13,7 @@ change while it is built.
 
 **Now (30.12.2026):** M3g part 1, the log refit, is finished, after design step 1 (27.12.2026) and the new TDEE engine (28.12.2026). The app is called **Baseline**. You type only weight, tape, sick and travel;
 the training day comes from Train, alcohol and caffeine from Food, and daily supplements take one tap. What each step brought: [done](roadmap/done.md). How to try part 1: `plans/2026-12-30-m3g-part-1-demo.md`.
-Phase 1 goes on with design step 2 and the food follow-ups; the plan is `plans/2026-12-30-design-step-2.md` (10 commits). Built so far: commits 1 to 4, a known food and the last such meal take two taps each (`+` and *Add* on *Add food*), every meal of the Food day has its sums and its own `+`, and the day shows bars in the colours of the macros, with *Eaten / Left*.
+Phase 1 goes on with design step 2 and the food follow-ups; the plan is `plans/2026-12-30-design-step-2.md` (10 commits). Built so far: commits 1 to 5, a known food and the last such meal take two taps each (`+` and *Add* on *Add food*), every meal of the Food day has its sums and its own `+`, the day shows bars in the colours of the macros, with *Eaten / Left*, and the week strip on Food shows the kcal of each day, made up of the macros.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
@@ -30,9 +30,9 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 16 | **Next:** design step 2, commit 5: the week strip on Food with the kcal of each day, made up of the macros (`macro-energy-v1`, register and spec; decision 58). Then commits 6 to 10, one session each | `plans/2026-12-30-design-step-2.md` §5, §9, §10 | high |
+| 16 | **Next:** design step 2, commit 6: *Amount* with the new order, ¼ · ½ · ¾ · 1, "450−120" and *Log and next* (`d-27`, `d-18`, `d-2`). Then commits 7 to 10, one session each | `plans/2026-12-30-design-step-2.md` §6, §9, §10 | medium |
 
-**Kuba, on the iPhone, when it comes up:** P18 to P23, the short list in `plans/2026-12-30-m3g-part-1-demo.md`; P24 to P27 in `plans/2026-12-30-design-step-2.md` §9.
+**Kuba, on the iPhone, when it comes up:** P18 to P23, the short list in `plans/2026-12-30-m3g-part-1-demo.md`; P24, P25 and P28 in `plans/2026-12-30-design-step-2.md` §9.
 
 **Kuba, once, soon:** install the changed service file on the Pi (`y-3`, `server/README.md` part 4).
 

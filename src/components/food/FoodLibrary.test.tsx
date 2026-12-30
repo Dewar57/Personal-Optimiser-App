@@ -38,7 +38,7 @@ const open = (hash: string) => {
 const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
 const pressed = (name: string) => button(name).getAttribute('aria-pressed') === 'true';
 const field = (name: string) => screen.findByLabelText<HTMLInputElement>(new RegExp(`^${name}`));
-const library = () => screen.findByRole('heading', { name: 'Foods' });
+const library = () => screen.findByRole('heading', { name: 'Food library' });
 const rows = () => within(screen.getByRole('list', { name: 'Foods' })).queryAllByRole('listitem');
 const names = () => rows().map((r) => r.querySelector('span')?.firstChild?.textContent);
 

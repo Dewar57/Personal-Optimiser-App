@@ -223,7 +223,7 @@ test('an impossible or a future day in the address is today, and today moves on 
   await page.clock.runFor(90_000);
   await page.getByRole('button', { name: 'Save' }).tap();
   await expect(title(page)).toHaveText('Sat 2 Jan');
-  await expect(strip(page).getByRole('button', { name: 'Friday 01.01.2027, logged: food' })).toBeVisible();
+  await expect(strip(page).getByRole('button', { name: /^Friday 01.01.2027, at least 250 kcal, does not count for the TDEE/ })).toBeVisible();
 });
 
 test('the header stays on one line with a year and the button Today, also on a narrow phone with a wide font', async ({ page }) => {
@@ -257,7 +257,7 @@ test('a deleted entry comes back with Undo, also from another page', async ({ pa
   await page.getByRole('textbox', { name: /^Energy/ }).fill('250');
   await page.getByRole('textbox', { name: /^Name/ }).fill('Houska se šunkou, sýrem a zeleninou z pekárny na rohu, velká');
   await page.getByRole('button', { name: 'Save' }).tap();
-  const logged = strip(page).getByRole('button', { pressed: true, name: /, logged: food$/ });
+  const logged = strip(page).getByRole('button', { pressed: true, name: /, 250 kcal so far/ });
   await expect(logged).toBeVisible();
   await page.getByRole('link', { name: /Houska/ }).tap();
   await page.getByRole('button', { name: 'Delete' }).tap();

@@ -130,6 +130,11 @@ function tdeeOf(
   };
 }
 
+/** The TDEE of `date` alone, as `estimateEnergyRegressionV2` gives it; `days` need only hold the `TDEE_WINDOW_DAYS` that end on it. */
+export function tdeeRegressionOn(days: readonly TdeeDay[], cfg: Readonly<TdeeRegressionConfig>, date: string): Estimate<number> | null {
+  return tdeeOf(new Map(days.map((d) => [utcDays(d.date), d])), date, utcDays(date), cfg.energyDensity).tdee;
+}
+
 /**
  * TDEE and trend weight of every day up to `today`. The order of `days` does
  * not matter; days after `today` are left out. Each point looks back only.

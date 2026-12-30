@@ -11,8 +11,8 @@ const PATHS = {
   check: ['M5 12.5l4.5 4.5L19 7.5'],
   /** What else a page can do: three dots. */
   more: ['M12 5a.6 .6 0 1 1 0 1.2 .6 .6 0 0 1 0-1.2z', 'M12 11.4a.6 .6 0 1 1 0 1.2 .6 .6 0 0 1 0-1.2z', 'M12 17.8a.6 .6 0 1 1 0 1.2 .6 .6 0 0 1 0-1.2z'],
-  /** The library of foods: a page with lines. */
-  list: ['M4 4.5h16v15H4z', 'M7.5 9h9', 'M7.5 12h9', 'M7.5 15h9'],
+  /** The library of foods: an open book, with a fork and a knife on its pages (`FINE`). */
+  foodBook: ['M12 6C10 4.4 6.5 3.9 2 3.9v14.6c4.5 0 8 .5 10 2.1 2-1.6 5.5-2.1 10-2.1V3.9c-4.5 0-8 .5-10 2.1z', 'M12 6v14.6'],
   play: ['M8 5.5v13l10-6.5z'],
   flag: ['M6 21V4', 'M6 4.5h11l-2.5 4 2.5 4H6'],
   /** Today: a house. */
@@ -62,6 +62,11 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
+/** Small parts inside a sign, with a thinner line: with the usual one the prongs of the fork run together. */
+const FINE: Partial<Record<IconName, readonly string[]>> = {
+  foodBook: ['M5 7.4v2.3a2 2 0 0 0 4 0V7.4', 'M7 7.4v8.1', 'M17.6 15.5V7.3c-1.3 .9-1.9 2.5-1.9 4.7h1.9'],
+};
+
 /** Decoration only: the word stands beside it, or on its link as `aria-label`. */
 export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
   return (
@@ -79,6 +84,9 @@ export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
     >
       {PATHS[name].map((d) => (
         <path key={d} d={d} />
+      ))}
+      {FINE[name]?.map((d) => (
+        <path key={d} d={d} strokeWidth={1.1} />
       ))}
     </svg>
   );

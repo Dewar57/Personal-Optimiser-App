@@ -172,7 +172,7 @@ describe('raw colours', () => {
   });
 
   it('has the colours of the macros in bars only, never in text or on a button', () => {
-    expect(files.filter((file) => readFileSync(file, 'utf8').includes('--macro-'))).toEqual(['src/components/today/TargetBar.tsx']);
+    expect(files.filter((file) => readFileSync(file, 'utf8').includes('--macro-'))).toEqual(['src/components/food/DayBar.tsx', 'src/components/today/TargetBar.tsx']);
   });
 
   it('uses only names that exist', () => {

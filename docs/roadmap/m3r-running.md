@@ -26,5 +26,7 @@ item 9 (Zone 2 log, VO2max trend) into its own milestone after M3f.
 
 - `r-1` Interval session types as a starting list for the literature pass and the drills library; running cadence as a plain number if the export has it
 - `r-2` Compare with own earlier runs on the same route, once routes are imported
-- `r-3` Time in heart-rate zones, labelled as Apple's estimate, with the limits used stored; heart-rate-reserve zones are looked at in the literature pass
+- `r-3` Time in heart-rate zones. **Kuba, 2026-12-30:** Kuba types the zone limits in once: four limits, as on the heart rate card of Apple's Kondice (Fitness), with a *Valid from* date like the goal, so that an old run keeps the zones it was done with.
+  The app works out the time in each zone from the single bpm readings of the run (`h-9` in [M3h](m3h-history-import.md)). Zones calculated from maximum and resting heart rate (heart rate reserve) are a second choice, only after the reading pass has given
+  the method an evidence level. As far as we know, the Apple Health export has no zones and no limits; *to check* with a real export. The limits are health values, so they never stand in this repo
 - `r-4` The literature pass looks again at the cardio and sprint studies excluded before running had a milestone

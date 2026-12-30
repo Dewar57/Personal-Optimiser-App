@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openWithRecords } from './areas.ts';
+import { openWithRecords, TODAY } from './areas.ts';
 
 // Design step 1, commit 1: dark from the first paint, and the app follows the phone.
 test('has the theme of the phone before the app runs, and follows it while open', async ({ page }) => {
@@ -34,6 +34,9 @@ test('the bars of the macros have their colours, and three shades in the red the
   const check = async ([protein, carbs, fat]: string[], energy: string, fibre: string) => {
     await page.goto('/#/food?day=today');
     await expect.poll(() => fills('.nutrients')).toEqual([energy, protein, carbs, fat, fibre]);
+    // The same colours in the week above.
+    const inWeek = page.locator(`[data-day="${TODAY}"] :is([data-part="protein"], [data-part="carbs"], [data-part="fat"])`);
+    await expect.poll(() => inWeek.evaluateAll((all) => all.map((part) => getComputedStyle(part).fill))).toEqual([protein, carbs, fat]);
     await page.goto('/#/today?day=today');
     await expect.poll(() => fills('.macros')).toEqual([protein, carbs, fat]);
   };

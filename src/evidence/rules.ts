@@ -112,6 +112,14 @@ export const EVIDENCE = {
     checkedOn: '2026-12-16',
     sentence: "EFSA's adequate intake for adults is 25 g/day (a reference, not this target)",
   },
+  macroEnergy: {
+    level: 'unknown',
+    sources: ['reg-1169-2011-annex-xiv'],
+    checkedOn: '2026-12-21',
+    sentence:
+      'A convention: 4 kcal per g of protein and carbohydrate, 9 of fat and 2 of fibre, the factors for food labels in the EU, for each food logged. ' +
+      'Your logged kcal are not changed. Energy that these do not explain is striped: values that are not known, alcohol, entries with only kcal, and rounding',
+  },
   water: {
     level: 'low',
     sources: ['kraft-2010', 'judelson-2007'],

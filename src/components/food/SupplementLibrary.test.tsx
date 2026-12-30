@@ -51,7 +51,7 @@ describe('supplement library', () => {
     expect(await screen.findByText('No supplements yet.')).toBeTruthy();
     // `g-8`
     expect(screen.getByText(/^Log one dose once: as a food or as a supplement, never as both\./)).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Back to Foods' }).getAttribute('href')).toBe('#/food/library');
+    expect(screen.getByRole('link', { name: 'Back to Food library' }).getAttribute('href')).toBe('#/food/library');
     await user.click(button('New supplement'));
     await user.type(await field('Name'), 'Kofein s theaninem');
     await user.type(await field('Usual dose'), '2');

@@ -11,7 +11,8 @@ import {
 } from '../engines/strength/e1rm.ts';
 import * as tdee from '../engines/energy/tdee-regression-v2/config.ts';
 import { FOOD_INTAKE_VERSION, LOW_DAY_KCAL } from '../engines/nutrition/foodIntake.ts';
-import { CAFFEINE_REFERENCE_MG } from '../engines/nutrition/foodMath.ts';
+import { ATWATER_KCAL_PER_G, CAFFEINE_REFERENCE_MG } from '../engines/nutrition/foodMath.ts';
+import { MACRO_ENERGY_VERSION } from '../engines/nutrition/macroEnergy.ts';
 import { NUTRITION_TARGETS_DEFAULT_CONFIG } from '../engines/nutrition/targets-v7.ts';
 import type { EvidenceLevel } from '../types/quality.ts';
 import { MEASURE_AGAIN_ABOVE_CM } from '../engines/body/measurements.ts';
@@ -42,6 +43,8 @@ const E1RM_LEFT_OUT = {
 const E1RM_LOW = 'beyond that, other lifts, own exercises';
 const E1RM_AREA_LOW = 'beyond that, or other exercises';
 
+const MACRO_ENERGY = `Food log: energy by macro \`${MACRO_ENERGY_VERSION}\``;
+
 /** Where each rule stands in the registers. A new entry needs its line here. */
 const PLACES: Readonly<Record<EvidenceRule, Place>> = {
   tdee: { summary: ['TDEE and forecasts', 'TDEE estimate'], area: ['nutrition', 'Adaptive TDEE estimate'] },
@@ -65,6 +68,7 @@ const PLACES: Readonly<Record<EvidenceRule, Place>> = {
   },
   fibre: { summary: ['Fibre'], area: ['nutrition', 'Fibre'], leftOut: { 'efsa-2010-fibre': 'fibreReference' } },
   fibreReference: { summary: ['Fibre'], area: ['nutrition', 'Fibre'], leftOut: { 'reynolds-2019': 'fibre' } },
+  macroEnergy: { summary: [MACRO_ENERGY, 'convention'], area: ['nutrition', MACRO_ENERGY, 'convention'] },
   water: {
     summary: ['Water', 'target'],
     area: ['nutrition', 'Hydration copy', 'per-kg target'],
@@ -281,6 +285,16 @@ describe('evidence entries', () => {
     expect(EVIDENCE.fatMinimum.sentence).toContain(`${String(NUTRITION_TARGETS_DEFAULT_CONFIG.macros.minFatPerKg)} g/kg`);
     expect(EVIDENCE.caffeineReference.sentence).toContain(`up to ${String(CAFFEINE_REFERENCE_MG)} mg`);
     expect(line(REGISTERS.nutrition, 'Caffeine (D17)')[1]).toContain(`up to ${String(CAFFEINE_REFERENCE_MG)} mg/day`);
+  });
+
+  it('keep the factors of the energy by macro of the register', () => {
+    const { proteinG, carbsG, fatG, fibreG, alcoholG } = ATWATER_KCAL_PER_G;
+    expect(proteinG).toBe(carbsG);
+    const text = (named: string) => `${String(proteinG)} kcal per g of protein and ${named}, ${String(fatG)} of fat`;
+    expect(EVIDENCE.macroEnergy.sentence).toContain(`${text('carbohydrate')} and ${String(fibreG)} of fibre`);
+    expect(line(REGISTERS.nutrition, MACRO_ENERGY)[1]).toContain(`${text('carbohydrate')}, ${String(fibreG)} of fibre`);
+    expect(line(REGISTERS.nutrition, MACRO_ENERGY)[1]).toContain(`at ${String(alcoholG)} kcal per g`);
+    expect(line(SUMMARY, MACRO_ENERGY)[1]).toContain(`${[proteinG, carbsG, fatG, fibreG].join('/')} kcal/g`);
   });
 
   it('keep the low day and the version of the food log of the register', () => {

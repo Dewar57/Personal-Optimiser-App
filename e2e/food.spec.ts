@@ -207,7 +207,7 @@ test('shows the alcohol and the caffeine of the day, and what a day under 500 kc
   await expect(page.getByRole('status')).toHaveText('Counts for TDEE');
 });
 
-test('has every meal with its + and the way to Foods and to the copy, also on a narrow phone with a wide font', async ({ page }) => {
+test('has every meal with its + and the way to the Food library and to the copy, also on a narrow phone with a wide font', async ({ page }) => {
   await openWithRecords(page);
   await page.setViewportSize({ width: 360, height: 780 });
   await page.addStyleTag({ content: 'body { font-family: "DejaVu Sans", Verdana, sans-serif; }' });
@@ -217,15 +217,18 @@ test('has every meal with its + and the way to Foods and to the copy, also on a 
   await expect(page.getByRole('group', { name: 'Mark of the day' })).toHaveCount(0);
   await noHorizontalOverflow(page);
   // The header stays on one line beside the button Today.
-  const foods = page.getByRole('link', { name: 'Foods', exact: true });
+  const foods = page.getByRole('link', { name: 'Food library', exact: true });
   const [today, library, more] = await Promise.all([button(page, 'Today').boundingBox(), foods.boundingBox(), button(page, 'More').boundingBox()]);
   if (today === null || library === null || more === null) throw new Error('Not on the screen');
   expect(today.x + today.width).toBeLessThanOrEqual(library.x);
   for (const box of [library, more]) expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
   expect(more.x + more.width).toBeLessThanOrEqual(360);
+  // Both signs are equally large and stand at the same height.
+  const signs = await page.locator('.tab-actions .icon').evaluateAll((all) => all.map((sign) => sign.getBoundingClientRect()).map((box) => [box.y, box.height]));
+  expect(signs[0]).toEqual(signs[1]);
 
   await foods.tap();
-  await expect(page.getByRole('heading', { name: 'Foods', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Food library', level: 2 })).toBeVisible();
   await page.getByRole('link', { name: 'Back to the day' }).tap();
   await button(page, 'More').tap();
   await page.getByRole('dialog', { name: 'More' }).getByRole('link', { name: 'Copy from another day' }).tap();
@@ -287,4 +290,48 @@ test('the lead card says eaten or left with the same bars; the thin line stands 
   await expect(totals).toContainText('From the day log; no food is logged.');
   await page.goto('/#/food?day=today');
   await expect(headline).toHaveText(/kcal left$/);
+});
+
+test('the week above shows the kcal of each day in the same space, also on a narrow phone with a wide font', async ({ page }) => {
+  await openWithRecords(page);
+  const kcal = (id: string, date: string, value: number, nutrients = {}) => ({ ...milkEntry, id, date, nutrients: { ...milkEntry.nutrients, kcal: value, ...nutrients } });
+  await putRecords(page, {
+    foodEntries: [kcal('full', '2026-12-28', 2140, { proteinG: 150, carbsG: 210, fatG: 65, fibreG: 30 }), kcal('part', '2026-12-29', 1240, { alcoholG: 20 })],
+    foodDays: [{ date: '2026-12-29', status: 'incomplete', schemaVersion: 1 }],
+  });
+  const day = (date: string) => page.locator(`[data-day="${date}"]`);
+  const check = async () => {
+    await expect(day('2026-12-28')).toHaveAccessibleName(/^Monday 28.12.2026, 2,140 kcal, target [\d,]+: protein 600, carbs 840, fat 585, fibre 60, not explained 55 kcal$/);
+    await expect(day('2026-12-29')).toHaveAccessibleName(/^Tuesday 29.12.2026, at least 1,240 kcal, does not count for the TDEE, target .* of it about 140 from alcohol$/);
+    // The bars stand on one line in a space of one height, and no number leaves its day.
+    const days = await page.locator('[data-day]').evaluateAll((all) =>
+      all.map((button) => {
+        const bar = button.querySelector('.week-bar')?.getBoundingClientRect();
+        const number = document.createRange();
+        number.selectNodeContents(button.querySelector('.week-kcal') ?? button);
+        const box = button.getBoundingClientRect();
+        const text = number.getBoundingClientRect();
+        return { bar: [bar?.bottom, bar?.height], isInside: text.width === 0 || (text.left >= box.left - 0.5 && text.right <= box.right + 0.5) };
+      }),
+    );
+    expect(new Set(days.map((d) => d.bar.join())).size).toBe(1);
+    expect(days.map((d) => d.isInside)).not.toContain(false);
+    await noHorizontalOverflow(page);
+  };
+  await page.goto('/#/food?day=today');
+  await page.reload();
+  await check();
+  await page.screenshot({ path: 'test-results/food-week.png' });
+
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.addStyleTag({ content: 'body { font-family: "DejaVu Sans", Verdana, sans-serif; }' });
+  await check();
+  await page.screenshot({ path: 'test-results/food-week-narrow.png' });
+
+  // The large number says the same, and Today keeps its pyramids.
+  await day('2026-12-29').tap();
+  await expect(page.locator('.headline')).toHaveText('≥ 1,240 kcal eaten');
+  await page.getByRole('navigation', { name: 'Tabs' }).getByRole('link', { name: 'Today' }).tap();
+  await expect(day('2026-12-29')).toHaveAccessibleName(/^Tuesday 29.12.2026, logged: food/);
+  await expect(page.locator('.headline').first()).toHaveText(/^≥ 1,240 of [\d,]+ kcal$/);
 });

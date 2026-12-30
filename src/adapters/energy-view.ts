@@ -3,12 +3,13 @@
 // port) → nutrition-targets-v7, plus the weekly table and data coverage. The type of a
 // day (training or rest) comes from training-day-v1, its goal from the dated
 // goal changes (M3g plan §4.5).
+import { addDays } from '../engines/calendar.ts';
 import { goalOn } from '../engines/energy/goalHistory.ts';
 import { calculateTargets, type CalFloorWarning } from '../engines/energy/legacy-ewma-v0/calculateTargets.ts';
 import { LEGACY_DEFAULT_CONFIG } from '../engines/energy/legacy-ewma-v0/config.ts';
 import type { LegacyConfig } from '../engines/energy/legacy-ewma-v0/types.ts';
 import { TDEE_REGRESSION_VERSION, TDEE_WINDOW_DAYS } from '../engines/energy/tdee-regression-v2/config.ts';
-import { estimateEnergyRegressionV2, type TdeePoint, type TdeeShortage } from '../engines/energy/tdee-regression-v2/estimateEnergy.ts';
+import { estimateEnergyRegressionV2, tdeeRegressionOn, type TdeePoint, type TdeeShortage } from '../engines/energy/tdee-regression-v2/estimateEnergy.ts';
 import { weeklySummary, type WeekSummary } from '../engines/energy/weekly.ts';
 import { foodIntake } from '../engines/nutrition/foodIntake.ts';
 import {
@@ -126,6 +127,14 @@ export function kcalTargetEstimate(
 const withCustomNote = (e: Estimate<number> | null, custom: boolean): Estimate<number> | null =>
   e && custom ? { ...e, basis: `${e.basis}; custom config` } : e;
 
+/** The target of a day from its TDEE and the goal of that day; null without a TDEE. */
+function kcalTargetFrom(tdee: Estimate<number> | null, goalOffsetKcal: number, config: LegacyConfig, custom: boolean): KcalTarget | null {
+  const legacyTarget = calculateTargets(tdee?.value ?? null, goalOffsetKcal, config.calFloor);
+  if (!legacyTarget || !tdee) return null;
+  const target = kcalTargetEstimate(legacyTarget.targetKcal, legacyTarget.warning, tdee, goalOffsetKcal);
+  return { ...target, kcal: withCustomNote(target.kcal, custom) ?? target.kcal };
+}
+
 /** The type of any day by `training-day-v1`, from the marks in the day logs and the days with a workout. */
 function dayTypes(logs: readonly DayLog[], workoutDates: readonly string[], currentDate: string) {
   const marks = new Map(logs.map((l) => [l.date, l.isTrainingDay]));
@@ -204,6 +213,27 @@ export function currentTrendWeight(
 }
 
 /**
+ * The kcal target that `buildEnergyView` gives for `date`, without the rest of
+ * the view: it reads only the days that the TDEE of `date` looks at, so that
+ * the week strip can ask for seven.
+ */
+export function kcalTargetOn(
+  date: string,
+  logs: readonly DayLog[],
+  settings: EnergySettings,
+  goals: readonly EnergyGoal[],
+  food: FoodLog,
+): Estimate<number> | null {
+  const first = addDays(date, 1 - TDEE_WINDOW_DAYS);
+  const isInWindow = (day: { date: string }) => day.date >= first && day.date <= date;
+  const { config, customKeys } = mergedConfig(settings);
+  const custom = customKeys.length > 0;
+  const days = energyDays(logs.filter(isInWindow), { entries: food.entries.filter(isInWindow), days: food.days }, [], date);
+  const tdee = withCustomNote(tdeeRegressionOn(days, config, date), custom);
+  return kcalTargetFrom(tdee, goalOn(date, goals, settings).goalOffsetKcal, config, custom)?.kcal ?? null;
+}
+
+/**
  * `today` is the day the view is built for; its food does not count yet (Q11).
  * `currentDate` is the real local date where the user is. It differs only when
  * the food view shows a past day, whose type is known by now. The targets use
@@ -227,12 +257,7 @@ export function buildEnergyView(
   const lastWeighIn = weighIns.at(-1) ?? null;
 
   const goal = goalOn(today, goals, settings);
-  const legacyTarget = calculateTargets(current?.value ?? null, goal.goalOffsetKcal, config.calFloor);
-  const kcalTarget =
-    legacyTarget && current
-      ? kcalTargetEstimate(legacyTarget.targetKcal, legacyTarget.warning, current, goal.goalOffsetKcal)
-      : null;
-  const target = kcalTarget && { ...kcalTarget, kcal: withCustomNote(kcalTarget.kcal, custom) ?? kcalTarget.kcal };
+  const target = kcalTargetFrom(current, goal.goalOffsetKcal, config, custom);
   // Not looked up in `days`: a day with only a workout is not there.
   const dayType = dayTypes(logs, workoutDates, currentDate)(today);
   const isBulking = goal.goalOffsetKcal > 0;
