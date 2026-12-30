@@ -150,3 +150,40 @@ describe('a food', () => {
     expect(back?.revision).toBe(saved.revision + 1);
   });
 });
+
+describe('a logged entry that can be taken back (design step 2, §3)', () => {
+  async function log() {
+    const db = freshDb();
+    await db.foods.put(labelMilk);
+    return { db, logged: await createFoodEntryRepo(db).log(milkEntry) };
+  }
+
+  it('is saved like any other, and its Undo is a normal delete for sync', async () => {
+    const { db, logged } = await log();
+    expect(await db.foodEntries.toArray()).toEqual([milkEntry]);
+    const before = await db.syncMeta.get(['foodEntries', milkEntry.id]);
+    expect(before?.deleted).toBe(false);
+    expect(await logged.undo()).toBe('removed');
+    expect(await db.foodEntries.count()).toBe(0);
+    const after = await db.syncMeta.get(['foodEntries', milkEntry.id]);
+    expect(after?.deleted).toBe(true);
+    expect(after?.updatedAt).toBeGreaterThan(before?.updatedAt ?? Infinity);
+    expect(await logged.undo()).toBe('gone');
+    expect(await db.syncMeta.get(['foodEntries', milkEntry.id])).toEqual(after);
+  });
+
+  it('stays when it was changed meanwhile, and nothing is queued', async () => {
+    const { db, logged } = await log();
+    const changed = { ...milkEntry, time: '08:00' };
+    await db.foodEntries.put(changed);
+    const before = await db.syncMeta.toArray();
+    expect(await logged.undo()).toBe('changed');
+    expect(await db.foodEntries.toArray()).toEqual([changed]);
+    expect(await db.syncMeta.toArray()).toEqual(before);
+  });
+
+  it('is refused when its food is not in the library', async () => {
+    const db = freshDb();
+    await expect(createFoodEntryRepo(db).log(milkEntry)).rejects.toThrow(/unknown food/);
+  });
+});

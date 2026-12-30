@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Deleted, UndoResult } from '../storage/undo.ts';
+import type { Deleted, UndoResult, UnlogResult } from '../storage/undo.ts';
 import { ValidationError } from '../storage/validation.ts';
-import { clearUndoLine, offerUndo, UNDO_MS } from './undo.ts';
+import { clearUndoLine, offerUndo, offerUndoOfLog, UNDO_MS } from './undo.ts';
 import { UndoLine } from './UndoLine.tsx';
 
 const deleted = (undo: () => Promise<UndoResult> = () => Promise.resolve('restored'), how: Deleted['how'] = 'deleted'): Deleted => ({ record: {}, how, undo });
@@ -84,6 +84,22 @@ describe('the Undo line', () => {
     offer('Dip', deleted(() => Promise.reject(new ValidationError('Exercise Dip', [{ path: 'name', message: '"Dip" already exists' }]))));
     await tapUndo();
     expect(line()).toBe('Not undone, "Dip" already exists: Dip');
+  });
+
+  it('says what was logged, and what came of taking it back', async () => {
+    const words: Record<UnlogResult, string> = {
+      removed: 'Removed again: Banana, 120 g',
+      changed: 'It was changed meanwhile, so it stays: Banana, 120 g',
+      gone: 'It is deleted already: Banana, 120 g',
+    };
+    for (const [result, text] of Object.entries(words)) {
+      act(() => {
+        offerUndoOfLog('Banana, 120 g', { undo: () => Promise.resolve(result as UnlogResult) });
+      });
+      expect(line()).toBe('Logged: Banana, 120 gUndo');
+      await tapUndo();
+      expect(line()).toBe(text);
+    }
   });
 
   it('leaves the line of a newer delete alone', async () => {
