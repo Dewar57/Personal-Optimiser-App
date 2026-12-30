@@ -164,7 +164,7 @@ test('a JSON backup brings everything back into an empty browser', async ({ page
     await page.getByRole('searchbox', { name: 'Search foods' }).fill('ovesne vlocky');
     await page.getByRole('region', { name: 'Results' }).getByRole('link', { name: /ovesné/i }).first().click();
     await page.getByLabel(/^Amount/).fill('80');
-    await button(page, 'Save').click();
+    await button(page, 'Log').click();
     await button(page, 'Complete').click();
     await expect(button(page, 'Complete')).toHaveAttribute('aria-pressed', 'true');
 

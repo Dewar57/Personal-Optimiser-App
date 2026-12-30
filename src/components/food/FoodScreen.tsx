@@ -13,6 +13,7 @@ import { deviceTimeZone } from '../download.ts';
 import { PageHeader } from '../PageHeader.tsx';
 import { localDate, localTime } from '../parseNumber.ts';
 import { AddFood } from './AddFood.tsx';
+import { mealForTime } from './amountModel.ts';
 import { CopyEntries } from './CopyEntries.tsx';
 import { DayStatus } from './DayStatus.tsx';
 import { EditFoodEntry, NewFoodEntry } from './FoodAmount.tsx';
@@ -173,6 +174,9 @@ export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZ
     );
   }
   if (view === 'amount' && id !== undefined) {
+    const meal = mealFrom(mealId);
+    /** The day the entry was logged on, also when midnight has passed since the page was opened. */
+    const onItsDay = (path: string) => (date === localDate(readNow(), timeZone) ? path : `${path}?day=${date}`);
     return (
       <section className="food">
         <NewFoodEntry
@@ -181,9 +185,21 @@ export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZ
           date={date}
           timeZone={timeZone}
           time={time}
-          meal={mealFrom(mealId)}
+          meal={meal}
           newId={newId}
-          {...shared}
+          db={db}
+          entries={food.value.entries}
+          settings={foodSettings.value}
+          back={{ href: `#/food/add${meal === null ? '' : `/${meal}`}`, label: 'Add food' }}
+          onLogged={() => {
+            navigateReplacing(onItsDay('#/food'));
+          }}
+          onNext={(entry) => {
+            // The meal it was logged in; one that is that of the clock still follows the time (Q40).
+            const now = readNow();
+            const ofClock = mealForTime(foodSettings.value, date === localDate(now, timeZone) ? localTime(now, timeZone) : '');
+            navigateReplacing(onItsDay(meal === null && entry.meal === ofClock ? '#/food/add' : `#/food/add/${entry.meal}`));
+          }}
         />
       </section>
     );

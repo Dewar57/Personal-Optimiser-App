@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { milkEntry } from '../src/test/foodFixtures.ts';
+import { labelMilk, milkEntry } from '../src/test/foodFixtures.ts';
 import { openWithRecords, putRecords, TODAY } from './areas.ts';
 
 async function noHorizontalOverflow(page: Page) {
@@ -9,15 +9,15 @@ async function noHorizontalOverflow(page: Page) {
 
 /**
  * The keypad of a phone covers the end of a form, but never the field typed in
- * (M3d demo note, check 2): so Save is on the line of the first number.
+ * (M3d demo note, check 2): so what saves is on the line of the first number.
  */
-async function saveBeside(page: Page, label: RegExp) {
+async function isBeside(page: Page, label: RegExp, names: readonly string[]) {
   const middle = async (target: ReturnType<Page['locator']>) => {
     const box = await target.boundingBox();
     if (box === null) throw new Error('Not on the screen');
     return box.y + box.height / 2;
   };
-  expect(Math.abs((await middle(button(page, 'Save'))) - (await middle(page.getByLabel(label))))).toBeLessThan(10);
+  for (const name of names) expect(Math.abs((await middle(button(page, name))) - (await middle(page.getByLabel(label)))), name).toBeLessThan(10);
 }
 
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true });
@@ -43,7 +43,7 @@ test('logs a recent food again with + (T1), takes one back, and a quick add (T4)
   const oats = page.getByRole('region', { name: 'Results' }).getByRole('link', { name: /ovesné/i }).first();
   await oats.tap();
   await page.getByLabel(/^Amount/).fill('80');
-  await button(page, 'Save').tap();
+  await button(page, 'Log').tap();
   await expect(logged(page, /ovesné/i)).toHaveCount(1);
 
   let taps = 0;
@@ -79,7 +79,8 @@ test('logs a recent food again with + (T1), takes one back, and a quick add (T4)
   await recent.getByRole('link', { name: /ovesné/i }).tap();
   await expect(page.getByLabel(/^Amount/)).toHaveValue('80');
   await noHorizontalOverflow(page);
-  await saveBeside(page, /^Amount/);
+  await isBeside(page, /^Amount/, ['Log', 'Log and next']);
+  await page.getByRole('link', { name: 'Back to Add food' }).tap();
   await page.getByRole('link', { name: 'Back to the day' }).tap();
   await expect(logged(page, /ovesné/i)).toHaveCount(2);
 
@@ -90,7 +91,7 @@ test('logs a recent food again with + (T1), takes one back, and a quick add (T4)
   await typeInto(/^Energy/, '250');
   await typeInto(/^Protein/, '10');
   await noHorizontalOverflow(page);
-  await saveBeside(page, /^Energy/);
+  await isBeside(page, /^Energy/, ['Save']);
   await tap(button(page, 'Save'));
   await expect(logged(page, /Quick add/)).toHaveCount(1);
   expect(taps).toBeLessThanOrEqual(5);
@@ -171,14 +172,96 @@ test('logs a gourd of yerba mate by its dry leaf, with the length of the session
   await page.getByLabel(/^Drunk over/).fill('90');
   await expect(page.getByText(/^The caffeine is spread evenly over 90 min from 08:00/)).toBeVisible();
   await noHorizontalOverflow(page);
-  await saveBeside(page, /^Dry leaf/);
+  await isBeside(page, /^Dry leaf/, ['Log', 'Log and next']);
   await page.screenshot({ path: 'test-results/food-mate.png', fullPage: true });
-  await button(page, 'Save').tap();
+  await button(page, 'Log').tap();
   const row = page.getByRole('region', { name: 'Breakfast' }).getByRole('link', { name: /Yerba maté/ });
   await expect(row).toContainText('50 g · assumed · 400 mg caffeine over 90 min 0 kcal 0 g protein');
   await page.reload();
   await expect(row).toContainText('400 mg caffeine over 90 min');
   await noHorizontalOverflow(page);
+});
+
+test('Amount: half a serving, a jar before and after, and Log and next, which a double tap does not carry on to the list', async ({ page }) => {
+  await openWithRecords(page);
+  const undoLine = page.locator('.undo-line');
+  const amount = page.getByLabel(/^Amount/);
+  const search = page.getByRole('searchbox', { name: 'Search foods' });
+  const milk = page.getByRole('region', { name: 'Results' }).getByRole('link', { name: /Mléko polotučné/ }).first();
+  await page.goto('/#/food/add/dinner');
+  await search.fill('mleko');
+  await milk.tap();
+  await button(page, /^1 hrnek/).tap();
+  await button(page, '½').tap();
+  await expect(amount).toHaveValue('125');
+  await button(page, 'One serving more').tap();
+  await expect(page.getByText('1½ × 1 hrnek')).toBeVisible();
+  await noHorizontalOverflow(page);
+  await page.screenshot({ path: 'test-results/amount-serving.png' });
+  const box = await button(page, 'Log and next').boundingBox();
+  if (box === null) throw new Error('Not on the screen');
+  const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
+  await page.touchscreen.tap(...at);
+  await page.touchscreen.tap(...at);
+  await expect(undoLine).toContainText('Logged: Mléko polotučné, 375 ml');
+  await expect(page.getByRole('heading', { name: 'Add to Dinner' })).toBeVisible();
+  await expect(search).toHaveValue('');
+
+  await search.fill('mleko');
+  await milk.tap();
+  await amount.fill('');
+  await amount.pressSequentially('450');
+  const log = await button(page, 'Log').boundingBox();
+  const minus = button(page, 'Weigh before and after');
+  await minus.tap();
+  // The focus stays, and with it the keypad of the phone.
+  await expect(amount).toBeFocused();
+  await expect(minus).toBeHidden();
+  await page.keyboard.type('120');
+  await expect(amount).toHaveValue('450−120');
+  await expect(page.getByText('= 330 ml')).toBeVisible();
+  expect(await button(page, 'Log').boundingBox()).toEqual(log);
+  await page.screenshot({ path: 'test-results/amount-jar.png' });
+  await button(page, 'Log').tap();
+  const dinner = page.getByRole('region', { name: 'Dinner' }).getByRole('listitem');
+  await expect(dinner).toHaveCount(2);
+  await expect(dinner.filter({ hasText: '330 ml' })).toHaveCount(1);
+  await button(page, 'Undo').tap();
+  await expect(undoLine).toContainText('Removed again: Mléko polotučné, 330 ml');
+  await expect(dinner).toHaveCount(1);
+  await page.reload();
+  await expect(dinner).toHaveCount(1);
+});
+
+test('Amount fits on a narrow phone with a wide font, with every button large enough for a finger', async ({ page }) => {
+  await openWithRecords(page);
+  await putRecords(page, {
+    foods: [{ ...labelMilk, servings: ['1 hrnek', '1 sklenice', '1/2 balení', '1 balení', '1 lžíce', '1 kelímek'].map((label, i) => ({ label, amount: 250 + i, unit: 'ml' })) }],
+  });
+  await page.reload();
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.addStyleTag({ content: 'body { font-family: "DejaVu Sans", Verdana, sans-serif; }' });
+  await page.goto(`/#/food/amount/${labelMilk.id}/dinner`);
+  const servings = page.getByRole('group', { name: 'Servings', exact: true }).getByRole('button');
+  await expect(servings).toHaveCount(5);
+  await button(page, 'More servings').tap();
+  await expect(servings).toHaveCount(6);
+  await button(page, /^1 kelímek/).tap();
+  await noHorizontalOverflow(page);
+  const isLargeAndInside = async () => {
+    for (const each of await page.locator('form :is(button, .amount-line input)').all()) {
+      if (!(await each.isVisible())) continue;
+      const box = await each.boundingBox();
+      const name = await each.evaluate((e) => e.getAttribute('aria-label') ?? e.textContent);
+      expect(Math.min(box?.width ?? 0, box?.height ?? 0), name).toBeGreaterThanOrEqual(44);
+      expect((box?.x ?? 0) + (box?.width ?? 0), name).toBeLessThanOrEqual(360 - 32);
+    }
+  };
+  await isLargeAndInside();
+  await page.getByLabel(/^Amount/).fill('1250,5');
+  await isLargeAndInside();
+  await noHorizontalOverflow(page);
+  await page.screenshot({ path: 'test-results/amount-narrow.png', fullPage: true });
 });
 
 test('shows the alcohol and the caffeine of the day, and what a day under 500 kcal does', async ({ page }) => {
@@ -190,7 +273,7 @@ test('shows the alcohol and the caffeine of the day, and what a day under 500 kc
     await page.getByRole('searchbox', { name: 'Search foods' }).fill(search);
     await page.getByRole('region', { name: 'Results' }).getByRole('link', { name: result }).tap();
     await button(page, serving).tap();
-    await button(page, 'Save').tap();
+    await button(page, 'Log').tap();
     await expect(totals).toBeVisible();
   };
   await log('filter coffee', /Káva filtrovaná/, /^1 hrnek/);

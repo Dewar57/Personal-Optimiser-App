@@ -94,13 +94,13 @@ const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 150)
 const answer = (json: unknown, status = 200) => new Response(JSON.stringify(json), { status });
 
 describe('scan screen', () => {
-  it('T3: logs a product of the library with +, Scan, Save, and sends nothing', async () => {
+  it('T3: logs a product of the library with +, Scan, Log, and sends nothing', async () => {
     const { getUserMedia } = stubCamera(MILK_EAN);
     const { db, user } = await setup();
     await user.click(screen.getByRole('link', { name: 'Add to Lunch' }));
     await user.click(await button('Scan'));
     await field('Amount');
-    await user.click(await button('Save'));
+    await user.click(await button('Log'));
     await dayView();
     expect(await db.foodEntries.get('new-1')).toMatchObject({ foodId: labelMilk.id, amount: milkEntry.amount, date: '2026-12-20' });
     expect(fetchFn).not.toHaveBeenCalled();

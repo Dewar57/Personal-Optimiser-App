@@ -150,10 +150,23 @@ describe('add screen', () => {
     await typeInto(await search(), 'vlocky');
     await tap(within(screen.getByRole('region', { name: 'Results' })).getByRole('link', { name: /Ovesné vločky/ }));
     await typeInto(await field('Amount'), '120');
-    await tap(button('Save'));
+    await tap(button('Log'));
     await dayView();
     expect(taps()).toBeLessThanOrEqual(5);
     expect(await db.foodEntries.get('new-1')).toMatchObject({ foodId: fdcOats.id, amount: 120, portion: 'weighed', meal: 'lunch' });
+  });
+
+  it('logs half a portion of a food within 4 taps', async () => {
+    const { db, tap, taps } = await setup({ entries: [{ ...milkEntry, date: '2026-12-19' }] });
+    await tap(addTo('Lunch'));
+    await search();
+    await tap(screen.getByRole('link', { name: /Mléko/ }));
+    await field('Amount');
+    await tap(button('½'));
+    await tap(button('Log'));
+    await dayView();
+    expect(taps()).toBeLessThanOrEqual(4);
+    expect(await db.foodEntries.get('new-1')).toMatchObject({ amount: 125, portion: 'serving', meal: 'lunch' });
   });
 
   it('shows one list at a time, recents of the picked meal first', async () => {
@@ -184,7 +197,7 @@ describe('add screen', () => {
     await user.click(screen.getByRole('link', { name: /Mléko/ }));
     await field('Amount');
     expect(pressed('Dinner')).toBe(true);
-    await user.click(button('Save'));
+    await user.click(button('Log'));
     await dayView();
     expect(await db.foodEntries.get('new-1')).toMatchObject({ time: '12:30', meal: 'dinner' });
   });
@@ -233,10 +246,26 @@ describe('+ on a food (design step 2, §3)', () => {
     await logged('Mléko polotučné, 100 ml');
     await user.click(screen.getByRole('link', { name: /Mléko/ }));
     expect((await field('Amount')).value).toBe('100');
-    await user.click(button('Save'));
+    await user.click(button('Log'));
     await dayView();
     const [byPlus, byForm] = await db.foodEntries.bulkGet(['new-1', 'new-2']);
     expect(byPlus).toMatchObject({ amount: 100, portion: 'weighed', meal: 'dinner', time: '12:30' });
+    expect(byForm).toEqual({ ...byPlus, id: 'new-2' });
+  });
+
+  it('logs half a serving again, as the amount screen does', async () => {
+    const { db, user } = await setup({ entries: [{ ...milkEntry, date: '2026-12-19', amount: 125 }] });
+    open('#/food/add/lunch');
+    await search();
+    await user.click(plus('Mléko polotučné'));
+    await logged('Mléko polotučné, 125 ml');
+    await user.click(screen.getByRole('link', { name: /Mléko/ }));
+    await field('Amount');
+    expect(pressed('½')).toBe(true);
+    await user.click(button('Log'));
+    await dayView();
+    const [byPlus, byForm] = await db.foodEntries.bulkGet(['new-1', 'new-2']);
+    expect(byPlus).toMatchObject({ amount: 125, portion: 'serving', quality: 'estimated' });
     expect(byForm).toEqual({ ...byPlus, id: 'new-2' });
   });
 
