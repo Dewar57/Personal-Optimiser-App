@@ -200,13 +200,15 @@ Grouped by when they are needed. The M3d questions were answered on
     leg press, where the average falls outside the app's range. *Decided the same day:* `moderate` for the leg press only up to 5 reps to failure, `low`
     above, with a sentence that the equations run low there; the bench press stays as it is (`e1rm-v7`).
     *Built 2026-12-26.*
-54. to 64. Questions from the UI audit (2026-12-27, `plans/2026-12-27-ui-audit.md`; reasons in the sections given). **58 to 63 are open**, proposed answer in brackets:
+54. to 64. Questions from the UI audit (2026-12-27, `plans/2026-12-27-ui-audit.md`; reasons in the sections given). **59 to 63 are open**, proposed answer in brackets:
     - 54: fields and buttons on Today at 44 px with 16 px text now, before commit 5 (§3)? *Decided 2026-12-27:* no, with design commit 6, as planned.
     - 55: commit 7 also folds the long texts on Body and shows the present week first on *Volume* (§3)? *Decided 2026-12-27:* yes, both.
     - 56: three card sizes, one lead card per tab (§4, §6)? *Decided 2026-12-27:* yes; on Body the weight leads.
     - 57: evidence as a small mark of three steps, the reason on tap (§5)? *Decided 2026-12-27:* yes. Three steps filled = high, two = moderate, one = low, none = unknown; a tap shows
       the level in words and the reason. Confidence stays a word.
-    - 58: the week strip shows kcal on Food and hours on Sleep; Today keeps the pyramid (yes; §5).
+    - 58: the week strip shows kcal on Food and hours on Sleep; Today keeps the pyramid (§5)? *Decided 2026-12-30:* yes, kcal on Food, and each day's bar is made up of the
+      macros: protein red, carbohydrate yellow, fat blue; Kuba left the colour of fibre open, *proposed:* green. The colours are a habit of some apps, not a standard. The plan of design step 2
+      settles the details: energy that no macro explains (quick add, alcohol, "not known") stays visible as such, the colours are named in `themes.css` and checked in every theme, and the meaning never rests on colour alone.
     - 59: "Log something else" as the last line on Today, with the first new kind (yes; §4).
     - 60: Sleep becomes *Recover* when sauna, cold water or the lamp is built (yes; §4).
     - 61: supplements show evidence and Kuba's own comparison, without advice; a small change of D16 (yes; `x-6`).

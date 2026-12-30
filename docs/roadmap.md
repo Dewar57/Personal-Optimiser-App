@@ -30,7 +30,8 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 14 | **Next:** TDEE fix, commit 4b: the check on Kuba's own data (§7), as soon as there is real food on 10 of the last 42 days. The export stays out of the repo | `plans/2026-12-28-tdee-fix.md` §6 | medium |
+| 15 | **Next:** the plan of design step 2 with the food follow-ups: commits, open questions, no app code | [food](roadmap/food-follow-ups.md), [design](roadmap/design.md) | high |
+| 14 | Waits (not enough days yet, 30.12.2026): TDEE fix, commit 4b: the check on Kuba's own data (§7), as soon as there is real food on 10 of the last 42 days. The export stays out of the repo | `plans/2026-12-28-tdee-fix.md` §6 | medium |
 
 **Kuba, on the iPhone, when it comes up:** P18 to P23, the short list in `plans/2026-12-30-m3g-part-1-demo.md`.
 
@@ -106,8 +107,7 @@ everything already decided.
 
 | Needed before | No. | Question |
 | --- | --- | --- |
-| Design step 2 | 58 | Kcal in the week strip on Food? From the [UI audit](plans/2026-12-27-ui-audit.md), as are 59 to 63 |
-| The new ideas `x-3` to `x-14` | 59 to 63 | "Log something else" on Today, *Sleep* → *Recover*, supplements (D16), weather service, lamp model and dynamometer |
+| The new ideas `x-3` to `x-14` | 59 to 63 | From the [UI audit](plans/2026-12-27-ui-audit.md): "Log something else" on Today, *Sleep* → *Recover*, supplements (D16), weather service, lamp model and dynamometer |
 | Food, after the storage step | 44 | Order of the remaining food lines, and `d-1` (several foods at once) after some weeks with `d-2` |
 | Food storage step | 65, 68 | Vitamins page with a reference from the start? One row per food in the search? From ["Is it enough?"](plans/2026-12-27-enough.md) |
 | M3g part 2 | 21 | Which source writes your sleep to Apple Health? The Shortcuts test shows it |
