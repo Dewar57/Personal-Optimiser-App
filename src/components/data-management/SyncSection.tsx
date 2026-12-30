@@ -3,7 +3,7 @@ import { reloadApp } from '../../app/reload.ts';
 import { getAppSync } from '../../app/sync.ts';
 import { useSyncView } from '../../hooks/useSync.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
-import { resendAll, signIn, signOut, SIGN_IN_AGAIN_TEXT } from '../../storage/sync/engine.ts';
+import { MADE_UP_TEXT, resendAll, signIn, signOut, SIGN_IN_AGAIN_TEXT } from '../../storage/sync/engine.ts';
 import type { SyncScheduler } from '../../storage/sync/scheduler.ts';
 import { outcomeText, STALE_AFTER_DAYS, unreadText } from '../../storage/sync/status.ts';
 import { Card } from '../Card.tsx';
@@ -152,6 +152,8 @@ export function SyncSection({ db = getDb(), scheduler = getAppSync(), fetchFn = 
               </button>
             </details>
           </>
+        ) : view.madeUp ? (
+          <p>{MADE_UP_TEXT}</p>
         ) : (
           <form noValidate onSubmit={(e) => void onSignIn(e)}>
             <p>

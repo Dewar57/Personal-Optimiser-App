@@ -85,6 +85,9 @@ Done (2026-12-30): M3g part 1, the log refit (`docs/plans/2026-12-22-m3g.md` §1
 
 Done (2026-12-30): a scanned package in ml gets its name from Kuba, *plechovka*, *lahev*, *krabice* or *balení* (`d-33`, PR #149; iPhone check P23).
 
+Done (2026-12-30): the demo year (`x-19`, PR #150): `tools/make-demo-year.ts` makes a made-up year as a marked backup. The app refuses it where sync is set up, and does not set up sync while it is there. With it, no
+page of Today, Food, Train or Body took more than 0.8 s to open in the built app on a computer, or 1.9 s with the processor slowed down four times. Two findings are lines of their own: `x-23`, `x-24`.
+
 ## How the order came about
 
 Next (order set by Kuba, 2026-12-23): the search of similar open-source

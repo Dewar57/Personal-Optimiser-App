@@ -72,7 +72,7 @@ export type LatePattern = (day: number, chance: number) => boolean;
 export const isWeekend = (day: number): boolean => (day - 1) % 7 >= 5;
 
 /** mulberry32, as in tools/extract-legacy-golden.mjs. */
-function randomNumbers(seed: number): () => number {
+export function randomNumbers(seed: number): () => number {
   let state = seed | 0;
   return () => {
     state = (state + 0x6d2b79f5) | 0;
@@ -83,7 +83,7 @@ function randomNumbers(seed: number): () => number {
 }
 
 /** Standard normal numbers (Box–Muller). */
-function normalNumbers(seed: number): () => number {
+export function normalNumbers(seed: number): () => number {
   const random = randomNumbers(seed);
   return () => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
 }

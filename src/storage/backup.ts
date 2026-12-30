@@ -1,6 +1,7 @@
 // JSON backup: export, validate, restore (spec §3 Data, D4). A backup is a
 // snapshot, so restore replaces everything. Backups contain personal health
 // data: never commit them (spec §11; .gitignore covers backup*.json).
+import type { Transaction } from 'dexie';
 import type { PoeDb } from './db.ts';
 import { DB_SCHEMA_VERSION } from './migrations.ts';
 import { splitLegacyStrength } from './legacyStrength.ts';
@@ -17,7 +18,9 @@ import {
   type BackupV4,
 } from './schema/backup.ts';
 import { isStarterFoodId, type Food } from './schema/food.ts';
+import { SYNC_STATE_ID } from './schema/sync.ts';
 import { upgradeLibrary } from './seed/foodsV11.ts';
+import { initialSyncState, writeAs } from './sync/capture.ts';
 import { parseOrThrow, ValidationError } from './validation.ts';
 
 /** Tables a backup holds, in restore order. */
@@ -46,11 +49,13 @@ async function deletedStarterFoods(db: PoeDb): Promise<string[]> {
 }
 
 export async function createBackup(db: PoeDb, now: Date): Promise<Backup> {
-  return db.transaction('r', [...backupTables(db), db.syncMeta, db.syncConflicts], async () => ({
+  return db.transaction('r', [...backupTables(db), db.syncMeta, db.syncConflicts, db.syncState], async () => ({
     format: BACKUP_FORMAT,
     backupVersion: BACKUP_VERSION,
     dbSchemaVersion: DB_SCHEMA_VERSION,
     exportedAt: now.toISOString(),
+    // Or made-up data could reach the server through its own backup.
+    ...((await db.syncState.get(SYNC_STATE_ID))?.madeUp && { madeUp: true as const }),
     tables: {
       dayLogs: await db.dayLogs.orderBy('date').toArray(),
       settings: await db.settings.orderBy('id').toArray(),
@@ -195,16 +200,43 @@ async function restoreFoods(db: PoeDb, foods: Food[], deletedInBackup: readonly 
   await db.foods.bulkPut(foods);
 }
 
+/** Why a backup cannot be restored on this device, or null. Signed out counts as set up: a later sign-in would send everything. */
+export async function restoreRefusal(db: PoeDb, backup: Backup): Promise<string | null> {
+  if (backup.madeUp !== true) return null;
+  const state = await db.syncState.get(SYNC_STATE_ID);
+  if (state === undefined || (state.serverUrl === null && state.userId === null)) return null;
+  return 'This file holds made-up data, and sync is set up on this device: the next sync would replace your real data with it on the server and on every device. Open it in a separate browser profile without sync. Nothing was changed.';
+}
+
+/**
+ * Before real data replaces made-up data, the made-up data goes without a
+ * trace: its deletes, newer than any real record, would otherwise reach the
+ * server once sync is set up. Not an async function: one more promise around
+ * `writeAs` makes Dexie end the transaction too early.
+ */
+const forgetMadeUp = (db: PoeDb, tx: Transaction): Promise<void> =>
+  writeAs(tx, 'sync', () => Promise.all([db.drafts, ...backupTables(db), db.syncMeta, db.outbox].map((t) => t.clear())));
+
 /**
  * Replaces all data with the backup, in one transaction; only starter foods
  * newer than the backup stay. A workout in progress is discarded too: it may
  * name exercises the backup does not have. Conflicts open in the backup are
  * open again; ones found here since stay, because the version not in use
- * exists nowhere else.
+ * exists nowhere else. Throws, and changes nothing, for made-up data on a
+ * device where sync is set up (roadmap `x-19`).
  */
 export async function restoreBackup(db: PoeDb, backup: Backup): Promise<void> {
   const valid = parseOrThrow(BackupSchema, backup, 'Backup');
-  await db.transaction('rw', [...backupTables(db), db.drafts, db.syncMeta, db.syncConflicts], async () => {
+  await db.transaction('rw', [...backupTables(db), db.drafts, db.syncMeta, db.syncConflicts, db.outbox, db.syncState], async (tx) => {
+    const refusal = await restoreRefusal(db, valid);
+    if (refusal !== null) throw new Error(refusal);
+    const { madeUp, ...state } = (await db.syncState.get(SYNC_STATE_ID)) ?? initialSyncState(db.newDeviceId());
+    if (valid.madeUp) {
+      await db.syncState.put({ ...state, madeUp: true });
+    } else if (madeUp) {
+      await forgetMadeUp(db, tx);
+      await db.syncState.put(state);
+    }
     await Promise.all([db.drafts, ...backupTables(db)].filter((t) => t !== db.foods).map((t) => t.clear()));
     await db.dayLogs.bulkPut(valid.tables.dayLogs);
     await db.settings.bulkPut(valid.tables.settings);

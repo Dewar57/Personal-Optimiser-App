@@ -55,6 +55,9 @@ export const PULL_OVERLAP_MS = 5_000;
 export const OFFLINE_TEXT = 'Server not reachable. Is Tailscale on and the Pi running?';
 export const SIGN_IN_AGAIN_TEXT = 'Sign in again: the sign-in has expired.';
 
+export const MADE_UP_TEXT =
+  'This browser holds made-up data, so sync cannot be set up here: the made-up data would reach your server and every device. Restore a real backup first, or use another browser profile.';
+
 const newRandomId = (): string => crypto.randomUUID();
 
 export async function readSyncState(db: PoeDb): Promise<SyncState | null> {
@@ -150,7 +153,8 @@ export type SignInResult = { ok: true; queued: number } | { ok: false; message: 
 /**
  * Signs in with email and password. Only the token is kept, never the
  * password. A different account or server than last time starts afresh:
- * pull everything, push everything.
+ * pull everything, push everything. Refused while this device holds made-up
+ * data (roadmap `x-19`).
  */
 export async function signIn(
   db: PoeDb,
@@ -159,6 +163,8 @@ export async function signIn(
 ): Promise<SignInResult> {
   const baseUrl = normalizeServerUrl(input.serverUrl);
   if (baseUrl === null) return { ok: false, message: 'Enter the server address, starting with https://.' };
+  // Before the password goes out, and again below: a restore can run meanwhile.
+  if ((await readSyncState(db))?.madeUp) return { ok: false, message: MADE_UP_TEXT };
   let session;
   try {
     session = await authWithPassword(apiOptions(deps, baseUrl, null), input.email.trim(), input.password);
@@ -168,6 +174,7 @@ export async function signIn(
   const { token, userId, email } = session;
   const fresh = await db.transaction('rw', db.syncState, async () => {
     const state = (await db.syncState.get(SYNC_STATE_ID)) ?? initialSyncState(db.newDeviceId());
+    if (state.madeUp) return null;
     const same = state.serverUrl === baseUrl && state.userId === userId;
     await db.syncState.put({
       ...state,
@@ -180,6 +187,7 @@ export async function signIn(
     });
     return !same;
   });
+  if (fresh === null) return { ok: false, message: MADE_UP_TEXT };
   const queued = fresh ? await prepareAccount(db) : 0;
   return { ok: true, queued };
 }
