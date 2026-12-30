@@ -13,7 +13,7 @@ change while it is built.
 
 **Now (30.12.2026):** M3g part 1, the log refit, is finished, after design step 1 (27.12.2026) and the new TDEE engine (28.12.2026). The app is called **Baseline**. You type only weight, tape, sick and travel;
 the training day comes from Train, alcohol and caffeine from Food, and daily supplements take one tap. What each step brought: [done](roadmap/done.md). How to try part 1: `plans/2026-12-30-m3g-part-1-demo.md`.
-Phase 1 goes on with the small steps below, then the food follow-ups with design step 2.
+Phase 1 goes on with design step 2 and the food follow-ups; the plan is `plans/2026-12-30-design-step-2.md` (10 commits).
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
@@ -30,7 +30,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 15 | **Next:** the plan of design step 2 with the food follow-ups: commits, open questions, no app code | [food](roadmap/food-follow-ups.md), [design](roadmap/design.md) | high |
+| 15 | **Next:** design step 2, commit 1: *Add food* with `+` for the last amount and Undo (`d-2`). Then commits 2 to 10, one session each | `plans/2026-12-30-design-step-2.md` §3, §9 | high |
 | 14 | Waits (not enough days yet, 30.12.2026): TDEE fix, commit 4b: the check on Kuba's own data (§7), as soon as there is real food on 10 of the last 42 days. The export stays out of the repo | `plans/2026-12-28-tdee-fix.md` §6 | medium |
 
 **Kuba, on the iPhone, when it comes up:** P18 to P23, the short list in `plans/2026-12-30-m3g-part-1-demo.md`.
@@ -50,7 +50,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | [M3g](roadmap/m3g-log-refit.md) part 1, data | Training day from Train, dated goals, new tables. Done 2026-12-26 | M |
 | [Design](roadmap/design.md) step 1 | The new shell: tabs, Today, cards, themes, icon. Done 2026-12-27 | M |
 | M3g part 1, screens | Measurements, drinks and alcohol, supplements. Done 2026-12-30 | M |
-| [Food follow-ups](roadmap/food-follow-ups.md) with design step 2 | New Food day; "+" on recent foods and meals; ¼ and ½ portions, spoons (`d-2`, `d-4`, `d-17` to `d-20`, `d-27`, barcode part of `d-3`, spoons of `b-59`) | M |
+| [Food follow-ups](roadmap/food-follow-ups.md) with design step 2 | New Food day; "+" on recent foods and meals; ¼ and ½ portions, spoons (`d-2`, `d-4`, `d-17` to `d-20`, `d-27`, parts of `d-3` and `d-8`, spoons of `b-59`); kcal and macros in the week strip | M |
 | [Sync](roadmap/m3s-sync.md) check `y-4` | Weekly comparison with the server | S |
 
 ### Phase 2: data that comes in by itself
