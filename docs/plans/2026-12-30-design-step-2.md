@@ -338,7 +338,10 @@ The locked decisions of spec §2 stay as they are.
 - **Q9 The macros in the red theme** (Kuba asked while the plan was written). First: a legend, or the same look in the bars with the amounts? **The same look,** because the word and number already stand there. Then Kuba did not like lines and dots, and chose
   from four drawings: **three shades of red** (not: full and hollow in turn, one plain bar per day, lines and dots). Kuba also wants the parts under each day **rounded**, not boxes.
 
-No question is open for commit 1. Decided in this plan, not asked:
+- **Q10 Undo of a copied meal, when one of its entries was changed meanwhile** (for commit 2, asked after commit 1). **Answer: the copied entries that are still as they were copied go, the changed one stays,** and the line says so. The same
+  rule as for a single `+`.
+
+No question is open for commit 2. Decided in this plan, not asked:
 
 - The search field does not take the focus by itself.
 - *Log* leads to the day, *Log and next* to the list; `+` always stays on the list.

@@ -31,7 +31,6 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
 | 16 | **Next:** design step 2, commit 2: the last such meal as one row on *Add food*, and Undo instead of *Confirm copy* (`d-17`). Then commits 3 to 10, one session each | `plans/2026-12-30-design-step-2.md` §3, §9 | high |
-| 14 | Waits (not enough days yet, 30.12.2026): TDEE fix, commit 4b: the check on Kuba's own data (§7), as soon as there is real food on 10 of the last 42 days. The export stays out of the repo | `plans/2026-12-28-tdee-fix.md` §6 | medium |
 
 **Kuba, on the iPhone, when it comes up:** P18 to P23, the short list in `plans/2026-12-30-m3g-part-1-demo.md`; P24 and P25 in `plans/2026-12-30-design-step-2.md` §9.
 
@@ -87,7 +86,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | [M5](roadmap/m5-today.md) with design step 7 | "What to do", the day on one clock, weekly review, iPad and notebook layout | L |
 | [Reading pass](roadmap/evidence-and-content.md): energy | Before M6 | docs |
 | [M6](roadmap/m6-energy.md) | Energy v1: better TDEE with a tested range, weekly check-in, body goals | L |
-| M7 | Live use for 3 to 4 weeks; the M6 test bench runs on the new data too | – |
+| M7 | Live use for 3 to 4 weeks; the M6 test bench runs on the new data too. Also the TDEE check on Kuba's own data (fix commit 4b, `plans/2026-12-28-tdee-fix.md` §6, effort medium; Kuba, 2026-12-30); the export stays out of the repo | – |
 
 ### After 1.0
 
