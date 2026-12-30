@@ -226,7 +226,7 @@ Grouped by when they are needed. The M3d questions were answered on
     - Protein may be red although the design keeps red for delete and errors: in bars only, about `#EB4034`; errors get a purer red, about `#FF0000`, as far as it stays readable in each theme.
     - The factors 4/4/9/2/7 kcal per g may also divide the logged kcal in the week strip. Before, the register had them only for the typo check. A convention of the app; the label value is never replaced.
     - The macro colours also stand on the Food card of Today. The pyramids stay as they are.
-    - In the red theme the bars with the amounts have the same fills as the strip (lines, dots), so they are its legend. The parts of a day are rounded, not boxes.
+    - In the red theme the macros are three shades of red (protein bright, carbs medium, fat dark, with a bright edge), without lines and dots; the bars with the amounts have the same shades, so they are the legend of the strip. The parts of a day are rounded, not boxes.
     - Servings on *Amount* stay buttons, not a drop-down as drawn.
     - "The day after this" and the star (part of `d-8`) are built in this step, as a commit of their own.
     - First commit: `+` on *Add food* (Opus, high).

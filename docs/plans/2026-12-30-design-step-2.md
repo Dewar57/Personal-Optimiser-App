@@ -151,11 +151,12 @@ New names in `src/styles/themes.css`. They belong to the background, not to a se
 
 | Name | White | Beige | Grey | Black | Red theme |
 | --- | --- | --- | --- | --- | --- |
-| `macro-protein` | `#EB4034` | `#EB4034` | `#FF6257` | `#EB4034` | `#F50000`, full |
-| `macro-carbs` | `#F5C400` | `#F5C400` | `#F2C93A` | `#F2C93A` | `#F50000`, lines |
+| `macro-protein` | `#EB4034` | `#EB4034` | `#FF6257` | `#EB4034` | `#F50000` |
+| `macro-carbs` | `#F5C400` | `#F5C400` | `#F2C93A` | `#F2C93A` | `#A00000` |
 | `macro-carbs-edge` | `#8A6600` | `#8A6600` | as the fill | as the fill | `#F50000` |
-| `macro-fat` | `#1F6FC9` | `#1F6FC9` | `#5AA5F5` | `#5AA5F5` | `#F50000`, dots |
-| `macro-fibre` | `#117A1F` | `#117A1F` | `#3ECB55` | `#3ECB55` | `#F50000`, full |
+| `macro-fat` | `#1F6FC9` | `#1F6FC9` | `#5AA5F5` | `#5AA5F5` | `#480000` |
+| `macro-fat-edge` | as the fill | as the fill | as the fill | as the fill | `#F50000` |
+| `macro-fibre` | `#117A1F` | `#117A1F` | `#3ECB55` | `#3ECB55` | `#F50000` |
 | `macro-rest`, striped | `#767B82` | `#857962` | `#A3A3A3` | `#A3A3A3` | `#F50000` |
 
 Lowest contrast, calculated for this plan; the rule is 3 : 1 for a bar:
@@ -163,8 +164,8 @@ Lowest contrast, calculated for this plan; the rule is 3 : 1 for a bar:
 | On page, card and empty bar | White | Beige | Grey | Black | Red theme |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Protein | 3.2 | 3.1 | 3.1 | 3.4 | 3.7 |
-| Carbs (light: the edge) | 4.2 | 4.1 | 5.8 | 8.5 | 3.7 |
-| Fat | 4.0 | 3.9 | 3.6 | 5.3 | 3.7 |
+| Carbs (light and red: the edge) | 4.2 | 4.1 | 5.8 | 8.5 | 3.7 |
+| Fat (red: the edge) | 4.0 | 3.9 | 3.6 | 5.3 | 3.7 |
 | Fibre | 4.4 | 4.2 | 4.3 | 6.4 | 3.7 |
 | Rest | 3.4 | 3.3 | 3.6 | 5.4 | 3.7 |
 
@@ -175,8 +176,9 @@ Lowest contrast, calculated for this plan; the rule is 3 : 1 for a bar:
 - **No text and no button is ever in a macro colour.** Red text still means delete or error, and a red bar is always protein.
 
 **Never by colour alone:** the order is always the same, with a gap of 1 px between the parts. The bars of the card stand below the strip in the same order with word and number, so they are its legend, and one line says how to read it. The rest is
-striped, an incomplete day has a dashed line and `≥`. **In the red theme** all parts have one colour, so carbs have lines and fat has dots, the same way round in the strip and in the bars with the amounts. Those bars have their word and number
-beside them, so they are the legend there too, and no other one is needed (Kuba, Q9). Protein and fibre are both full; the order and the height tell them apart. The small bars on Today have the same fills.
+striped, an incomplete day has a dashed line and `≥`. **In the red theme** the parts are three shades of red:
+protein bright, carbs medium, fat dark, fibre a thin bright line. Carbs and fat have a bright edge of 1 px, because their fill alone is too dark on black. No lines and no dots (Kuba, Q9). The bars with the amounts have the same shades, with word and
+number beside them, so they are the legend there too; so have the small bars on Today. The shades differ in brightness, so they should also stay apart under the phone's red filter; Kuba looks after commit 4.
 
 **Tests:** the table test of the themes gets the new names (3 : 1 on page, card and `track`; `danger` 4.5 : 1 as text), and the red theme stays without green and blue.
 
@@ -270,8 +272,8 @@ button at least 44 px, nothing hidden behind the bar.
 | 1 | `+` equals open and *Log* (weighed, portion, guess, mate, past day, other unit); same meal first; double tap; Undo, also when the entry changed; T1 and three foods; `AddFood.test.tsx`, `add-lists.test.ts`, `undo.test.tsx`, `e2e/food.spec.ts` | `+` on two foods, *Undo* on the second; the list does not jump |
 | 2 | Last meal over a gap; present values; copy into a filled meal; Undo of all; T5; `CopyEntries.test.tsx` | – |
 | 3 | Sums with `≥`; empty and removed meals; the three states of the day; T4 is 5; `FoodScreen.test.tsx`, `e2e/areas.spec.ts` | – |
-| 4 | *Left* below, inside and above a band, and with unknown values; contrast table; `e2e/theme.spec.ts`, `today.spec.ts` | The thin line stands below the clock and does not flicker |
-| 5 | The split: less, more and exact; nulls; quick add; alcohol; day log only; every row of the table in §5; week over New Year; two strips, one day; speed with the demo year | Colours by day, and the red theme with the filter |
+| 4 | *Left* below, inside and above a band, and with unknown values; contrast table; `e2e/theme.spec.ts`, `today.spec.ts` | The thin line stands below the clock and does not flicker. The three shades of red on the card, with the real filter |
+| 5 | The split: less, more and exact; nulls; quick add; alcohol; day log only; every row of the table in §5; week over New Year; two strips, one day; speed with the demo year | Colours by day, and the shades in the strip with the real filter |
 | 6 | Quarters there and back, whole counts first, "1/2 balení"; every form of "450−120"; T2, T3; `amountModel.test.ts`, `AmountPicker.test.tsx` | The button `−` keeps the keypad open |
 | 7 | New and logged entry, no target, star on and off | – |
 | 8 | Known, unknown and wrong numbers; nothing is sent before the tap; offline; `e2e/scan.spec.ts` | – |
@@ -321,7 +323,8 @@ The locked decisions of spec §2 stay as they are.
 - **Q6 "The day after this" and the star (`d-8`) now?** **Answer: yes, as a commit of its own.** Its sugars, saturated fat and salt wait for the storage step.
 - **Q7 The macro colours also on the Food card of Today?** **Answer: yes.**
 - **Q8 Which commit first?** **Answer: `+` on Add food** (Opus, high).
-- **Q9 In the red theme a legend, or the same fill in the bars with the amounts?** (Kuba asked this while the plan was written.) **The same fill,** because the word and number already stand beside each bar. Kuba also wants the parts under each day **rounded**, not boxes.
+- **Q9 The macros in the red theme** (Kuba asked while the plan was written). First: a legend, or the same look in the bars with the amounts? **The same look,** because the word and number already stand there. Then Kuba did not like lines and dots, and chose
+  from four drawings: **three shades of red** (not: full and hollow in turn, one plain bar per day, lines and dots). Kuba also wants the parts under each day **rounded**, not boxes.
 
 No question is open for commit 1. Decided in this plan, not asked:
 
