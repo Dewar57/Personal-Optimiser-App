@@ -13,7 +13,7 @@ change while it is built.
 
 **Now (30.12.2026):** M3g part 1, the log refit, is finished, after design step 1 (27.12.2026) and the new TDEE engine (28.12.2026). The app is called **Baseline**. You type only weight, tape, sick and travel;
 the training day comes from Train, alcohol and caffeine from Food, and daily supplements take one tap. What each step brought: [done](roadmap/done.md). How to try part 1: `plans/2026-12-30-m3g-part-1-demo.md`.
-Phase 1 goes on with design step 2 and the food follow-ups; the plan is `plans/2026-12-30-design-step-2.md` (10 commits). Built so far: commits 1 to 6, a known food and the last such meal take two taps each (`+` and *Add* on *Add food*), every meal of the Food day has its sums and its own `+`, the day shows bars in the colours of the macros, with *Eaten / Left*, the week strip on Food shows the kcal of each day, made up of the macros, and *Amount* has quarters of a serving, "450−120" and *Log and next*.
+Phase 1 goes on with design step 2 and the food follow-ups; the plan is `plans/2026-12-30-design-step-2.md` (10 commits). Built so far: commits 1 to 6, a known food and the last such meal take two taps each (`+` and *Add* on *Add food*), every meal of the Food day has its sums and its own `+`, the day shows bars in the colours of the macros, with *Eaten / Left*, the week strip on Food shows the kcal of each day, made up of the macros, and *Amount* counts servings on the numpad, also half ones, and has *Log and next*.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
