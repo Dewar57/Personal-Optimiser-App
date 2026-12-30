@@ -9,7 +9,7 @@ import { dayTotals, type EntryInput } from './foodMath.ts';
 export const FOOD_INTAKE_VERSION = 'food-intake-v3';
 
 /**
- * A day below this waits for *Mark complete* (rule 6). An app convention: a sign
+ * A day below this waits until it is marked complete (rule 6). An app convention: a sign
  * that the day was not logged to the end, not advice on how much to eat.
  */
 export const LOW_DAY_KCAL = 500;

@@ -9,6 +9,10 @@ const PATHS = {
   close: ['M6 6l12 12', 'M18 6L6 18'],
   plus: ['M12 5v14', 'M5 12h14'],
   check: ['M5 12.5l4.5 4.5L19 7.5'],
+  /** What else a page can do: three dots. */
+  more: ['M12 5a.6 .6 0 1 1 0 1.2 .6 .6 0 0 1 0-1.2z', 'M12 11.4a.6 .6 0 1 1 0 1.2 .6 .6 0 0 1 0-1.2z', 'M12 17.8a.6 .6 0 1 1 0 1.2 .6 .6 0 0 1 0-1.2z'],
+  /** The library of foods: a page with lines. */
+  list: ['M4 4.5h16v15H4z', 'M7.5 9h9', 'M7.5 12h9', 'M7.5 15h9'],
   play: ['M8 5.5v13l10-6.5z'],
   flag: ['M6 21V4', 'M6 4.5h11l-2.5 4 2.5 4H6'],
   /** Today: a house. */

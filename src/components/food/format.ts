@@ -35,17 +35,24 @@ export const amountText = ({ amount, unit }: Pick<FoodEntry, 'amount' | 'unit'>)
 /** How many entries a copied meal has, in words. */
 export const foodCount = (n: number): string => `${String(n)} ${n === 1 ? 'food' : 'foods'}`;
 
-/** What an entry holds, in the same words on the day and on Add food: amount, kcal, protein, caffeine, quality. */
-export function entryValues({ amount, unit, nutrients, drunkOverMin, quality }: FoodEntry): string[] {
-  const weight = amountText({ amount, unit });
+/** The parts of what an entry holds, in the same words on the day and on Add food. Amount and caffeine: none or one. */
+export function entryParts(entry: FoodEntry) {
+  const { nutrients, drunkOverMin, quality } = entry;
+  const amount = amountText(entry);
   const caffeine = caffeineText(nutrients);
-  return [
-    ...(weight === null ? [] : [weight]),
-    `${fmtInt(nutrients.kcal)} kcal`,
-    nutrients.proteinG === null ? 'protein not known' : `${fmtInt(nutrients.proteinG)} g protein`,
-    ...(caffeine === null ? [] : [drunkOverMin === undefined ? caffeine : `${caffeine} over ${String(drunkOverMin)} min`]),
+  return {
+    amount: amount === null ? [] : [amount],
+    kcal: `${fmtInt(nutrients.kcal)} kcal`,
+    protein: nutrients.proteinG === null ? 'protein not known' : `${fmtInt(nutrients.proteinG)} g protein`,
+    caffeine: caffeine === null ? [] : [drunkOverMin === undefined ? caffeine : `${caffeine} over ${String(drunkOverMin)} min`],
     quality,
-  ];
+  };
+}
+
+/** What an entry holds, on one line. */
+export function entryValues(entry: FoodEntry): string[] {
+  const { amount, kcal, protein, caffeine, quality } = entryParts(entry);
+  return [...amount, kcal, protein, ...caffeine, quality];
 }
 
 /** The parent page of what is opened from the day. */

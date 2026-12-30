@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { FoodDayView } from '../../adapters/food/day-view.ts';
 import { isPresent } from '../../types/quality.ts';
 import { AreaIcon, Card } from '../Card.tsx';
@@ -14,8 +13,8 @@ import { loggedText } from './format.ts';
 
 const upper = { borderBottom: 'none', paddingBottom: 0 } as const;
 
-/** Day totals next to their targets, in neutral colours on both sides of a target (plan §1); `children`: the status of the day. */
-export function FoodTotals({ view, children }: { view: FoodDayView; children: ReactNode }) {
+/** Day totals next to their targets, in neutral colours on both sides of a target (plan §1). */
+export function FoodTotals({ view }: { view: FoodDayView }) {
   const { totals, targets, missing, isToday, date } = view;
   const { kcal, proteinG, fatG, carbsG, fibreG } = totals.totals;
   const rated = targets && ratedTargets(targets.kcal, targets.nutrition);
@@ -75,7 +74,6 @@ export function FoodTotals({ view, children }: { view: FoodDayView; children: Re
         {typeNote !== null && ` ${typeNote}`}
       </p>
       <DrinkLines view={view} />
-      {children}
     </Card>
   );
 }

@@ -31,8 +31,8 @@ const COPIED_MS = 400;
 
 const LISTS: readonly { id: keyof AddLists; name: string; empty: string }[] = [
   { id: 'recent', name: 'Recent', empty: 'No recent foods yet. Search for a food, or use quick add.' },
-  { id: 'favourites', name: 'Favourites', empty: 'No favourites yet. The star in the food library makes one.' },
-  { id: 'recipes', name: 'Recipes', empty: 'No recipes yet. New recipe is in the food library.' },
+  { id: 'favourites', name: 'Favourites', empty: 'No favourites yet. The star in Foods makes one.' },
+  { id: 'recipes', name: 'Recipes', empty: 'No recipes yet. New recipe is in Foods.' },
 ];
 
 const withMeal = (path: string, meal: string | null) => (meal === null ? path : `${path}/${meal}`);

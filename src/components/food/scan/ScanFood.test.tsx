@@ -94,10 +94,10 @@ const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 150)
 const answer = (json: unknown, status = 200) => new Response(JSON.stringify(json), { status });
 
 describe('scan screen', () => {
-  it('T3: logs a product of the library with Add, Scan, Save, and sends nothing', async () => {
+  it('T3: logs a product of the library with +, Scan, Save, and sends nothing', async () => {
     const { getUserMedia } = stubCamera(MILK_EAN);
     const { db, user } = await setup();
-    await user.click(await button('Add'));
+    await user.click(screen.getByRole('link', { name: 'Add to Lunch' }));
     await user.click(await button('Scan'));
     await field('Amount');
     await user.click(await button('Save'));

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openWithRecords } from './areas.ts';
 
 async function noHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -19,6 +20,8 @@ async function saveBeside(page: Page, label: RegExp) {
 }
 
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true });
+/** The + of a meal on the day. */
+const addTo = (page: Page, meal: string) => page.getByRole('link', { name: `Add to ${meal}`, exact: true });
 const logged = (page: Page, name: RegExp) => page.getByRole('region', { name: 'Lunch' }).getByRole('link', { name });
 
 // The tap budget of the M3d plan §1; T2 and T3 are counted in the component tests.
@@ -30,11 +33,11 @@ test('logs a recent food again with + (T1), takes one back, and a quick add (T4)
     await navigator.serviceWorker.ready;
   });
   await page.reload();
-  await expect(button(page, 'Add')).toBeVisible();
+  await expect(addTo(page, 'Lunch')).toBeVisible();
   await context.setOffline(true);
 
   // Something to log again: a starter food, found without its diacritics.
-  await button(page, 'Add').tap();
+  await addTo(page, 'Lunch').tap();
   await page.getByRole('searchbox', { name: 'Search foods' }).fill('ovesne vlocky');
   const oats = page.getByRole('region', { name: 'Results' }).getByRole('link', { name: /ovesné/i }).first();
   await oats.tap();
@@ -52,11 +55,11 @@ test('logs a recent food again with + (T1), takes one back, and a quick add (T4)
     await page.keyboard.type(value);
   };
 
-  // T1: Add, + on the food.
+  // T1: + on the meal, + on the food.
   const recent = page.getByRole('region', { name: 'Recent' });
   const plus = recent.getByRole('button', { name: /^Log .*ovesné.*, 80 g$/i });
   const undoLine = page.locator('.undo-line');
-  await tap(button(page, 'Add'));
+  await tap(addTo(page, 'Lunch'));
   await expect(page.getByRole('searchbox', { name: 'Search foods' })).not.toBeFocused();
   await tap(plus);
   await expect(undoLine).toContainText(/^Logged: .*, 80 g/i);
@@ -79,8 +82,9 @@ test('logs a recent food again with + (T1), takes one back, and a quick add (T4)
   await page.getByRole('link', { name: 'Back to the day' }).tap();
   await expect(logged(page, /ovesné/i)).toHaveCount(2);
 
-  // T4: Quick add, kcal, protein, Save.
+  // T4: + on the meal, Quick add, kcal, protein, Save.
   taps = 0;
+  await tap(addTo(page, 'Lunch'));
   await tap(button(page, 'Quick add'));
   await typeInto(/^Energy/, '250');
   await typeInto(/^Protein/, '10');
@@ -88,7 +92,7 @@ test('logs a recent food again with + (T1), takes one back, and a quick add (T4)
   await saveBeside(page, /^Energy/);
   await tap(button(page, 'Save'));
   await expect(logged(page, /Quick add/)).toHaveCount(1);
-  expect(taps).toBeLessThanOrEqual(4);
+  expect(taps).toBeLessThanOrEqual(5);
 
   await page.reload();
   await expect(logged(page, /ovesné/i)).toHaveCount(2);
@@ -99,11 +103,10 @@ test('logs a recent food again with + (T1), takes one back, and a quick add (T4)
 
 test('logs the breakfast of yesterday again (T5), takes it back whole, and keeps a second copy after a reload', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-20T08:30:00'));
-  const breakfast = page.getByRole('region', { name: 'Breakfast' }).getByRole('link');
+  const breakfast = page.getByRole('region', { name: 'Breakfast' }).getByRole('listitem');
   const undoLine = page.locator('.undo-line');
   await page.goto('/#/food?day=2026-12-19');
-  await button(page, 'Add').tap();
-  await page.getByRole('combobox', { name: 'Meal' }).selectOption({ label: 'Breakfast' });
+  await addTo(page, 'Breakfast').tap();
   await expect(page.getByRole('heading', { name: 'Add to Breakfast' })).toBeVisible();
   await button(page, 'Quick add').tap();
   await page.getByLabel(/^Energy/).fill('320');
@@ -111,9 +114,9 @@ test('logs the breakfast of yesterday again (T5), takes it back whole, and keeps
   await expect(breakfast).toHaveCount(1);
   await button(page, 'Today').tap();
 
-  // T5: Add, Add on the row. The second tap of a double tap does nothing, also not on what moves up.
+  // T5: + on the meal, Add on the row. The second tap of a double tap does nothing, also not on what moves up.
   await expect(breakfast).toHaveCount(0);
-  await button(page, 'Add').tap();
+  await addTo(page, 'Breakfast').tap();
   const row = page.getByRole('region', { name: 'Last such meal' });
   await expect(row).toContainText('Breakfast yesterday 1 food · 320 kcal · assumed');
   await noHorizontalOverflow(page);
@@ -132,7 +135,7 @@ test('logs the breakfast of yesterday again (T5), takes it back whole, and keeps
   await expect(page.getByRole('heading', { name: 'Totals' })).toBeVisible();
   await expect(breakfast).toHaveCount(0);
 
-  await button(page, 'Add').tap();
+  await addTo(page, 'Breakfast').tap();
   await button(page, 'Add Breakfast yesterday').tap();
   await expect(undoLine).toContainText('Logged: Breakfast, 1 food');
   await page.getByRole('link', { name: 'Back to the day' }).tap();
@@ -143,8 +146,7 @@ test('logs the breakfast of yesterday again (T5), takes it back whole, and keeps
 
 test('logs the alcohol of a quick add as ml and % vol (g-4)', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-20T19:00:00'));
-  await page.goto('/#/food');
-  await button(page, 'Quick add').tap();
+  await page.goto('/#/food/quick');
   await page.getByLabel(/^Energy/).fill('200');
   await page.getByText('More', { exact: true }).tap();
   await button(page, 'ml and % vol').tap();
@@ -160,7 +162,7 @@ test('logs the alcohol of a quick add as ml and % vol (g-4)', async ({ page }) =
 test('logs a gourd of yerba mate by its dry leaf, with the length of the session (D36)', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-20T08:00:00'));
   await page.goto('/#/food');
-  await button(page, 'Add').tap();
+  await addTo(page, 'Breakfast').tap();
   await page.getByRole('searchbox', { name: 'Search foods' }).fill('yerba mate');
   await page.getByRole('region', { name: 'Results' }).getByRole('link', { name: /s větvičkami/ }).tap();
   await page.getByLabel(/^Dry leaf/).fill('50');
@@ -172,7 +174,7 @@ test('logs a gourd of yerba mate by its dry leaf, with the length of the session
   await page.screenshot({ path: 'test-results/food-mate.png', fullPage: true });
   await button(page, 'Save').tap();
   const row = page.getByRole('region', { name: 'Breakfast' }).getByRole('link', { name: /Yerba maté/ });
-  await expect(row).toContainText('50 g · 0 kcal · 0 g protein · 400 mg caffeine over 90 min');
+  await expect(row).toContainText('50 g · assumed · 400 mg caffeine over 90 min 0 kcal 0 g protein');
   await page.reload();
   await expect(row).toContainText('400 mg caffeine over 90 min');
   await noHorizontalOverflow(page);
@@ -183,7 +185,7 @@ test('shows the alcohol and the caffeine of the day, and what a day under 500 kc
   await page.goto('/#/food?day=2026-12-19');
   const totals = page.getByRole('region', { name: 'Totals' });
   const log = async (search: string, result: RegExp, serving: RegExp) => {
-    await button(page, 'Add').tap();
+    await addTo(page, 'Snacks').tap();
     await page.getByRole('searchbox', { name: 'Search foods' }).fill(search);
     await page.getByRole('region', { name: 'Results' }).getByRole('link', { name: result }).tap();
     await button(page, serving).tap();
@@ -200,6 +202,32 @@ test('shows the alcohol and the caffeine of the day, and what a day under 500 kc
   await expect(page.getByRole('status')).toHaveText('Under 500 kcal logged: counts for TDEE only if marked complete');
   await noHorizontalOverflow(page);
   await page.screenshot({ path: 'test-results/food-alcohol.png', fullPage: true });
-  await button(page, 'Mark complete').tap();
+  await button(page, 'Complete').tap();
   await expect(page.getByRole('status')).toHaveText('Counts for TDEE');
+});
+
+test('has every meal with its + and the way to Foods and to the copy, also on a narrow phone with a wide font', async ({ page }) => {
+  await openWithRecords(page);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.addStyleTag({ content: 'body { font-family: "DejaVu Sans", Verdana, sans-serif; }' });
+  await page.goto('/#/food?day=2026-12-29');
+  await expect(page.getByRole('region', { name: 'Dinner' })).toContainText('nothing yet');
+  await expect(page.getByRole('region', { name: 'Day status' })).toContainText('kcal in the day log count for TDEE');
+  await expect(page.getByRole('group', { name: 'Mark of the day' })).toHaveCount(0);
+  await noHorizontalOverflow(page);
+  // The header stays on one line beside the button Today.
+  const foods = page.getByRole('link', { name: 'Foods', exact: true });
+  const [today, library, more] = await Promise.all([button(page, 'Today').boundingBox(), foods.boundingBox(), button(page, 'More').boundingBox()]);
+  if (today === null || library === null || more === null) throw new Error('Not on the screen');
+  expect(today.x + today.width).toBeLessThanOrEqual(library.x);
+  for (const box of [library, more]) expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  expect(more.x + more.width).toBeLessThanOrEqual(360);
+
+  await foods.tap();
+  await expect(page.getByRole('heading', { name: 'Foods', level: 2 })).toBeVisible();
+  await page.getByRole('link', { name: 'Back to the day' }).tap();
+  await button(page, 'More').tap();
+  await page.getByRole('dialog', { name: 'More' }).getByRole('link', { name: 'Copy from another day' }).tap();
+  await expect(page.getByRole('heading', { name: 'Copy to 29.12.2026' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });

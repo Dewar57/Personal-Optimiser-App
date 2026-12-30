@@ -37,7 +37,7 @@ async function setup(entries: FoodEntry[] = []) {
   return { db, user };
 }
 
-const library = () => screen.findByRole('heading', { name: 'Food library' });
+const library = () => screen.findByRole('heading', { name: 'Foods' });
 const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
 const field = (name: string) => screen.findByLabelText<HTMLInputElement>(new RegExp(`^${name}`));
 const nutrition = () => screen.getByRole('group', { name: 'Recipe nutrition' }).textContent;
@@ -199,7 +199,7 @@ describe('recipe editor', () => {
     const { db, user } = await setup([porridgeEntry]);
     await user.click(await screen.findByRole('link', { name: 'Ovesná kaše' }));
     await retype(user, 'Cooked weight', '400');
-    await user.click(screen.getByRole('link', { name: 'Back to the library' }));
+    await user.click(screen.getByRole('link', { name: 'Back to Foods' }));
     await user.click(await screen.findByRole('link', { name: 'Ovesná kaše' }));
     expect((await field('Cooked weight')).value).toBe('400');
     await user.click(button('Discard changes'));

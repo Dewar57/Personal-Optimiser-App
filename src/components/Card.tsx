@@ -5,24 +5,34 @@ interface CardProps {
   title?: ReactNode;
   /** Name for a screen reader, where it is not the title. */
   label?: string;
+  /** Beside the title, not part of its name; below it where the line is full. */
+  detail?: ReactNode;
   /** The icon of the area, before the title. */
   icon?: ReactNode;
   /** The one button on the right. */
   action?: ReactNode;
   /** The one card of a tab that leads it, with a larger number (decision 56). Small things are a `Row`. */
   size?: 'lead' | 'normal';
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 /** A card: thin edge, rounded corners, its own colour under the content (design step 1, §8). */
-export function Card({ title, label, icon, action, size = 'normal', children }: CardProps) {
+export function Card({ title, label, detail, icon, action, size = 'normal', children }: CardProps) {
   const id = useId();
   return (
     <section className={size === 'lead' ? 'card lead' : 'card'} aria-label={label} aria-labelledby={label === undefined && title !== undefined ? id : undefined}>
       {(title !== undefined || icon !== undefined || action !== undefined) && (
         <div className="card-head">
           {icon}
-          {title !== undefined && <h3 id={id}>{title}</h3>}
+          {title !== undefined &&
+            (detail === undefined ? (
+              <h3 id={id}>{title}</h3>
+            ) : (
+              <div className="title-detail">
+                <h3 id={id}>{title}</h3>
+                <span className="detail">{detail}</span>
+              </div>
+            ))}
           {action}
         </div>
       )}
