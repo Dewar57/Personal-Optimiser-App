@@ -70,7 +70,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | [M3p](roadmap/m3p-notifications.md) | Notifications, sync and backup failures first | M |
 | Food storage step (`d-5`, `d-6`, `d-10`, `d-23` to `d-25`) | Sugars, saturated fat, salt; servings; recipe portions | M |
 | Recipes ([1.2](roadmap/v1.2.md) part 1) | Recipe from a link or pasted text, with steps and nutrition facts; cook mode. Moved here 2026-12-27 | L |
-| Design step 3 | Body tab, one page behind every number, "how is this computed" | M |
+| Design step 3 | Body tab, one page behind every number, "how is this computed", a drawing per tape place (`x-22`) | M |
 | [M3h](roadmap/m3h-history-import.md) with design step 6 | Five years of AutoSleep, Apple Health history, the Sleep tab | L |
 | [M6](roadmap/m6-energy.md) item 1, test bench | Scores TDEE methods on past data, in `tools/`, no screens. Moved here from phase 4 so that logged data can show early what M6 needs | – |
 
