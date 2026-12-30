@@ -1,6 +1,6 @@
 # Plan: design step 2 (Food day, Add food, Amount)
 
-Status: **written 2026-12-30 with Kuba's answers** (§12); nothing is built yet.
+Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151; nothing is built yet.
 Base: `main` after PR #150. Spec D25, D32 and D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `2026-12-27-ui-audit.md`,
 `docs/roadmap/food-follow-ups.md`, decision 58, and the code on `main`.
 
