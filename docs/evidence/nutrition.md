@@ -303,6 +303,10 @@ Plan: `docs/plans/2026-12-22-m3g.md` (§2, §4.3). App rules, not findings, leve
 | Caffeine of a dose | caffeine per unit from the label × dose, with the quality of the dose; empty = not known | App convention; a label value counts as `measured`, as in the food log |
 | Label values | caffeine and other ingredients are typed for the usual dose and stored per unit, not rounded; when the usual dose changes, a stored value per unit stays and the amount in the dose follows; empty = not known | App convention (Kuba 2026-12-29); arithmetic only |
 | Three states | *taken* and *skipped* are entries; *not logged* is no entry and is never counted as skipped or missed | App convention (rule 3; Kuba 2026-12-23) |
+| One dose, one entry | a dose is logged once, as a food **or** as a supplement, never both, or its caffeine counts twice; the app says so and does not check it | App convention (`g-8`, Kuba 2026-12-25) |
+| Caffeine of the day | the foods and the supplements taken in one sum, at best `estimated`, with the weakest quality of the day; a supplement whose caffeine is not known is named, not counted as 0, and makes the sum a lower bound | App convention, like the totals of the food log (Kuba 2026-12-29); arithmetic only |
+| Time of a dose | now on the current day; none on a past day until one is typed, for *Take daily* too | App convention (M3d Q39) |
+| Other ingredients | logged and shown with the dose; no engine gets them | D36; reasons in `circadian.md` |
 
 ## Sources
 
