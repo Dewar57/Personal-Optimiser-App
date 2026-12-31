@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { useSharedDay } from '../../app/day.ts';
 import { isSubPage } from '../../app/subPages.ts';
 import { navigateReplacing, useHashSubPath } from '../../app/useHashRoute.ts';
-import { buildFoodDayView } from '../../adapters/food/day-view.ts';
+import { buildDayWithEntry, buildFoodDayView, type FoodDayInput } from '../../adapters/food/day-view.ts';
 import { useDayLogs, useEnergyGoals, useEnergySettings, useFoodLog, useFoodSettings, useSupplementEntries, useWorkoutDates } from '../../hooks/useStore.ts';
 import { isRemembered } from '../../hooks/useLiveQuery.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
@@ -13,6 +13,7 @@ import { deviceTimeZone } from '../download.ts';
 import { PageHeader } from '../PageHeader.tsx';
 import { localDate, localTime } from '../parseNumber.ts';
 import { AddFood } from './AddFood.tsx';
+import type { DayWith } from './AmountPicker.tsx';
 import { mealForTime } from './amountModel.ts';
 import { CopyEntries } from './CopyEntries.tsx';
 import { DayStatus } from './DayStatus.tsx';
@@ -110,6 +111,17 @@ export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZ
       navigateReplacing('#/food');
     },
   };
+  const dayInput = {
+    today,
+    logs: logs.value,
+    food: food.value,
+    supplements: supplements.value,
+    workoutDates: workoutDates.value,
+    foodSettings: foodSettings.value,
+    energySettings: energySettings.value,
+    goals: goals.value,
+  } satisfies Omit<FoodDayInput, 'date'>;
+  const dayWith: DayWith = (ofDay, entryId, entry) => buildDayWithEntry({ ...dayInput, date: ofDay }, entryId, entry);
   const time = date === today ? localTime(clock, timeZone) : null;
   /** A meal from the address: one picked on the add screen (Q40). */
   const mealFrom = (segment: string | undefined) => foodSettings.value.meals.find((m) => m.id === segment)?.id ?? null;
@@ -190,6 +202,7 @@ export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZ
           db={db}
           entries={food.value.entries}
           settings={foodSettings.value}
+          dayWith={dayWith}
           back={{ href: `#/food/add${meal === null ? '' : `/${meal}`}`, label: 'Add food' }}
           onLogged={() => {
             navigateReplacing(onItsDay('#/food'));
@@ -207,7 +220,7 @@ export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZ
   if (view === 'entry' && id !== undefined) {
     return (
       <section className="food">
-        <EditFoodEntry key={id} entryId={id} {...shared} />
+        <EditFoodEntry key={id} entryId={id} dayWith={dayWith} {...shared} />
       </section>
     );
   }
@@ -337,17 +350,7 @@ export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZ
     );
   }
 
-  const day = buildFoodDayView({
-    date,
-    today,
-    logs: logs.value,
-    food: food.value,
-    supplements: supplements.value,
-    workoutDates: workoutDates.value,
-    foodSettings: foodSettings.value,
-    energySettings: energySettings.value,
-    goals: goals.value,
-  });
+  const day = buildFoodDayView({ ...dayInput, date });
 
   return (
     <section className="food">

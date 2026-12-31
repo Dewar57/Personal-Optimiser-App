@@ -181,3 +181,10 @@ export function buildFoodDayView({
     missing: energy.missing,
   };
 }
+
+/** The day with `entry` in place of the logged one with this id, if there is one; null: the day without it. Only what is shown changes, nothing is logged. */
+export const buildDayWithEntry = (day: FoodDayInput, id: string, entry: FoodEntry | null): FoodDayView =>
+  buildFoodDayView({
+    ...day,
+    food: { ...day.food, entries: [...day.food.entries.filter((e) => e.id !== id), ...(entry === null ? [] : [entry])] },
+  });

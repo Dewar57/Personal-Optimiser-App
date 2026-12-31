@@ -7,7 +7,7 @@ import { focusSkipped, focusTaken } from '../../test/logRefitFixtures.ts';
 import { loadGolden } from '../../test/golden.ts';
 import { MISSING } from '../../types/quality.ts';
 import { buildEnergyView } from '../energy-view.ts';
-import { groupByMeal, buildFoodDayView, type FoodDayInput } from './day-view.ts';
+import { buildDayWithEntry, groupByMeal, buildFoodDayView, type FoodDayInput } from './day-view.ts';
 
 const DAY = '2026-12-20';
 const NEXT = '2026-12-21';
@@ -37,6 +37,28 @@ const view = (patch: Partial<FoodDayInput> = {}) =>
   });
 
 const marked = (status: 'complete' | 'incomplete') => [{ date: DAY, status, schemaVersion: 1 as const }];
+
+describe('buildDayWithEntry', () => {
+  const day: FoodDayInput = {
+    date: DAY,
+    today: NEXT,
+    logs: [],
+    food: { entries: [milkEntry, quickAdd], days: [] },
+    supplements: [],
+    workoutDates: [],
+    foodSettings: DEFAULT_FOOD_SETTINGS,
+    energySettings: DEFAULT_ENERGY_SETTINGS,
+    goals: [],
+  };
+  const kcal = (id: string, entry: FoodEntry | null) => buildDayWithEntry(day, id, entry).totals.totals.kcal.total.value;
+
+  it('adds a new entry, puts a changed one in place of the logged one, and leaves one out', () => {
+    expect(kcal('new', { ...milkEntry, id: 'new' })).toBe(117.5 + 250 + 117.5);
+    expect(kcal(milkEntry.id, { ...milkEntry, nutrients: { ...milkEntry.nutrients, kcal: 50 } })).toBe(300);
+    expect(kcal(milkEntry.id, null)).toBe(250);
+    expect(day.food.entries).toEqual([milkEntry, quickAdd]);
+  });
+});
 
 describe('buildFoodDayView: entries', () => {
   it('groups the day by meal in settings order, by time, untimed entries last', () => {

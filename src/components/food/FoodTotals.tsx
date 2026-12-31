@@ -8,15 +8,16 @@ import { isPresent } from '../../types/quality.ts';
 import { Card } from '../Card.tsx';
 import { dayText } from '../dateText.ts';
 import { dayTypeNote } from '../energy/dayTypeNote.ts';
-import { fmtInt, fmtTarget } from '../energy/format.ts';
+import { fmtInt } from '../energy/format.ts';
 import { missingTargetsText } from '../energy/missingTdee.ts';
 import { ratedTargets, toRated } from '../energy/ratedTargets.ts';
 import { targetNotes } from '../energy/targetNotes.ts';
 import { EvidenceText } from '../EvidenceMark.tsx';
-import { TargetBar, type BarColour } from '../today/TargetBar.tsx';
+import type { BarColour } from '../today/TargetBar.tsx';
 import { DrinkLines } from './DrinkLines.tsx';
 import { dayKcal, loggedText } from './format.ts';
-import { leftText, type LeftText } from './leftText.ts';
+import { leftText } from './leftText.ts';
+import { NutrientRow, type NutrientRowProps } from './NutrientRow.tsx';
 import { ThinTotals } from './ThinTotals.tsx';
 
 const WEEK_SPLIT = { name: 'kcal by nutrient', evidence: EVIDENCE.macroEnergy.level, reason: `${EVIDENCE.macroEnergy.sentence}.` };
@@ -47,40 +48,6 @@ function NumbersSwitch() {
   );
 }
 
-interface RowProps {
-  label: string;
-  colour: BarColour;
-  unit: string;
-  /** For the bar; 0 where nothing is known. */
-  value: number;
-  eaten: string;
-  target: Estimate<number> | undefined;
-  /** Null: the row says what was eaten. */
-  left: LeftText | null;
-  note: string | null;
-}
-
-/** One line: the word, the bar and its numbers. */
-function NutrientRow({ label, colour, unit, value, eaten, target, left, note }: RowProps) {
-  return (
-    <li>
-      <span>{label}</span> {target ? <TargetBar value={value} target={target} colour={colour} /> : <span />}{' '}
-      <span className="numbers">
-        {left ? (
-          <span>
-            {left.before} <strong>{left.number}</strong> {left.after}
-          </span>
-        ) : (
-          <>
-            <strong>{eaten}</strong> {target && <span className="detail">of {fmtTarget(target, unit)}</span>}
-          </>
-        )}
-      </span>
-      {note !== null && <> <span className="detail note">{note}</span></>}
-    </li>
-  );
-}
-
 /** The day against its targets, in the same colours on both sides of a target (design step 2, §4). */
 export function FoodTotals({ view }: { view: FoodDayView }) {
   const { totals, targets, missing, isToday, date, mark } = view;
@@ -105,7 +72,7 @@ export function FoodTotals({ view }: { view: FoodDayView }) {
   ];
   const kcalLeft = showsLeft ? leftText(targets.kcal, eaten.value ?? 0, 'kcal', isIncomplete || (!eaten.isFromDayLog && kcal.unknownEntries > 0)) : null;
 
-  const macroRow = ({ label, colour, total, target }: (typeof macros)[number]): RowProps => {
+  const macroRow = ({ label, colour, total, target }: (typeof macros)[number]): NutrientRowProps => {
     const isKnown = isPresent(total.total);
     const text = loggedText(total, 'g', entryCount);
     // Without food the whole target is left, unless the day log says that something was eaten.
@@ -124,7 +91,7 @@ export function FoodTotals({ view }: { view: FoodDayView }) {
       note: isKnown && total.unknownEntries > 0 ? `Logged: not known for ${String(total.unknownEntries)} of ${String(entryCount)} entries` : null,
     };
   };
-  const rows: RowProps[] = [
+  const rows: NutrientRowProps[] = [
     { label: 'Energy', colour: 'food', unit: 'kcal', value: eaten.value ?? 0, eaten: eaten.text, target: targets?.kcal, left: kcalLeft, note: null },
     ...macros.map(macroRow),
   ];

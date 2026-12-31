@@ -9,6 +9,7 @@ import { BASIS_UNIT } from '../../types/food.ts';
 import { Card, Row, RowList } from '../Card.tsx';
 import { fmtInt } from '../energy/format.ts';
 import { PageHeader } from '../PageHeader.tsx';
+import { FavouriteButton } from './FavouriteButton.tsx';
 import { DAY_VIEW, FOOD_SOURCE_LABELS, row } from './format.ts';
 
 /** Most foods shown at once: the library can hold a few thousand (plan §3). */
@@ -35,9 +36,7 @@ function FoodRow({ food, onFavourite, onArchive }: RowProps) {
         </a>
         <span className="detail">{details.join(' · ')}</span>
       </span>
-      <button type="button" aria-label={`Favourite ${food.name}`} aria-pressed={food.favourite} onClick={onFavourite}>
-        {food.favourite ? '★' : '☆'}
-      </button>
+      <FavouriteButton food={food} onTap={onFavourite} />
       <button type="button" aria-label={`${food.archived ? 'Unarchive' : 'Archive'} ${food.name}`} onClick={onArchive}>
         {food.archived ? 'Unarchive' : 'Archive'}
       </button>

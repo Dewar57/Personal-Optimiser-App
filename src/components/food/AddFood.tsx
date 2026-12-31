@@ -28,7 +28,7 @@ export const TICK_MS = 1000;
 
 const LISTS: readonly { id: keyof AddLists; name: string; empty: string }[] = [
   { id: 'recent', name: 'Recent', empty: 'No recent foods yet. Search for a food, or use quick add.' },
-  { id: 'favourites', name: 'Favourites', empty: 'No favourites yet. The star in the Food library makes one.' },
+  { id: 'favourites', name: 'Favourites', empty: 'No favourites yet. Tap ☆ where you enter the amount of a food, or in the Food library.' },
   { id: 'recipes', name: 'Recipes', empty: 'No recipes yet.' },
 ];
 

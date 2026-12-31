@@ -246,7 +246,7 @@ test('Amount fits on a narrow phone with a wide font, with every button large en
   await button(page, /^1 kelímek/).tap();
   await noHorizontalOverflow(page);
   const isLargeAndInside = async () => {
-    for (const each of await page.locator('form :is(button, .amount-line input)').all()) {
+    for (const each of await page.locator('form .card :is(button:not(.evidence-mark), .amount-line input)').all()) {
       if (!(await each.isVisible())) continue;
       const box = await each.boundingBox();
       const name = await each.evaluate((e) => e.getAttribute('aria-label') ?? e.textContent);
@@ -255,10 +255,48 @@ test('Amount fits on a narrow phone with a wide font, with every button large en
     }
   };
   await isLargeAndInside();
+  const star = await button(page, `Favourite ${labelMilk.name}`).boundingBox();
+  expect(Math.min(star?.width ?? 0, star?.height ?? 0)).toBeGreaterThanOrEqual(44);
+  expect((star?.x ?? 0) + (star?.width ?? 0)).toBeLessThanOrEqual(360);
   await page.getByLabel(/^Amount/).fill('1250,5');
   await isLargeAndInside();
   await noHorizontalOverflow(page);
   await page.screenshot({ path: 'test-results/amount-narrow.png', fullPage: true });
+});
+
+test('Amount: the day after this follows the number and nothing moves; the star is saved at once and keeps the number', async ({ page }) => {
+  await openWithRecords(page);
+  await putRecords(page, { foods: [{ ...labelMilk, favourite: false }] });
+  await page.setViewportSize({ width: 360, height: 780 });
+  // A past day has targets too; its food is what is typed here and a lunch, so that the numbers are long.
+  await putRecords(page, { foodEntries: [{ ...milkEntry, id: 'lunch-29', date: '2026-12-29', nutrients: { ...milkEntry.nutrients, kcal: 1100, proteinG: null } }, { ...milkEntry, id: 'dinner-29', date: '2026-12-29' }] });
+  await page.goto(`/#/food/amount/${labelMilk.id}/dinner?day=2026-12-29`);
+  await page.reload();
+  await page.addStyleTag({ content: 'body { font-family: "DejaVu Sans", Verdana, sans-serif; }' });
+  const amount = page.getByLabel(/^Amount/);
+  const after = page.getByRole('region', { name: 'The day after this' });
+  const places = () => page.locator('form .card').evaluateAll((all) => all.map((card) => [card.getBoundingClientRect().top + scrollY, card.getBoundingClientRect().height]));
+  await expect(after.locator('.target-bar')).toHaveCount(2);
+  await button(page, /^1 hrnek/).tap();
+  await expect(amount).toHaveValue('250');
+  const before = await places();
+  for (const [ml, kcal] of [['', '1,218'], ['5', '1,220'], ['500', '1,453'], ['5000', '3,568']] as const) {
+    await amount.fill(ml);
+    await expect(after.getByRole('listitem').first()).toContainText(`Energy ${kcal} of `);
+    await expect(after.getByRole('listitem').last()).toContainText('≥ ');
+    expect(await places(), ml).toEqual(before);
+  }
+  await noHorizontalOverflow(page);
+  await page.screenshot({ path: 'test-results/amount-day-after.png', fullPage: true });
+
+  const star = button(page, `Favourite ${labelMilk.name}`);
+  await star.tap();
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  await expect(amount).toHaveValue('5000');
+  expect(await places()).toEqual(before);
+  await page.getByRole('link', { name: 'Back to Add food' }).tap();
+  await button(page, 'Favourites').tap();
+  await expect(page.getByRole('region', { name: 'Favourites' }).getByRole('link', { name: /Mléko polotučné/ })).toBeVisible();
 });
 
 test('shows the alcohol and the caffeine of the day, and what a day under 500 kcal does', async ({ page }) => {

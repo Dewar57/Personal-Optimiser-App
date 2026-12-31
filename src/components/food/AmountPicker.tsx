@@ -1,7 +1,9 @@
-import { useId, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from 'react';
+import { useId, useMemo, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { EVIDENCE } from '../../evidence/rules.ts';
+import type { FoodDayView } from '../../adapters/food/day-view.ts';
 import type { PoeDb } from '../../storage/db.ts';
+import { createFoodRepo } from '../../storage/repos/foodRepo.ts';
 import type { Food, FoodEntry, FoodSettings, Serving } from '../../storage/schema/food.ts';
 import { Card, Row, RowList } from '../Card.tsx';
 import { ChangedDialog } from '../ChangedDialog.tsx';
@@ -15,6 +17,7 @@ import {
   amountOf,
   amountPreview,
   buildAmountEntry,
+  draftEntry,
   withoutServing,
   withServing,
   withTypedAmount,
@@ -23,18 +26,22 @@ import {
   type AmountPreview,
 } from './amountModel.ts';
 import { CaffeineReference } from './CaffeineReference.tsx';
+import { DayAfter } from './DayAfter.tsx';
 import { FormEnd, FormErrors, TimeAndMeal } from './EntryFields.tsx';
+import { FavouriteButton } from './FavouriteButton.tsx';
 import { caffeineText, fmtAmount, row } from './format.ts';
 import { useEntryForm } from './useEntryForm.ts';
 
 /** What the amount holds. It keeps its place without an amount, so that nothing below moves while typing. */
-function Preview({ preview }: { preview: AmountPreview | null }) {
+function Preview({ item, preview }: { item: AmountItem; preview: AmountPreview | null }) {
   const n = preview?.nutrients;
+  // What is not known does not wait for an amount: "not known" can take two lines.
+  const perOne = n ?? item.nutrientsFor(1);
   const macros = [
-    ['protein', n?.proteinG],
-    ['carbs', n?.carbsG],
-    ['fat', n?.fatG],
-    ['fibre', n?.fibreG],
+    ['protein', n?.proteinG, perOne?.proteinG === null],
+    ['carbs', n?.carbsG, perOne?.carbsG === null],
+    ['fat', n?.fatG, perOne?.fatG === null],
+    ['fibre', n?.fibreG, perOne?.fibreG === null],
   ] as const;
   const caffeine = n === undefined ? null : caffeineText(n);
   return (
@@ -43,9 +50,9 @@ function Preview({ preview }: { preview: AmountPreview | null }) {
         <li>
           <strong>{n === undefined ? '–' : fmtInt(n.kcal)}</strong> <span className="detail">kcal</span>
         </li>
-        {macros.map(([label, g]) => (
+        {macros.map(([label, g, isUnknown]) => (
           <li key={label}>
-            {g === null ? <span className="detail">not known</span> : <strong>{g === undefined ? '–' : `${fmtInt(g)} g`}</strong>}{' '}
+            {isUnknown ? <span className="detail">not known</span> : <strong>{g == null ? '–' : `${fmtInt(g)} g`}</strong>}{' '}
             <span className="detail">{label}</span>
           </li>
         ))}
@@ -175,6 +182,9 @@ function LogButton({ name, isTicked, ...button }: { name: string; isTicked: bool
   );
 }
 
+/** The day `date` with `entry` in place of the logged one with this id, or without it. */
+export type DayWith = (date: string, id: string, entry: FoodEntry | null) => FoodDayView;
+
 interface Props {
   db: PoeDb;
   item: AmountItem;
@@ -189,6 +199,7 @@ interface Props {
   /** The serving used last, which stands first. */
   lastServing: string | null;
   back: { href: string; label: string };
+  dayWith: DayWith;
   /** The food's editor, which comes back here; null when there is none to open. */
   editHref: string | null;
 }
@@ -203,7 +214,7 @@ type WaysOut =
     };
 
 /** Amount, time and meal of one food entry, new or already logged (design step 2, §6; Q33, Q35, Q37), with the length of a mate session (D36). */
-export function AmountPicker({ db, item, food, initial, settings, note, lastTime, lastServing, back, editHref, ...ways }: Props & WaysOut) {
+export function AmountPicker({ db, item, food, initial, settings, note, lastTime, lastServing, back, dayWith, editHref, ...ways }: Props & WaysOut) {
   const { logged } = ways;
   const { id, date, name, unit } = item.base;
   const input = useRef<HTMLInputElement>(null);
@@ -224,7 +235,31 @@ export function AmountPicker({ db, item, food, initial, settings, note, lastTime
   const isFirst = (s: Serving) => Number(s.label === opened.lastServing);
   const servings = [...item.servings].sort((a, b) => isFirst(b) - isFirst(a));
   const total = amountOf(form);
+  // Typing computes the day once, not twice: the TDEE behind its targets takes some ms.
+  const without = useMemo(() => dayWith(date, id, null), [dayWith, date, id]);
+  const draft = draftEntry(item, form, settings);
+  const after = draft === null ? without : dayWith(date, id, draft);
+  const [starError, setStarError] = useState<string | null>(null);
   const ediblePortion = food?.ediblePortion ?? 1;
+
+  // A deleted food that has entries is only archived (Q47). It is in no list, so a star would do nothing.
+  const star = food !== null && !food.archived && (
+    <FavouriteButton
+      food={food}
+      onTap={() => {
+        createFoodRepo(db)
+          .setFavourite(food.id, !food.favourite)
+          .then(
+            () => {
+              setStarError(null);
+            },
+            (e: unknown) => {
+              setStarError(e instanceof Error ? e.message : String(e));
+            },
+          );
+      }}
+    />
+  );
 
   return (
     <form
@@ -240,7 +275,8 @@ export function AmountPicker({ db, item, food, initial, settings, note, lastTime
       }}
       noValidate
     >
-      <PageHeader title={name} detail={`${food?.brand ? `${food.brand} · ` : ''}${dayText(date)}`} back={back} />
+      <PageHeader title={name} detail={`${food?.brand ? `${food.brand} · ` : ''}${dayText(date)}`} back={back} action={star} />
+      {starError !== null && <p role="alert">{starError}</p>}
       <Card label="How much">
         {note && <p className="muted">{note}</p>}
         {/* With an amount filled in, the keypad would only be in the way. */}
@@ -282,7 +318,7 @@ export function AmountPicker({ db, item, food, initial, settings, note, lastTime
           </label>
         </div>
         <FormErrors errors={errors} />
-        <Preview preview={amountPreview(item, form)} />
+        <Preview item={item} preview={amountPreview(item, form)} />
         {ediblePortion < 1 && (
           <p className="muted">
             Enter only the part you eat, without peel, bones or stones (about {fmtInt(ediblePortion * 100)} % of the
@@ -326,6 +362,7 @@ export function AmountPicker({ db, item, food, initial, settings, note, lastTime
           />
         )}
       </Card>
+      <DayAfter after={after} without={without} />
       <Card label="Time and meal">
         <TimeAndMeal settings={settings} form={form} onChange={change} />
       </Card>
