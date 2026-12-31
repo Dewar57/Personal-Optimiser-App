@@ -14,7 +14,7 @@ change while it is built.
 **Now (31.12.2026):** design step 2, the new Food day with *Add food* and *Amount*, is finished, after M3g part 1, the log refit (30.12.2026), the new TDEE engine (28.12.2026) and design step 1 (27.12.2026). The app is called **Baseline**.
 You type only weight, tape, sick and travel; the training day comes from Train, alcohol and caffeine from Food, and daily supplements take one tap. A known food takes two taps. What each step brought: [done](roadmap/done.md).
 How to try step 2: `plans/2026-12-31-design-step-2-demo.md`; part 1 of M3g: `plans/2026-12-30-m3g-part-1-demo.md`.
-Next come three reviews, docs only, and then phase 2.
+The first of three reviews, docs only, is done (MacroFactor, 31.12.2026: `research/macrofactor.md`, *Second review, result*); two are left, then phase 2.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
@@ -31,8 +31,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 17 | **Next:** second review of the MacroFactor site and help centre (Kuba, 2026-12-31). A docs commit only, no code. Comes before the food storage step (phase 2) | `research/macrofactor.md`, *Second review, planned* | medium (proposed) |
-| 18 | Targeted review of Stronger by Science articles (Kuba, 2026-12-31). A docs commit only, no code, in a session of its own. Also before the food storage step | `research/stronger-by-science.md`, *Second review, planned* | medium (proposed) |
+| 18 | **Next:** targeted review of Stronger by Science articles (Kuba, 2026-12-31). A docs commit only, no code, in a session of its own. Also before the food storage step | `research/stronger-by-science.md`, *Second review, planned* | medium (proposed) |
 | 19 | Review of the training and nutrition apps in Train Libre's [comparison table](https://trainlibre.com/) (section *Compare*; Kuba, 2026-12-31). A docs commit only, no code, in a session of its own. Also before the food storage step | [`research/feature-matrix.md`](research/feature-matrix.md#app-review-planned), *App review, planned* | medium |
 
 **Kuba, on the iPhone, when it comes up:** P18 to P23, the short list in `plans/2026-12-30-m3g-part-1-demo.md`; P24, P25 and P30 in `plans/2026-12-30-design-step-2.md` §9.
@@ -61,8 +60,8 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | --- | --- | --- |
 | M3g part 2 | Sleep and quick logs from the watch through the Pi; only if the Shortcuts test passes | M |
 | [M3p](roadmap/m3p-notifications.md) | Notifications, sync and backup failures first | M |
-| Food storage step (`d-5`, `d-6`, `d-10`, `d-23` to `d-25`) | Sugars, saturated fat, salt; servings; recipe portions | M |
-| Recipes ([1.2](roadmap/v1.2.md) part 1) | Recipe from a link or pasted text, with steps and nutrition facts; cook mode. Moved here 2026-12-27 | L |
+| Food storage step (`d-5`, `d-6`, `d-10`, `d-23` to `d-25`, `d-35`, `d-36`) | Sugars, saturated fat, salt; servings; recipe portions; type kcal or protein and get the grams | M |
+| Recipes ([1.2](roadmap/v1.2.md) part 1) | Recipe from a link or pasted text, with steps and nutrition facts; cook mode; change a recipe for one day; pot weights. Moved here 2026-12-27 | L |
 | Design step 3 | Body tab, one page behind every number, "how is this computed", a drawing per tape place (`x-22`) | M |
 | [M3h](roadmap/m3h-history-import.md) with design step 6 | Five years of AutoSleep, Apple Health history, the Sleep tab | L |
 | [M6](roadmap/m6-energy.md) item 1, test bench | Scores TDEE methods on past data, in `tools/`, no screens. Moved here from phase 4 so that logged data can show early what M6 needs | – |

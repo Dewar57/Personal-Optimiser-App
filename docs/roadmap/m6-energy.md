@@ -26,12 +26,12 @@ with v0 (rule 5).
 
 **From the screens digest (2026-12-23, proposed unless a line says otherwise):**
 
-- `n-1` A held TDEE looks held: date of the last update, its own mark in the chart, a range that grows with the age of the data, the reason in words. Kuba decided on 2026-12-23 that this waits for M6. The backtest compares 3, 4 and 5 logged days of 7
+- `n-1` A held TDEE looks held: date of the last update, its own mark in the chart, a range that grows with the age of the data, the reason in words. Kuba decided on 2026-12-23 that this waits for M6. The backtest compares 3, 4 and 5 logged days of 7. *Proposed 2026-12-31 (MF):* the mark in the chart is another shape, not only another colour
 - `n-2` Missing data never reads as "0 kcal", "balance" or "at target"; words follow the rounded number; incomplete days stay out or are marked
 - `n-3` Trend over calendar days: gaps filled on a straight line, capped in length, marked, and kept out of confidence. Filling plus factor 0.1 per day reproduces MacroFactor's simple trend, a private test case for `ewma-v1`. If past values may move (decision 12), the TDEE of a day keeps the value it used
-- `n-4` Weekly check-in (decision 11): short steps shown only when needed, then the new targets with one sentence and the reason per change, *accept* or *not this week*; a quiet badge when one is due. After a long gap the targets are held and it says what is missing
+- `n-4` Weekly check-in (decision 11): short steps shown only when needed, then the new targets with one sentence and the reason per change, *accept* or *not this week*; a quiet badge when one is due. After a long gap the targets are held and it says what is missing. *Proposed 2026-12-31 (MF):* it also says when there was no weight for three days; the bench compares a target that follows the TDEE at once with one that follows in part
 - `n-5` *Decided 2026-12-24:* only accepted weekly targets are stored, one record per week (`research/repo-merge.md`). Before: store the targets, TDEE, weight and goal that were used on a day (`TargetSnapshot`; storage change). Today a changed goal rewrites old days (decision 46). *Added 2026-12-28 (Kuba):* the record also keeps what the target was based on: `algorithmVersion`, the energy settings in use, the TDEE with its range, the goal, the trend weight, the number of logged days, and when it was accepted. A later weight correction or changed setting then does not leave a difference nobody can explain. No hashes and no daily snapshots
-- `n-6` Body goals with a history (wanted by Kuba, 2026-12-23): target weight, start, rate in % of body weight, end date as a range; *closed* and *reached* are different; the effect on kcal is shown while choosing, next to own averages. Placement: decision 45
+- `n-6` Body goals with a history (wanted by Kuba, 2026-12-23): target weight, start, rate in % of body weight, end date as a range; *closed* and *reached* are different; the effect on kcal is shown while choosing, next to own averages. Placement: decision 45. *Proposed 2026-12-31 (MF):* *Edit goal* and *New goal* are two different actions, and the last goal can be opened again
 - `n-7` Weight changes over 7, 14, 30 and 90 days, a weekly rate over three weeks, steps per month towards the goal, a 30-day projection as a range; energy from the rate is `assumed`
 - `n-8` A fixed TDEE for illness or travel, shown as `assumed`, and a start date that leaves old, poor data out
 - `n-9` A starting target from Mifflin–St Jeor with ±10 %, labelled "from equation", until there is a TDEE
@@ -39,6 +39,8 @@ with v0 (rule 5).
 - `n-11` Suspicious days listed once a week for confirmation (item 4)
 - `n-12` (Kuba, 2026-12-25) An option for who sets the targets: the app, the app and Kuba together, or Kuba alone. The weekly check-in (`n-4`) has to follow it; details in the M6 plan
 - `n-13` (Kuba, 2026-12-25) Look at whether targets should differ on very hard days. Exercise never goes into the food log as negative kcal: the TDEE already contains the usual training (`research/repos/food-logging.md`, idea 28)
+- `n-14` *Proposed 2026-12-31 (MF):* an ⓘ text at the TDEE: food that is never logged, such as oil in the pan, makes the TDEE read lower by about that much, and the targets still fit as long as the habit stays the same
+- `n-15` *Proposed 2026-12-31 (MF), later:* an ⓘ text on why the weight jumps after a change of diet or goal (water, food in the gut). A study first; until then `low`
 
 **From Kuba's books (chosen by Kuba 2026-12-25; `b-` codes: `roadmap/later.md`, *From the books*):**
 

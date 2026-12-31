@@ -323,7 +323,7 @@ own help pages.
 - **In depth:** Alpha Progression, Fitbod, Cronometer, and the gaps in Strong, Boostcamp, Caliber and MyFitnessPal. The start is in [`apps/strength-loggers.md`](apps/strength-loggers.md) and [`apps/nutrition-and-recipes.md`](apps/nutrition-and-recipes.md).
 - **A short check, a few lines each:** YAZIO, Lose It!, Lifesum, Noom, Cal AI, Fud AI, openGym, LibreFit, FitNotes.
 - **Train Libre:** only what is new since commit 876cb77 (2026-12-21), and its food part, which no review covers. GPL-3.0, so ideas only.
-- **Reviewed already:** Hevy, MacroFactor and wger. MacroFactor has a line of its own in the roadmap (17).
+- **Reviewed already:** Hevy, MacroFactor and wger. MacroFactor was reviewed a second time on 2026-12-31 (`macrofactor.md`).
 
 **Result:** the ideas compared with what we have and plan, each as adopt, adapt or skip, with a code in the roadmap file of its milestone. In our own words, no copied texts, pictures or code. Out of scope stays out: AI photo logging, social features,
 readiness scores.

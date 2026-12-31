@@ -58,7 +58,7 @@ typed in as a routine or program and logged without writing the plan into a note
 - `e-17` Setting: previous values from any workout (default) or from the same routine
 - `e-18` Finish: name, duration, sets without warm-ups, records, sets per muscle of this session, session RPE; a choice for unticked sets; "update the routine?" lists what changed and is not asked when only loads and reps differ. The history list shows name, duration and "n sets, exercise". Records stay quiet, nothing to dismiss
 - `e-19` Engine rules: sets with a hold, a long lowering, joined lowerings or a pause do not feed e1RM, and the reason is shown; lowerings never become a record; a week full of grip work says that its count is not comparable with the 10-set line
-- `e-20` Body map: the table under the figure; the chosen week and the average; sets without an effort shown next to it (about three quarters of the Hevy history); "before → now" in neutral colour
+- `e-20` Body map: the table under the figure; the chosen week and the average; sets without an effort shown next to it (about three quarters of the Hevy history); "before → now" in neutral colour. *Proposed 2026-12-31 (MF):* a tap on a muscle lists the exercises behind its sets
 - `e-21` Exercise page: pinned note first, then the metric chips with a range picker and "how to log" at the question; a list of exercises by number of workouts
   - One consistent column order in the tables of this page: now the date is first in the 1RM table and last in the two Records tables (Kuba, 2026-12-26)
 - `e-22` Routine page to read before starting: plan line "3 sets · 10–12 reps", notes, last done, sets and e1RM per exercise
@@ -68,7 +68,7 @@ typed in as a routine or program and logged without writing the plan into a note
 - `e-26` Calculators: the plate button sits by the load field of barbell lifts, says "per side", takes own bars and plates, and offers a possible load, rounded to the easier side: less load, or more assistance (Kuba, 2026-12-24). The warm-up ramp may end near 80 % of the working load (two small trials, `low`)
 - `e-27` (Kuba, 2026-12-25) Rest time per set line, for example longer after a top set than after back-off sets. Goes into the one storage step of M3e
 - `e-28` (Kuba, 2026-12-25) Partial reps next to full reps ("8 + 3"), in the same storage step. A set with partials counts as one hard set and feeds neither e1RM nor rep records (`b-1`)
-- `e-29` (Kuba, 2026-12-25) Estimated duration of a routine, shown before it starts; next to the real duration of the last session (`e-18`)
+- `e-29` (Kuba, 2026-12-25) Estimated duration of a routine, shown before it starts; next to the real duration of the last session (`e-18`). *Proposed 2026-12-31 (MF):* once there are some sessions, from Kuba's own pace
 - `e-30` (Kuba, 2026-12-25) Restore a deleted workout. Today *Delete workout* has a confirmation and no undo
 - `e-31` (Kuba, 2026-12-25) Sticking-point tag on a hard or missed set, so it can be counted, unlike a note
 - `e-32` (Kuba, 2026-12-25) More muscle groups than today, on top of the forearm split. The neck is decided (`b-2`), hip abductors or a finer split are open (decision 51); needs a new volume version
@@ -102,7 +102,7 @@ sorts every line above into one of them and updates the spec (D29, §4). Until p
 - `e-36` Next session = the one after the latest workout of the run or the latest move by hand. Skipping, repeating a week and jumping are then one action. *(Detail, not asked)*
 - `e-37` In a program the set shows this week's target, with last time's values in grey; no load in the program means last time's load. Last time's values come from the same type of set *(this half: detail, not asked)*
 - `e-38` The Hevy history is imported after the storage step, with an importer that also keeps holds, distance, titles and descriptions. A second import skips workouts already there. Extends `e-25`
-- `e-39` Part 2: existing loads per exercise, optional (plates, a dumbbell row, the steps of a stack); ± and suggestions use only those, empty means as today. *Details, not asked:* the plate search respects how many plates there are and shows the load below and above
+- `e-39` Part 2: existing loads per exercise, optional (plates, a dumbbell row, the steps of a stack); ± and suggestions use only those, empty means as today. *Details, not asked:* the plate search respects how many plates there are and shows the load below and above. *Proposed 2026-12-31 (MF):* a stack is typed as ranges, each with its own step, plus small extra weights on the machine
 - `e-40` A mark on a set: stopped by pain, or by the equipment, next to `e-31`; stored in the same storage step. Not counted as a failed set
 - `e-41` At the end of a program the app asks: repeat, repeat with more load (`e-3`), or finish. It never starts again by itself
 - `e-42` *Details, not asked:* typing `130` gives 1:30; *Copy week* is active only when it would change something; warm-up steps are never under the bar, always climb and round down (conventions)
@@ -117,3 +117,9 @@ sorts every line above into one of them and updates the spec (D29, §4). Until p
 **Idea from Kuba (2026-12-26), part 2, with the exercise pages:**
 
 - `e-47` **Left and right strength.** Show per exercise when one side is stronger, for example one arm on a one-arm lift. *Details, not asked:* only from sets logged per side (`e-8`, `e-35`), because a barbell lift cannot show it; a plain difference over several sessions, with "no clear difference" as an answer and no score (rule 6). Help to even it out comes in 1.1 (`a-11`)
+
+**From the second MacroFactor review (2026-12-31, proposed, `research/macrofactor.md`), part 1:**
+
+- `e-48` A rest of its own between the left and the right side, apart from the rest after the set; optional. In the one storage step, with `e-8` and `e-27`
+- `e-49` Leave out one exercise in one week of a program; the other weeks keep it. Next to skipping a whole session (`e-36`)
+- `e-50` A changed target in a program asks once: *this week* or *all weeks*. No more choices than these two
