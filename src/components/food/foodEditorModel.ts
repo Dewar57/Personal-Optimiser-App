@@ -483,7 +483,7 @@ export function recipesToUpdate(foods: readonly Food[], changed: readonly Food[]
 
 /** Names of values that Open Food Facts lists but that cannot be used. */
 export const rejectedLabels = (keys: readonly RejectedValue[]): string =>
-  keys.map((key) => FIELD_LABELS[`nutrients.${key}`] ?? key).join(', ');
+  keys.map((key) => FIELD_LABELS[key] ?? FIELD_LABELS[`nutrients.${key}`] ?? key).join(', ');
 
 const FIELD_LABELS: Readonly<Record<string, string>> = {
   name: 'Name',
@@ -498,6 +498,7 @@ const FIELD_LABELS: Readonly<Record<string, string>> = {
   'recipe.ingredients': 'Ingredients',
   'recipe.rawTotalG': 'Raw total weight',
   'recipe.cookedYieldG': 'Cooked weight',
+  portion: 'Portion',
   nutrients: 'Nutrients',
   'nutrients.kcal': 'Energy',
   ...Object.fromEntries(ALL_NUTRIENTS.map((f) => [`nutrients.${f.key}`, f.label])),

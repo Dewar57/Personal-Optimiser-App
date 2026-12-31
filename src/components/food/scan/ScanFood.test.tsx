@@ -133,6 +133,26 @@ describe('scan screen', () => {
     expect(await db.foods.get('new-1')).toMatchObject({ barcode: OFF_EAN, source: 'off', quality: 'assumed' });
   });
 
+  it('offers the portion of a scanned product on the amount, and first the next time (d-20)', async () => {
+    stubCamera(OFF_EAN);
+    fetchFn.mockResolvedValue(answer(offProduct({ serving_quantity: 30, serving_quantity_unit: 'g' })));
+    const { db, user } = await setup();
+    goTo('#/food/scan/dinner');
+    expect((await field('Serving 2 name')).value).toBe('1 porce');
+    await user.click(await button('Save'));
+    const servings = async () => {
+      await field('Amount');
+      return screen.getAllByRole('button', { name: /^1 (balení|porce)/ }).map((b) => b.textContent);
+    };
+    expect(await servings()).toEqual([expect.stringContaining('1 balení'), expect.stringContaining('1 porce')]);
+    await user.click(screen.getByRole('button', { name: /^1 porce/ }));
+    await user.click(await button('Log'));
+    await dayView();
+    expect((await db.foodEntries.toArray()).find((e) => e.foodId === 'new-1')).toMatchObject({ amount: 30, unit: 'g' });
+    goTo('#/food/amount/new-1/dinner');
+    expect((await servings())[0]).toContain('1 porce');
+  });
+
   it('takes a typed barcode, with spaces, and says when the digits are wrong', async () => {
     stubCamera(null);
     fetchFn.mockResolvedValue(answer(offMiss, 404));

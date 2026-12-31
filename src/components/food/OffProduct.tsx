@@ -44,12 +44,20 @@ export function LookupNotice({ lookup }: { lookup: OffLookup }) {
   const { status, barcode } = lookup;
   switch (status) {
     case 'found': {
-      const { draft, rejected } = lookup;
+      const { draft, rejected, onlyPrepared } = lookup;
       return (
         <div role="status">
-          <p>From Open Food Facts. Check the values against the label before saving, also whether they are per 100 g or 100 ml.</p>
+          {onlyPrepared === 'all' ? (
+            <p>Open Food Facts has only the values as prepared, not as sold, so they are left empty. {TYPE_LABEL}</p>
+          ) : (
+            <p>From Open Food Facts. Check the values against the label before saving, also whether they are per 100 g or 100 ml.</p>
+          )}
           {rejected.length > 0 && <p>Listed there, but not usable: {rejectedLabels(rejected)}.</p>}
-          {draft.nutrients.kcal === null && <p>It has no usable energy value there. {TYPE_LABEL}</p>}
+          {onlyPrepared !== 'all' && draft.nutrients.kcal === null && (
+            <p>
+              {onlyPrepared === 'energy' ? 'The energy is listed there only as prepared, not as sold.' : 'It has no usable energy value there.'} {TYPE_LABEL}
+            </p>
+          )}
         </div>
       );
     }

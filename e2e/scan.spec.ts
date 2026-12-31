@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { ean13Modules } from '../src/test/ean.ts';
-import { offProduct } from '../src/test/openFoodFactsFixture.ts';
+import { offProduct, offSet, offSets } from '../src/test/openFoodFactsFixture.ts';
 
 const CODE = '8590000000015';
 
@@ -89,4 +89,29 @@ test('asks what a drink in ml is called, and offers that name as its serving (d-
   await words.getByRole('button', { name: 'plechovka' }).click();
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('button', { name: /1 plechovka/ })).toBeVisible();
+});
+
+test('offers the portion of a product, and says when it has only values as prepared (d-19, d-20)', async ({ page }) => {
+  await page.route('https://world.openfoodfacts.org/**', (route) =>
+    route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: offProduct({
+        ...offSets(offSet({ 'energy-kcal': [60, 'kcal'] }, { preparation: 'prepared' })),
+        serving_quantity: 30,
+        serving_quantity_unit: 'g',
+      }),
+    }),
+  );
+  await page.goto('/#/food/scan');
+  await page.getByLabel('Or type the number under the barcode').fill(CODE);
+  await page.getByRole('button', { name: 'Find' }).click();
+  await expect(page.getByRole('status')).toContainText('only the values as prepared');
+  await expect(page.getByRole('textbox', { name: 'Energy' })).toHaveValue('');
+  await expect(page.getByLabel('Serving 2 name')).toHaveValue('1 porce');
+
+  await page.getByLabel('Serving 2 name').fill('1 plátek');
+  await page.getByRole('textbox', { name: 'Energy' }).fill('390');
+  await page.getByRole('button', { name: 'Label', exact: true }).click();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('button', { name: /1 plátek/ })).toBeVisible();
 });
