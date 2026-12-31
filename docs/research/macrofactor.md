@@ -3,7 +3,7 @@
 Scope: everything MacroFactor publishes that bears on our engines and UI:
 the nutrition app, the new MacroFactor Workouts app (January 2026), the
 article library (≈ 115 English articles and product posts, categorised
-below; 14 read closely), the five free calculators, case studies, product
+below; 14 read closely in the first review, the others on 2026-12-31), the five free calculators, case studies, product
 press, app insights, and the public roadmap. The focus is on (1) how their
 expenditure (TDEE) algorithm and weight trend work as far as they describe it
 publicly, compared with our `legacy-ewma-v0` and turned into concrete,
@@ -17,7 +17,8 @@ until traced to a primary study, and the studies they cite are listed at the
 end as *not yet verified*.
 
 Date: 2026-12-17; verification pass 2026-12-18; second review 2026-12-31 (its
-result is near the end, *Second review, result*).
+result is near the end, *Second review, result*); the articles 2026-12-31
+(*Third review, the articles*).
 Sources: macrofactor.com (pages plus its public WordPress JSON API for the
 post list and article bodies) + eutils.ncbi.nlm.nih.gov (to resolve the
 PubMed/PMC ids cited in their articles) + web search (store listings,
@@ -301,7 +302,7 @@ marked **Correction (2026-12-18)**.
 | **Dashboard and design** | Dashboard revamp and Strategy page (2022); Widgets (2023); Body metrics and photos (2023); Nutrient explorer (2023); Dashboard customisation (2024); New look / rebrand (2025); Apple Watch (2025) | Medium: UI |
 | **Bulking and cutting series (3)** | Should I bulk or cut; How fast to gain; How fast to lose | **High**: goal-rate presets |
 | **BMR series (11)** | Best BMR equations; determinants; sex; age; athletes; weight loss and BMR; weight gain and BMR; their own BMR equations; range of BMRs; PCOS; fast/slow metabolisms | Medium: starting estimate (we use Mifflin–St Jeor ± 10 %) |
-| **Nutrition fundamentals (18)** | Protein amount, quality, timing, distribution, max per meal; carbs, fat, fibre (types; does fibre have calories); counting macros; carb timing; keto; supplements (health, body composition, performance), multivitamin | Medium: `nutrition-targets-v1`; supplement articles **conflict** with D16 (not used) |
+| **Nutrition fundamentals (18)** | Protein amount, quality, timing, distribution, max per meal; carbs, fat, fibre (types; does fibre have calories); counting macros; carb timing; keto; supplements (health, body composition, performance), multivitamin | Medium: `nutrition-targets-v1`; supplement articles: facts for `x-6`, no advice (D16); **corrected 2026-12-31**, see *Third review* |
 | **Workout nutrition (3)** | Pre-, intra-, post-workout nutrition | Low–medium (timing copy) |
 | **Training** | Reps in reserve; warm-ups; rest times between sets; benefits of exercise; menstrual cycle and performance | Medium: strength copy (we already grade rest, warm-up, RIR in `strength.md`) |
 | **Behaviour and habits (5 + others)** | Habit series; behaviour change; mindful eating; cheat meals; logging for loss; tracking on vacation; tips for low calories / bulking / bad schedules / transformations | Medium: logging UX, copy tone |
@@ -562,7 +563,7 @@ marked **Correction (2026-12-18)**.
 | --- | --- | --- | --- |
 | Keep Mifflin–St Jeor ± 10 % as the seed (nutrition.md, frankenfield-2005); show the seed as a band and replace it visibly once data-driven estimates start | Energy | S | fits |
 | Optional "deficit-aware" seed (lower the seed when the goal is cut) | Energy | S | needs owner decision; needs a new `algorithmVersion`; evidence low until Rosenbaum 2010 / Leibel 1995 are verified |
-| Their proprietary equations | Energy | – | conflicts: unpublished, cannot be verified (D26) |
+| Their own equations | Energy | – | not used: no peer review (D25, D26). **Correction (2026-12-31):** they are published in an article, this line said they were not |
 
 - **Sources**: https://macrofactor.com/bmr-calculator/ ;
   https://macrofactor.com/macrofactors-bmr/
@@ -625,7 +626,7 @@ marked **Correction (2026-12-18)**.
 | --- | --- | --- |
 | Expenditure | Intake − energy of trend-weight change, daily update, weekly use; uses about three weeks of data | Principle public (help article "Expenditure", verified 2026-12-18); V3 techniques secret |
 | Weight trend | Missing weigh-ins filled by linear interpolation, then a recency-weighted moving average; V2 beta smoother can revise the past | Interpolation and weighting principle public (verified 2026-12-18); no constants published |
-| Starting estimate | Own BMR equations × own activity factors (life vs exercise split); goal-aware nudge; user may enter a manual starting value or fix a static value | Equations published as a calculator, not as code |
+| Starting estimate | Own BMR equations × own activity factors (life vs exercise split); goal-aware nudge; user may enter a manual starting value or fix a static value | Equations published as a calculator and, **corrected 2026-12-31**, with all constants in an article |
 | Missing intake | Infer intake on unlogged days (most errors < 15 %); continuous updates need ≥ 4 of 7 days logged and ≥ 1 weigh-in a week, otherwise status "holding" | Thresholds public (verified 2026-12-18) |
 | Partial logging | Flag day < 50 % of the week's other logged days; confirm in check-in; confirmed days ignored | Rule public (accuracy article); module verified in help |
 | Water swings | Damped by V3 (method secret) | Examples only |
@@ -1181,6 +1182,192 @@ Nothing here changes a level or a constant. In the order of use for us:
 - *Account and payment* (38, 54, 55, 60, 63, 66, 71, 72, 115, 360 to 364, 371, 393, 394): private email relay, length of a subscription, refund, change of email or password, delete the account,
   sign out, why there is no one-time payment, bundles.
 - *Support* (27, 31, 36, 103 to 105, 107, 400, 401): lost data, reset the data, where nutrition is synced, email, report a bug, ask for a feature, communities, GrapheneOS.
+
+## Third review, the articles (2026-12-31)
+
+**In one paragraph.** The articles mostly confirm what we have: the total protein of the day counts, not its timing; missing days hurt the TDEE more than rough ones;
+no red and no punishment for a day over the target. Worth taking are a sort by protein per 100 kcal, an amount per portion in recipes, and an honest width of the TDEE's starting value.
+They also bring the material for the supplement pages (`x-6`) and for the open decisions 13 and 15. Nothing here changes a number in the app.
+
+**Kuba's answers of 2026-12-31 for this review**
+
+- Read all unread English articles and product posts, in a session of their own, before Stronger by Science.
+- Supplements: facts with evidence. Per supplement what they claim, the dose, and the studies to check. Later the app may show "what is known" with a level (`x-6`). D16 stays: no "take this".
+- User stories: skim only, a few lines in total. Newsletters and release notes: skip.
+- New ideas: write all of them down with a proposal, ask only about the few that matter for the next steps.
+
+**What was read.** The post list of macrofactor.com on 2026-12-31 has 284 English posts; nothing newer than the list of the second review. Of the 94 unread ones:
+
+| How | Which |
+| --- | --- |
+| **In full** (40 articles) | Supplements, multivitamin and collagen; fat, carbohydrates, protein, keto; food before, during and after training; fibre, sweeteners, alcohol, organic food, satiety, low and high targets; keeping the weight, set point, sleep, training in a deficit, spot reduction; the BMR series without PCOS |
+| **Shortened** (26 articles: headings, the first sentence of each longer paragraph, and sentences with numbers, studies or advice) | Fast and slow metabolism, targets that feel wrong, recomposition, reverse dieting, cheat meals, behaviour change, body composition, counting macros, logging, mindful eating, vacation, meal prep, the five habit articles, bad schedules, transformations, the five micronutrient articles, benefits of exercise, warm-up |
+| **Conclusions only** (3 articles) | PCOS, menstrual cycle, menopause: they do not concern Kuba, and a cycle module is out of scope |
+| **Quickly** (25 product posts) | Shortened in the same way, long ones only in their first part |
+| **Skimmed** (the user stories) | A few sentences of each, picked by words such as *biggest*, *struggle* and *favourite* |
+
+A detail that stands only in the middle of a shortened article can therefore be missing here.
+
+**Corrections to the first review**
+
+- Their BMR equations **are published**, with all constants, in an article of September 2024. They have no peer review, and the athlete equation comes from their own analysis (29 studies, 1950 athletes,
+  not a full search). We still do not use them (D25, D26), but the reason was wrong.
+- The supplement articles do not conflict with D16 as facts. They are now read, as material for `x-6`.
+- The first review names 4 of 7 days for a TDEE that keeps moving. After a break without food log, the vacation article says 4 days with food and one weight, their report of 2025 says 3 days. Which one holds today: not stated.
+
+### Energy: what they say and what we have
+
+| They say | Ours today or planned | Worth taking? |
+| --- | --- | --- |
+| **A formula for resting energy is rough.** About two thirds of people are within 150 to 200 kcal, 95 % within 300 to 400. The reason is the size of the organs, which nobody sees from outside | Register: Mifflin–St Jeor ±10 %, `moderate`. The seed is planned (`n-9`) | **Yes**, `n-9`: say what the band means. ±10 % is about ±180 kcal, so by their numbers it holds about two of three people, not nearly all |
+| Best formula: Oxford/Henry from weight and height, Cunningham 1991 from lean mass. Mifflin–St Jeor second | Mifflin–St Jeor (frankenfield-2005) | Not now. In one study they cite, five formulas were about equally wide (727 to 865 kcal from end to end). For the reading pass *Energy* |
+| People who train 7 hours a week or more burn more at rest than formulas say | Not said | Lead for the same pass |
+| During a loss, resting energy falls 5 to 10 % more than the lost tissue explains; most of it is back once the weight is stable | The TDEE follows the data, so this is inside it | Have it |
+| In the first weeks of eating more, resting energy rises for a short time | The TDEE lags behind | Lead for the bench (item 1): the change from a cut to more food |
+| 100 kcal of exercise raise the day's energy by about 72 on average | Training kcal never go into the TDEE | Have it |
+| No reverse diet: go straight to the estimated maintenance | `b-47`, the way back as a visible phase | Confirms our plan. The phase needs no slow steps |
+| **Maintenance is a range.** Up to about 400 kcal wide, it cannot be told apart in daily life; 100 kcal a day are more than three months for 1 kg | Open decision 13 | Material, see below |
+| Building muscle while losing fat makes the TDEE read low, by about 3.5 % in a usual case and 10 % at worst. The target stays right, because it comes from the same weight | Known from the second review | Bench, M6. No text needed |
+| Half-logged days: rough total or a guess of the missing meal; three days a week without dinner lower the TDEE by about 430 kcal in their example | *Incomplete*, `d-36` | Confirms our plan |
+| After a trip, wait 3 to 4 days before the first weight; a foreign scale misleads | No text | **Yes**, one sentence in the ⓘ of `n-15` |
+| **Plan a higher day** inside the total of the week instead of a "cheat meal"; or keep a small reserve for the week | One target per day | `n-16`: later, decided in the M6 plan |
+| Keeping the weight with little logging: weigh 1 or 2 times a week, log food at least 3 days a week; regular beats detailed | `b-68`, busy weeks | **Yes**, a detail for `b-68`. Fewer days than the TDEE needs mean that it is held |
+
+### Food: what they say and what we have
+
+| They say | Ours today or planned | Worth taking? |
+| --- | --- | --- |
+| Protein: the total of the day counts. Timing and size of a meal hardly matter; only with a low total may spreading help | Register: same, 1.6–2.0 g/kg, no timing rule | Have it |
+| In a cut 2.0 g/kg or more | "In a cut, the upper part" (decision 14) | Have it, no change |
+| Fat: at least 20 % of the kcal, 20 to 35 % usual, saturated below 10 %. Low fat may disturb hormones (no study named) | 0.8 g/kg, `low`, no hormone claim | Material for decision 15 |
+| Carbohydrate before or during lifting matters only for long sessions, many sets per muscle, or fasted; after training only with two hard sessions within 24 hours | No rule | Have it: we claim nothing |
+| Alcohol: 7 kcal per g, usually comes on top of the food, so the days with drinks should be logged too | Drinks as foods, 7 kcal per g | Have it |
+| Fibre gives about 2 kcal per g. EU labels list it beside the carbohydrate, US labels inside it | 4/4/9/2/7 | Have it. A food from a US label would count fibre twice: check it when such a food is added |
+| **How filling food is depends mostly on kcal per gram.** They name about 1.75 kcal per g as the point below which people eat by volume | Not shown | **Yes**, `d-37`. The number itself is one study, not a rule for the app |
+| Meals: protein first, then vegetables, fat, and the rest as carbohydrate; in a recipe the amount follows from the protein per portion | `d-35`, one food | **Yes**, `m-18` |
+| Weigh oil and spreads by what leaves the pack; subtract the empty pot | `m-17` for the pot | Have it. The pack weighed twice was dropped (`d-18`) |
+| Vitamins have a **low mark, a reference and an upper limit**, not one line | `d-29`: a band next to the EFSA reference | **Yes**, the upper limit as a detail of `d-29`, where EFSA has one |
+| Labels list only a few vitamins, so scanned products look like a gap. Vitamin C in the same spinach differs sevenfold over a year | `d-11`: share of kcal that has data | Confirms our plan. The average of 28 days is the right view, one day is not |
+| Too low in Europe in at least a fifth of adults: vitamin C, vitamin D, folate, calcium, selenium, iodine. Fibre and omega-3 are often low too | Ten nutrients on top (`d-11`) | Lead: compare with our ten |
+| A check from time to time is enough; nobody has to watch vitamins daily | The page answers over 28 days | Confirms our plan |
+| Vitamins are not everything: vegetables and fruit have more to give than a tablet shows | `x-16` counts food groups | Confirms our plan |
+| Cooked food keeps 3 to 4 days in the fridge | No date on a cooked recipe | Later, `m-19` |
+
+### Habits, training and the app: what they say and what we have
+
+| They say | Ours today or planned | Worth taking? |
+| --- | --- | --- |
+| Regular logging matters more than frequent, and frequent more than detailed | A day may be rough | Confirms our way |
+| A habit needs weeks to months, not 21 days, and sticks best to something one already does | Reminders by the clock (M3p) | Detail for M3p: offer a moment ("after the morning weight") next to the time, only where the app sees the moment |
+| A reminder without a look back does little | `t-9`, weekly review | Confirms our plan |
+| No good or bad days: a target that was missed changes nothing | No red, no scores, no streaks | Have it |
+| Every way to measure body fat is a guess, wrong by 4 to 5 points for one person at best. Tape and strength say more | Tape with rules, no body fat % | Have it |
+| Warm-up: a few steps for heavy big lifts (40, 60, 80 %), one or none for small ones; no proof that it prevents injuries | `b-14`; stretching in the register | Confirms our plan |
+| Up to 6 hours of sleep: skill suffers most (−21 %), strength little (−3 %) | craven-2022 is already a lead | For the climbing pass: skill is what climbing needs |
+| Falling asleep at the same time goes with less regain | Sleep card (M3h, M4) | Lead for the body clock pass |
+| They count the taps of 21 apps for four usual tasks (search, several foods, scan, quick add) | `x-17`, taps now and a goal | **Yes**, the same four tasks as the first list of `x-17` |
+| New in the products since the first review: photo of a written recipe, photo of a weight stack, watch apps, more program splits | Text and link import of recipes | Photos: no (D2). Nothing else new |
+
+### The ideas, with a proposal
+
+*Decided* = Kuba, 2026-12-31. The others are proposals and can be changed in the plan of their milestone.
+
+| Code | Idea | Milestone | Size | Proposal |
+| --- | --- | --- | --- | --- |
+| `d-37` | Own foods sorted by protein per 100 kcal, with kcal per 100 g in the row | Food storage step | S | **Take, decided** |
+| `m-18` | In a recipe: type protein (or kcal) per portion, get the grams of one ingredient | Recipes part 1 | S | **Take, decided** |
+| `n-16` | A planned higher day, same total for the week | M6 | S–M | **Later, decided:** in the M6 plan |
+| `n-9` | Say which band the starting value shows | M6 | S | Take |
+| `n-15` | Also: wait 3 to 4 days after a trip | M6 | S | Take, with `n-15` |
+| `b-68` | What little logging still gives: the trend, and a TDEE that is held | M6 | S | Take as detail |
+| `d-29` | Upper limit beside the reference | Vitamins page | S | Take as detail |
+| `x-17` | The four usual tasks as the first list | Any time | S | Take as detail |
+| `x-6` | The table below as the start of the supplement pages | With decision 61 | docs | Take, a reading pass first |
+| `m-19` | A cooked recipe shows the day it was cooked, and "eat by" as a rough guide | Recipes, after part 1 | S | Later. The days need a European food safety source |
+| – | Reminder tied to a moment | M3p | S | Take as detail of the M3p plan, no code |
+
+### Supplements: what they claim, as facts
+
+For `x-6` and decision 61. Everything is **their claim**; for us it counts as `low` until the study is read and graded (D26). No line says that Kuba should take something (D16).
+Doses are those of the articles, not advice. "Ours" is what the register has today.
+
+| Supplement | What they claim | Dose they name | Ours | Studies to check |
+| --- | --- | --- | --- | --- |
+| Creatine | More strength and lean mass with training, part of it water; a small loss of fat % in older adults; perhaps memory | 3–5 g a day, full after about a month; or 20–25 g for 5–7 days, which upsets some stomachs | Effect `high`, dosing `moderate`, water note | Desai 2024, Forbes 2019 and 2021, Xu 2024 |
+| Protein powder | Helps only where food does not reach the target | Up to the target | Protein range | Sepandi 2022, Zhou 2024 |
+| Caffeine | More for endurance than for strength; small effect on fat loss | 3–6 mg/kg before training | Limits of 400 and 200 mg, sleep | Grgic 2020, Tabrizi 2019, Liu 2024 (anxiety) |
+| Carbohydrate drink | Long sessions only | 30–90 g an hour beyond about 60 minutes | Nothing | Pöchmüller 2016, Bourdas 2021 |
+| Beta-alanine | Small gain in efforts of 30 s to 10 min, not in heavy sets; gone about 16 weeks after stopping | About 6–10 g **every day**; the total counts (about 1500 g), a dose before training alone does little | Nothing | Saunders 2017, Huerta Ojeda 2020, Rezende 2020, Yamaguchi 2021 |
+| Sodium bicarbonate | More repetitions, not more strength; stomach trouble is common | 0.3 g/kg 60–180 min before, or 3 × 0.1 g/kg | Nothing | Grgic 2020 (bicarbonate) |
+| Citrulline malate | A few more repetitions; still few studies | 8 g, 40–60 min before | Nothing | Vårvik 2021, Rhim 2020 |
+| Beetroot juice | Endurance; mouthwash and perhaps caffeine weaken it | About 500 ml (6–8 mmol nitrate), 90–150 min before | Nothing | A review of 23 studies, author not stated |
+| HMB | Perhaps for beginners, older people or a hard cut; little for trained people | About 3 g a day | Nothing | Sanchez-Martinez 2018, Costa Riela 2021 |
+| Betaine | Two meta-analyses disagree on body fat | 2.5 g a day | Nothing | Gao 2019, Ashtary-Larky 2022 |
+| Omega-3 (EPA, DHA) | For people who eat little fish; high doses raise the risk of atrial fibrillation | 0.8–1.2 g a day in one article, 250 mg in others | `d-29`, `x-16` (fish) | Shen 2022, Chang 2023 |
+| Magnesium | Corrects a low intake; loose stools in high doses; citrate is absorbed better than oxide | Not stated | `d-11` | Groenendijk 2022, Veronese 2022 |
+| Vitamin D | Corrects a deficiency, little beyond it; D3 better than D2 | Not stated | `d-29`: food cannot answer | Theodoratou 2014 |
+| Fibre | Psyllium has the best data for constipation; raise slowly, with water | Up to the fibre target | 14 g per 1000 kcal | Christodoulides 2016, Fu 2022 |
+| Multivitamin | "Insurance" for gaps, no longer life; men can get too much vitamin A or iron | One that stays near the reference values | Nothing | Biesalski 2017, Michels 2023 |
+| Collagen | Skin has the most data, joints in osteoarthritis some, muscle none; an incomplete protein; careful with kidney stones | 5–15 g a day | Nothing | Pu 2023, García-Coronado 2019, Brueckheimer 2025, Balshaw 2023 |
+
+L-theanine, ashwagandha and other plant extracts: not in these articles. For the pages, only supplements that Kuba logs would be read first (proposal).
+
+### Material for the open decisions
+
+- **13, band for "maintain":** no width in kg in these articles; the ±0.7 kg of the second review stays the starting point. New is the reason for a band at all: the body's maintenance is itself a range
+  that daily life cannot resolve, and a trend moves with water. That speaks against a correction at every small move.
+- **15, fat floor:** they use a share of the energy, at least 20 %, not g per kg. An invented example of 80 kg: 0.8 g/kg is 64 g, their 20 % is 64 g only at 2880 kcal and 53 g at 2400. Our floor is therefore
+  the stricter one below about 36 kcal per kg, so in a usual cut. Three rules now stand side by side: 0.8 g/kg, height (Stronger by Science), 20 % of the energy. For the 20 % no study is named.
+- **61 and `x-6`, supplements:** the table above. It shows that a page can state facts and doses "as studied" without advice; that two reviews can disagree (betaine) and the page must be able to say so.
+
+### Studies, not yet verified
+
+Titles and numbers from PubMed on 2026-12-31, nothing read. Left out: what this file or the register already has. The supplement studies come first in the table above.
+
+| For | Study | Id |
+| --- | --- | --- |
+| Starting value (`n-9`) | Pavlidou 2023, a revised Harris-Benedict equation, 722 people | PMID 36837808 |
+| Starting value | Bedogni 2019, equations tested in about 17 000 adults | PMID 29224893 |
+| Starting value | O'Neill 2023, equations in athletes, meta-analysis; Martinho 2023, the same question | PMID 37632665, 37398968 |
+| Starting value | Tinsley 2019, muscular physique athletes | PMID 30240568 |
+| Resting energy and age | Geisler 2016; Wang 2010, energy per organ | PMID 27258302, 20962155 |
+| After a loss | Astrup 1999, people who used to be obese, meta-analysis | PMID 10357728 |
+| Errors in food logs | Champagne 2013, dietitians against measured energy use | PMID 24021734 |
+| Weight jumps (`n-15`) | Wilson 2020 (online 2017), 25 lifters, carbohydrate brought back after a ketogenic diet | PMID 28399015 |
+| Filling food (`d-37`) | Klos 2023, energy density and intake, meta-analysis; Flynn 2022, the 1.75 kcal per g | PMID 36460778, 35488870 |
+| Little logging (`b-68`) | Peterson 2014; Harvey 2019; Raber 2021, 59 studies; Vuorinen 2021, 10 000 smart scales | PMID 24931055, 30801989, 34412727, 34075879 |
+| Keeping the weight | Larsen 2020, time of falling asleep; Knell 2021, activity | PMID 32673309, 34067414 |
+| Sleep in a cut (`b-40`) | Nedeltcheva 2010, 5.5 against 8.5 hours in bed, very small | PMID 20921542 |
+| Water and strength | Savoie 2015, meta-analysis | PMID 26178327 |
+| Alcohol | Kwok 2019, food eaten with alcohol; Parr 2014, muscle protein after training | PMID 30630543, 24533082 |
+| Vitamins (`d-11`) | Phillips 2018, vitamin C through the year | PMID 29406576 |
+| Reminders | Keller 2021, routine against clock time | PMID 33405284 |
+| Warm-up | Wilson 2025, muscle temperature and force | PMID 39864808 |
+| Supplements | Desai 2024; Forbes 2019; Forbes 2021; Xu 2024 | PMID 39074168, 33467377, 34199420, 39070254 |
+| Supplements | Sepandi 2022; Zhou 2024; Grgic 2020 (caffeine); Tabrizi 2019; Liu 2024 | PMID 35871954, 38039960, 30926628, 30335479, 38362247 |
+| Supplements | Pöchmüller 2016; Bourdas 2021; Saunders 2017; Huerta Ojeda 2020; Rezende 2020; Yamaguchi 2021 | PMID 27408608, 34959776, 27797728, 32824885, 32922303, 33148972 |
+| Supplements | Grgic 2020 (bicarbonate); Vårvik 2021; Rhim 2020; Sanchez-Martinez 2018; Costa Riela 2021; Gao 2019; Ashtary-Larky 2022 | PMID 32096113, 34010809, 33308806, 29249685, 33709969, 31623137, 34743773 |
+| Supplements | Shen 2022; Chang 2023; Groenendijk 2022; Veronese 2022; Theodoratou 2014; Christodoulides 2016; Fu 2022 | PMID 35187035, 37567449, 34666201, 35277037, 24690624, 27170558, 36172520 |
+| Supplements | Biesalski 2017; Michels 2023; Pu 2023; García-Coronado 2019; Brueckheimer 2025; Balshaw 2023 | PMID 27553772, 37375594, 37432180, 30368550, 39980497, 36433662 |
+
+### What the user stories say
+
+Told by happy users and chosen by the company, so they show what people like, not what works.
+
+- **What helped:** a TDEE that follows their own data; a trend line, which takes the fright out of a single weighing; no blame after a day over the target; quick logging of the usual foods; seeing that eating more was fine.
+- **What bothered them before:** wrong entries in food databases, targets that never changed, own spreadsheets that took much time, all-or-nothing diets.
+- **What stayed hard:** weekends and alcohol, trips, and watching the weight rise on purpose after a cut.
+- For us nothing new, but it backs the order of Body: the trend leads, the single weight is small.
+
+### What we do not want, and why
+
+- **Advice to take a supplement,** and a ranking of the best ones (D16).
+- **A calculator with their equations,** or a multiplier for "athlete" and "in a deficit": their own work without review; the TDEE learns the same from the log.
+- **Body fat %** as a value to track, and a target built on it: too rough for one person, as they say themselves.
+- **Rewards, streaks, challenges:** scores by another name.
+- **A course on habits or mindful eating inside the app:** long texts, and Kuba wants simple pages.
+- **Photo of a recipe, a plate or a weight stack** (D2), **logging by the hour,** **"450−120"** and buttons for parts (Q20, Q21), **cycle module** (scope): decided before.
+- **Satiety score per food:** kcal per 100 g and protein per 100 kcal are plain numbers; a score would hide them.
 
 ## Open questions for Kuba
 

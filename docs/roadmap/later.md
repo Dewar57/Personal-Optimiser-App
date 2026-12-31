@@ -26,7 +26,7 @@ the number of days, and never a proof. Most of them share two storage parts, *Se
   more own values leave their usual range (`a-1`), and what is known about sleep and colds. Never a forecast. Goes with the easier session of `b-65`
 - `x-6` **Supplements and their influence:** what is known per supplement, with level and source, and Kuba's own weeks with and without as an experiment
   (1.1 item 3). Builds on the log of M3g (11, 11a). Still no advice to take anything; changes D16 a little, so **[decision 61]**.
-  What to measure is chosen before the start, and what else changed is written down (spec §5.4)
+  What to measure is chosen before the start, and what else changed is written down (spec §5.4). Start of the texts: the table of 16 supplements in `research/macrofactor.md`, *Third review* (claims, doses, studies to check; nothing graded yet)
 - `x-7` **Swimming logger:** pool length, laps, stroke, sets, pace per 100 m, effort; from the watch where possible. Extends the activity sessions of M3f (item 5b, `f-9`) and
   the workout import of M3h
 - `x-8` **Body check through mobility:** a few fixed tests with a retest date (knee to wall `b-34`, overhead reach, sit and reach, hip rotation), left and right.
@@ -54,7 +54,7 @@ From Kuba's questions the same day (`plans/2026-12-27-enough.md`), proposed:
 
 - `x-16` **Against guidelines:** one page over all areas, the last 28 days next to a guideline (fish, fibre, vegetables, moving, steps, sleep), what is below first,
   no score. Says so where no guideline exists, as for sauna. Needs its reading pass, `d-32` and `x-15` **[decision 66]**
-- `x-17` **Small steps:** every frequent step in food, training, body and recovery looked at by itself, with taps now and a goal (§5 there), one per session
+- `x-17` **Small steps:** every frequent step in food, training, body and recovery looked at by itself, with taps now and a goal (§5 there), one per session. *Proposed 2026-12-31 (MF):* first the four usual tasks: search, several foods, scan, quick add
 
 From Kuba, 2026-12-28, after the TDEE fix, as a PR of its own:
 

@@ -70,7 +70,7 @@ Grouped by when they are needed. The M3d questions were answered on
 12. Is it OK that past trend values shift slightly when new weigh-ins arrive?
 13. Band around the target weight for maintain mode.
     *Starting point 2026-12-31* (`research/macrofactor.md`): ±0.7 kg, and outside it 0.15 % of body weight a week back towards the target. MacroFactor's
-    convention, evidence `unknown`. Still open.
+    convention, evidence `unknown`. Still open. *2026-12-31, the articles:* no other width; the reason for a band is that maintenance is itself a range (*Third review*).
 
 **Before 1.1 and the evidence track**
 
@@ -81,6 +81,8 @@ Grouped by when they are needed. The M3d questions were answered on
     (`low`), which is inside the range, so the app adds "in a cut, aim for the upper part" (basis text and
     Settings note). *Built 2026-12-26:* `nutrition-targets-v7`.
 15. Fat floor: keep 0.8 g/kg or consider SBS's height-based minimum?
+    *Material 2026-12-31* (`research/macrofactor.md`, *Third review*): MacroFactor's articles use at least 20 % of the energy. Our 0.8 g/kg is stricter
+    in a usual cut (64 g against 53 g for an invented 80 kg and 2400 kcal). No study is named for the 20 %. Still open.
 16. Bulk rate: keep up to 0.5 %/week, or cap at 0.25 %? Goal presets as % of body weight per week?
     *Decided 2026-12-26* (Kuba): goals stay kcal offsets, but the list shows their % of the trend weight per week
     and holds only goals up to 1 % loss or 0.5 % gain (`goal-rate-v1`; `nutrition.md`, goal-rate presets, `low`).
@@ -214,7 +216,7 @@ Grouped by when they are needed. The M3d questions were answered on
       *Built for Food 2026-12-30* (PR #156).
     - 59: "Log something else" as the last line on Today, with the first new kind (yes; §4).
     - 60: Sleep becomes *Recover* when sauna, cold water or the lamp is built (yes; §4).
-    - 61: supplements show evidence and Kuba's own comparison, without advice; a small change of D16 (yes; `x-6`).
+    - 61: supplements show evidence and Kuba's own comparison, without advice; a small change of D16 (yes; `x-6`). *Material 2026-12-31:* 16 supplements in `research/macrofactor.md`, *Third review*. Still open.
     - 62: weather through the Pi with a rounded place, instead of typing (yes; `x-12`).
     - 63: which MITO LIGHT model, and is there a grip dynamometer (`x-13`, `x-9`)?
     - 64: evidence in one place in the code (`x-15`, §6)? *Decided 2026-12-27:* yes, as a PR of its own right after M3g commit 5 and before commit 7 (Opus, medium).
@@ -238,3 +240,7 @@ Grouped by when they are needed. The M3d questions were answered on
     - Split a recipe for one day, and save a logged meal as a recipe: both in recipes part 1 (`m-16`).
     - Saved weights of empty pots: yes, in recipes part 1 (`m-17`).
     - One sentence about half-logged days at *Incomplete*, with a number from our own engine: with the food storage step (`d-36`).
+71. *Decided 2026-12-31:* the questions of the third MacroFactor review (`research/macrofactor.md`, *Third review, the articles*):
+    - Own foods sorted by protein per 100 kcal: yes, with the food storage step (`d-37`).
+    - Protein per portion in a recipe, to get the amount of one ingredient: yes, in recipes part 1 (`m-18`).
+    - A planned higher day with the same total for the week: later, decided in the M6 plan (`n-16`).

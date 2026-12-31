@@ -14,7 +14,7 @@ milestone is written. The rest of the list below has no fixed place.
 | Running | M3r | `m3r-running.md` item 1, `r-1`, `r-3`, `r-4` |
 | Body clock | M4 | The DLMO offset and its uncertainty (spec §8), watson-2015, the half-life values of grzegorzewski-2021, light timing for time-zone changes |
 | Dieting and hard training | M5 | Low energy availability in men who train, short sleep in a deficit (`b-40`), easy sessions and walks as recovery (`b-65`, `b-66`) |
-| Energy | M6 | Diet breaks, a source that validates trend-based TDEE |
+| Energy | M6 | Diet breaks, a source that validates trend-based TDEE; how wide the band of the starting value has to be, and Mifflin–St Jeor against Oxford/Henry (`n-9`; `research/macrofactor.md`, *Third review*) |
 | Strength planning | 1.1 | The SBS leads for 1.1 below |
 
 Verify per `docs/evidence/README.md` before any level changes:
@@ -26,6 +26,7 @@ Verify per `docs/evidence/README.md` before any level changes:
   - zhang, verdi, siervo, almeida, lopez-gil. LIT
   - Diet breaks: Poon 2025. SBS
   - The 29 studies MacroFactor cites. MF
+  - Supplements: the studies in `research/macrofactor.md`, *Third review*, before `x-6`; first those that Kuba logs. MF
 - **Gap review (D35):**
   - Low energy availability in men who train (triage rows 374 and 36, plus a
     search).
