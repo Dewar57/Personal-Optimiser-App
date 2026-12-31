@@ -343,6 +343,14 @@ describe('the cards', () => {
     });
   });
 
+  it('explain on the ⓘ of Food what a TDEE is, without the parts that only Food shows (d-34)', async () => {
+    const { user } = await setup();
+    await user.click(button('About Food'));
+    const text = screen.getByRole('dialog', { name: 'Food' }).textContent;
+    expect(text).toContain('It needs at least 10 weigh-ins and 10 days with food in these 42 days');
+    expect(text).not.toMatch(/The week above|Line and band/);
+  });
+
   it('show the trend with its confidence and evidence, and the day it is from', async () => {
     await setup(past);
     const body = screen.getByRole('region', { name: 'Body' });

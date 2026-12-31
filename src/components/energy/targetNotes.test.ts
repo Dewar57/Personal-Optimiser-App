@@ -27,4 +27,13 @@ describe('targetNotes', () => {
       'line = target · shaded = recommended band, not an uncertainty · confidence: protein moderate; energy, fat low',
     );
   });
+
+  it('keeps the kind of a range and the confidence where an ⓘ explains the bars (d-34)', () => {
+    const targets = [
+      { name: 'energy', target: target({}) },
+      { name: 'protein', target: target({ range: [90, 110], rangeKind: 'target' }) },
+    ];
+    expect(targetNotes(targets, true)).toBe('shaded = recommended band · confidence low');
+    expect(targetNotes(targets.slice(0, 1), true)).toBe('confidence low');
+  });
 });

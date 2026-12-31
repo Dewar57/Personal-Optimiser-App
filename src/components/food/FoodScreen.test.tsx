@@ -48,6 +48,15 @@ const thinLine = () => document.querySelector('.thin-totals');
 /** The energy of the day with its target, and the notes of all targets. */
 const totals = () => screen.getByRole('region', { name: 'Totals' });
 
+/** Opens the ⓘ of the card, and gives its text; it closes again. */
+async function about(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(within(totals()).getByRole('button', { name: 'About Food' }));
+  const sheet = screen.getByRole('dialog', { name: 'Food' });
+  const text = sheet.textContent.replace(/\s+/g, ' ');
+  await user.click(within(sheet).getByRole('button', { name: 'Close' }));
+  return text;
+}
+
 /** What the button of a day in the week above says. */
 const weekDay = (date: string) => document.querySelector(`[data-day="${date}"]`)?.getAttribute('aria-label');
 
@@ -116,7 +125,7 @@ describe('FoodScreen', () => {
     // Without a target there is no bar and nothing to be left.
     expect(document.querySelector('.target-bar')).toBeNull();
     expect(screen.queryByRole('group', { name: 'Numbers' })).toBeNull();
-    expect(screen.getByText(/Logged totals are assumed/)).toBeTruthy();
+    expect(screen.getByText('Logged totals: assumed.')).toBeTruthy();
     expect(screen.getByText(/No targets without a TDEE\. The estimate looks at the last 42 days and needs 10 weigh-ins, you have 0; 10 days with food, you have 0;/)).toBeTruthy();
   });
 
@@ -222,16 +231,21 @@ describe('FoodScreen', () => {
     expect(shown()[0]).toBe('≥ 700 kcal eaten');
   });
 
-  it('says how to read the week above, and names known alcohol in it', async () => {
-    const legend = () => screen.getByText(/^In the week above/).textContent.trim();
+  it('explains the week above, the quality and the TDEE behind the ⓘ, also without targets (d-34)', async () => {
     const { db, user } = await setup([milkEntry]);
-    expect(legend()).toBe('In the week above, from the bottom: protein, carbs, fat, fibre. Striped: energy that no nutrient explains · evidence');
+    expect(totals().textContent).not.toMatch(/week above|weakest entry/);
+    const text = await about(user);
+    expect(text).toContain('From the bottom: protein, carbs, fat, fibre. The striped part is energy that no nutrient explains. A dashed line');
+    expect(text).toContain('A convention: 4 kcal per g of protein and carbohydrate');
+    expect(text).toContain('A total has the quality of its weakest entry');
+    expect(text).toContain('It needs at least 10 weigh-ins and 10 days with food in these 42 days');
+    // Nothing about bars and targets that are not there, nor about caffeine.
+    expect(text).not.toMatch(/Line and band|Fat on a rest day|400 mg/);
     await act(() => db.foodEntries.put({ ...quickAdd, id: 'wine', nutrients: { ...quickAdd.nutrients, alcoholG: 20 } }));
     await waitFor(() => {
-      expect(legend()).toContain('explains, on this day about 140 kcal of it from alcohol (7 kcal per g) · evidence');
+      expect(totals().textContent).toContain('Alcohol');
     });
-    await user.click(screen.getByRole('button', { name: 'Evidence unknown: kcal by nutrient' }));
-    expect(screen.getByText(/A convention: 4 kcal per g of protein and carbohydrate/)).toBeTruthy();
+    expect(await about(user)).toContain('explains, on this day about 140 kcal of it from alcohol (7 kcal per g).');
   });
 
   describe('alcohol and caffeine of the day (M3g plan §4.2)', () => {
@@ -242,8 +256,7 @@ describe('FoodScreen', () => {
       await setup([beer, { ...beer, id: 'beer-2' }, energyDrinkEntry, { ...energyDrinkEntry, id: 'e2', name: 'Kola', nutrients: { ...energyDrinkEntry.nutrients, alcoholG: null } }]);
       expect(line('Alcohol')).toBe('Alcohol ≥ 39 g · estimated · from 2 × Pivo 12°. Not known for 1 entry in ml: Kola');
       expect(line('Caffeine')).toBe(
-        'Caffeine ≥ 150 mg · estimated · from Energetický nápoj, Kola. Not known for 2 entries in ml: 2 × Pivo 12°' +
-          'For comparison: up to 400 mg of caffeine a day, from all sources ',
+        'Caffeine ≥ 150 mg · estimated · from Energetický nápoj, Kola. Not known for 2 entries in ml: 2 × Pivo 12°',
       );
     });
 
@@ -254,7 +267,7 @@ describe('FoodScreen', () => {
       await setup([energyDrinkEntry, { ...milkEntry, name: 'Kefír' }], db);
       await waitFor(() => {
         expect(line('Caffeine')).toMatch(
-          /^Caffeine ≥ 275 mg · estimated · from Energetický nápoj, Kofein s L-theaninem\. Not known for 1 entry in ml: Kefír, and for 1 supplement: KreatinFor comparison/,
+          /^Caffeine ≥ 275 mg · estimated · from Energetický nápoj, Kofein s L-theaninem\. Not known for 1 entry in ml: Kefír, and for 1 supplement: Kreatin$/,
         );
       });
       cleanup();
@@ -262,27 +275,29 @@ describe('FoodScreen', () => {
       // The page opens with the remembered foods of the first one, until the fresh ones are read.
       await setup([], db);
       await waitFor(() => {
-        expect(line('Caffeine')).toMatch(/^Caffeine ≥ 200 mg · estimated · from Kofein s L-theaninem\. Not known for 1 supplement: KreatinFor/);
+        expect(line('Caffeine')).toMatch(/^Caffeine ≥ 200 mg · estimated · from Kofein s L-theaninem\. Not known for 1 supplement: Kreatin$/);
       });
     });
 
-    it('show the reference in the same words below and above it, with its evidence', async () => {
-      const reference = () => screen.getByText(/^For comparison/).textContent;
+    it('have the reference behind the ⓘ, in the same words below and above it, with its evidence', async () => {
+      const reference = async (user: ReturnType<typeof userEvent.setup>) => /For comparison:.*?\(evidence: \w+\)/.exec(await about(user))?.[0];
       const { user } = await setup([energyDrinkEntry]);
-      const below = reference();
       expect(line('Caffeine')).toMatch(/^Caffeine 75 mg/);
+      expect(totals().textContent).not.toContain('400 mg');
+      const below = await reference(user);
+      expect(below).toBe(
+        'For comparison: up to 400 mg a day. EFSA has no safety concern about up to 400 mg of caffeine a day, from all sources, ' +
+          'in healthy adults who are not pregnant (evidence: high)',
+      );
       cleanup();
-      await setup([mateEntry, { ...mateEntry, id: 'm2' }]);
+      const next = await setup([mateEntry, { ...mateEntry, id: 'm2' }]);
       expect(line('Caffeine')).toMatch(/^Caffeine 900 mg · assumed · from 2 × Yerba maté/);
-      expect(reference()).toBe(below);
-      await user.click(screen.getByRole('button', { name: 'Evidence high: caffeine reference' }));
-      expect(screen.getByText(/EFSA has no safety concern about up to 400 mg/)).toBeTruthy();
+      expect(await reference(next.user)).toBe(below);
     });
 
     it('are not there on a day without any', async () => {
       await setup([milkEntry, quickAdd]);
       expect([line('Alcohol'), line('Caffeine'), line('Alcohol units')]).toEqual([null, null, null]);
-      expect(screen.queryByText(/^For comparison/)).toBeNull();
     });
 
     it('show old units on their day as units', async () => {
@@ -336,19 +351,23 @@ describe('FoodScreen', () => {
       expect.stringMatching(/^Fibre – of \d+ g$/),
     ]);
     expect(document.querySelectorAll('.nutrients .target-bar')).toHaveLength(5);
-    expect(totals().textContent).toContain('line = target · shaded = recommended band, not an uncertainty · confidence moderate · evidence');
+    expect(totals().textContent).toContain('shaded = recommended band · confidence moderate · evidence');
     const marks = within(totals()).getAllByRole('button', { name: /^Evidence/ });
     expect(marks.map((m) => m.getAttribute('aria-label'))).toEqual([
       'Evidence moderate: protein, fibre',
       'Evidence low: energy, fat',
       'Evidence unknown: carbs',
-      'Evidence unknown: kcal by nutrient',
     ]);
+    const text = await about(user);
+    expect(text).toContain('A line on a bar is a target. A shaded part is a recommended band');
+    expect(text).toMatch(/Energy: .*From the TDEE estimate \([\d,]+ kcal\).* A point estimate: no uncertainty range/);
+    expect(text).toMatch(/Protein: 1\.6–2 g\/kg.*Carbs: Remainder of the kcal target \(convention\).*Fat: Fat for .*Fibre: /);
+    expect(text).not.toContain('These are for');
     expect(screen.getByRole('status').textContent).toMatch(/^No food logged\. The [\d,]+ kcal in the day log count for TDEE$/);
     await act(() => db.foodEntries.put({ ...mateEntry, date: scenario.at(-1)?.date ?? '' }));
     await screen.findByText(/^Under 500 kcal logged\. The [\d,]+ kcal in the day log count for TDEE$/);
     await pickDay(user, scenario.at(-2)?.date ?? '');
-    expect(screen.getByText(/^Targets are for \d\d\.\d\d\.\d{4}, from what was logged up to then and the goal of that day/)).toBeTruthy();
+    expect(await about(user)).toMatch(/These are for \d\d\.\d\d\.\d{4}, from what was logged up to then and the goal of that day\./);
   });
 
   it('says why a day counts as training or rest: workout, not known yet, assumed', async () => {
@@ -376,13 +395,14 @@ describe('FoodScreen', () => {
     const { user } = await setup([], db, new Date(`${scenario.at(-1)?.date ?? ''}T12:00:00Z`));
     let back = 1;
     const previous = () => pickDay(user, scenario.at((back += 1) * -1)?.date ?? '');
-    expect(screen.getByText(/Not known yet if today is a training day/)).toBeTruthy();
+    expect(screen.getByText('Training day not known yet: fat as on a rest day.')).toBeTruthy();
+    expect(await about(user)).toMatch(/Fat on a rest day\..* Not known yet if today is a training day: no workout is logged/);
     await previous();
-    expect(screen.getByText(/Counted as a rest day \(assumed\)/)).toBeTruthy();
+    expect(screen.getByText('Counted as a rest day (assumed).')).toBeTruthy();
     await previous();
     expect(screen.queryByText(/rest day|training day/)).toBeNull();
     await previous();
-    expect(screen.getByText(/Not known if this was a training day/)).toBeTruthy();
+    expect(screen.getByText('Training day not known: fat as on a rest day.')).toBeTruthy();
   });
 
   describe('Eaten and Left', () => {

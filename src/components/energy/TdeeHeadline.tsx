@@ -7,6 +7,7 @@ import { Info } from '../Info.tsx';
 import { MetricState } from '../MetricState.tsx';
 import { fmtInt } from './format.ts';
 import { TDEE_EVIDENCE_REASON } from './ratedTargets.ts';
+import { TdeeMeaning } from './TdeeMeaning.tsx';
 
 const TITLE = 'Estimated TDEE';
 
@@ -26,8 +27,7 @@ export function TdeeHeadline({ state }: { state: MetricData<Estimate<number>> })
       action={
         <Info title={TITLE}>
           <p>
-            The energy you use in a day (TDEE), worked out from what you logged as eaten and how your weight changed over{' '}
-            {TDEE_WINDOW_DAYS} days. A day without food or without a weigh-in is left out of its part; nothing is filled in.
+            <TdeeMeaning />
           </p>
           <p>
             It follows a real change over about {TDEE_WINDOW_DAYS / 7} weeks. In the first week of a cut, water and glycogen leave

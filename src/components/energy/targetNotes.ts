@@ -18,14 +18,15 @@ function confidenceNote(targets: Named): string {
 /**
  * What the ranges of several targets are and how sure the targets are, in one
  * line (AGENTS rule 2); the evidence stands beside it as marks. The targets
- * stand as lines and zones on bars.
+ * stand as lines and zones on bars. With `hasInfo` the card explains line and
+ * band behind its ⓘ (`d-34`), and only the kind of the range stays here.
  */
-export function targetNotes(targets: Named): string {
+export function targetNotes(targets: Named, hasInfo = false): string {
   const kinds = new Set<RangeKind>();
   for (const { target } of targets) if (target.rangeKind && showsRange(target)) kinds.add(target.rangeKind);
   return [
-    ...(targets.some(({ target }) => !showsRange(target)) ? ['line = target'] : []),
-    ...[...kinds].map((kind) => `shaded = ${RANGE_KIND_TEXT[kind]}`),
+    ...(!hasInfo && targets.some(({ target }) => !showsRange(target)) ? ['line = target'] : []),
+    ...[...kinds].map((kind) => `shaded = ${hasInfo && kind === 'target' ? 'recommended band' : RANGE_KIND_TEXT[kind]}`),
     confidenceNote(targets),
   ].join(' · ');
 }

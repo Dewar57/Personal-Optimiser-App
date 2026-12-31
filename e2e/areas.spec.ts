@@ -50,6 +50,28 @@ test('each page of Food, Train and Body has its ‹ to its parent page, and no t
   }
 });
 
+test('the spoons of a new serving and the ⓘ of the Food cards fit a narrow phone with a wide font', async ({ page }) => {
+  await openWithRecords(page);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.addStyleTag({ content: WIDE_FONT });
+  for (const address of ['#/today', '#/food']) {
+    await page.goto(`/${address}`);
+    await page.getByRole('button', { name: 'About Food' }).tap();
+    const sheet = page.getByRole('dialog', { name: 'Food' });
+    await expect(sheet, address).toContainText('Where each target comes from');
+    expect(await sheet.evaluate((e) => e.scrollWidth - e.clientWidth), address).toBeLessThanOrEqual(0);
+    await sheet.getByRole('button', { name: 'Close' }).tap();
+    expect(await bad(page), address).toEqual([]);
+  }
+  await page.goto('/#/food/edit/new');
+  await page.getByRole('button', { name: 'Add serving' }).tap();
+  await expect(page.getByRole('group', { name: 'Spoons and cups' }).getByRole('button')).toHaveCount(4);
+  expect(await bad(page)).toEqual([]);
+  await page.getByRole('button', { name: 'lžička', exact: true }).tap();
+  await expect(page.getByLabel('Serving 1 name')).toHaveValue('1 lžička');
+  await expect(page.getByLabel('Serving 1 amount')).toBeFocused();
+});
+
 test('the main pages have the bar, hide nothing behind it, and are large enough for a finger', async ({ page }) => {
   await openWithRecords(page);
   await page.addStyleTag({ content: WIDE_FONT });

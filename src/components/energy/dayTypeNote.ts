@@ -13,3 +13,9 @@ export function dayTypeNote(trainingDay: Reading<boolean>, isToday: boolean): st
   if (trainingDay.quality !== 'assumed') return null;
   return 'Counted as a rest day (assumed): no workout is logged and the day is not marked.';
 }
+
+/** The same in short, for a card that has the reason behind its ⓘ (`d-34`). */
+export function shortDayTypeNote(trainingDay: Reading<boolean>, isToday: boolean): string | null {
+  if (trainingDay.source === 'missing') return `Training day not known${isToday ? ' yet' : ''}: fat as on a rest day.`;
+  return trainingDay.quality === 'assumed' ? 'Counted as a rest day (assumed).' : null;
+}

@@ -4,6 +4,7 @@ import type { Estimate } from '../../types/quality.ts';
 import { AreaIcon, Card } from '../Card.tsx';
 import { fmtInt, fmtTarget } from '../energy/format.ts';
 import { dayKcal, loggedText } from '../food/format.ts';
+import { FoodInfo } from '../food/FoodInfo.tsx';
 import { Icon } from '../icons.tsx';
 import { missingTargetsText } from '../energy/missingTdee.ts';
 import { ratedTargets, toRated } from '../energy/ratedTargets.ts';
@@ -48,9 +49,12 @@ export function FoodCard({ view }: { view: FoodDayView }) {
       title="Food"
       icon={<AreaIcon name="food" />}
       action={
-        <a className="round-button" href="#/food/add" aria-label="Add food">
-          <Icon name="plus" />
-        </a>
+        <>
+          <FoodInfo view={view} shown={shown} />
+          <a className="round-button" href="#/food/add" aria-label="Add food">
+            <Icon name="plus" />
+          </a>
+        </>
       }
     >
       <p className="headline">
@@ -67,7 +71,7 @@ export function FoodCard({ view }: { view: FoodDayView }) {
         <p className="detail">{missingTargetsText(missing, isToday)}</p>
       ) : (
         <p className="detail">
-          {targetNotes(shown)} · <EvidenceText of={shown.map(toRated)} />
+          {targetNotes(shown, true)} · <EvidenceText of={shown.map(toRated)} />
         </p>
       )}
     </Card>
