@@ -643,6 +643,16 @@ recorded read depth.
 10. **`tools/evidence-watch` monthly sweep** (SBS journal list + circadian
     journals): keeps the registers current without relying on SBS. M.
 
+## Second review, planned
+
+Decided by Kuba on 2026-12-31: after the second MacroFactor review and before the food storage step, a docs commit only, in a session of its own.
+
+- **What there is:** 642 posts on 2026-12-31. Read so far are the 13 pages of 2026-12-17; 18 more articles were only checked for their studies.
+- **Next, about 40 to 60 articles:** programming, hypertrophy and recovery (for 1.1); nutrition and body composition (for M6); squat, bench, deadlift and technique
+  (for the technique notes, which still need Kuba's yes); cardio.
+- **Skipped:** podcasts, translations, steroid articles, most newsletters, and what the MacroFactor review already covered.
+- **What they are for:** ideas, and the way to studies. A claim stays `low` until its study is read (D26). In our own words, no copied text.
+
 ## Open questions for Kuba
 
 1. **Fat floor**: keep 0.8 g/kg as the constraint, or try SBS's

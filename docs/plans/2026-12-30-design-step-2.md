@@ -355,7 +355,7 @@ button at least 44 px, nothing hidden behind the bar.
 | P26 | 4 | *Food*, on a day with some food: scroll slowly down until the large number is gone, then up and down a little around that place | The thin line "… kcal · … g protein" stands right below the clock, not behind it, and comes and goes once, without flicker | ok (Kuba, 2026-12-30) |
 | P27 | 4 | *Today → half circle → Red*, turn on the red colour filter of the iPhone, open *Food* with some food logged | Protein, carbs and fat are three shades you can tell apart, and the edge of the bars of carbs and fat can be seen. The same on the small bars of Today | ok (Kuba, 2026-12-30) |
 | P28 | 5 | *Food* with the made-up year: look at this week and, with `‹`, at the week before, first in white or black, then in *Red* with the red colour filter of the iPhone | The parts of a day can be told apart, also fat from carbs with the filter; the stripes can be seen; `≥` and its number stand below their day and touch no other number; the kcal of the picked day are the large number of the card | ok (Kuba, 2026-12-30) |
-| P29 | 6 | *Food → `+` on a meal →* a food with a serving: tap the serving, then type 0,5 | After the tap the numpad opens and the 1 is marked, so 0,5 replaces it. Below it stands "= …" with the grams, and *Log* and *Log and next* can be seen above the numpad | open |
+| P29 | 6 | *Food → `+` on a meal →* a food with a serving: tap the serving, then type 0,5 | After the tap the numpad opens and the 1 is marked, so 0,5 replaces it. Below it stands "= …" with the grams, and *Log* and *Log and next* can be seen above the numpad |ok (Kuba, 2026-12-31) |
 
 P26, P27 and P28 were checked on the iPhone in Safari with the made-up year.
 
