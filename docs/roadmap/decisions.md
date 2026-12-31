@@ -69,6 +69,8 @@ Grouped by when they are needed. The M3d questions were answered on
     and the prior is not stored, because the weeks are replayed from the logs.
 12. Is it OK that past trend values shift slightly when new weigh-ins arrive?
 13. Band around the target weight for maintain mode.
+    *Starting point 2026-12-31* (`research/macrofactor.md`): ±0.7 kg, and outside it 0.15 % of body weight a week back towards the target. MacroFactor's
+    convention, evidence `unknown`. Still open.
 
 **Before 1.1 and the evidence track**
 
@@ -167,7 +169,7 @@ Grouped by when they are needed. The M3d questions were answered on
     food fields (`research/repos/recipes.md`). Open: the order of the rest, and `d-1`
     after some weeks with `d-2`. *Decided 2026-12-26:* quarter and half portions
     (`d-27`), spoons weighed once per food (`b-59`) and the portions offered after a
-    scan (`d-20`), all with design step 2.
+    scan (`d-20`), all with design step 2. *Decided 2026-12-31:* `d-35` and `d-36` come with the storage step (decision 70).
 45. Body goals with a history (`n-6`): in M6 or earlier?
 46. *Decided 2026-12-23:* past days keep the goal they had then. M3g stores the goal offset
     and protein range with a start date (`research/repos/body-and-logging.md`, E2; plan §4.5, commit 6a).
@@ -231,3 +233,8 @@ Grouped by when they are needed. The M3d questions were answered on
     - Servings on *Amount* stay buttons, not a drop-down as drawn.
     - "The day after this" and the star (part of `d-8`) are built in this step, as a commit of their own.
     - First commit: `+` on *Add food* (Opus, high).
+70. *Decided 2026-12-31:* the questions of the second MacroFactor review (`research/macrofactor.md`, *Second review, result*):
+    - Enter kcal or protein and get the amount: drawing A, a tap on the number, with the food storage step (`d-35`). Drawing B, a list behind the unit, is not built.
+    - Split a recipe for one day, and save a logged meal as a recipe: both in recipes part 1 (`m-16`).
+    - Saved weights of empty pots: yes, in recipes part 1 (`m-17`).
+    - One sentence about half-logged days at *Incomplete*, with a number from our own engine: with the food storage step (`d-36`).

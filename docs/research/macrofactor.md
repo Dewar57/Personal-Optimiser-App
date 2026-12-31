@@ -16,7 +16,8 @@ secondary source (D26): any physiological claim below is evidence `low`
 until traced to a primary study, and the studies they cite are listed at the
 end as *not yet verified*.
 
-Date: 2026-12-17; verification pass 2026-12-18.
+Date: 2026-12-17; verification pass 2026-12-18; second review 2026-12-31 (its
+result is near the end, *Second review, result*).
 Sources: macrofactor.com (pages plus its public WordPress JSON API for the
 post list and article bodies) + eutils.ncbi.nlm.nih.gov (to resolve the
 PubMed/PMC ids cited in their articles) + web search (store listings,
@@ -256,8 +257,8 @@ marked **Correction (2026-12-18)**.
     **Correction (2026-12-18):** the public roadmap still lists a standalone
     Apple Watch app (and a Wear OS app) for Workouts as *planned*; the first
     pass listed a Watch app as shipped, which probably mixed it up with the
-    nutrition app's Watch app (2025). Treat a Workouts Watch app as not
-    shipped.
+    nutrition app's Watch app (2025). **Correction (2026-12-31):** the Apple
+    Watch app for Workouts has shipped since (December newsletter).
   - Import: programmes from a strict spreadsheet format (exact exercise
     names) and purchased Jeff Nippard programmes; **no import of past
     workout history from other apps**.
@@ -476,7 +477,8 @@ marked **Correction (2026-12-18)**.
   foods never logged before (≈ 2.5k); an option to show every search result
   per 100 g (≈ 1.6k); net carbs in the log summary (≈ 1.4k); a volume unit
   for water (≈ 0.8k).
-- **Planned, Workouts app (2 of 2)**: Apple Watch companion app (≈ 2.1k)
+- **Planned, Workouts app (2 of 2)**: Apple Watch companion app (≈ 2.1k;
+  shipped by 2026-12-28)
   and Wear OS companion app (≈ 0.4k).
 - **Under consideration (31 items; the 21 we could see, by votes)**: import
   sleep (≈ 14.7k, the most-voted item on the whole board; their blurb asks
@@ -824,7 +826,7 @@ What they do (2022 logger rebuild, 2023 timeline 2.0, later additions):
 | Set prefill | Algorithm targets (load × reps @ RIR) for every set | Same set number of last workout, else routine plan | Ours is a log, theirs a coach; ours is fine for 1.0 |
 | Effort | RIR 0–6+, optional | RIR chips 0–5+ or RPE 6–10 | Equivalent |
 | Set types | Warm-up, working, drop, failure, partials, myo-reps, L/R sides | Warm-up, working, drop; failure = working at RIR 0 (D27) | Partials and L/R are candidates for 1.1 if Kuba uses them |
-| Rest | Per-exercise timers, audible over music, Live Activity; Watch app planned | Per-exercise rest, timer survives reload | PWA cannot do Live Activity/Watch (conflict D2/D12) |
+| Rest | Per-exercise timers, audible over music, Live Activity; Apple Watch app since December 2026 | Per-exercise rest, timer survives reload | PWA cannot do Live Activity/Watch (conflict D2/D12) |
 | Supersets | Yes | Yes (D27) | Equal |
 | Equipment | Gym profiles, plate denominations, plate calculator, photo of weight stack | Load step setting (1.25/2.5/5 kg), keypad | Plate calculator is a cheap add |
 | Warm-ups | Suggested from a scheme | Manual | Warm-up ramp suggestion is S |
@@ -998,16 +1000,22 @@ our engines are listed; already registered sources are marked.
 ## Second review, planned
 
 Decided by Kuba on 2026-12-31: after design step 2 and before the food storage step, a docs commit only. As everywhere here, in our
-own words and without copied text (spec D25).
+own words and without copied text (spec D25). **Done on 2026-12-31;** the result is in the next section.
+
+**Kuba's answers of 2026-12-31, before the review:**
+
+- Scope: Nutrition and Workouts. Every article that describes a feature or how it works is read, for food and for training. Nutrient definitions and account pages are only listed by title.
+- All new ideas go into this file with a proposal (take, later, skip). Kuba is asked only about the few that matter for the next steps.
+- "Enter kcal or protein, get the grams" is drawn in this review, with invented numbers. Kuba then decides whether it comes earlier than `d-13`. No code.
 
 **What there is.** On 2026-12-31 the help centre (help.macrofactorapp.com, collections 18 *Nutrition* and 20 *Workouts*) had 387 articles; about 35 were read on
 2026-12-18. Many of the others define a nutrient or are about accounts. The 125 *Workouts* articles matter for Train. The pages can be opened from a cloud
 session.
 
-**Read on 2026-12-31:** help articles 3, 10, 14, 19, 49, 88, 90, 125, 132, 133, 135, 200, 203, 210, 215, 221, 223, 239, 240, 245, 258 and 398, and
+**Read on 2026-12-31, before the review:** help articles 3, 5, 8, 10, 14, 19, 20, 22, 49, 88, 90, 125, 132, 133, 135, 200, 203, 210, 215, 221, 223, 239, 240, 245, 258 and 398, and
 macrofactor.com/10-macrofactor-features/.
 
-**Proposed, to decide after the review:**
+**Proposed, to decide after the review** (all checked against the articles, all kept; places in the result):
 
 - Move up from `d-13`: "split a recipe into its foods for today only" and "save a logged meal as a recipe", both to recipes part 1, with `m-11`.
 - Move up from `d-13`: "enter kcal or protein, get the grams". It must not clutter *Amount*, so Kuba sees a picture first.
@@ -1024,6 +1032,155 @@ macrofactor.com/10-macrofactor-features/.
 back towards it. This is their convention; evidence `unknown`.
 
 **Not wanted:** AI photo logging (D2), logging by the hour.
+
+## Second review, result (2026-12-31)
+
+**In one paragraph.** Their help centre holds few surprises: most of what they do in food logging, coaching and training we have, have planned, or left
+out on purpose. Worth taking are small things: type kcal or protein and get the amount, change a recipe for one day, save a meal as a recipe, saved pot
+weights, and clear words about half-logged days. For Train it mostly confirms the M3e plan and adds three small lines.
+
+**What was read.** The help centre still has 387 articles. 26 were read on 2026-12-31 before this review (list above), 282 in it: every article that
+describes a feature or how it works, for food and for training. The other 79 are listed by title only (nutrient definitions, accounts, payment, support). The dates in their
+sitemap change almost daily for many articles, so they do not show which text changed since 2026-12-18. No new article was seen for certain. macrofactor.com has
+two posts since the first review: the December newsletter and a case study of one Workouts user.
+
+**What changed since the first review**
+
+- *Workouts* now has an **Apple Watch app** (December newsletter): start a workout, see the targets, plates and rest. The first review said "planned"; corrected above.
+- *Workouts* estimates the length of a workout from the pace of the person, and can set the RIR for each set and week by hand.
+- Their rule for a TDEE that keeps moving is 4 of 7 logged days in the newest version (V3), and 6 of 7 in the two older ones, which can still be chosen. One help
+  article (26) still names only the old rule.
+
+### Food: what they do and what we have
+
+| Theirs | Ours today | Worth taking? |
+| --- | --- | --- |
+| Type kcal or a macro, get the amount. Two uses: fill what is left of the day, and log a dish of which only the kcal are known with a similar food | Grams and servings | **Yes**, `d-35` |
+| Change a recipe for one day; a logged meal becomes a recipe | No | **Yes**, `m-16` |
+| Cooked weight and raw weight of a recipe side by side; count portions if the pieces are even, weigh it if not | Cooked weight | **Yes**, `m-3` and the help text of `d-10` |
+| Tip: write down the weight of the empty pot | No | **Yes**, as saved pots, `m-17` |
+| The foods that gave most of a nutrient, for a day, week, month, quarter or year | No (`d-7`, a day) | **Yes**, `d-7` for week and month; longer is not needed |
+| Each vitamin says how often labels and databases contain it | No page yet (`d-11`) | **Yes**, for `d-11` and `d-29`, counted from Kuba's own foods |
+| Paste a food to several dates picked in a calendar; move or copy a whole hour or day | Copy a meal or a day from another day | Later, in `d-13` |
+| Several favourites of one food, each with its own amount, name and icon | A star; `+` logs the last amount; servings | Skip: `+` and servings do the same with less upkeep |
+| Swipe between eaten and left | One tap on *Eaten / Left* | Have it |
+| Checks whether kcal and macros of a food fit together | The food editor warns when they do not | Have it |
+| Search, barcode, label photo, quick add, copying, own foods | Have it, but for the label photo (`d-26`) | Nothing new |
+| Hourly timeline or meals | Meals with an optional time | Not wanted (logging by the hour) |
+| Eating over the target can be hidden, and they show no red | Neutral colours | Have it |
+| Limited without internet; no real offline mode, in their own words | Everything works offline | Ours is better |
+
+### Energy and body: what they do and what we have
+
+| Theirs | Ours today | Worth taking? |
+| --- | --- | --- |
+| **Half-logged days.** Their order: a rough guess (within about 30 %) is best, an empty day second, a half-logged day worst. Their example: one day logged as 1500 instead of 3000 kcal lowers the TDEE by about 71 kcal over three weeks | *Incomplete* leaves the day out | **Yes**, `d-36`, with our own number |
+| Small things that are never logged do not hurt the targets, but the TDEE reads too low by that amount | Not said anywhere | **Yes**, `n-14` |
+| The check-in asks only what is needed: a half-logged day, no weight in the last days, a break in logging. One button skips it all | Planned (`n-4`, `n-11`) | **Yes**, "no weight for three days" goes into `n-4` |
+| The weekly target follows only part of a TDEE change, such as 200 to 300 of 500 kcal over three weeks; a new plan uses all of it | Targets follow the TDEE | Test in M6 (`n-4`) |
+| Each week stands alone, nothing is made up for later | Same | Have it |
+| Goal: edit, start new, reopen the last one, delete an old one. Rate in % of body weight | Goals with *Valid from* | **Yes**, `n-6` |
+| Maintain: ±0.7 kg around the target weight, outside it 0.15 % of body weight a week back | No band | Starting point for decision 13 |
+| A held TDEE has a square point in the chart | Planned (`n-1`) | **Yes**, the shape works without colour |
+| Fixed TDEE, own start value, start date | Planned (`n-8`) | Nothing new |
+| Weight jumps after a change to maintenance, creatine or a low-carb start are mostly water and food in the gut; skip a check-in or two | No text | Later, `n-15`, after a study |
+| A first overshoot of 50 to 150 kcal in weeks 2 to 4 of a new goal | The bench can show ours | Test in M6, item 1 |
+| Tape: two readings, a third if they differ, then the mean of the two closest; every 1 to 4 weeks, always the same conditions | Two readings and their mean, rules with evidence | Have it, better founded. The third reading: skip, more work for little |
+| Two dates of all measurements side by side | One chart per place | Skip for now; `b-39` shows the month |
+| Steps change the TDEE before the weight does | No | Skip: wearables do not feed the TDEE (D12) |
+
+### Training: what they do and what we have
+
+| Theirs | Ours today or planned | Worth taking? |
+| --- | --- | --- |
+| Program by order, not by weekday; a missed workout changes nothing | `b-18`, `e-36` | Confirms our plan |
+| After a workout: "only today, or also the program?", asked only if the plan changed | `e-18` | Confirms our plan |
+| A target can be saved for this week, all weeks of an exercise, the whole day, or everything | Not described | **Yes**, `e-50`, but two choices only |
+| Leave out one exercise in one week of the program | Skip a whole session (`e-36`) | **Yes**, `e-49` |
+| Rest between left and right, apart from the rest after the set | `e-8` has reps per side only | **Yes**, `e-48` |
+| At the end of a block: repeat or finish | `e-41` | Confirms our plan |
+| Weight stack typed as ranges ("5 to 25 in steps of 5, then by 7.5"), plus small extra weights on the machine | `e-39`, steps of a stack | **Yes**, detail for `e-39` |
+| Own warm-up steps per exercise, as % and reps | Planned (M3e part 2, `b-14`) | Nothing new |
+| Body map: 1 week, 1 month, 3 months; a tap on a muscle lists its exercises | `e-20` | **Yes**, the tap goes into `e-20` |
+| Duration before the start, from the own pace | `e-29` | **Yes**, detail for `e-29` |
+| Notes on the session, the exercise or the program | `e-9`, `e-35` | Nothing new |
+| Edit date and duration, delete a set later, archive a program | Partly, `e-44` | Nothing new |
+| Each suggestion says why it was made; a different sign for "check this" and "you do not have this weight" | 1.1: `a-6`, `b-48` | Confirms our plan: a reason with each suggestion |
+| Lower targets after a hard set are "never a punishment" | 1.1 | Wording for `a-8` |
+| Very light weights: more reps instead of a big jump | `a-9` | Confirms our plan |
+| New programs start with the hardest set, to learn what failure feels like. They say themselves that the order does not matter for results | `b-49` | Skip as a rule |
+| Program made by the app from goal, days, time and gym | Kuba runs his own programs | Skip |
+| Several gyms with their equipment | `a-5` | Nothing new |
+| 1RM, 3RM and 10RM curves, best set, total reps | `e-21` | Skip the 3RM and 10RM curves: the same number three times |
+| Old workouts of other apps cannot be imported | Hevy import | Ours is better |
+
+### The ideas, with a proposal
+
+Sizes: S = one small commit, M = several. *Decided* = Kuba, 2026-12-31. The others are proposals and can be changed in the plan of their milestone.
+
+| Code | Idea | Milestone | Size | Proposal |
+| --- | --- | --- | --- | --- |
+| `d-35` | Enter kcal or protein, get the amount (drawing A below) | Food storage step | S | **Take, decided** |
+| `d-36` | One sentence about half-logged days at *Incomplete* | Food storage step | S | **Take, decided** |
+| `m-16` | Split a recipe for one day; save a logged meal as a recipe | Recipes part 1 | M | **Take, decided** |
+| `m-17` | Saved weights of empty pots | Recipes part 1 | S, storage | **Take, decided** |
+| `m-3`, `d-10` | Raw weight beside the cooked one; help text "count or weigh" | Recipes part 1, storage step | S | Take |
+| `d-7` | Also for a week and a month | With `d-7` | S | Take |
+| `d-11`, `d-29` | How many of the logged foods have a value for this nutrient, per nutrient | Vitamins page | S | Take |
+| `d-13` | Paste to several dates | Without a date | S | Later |
+| `n-1` | Another shape for a held TDEE | M6 | S | Take |
+| `n-4` | "No weight for three days" in the check-in; compare "target follows at once" with "in part" | M6 | S | Take |
+| `n-6` | *Edit goal* and *New goal* apart; reopen the last one | M6 | M | Take |
+| `n-14` | ⓘ text: what never logged food does to the TDEE | M6 | S | Take |
+| `n-15` | ⓘ text: why the weight jumps after a change of diet or goal | M6 | S | Later, a study first |
+| `e-48` | Rest between left and right | M3e part 1 | S, storage | Take |
+| `e-49` | Leave out one exercise in one week | M3e part 1 | S | Take |
+| `e-50` | A changed target: *this week* or *all weeks* | M3e part 1 | S | Take |
+| `e-20`, `e-29`, `e-39` | Exercises behind a muscle; duration from the own pace; stack as ranges with small extra weights | M3e | S | Take as details |
+
+**`d-35`, the drawings.** Invented numbers. The entry still saves grams, so nothing changes in storage, and "= 50 g" always shows what will be saved.
+
+- [A: tap the number you want](macrofactor/amount-by-kcal-a.png): **chosen by Kuba.** One tap more than today, no new button.
+- [B: tap the unit](macrofactor/amount-by-kcal-b.png): not chosen. Two taps more and a list that covers the numbers.
+
+For the plan: a value that is not known, or 0, cannot be tapped. An amount from a known dish logged with a similar food is a guess, so Kuba ticks *Estimated* there.
+
+**`d-36`, a first rough sum, not tested:** our TDEE looks at 42 days. If all are logged, one day that is 1500 kcal short lowers the average intake by about 36 kcal
+(1500 / 42), and with fewer logged days by more. The number in the app comes from a run of our own engine.
+
+### What we do not want, and why
+
+- **AI photo logging and the photo of a weight stack:** needs an outside service (D2).
+- **Logging by the hour, "450−120", ¼ · ½ · ¾ · 1, − / +:** decided before (Q20, Q21).
+- **A program made by the app:** Kuba trains with his own programs, and a generator needs rules we cannot support with studies.
+- **Steps or watch calories in the TDEE** (D12). Their claim that it predicts 6 to 8 % better per month is theirs alone and not checked.
+- **Progress photos, cycle module, share links, home screen widgets:** decided before, out of scope, or not possible in a web app.
+- **Comparison with other lifters, streaks, shared before-and-after pictures:** scores or social features.
+- **A pile of settings** (order of the toolbar, colours of shortcuts, sections in the library): many of their articles only explain where a setting is. We keep one good default.
+
+### Claims about the body, evidence `low`, and studies not yet verified
+
+Nothing here changes a level or a constant. In the order of use for us:
+
+- Jumps in weight after more food are glycogen, water and gut content (for `n-15`; no study named).
+- Muscles are thicker by up to 1 to 1.5 cm after hard training, and food moves the waist by 2 to 5 cm (no study named; our tape rules have their own sources).
+- Minimum fat from height: (height in cm − 150) × 0.5 + 30 g. Goes with open decision 15, which already knows this rule from Stronger by Science.
+- Losing fat while gaining muscle makes the TDEE read too low, by about 100 kcal in a usual case and up to about 350 (their own sums). A lead for the bench in M6.
+- Hard set first or last makes no clear difference for muscle or strength (no study named).
+- *Not yet verified:* Amaro-Gahete 2018, on how accurate 26 equations for resting energy are; a study of energy use during 44 weeks of training for a half marathon (authors not
+  stated in the article); a comparison of the most and least active adults during weight loss (not stated).
+
+**Read in this review:** the feature articles of the collections *Nutrition* and *Workouts* (numbers 6 to 404, without those below), and on macrofactor.com the
+[December newsletter](https://macrofactor.com/mm-dec-2026/) and the case study of 2026-12-23.
+
+**Listed by title only (79):**
+
+- *Nutrients* (141 to 144, 146 to 192, 195, 196): calories, protein, fat, carbs, fibre, starch, sugars, added sugars, eleven amino acids, the fats (monounsaturated,
+  polyunsaturated, omega-3 with ALA, EPA and DHA, omega-6, saturated, trans), vitamins A, B1, B2, B3, B5, B6, B12, folate, C, D, E and K, calcium, copper, iron, manganese, magnesium,
+  phosphorus, potassium, selenium, sodium, zinc, cholesterol, water, choline.
+- *Account and payment* (38, 54, 55, 60, 63, 66, 71, 72, 115, 360 to 364, 371, 393, 394): private email relay, length of a subscription, refund, change of email or password, delete the account,
+  sign out, why there is no one-time payment, bundles.
+- *Support* (27, 31, 36, 103 to 105, 107, 400, 401): lost data, reset the data, where nutrition is synced, email, report a bug, ask for a feature, communities, GrapheneOS.
 
 ## Open questions for Kuba
 
