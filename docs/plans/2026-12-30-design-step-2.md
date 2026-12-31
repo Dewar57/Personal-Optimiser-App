@@ -1,6 +1,6 @@
 # Plan: design step 2 (Food day, Add food, Amount)
 
-Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commits 1 to 8 are built (§9).
+Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commits 1 to 9 are built (§9).
 Base: `main` after PR #150. Spec D25, D32 and D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `2026-12-27-ui-audit.md`,
 `docs/roadmap/food-follow-ups.md`, decision 58, and the code on `main`.
 
@@ -300,6 +300,21 @@ product has only prepared ones, the editor says so and leaves the fields empty. 
 **One portion (`d-20`).** The lookup also asks for the serving size. The editor then has a second serving "1 porce = 30 g" next to the package, and its name can be changed before saving. Left out are 100 g or ml, a portion equal to the package, and one in another
 unit than the food. Only the grams are used, never the foreign name. The question about a package in ml (`d-33`) stays as it is.
 
+**As built (commit 9):**
+
+- **The API, read on 2026-12-31** with 12 public products. Up to v3.4 the API gives one mixed set of values, and it is the prepared one if there is any. From v3.5 on it gives the sets themselves: each has its preparation (`as_sold`, `prepared`), its
+  source, its amount (100 g, 100 ml or a serving) and its values with units. The products read had 2 to 4 sets, the prepared ones first. So the lookup moved from v3 to v3.5.
+- **No scores.** A whole set holds the NOVA score. But a single value can be asked for by the place of its set (`nutrition.input_sets.0.nutrients.proteins`), so the app asks for 11 values by name in the first 8 places, and no score is sent (M3d Q10).
+- **Which set counts:** as sold only, in their order; a gap is filled from the next set as sold, never from a prepared one. Left out are values that Open Food Facts estimates from the ingredients, and energy that it computes itself from the macros.
+  Salt worked out from the listed sodium stays, and so do values per serving of known size (from 5 g or ml), worked out per 100. Values per 100 g and per 100 ml are not mixed, except for a package sold in ml, because "100 g" is also their default for drinks.
+- **What the editor says:** with prepared values only, "Open Food Facts has only the values as prepared, not as sold, so they are left empty. Type in the values from the label." When only the energy is missing as sold, it says that of the energy.
+  Name, package, portion and facts are filled in as always.
+- **One portion:** "1 porce" stands after the package, as an ordinary serving whose name is a text field. The foreign name is not even asked for.
+- **A fourth rule for a portion, found while building:** one larger than the package is left out and named ("Listed there, but not usable: Portion"). Instant noodles of 61 g have a portion of 241 g there, with the water. A portion of 0 or without a number
+  is named too; the three rules of `d-20` leave it out without a word.
+- MacroFactor: a portion there is a weight with a name, for example a slice of 80 g, and values typed per 100 g can get one such portion. The same idea as here. Its help pages do not say whether the portion of a scanned food can be renamed
+  or which one is picked first (looked up 2026-12-31).
+
 **Spoons (`b-59`).** Below the servings the food editor offers *lžička, lžíce, hrnek, odměrka*. A tap adds the serving "1 lžička" with empty grams and puts the cursor there; one line says to weigh one level spoon. *Save* asks for the grams, as for every
 serving. A word that is already there is not offered again. No table of weights, because a spoon of flour and one of cocoa differ.
 
@@ -341,7 +356,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 6 | Amount: new order, parts of a serving, *Log and next* (§6, `d-27`; without `d-18`, Q20) | M | Opus | high | 2026-12-30, PR #157 |
 | 7 | Amount: the day after this, and the star (§6, `d-8`) | S | Opus | medium | 2026-12-31, PR #158 |
 | 8 | Barcode in the search (§3, `d-3`) | S | Opus | medium | 2026-12-31, PR #159 |
-| 9 | Open Food Facts: "as sold" and one portion (§7, `d-19`, `d-20`) | S | Opus | medium | |
+| 9 | Open Food Facts: "as sold" and one portion (§7, `d-19`, `d-20`) | S | Opus | medium | 2026-12-31, PR #160 |
 | 10 | Spoons (§7, `b-59`), and the long texts of the two Food cards behind an `ⓘ` (`d-34`, below). **Closes step 2:** demo note, `design.md`, roadmap | M | Opus | medium | |
 
 - **Why 1 first** (Kuba, Q8): it saves the most taps, and it works with the present day page. More logged food also brings the TDEE check (fix commit 4b) nearer.
@@ -368,7 +383,7 @@ button at least 44 px, nothing hidden behind the bar.
 | 9 | Sold, prepared and both; the three rules for a portion; `openFoodFacts.test.ts`, `ScanFood.test.tsx` | Scan one product with a portion |
 | 10 | Offer, empty grams, word already there; `foodEditorModel.test.ts` | – |
 
-**iPhone checks.** Each commit takes its numbers when it is built; the next free number is P30.
+**iPhone checks.** Each commit takes its numbers when it is built; the next free number is P31.
 
 | # | Commit | Do this | It is right when | Answer |
 | --- | ---: | --- | --- | --- |
@@ -378,6 +393,7 @@ button at least 44 px, nothing hidden behind the bar.
 | P27 | 4 | *Today → half circle → Red*, turn on the red colour filter of the iPhone, open *Food* with some food logged | Protein, carbs and fat are three shades you can tell apart, and the edge of the bars of carbs and fat can be seen. The same on the small bars of Today | ok (Kuba, 2026-12-30) |
 | P28 | 5 | *Food* with the made-up year: look at this week and, with `‹`, at the week before, first in white or black, then in *Red* with the red colour filter of the iPhone | The parts of a day can be told apart, also fat from carbs with the filter; the stripes can be seen; `≥` and its number stand below their day and touch no other number; the kcal of the picked day are the large number of the card | ok (Kuba, 2026-12-30) |
 | P29 | 6 | *Food → `+` on a meal →* a food with a serving: tap the serving, then type 0,5 | After the tap the numpad opens and the 1 is marked, so 0,5 replaces it. Below it stands "= …" with the grams, and *Log* and *Log and next* can be seen above the numpad | ok (Kuba, 2026-12-31) |
+| P30 | 9 | *Food → `+` on a meal → Scan*: scan a packaged product that is not in your library yet and has a portion on its label, for example biscuits or cereals. Change "1 porce" to a word of yours, *Save*, tap that serving, *Log*. Then open the same food again | The editor shows "1 balení" and below it "1 porce" with the grams of the label. After *Save* both are buttons on *Amount*, with your word. The next time your serving comes first | open |
 
 P26, P27 and P28 were checked on the iPhone in Safari with the made-up year.
 
@@ -462,7 +478,7 @@ The locked decisions of spec §2 stay as they are.
 
 - **Q22 No recipes on *Add food*** (Kuba, after trying commit 6). **Answer: a button that makes one** instead of a text that sends to the Food library.
 
-No question was open for commits 7 and 8. Decided in this plan, not asked:
+No question was open for commits 7, 8 and 9. Decided in this plan, not asked:
 
 - The search field does not take the focus by itself.
 - *Log* leads to the day, *Log and next* to the list; `+` always stays on the list.
