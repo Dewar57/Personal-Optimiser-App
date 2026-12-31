@@ -88,6 +88,14 @@ Done (2026-12-30): a scanned package in ml gets its name from Kuba, *plechovka*,
 Done (2026-12-30): the demo year (`x-19`, PR #150): `tools/make-demo-year.ts` makes a made-up year as a marked backup. The app refuses it where sync is set up, and does not set up sync while it is there. With it, no
 page of Today, Food, Train or Body took more than 0.8 s to open in the built app on a computer, or 1.9 s with the processor slowed down four times. Two findings are lines of their own: `x-23`, `x-24`.
 
+Done (2026-12-31): design step 2, the Food day, *Add food* and *Amount*, and with it most food follow-ups (plan `docs/plans/2026-12-30-design-step-2.md`, 10 commits, PRs #152 to #161; demo note `docs/plans/2026-12-31-design-step-2-demo.md`).
+
+- `+` logs a known food with its last amount and the last such meal is one row, each two taps and with *Undo*. A barcode number typed into the search finds its food.
+- Every meal has its sums and its own `+`; bars in the colours of the macros with *Eaten / Left*; the week strip on Food shows kcal and macros (`macro-energy-v1`).
+- *Amount* counts servings on the numpad, has *Log and next*, the star and the day after this entry.
+- A scanned product brings its values as sold and one portion; a new serving offers spoons and cups to weigh; long texts stand behind an `ⓘ`.
+- No storage change. Still open: the iPhone checks P24, P25 and P30.
+
 ## How the order came about
 
 Next (order set by Kuba, 2026-12-23): the search of similar open-source
