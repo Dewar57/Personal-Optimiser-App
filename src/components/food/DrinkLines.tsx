@@ -1,6 +1,5 @@
 import type { DrinkTotal, FoodDayView } from '../../adapters/food/day-view.ts';
 import { fmtInt } from '../energy/format.ts';
-import { CaffeineReference } from './CaffeineReference.tsx';
 
 /** "2 × Pivo 12°, Víno bílé": each name once, in the order of the day. */
 function namesText(names: readonly string[]): string {
@@ -30,7 +29,7 @@ function amountText({ total, from, notKnownFor, notKnownSupplements }: DrinkTota
 
 /**
  * The alcohol and the caffeine of the day, each only on a day that has some
- * (M3g plan §4.2). Without a limit or a judgement; old units stay units.
+ * (M3g plan §4.2). Without a limit or a judgement; EFSA's reference is behind the ⓘ (`d-34`); old units stay units.
  */
 export function DrinkLines({ view: { alcohol, caffeine, oldAlcoholUnits } }: { view: FoodDayView }) {
   return (
@@ -48,10 +47,6 @@ export function DrinkLines({ view: { alcohol, caffeine, oldAlcoholUnits } }: { v
       {caffeine && (
         <p>
           <strong>Caffeine</strong> {amountText(caffeine, 'mg')}
-          <br />
-          <span className="detail">
-            <CaffeineReference />
-          </span>
         </p>
       )}
     </>

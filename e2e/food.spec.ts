@@ -317,7 +317,11 @@ test('shows the alcohol and the caffeine of the day, and what a day under 500 kc
   await log('beer 12', /Pivo 12°/, /^1 velké/);
   await expect(totals).toContainText('Alcohol 19 g · assumed · from Pivo 12° (světlý ležák)');
   await expect(totals).toContainText('Caffeine ≥ 90 mg · assumed · from Káva filtrovaná. Not known for 1 entry in ml: Pivo 12° (světlý ležák)');
-  await expect(totals).toContainText('For comparison: up to 400 mg of caffeine a day, from all sources');
+  await expect(totals).not.toContainText('400 mg');
+  await button(page, 'About Food').tap();
+  const about = page.getByRole('dialog', { name: 'Food' });
+  await expect(about).toContainText('EFSA has no safety concern about up to 400 mg of caffeine a day, from all sources');
+  await about.getByRole('button', { name: 'Close' }).tap();
   await expect(page.getByRole('status')).toHaveText('Under 500 kcal logged: counts for TDEE only if marked complete');
   await noHorizontalOverflow(page);
   await page.screenshot({ path: 'test-results/food-alcohol.png', fullPage: true });

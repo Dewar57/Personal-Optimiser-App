@@ -1,13 +1,11 @@
 import { useRef } from 'react';
 import type { FoodDayView } from '../../adapters/food/day-view.ts';
 import { changeFoodNumbers, useFoodNumbers } from '../../app/foodNumbers.ts';
-import { ATWATER_KCAL_PER_G, type NutrientTotal } from '../../engines/nutrition/foodMath.ts';
+import type { NutrientTotal } from '../../engines/nutrition/foodMath.ts';
 import type { Estimate } from '../../types/quality.ts';
-import { EVIDENCE } from '../../evidence/rules.ts';
 import { isPresent } from '../../types/quality.ts';
 import { Card } from '../Card.tsx';
-import { dayText } from '../dateText.ts';
-import { dayTypeNote } from '../energy/dayTypeNote.ts';
+import { shortDayTypeNote } from '../energy/dayTypeNote.ts';
 import { fmtInt } from '../energy/format.ts';
 import { missingTargetsText } from '../energy/missingTdee.ts';
 import { ratedTargets, toRated } from '../energy/ratedTargets.ts';
@@ -15,12 +13,11 @@ import { targetNotes } from '../energy/targetNotes.ts';
 import { EvidenceText } from '../EvidenceMark.tsx';
 import type { BarColour } from '../today/TargetBar.tsx';
 import { DrinkLines } from './DrinkLines.tsx';
+import { FoodInfo } from './FoodInfo.tsx';
 import { dayKcal, loggedText } from './format.ts';
 import { leftText } from './leftText.ts';
 import { NutrientRow, type NutrientRowProps } from './NutrientRow.tsx';
 import { ThinTotals } from './ThinTotals.tsx';
-
-const WEEK_SPLIT = { name: 'kcal by nutrient', evidence: EVIDENCE.macroEnergy.level, reason: `${EVIDENCE.macroEnergy.sentence}.` };
 
 const NUMBERS = [
   ['eaten', 'Eaten'],
@@ -50,7 +47,7 @@ function NumbersSwitch() {
 
 /** The day against its targets, in the same colours on both sides of a target (design step 2, §4). */
 export function FoodTotals({ view }: { view: FoodDayView }) {
-  const { totals, targets, missing, isToday, date, mark } = view;
+  const { totals, targets, missing, isToday, mark } = view;
   const { entryCount } = totals;
   const { kcal, proteinG, fatG, carbsG, fibreG } = totals.totals;
   const headline = useRef<HTMLParagraphElement>(null);
@@ -59,10 +56,9 @@ export function FoodTotals({ view }: { view: FoodDayView }) {
   const hasSwitch = targets !== null && isToday;
   const showsLeft = hasSwitch && numbers === 'left';
   const rated = targets && ratedTargets(targets.kcal, targets.nutrition);
-  const typeNote = targets && dayTypeNote(targets.trainingDay, isToday);
+  const typeNote = targets && shortDayTypeNote(targets.trainingDay, isToday);
   const eaten = dayKcal(view);
   const isIncomplete = mark === 'incomplete';
-  const alcoholKcal = Math.round(view.split?.alcoholKcal ?? 0);
 
   const macros: { label: string; colour: BarColour; total: NutrientTotal; target: Estimate<number> | undefined }[] = [
     { label: 'Protein', colour: 'protein', total: proteinG, target: rated?.proteinG?.target },
@@ -114,6 +110,7 @@ export function FoodTotals({ view }: { view: FoodDayView }) {
           )}
         </p>
         {hasSwitch && <NumbersSwitch />}
+        <FoodInfo view={view} shown={shown} isFoodDay />
       </div>
       {eaten.note !== null && <p className="detail">{eaten.note}</p>}
       <ul className="nutrients" aria-label="Energy and nutrients">
@@ -123,21 +120,15 @@ export function FoodTotals({ view }: { view: FoodDayView }) {
       </ul>
       {shown && (
         <p className="detail">
-          {targetNotes(shown)} · <EvidenceText of={shown.map(toRated)} />
+          {targetNotes(shown, true)} · <EvidenceText of={shown.map(toRated)} />
         </p>
       )}
-      <p className="detail">
-        {isPresent(kcal.total) && `Logged totals are ${kcal.total.quality}, like the weakest entry (at best estimated). `}
-        {targets === null && missingTargetsText(missing, isToday)}
-        {targets !== null && !isToday && `Targets are for ${dayText(date)}, from what was logged up to then and the goal of that day.`}
-        {typeNote !== null && ` ${typeNote}`}
-      </p>
-      <p className="detail">
-        In the week above, from the bottom: protein, carbs, fat, fibre. Striped: energy that no nutrient explains
-        {alcoholKcal > 0 && `, on this day about ${fmtInt(alcoholKcal)} kcal of it from alcohol (${String(ATWATER_KCAL_PER_G.alcoholG)} kcal per g)`}
-        {' · '}
-        <EvidenceText of={[WEEK_SPLIT]} />
-      </p>
+      {(isPresent(kcal.total) || typeNote !== null) && (
+        <p className="detail">
+          {[...(isPresent(kcal.total) ? [`Logged totals: ${kcal.total.quality}.`] : []), ...(typeNote === null ? [] : [typeNote])].join(' ')}
+        </p>
+      )}
+      {targets === null && <p className="detail">{missingTargetsText(missing, isToday)}</p>}
       <DrinkLines view={view} />
       <ThinTotals below={headline} text={thin} />
     </Card>

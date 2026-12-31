@@ -9,7 +9,7 @@ interface CardProps {
   detail?: ReactNode;
   /** The icon of the area, before the title. */
   icon?: ReactNode;
-  /** The one button on the right. */
+  /** The one button on the right, with the ⓘ of the card before it. */
   action?: ReactNode;
   /** The one card of a tab that leads it, with a larger number (decision 56). Small things are a `Row`. */
   size?: 'lead' | 'normal';

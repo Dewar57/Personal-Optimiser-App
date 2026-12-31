@@ -11,9 +11,10 @@ with barcodes (M0 to M3d). Checked on the iPhone on 2026-12-25. More in [done](r
 **Settled 2026-12-26:** the design of the whole app (`plans/2026-12-25-ui-design.md`, spec D37). The main idea stays; details may
 change while it is built.
 
-**Now (31.12.2026):** M3g part 1, the log refit, is finished, after design step 1 (27.12.2026) and the new TDEE engine (28.12.2026). The app is called **Baseline**. You type only weight, tape, sick and travel;
-the training day comes from Train, alcohol and caffeine from Food, and daily supplements take one tap. What each step brought: [done](roadmap/done.md). How to try part 1: `plans/2026-12-30-m3g-part-1-demo.md`.
-Phase 1 goes on with design step 2 and the food follow-ups; the plan is `plans/2026-12-30-design-step-2.md` (10 commits). Built so far: commits 1 to 9, a known food and the last such meal take two taps each (`+` and *Add* on *Add food*), every meal of the Food day has its sums and its own `+`, the day shows bars in the colours of the macros, with *Eaten / Left*, the week strip on Food shows the kcal of each day, made up of the macros, and *Amount* counts servings on the numpad, also half ones, has *Log and next* and the star, and shows the day after this entry, a barcode number typed into the search finds its food, and a scanned product brings its values as sold and one portion.
+**Now (31.12.2026):** design step 2, the new Food day with *Add food* and *Amount*, is finished, after M3g part 1, the log refit (30.12.2026), the new TDEE engine (28.12.2026) and design step 1 (27.12.2026). The app is called **Baseline**.
+You type only weight, tape, sick and travel; the training day comes from Train, alcohol and caffeine from Food, and daily supplements take one tap. A known food takes two taps. What each step brought: [done](roadmap/done.md).
+How to try step 2: `plans/2026-12-31-design-step-2-demo.md`; part 1 of M3g: `plans/2026-12-30-m3g-part-1-demo.md`.
+Next come three reviews, docs only, and then phase 2.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
@@ -30,8 +31,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 16 | **Next:** design step 2, commit 10: spoons (`b-59`), and the long texts of the two Food cards behind an `ⓘ` (`d-34`). Closes step 2, with a demo note | `plans/2026-12-30-design-step-2.md` §7, §9, §10 | medium |
-| 17 | Second review of the MacroFactor site and help centre (Kuba, 2026-12-31). A docs commit only, no code. Comes before the food storage step (phase 2) | `research/macrofactor.md`, *Second review, planned* | medium (proposed) |
+| 17 | **Next:** second review of the MacroFactor site and help centre (Kuba, 2026-12-31). A docs commit only, no code. Comes before the food storage step (phase 2) | `research/macrofactor.md`, *Second review, planned* | medium (proposed) |
 | 18 | Targeted review of Stronger by Science articles (Kuba, 2026-12-31). A docs commit only, no code, in a session of its own. Also before the food storage step | `research/stronger-by-science.md`, *Second review, planned* | medium (proposed) |
 | 19 | Review of the training and nutrition apps in Train Libre's [comparison table](https://trainlibre.com/) (section *Compare*; Kuba, 2026-12-31). A docs commit only, no code, in a session of its own. Also before the food storage step | [`research/feature-matrix.md`](research/feature-matrix.md#app-review-planned), *App review, planned* | medium |
 
@@ -52,7 +52,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | [M3g](roadmap/m3g-log-refit.md) part 1, data | Training day from Train, dated goals, new tables. Done 2026-12-26 | M |
 | [Design](roadmap/design.md) step 1 | The new shell: tabs, Today, cards, themes, icon. Done 2026-12-27 | M |
 | M3g part 1, screens | Measurements, drinks and alcohol, supplements. Done 2026-12-30 | M |
-| [Food follow-ups](roadmap/food-follow-ups.md) with design step 2 | New Food day; "+" on recent foods and meals; servings counted on the numpad, also parts; spoons (`d-2`, `d-4`, `d-17`, `d-19`, `d-20`, `d-27`, parts of `d-3` and `d-8`, spoons of `b-59`); kcal and macros in the week strip | M |
+| [Food follow-ups](roadmap/food-follow-ups.md) with design step 2. Done 2026-12-31 | New Food day; "+" on recent foods and meals; servings counted on the numpad, also parts; spoons (`d-2`, `d-4`, `d-17`, `d-19`, `d-20`, `d-27`, parts of `d-3` and `d-8`, spoons of `b-59`); kcal and macros in the week strip | M |
 | [Sync](roadmap/m3s-sync.md) check `y-4` | Weekly comparison with the server | S |
 
 ### Phase 2: data that comes in by itself

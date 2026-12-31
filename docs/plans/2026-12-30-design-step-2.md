@@ -1,6 +1,6 @@
 # Plan: design step 2 (Food day, Add food, Amount)
 
-Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commits 1 to 9 are built (§9).
+Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. **Finished 2026-12-31:** all 10 commits are built (§9). Demo note: `2026-12-31-design-step-2-demo.md`.
 Base: `main` after PR #150. Spec D25, D32 and D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `2026-12-27-ui-audit.md`,
 `docs/roadmap/food-follow-ups.md`, decision 58, and the code on `main`.
 
@@ -315,8 +315,21 @@ unit than the food. Only the grams are used, never the foreign name. The questio
 - MacroFactor: a portion there is a weight with a name, for example a slice of 80 g, and values typed per 100 g can get one such portion. The same idea as here. Its help pages do not say whether the portion of a scanned food can be renamed
   or which one is picked first (looked up 2026-12-31).
 
-**Spoons (`b-59`).** Below the servings the food editor offers *lžička, lžíce, hrnek, odměrka*. A tap adds the serving "1 lžička" with empty grams and puts the cursor there; one line says to weigh one level spoon. *Save* asks for the grams, as for every
-serving. A word that is already there is not offered again. No table of weights, because a spoon of flour and one of cocoa differ.
+**Spoons (`b-59`; changed 2026-12-31, Q23).** The food editor offers *lžička, lžíce, hrnek, odměrka* after a tap on *Add serving*, not all the time. The tap adds an empty row with the words below it; a tap on a word fills in "1 lžička" and puts the
+cursor into the empty grams. A name of your own can still be typed. One line says to weigh one level spoon. *Save* asks for the grams, as for every serving. A word that is already there is not offered again. No table of weights, because a spoon of flour
+and one of cocoa differ.
+
+**As built (commit 10):**
+
+- **Spoons.** The picked word stays marked and the others stay beside it, so a wrong tap is changed with one more. The words go once the row has another name, and they stand only below the row added last. "Lžička", "1 lžička" and "1 LŽIČKA" are the
+  same word; "1 lžíce medu" is another serving. For a food per 100 ml the line says "Measure one level spoon once and type the ml." The recipe editor uses the same rows but has no words, because its servings are portions of a dish.
+- **Behind the `ⓘ` (`d-34`):** one text for both cards (`FoodInfo.tsx`), called "Food". It has only what fits the day: without targets no line, band or fat value; without caffeine no 400 mg. The caffeine and the week strip are explained only on Food.
+  Where a target comes from is the same text as behind its evidence mark, and what a TDEE is the same as on Body. Levels stand there as words, because a mark opens a sheet of its own.
+- **On the cards stay:** "shaded = recommended band · confidence … · evidence" (the kind of the range, AGENTS rule 2), "Logged totals: estimated.", what is not known, what is missing for the targets, and on Food "Training day not known yet: fat as on a
+  rest day." or "Counted as a rest day (assumed)." The date of the targets of a past day went behind the `ⓘ`. *Amount* keeps its texts, also the 400 mg beside a mate entry.
+- **Place:** on Food to the right of *Eaten / Left*, on Today left of `+`.
+- MacroFactor: a serving there has a weight and a name that is typed; its help names no ready words for spoons and no `ⓘ` on the dashboard, only detail pages with links to articles (help articles 5, 8, 20 and 22, looked up 2026-12-31).
+  So both follow our own design rules.
 
 ## 8. Addresses and storage
 
@@ -357,7 +370,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 7 | Amount: the day after this, and the star (§6, `d-8`) | S | Opus | medium | 2026-12-31, PR #158 |
 | 8 | Barcode in the search (§3, `d-3`) | S | Opus | medium | 2026-12-31, PR #159 |
 | 9 | Open Food Facts: "as sold" and one portion (§7, `d-19`, `d-20`) | S | Opus | medium | 2026-12-31, PR #160 |
-| 10 | Spoons (§7, `b-59`), and the long texts of the two Food cards behind an `ⓘ` (`d-34`, below). **Closes step 2:** demo note, `design.md`, roadmap | M | Opus | medium | |
+| 10 | Spoons (§7, `b-59`), and the long texts of the two Food cards behind an `ⓘ` (`d-34`, below). **Closes step 2:** demo note, `design.md`, roadmap | M | Opus | medium | 2026-12-31, PR #161 |
 
 - **Why 1 first** (Kuba, Q8): it saves the most taps, and it works with the present day page. More logged food also brings the TDEE check (fix commit 4b) nearer.
 - **Fixed order:** 1 before 2; 4 before 5; 6 before 7; 10 last. The others can change places; 8 and 9 can come any time after 1.
@@ -381,7 +394,7 @@ button at least 44 px, nothing hidden behind the bar.
 | 7 | New and logged entry, a past day, no target, values not known, star on and off | – |
 | 8 | Known, unknown and wrong numbers; nothing is sent before the tap; offline; `e2e/scan.spec.ts` | – |
 | 9 | Sold, prepared and both; the three rules for a portion; `openFoodFacts.test.ts`, `ScanFood.test.tsx` | Scan one product with a portion |
-| 10 | Offer, empty grams, word already there; `foodEditorModel.test.ts` | – |
+| 10 | Offer after *Add serving*, empty grams, word already there; what stays on the two cards and what is behind the `ⓘ`; `foodEditorModel.test.ts`, `FoodLibrary.test.tsx`, `FoodScreen.test.tsx`, `e2e/areas.spec.ts` | – |
 
 **iPhone checks.** Each commit takes its numbers when it is built; the next free number is P31.
 
@@ -477,6 +490,8 @@ The locked decisions of spec §2 stay as they are.
 - **Q21 ¼ · ½ · ¾ · 1** (Kuba, after trying commit 6: not the best way). **Answer: type the count.** A tap on a serving makes the field count servings, so 0,5 or 1,5 is typed on the numpad; no `−` / `+` either. Not chosen: only whole servings with `−` / `+`, or `−` / `+` in steps of a half.
 
 - **Q22 No recipes on *Add food*** (Kuba, after trying commit 6). **Answer: a button that makes one** instead of a text that sends to the Food library.
+
+- **Q23 The four spoon words always visible?** (for commit 10, answered 2026-12-31). **Answer: no, only after a tap on *Add serving*,** below the new empty row. A tap on a word fills in the name and puts the cursor into the empty grams.
 
 No question was open for commits 7, 8 and 9. Decided in this plan, not asked:
 
