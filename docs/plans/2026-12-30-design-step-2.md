@@ -1,6 +1,6 @@
 # Plan: design step 2 (Food day, Add food, Amount)
 
-Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commits 1 to 7 are built (§9).
+Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commits 1 to 8 are built (§9).
 Base: `main` after PR #150. Spec D25, D32 and D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `2026-12-27-ui-audit.md`,
 `docs/roadmap/food-follow-ups.md`, decision 58, and the code on `main`.
 
@@ -104,6 +104,16 @@ Undo deletes the entry only if it is still as it was logged; otherwise nothing c
 - As now: results while typing, *New food "…"* below them. Results have `+` too, when the food was logged before.
 - **A barcode** (8, 12 or 13 digits with the right check digit, spaces allowed): the food of the library that has it is the result. If there is none, one row says "Look up 8594… on Open Food Facts".
   **Nothing is sent before that tap**, and then only the barcode. It opens `#/food/scan/<meal>/<barcode>`, which goes on as after a scan. A wrong check digit is searched as text and shows a hint.
+
+**As built (commit 8):**
+
+- The row says "Look up 8590000000015 on Open Food Facts", below it "Not in your library. Only the barcode is sent." It is a button, not a link.
+- For a right barcode there is no *New food "…"*, because a number is no name. The look-up leads to a new food with the barcode filled in, also offline or when Open Food Facts does not have it.
+- **The tap is remembered in the page only, not in the address.** So a reload, a link or *forward* to `#/food/scan/<meal>/<barcode>` sends nothing: the page looks into the library, and for an unknown number says so and has the
+  button *Look up on Open Food Facts*. A number that is in the library by then goes on to its amount. An address with a wrong number opens the camera, like the one without a number.
+- Two foods with the same barcode are both results, the last changed first. An archived one is a result only when no active food has the number. The search and the scan share one function (`foodsWithBarcode`), so they cannot differ.
+- The hint, "Not a valid barcode: type all 8, 12 or 13 digits and check them.", stands from the 8th digit on until the number is right, so it does not come and go while a long number is typed.
+- MacroFactor: its help centre says nothing about typing a number into the search (looked up 2026-12-31). Its way for an unknown barcode, a new food that keeps the barcode, is the one the app already has.
 
 ## 4. The Food day
 
@@ -330,7 +340,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 5 | Week strip with kcal and macros, `macro-energy-v1`, register and spec (§5, decision 58) | M | Opus | high | 2026-12-30, PR #156 |
 | 6 | Amount: new order, parts of a serving, *Log and next* (§6, `d-27`; without `d-18`, Q20) | M | Opus | high | 2026-12-30, PR #157 |
 | 7 | Amount: the day after this, and the star (§6, `d-8`) | S | Opus | medium | 2026-12-31, PR #158 |
-| 8 | Barcode in the search (§3, `d-3`) | S | Opus | medium | |
+| 8 | Barcode in the search (§3, `d-3`) | S | Opus | medium | 2026-12-31, PR #159 |
 | 9 | Open Food Facts: "as sold" and one portion (§7, `d-19`, `d-20`) | S | Opus | medium | |
 | 10 | Spoons (§7, `b-59`), and the long texts of the two Food cards behind an `ⓘ` (`d-34`, below). **Closes step 2:** demo note, `design.md`, roadmap | M | Opus | medium | |
 
@@ -452,7 +462,7 @@ The locked decisions of spec §2 stay as they are.
 
 - **Q22 No recipes on *Add food*** (Kuba, after trying commit 6). **Answer: a button that makes one** instead of a text that sends to the Food library.
 
-No question was open for commit 7. Decided in this plan, not asked:
+No question was open for commits 7 and 8. Decided in this plan, not asked:
 
 - The search field does not take the focus by itself.
 - *Log* leads to the day, *Log and next* to the list; `+` always stays on the list.

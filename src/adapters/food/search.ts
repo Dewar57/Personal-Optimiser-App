@@ -2,6 +2,7 @@
 // name). In memory: the caller builds an index once per library change and
 // searches it on every keystroke.
 import { addDays } from '../../engines/calendar.ts';
+import { isValidEan } from '../../engines/nutrition/foodMath.ts';
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 
 /** Days, today included, in which logged entries raise a food's rank (plan §3; a convention). */
@@ -15,6 +16,19 @@ export function searchWords(text: string): string[] {
     .toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)
     .filter((w) => w !== '');
+}
+
+/** Digits of the shortest barcode; a shorter number is just text. */
+const MIN_BARCODE_DIGITS = 8;
+
+/**
+ * The number in a search that is only digits and spaces and long enough for a
+ * barcode, and whether it is one (design step 2, §3). Null for any other text.
+ */
+export function numberInSearch(query: string): { digits: string; isBarcode: boolean } | null {
+  const digits = query.replace(/\s/g, '');
+  if (!/^\d+$/.test(digits) || digits.length < MIN_BARCODE_DIGITS) return null;
+  return { digits, isBarcode: isValidEan(digits) };
 }
 
 interface IndexedFood {

@@ -5,6 +5,7 @@ import { navigateReplacing, useHashSubPath } from '../../app/useHashRoute.ts';
 import { buildDayWithEntry, buildFoodDayView, type FoodDayInput } from '../../adapters/food/day-view.ts';
 import { useDayLogs, useEnergyGoals, useEnergySettings, useFoodLog, useFoodSettings, useSupplementEntries, useWorkoutDates } from '../../hooks/useStore.ts';
 import { isRemembered } from '../../hooks/useLiveQuery.ts';
+import { isValidEan } from '../../engines/nutrition/foodMath.ts';
 import { getDb, type PoeDb } from '../../storage/db.ts';
 import { createFoodDayRepo } from '../../storage/repos/foodDayRepo.ts';
 import { seedDrinks } from '../../storage/seed/drinks.ts';
@@ -65,6 +66,9 @@ export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZ
   // Add food can stay open for long, and is no form: after midnight it goes on with the new day.
   const isNextDay = view === 'add' && localDate(opened.now, timeZone) !== localDate(now, timeZone);
   if (opened.path !== path || isNextDay) setOpened({ path, now });
+  /** The barcode whose *Look up* was tapped. Not in the address, so a reload or a link sends nothing; gone once its page is left. */
+  const [tappedBarcode, setTappedBarcode] = useState<string | null>(null);
+  if (tappedBarcode !== null && opened.path !== path && opened.path.startsWith('scan/')) setTappedBarcode(null);
   const clock = view === '' ? now : opened.now;
   const today = localDate(clock, timeZone);
   const { date } = useSharedDay(today);
@@ -139,6 +143,7 @@ export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZ
           timeZone={timeZone}
           newId={newId}
           readNow={readNow}
+          onLookup={setTappedBarcode}
         />
       </section>
     );
@@ -146,10 +151,15 @@ export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZ
   if (view === 'scan') {
     const meal = mealFrom(id);
     const mealPath = meal === null ? '' : `/${meal}`;
+    // A number typed into the search; one that is no barcode opens the camera, as the address without it.
+    const barcode = mealId !== undefined && isValidEan(mealId) ? mealId : null;
     return (
       <section className="food">
         <Suspense fallback={<p>Loading…</p>}>
           <ScanFood
+            key={barcode}
+            barcode={barcode}
+            isTapped={barcode !== null && barcode === tappedBarcode}
             db={db}
             today={today}
             newId={newId}

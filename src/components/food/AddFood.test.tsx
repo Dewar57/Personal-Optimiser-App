@@ -7,6 +7,7 @@ import { UndoLine } from '../../app/UndoLine.tsx';
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { freshDb } from '../../test/db.ts';
 import { fdcOats, labelMilk, mateEntry, mateLeaf, milkEntry, noSeed, porridge, quickAdd } from '../../test/foodFixtures.ts';
+import { OFF_EAN, offProduct } from '../../test/openFoodFactsFixture.ts';
 import { pickDay } from '../../test/weekStrip.ts';
 import { WeekStrip } from '../WeekStrip.tsx';
 import { TICK_MS } from './AddFood.tsx';
@@ -260,6 +261,137 @@ describe('add screen', () => {
     expect(screen.getByText(/^No favourites yet/)).toBeTruthy();
     await user.click(button('Recipes'));
     expect(screen.getByText(/^No recipes yet/)).toBeTruthy();
+  });
+});
+
+describe('a barcode in the search (design step 2, commit 8)', () => {
+  const MILK_EAN = labelMilk.barcode ?? '';
+  const fetchFn = vi.fn<typeof fetch>();
+  const lookUpRow = () => button(`Look up ${OFF_EAN} on Open Food Facts Not in your library. Only the barcode is sent.`);
+  const typeNumber = async (user: ReturnType<typeof userEvent.setup>, text: string) => {
+    await user.clear(await search());
+    await user.type(await search(), text);
+  };
+  beforeEach(() => {
+    fetchFn.mockReset();
+    fetchFn.mockImplementation(() => Promise.resolve(new Response(JSON.stringify(offProduct()))));
+    vi.stubGlobal('fetch', fetchFn);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('finds the food of the library, typed or pasted with spaces, and its + logs what the amount screen logs', async () => {
+    const { db, user } = await setup();
+    open('#/food/add/dinner');
+    await user.click(await search());
+    await user.paste(' 4 006381\u00a0333931 ');
+    expect(links('Results')).toEqual([MILK]);
+    expect(screen.queryByRole('button', { name: /^(Look up|New food)/ })).toBeNull();
+    await user.click(plus('Mléko polotučné'));
+    await logged('Mléko polotučné, 250 ml');
+    await user.click(within(screen.getByRole('region', { name: 'Results' })).getByRole('link'));
+    await field('Amount');
+    await user.click(button('Log'));
+    await dayView();
+    const [byPlus, byForm] = await db.foodEntries.bulkGet(['new-1', 'new-2']);
+    expect(byPlus).toMatchObject({ foodId: labelMilk.id, meal: 'dinner', amount: 250 });
+    expect(byForm).toEqual({ ...byPlus, id: 'new-2' });
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it('shows both foods with the barcode, an archived one only when there is no other, and logging that one brings it back', async () => {
+    const second: Food = { ...labelMilk, id: 'milk-2', name: 'Mléko z druhého zařízení', updatedAt: '2026-12-22T11:00:00.000Z' };
+    const { db, user } = await setup({ foods: [labelMilk, second] });
+    open('#/food/add');
+    await typeNumber(user, MILK_EAN);
+    expect(links('Results')).toEqual(['Mléko z druhého zařízení 47 kcal per 100 ml · measured', MILK]);
+
+    await db.foods.put({ ...labelMilk, archived: true });
+    await waitFor(() => {
+      expect(links('Results')).toHaveLength(1);
+    });
+    expect(links('Results')[0]).toMatch(/^Mléko z druhého/);
+    await db.foods.delete(second.id);
+    await waitFor(() => {
+      expect(links('Results')).toEqual([MILK]);
+    });
+    await user.click(screen.getByRole('link', { name: /Mléko/ }));
+    expect(await screen.findByText(/logging brings it back/)).toBeTruthy();
+    await user.click(button('Log'));
+    await dayView();
+    expect((await db.foods.get(labelMilk.id))?.archived).toBe(false);
+  });
+
+  it('sends an unknown number only after the tap, once, and goes on to the amount in the meal', async () => {
+    const { db, user } = await setup();
+    open('#/food/add/dinner');
+    await typeNumber(user, OFF_EAN);
+    expect(screen.queryByRole('button', { name: /^New food/ })).toBeNull();
+    expect(fetchFn).not.toHaveBeenCalled();
+    await user.click(lookUpRow());
+    expect((await field('Name')).value).toBe('Testovací sušenky');
+    expect(window.location.hash).toBe(`#/food/scan/dinner/${OFF_EAN}`);
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(fetchFn.mock.calls[0]?.[0]).toMatch(new RegExp(`/product/${OFF_EAN}\\?fields=`));
+    await user.click(button('Save'));
+    await field('Amount');
+    expect(pressed('Dinner')).toBe(true);
+    expect((await db.foods.toArray()).map((f) => f.barcode)).toContain(OFF_EAN);
+  });
+
+  it('without a picked meal has "-" in the address; opened again it sends nothing before a tap', async () => {
+    const { user } = await setup();
+    open('#/food/add');
+    await typeNumber(user, OFF_EAN);
+    await user.click(lookUpRow());
+    await field('Name');
+    expect(window.location.hash).toBe(`#/food/scan/-/${OFF_EAN}`);
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    open('#/food/add');
+    await search();
+    open(`#/food/scan/-/${OFF_EAN}`);
+    expect(await screen.findByText(`${OFF_EAN} is not in your library. Only the barcode is sent.`)).toBeTruthy();
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    await user.click(button('Look up on Open Food Facts'));
+    await field('Name');
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+  });
+
+  it('opened by its address, a number of the library goes to its amount, and nothing is sent', async () => {
+    await setup();
+    open(`#/food/scan/dinner/${MILK_EAN}`);
+    await field('Amount');
+    expect(window.location.hash).toBe(`#/food/amount/${labelMilk.id}/dinner`);
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it('offline sends nothing, says so, and keeps the barcode in the new food', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const { user } = await setup();
+    open('#/food/add');
+    await typeNumber(user, OFF_EAN);
+    await user.click(lookUpRow());
+    expect((await field('Barcode')).value).toBe(OFF_EAN);
+    expect(screen.getByRole('status').textContent).toMatch(/^Offline, so not looked up/);
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it('searches a wrong number as text, with a hint', async () => {
+    const { user } = await setup({ foods: [fdcOats, { ...labelMilk, name: 'Mléko 8590000000016' }] });
+    open('#/food/add');
+    await typeNumber(user, '8590000000016');
+    expect(links('Results')).toHaveLength(1);
+    expect(screen.queryByText(/^No food found/)).toBeNull();
+    expect(screen.getByText(/Not a valid barcode/)).toBeTruthy();
+    await typeNumber(user, '8590000000026');
+    expect(screen.getByText('No food found. Not a valid barcode: type all 8, 12 or 13 digits and check them.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Look up/ })).toBeNull();
+    expect(button('New food “8590000000026”')).toBeTruthy();
+    await typeNumber(user, '1234567');
+    expect(screen.getByText('No food found.')).toBeTruthy();
+    expect(fetchFn).not.toHaveBeenCalled();
   });
 });
 

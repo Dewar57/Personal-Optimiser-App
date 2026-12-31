@@ -269,7 +269,7 @@ fieldset.card > legend + * { clear: both; }
 
 /* Appearance and the choice of the mode (design step 1, §4). A swatch has the data attributes of the theme it shows. */
 .option { width: 100%; padding: 0; background: none; border: none; border-radius: 0; text-align: left; }
-.sheet button.option { padding: 0; }
+:is(.sheet, .food) button.option { padding: 0; }
 .option[aria-pressed='true'] .row-main { font-weight: 700; }
 .option[aria-pressed='true'] .detail { font-weight: 400; }
 .option .chosen { color: var(--accent); }
@@ -469,6 +469,7 @@ main:has(.add-food) { padding-bottom: 5rem; }
 .list-chips button { flex: 1 1 auto; border-radius: 10px; }
 .add-food .add-meal { flex: none; min-width: 4rem; }
 .add-meal .icon { display: block; margin: 0 auto; }
+.add-food [role='status']:empty { margin: 0; }
 .add-food a.row-main { color: var(--ink); text-decoration: none; }
 
 /* The sections of Train, on one line of the narrowest phone. */
