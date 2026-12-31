@@ -1,6 +1,6 @@
 # Plan: design step 2 (Food day, Add food, Amount)
 
-Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commits 1 to 6 are built (§9).
+Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commits 1 to 7 are built (§9).
 Base: `main` after PR #150. Spec D25, D32 and D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `2026-12-27-ui-audit.md`,
 `docs/roadmap/food-follow-ups.md`, decision 58, and the code on `main`.
 
@@ -270,6 +270,18 @@ The rest is as planned, with these details:
 
 **The day after this (`d-8`).** Energy and protein as two bars with their targets, for the day with this entry in it. For a logged entry its old amount is taken out first. Only sums, no advice. Without a target only the numbers.
 
+**As built (commit 7).** The day is computed by the same function as the Food day, with the entry as it is typed in place of the logged one, so the card shows what Food will show after *Log* or *Save*.
+
+- **Place:** a card of its own after the servings, before time and meal. Without an amount it shows the day without this entry.
+- **Numbers:** always what is eaten ("891 of 3,345 kcal"), also when Food is set to *Left*. `≥`, "not known" and "–" as on the Food day. Below them one line for both targets with the kind of the range, the confidence and the evidence marks.
+- **Kcal from the day log** (Q13): while they count, the card shows them and says so. Once the food reaches 500 kcal the line goes, but its place stays.
+- **Nothing moves while typing,** also with a wide font. For this, a nutrient the food does not state says "not known" from the start in the first card, not only once there is an amount.
+- **Star:** on the right of the title, the same one as in the Food library. If it cannot be saved, a line below the title says so.
+- **No star for an archived food** either: deleting a food that has entries only archives it (Q47), and *Favourites* leaves archived foods out. For a new entry it comes back after logging.
+- **Empty *Favourites*:** "No favourites yet. Tap ☆ where you enter the amount of a food, or in the Food library."
+- **Speed** (demo year, processor slowed down four times): 65 to 105 ms from a key to the new numbers.
+- **MacroFactor** shows the day with the new foods too, but further down on its plate, behind a switch. Its favourite also keeps a serving size and a name; ours is only a mark, because `+` already logs the last amount.
+
 ## 7. Scan, Open Food Facts, spoons
 
 **"As sold" (`d-19`).** Most products that also have values "as prepared" come back empty today. The session first reads the present answer of the API for such products, then changes the fields that are asked for. Only values as sold are used. If a
@@ -317,7 +329,7 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 4 | Food day: bars, macro colours, *Eaten / Left*, thin line; the bars on Today; the purer red for errors (§4, §5 *Colours*) | M | Opus | medium | 2026-12-30, PR #155 |
 | 5 | Week strip with kcal and macros, `macro-energy-v1`, register and spec (§5, decision 58) | M | Opus | high | 2026-12-30, PR #156 |
 | 6 | Amount: new order, parts of a serving, *Log and next* (§6, `d-27`; without `d-18`, Q20) | M | Opus | high | 2026-12-30, PR #157 |
-| 7 | Amount: the day after this, and the star (§6, `d-8`) | S | Opus | medium | |
+| 7 | Amount: the day after this, and the star (§6, `d-8`) | S | Opus | medium | 2026-12-31, PR #158 |
 | 8 | Barcode in the search (§3, `d-3`) | S | Opus | medium | |
 | 9 | Open Food Facts: "as sold" and one portion (§7, `d-19`, `d-20`) | S | Opus | medium | |
 | 10 | Spoons (§7, `b-59`), and the long texts of the two Food cards behind an `ⓘ` (`d-34`, below). **Closes step 2:** demo note, `design.md`, roadmap | M | Opus | medium | |
@@ -341,7 +353,7 @@ button at least 44 px, nothing hidden behind the bar.
 | 4 | *Left* below, inside and above a band, and with unknown values; contrast table; `e2e/theme.spec.ts`, `today.spec.ts` | The thin line stands below the clock and does not flicker. The three shades of red on the card, with the real filter |
 | 5 | The split: less, more and exact; nulls; quick add; alcohol; day log only; every row of the table in §5; week over New Year; two strips, one day; speed with the demo year | Colours by day, and the shades in the strip with the real filter |
 | 6 | Counts there and back, whole ones first, "1/2 balení"; *New recipe* from *Add food*; T2, T3; `amountModel.test.ts`, `AmountPicker.test.tsx` | A tap on a serving opens the numpad |
-| 7 | New and logged entry, no target, star on and off | – |
+| 7 | New and logged entry, a past day, no target, values not known, star on and off | – |
 | 8 | Known, unknown and wrong numbers; nothing is sent before the tap; offline; `e2e/scan.spec.ts` | – |
 | 9 | Sold, prepared and both; the three rules for a portion; `openFoodFacts.test.ts`, `ScanFood.test.tsx` | Scan one product with a portion |
 | 10 | Offer, empty grams, word already there; `foodEditorModel.test.ts` | – |
@@ -355,7 +367,7 @@ button at least 44 px, nothing hidden behind the bar.
 | P26 | 4 | *Food*, on a day with some food: scroll slowly down until the large number is gone, then up and down a little around that place | The thin line "… kcal · … g protein" stands right below the clock, not behind it, and comes and goes once, without flicker | ok (Kuba, 2026-12-30) |
 | P27 | 4 | *Today → half circle → Red*, turn on the red colour filter of the iPhone, open *Food* with some food logged | Protein, carbs and fat are three shades you can tell apart, and the edge of the bars of carbs and fat can be seen. The same on the small bars of Today | ok (Kuba, 2026-12-30) |
 | P28 | 5 | *Food* with the made-up year: look at this week and, with `‹`, at the week before, first in white or black, then in *Red* with the red colour filter of the iPhone | The parts of a day can be told apart, also fat from carbs with the filter; the stripes can be seen; `≥` and its number stand below their day and touch no other number; the kcal of the picked day are the large number of the card | ok (Kuba, 2026-12-30) |
-| P29 | 6 | *Food → `+` on a meal →* a food with a serving: tap the serving, then type 0,5 | After the tap the numpad opens and the 1 is marked, so 0,5 replaces it. Below it stands "= …" with the grams, and *Log* and *Log and next* can be seen above the numpad |ok (Kuba, 2026-12-31) |
+| P29 | 6 | *Food → `+` on a meal →* a food with a serving: tap the serving, then type 0,5 | After the tap the numpad opens and the 1 is marked, so 0,5 replaces it. Below it stands "= …" with the grams, and *Log* and *Log and next* can be seen above the numpad | ok (Kuba, 2026-12-31) |
 
 P26, P27 and P28 were checked on the iPhone in Safari with the made-up year.
 
@@ -440,7 +452,7 @@ The locked decisions of spec §2 stay as they are.
 
 - **Q22 No recipes on *Add food*** (Kuba, after trying commit 6). **Answer: a button that makes one** instead of a text that sends to the Food library.
 
-No question is open for commit 7. Decided in this plan, not asked:
+No question was open for commit 7. Decided in this plan, not asked:
 
 - The search field does not take the focus by itself.
 - *Log* leads to the day, *Log and next* to the list; `+` always stays on the list.
