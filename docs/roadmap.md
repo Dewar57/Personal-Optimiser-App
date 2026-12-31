@@ -33,6 +33,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | 16 | **Next:** design step 2, commit 10: spoons (`b-59`), and the long texts of the two Food cards behind an `ⓘ` (`d-34`). Closes step 2, with a demo note | `plans/2026-12-30-design-step-2.md` §7, §9, §10 | medium |
 | 17 | Second review of the MacroFactor site and help centre (Kuba, 2026-12-31). A docs commit only, no code. Comes before the food storage step (phase 2) | `research/macrofactor.md`, *Second review, planned* | medium (proposed) |
 | 18 | Targeted review of Stronger by Science articles (Kuba, 2026-12-31). A docs commit only, no code, in a session of its own. Also before the food storage step | `research/stronger-by-science.md`, *Second review, planned* | medium (proposed) |
+| 19 | Review of the training and nutrition apps in Train Libre's [comparison table](https://trainlibre.com/) (section *Compare*; Kuba, 2026-12-31). A docs commit only, no code, in a session of its own. Also before the food storage step | [`research/feature-matrix.md`](research/feature-matrix.md#app-review-planned), *App review, planned* | medium |
 
 **Kuba, on the iPhone, when it comes up:** P18 to P23, the short list in `plans/2026-12-30-m3g-part-1-demo.md`; P24, P25 and P30 in `plans/2026-12-30-design-step-2.md` §9.
 
