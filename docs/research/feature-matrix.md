@@ -312,3 +312,18 @@ run, and what to drop are in [`repo-merge.md`](repo-merge.md).
 
 The dropped ideas are listed with their reasons in [`repo-merge.md`](repo-merge.md).
 Kuba accepted that list on 2026-12-24 and brought some of it back on 2026-12-25 (*Second look at the dropped ideas* there).
+
+## App review, planned
+
+Decided by Kuba on 2026-12-31: a docs commit only, no code, in a session of its own, after the second reviews of MacroFactor and Stronger by Science and before the food storage step.
+
+**Where to look:** the table in the section *Compare* of trainlibre.com (reviewed there 2026-10-21). It is only a list of places to look: one of the compared apps made it, and "not documented" does not mean missing. Each claim is checked at the app's
+own help pages.
+
+- **In depth:** Alpha Progression, Fitbod, Cronometer, and the gaps in Strong, Boostcamp, Caliber and MyFitnessPal. The start is in [`apps/strength-loggers.md`](apps/strength-loggers.md) and [`apps/nutrition-and-recipes.md`](apps/nutrition-and-recipes.md).
+- **A short check, a few lines each:** YAZIO, Lose It!, Lifesum, Noom, Cal AI, Fud AI, openGym, LibreFit, FitNotes.
+- **Train Libre:** only what is new since commit 876cb77 (2026-12-21), and its food part, which no review covers. GPL-3.0, so ideas only.
+- **Reviewed already:** Hevy, MacroFactor and wger. MacroFactor has a line of its own in the roadmap (17).
+
+**Result:** the ideas compared with what we have and plan, each as adopt, adapt or skip, with a code in the roadmap file of its milestone. In our own words, no copied texts, pictures or code. Out of scope stays out: AI photo logging, social features,
+readiness scores.

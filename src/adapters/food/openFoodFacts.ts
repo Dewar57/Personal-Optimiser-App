@@ -3,6 +3,12 @@
 // the device: no app name, account or cookie. What a contributor typed can be
 // wrong, so every field is checked alone and a value that cannot be right is
 // left out and reported, never guessed (rule 3).
+//
+// Values "as sold" only (`d-19`). Read on 2026-12-31: a product keeps its values
+// in up to a few sets, each with its preparation (`as_sold`, `prepared`), source
+// and amount (100 g, 100 ml, a serving). The older versions of the API give one
+// mixed set, the prepared one if there is any; from v3.5 on the sets themselves
+// can be read. An `estimate` is worked out there from the ingredients, not listed.
 import { z } from 'zod';
 import {
   alcoholGFromPercentVol,
@@ -10,10 +16,10 @@ import {
   kcalFromKj,
   type NullableNutrient,
 } from '../../engines/nutrition/foodMath.ts';
-import { FoodFactsSchema, NutrientsSchema, ServingSchema, type Food, type Nutrients } from '../../storage/schema/food.ts';
+import { FoodFactsSchema, NutrientsSchema, ServingSchema, type Food, type Nutrients, type Serving } from '../../storage/schema/food.ts';
 import { BASIS_UNIT, type NutrientBasis } from '../../types/food.ts';
 
-export const OFF_API = 'https://world.openfoodfacts.org/api/v3/product';
+export const OFF_API = 'https://world.openfoodfacts.org/api/v3.5/product';
 
 const PRODUCT_FIELDS = [
   'code',
@@ -21,11 +27,13 @@ const PRODUCT_FIELDS = [
   'product_name_cs',
   'product_name_en',
   'brands',
-  // Not read, but without it the API leaves out the next two (seen 2026-12-22).
+  // Not read, but without it the older API left out the next two (seen 2026-12-22).
   'quantity',
   'product_quantity',
   'product_quantity_unit',
-  'nutrition_data_per',
+  // Grams or ml of one portion; its foreign name (`serving_size`) is not asked for (`d-20`).
+  'serving_quantity',
+  'serving_quantity_unit',
   'ingredients_text',
   'ingredients_text_cs',
   'ingredients_text_en',
@@ -34,27 +42,37 @@ const PRODUCT_FIELDS = [
 ] as const;
 
 /**
- * Their names per 100 g or 100 ml. Asked for one by one: the whole
- * `nutriments` object also holds the NOVA score, which is not wanted (Q10).
+ * Their names. Asked for one by one: a whole set also holds the NOVA score,
+ * which is not wanted (Q10).
  */
-const NUTRIMENTS = {
-  proteinG: 'proteins_100g',
-  fatG: 'fat_100g',
-  carbsG: 'carbohydrates_100g',
-  fibreG: 'fiber_100g',
-  sugarsG: 'sugars_100g',
-  saturatedFatG: 'saturated-fat_100g',
-  saltG: 'salt_100g',
-  /** In grams. */
-  caffeineMg: 'caffeine_100g',
+const NUTRIENTS = {
+  proteinG: 'proteins',
+  fatG: 'fat',
+  carbsG: 'carbohydrates',
+  fibreG: 'fiber',
+  sugarsG: 'sugars',
+  saturatedFatG: 'saturated-fat',
+  saltG: 'salt',
+  caffeineMg: 'caffeine',
   /** In % vol, not grams. */
-  alcoholG: 'alcohol_100g',
+  alcoholG: 'alcohol',
 } as const satisfies Record<NullableNutrient, string>;
-const KCAL = 'energy-kcal_100g';
-/** `energy_100g` is in kJ too, and older entries have only that. */
-const KJ = ['energy-kj_100g', 'energy_100g'] as const;
+const KCAL = 'energy-kcal';
+const KJ = 'energy-kj';
+const NUTRIENT_FIELDS = [KCAL, KJ, ...Object.values(NUTRIENTS)];
 
-const FIELDS = [...PRODUCT_FIELDS, ...[KCAL, ...KJ, ...Object.values(NUTRIMENTS)].map((f) => `nutriments.${f}`)].join(',');
+/**
+ * A single value can only be asked for by the place of its set in the list. The
+ * prepared sets come first. The products read on 2026-12-31 had 2 to 4 sets.
+ */
+const SETS = 8;
+const SET_FIELDS = Array.from({ length: SETS }, (_, i) =>
+  ['preparation', 'source', 'per', 'per_quantity', 'per_unit', ...NUTRIENT_FIELDS.map((n) => `nutrients.${n}`)].map(
+    (field) => `nutrition.input_sets.${String(i)}.${field}`,
+  ),
+).flat();
+
+const FIELDS = [...PRODUCT_FIELDS, ...SET_FIELDS].join(',');
 
 /** What the food editor is filled in with. Nothing is stored until Kuba saves it. */
 export interface OffDraft extends Pick<Food, 'nameEn' | 'brand' | 'basis' | 'servings' | 'sourceRef' | 'facts'> {
@@ -69,11 +87,14 @@ export interface OffDraft extends Pick<Food, 'nameEn' | 'brand' | 'basis' | 'ser
   quality: 'assumed';
 }
 
-/** A listed value that is no number, out of bounds, or % vol of a food per 100 g. */
-export type RejectedValue = 'kcal' | NullableNutrient;
+/** A listed value that is no number, out of bounds, or % vol of a food per 100 g; a portion larger than its package. */
+export type RejectedValue = 'kcal' | 'portion' | NullableNutrient;
+
+/** What is listed as prepared but not as sold, and so left out (`d-19`): every value, or the energy; null: neither. */
+export type OnlyPrepared = 'all' | 'energy' | null;
 
 export type OffLookup =
-  | { status: 'found'; barcode: string; draft: OffDraft; rejected: RejectedValue[] }
+  | { status: 'found'; barcode: string; draft: OffDraft; rejected: RejectedValue[]; onlyPrepared: OnlyPrepared }
   | { status: 'not-found'; barcode: string }
   /** Nothing was sent. */
   | { status: 'offline'; barcode: string }
@@ -82,6 +103,16 @@ export type OffLookup =
 
 const text = z.string().trim().catch('');
 const tags = z.array(z.unknown()).catch([]);
+const NutrientValueSchema = z.object({ value: z.unknown().optional(), value_computed: z.unknown().optional(), unit: text });
+const SetSchema = z.object({
+  preparation: text,
+  source: text,
+  per: text,
+  per_quantity: z.unknown().optional(),
+  per_unit: text,
+  nutrients: z.record(z.string(), NutrientValueSchema.catch({ value: undefined, value_computed: undefined, unit: '' })).catch({}),
+});
+type NutrientSet = z.infer<typeof SetSchema>;
 const ProductSchema = z.object({
   code: text,
   product_name: text,
@@ -90,13 +121,17 @@ const ProductSchema = z.object({
   brands: text,
   product_quantity: z.unknown().optional(),
   product_quantity_unit: text,
-  nutrition_data_per: text,
+  serving_quantity: z.unknown().optional(),
+  serving_quantity_unit: text,
   ingredients_text: text,
   ingredients_text_cs: text,
   ingredients_text_en: text,
   allergens_tags: tags,
   traces_tags: tags,
-  nutriments: z.record(z.string(), z.unknown()).catch({}),
+  // Asked for by place, the sets come as an object with the places as keys.
+  nutrition: z
+    .object({ input_sets: z.union([z.array(z.unknown()), z.record(z.string(), z.unknown()).transform((sets) => Object.values(sets))]) })
+    .catch({ input_sets: [] }),
 });
 const ResponseSchema = z.object({
   result: z.object({ id: z.string() }),
@@ -113,24 +148,78 @@ function toNumber(value: unknown): number | null {
 /** Four decimals, finer than any label; also removes the noise of computed values. */
 const rounded = (value: number): number => Number(value.toFixed(4));
 
-function readNutrients(nutriments: Record<string, unknown>, basis: NutrientBasis) {
+/** What to multiply the values of a set by to get them per 100 g or ml, and which of the two; null when that is not known. */
+function per100Of(set: NutrientSet): { factor: number; basis: NutrientBasis } | null {
+  switch (set.per) {
+    case '100g':
+    case '100ml':
+      return { factor: 1, basis: set.per };
+    case 'serving': {
+      const quantity = toNumber(set.per_quantity);
+      const unit = set.per_unit.toLowerCase();
+      // Rounded values of a very small serving say too little about 100 g; their own limit is 5 too.
+      if (quantity === null || !(quantity >= 5) || (unit !== 'g' && unit !== 'ml')) return null;
+      return { factor: 100 / quantity, basis: unit === 'g' ? '100g' : '100ml' };
+    }
+    default:
+      return null;
+  }
+}
+
+const GRAMS: Readonly<Record<string, number>> = { g: 1, mg: 1e-3, µg: 1e-6, mcg: 1e-6 };
+
+type UsableSet = NonNullable<ReturnType<typeof per100Of>> & Pick<NutrientSet, 'nutrients'>;
+
+/** The sets to read, best first. */
+function readSets(listed: readonly unknown[]): { sets: UsableSet[]; onlyPrepared: OnlyPrepared } {
+  const withValues = listed
+    .map((set) => SetSchema.safeParse(set))
+    .flatMap((set) => (set.success ? [set.data] : []))
+    .filter((set) => set.source !== 'estimate' && Object.values(set.nutrients).some((n) => toNumber(n.value) !== null));
+  const asSold = withValues.filter((set) => set.preparation === 'as_sold');
+  const prepared = withValues.filter((set) => set.preparation === 'prepared');
+  const hasEnergy = (set: NutrientSet) => [KCAL, KJ].some((field) => toNumber(set.nutrients[field]?.value) !== null);
+  return {
+    sets: asSold.flatMap((set) => {
+      const per100 = per100Of(set);
+      return per100 === null ? [] : [{ ...per100, nutrients: set.nutrients }];
+    }),
+    onlyPrepared:
+      asSold.length === 0 && prepared.length > 0 ? 'all' : prepared.some(hasEnergy) && !asSold.some(hasEnergy) ? 'energy' : null,
+  };
+}
+
+function readNutrients(sets: readonly UsableSet[], basis: NutrientBasis) {
   const rejected: RejectedValue[] = [];
-  const read = (key: RejectedValue, listed: number | null): number | null => {
+  const read = (key: 'kcal' | NullableNutrient, listed: number | null): number | null => {
     if (listed === null) return null;
     const checked = NutrientsSchema.shape[key].safeParse(rounded(listed));
     if (checked.success) return checked.data ?? null;
     if (!rejected.includes(key)) rejected.push(key);
     return null;
   };
-  const kj = KJ.map((field) => toNumber(nutriments[field])).find((v) => v !== null) ?? null;
+  /** From the first set that lists it. Null: not listed; NaN: no number, or in a unit that does not fit. */
+  const listedAs = (field: string, units: Readonly<Record<string, number>>, isShare = false): number | null => {
+    for (const { nutrients, factor } of sets) {
+      const nutrient = nutrients[field];
+      if (nutrient === undefined) continue;
+      // Salt worked out from the listed sodium is the same fact. Their computed energy is not a listed one.
+      const value = toNumber(nutrient.value) ?? (field === NUTRIENTS.saltG ? toNumber(nutrient.value_computed) : null);
+      if (value !== null) return value * (units[nutrient.unit] ?? Number.NaN) * (isShare ? 1 : factor);
+    }
+    return null;
+  };
+  const kj = listedAs(KJ, { kJ: 1 });
   const kcal =
-    read('kcal', toNumber(nutriments[KCAL])) ?? read('kcal', kj === null ? null : Number(kcalFromKj(kj).toFixed(1)));
+    read('kcal', listedAs(KCAL, { kcal: 1 })) ?? read('kcal', kj === null ? null : Number(kcalFromKj(kj).toFixed(1)));
 
   const value = (key: NullableNutrient): number | null => {
-    const listed = toNumber(nutriments[NUTRIMENTS[key]]);
+    if (key !== 'alcoholG') {
+      const grams = listedAs(NUTRIENTS[key], GRAMS);
+      return read(key, grams === null ? null : key === 'caffeineMg' ? grams * 1000 : grams);
+    }
+    const listed = listedAs(NUTRIENTS[key], { '% vol': 1 }, true);
     if (listed === null) return null;
-    if (key === 'caffeineMg') return read(key, listed * 1000);
-    if (key !== 'alcoholG') return read(key, listed);
     // % vol says nothing about grams per 100 g without a density; 0 is 0 in both.
     return read(key, listed > 100 || (basis === '100g' && listed !== 0) ? Number.NaN : Number(alcoholGFromPercentVol(listed).toFixed(2)));
   };
@@ -166,6 +255,25 @@ function readFacts(product: z.infer<typeof ProductSchema>, retrievedOn: string):
   });
 }
 
+/**
+ * One portion (`d-20`), or null when there is none to offer: 100 g or ml is often
+ * only a placeholder, one equal to the package is there already, and one in
+ * another unit does not fit the food. One larger than the package, such as a
+ * soup with its water, cannot be a portion as sold.
+ */
+function readPortion(
+  { serving_quantity: listed, serving_quantity_unit: listedUnit }: z.infer<typeof ProductSchema>,
+  unit: Serving['unit'],
+  packAmount: number | null,
+): Serving | 'rejected' | null {
+  const amount = toNumber(listed);
+  if (amount === null || listedUnit.toLowerCase() !== unit) return null;
+  const portion = ServingSchema.safeParse({ label: '1 porce', amount: rounded(amount), unit });
+  if (!portion.success) return 'rejected';
+  if (portion.data.amount === 100 || portion.data.amount === packAmount) return null;
+  return packAmount !== null && portion.data.amount > packAmount ? 'rejected' : portion.data;
+}
+
 /** The answer of the API as a draft; `today` is the retrieval date, `YYYY-MM-DD`. */
 export function parseOffResponse(json: unknown, barcode: string, today: string): OffLookup {
   const parsed = ResponseSchema.safeParse(json);
@@ -178,9 +286,13 @@ export function parseOffResponse(json: unknown, barcode: string, today: string):
   if (product === undefined) return { status: 'failed', barcode };
 
   const quantityUnit = product.product_quantity_unit.toLowerCase();
+  const { sets, onlyPrepared } = readSets(product.nutrition.input_sets);
   // "100g" is also their default for drinks, so a package sold in ml decides.
-  const basis: NutrientBasis = product.nutrition_data_per === '100ml' || quantityUnit === 'ml' ? '100ml' : '100g';
-  const { nutrients, rejected } = readNutrients(product.nutriments, basis);
+  const basis: NutrientBasis = quantityUnit === 'ml' ? '100ml' : (sets[0]?.basis ?? '100g');
+  const fitting = sets.filter((set) => set.basis === basis);
+  // For the same reason only a drink may take values from a set per 100 g.
+  const others = basis === '100ml' && quantityUnit === 'ml' ? sets.filter((set) => set.basis !== basis) : [];
+  const { nutrients, rejected } = readNutrients([...fitting, ...others], basis);
 
   const name = (product.product_name_cs || product.product_name || product.product_name_en).slice(0, 120).trim();
   const nameEn = product.product_name_en.slice(0, 120).trim();
@@ -188,6 +300,8 @@ export function parseOffResponse(json: unknown, barcode: string, today: string):
   const unit = BASIS_UNIT[basis];
   const pack = ServingSchema.safeParse({ label: '1 balení', amount: toNumber(product.product_quantity), unit });
   const hasPack = pack.success && quantityUnit === unit;
+  const portion = readPortion(product, unit, hasPack ? pack.data.amount : null);
+  if (portion === 'rejected') rejected.push('portion');
   const facts = readFacts(product, today);
   return {
     status: 'found',
@@ -199,7 +313,7 @@ export function parseOffResponse(json: unknown, barcode: string, today: string):
       barcode,
       basis,
       nutrients,
-      servings: hasPack && unit === 'g' ? [pack.data] : [],
+      servings: [...(hasPack && unit === 'g' ? [pack.data] : []), ...(typeof portion === 'object' && portion !== null ? [portion] : [])],
       ...(hasPack && unit === 'ml' && { packageMl: pack.data.amount }),
       source: 'off',
       quality: 'assumed',
@@ -208,6 +322,7 @@ export function parseOffResponse(json: unknown, barcode: string, today: string):
       ...(facts !== undefined && { facts }),
     },
     rejected,
+    onlyPrepared,
   };
 }
 

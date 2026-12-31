@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseOffResponse, type OffLookup } from '../../adapters/food/openFoodFacts.ts';
 import { freshDb } from '../../test/db.ts';
 import { labelMilk } from '../../test/foodFixtures.ts';
-import { OFF_EAN, offBareProduct, offMiss, offProduct } from '../../test/openFoodFactsFixture.ts';
+import { OFF_EAN, offBareProduct, offMiss, offProduct, offSet, offSets } from '../../test/openFoodFactsFixture.ts';
 import { EditFood, NewFood } from './FoodEditor.tsx';
 
 afterEach(cleanup);
@@ -109,8 +109,64 @@ describe('a product from Open Food Facts in the food editor', () => {
   });
 
   it('names values that cannot be used', () => {
-    setup(parsed(offProduct({ nutriments: { 'energy-kcal_100g': 452, fat_100g: 160, 'saturated-fat_100g': 'x' } })));
+    setup(parsed(offProduct(offSets(offSet({ 'energy-kcal': [452, 'kcal'], fat: [160, 'g'], 'saturated-fat': ['x', 'g'] })))));
     expect(screen.getByRole('status').textContent).toMatch(/not usable: Fat, Saturated fat\./);
+  });
+});
+
+describe('values as prepared (d-19)', () => {
+  it('says that there are only those, and leaves the fields empty', () => {
+    setup(parsed(offProduct(offSets(offSet({ 'energy-kcal': [60, 'kcal'], fat: [2, 'g'] }, { preparation: 'prepared' })))));
+    expect(screen.getByRole('status').textContent).toBe(
+      'Open Food Facts has only the values as prepared, not as sold, so they are left empty. Type in the values from the label.',
+    );
+    expect(field('Energy').value).toBe('');
+    expect(field('Fat').value).toBe('');
+    expect(field('Name').value).toBe('Testovací sušenky');
+  });
+});
+
+describe('energy only as prepared (d-19)', () => {
+  it('says so, and keeps what is listed as sold', () => {
+    setup(parsed(offProduct(offSets(offSet({ 'energy-kcal': [60, 'kcal'] }, { preparation: 'prepared' }), offSet({ sugars: [3, 'g'] })))));
+    expect(screen.getByRole('status').textContent).toMatch(/The energy is listed there only as prepared, not as sold\. Type in/);
+    expect(field('Energy').value).toBe('');
+    expect(field('Sugars').value).toBe('3');
+  });
+});
+
+describe('one portion (d-20)', () => {
+  it('stands after the package and can be renamed before saving', async () => {
+    const { db, user, onDone } = setup(parsed(offProduct({ serving_quantity: 30, serving_quantity_unit: 'g' })));
+    expect(field('Serving 1 name').value).toBe('1 balení');
+    expect(field('Serving 2 name').value).toBe('1 porce');
+    expect(field('Serving 2 amount').value).toBe('30');
+    await user.clear(field('Serving 2 name'));
+    await user.type(field('Serving 2 name'), '1 sušenka');
+    await user.click(button('Save'));
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalled();
+    });
+    expect(await db.foods.get('new-1')).toMatchObject({
+      servings: [
+        { label: '1 balení', amount: 150, unit: 'g' },
+        { label: '1 sušenka', amount: 30, unit: 'g' },
+      ],
+      source: 'off',
+    });
+  });
+
+  it('is named when it cannot be right', () => {
+    setup(parsed(offProduct({ serving_quantity: 241, serving_quantity_unit: 'g' })));
+    expect(screen.getByRole('status').textContent).toMatch(/not usable: Portion\./);
+    expect(screen.queryByLabelText('Serving 2 name')).toBeNull();
+  });
+
+  it('leaves the question about a package in ml as it is', () => {
+    setup(parsed(offProduct({ product_quantity: 1000, product_quantity_unit: 'ml', serving_quantity: 200, serving_quantity_unit: 'ml' })));
+    expect(screen.getByRole('group', { name: 'Name of the package' })).toBeTruthy();
+    expect(field('Serving 1 amount').value).toBe('1000');
+    expect(field('Serving 2 name').value).toBe('1 porce');
   });
 });
 
