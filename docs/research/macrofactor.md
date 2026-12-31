@@ -995,6 +995,36 @@ our engines are listed; already registered sources are marked.
 10. **Rep-range + RIR progression heuristic for 1.1** (Strength, M, fits as
     1.1): transparent rule, labelled `low`, suggestion only.
 
+## Second review, planned
+
+Decided by Kuba on 2026-12-31: after design step 2 and before the food storage step, a docs commit only. As everywhere here, in our
+own words and without copied text (spec D25).
+
+**What there is.** On 2026-12-31 the help centre (help.macrofactorapp.com, collections 18 *Nutrition* and 20 *Workouts*) had 387 articles; about 35 were read on
+2026-12-18. Many of the others define a nutrient or are about accounts. The 125 *Workouts* articles matter for Train. The pages can be opened from a cloud
+session.
+
+**Read on 2026-12-31:** help articles 3, 10, 14, 19, 49, 88, 90, 125, 132, 133, 135, 200, 203, 210, 215, 221, 223, 239, 240, 245, 258 and 398, and
+macrofactor.com/10-macrofactor-features/.
+
+**Proposed, to decide after the review:**
+
+- Move up from `d-13`: "split a recipe into its foods for today only" and "save a logged meal as a recipe", both to recipes part 1, with `m-11`.
+- Move up from `d-13`: "enter kcal or protein, get the grams". It must not clutter *Amount*, so Kuba sees a picture first.
+- `d-10`: their rule as help text: count portions if the food is split evenly, weigh it cooked if not.
+- `d-7`: also for a week and a month.
+- `n-6`: the short flow for a goal, with "edit goal" and "new goal" kept apart.
+
+**New ideas:**
+
+- Saved weights of empty pots, for the cooked weight of a recipe (a storage change).
+- One sentence where a day is marked incomplete: a rough guess of a meal is better than a half-logged day. Our own number for it has to be calculated first.
+
+**Starting point for open decision 13** (how wide the band for "maintain" is): ±0.7 kg around the target weight, and outside it 0.15 % of body weight a week
+back towards it. This is their convention; evidence `unknown`.
+
+**Not wanted:** AI photo logging (D2), logging by the hour.
+
 ## Open questions for Kuba
 
 1. **Meal buckets or timeline?** Should M3d log foods by time (with optional

@@ -234,26 +234,36 @@ export function amountPreview(item: AmountItem, form: AmountForm): AmountPreview
   return nutrients && { nutrients, quality: lowerQuality(item.foodQuality, PORTION_QUALITY_CAP[portionOf(form)]) };
 }
 
+/** The entry as it is typed so far, for the day after it; null without a valid amount. It is not checked, so it is never saved. */
+export function draftEntry(item: AmountItem, form: AmountForm, settings: FoodSettings): FoodEntry | null {
+  const preview = amountPreview(item, form);
+  return (
+    preview && {
+      ...item.base,
+      time: form.time === '' ? null : form.time,
+      meal: form.meal ?? mealForTime(settings, form.time),
+      amount: amountOf(form),
+      portion: portionOf(form),
+      ...preview,
+      schemaVersion: FOOD_ENTRY_SCHEMA_VERSION,
+    }
+  );
+}
+
 /** Values of an entry that the form cannot keep within bounds as they are typed. */
 const FIELD_LABELS: Readonly<Record<string, string>> = { 'nutrients.caffeineMg': 'Caffeine', drunkOverMin: 'Drunk over' };
 
 export function buildAmountEntry(item: AmountItem, form: AmountForm, settings: FoodSettings): EntryResult {
-  const preview = amountPreview(item, form);
-  if (preview === null) {
+  const draft = draftEntry(item, form, settings);
+  if (draft === null) {
     const most = `${String(MAX_AMOUNT)} ${item.base.unit}`;
     return { ok: false, errors: [form.serving === null ? `Enter an amount above 0 and up to ${most}.` : `Enter how many, above 0 and up to ${most} in all.`] };
   }
   const drunkOverMin = item.isLeaf ? parseDecimal(form.drunkOverMin) : null;
   if (drunkOverMin === 'invalid') return { ok: false, errors: ['Drunk over: enter the minutes, or leave it empty.'] };
   const result = FoodEntrySchema.safeParse({
-    ...item.base,
-    time: form.time === '' ? null : form.time,
-    meal: form.meal ?? mealForTime(settings, form.time),
-    amount: amountOf(form),
-    portion: portionOf(form),
+    ...draft,
     ...(drunkOverMin !== null && { drunkOverMin }),
-    ...preview,
-    schemaVersion: FOOD_ENTRY_SCHEMA_VERSION,
   });
   if (result.success) return { ok: true, entry: result.data };
   return { ok: false, errors: toIssues(result.error).map((i) => `${FIELD_LABELS[i.path] ?? i.path}: ${i.message}`) };

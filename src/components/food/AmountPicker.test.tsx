@@ -4,10 +4,13 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearUndoLine } from '../../app/undo.ts';
 import { UndoLine } from '../../app/UndoLine.tsx';
+import { createDayLogRepo } from '../../storage/repos/dayLogRepo.ts';
 import type { Food, FoodEntry } from '../../storage/schema/food.ts';
 import { freshDb } from '../../test/db.ts';
-import { energyDrink, fdcOats, labelMilk, mateEntry, mateLeaf, milkEntry, noSeed } from '../../test/foodFixtures.ts';
+import { energyDrink, fdcOats, labelMilk, mateEntry, mateLeaf, milkEntry, noSeed, quickAdd } from '../../test/foodFixtures.ts';
+import { loadGolden } from '../../test/golden.ts';
 import { pickDay, pickedDay } from '../../test/weekStrip.ts';
+import { MISSING } from '../../types/quality.ts';
 import { WeekStrip } from '../WeekStrip.tsx';
 import { FoodScreen } from './FoodScreen.tsx';
 
@@ -66,7 +69,7 @@ describe('amount picker, new entry', () => {
     const { db, user } = await setup('#/food/amount/milk-1');
     expect((await amount()).value).toBe('');
     expect(document.activeElement).toBe(await amount());
-    expect(nutrition()).toBe('– kcal– protein– carbs– fat– fibre\u00a0');
+    expect(nutrition()).toBe('– kcal– protein– carbs– fatnot known fibre\u00a0');
     await user.type(await amount(), '200');
     expect(nutrition()).toBe('94 kcal7 g protein10 g carbs3 g fatnot known fibremeasured');
     await user.click(screen.getByLabelText('Estimated'));
@@ -439,5 +442,186 @@ describe('amount picker, logged entry (Q35)', () => {
     await user.click(button('Save'));
     await dayView();
     expect(await db.foodEntries.toArray()).toMatchObject([{ amount: 125, nutrients: { kcal: 58.75 }, foodRevision: 2 }]);
+  });
+});
+
+describe('the day after this (d-8)', () => {
+  const card = () => screen.getByRole('region', { name: 'The day after this' });
+  const rows = () => within(card()).getAllByRole('listitem').map((li) => li.textContent.replace(/\s+/g, ' ').trim());
+  const bars = () => [...card().querySelectorAll('.target-bar')].map((bar) => bar.innerHTML);
+  /** The energy and the protein of the card on the Food day. */
+  const onTheDay = () =>
+    within(screen.getByRole('list', { name: 'Energy and nutrients' }))
+      .getAllByRole('listitem')
+      .slice(0, 2)
+      .map((li) => li.textContent.replace(/\s+/g, ' ').trim());
+  const lunch: FoodEntry = { ...quickAdd, nutrients: { ...quickAdd.nutrients, kcal: 1000, proteinG: 40 } };
+
+  /** Weeks of weight and energy up to `last`, so that there are targets. */
+  async function withTargets(db: Awaited<ReturnType<typeof setup>>['db'], last: string) {
+    const golden = loadGolden().processEWMA['deficit_half_kg_week']?.input ?? [];
+    const back = Date.parse(golden.at(-1)?.date ?? '') - Date.parse(last);
+    await createDayLogRepo(db).putMany(
+      golden.map(({ date, wt, cal }) => ({
+        date: new Date(Date.parse(date) - back).toISOString().slice(0, 10),
+        timeZone: TZ,
+        weightKg: { value: wt, quality: 'measured', source: 'manual' },
+        intakeKcal: cal ? { value: cal, quality: 'estimated', source: 'manual' } : MISSING,
+        isTrainingDay: false,
+        schemaVersion: 1,
+      })),
+    );
+  }
+
+  it('follows the number of a new entry; without a target it has only the numbers, and says what is not known', async () => {
+    const { user } = await setup('#/food/amount/milk-1?day=today', { entries: [lunch, { ...quickAdd, id: 'q2', nutrients: { ...quickAdd.nutrients, proteinG: null } }] });
+    await amount();
+    expect(rows()).toEqual(['Energy 1,250 kcal', 'Protein ≥ 40 g']);
+    await user.type(await amount(), '200');
+    expect(rows()).toEqual(['Energy 1,344 kcal', 'Protein ≥ 47 g']);
+    await user.clear(await amount());
+    expect(rows()).toEqual(['Energy 1,250 kcal', 'Protein ≥ 40 g']);
+    expect(bars()).toEqual([]);
+    expect(card().textContent).not.toMatch(/target|confidence/);
+  });
+
+  it('never counts a protein that is not known as 0', async () => {
+    const { user } = await setup('#/food/amount/milk-1?day=today', { foods: [{ ...labelMilk, nutrients: { ...labelMilk.nutrients, proteinG: null } }] });
+    await amount();
+    expect(rows()).toEqual(['Energy –', 'Protein –']);
+    await user.type(await amount(), '100');
+    expect(rows()).toEqual(['Energy 47 kcal', 'Protein not known']);
+  });
+
+  it('takes the old amount of a logged entry out first, and shows what the Food day shows after Save', async () => {
+    const { db, user } = await setup('#/food?day=today', { entries: [milkEntry, lunch] });
+    await dayView();
+    await act(() => withTargets(db, '2026-12-19'));
+    await waitFor(() => {
+      expect(onTheDay()[0]).toMatch(/^Energy 1,118 of [\d,]+ kcal$/);
+    });
+    act(() => {
+      goTo('#/food/entry/entry-milk');
+    });
+    await amount();
+    expect(rows()[0]).toMatch(/^Energy 1,118 of/);
+    const before = bars();
+    expect(before).toHaveLength(2);
+    await user.clear(await amount());
+    expect(rows()[0]).toMatch(/^Energy 1,000 of/);
+    await user.type(await amount(), '2');
+    expect(rows()[0]).toMatch(/^Energy 1,235 of/);
+    expect(rows()[1]).toMatch(/^Protein 57 g of \d+–\d+ g$/);
+    expect(bars()).not.toEqual(before);
+    expect(card().textContent).toContain('confidence');
+    expect(within(card()).getAllByRole('button', { name: /^Evidence/ }).length).toBeGreaterThan(0);
+    const said = rows();
+    await user.click(button('Save'));
+    await dayView();
+    await waitFor(() => {
+      expect(onTheDay()).toEqual(said);
+    });
+  });
+
+  it('is the past day of the entry with the targets of that day', async () => {
+    const { db, user } = await setup('#/food?day=today', { entries: [{ ...lunch, date: '2026-12-10' }] });
+    await dayView();
+    await act(() => withTargets(db, '2026-12-19'));
+    await pickDay(user, '2026-12-10');
+    await waitFor(() => {
+      expect(onTheDay()[0]).toMatch(/^Energy 1,000 of/);
+    });
+    act(() => {
+      goTo('#/food/amount/milk-1');
+    });
+    await user.type(await amount(), '1000');
+    const said = rows();
+    expect(said[0]).toMatch(/^Energy 1,470 of/);
+    await user.click(button('Log'));
+    await dayView();
+    await waitFor(() => {
+      expect(onTheDay()).toEqual(said);
+    });
+    expect(await db.foodEntries.where('date').equals('2026-12-10').count()).toBe(2);
+  });
+
+  it('says that the kcal of the day log count, and keeps the place of that line when they no longer do', async () => {
+    const { db, user } = await setup('#/food?day=today');
+    await dayView();
+    await act(() => withTargets(db, '2026-12-19'));
+    await pickDay(user, '2026-12-19');
+    act(() => {
+      goTo('#/food/amount/milk-1');
+    });
+    await user.type(await amount(), '200');
+    const line = () => within(card()).getByText(/^From the day log/);
+    expect(line().textContent).toBe('From the day log; the food logged is under 500 kcal.');
+    expect(line().style.visibility).toBe('visible');
+    await user.type(await amount(), '0');
+    expect(rows()[0]).toMatch(/^Energy 940 of/);
+    expect(line().style.visibility).toBe('hidden');
+  });
+});
+
+describe('the star (d-8)', () => {
+  const STAR = `Favourite ${labelMilk.name}`;
+  const foods = [{ ...labelMilk, favourite: false }];
+
+  it('goes on and off with one tap, at once, and keeps what was typed', async () => {
+    const { db, user } = await setup('#/food/amount/milk-1?day=today', { foods });
+    await user.type(await amount(), '180');
+    expect(pressed(STAR)).toBe(false);
+    await user.click(button(STAR));
+    await waitFor(() => {
+      expect(pressed(STAR)).toBe(true);
+    });
+    expect(await db.foods.get('milk-1')).toMatchObject({ favourite: true, revision: labelMilk.revision });
+    expect([(await amount()).value, await db.foodEntries.count()]).toEqual(['180', 0]);
+    act(() => {
+      goTo('#/food/add');
+    });
+    await user.click(await screen.findByRole('button', { name: 'Favourites' }));
+    expect(await screen.findByRole('link', { name: /Mléko/ })).toBeTruthy();
+    act(() => {
+      goTo('#/food/amount/milk-1');
+    });
+    await amount();
+    await user.click(button(STAR));
+    await waitFor(() => {
+      expect(pressed(STAR)).toBe(false);
+    });
+    expect((await db.foods.get('milk-1'))?.favourite).toBe(false);
+  });
+
+  it('is there for a logged entry, whose change it does not save', async () => {
+    const { db, user } = await setup('#/food/entry/entry-milk', { entries: [milkEntry], foods });
+    await user.clear(await amount());
+    await user.type(await amount(), '3');
+    await user.click(button(STAR));
+    await waitFor(() => {
+      expect(pressed(STAR)).toBe(true);
+    });
+    expect((await amount()).value).toBe('3');
+    expect(await db.foodEntries.toArray()).toEqual([milkEntry]);
+  });
+
+  it('is not there when the food is no longer in the library, also when it is only archived', async () => {
+    for (const library of [[], [{ ...labelMilk, archived: true }]]) {
+      await setup('#/food/entry/entry-milk', { entries: [milkEntry], foods: library });
+      await amount();
+      expect(screen.queryByRole('button', { name: STAR })).toBeNull();
+      cleanup();
+    }
+  });
+
+  it('says when it could not be saved', async () => {
+    const { db, user } = await setup('#/food/amount/milk-1', { foods });
+    await amount();
+    db.foods.hook('updating', () => {
+      throw new Error('disk full');
+    });
+    await user.click(button(STAR));
+    expect((await screen.findByRole('alert')).textContent).toContain('disk full');
+    expect(pressed(STAR)).toBe(false);
   });
 });
