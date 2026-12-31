@@ -34,17 +34,18 @@ with v0 (rule 5).
 - `n-6` Body goals with a history (wanted by Kuba, 2026-12-23): target weight, start, rate in % of body weight, end date as a range; *closed* and *reached* are different; the effect on kcal is shown while choosing, next to own averages. Placement: decision 45. *Proposed 2026-12-31 (MF):* *Edit goal* and *New goal* are two different actions, and the last goal can be opened again
 - `n-7` Weight changes over 7, 14, 30 and 90 days, a weekly rate over three weeks, steps per month towards the goal, a 30-day projection as a range; energy from the rate is `assumed`
 - `n-8` A fixed TDEE for illness or travel, shown as `assumed`, and a start date that leaves old, poor data out
-- `n-9` A starting target from Mifflin–St Jeor with ±10 %, labelled "from equation", until there is a TDEE
+- `n-9` A starting target from Mifflin–St Jeor with ±10 %, labelled "from equation", until there is a TDEE. *Proposed 2026-12-31 (MF):* the band says what it means. By MacroFactor's numbers ±10 % of resting energy holds about two of three people, and the guess of daily activity comes on top; the reading pass *Energy* checks it
 - `n-10` A comparison view of two algorithm versions, the new one marked experimental, instead of a choice
 - `n-11` Suspicious days listed once a week for confirmation (item 4)
 - `n-12` (Kuba, 2026-12-25) An option for who sets the targets: the app, the app and Kuba together, or Kuba alone. The weekly check-in (`n-4`) has to follow it; details in the M6 plan
 - `n-13` (Kuba, 2026-12-25) Look at whether targets should differ on very hard days. Exercise never goes into the food log as negative kcal: the TDEE already contains the usual training (`research/repos/food-logging.md`, idea 28)
 - `n-14` *Proposed 2026-12-31 (MF):* an ⓘ text at the TDEE: food that is never logged, such as oil in the pan, makes the TDEE read lower by about that much, and the targets still fit as long as the habit stays the same
-- `n-15` *Proposed 2026-12-31 (MF), later:* an ⓘ text on why the weight jumps after a change of diet or goal (water, food in the gut). A study first; until then `low`
+- `n-15` *Proposed 2026-12-31 (MF), later:* an ⓘ text on why the weight jumps after a change of diet or goal (water, food in the gut). A study first; until then `low`. A lead since the third review: Wilson 2020 (PMID 28399015). Also: after a trip, wait 3 to 4 days before the first weight
+- `n-16` (Kuba, 2026-12-31: decide in the M6 plan) **A planned higher day,** for example Saturday +600 kcal and the other six days −100, with the same total for the week. Off by default, next to `b-45`. Nothing is made up for afterwards. Evidence `low`: one trial of 36 people over 14 days, not read
 
 **From Kuba's books (chosen by Kuba 2026-12-25; `b-` codes: `roadmap/later.md`, *From the books*):**
 
 - `b-44` Before a target changes: is the goal moving, is strength moving, were enough days logged? The reason is stored with the change (widens `n-4`)
 - `b-45` An option for about 20 % less carbohydrate on rest days, so the day's energy falls too; off by default, in a deficit or at maintenance only. A convention
 - `b-46`, `b-47` Goal picker that explains recomposition and also shows a goal as % of maintenance; the way back to maintenance as a visible phase
-- `b-68` A mode without a food log for busy weeks, with only the weight trend. The TDEE is held (`n-1`) and intake stays missing
+- `b-68` A mode without a food log for busy weeks, with only the weight trend. The TDEE is held (`n-1`) and intake stays missing. *Proposed 2026-12-31 (MF):* the same mode serves for keeping the weight with little logging: weight once or twice a week, food on some days
