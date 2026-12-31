@@ -42,6 +42,34 @@ test('reads a barcode offline, with the wasm from the precache', async ({ page, 
   expect(outside).toEqual([]);
 });
 
+test('a typed barcode is sent only after a tap, also after a reload, and fits on a narrow phone with a wide font', async ({ page }) => {
+  let sent = 0;
+  await page.route('https://world.openfoodfacts.org/**', (route) => {
+    sent += 1;
+    return route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: offProduct() });
+  });
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('/#/food/add/dinner');
+  await page.addStyleTag({ content: 'body { font-family: "DejaVu Sans", Verdana, sans-serif; }' });
+  await page.getByLabel('Search foods').fill('8 590000 000015');
+  const lookUp = page.getByRole('button', { name: `Look up ${CODE} on Open Food Facts` });
+  await expect(lookUp).toBeVisible();
+  expect((await lookUp.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(sent).toBe(0);
+  await lookUp.tap();
+  await expect(page.getByLabel('Name (Czech)')).toHaveValue('Testovací sušenky');
+  await expect(page).toHaveURL(new RegExp(`#/food/scan/dinner/${CODE}`));
+  expect(sent).toBe(1);
+
+  await page.reload();
+  await expect(page.getByText(`${CODE} is not in your library.`)).toBeVisible();
+  expect(sent).toBe(1);
+  await lookUp.tap();
+  await expect(page.getByLabel('Name (Czech)')).toHaveValue('Testovací sušenky');
+  expect(sent).toBe(2);
+});
+
 test('asks what a drink in ml is called, and offers that name as its serving (d-33)', async ({ page }) => {
   await page.route('https://world.openfoodfacts.org/**', (route) =>
     route.fulfill({

@@ -61,6 +61,9 @@ export function entryValues(entry: FoodEntry): string[] {
   return [...amount, kcal, protein, ...caffeine, quality];
 }
 
+/** A typed number that is no barcode, on the scan page and in the search. */
+export const NOT_A_BARCODE = 'Not a valid barcode: type all 8, 12 or 13 digits and check them.';
+
 /** The parent page of what is opened from the day. */
 export const DAY_VIEW = { href: '#/food', label: 'the day' };
 

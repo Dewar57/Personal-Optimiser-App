@@ -94,6 +94,17 @@ function editedPart({ id, name, nameEn, note, servings, recipe }: RecipeContent 
 /** An error about the food as a whole, not one of its fields. */
 const refusal = (what: string, message: string) => new ValidationError(what, [{ path: '', message }]);
 
+/**
+ * The foods with this barcode, the last changed first. Archived ones only when
+ * there is no other (Q77). A scan and the search follow this one rule.
+ */
+export function foodsWithBarcode(foods: readonly Food[], barcode: string): Food[] {
+  const codes = equalEans(barcode);
+  const found = foods.filter((f) => f.barcode !== undefined && codes.includes(f.barcode));
+  const active = found.filter((f) => !f.archived);
+  return (active.length > 0 ? active : found).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+}
+
 export function createFoodRepo(db: PoeDb): FoodRepo {
   const mark = async (id: string, change: Partial<Pick<Food, 'favourite' | 'archived'>>): Promise<void> => {
     await db.transaction('rw', db.foods, async () => {
@@ -176,11 +187,7 @@ export function createFoodRepo(db: PoeDb): FoodRepo {
   return {
     all: () => db.foods.toArray(),
     get: (id) => db.foods.get(id),
-    findByBarcode: async (barcode) => {
-      const foods = await db.foods.where('barcode').anyOf(equalEans(barcode)).toArray();
-      const active = foods.filter((f) => !f.archived);
-      return (active.length > 0 ? active : foods).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
-    },
+    findByBarcode: async (barcode) => foodsWithBarcode(await db.foods.where('barcode').anyOf(equalEans(barcode)).toArray(), barcode),
     // An async scope: Dexie keeps the transaction through nested awaits only in one.
     save: (content, options) => db.transaction('rw', db.foods, db.foodEntries, db.syncConflicts, async (tx) => await store(tx, content, options)),
     saveRecipe: (content, { basedOn, keepOther = false, updateEntries, densities }) =>

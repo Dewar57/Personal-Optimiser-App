@@ -131,6 +131,7 @@ export const SUB_PAGES = [
   ['#/food/copy', 'Back to the day', /#\/food\?day=today$/],
   ['#/food/library', 'Back to the day', /#\/food\?day=today$/],
   ['#/food/scan', 'Back to Add food', /#\/food\/add/],
+  ['#/food/scan/dinner/8590000000015', 'Back to Add food', /#\/food\/add\/dinner/],
   [`#/food/amount/${labelMilk.id}`, 'Back to Add food', /#\/food\/add\?day=today$/],
   [`#/food/amount/${labelMilk.id}/dinner`, 'Back to Add food', /#\/food\/add\/dinner/],
   ['#/food/entry/entry-milk', 'Back to the day', /#\/food\?day=today$/],

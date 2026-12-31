@@ -1,13 +1,14 @@
 import { useMemo, useRef, useState } from 'react';
 import { buildAddLists, type AddLists } from '../../adapters/food/add-lists.ts';
 import { lastMealBefore, type LastMeal } from '../../adapters/food/last-meal.ts';
-import { buildFoodSearchIndex, foodUse, searchFoods } from '../../adapters/food/search.ts';
+import { buildFoodSearchIndex, foodUse, numberInSearch, searchFoods } from '../../adapters/food/search.ts';
 import { offerUndoOfCopy, offerUndoOfLog } from '../../app/undo.ts';
 import { navigate, navigateReplacing } from '../../app/useHashRoute.ts';
 import { addDays } from '../../engines/calendar.ts';
 import { useFoods } from '../../hooks/useStore.ts';
 import type { PoeDb } from '../../storage/db.ts';
 import { createFoodEntryRepo } from '../../storage/repos/foodEntryRepo.ts';
+import { foodsWithBarcode } from '../../storage/repos/foodRepo.ts';
 import type { Food, FoodEntry, FoodSettings } from '../../storage/schema/food.ts';
 import { Card, Row, RowList } from '../Card.tsx';
 import { fmtInt } from '../energy/format.ts';
@@ -17,7 +18,7 @@ import { Icon } from '../icons.tsx';
 import { PageHeader } from '../PageHeader.tsx';
 import { localDate, localTime } from '../parseNumber.ts';
 import { mealForTime, repeatedEntry } from './amountModel.ts';
-import { amountText, DAY_VIEW, entryValues, foodCount, foodSummary, LOGGED_TICK_MS, NO_MEAL } from './format.ts';
+import { amountText, DAY_VIEW, entryValues, foodCount, foodSummary, LOGGED_TICK_MS, NO_MEAL, NOT_A_BARCODE } from './format.ts';
 import { openCameraForScan } from './scan/camera.ts';
 
 /** Most search results shown at once, so a one-letter query stays fast on a phone. */
@@ -141,10 +142,12 @@ interface Props {
   newId: () => string;
   /** The clock now: `+` logs the time of the tap. */
   readNow: () => Date;
+  /** The tap that allows this barcode to be sent to Open Food Facts; the next page looks it up. */
+  onLookup: (barcode: string) => void;
 }
 
 /** `#/food/add`: every way to log something (design step 2, §3; M3d Q40, Q41). */
-export function AddFood({ db, entries, settings, date, timeZone, today, time, picked, newId, readNow }: Props) {
+export function AddFood({ db, entries, settings, date, timeZone, today, time, picked, newId, readNow, onLookup }: Props) {
   const library = useFoods(db);
   const [query, setQuery] = useState('');
   const [list, setList] = useState<keyof AddLists>('recent');
@@ -229,7 +232,10 @@ export function AddFood({ db, entries, settings, date, timeZone, today, time, pi
   const inRows = { meal: mealInLinks, repeatOf: (food: Food) => repeat(food, 'shown'), ticked, onLog: log };
 
   const searching = query.trim() !== '';
-  const results = searching ? searchFoods(index, query, use) : [];
+  const number = numberInSearch(query);
+  const barcode = number?.isBarcode === true ? number.digits : null;
+  const withBarcode = barcode === null ? [] : foodsWithBarcode(foods, barcode);
+  const results = withBarcode.length > 0 ? withBarcode : searching ? searchFoods(index, query, use) : [];
   const { name: listName, empty } = LISTS.find((l) => l.id === list) ?? { name: '', empty: '' };
   return (
     <>
@@ -290,21 +296,40 @@ export function AddFood({ db, entries, settings, date, timeZone, today, time, pi
       {searching ? (
         <Card label="Results">
           <FoodRows foods={results.slice(0, MAX_RESULTS)} {...inRows} />
+          {barcode !== null && withBarcode.length === 0 && (
+            <button
+              type="button"
+              className="row option"
+              onClick={() => {
+                onLookup(barcode);
+                navigate(`#/food/scan/${mealInLinks ?? NO_MEAL}/${barcode}`);
+              }}
+            >
+              <span className="row-main">
+                Look up {barcode} on Open Food Facts <span className="detail">Not in your library. Only the barcode is sent.</span>
+              </span>
+              <Icon name="chevron" size={20} />
+            </button>
+          )}
           <p role="status" className="muted">
-            {results.length === 0 && 'No food found.'}
+            {results.length === 0 && barcode === null && 'No food found.'}
+            {number?.isBarcode === false && ` ${NOT_A_BARCODE}`}
             {results.length > MAX_RESULTS &&
               `Showing ${String(MAX_RESULTS)} of ${fmtInt(results.length)}. Type more to narrow it down.`}
           </p>
-          <p>
-            <button
-              type="button"
-              onClick={() => {
-                navigate(`#/food/edit/new/${mealInLinks ?? NO_MEAL}/${encodeURIComponent(query.trim())}`);
-              }}
-            >
-              New food “{query.trim()}”
-            </button>
-          </p>
+          {/* A barcode is no name: its row above leads to a new food that has it filled in. */}
+          {barcode === null && (
+            <p>
+              <button
+                type="button"
+                onClick={() => {
+                  navigate(`#/food/edit/new/${mealInLinks ?? NO_MEAL}/${encodeURIComponent(query.trim())}`);
+                }}
+              >
+                New food “{query.trim()}”
+              </button>
+            </p>
+          )}
         </Card>
       ) : (
         <>
