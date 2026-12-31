@@ -168,7 +168,7 @@ export function ScanFood({ barcode: given, isTapped, db, today, newId, back, onF
                 onCode(code);
               }}
             >
-              Look up {code} on Open Food Facts
+              Look up on Open Food Facts
             </button>
           </>
         ) : (

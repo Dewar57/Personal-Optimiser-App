@@ -65,7 +65,7 @@ test('a typed barcode is sent only after a tap, also after a reload, and fits on
   await page.reload();
   await expect(page.getByText(`${CODE} is not in your library.`)).toBeVisible();
   expect(sent).toBe(1);
-  await lookUp.tap();
+  await page.getByRole('button', { name: 'Look up on Open Food Facts' }).tap();
   await expect(page.getByLabel('Name (Czech)')).toHaveValue('Testovací sušenky');
   expect(sent).toBe(2);
 });

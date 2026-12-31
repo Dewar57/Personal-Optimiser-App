@@ -267,8 +267,7 @@ describe('add screen', () => {
 describe('a barcode in the search (design step 2, commit 8)', () => {
   const MILK_EAN = labelMilk.barcode ?? '';
   const fetchFn = vi.fn<typeof fetch>();
-  const lookUp = `Look up ${OFF_EAN} on Open Food Facts`;
-  const lookUpRow = () => button(`${lookUp} Not in your library. Only the barcode is sent.`);
+  const lookUpRow = () => button(`Look up ${OFF_EAN} on Open Food Facts Not in your library. Only the barcode is sent.`);
   const typeNumber = async (user: ReturnType<typeof userEvent.setup>, text: string) => {
     await user.clear(await search());
     await user.type(await search(), text);
@@ -355,7 +354,7 @@ describe('a barcode in the search (design step 2, commit 8)', () => {
     open(`#/food/scan/-/${OFF_EAN}`);
     expect(await screen.findByText(`${OFF_EAN} is not in your library. Only the barcode is sent.`)).toBeTruthy();
     expect(fetchFn).toHaveBeenCalledTimes(1);
-    await user.click(button(lookUp));
+    await user.click(button('Look up on Open Food Facts'));
     await field('Name');
     expect(fetchFn).toHaveBeenCalledTimes(2);
   });

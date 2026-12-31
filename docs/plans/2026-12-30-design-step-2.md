@@ -109,8 +109,8 @@ Undo deletes the entry only if it is still as it was logged; otherwise nothing c
 
 - The row says "Look up 8590000000015 on Open Food Facts", below it "Not in your library. Only the barcode is sent." It is a button, not a link.
 - For a right barcode there is no *New food "…"*, because a number is no name. The look-up leads to a new food with the barcode filled in, also offline or when Open Food Facts does not have it.
-- **The tap is remembered in the page only, not in the address.** So a reload, a link or *forward* to `#/food/scan/<meal>/<barcode>` sends nothing: the page looks into the library, and for an unknown number says so and has the same
-  button. A number that is in the library by then goes on to its amount. An address with a wrong number opens the camera, like the one without a number.
+- **The tap is remembered in the page only, not in the address.** So a reload, a link or *forward* to `#/food/scan/<meal>/<barcode>` sends nothing: the page looks into the library, and for an unknown number says so and has the
+  button *Look up on Open Food Facts*. A number that is in the library by then goes on to its amount. An address with a wrong number opens the camera, like the one without a number.
 - Two foods with the same barcode are both results, the last changed first. An archived one is a result only when no active food has the number. The search and the scan share one function (`foodsWithBarcode`), so they cannot differ.
 - The hint, "Not a valid barcode: type all 8, 12 or 13 digits and check them.", stands from the 8th digit on until the number is right, so it does not come and go while a long number is typed.
 - MacroFactor: its help centre says nothing about typing a number into the search (looked up 2026-12-31). Its way for an unknown barcode, a new food that keeps the barcode, is the one the app already has.
