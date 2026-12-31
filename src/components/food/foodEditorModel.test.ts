@@ -15,6 +15,7 @@ import {
   kcalWarning,
   newFoodForm,
   parseServings,
+  spoonsToOffer,
   recipesToUpdate,
   sourceChoices,
   withAlcoholUnit,
@@ -286,6 +287,17 @@ describe('parseServings', () => {
       servings: [{ label: '1 lahev', amount: 500, unit: 'ml' }],
       errors: [],
     });
+  });
+});
+
+describe('spoonsToOffer', () => {
+  const row = (label: string): ServingRow => ({ label, amount: '' });
+
+  it('offers the four words, but none that another serving has (b-59)', () => {
+    expect(spoonsToOffer([row('')], 0)).toEqual(['1 lžička', '1 lžíce', '1 hrnek', '1 odměrka']);
+    expect(spoonsToOffer([row('1 lžička'), row(' Hrnek '), row('')], 2)).toEqual(['1 lžíce', '1 odměrka']);
+    // The row itself can still change to another word, and "1 lžíce medu" is another serving.
+    expect(spoonsToOffer([row('1 lžíce medu'), row('1 lžíce')], 1)).toHaveLength(4);
   });
 });
 

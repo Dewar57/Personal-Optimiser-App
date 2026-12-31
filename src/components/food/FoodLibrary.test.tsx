@@ -198,6 +198,56 @@ describe('food editor', () => {
     });
   });
 
+  it('offers spoons for a new serving, with empty grams that Save asks for (b-59)', async () => {
+    const { db, user } = await setup();
+    open('#/food/library');
+    await library();
+    await user.click(button('New food'));
+    await user.type(await field('Name'), 'Kakao');
+    await user.type(await field('Energy'), '350');
+    await user.click(button('Own estimate'));
+    const words = () => {
+      const offer = screen.queryByRole('group', { name: 'Spoons and cups' });
+      return offer && within(offer).getAllByRole('button').map((b) => b.textContent);
+    };
+    const input = (name: string) => screen.getByLabelText<HTMLInputElement>(name);
+    expect(words()).toBeNull();
+    await user.click(button('Add serving'));
+    expect(words()).toEqual(['lžička', 'lžíce', 'hrnek', 'odměrka']);
+    expect(screen.getByText('Weigh one level spoon of this food once and type the grams.')).toBeTruthy();
+    // A wrong tap is changed with one more.
+    await user.click(button('lžíce'));
+    await user.click(button('lžička'));
+    expect([input('Serving 1 name').value, input('Serving 1 amount').value]).toEqual(['1 lžička', '']);
+    expect(document.activeElement).toBe(input('Serving 1 amount'));
+    await user.click(button('Save'));
+    expect(screen.getByRole('alert').textContent).toBe('Serving 1 lžička: enter the g.');
+    await user.type(input('Serving 1 amount'), '4');
+
+    await user.click(button('Add serving'));
+    expect(words()).toEqual(['lžíce', 'hrnek', 'odměrka']);
+    // A name of its own takes the words away.
+    await user.type(input('Serving 2 name'), '1 hrst');
+    expect(words()).toBeNull();
+    await user.type(input('Serving 2 amount'), '20');
+    await user.click(button('Remove serving 1'));
+    expect(input('Serving 1 name').value).toBe('1 hrst');
+    await user.click(button('Add serving'));
+    expect(words()).toHaveLength(4);
+    await user.click(button('hrnek'));
+    await user.type(input('Serving 2 amount'), '90');
+    await user.click(button('Save'));
+    await library();
+    await waitFor(async () => {
+      expect(await db.foods.get('new-1')).toMatchObject({
+        servings: [
+          { label: '1 hrst', amount: 20, unit: 'g' },
+          { label: '1 hrnek', amount: 90, unit: 'g' },
+        ],
+      });
+    });
+  });
+
   it('warns about a kcal typo but still saves, and leaves past entries as logged', async () => {
     const { db, user } = await setup();
     open('#/food/library');

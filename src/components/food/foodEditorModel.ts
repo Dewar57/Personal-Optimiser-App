@@ -63,6 +63,16 @@ const isAlwaysStored = (key: NullableNutrient): boolean => ['proteinG', 'fatG', 
 /** What a package sold in ml can be called (`d-33`). */
 export const PACKAGE_WORDS = ['plechovka', 'lahev', 'krabice', 'balení'] as const;
 
+/** What the food editor offers after *Add serving* (`b-59`): spoon, tablespoon, mug and scoop, always without a weight. */
+export const SPOON_WORDS = ['lžička', 'lžíce', 'hrnek', 'odměrka'] as const;
+
+/** The spoons that no other serving has yet, as the names they get; "Lžička" and "1 lžička" are the same. */
+export function spoonsToOffer(servings: readonly ServingRow[], index: number): string[] {
+  const nameOf = (label: string) => label.trim().toLowerCase().replace(/^1\s+/, '');
+  const taken = new Set(servings.filter((_, i) => i !== index).map((s) => nameOf(s.label)));
+  return SPOON_WORDS.filter((word) => !taken.has(word)).map((word) => `1 ${word}`);
+}
+
 export interface ServingRow {
   label: string;
   amount: string;

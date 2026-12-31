@@ -293,6 +293,7 @@ function EditorForm({ db, id, food, name, lookup, entries, foods, back, onDone, 
       <Servings
         servings={form.servings}
         unit={unit}
+        hasSpoons
         onChange={(servings) => {
           change({ servings });
         }}

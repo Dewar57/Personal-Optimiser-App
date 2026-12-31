@@ -1,6 +1,6 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useRef, useState, type ReactNode } from 'react';
 import type { DensityQuality } from '../../storage/schema/food.ts';
-import { PACKAGE_WORDS, type ServingRow } from './foodEditorModel.ts';
+import { PACKAGE_WORDS, spoonsToOffer, type ServingRow } from './foodEditorModel.ts';
 import { row } from './format.ts';
 
 interface FieldProps {
@@ -92,10 +92,15 @@ interface ServingsProps {
   unit: string;
   /** An example of a name. */
   placeholder?: string;
+  /** Offers spoons and cups for a serving just added (`b-59`). */
+  hasSpoons?: boolean;
   onChange: (next: ServingRow[]) => void;
 }
 
-export function Servings({ servings, unit, placeholder = '1 rohlík', onChange }: ServingsProps) {
+export function Servings({ servings, unit, placeholder = '1 rohlík', hasSpoons = false, onChange }: ServingsProps) {
+  /** The row added last: the spoons stand below it until it has a name of its own. */
+  const [added, setAdded] = useState<number | null>(null);
+  const amounts = useRef<(HTMLInputElement | null)[]>([]);
   const set = (index: number, change: Partial<ServingRow>) => {
     onChange(servings.map((s, i) => (i === index ? { ...s, ...change } : s)));
   };
@@ -104,6 +109,7 @@ export function Servings({ servings, unit, placeholder = '1 rohlík', onChange }
       <legend>Servings (optional)</legend>
       {servings.map((s, i) => {
         const n = String(i + 1);
+        const spoons = hasSpoons && i === added ? spoonsToOffer(servings, i) : [];
         const size = (
           <p style={{ ...row, flexWrap: 'nowrap' }}>
             {s.isPackage ? (
@@ -124,6 +130,9 @@ export function Servings({ servings, unit, placeholder = '1 rohlík', onChange }
             =
             <label style={{ whiteSpace: 'nowrap' }}>
               <input
+                ref={(input) => {
+                  amounts.current[i] = input;
+                }}
                 aria-label={`Serving ${n} amount`}
                 inputMode="decimal"
                 autoComplete="off"
@@ -140,6 +149,7 @@ export function Servings({ servings, unit, placeholder = '1 rohlík', onChange }
               aria-label={`Remove serving ${n}`}
               onClick={() => {
                 onChange(servings.filter((_, j) => j !== i));
+                setAdded(added === null || added === i ? null : added - (i < added ? 1 : 0));
               }}
             >
               ×
@@ -163,6 +173,22 @@ export function Servings({ servings, unit, placeholder = '1 rohlík', onChange }
               </>
             )}
             {size}
+            {spoons.length > 0 && (s.label === '' || spoons.includes(s.label)) && (
+              <>
+                <Chips
+                  label="Spoons and cups"
+                  options={spoons.map((label) => ({ value: label, text: label.slice(2) }))}
+                  value={s.label}
+                  onPick={(label) => {
+                    set(i, { label });
+                    amounts.current[i]?.focus();
+                  }}
+                />
+                <p className="detail" style={{ marginBottom: '0.75rem' }}>
+                  {unit === 'g' ? 'Weigh one level spoon of this food once and type the grams.' : `Measure one level spoon once and type the ${unit}.`}
+                </p>
+              </>
+            )}
           </Fragment>
         );
       })}
@@ -170,6 +196,7 @@ export function Servings({ servings, unit, placeholder = '1 rohlík', onChange }
         type="button"
         onClick={() => {
           onChange([...servings, { label: '', amount: '' }]);
+          setAdded(servings.length);
         }}
       >
         Add serving
