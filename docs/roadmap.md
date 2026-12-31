@@ -13,7 +13,7 @@ change while it is built.
 
 **Now (31.12.2026):** M3g part 1, the log refit, is finished, after design step 1 (27.12.2026) and the new TDEE engine (28.12.2026). The app is called **Baseline**. You type only weight, tape, sick and travel;
 the training day comes from Train, alcohol and caffeine from Food, and daily supplements take one tap. What each step brought: [done](roadmap/done.md). How to try part 1: `plans/2026-12-30-m3g-part-1-demo.md`.
-Phase 1 goes on with design step 2 and the food follow-ups; the plan is `plans/2026-12-30-design-step-2.md` (10 commits). Built so far: commits 1 to 7, a known food and the last such meal take two taps each (`+` and *Add* on *Add food*), every meal of the Food day has its sums and its own `+`, the day shows bars in the colours of the macros, with *Eaten / Left*, the week strip on Food shows the kcal of each day, made up of the macros, and *Amount* counts servings on the numpad, also half ones, has *Log and next* and the star, and shows the day after this entry.
+Phase 1 goes on with design step 2 and the food follow-ups; the plan is `plans/2026-12-30-design-step-2.md` (10 commits). Built so far: commits 1 to 8, a known food and the last such meal take two taps each (`+` and *Add* on *Add food*), every meal of the Food day has its sums and its own `+`, the day shows bars in the colours of the macros, with *Eaten / Left*, the week strip on Food shows the kcal of each day, made up of the macros, and *Amount* counts servings on the numpad, also half ones, has *Log and next* and the star, and shows the day after this entry, and a barcode number typed into the search finds its food.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
@@ -30,7 +30,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 16 | **Next:** design step 2, commit 8: a barcode number typed into the search finds the food (`d-3`). Then commits 9 and 10, one session each | `plans/2026-12-30-design-step-2.md` §3, §8, §9, §10 | medium |
+| 16 | **Next:** design step 2, commit 9: Open Food Facts values "as sold" and one portion (`d-19`, `d-20`). Then commit 10, a session of its own | `plans/2026-12-30-design-step-2.md` §7, §9, §10 | medium |
 | 17 | Second review of the MacroFactor site and help centre (Kuba, 2026-12-31). A docs commit only, no code. Comes before the food storage step (phase 2) | `research/macrofactor.md`, *Second review, planned* | medium (proposed) |
 | 18 | Targeted review of Stronger by Science articles (Kuba, 2026-12-31). A docs commit only, no code, in a session of its own. Also before the food storage step | `research/stronger-by-science.md`, *Second review, planned* | medium (proposed) |
 
