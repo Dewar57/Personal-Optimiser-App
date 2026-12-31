@@ -10,6 +10,9 @@ import { fmtInt } from '../energy/format.ts';
 /** An amount of food with at most one decimal, e.g. "37.5". */
 export const fmtAmount = (amount: number): string => amount.toLocaleString('en', { maximumFractionDigits: 1 });
 
+/** How long after a tap that logs the page may change, ms, while a tick shows: the second tap of a double tap must not land on what comes into its place. */
+export const LOGGED_TICK_MS = 400;
+
 /** A wrapping line of controls. */
 export const row = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem', margin: '0.5rem 0' } as const;
 

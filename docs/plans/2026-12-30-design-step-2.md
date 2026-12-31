@@ -1,6 +1,6 @@
 # Plan: design step 2 (Food day, Add food, Amount)
 
-Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commits 1 to 5 are built (§9).
+Status: **written 2026-12-30 with Kuba's answers** (§12), PR #151. Commits 1 to 6 are built (§9).
 Base: `main` after PR #150. Spec D25, D32 and D37. Inputs: `2026-12-25-ui-design.md` (called *the design* here), `2026-12-27-ui-audit.md`,
 `docs/roadmap/food-follow-ups.md`, decision 58, and the code on `main`.
 
@@ -18,7 +18,7 @@ Base: `main` after PR #150. Spec D25, D32 and D37. Inputs: `2026-12-25-ui-design
 | | A barcode number typed into the search finds the food | `d-3`, this part only |
 | Food day | Every meal with its sums and its own `+`; bars; *Eaten / Left*; a thin line with the totals while scrolling; `▤ Foods` and `⋮` | `d-4` |
 | Week strip on Food | Kcal of each day, made up of the macros | Decision 58 |
-| Amount | New order, ¼ · ½ · ¾ · 1, "450−120", *Log and next* | `d-27`, `d-18`, `d-2` |
+| Amount | New order, a part of a serving (typed since Q21), *Log and next*. "450−120" was dropped (Q20) | `d-27`, `d-2` |
 | | The day after this entry, and the star | `d-8`, without sugars, saturated fat and salt |
 | Scan | Values "as sold"; one portion from Open Food Facts | `d-19`, `d-20` |
 | Food editor | Spoon, cup and scoop | `b-59`, spoons only |
@@ -44,7 +44,7 @@ Counted as in the M3d plan §1: a press, or typing into one field, starting on t
 | T3 Scan a known product | 3 | 3 | `+` → scan → *Log* | 1 |
 | T4 Quick add, kcal and protein | 4 | **5** | `+` → `⚡` → kcal → protein → *Log* | 3 |
 | T5 Yesterday's meal again | 3 | **2** | `+` on the meal → *Add* on its row | 2 |
-| Half a portion, food logged by portion last time | – | 4 | `+` → food → ½ → *Log* | 6 |
+| Half a portion, food logged by portion last time | – | 4 | `+` → food → 0,5 → *Log* | 6 |
 
 - Until commit 3 the first tap was the button *Add* instead of the meal's `+`; the numbers are the same.
 - T4 gets longer, as settled in the design §6: quick add then has one place instead of two.
@@ -250,6 +250,24 @@ opened, whole counts are tried first over all servings, then quarters; an own se
 **A jar before and after (`d-18`).** The field takes "450-120" and shows "= 330 g". It counts as weighed. Spaces, a comma and every kind of dash are fine; a result of 0 or less is an error, and "450-" is not finished yet. **The number keypad of
 the iPhone has no minus,** so a button `−` stands beside the field, named "Weigh before and after". It puts the minus in and keeps the keypad open. It is there only while the field has a number that was typed, not beside a serving, so it is not mixed up with the count.
 
+**As built (commit 6).** Kuba tried the first version of PR #157 before the merge and changed two things of this section (Q20, Q21), so the two paragraphs above are **not** in the app:
+
+- **No "450−120" and no button `−`.** The field takes a number from the numpad and nothing else. `d-18` is dropped.
+- **A part of a serving is typed, not tapped.** After a tap on a serving the field counts servings: "[ 0,5 ] × 1 krajíc", below it "= 30 g". There is no ¼ · ½ · ¾ · 1 and no `−` / `+`. A tap on another serving starts at 1 of it; a second tap on the same one goes
+  back to the same amount in g or ml. After such a tap the number is marked and the numpad open, so the count can be typed at once.
+- **When an entry is opened,** its count is worked out from the grams: whole counts first over all servings, then quarters, then other counts with two decimals; of several that fit, the smallest. Where none fits, the field shows g or ml.
+  An amount counted in a serving stays `serving`, so `estimated` at most, until g or ml are typed.
+
+The rest is as planned, with these details:
+
+- **On top** "Amount" and "Last time: 250 g on 28.12.2026". Below it one line: the field, its unit or serving, *Log* and *Log and next* (its words on two lines). With a very wide font on a narrow phone the two buttons can go one line lower, still above the keypad.
+  Then "= 30 g" with *Estimated*, and kcal, protein, carbs, fat and fibre in five columns as in the drawing of the design, with the quality and any caffeine below. The columns keep their place without an amount, so nothing moves while typing.
+- **The serving used last** is that of the same meal, else of any meal, also when the food was weighed since. A tap on *More* shows all servings.
+- **A double tap logs once.** The button shows a tick, and the page changes 0.4 seconds after the tap, as with the last such meal; else the second tap would land on the week strip or on *Add* of the last such meal.
+- ***Log and next*** goes to the meal the entry was logged in, also when it was changed on this page. After midnight both ways stay on the day of the entry.
+- **Quick add and the other forms** keep *Save*, and a new quick add still has no *Undo* line. *(So T4 in §2 ends with Save.)*
+- **New recipe on *Add food*** (Q22): the list *Recipes* has a button *New recipe*, also when it is empty, so nobody has to go to the Food library for it. `‹` leads back to the list. *Save* goes on to the amount of the new recipe in the same meal, as for a new food from the search.
+
 **The day after this (`d-8`).** Energy and protein as two bars with their targets, for the day with this entry in it. For a logged entry its old amount is taken out first. Only sums, no advice. Without a target only the numbers.
 
 ## 7. Scan, Open Food Facts, spoons
@@ -281,7 +299,6 @@ No address goes away, so no old link breaks. All keep `?day=`.
 | --- | --- |
 | `d-2`, `d-17` | The last amount and the last meal are read from the entries |
 | `d-27` | The entry keeps its grams, and the count is worked out from them |
-| `d-18` | Only the result is stored; what was typed is not |
 | `d-20`, spoons | Normal servings of the food |
 | Star, day status | Both fields exist |
 | *Eaten / Left* | `localStorage`, like the look |
@@ -299,16 +316,16 @@ One session and one PR each, in this order. Each leaves a complete app. Model: O
 | 3 | Food day: meals with sums and `+`, `▤ Foods`, `⋮`, day status as last line (§4, `d-4`) | M | Opus | medium | 2026-12-30, PR #154 |
 | 4 | Food day: bars, macro colours, *Eaten / Left*, thin line; the bars on Today; the purer red for errors (§4, §5 *Colours*) | M | Opus | medium | 2026-12-30, PR #155 |
 | 5 | Week strip with kcal and macros, `macro-energy-v1`, register and spec (§5, decision 58) | M | Opus | high | 2026-12-30, PR #156 |
-| 6 | Amount: new order, quarters, "450−120", *Log and next* (§6, `d-27`, `d-18`) | M | Opus | medium | |
+| 6 | Amount: new order, parts of a serving, *Log and next* (§6, `d-27`; without `d-18`, Q20) | M | Opus | high | 2026-12-30, PR #157 |
 | 7 | Amount: the day after this, and the star (§6, `d-8`) | S | Opus | medium | |
 | 8 | Barcode in the search (§3, `d-3`) | S | Opus | medium | |
 | 9 | Open Food Facts: "as sold" and one portion (§7, `d-19`, `d-20`) | S | Opus | medium | |
-| 10 | Spoons (§7, `b-59`). **Closes step 2:** demo note, `design.md`, roadmap | S | Opus | medium | |
+| 10 | Spoons (§7, `b-59`), and the long texts of the two Food cards behind an `ⓘ` (`d-34`, below). **Closes step 2:** demo note, `design.md`, roadmap | M | Opus | medium | |
 
 - **Why 1 first** (Kuba, Q8): it saves the most taps, and it works with the present day page. More logged food also brings the TDEE check (fix commit 4b) nearer.
 - **Fixed order:** 1 before 2; 4 before 5; 6 before 7; 10 last. The others can change places; 8 and 9 can come any time after 1.
-- 1 and 2 have effort `high`, because they write and take back records that sync carries to every device; 5, because of the new rule and its cases.
-- **If a session gets too long:** 4 can leave the thin line, and 6 "450−120", to a small PR of their own.
+- 1 and 2 have effort `high`, because they write and take back records that sync carries to every device; 5, because of the new rule and its cases; 6, because it writes such records in two new ways (Kuba, 2026-12-30).
+- **If a session gets too long:** 4 can leave the thin line, to a small PR of its own.
 - Each session ticks its commit here with date and PR number, and writes a changed detail into the design file.
 
 ### Tests
@@ -323,13 +340,13 @@ button at least 44 px, nothing hidden behind the bar.
 | 3 | Sums with `≥`; empty and removed meals; the three states of the day; T4 is 5; `FoodScreen.test.tsx`, `e2e/areas.spec.ts` | – |
 | 4 | *Left* below, inside and above a band, and with unknown values; contrast table; `e2e/theme.spec.ts`, `today.spec.ts` | The thin line stands below the clock and does not flicker. The three shades of red on the card, with the real filter |
 | 5 | The split: less, more and exact; nulls; quick add; alcohol; day log only; every row of the table in §5; week over New Year; two strips, one day; speed with the demo year | Colours by day, and the shades in the strip with the real filter |
-| 6 | Quarters there and back, whole counts first, "1/2 balení"; every form of "450−120"; T2, T3; `amountModel.test.ts`, `AmountPicker.test.tsx` | The button `−` keeps the keypad open |
+| 6 | Counts there and back, whole ones first, "1/2 balení"; *New recipe* from *Add food*; T2, T3; `amountModel.test.ts`, `AmountPicker.test.tsx` | A tap on a serving opens the numpad |
 | 7 | New and logged entry, no target, star on and off | – |
 | 8 | Known, unknown and wrong numbers; nothing is sent before the tap; offline; `e2e/scan.spec.ts` | – |
 | 9 | Sold, prepared and both; the three rules for a portion; `openFoodFacts.test.ts`, `ScanFood.test.tsx` | Scan one product with a portion |
 | 10 | Offer, empty grams, word already there; `foodEditorModel.test.ts` | – |
 
-**iPhone checks.** Each commit takes its numbers when it is built; the next free number is P29.
+**iPhone checks.** Each commit takes its numbers when it is built; the next free number is P30.
 
 | # | Commit | Do this | It is right when | Answer |
 | --- | ---: | --- | --- | --- |
@@ -337,13 +354,16 @@ button at least 44 px, nothing hidden behind the bar.
 | P25 | 1 | *Food → `+` on a meal*: tap the title "Add to …" and pick another meal; then tap into the search | The phone's own picker opens, and the title and the amounts follow. No keypad opens before you tap the search, and the page does not zoom in | open |
 | P26 | 4 | *Food*, on a day with some food: scroll slowly down until the large number is gone, then up and down a little around that place | The thin line "… kcal · … g protein" stands right below the clock, not behind it, and comes and goes once, without flicker | ok (Kuba, 2026-12-30) |
 | P27 | 4 | *Today → half circle → Red*, turn on the red colour filter of the iPhone, open *Food* with some food logged | Protein, carbs and fat are three shades you can tell apart, and the edge of the bars of carbs and fat can be seen. The same on the small bars of Today | ok (Kuba, 2026-12-30) |
+| P28 | 5 | *Food* with the made-up year: look at this week and, with `‹`, at the week before, first in white or black, then in *Red* with the red colour filter of the iPhone | The parts of a day can be told apart, also fat from carbs with the filter; the stripes can be seen; `≥` and its number stand below their day and touch no other number; the kcal of the picked day are the large number of the card | ok (Kuba, 2026-12-30) |
+| P29 | 6 | *Food → `+` on a meal →* a food with a serving: tap the serving, then type 0,5 | After the tap the numpad opens and the 1 is marked, so 0,5 replaces it. Below it stands "= …" with the grams, and *Log* and *Log and next* can be seen above the numpad | open |
 
-| P28 | 5 | *Food* with the made-up year: look at this week and, with `‹`, at the week before, first in white or black, then in *Red* with the red colour filter of the iPhone | The parts of a day can be told apart, also fat from carbs with the filter; the stripes can be seen; `≥` and its number stand below their day and touch no other number; the kcal of the picked day are the large number of the card | open |
+P26, P27 and P28 were checked on the iPhone in Safari with the made-up year.
 
-P26 and P27 were checked on the iPhone in Safari with the made-up year.
+**The red filter needs the app's own *Red* look too** (P28, Kuba, 2026-12-30). In *Black* with only the filter of the iPhone on, protein and carbs look the same and fibre is almost invisible. This is expected: the filter keeps only the red part
+of a colour, and an app cannot see that the filter is on. The colours stay as they are.
 
-**Long texts behind an `ⓘ` (`d-34`, Kuba, 2026-12-30).** The line is in `docs/roadmap/food-follow-ups.md`. *Proposed place, not decided:* commit 10. No later commit of step 2 changes the two cards, so the texts are sorted once, and the demo note
-of that commit can explain the `ⓘ`. It then has size M instead of S. The other place is design step 3, whose "how is this computed" (`t-8`) needs the same texts; but until then the card stays long.
+**Long texts behind an `ⓘ` (`d-34`, Kuba, 2026-12-30).** The line is in `docs/roadmap/food-follow-ups.md`. **Decided (Kuba, 2026-12-30):** commit 10. No later commit of step 2 changes the two cards, so the texts are sorted once, and the demo note
+of that commit can explain the `ⓘ`. It has size M instead of S for this. Design step 3, whose "how is this computed" (`t-8`) needs the same texts, takes them over from there.
 
 **Commit 1 also repairs one test** that can fail on a busy computer: "count the supplements in one sum" in `FoodScreen.test.tsx` reads the page before the fresh data has replaced the remembered one. It should wait for the text. The app itself is right.
 
@@ -408,12 +428,23 @@ The locked decisions of spec §2 stay as they are.
 
 - **Q16 The target line on all seven days,** although Food does not open within 100 ms on the slowed-down processor (asked during commit 5)? **Answer: yes, all seven,** because the lines are not the reason: Food took as long without the strip.
 
-No question is open for commit 5. Decided in this plan, not asked:
+- **Q17 The list after *Log and next*** (for commit 6, asked after commit 5). **Answer: an empty search,** also when the food was found by a search.
+
+- **Q18 *Undo* after *Log* and after *Log and next*** (for commit 6, asked after commit 5). **Answer: yes, after both,** the line "Logged: … · Undo" for 8 seconds, the same as after `+`.
+
+- **Q19 The scale of the week strip** (asked after commit 5). **Answer: it stays as built:** the highest day or target of the week fills the space and the other days shrink. A very high day is meant to stand out.
+
+- **Q20 "450−120" and the button `−`** (Kuba, after trying commit 6). **Answer: out.** Only the numpad to write the amount. `d-18` is dropped.
+
+- **Q21 ¼ · ½ · ¾ · 1** (Kuba, after trying commit 6: not the best way). **Answer: type the count.** A tap on a serving makes the field count servings, so 0,5 or 1,5 is typed on the numpad; no `−` / `+` either. Not chosen: only whole servings with `−` / `+`, or `−` / `+` in steps of a half.
+
+- **Q22 No recipes on *Add food*** (Kuba, after trying commit 6). **Answer: a button that makes one** instead of a text that sends to the Food library.
+
+No question is open for commit 7. Decided in this plan, not asked:
 
 - The search field does not take the focus by itself.
 - *Log* leads to the day, *Log and next* to the list; `+` always stays on the list.
 - *Eaten / Left* is remembered on each device.
-- `−` and `+` change a count by one, also from ½.
 - Alcohol has no part of its own in the bar: it is in the striped rest and named in words.
 
 ## 13. Check against the rules

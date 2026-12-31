@@ -7,8 +7,10 @@ import { PageHeader } from '../PageHeader.tsx';
 import { AmountPicker } from './AmountPicker.tsx';
 import {
   isFoodAmountEntry,
+  lastServingLabel,
   loggedAmountForm,
   loggedAmountItem,
+  mealForTime,
   newEntryOf,
   type FoodAmountEntry,
 } from './amountModel.ts';
@@ -22,10 +24,15 @@ interface Shared {
   onDone: () => void;
 }
 
-function NotFound({ what }: { what: string }) {
+interface Back {
+  href: string;
+  label: string;
+}
+
+function NotFound({ what, back }: { what: string; back: Back }) {
   return (
     <>
-      <PageHeader title={what} back={DAY_VIEW} />
+      <PageHeader title={what} back={back} />
       <p>{what} not found.</p>
     </>
   );
@@ -37,7 +44,7 @@ const editHrefOf = (food: Food | null, from: string): string | null =>
 
 const DB_ERROR = <p role="alert">Could not read the database.</p>;
 
-interface NewProps extends Shared {
+interface NewProps extends Omit<Shared, 'onDone'> {
   foodId: string;
   /** The day the entry is logged on, and its time zone. */
   date: string;
@@ -47,26 +54,23 @@ interface NewProps extends Shared {
   /** The meal picked on the add screen, if any (Q40). */
   meal: string | null;
   newId: () => string;
+  /** Add food, where it was opened. */
+  back: Back;
+  /** After Log and after Log and next, with the entry as it was logged. */
+  onLogged: (entry: FoodEntry) => void;
+  onNext: (entry: FoodEntry) => void;
 }
 
-/** `#/food/amount/<foodId>`: a new entry of a food. Give it a `key` of the food id. */
-export function NewFoodEntry({ db, foodId, date, timeZone, time, meal, newId, entries, settings, onDone }: NewProps) {
+/** `#/food/amount/<foodId>/<meal>`: a new entry of a food. Give it a `key` of the food id. */
+export function NewFoodEntry({ db, foodId, date, timeZone, time, meal, newId, entries, settings, back, onLogged, onNext }: NewProps) {
   const food = useFood(foodId, db);
-  // One id per visit, so a double tap on Save logs one entry.
+  // One id per visit, so a double tap on Log logs one entry.
   const [id] = useState(newId);
   if (food.status === 'error') return DB_ERROR;
   if (food.status === 'loading') return <p>Loading…</p>;
-  if (food.value === null) return <NotFound what="Food" />;
+  if (food.value === null) return <NotFound what="Food" back={back} />;
 
   const { item, last, form } = newEntryOf(food.value, entries, settings, { id, date, timeZone, time, meal });
-  const notes = [
-    ...(food.value.archived ? ['Not in your library now; saving brings it back.'] : []),
-    ...(last
-      ? [
-          `Last time: ${fmtAmount(last.amount)} ${last.unit}${last.drunkOverMin === undefined ? '' : ` over ${String(last.drunkOverMin)} min`} on ${dayText(last.date)}`,
-        ]
-      : []),
-  ];
   return (
     <AmountPicker
       db={db}
@@ -74,20 +78,28 @@ export function NewFoodEntry({ db, foodId, date, timeZone, time, meal, newId, en
       food={food.value}
       initial={form}
       settings={settings}
-      note={notes.length > 0 ? notes.join(' ') : null}
+      note={food.value.archived ? 'Not in your library now; logging brings it back.' : null}
+      lastTime={
+        last &&
+        `Last time: ${fmtAmount(last.amount)} ${last.unit}${last.drunkOverMin === undefined ? '' : ` over ${String(last.drunkOverMin)} min`} on ${dayText(last.date)}`
+      }
+      lastServing={lastServingLabel(item, entries, meal ?? mealForTime(settings, time ?? ''))}
+      back={back}
       editHref={editHrefOf(food.value, meal === null ? 'amount' : `amount/${meal}`)}
       logged={null}
-      onDone={onDone}
+      onLogged={onLogged}
+      onNext={onNext}
     />
   );
 }
 
-function LoggedEntry({ db, entry, settings, onDone }: Omit<Shared, 'entries'> & { entry: FoodAmountEntry }) {
+function LoggedEntry({ db, entry, entries, settings, onDone }: Shared & { entry: FoodAmountEntry }) {
   const food = useFood(entry.foodId, db);
   if (food.status === 'error') return DB_ERROR;
   if (food.status === 'loading') return <p>Loading…</p>;
 
   const item = loggedAmountItem(entry, food.value);
+  const form = loggedAmountForm(item, entry);
   let note: string | null = null;
   if (food.value === null) note = 'This food is no longer in the library. The entry keeps the values it was logged with.';
   else if (food.value.revision !== entry.foodRevision) {
@@ -98,9 +110,12 @@ function LoggedEntry({ db, entry, settings, onDone }: Omit<Shared, 'entries'> & 
       db={db}
       item={item}
       food={food.value}
-      initial={loggedAmountForm(item, entry)}
+      initial={form}
       settings={settings}
       note={note}
+      lastTime={null}
+      lastServing={form.serving?.label ?? lastServingLabel(item, entries, entry.meal)}
+      back={DAY_VIEW}
       editHref={editHrefOf(food.value, `entry/${entry.id}`)}
       logged={entry}
       onDone={onDone}
@@ -115,6 +130,6 @@ export function EditFoodEntry({ entryId, entries, ...rest }: Shared & { entryId:
   const [opened, setOpened] = useState(stored);
   if (opened === undefined && stored !== undefined) setOpened(stored);
   const entry = opened ?? stored;
-  if (entry === undefined) return <NotFound what="Entry" />;
-  return isFoodAmountEntry(entry) ? <LoggedEntry entry={entry} {...rest} /> : <EditQuickAdd entry={entry} {...rest} />;
+  if (entry === undefined) return <NotFound what="Entry" back={DAY_VIEW} />;
+  return isFoodAmountEntry(entry) ? <LoggedEntry entry={entry} entries={entries} {...rest} /> : <EditQuickAdd entry={entry} {...rest} />;
 }

@@ -66,7 +66,7 @@ test('one day of part 1: weight in two taps (L1), Take daily (L2) and a training
   await page.getByRole('searchbox', { name: 'Search foods' }).fill('beer 12');
   await page.getByRole('region', { name: 'Results' }).getByRole('link', { name: /Pivo 12°/ }).tap();
   await button(page, /^1 velké/).tap();
-  await button(page, 'Save').tap();
+  await button(page, 'Log').tap();
   const totals = card(page, 'Totals');
   await expect(totals).toContainText('Alcohol 19 g · assumed · from Pivo 12° (světlý ležák)');
   await expect(totals).toContainText(/Caffeine ≥ 200 mg · .* · from Kofein s L-theaninem\. Not known for .*Pivo 12°.*Kreatin/);

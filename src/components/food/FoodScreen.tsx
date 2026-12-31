@@ -13,13 +13,14 @@ import { deviceTimeZone } from '../download.ts';
 import { PageHeader } from '../PageHeader.tsx';
 import { localDate, localTime } from '../parseNumber.ts';
 import { AddFood } from './AddFood.tsx';
+import { mealForTime } from './amountModel.ts';
 import { CopyEntries } from './CopyEntries.tsx';
 import { DayStatus } from './DayStatus.tsx';
 import { EditFoodEntry, NewFoodEntry } from './FoodAmount.tsx';
 import { EditFood, NewFood } from './FoodEditor.tsx';
 import { FoodLibrary } from './FoodLibrary.tsx';
 import { FoodTotals } from './FoodTotals.tsx';
-import { DAY_VIEW } from './format.ts';
+import { DAY_VIEW, NO_MEAL } from './format.ts';
 import { MealList } from './MealList.tsx';
 import { NewQuickAdd } from './QuickAdd.tsx';
 import { RecipeEditor } from './RecipeEditor.tsx';
@@ -173,6 +174,9 @@ export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZ
     );
   }
   if (view === 'amount' && id !== undefined) {
+    const meal = mealFrom(mealId);
+    /** The day the entry was logged on, also when midnight has passed since the page was opened. */
+    const onItsDay = (path: string) => (date === localDate(readNow(), timeZone) ? path : `${path}?day=${date}`);
     return (
       <section className="food">
         <NewFoodEntry
@@ -181,9 +185,21 @@ export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZ
           date={date}
           timeZone={timeZone}
           time={time}
-          meal={mealFrom(mealId)}
+          meal={meal}
           newId={newId}
-          {...shared}
+          db={db}
+          entries={food.value.entries}
+          settings={foodSettings.value}
+          back={{ href: `#/food/add${meal === null ? '' : `/${meal}`}`, label: 'Add food' }}
+          onLogged={() => {
+            navigateReplacing(onItsDay('#/food'));
+          }}
+          onNext={(entry) => {
+            // The meal it was logged in; one that is that of the clock still follows the time (Q40).
+            const now = readNow();
+            const ofClock = mealForTime(foodSettings.value, date === localDate(now, timeZone) ? localTime(now, timeZone) : '');
+            navigateReplacing(onItsDay(meal === null && entry.meal === ofClock ? '#/food/add' : `#/food/add/${entry.meal}`));
+          }}
         />
       </section>
     );
@@ -236,14 +252,19 @@ export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZ
         return new Map(next === null ? others : [...others, [id, next]]);
       });
     };
-    const href = `#/food/recipe/${id}`;
+    // From Add food the address has its meal; a new recipe then goes on to its amount there, as a new food does (Q44).
+    const fromAdd = id === 'new' && mealId === 'add';
+    const meal = fromAdd ? mealFrom(rest[0]) : null;
+    const mealPath = meal === null ? '' : `/${meal}`;
+    const href = `#/food/recipe/${id}${fromAdd ? `/add/${meal ?? NO_MEAL}` : ''}`;
+    const [below, ...name] = fromAdd ? rest.slice(1) : [mealId, ...rest];
     return (
       <section className="food">
-        {mealId === 'food' ? (
+        {below === 'food' ? (
           // A new food for this recipe, with the typed name, which can hold a "/".
           <NewFood
             db={db}
-            name={rest.join('/')}
+            name={name.join('/')}
             newId={newId}
             back={{ href, label: 'the recipe' }}
             onDone={(foodId) => {
@@ -263,10 +284,12 @@ export function FoodScreen({ db = getDb(), now: fixedNow, timeZone = deviceTimeZ
             draft={draft}
             onDraft={keepDraft}
             newId={newId}
-            back={library}
-            onDone={() => {
+            href={href}
+            back={fromAdd ? { href: `#/food/add${mealPath}`, label: 'Add food' } : library}
+            onDone={(recipeId) => {
               keepDraft(null);
-              toLibrary();
+              if (fromAdd) navigateReplacing(recipeId === null ? `#/food/add${mealPath}` : `#/food/amount/${recipeId}${mealPath}`);
+              else toLibrary();
             }}
           />
         )}

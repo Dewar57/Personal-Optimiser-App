@@ -392,8 +392,8 @@ describe('food editor', () => {
     expect((await db.foods.get(labelMilk.id))?.archived).toBe(true);
     // As after a scan of its barcode.
     goTo(`#/food/amount/${labelMilk.id}`);
-    expect(await screen.findByText(/^Not in your library now; saving brings it back\./)).toBeTruthy();
-    await user.click(button('Save'));
+    expect(await screen.findByText(/^Not in your library now; logging brings it back\./)).toBeTruthy();
+    await user.click(button('Log'));
     await waitFor(async () => {
       expect((await db.foods.get(labelMilk.id))?.archived).toBe(false);
     });
@@ -417,7 +417,7 @@ describe('new food from the search (Q44, Q47)', () => {
     await user.click(button('Save'));
     await user.type(await field('Amount'), '200');
     expect(pressed('Dinner')).toBe(true);
-    await user.click(button('Save'));
+    await user.click(button('Log'));
     await screen.findByRole('heading', { name: 'Totals' });
     expect(await db.foodEntries.get('new-1')).toMatchObject({
       name: 'Džus 1/2 & 50 %',

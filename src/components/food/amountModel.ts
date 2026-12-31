@@ -1,6 +1,6 @@
 // The amount picker's form and the food entry it makes (M3d plan §1
-// `#/food/amount`; Q6, Q33, Q35 and Q37–Q39 in §11). Nutrients are scaled by
-// the nutrition engine; the quality caps are the conventions in the food schema.
+// `#/food/amount`; Q6, Q33, Q35 and Q37–Q39 in §11; design step 2, §6). Nutrients
+// are scaled by the nutrition engine; the quality caps are the conventions in the food schema.
 import { amountQuality, nutrientsForAmount, scaleNutrients, type AmountNutrients } from '../../engines/nutrition/foodMath.ts';
 import {
   FOOD_ENTRY_SCHEMA_VERSION,
@@ -91,12 +91,12 @@ export function loggedAmountItem(entry: FoodAmountEntry, food: Food | null): Amo
 // ---- Form ------------------------------------------------------------------------
 
 export interface AmountForm {
-  /** As typed. */
+  /** As typed: how many of `serving`, else g or ml. */
   amount: string;
-  /** The amount came from a serving chip, not typed (Q33). */
+  /** Counted in a serving, also one that is no longer on the food; not weighed (Q33). */
   byServing: boolean;
-  /** The chip picked; null when typed, or when the serving is no longer on the food. */
-  servingLabel: string | null;
+  /** The serving counted in, as it was picked: a sync meanwhile must not turn a count into grams. */
+  serving: Serving | null;
   /** The "Estimated" toggle (Q33). */
   estimated: boolean;
   /** Length of a mate session as typed; '' = not entered. */
@@ -107,26 +107,44 @@ export interface AmountForm {
   meal: string | null;
 }
 
-/** How many of a serving an amount is: a whole number from 1, or null. */
-export function servingCount(amount: number, serving: Serving): number | null {
-  const count = Math.round(amount / serving.amount);
-  return count >= 1 && Math.abs(amount - count * serving.amount) < 1e-6 ? count : null;
+/** Three decimals hide floating-point noise such as 3 × 0.1. */
+const tidy = (amount: number): number => Number(amount.toFixed(3));
+
+/** Steps of the count that are looked for in an amount, per serving: whole ones, quarters, then what else is typed with two decimals. */
+const COUNT_STEPS = [1, 4, 10, 100] as const;
+
+/** The count in steps of 1 / `perServing`, or null when it does not give exactly this amount. */
+function countIn(perServing: number, amount: number, serving: Serving): number | null {
+  const count = Math.round((amount / serving.amount) * perServing) / perServing;
+  return count > 0 && tidy(count * serving.amount) === amount ? count : null;
+}
+
+/**
+ * How an amount was counted, which the entry does not name: the serving with
+ * the smallest count. Whole counts of any serving come first, so an own
+ * serving "1/2 balení" still shows as one (Q37, d-27).
+ */
+export function countedIn(amount: number, servings: readonly Serving[]): { serving: Serving; count: number } | null {
+  for (const perServing of COUNT_STEPS) {
+    const [best] = servings
+      .flatMap((serving) => {
+        const count = countIn(perServing, amount, serving);
+        return count === null ? [] : [{ serving, count }];
+      })
+      .sort((a, b) => a.count - b.count);
+    if (best !== undefined) return best;
+  }
+  return null;
 }
 
 /** The amount fields as an earlier entry had them. */
 function amountFieldsOf(entry: FoodAmountEntry, servings: readonly Serving[]): Omit<AmountForm, 'drunkOverMin' | 'time' | 'meal'> {
   const byServing = entry.portion === 'serving';
-  // The entry does not name its serving: take the one that fits with the smallest count.
-  const fitting = servings
-    .flatMap((s) => {
-      const count = servingCount(entry.amount, s);
-      return count === null ? [] : [{ label: s.label, count }];
-    })
-    .sort((a, b) => a.count - b.count);
+  const counted = byServing ? countedIn(entry.amount, servings) : null;
   return {
-    amount: String(entry.amount),
+    amount: String(counted?.count ?? entry.amount),
     byServing,
-    servingLabel: byServing ? (fitting[0]?.label ?? null) : null,
+    serving: counted?.serving ?? null,
     estimated: entry.portion === 'guess',
   };
 }
@@ -140,6 +158,13 @@ export function lastEntryOf(entries: readonly FoodEntry[], foodId: string, unit:
   return latest(ofFood.filter((e) => e.meal === meal)) ?? latest(ofFood);
 }
 
+/** The serving used last, in this meal, else in any; null when there is none that the food still has. */
+export function lastServingLabel(item: AmountItem, entries: readonly FoodEntry[], meal: string): string | null {
+  const { foodId, unit } = item.base;
+  const last = lastEntryOf(entries.filter((e) => e.portion === 'serving'), foodId, unit, meal);
+  return last === null ? null : (countedIn(last.amount, item.servings)?.serving.label ?? null);
+}
+
 /**
  * The form of a new entry: the last amount, counted the way it was last time
  * (Q38), or empty. `time` is the current clock time, or null on a past day
@@ -149,7 +174,7 @@ export function lastEntryOf(entries: readonly FoodEntry[], foodId: string, unit:
 export function newAmountForm(item: AmountItem, last: FoodAmountEntry | null, time: string | null, meal: string | null = null): AmountForm {
   const amount =
     last === null
-      ? { amount: '', byServing: false, servingLabel: null, estimated: false }
+      ? { amount: '', byServing: false, serving: null, estimated: false }
       : amountFieldsOf(last, item.servings);
   return { ...amount, drunkOverMin: '', time: time ?? '', meal };
 }
@@ -164,16 +189,20 @@ export function loggedAmountForm(item: AmountItem, entry: FoodAmountEntry): Amou
   };
 }
 
-/** The form after picking `count` of a serving (Q37). */
-export function withServing(form: AmountForm, serving: Serving, count: number): AmountForm {
-  // Three decimals hide floating-point noise such as 3 × 0.1.
-  const amount = String(Number((serving.amount * count).toFixed(3)));
-  return { ...form, amount, byServing: true, servingLabel: serving.label };
-}
+/** The form after a tap on a serving: one of it, and the field counts servings (d-27). */
+export const withServing = (form: AmountForm, serving: Serving): AmountForm => ({ ...form, amount: '1', byServing: true, serving });
 
-/** The form after typing an amount: no longer a serving (Q33). */
-export function withTypedAmount(form: AmountForm, amount: string): AmountForm {
-  return { ...form, amount, byServing: false, servingLabel: null };
+/** The form after a second tap on its serving: the same amount in g or ml. It counts as a serving until it is typed over. */
+export const withoutServing = (form: AmountForm): AmountForm => ({ ...form, amount: String(amountOf(form) ?? ''), serving: null });
+
+/** The form after typing: how many of its serving, else a weighed amount (Q33). */
+export const withTypedAmount = (form: AmountForm, amount: string): AmountForm => ({ ...form, amount, byServing: form.serving !== null });
+
+/** The amount of the form in g or ml; null unless an entry can have it. */
+export function amountOf({ amount, serving }: AmountForm): number | null {
+  if (serving === null) return parseAmount(amount);
+  const count = parseDecimal(amount);
+  return typeof count === 'number' ? parseAmount(String(tidy(count * serving.amount))) : null;
 }
 
 /** The meal whose window holds the time (start included, end not), else the default meal (Q1). */
@@ -200,7 +229,7 @@ export interface AmountPreview {
 
 /** What the entry will hold, for the live numbers; null without a valid amount. */
 export function amountPreview(item: AmountItem, form: AmountForm): AmountPreview | null {
-  const amount = parseAmount(form.amount);
+  const amount = amountOf(form);
   const nutrients = amount === null ? null : item.nutrientsFor(amount);
   return nutrients && { nutrients, quality: lowerQuality(item.foodQuality, PORTION_QUALITY_CAP[portionOf(form)]) };
 }
@@ -211,7 +240,8 @@ const FIELD_LABELS: Readonly<Record<string, string>> = { 'nutrients.caffeineMg':
 export function buildAmountEntry(item: AmountItem, form: AmountForm, settings: FoodSettings): EntryResult {
   const preview = amountPreview(item, form);
   if (preview === null) {
-    return { ok: false, errors: [`Enter an amount above 0 and up to ${MAX_AMOUNT} ${item.base.unit}.`] };
+    const most = `${String(MAX_AMOUNT)} ${item.base.unit}`;
+    return { ok: false, errors: [form.serving === null ? `Enter an amount above 0 and up to ${most}.` : `Enter how many, above 0 and up to ${most} in all.`] };
   }
   const drunkOverMin = item.isLeaf ? parseDecimal(form.drunkOverMin) : null;
   if (drunkOverMin === 'invalid') return { ok: false, errors: ['Drunk over: enter the minutes, or leave it empty.'] };
@@ -219,7 +249,7 @@ export function buildAmountEntry(item: AmountItem, form: AmountForm, settings: F
     ...item.base,
     time: form.time === '' ? null : form.time,
     meal: form.meal ?? mealForTime(settings, form.time),
-    amount: parseAmount(form.amount),
+    amount: amountOf(form),
     portion: portionOf(form),
     ...(drunkOverMin !== null && { drunkOverMin }),
     ...preview,

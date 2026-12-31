@@ -17,7 +17,7 @@ import { Icon } from '../icons.tsx';
 import { PageHeader } from '../PageHeader.tsx';
 import { localDate, localTime } from '../parseNumber.ts';
 import { mealForTime, repeatedEntry } from './amountModel.ts';
-import { amountText, DAY_VIEW, entryValues, foodCount, foodSummary, NO_MEAL } from './format.ts';
+import { amountText, DAY_VIEW, entryValues, foodCount, foodSummary, LOGGED_TICK_MS, NO_MEAL } from './format.ts';
 import { openCameraForScan } from './scan/camera.ts';
 
 /** Most search results shown at once, so a one-letter query stays fast on a phone. */
@@ -26,13 +26,10 @@ const MAX_RESULTS = 30;
 /** How long `+` shows its tick and logs nothing more, so that a double tap logs once, ms. */
 export const TICK_MS = 1000;
 
-/** How long the last such meal shows its tick before its row goes, ms: the second tap of a double tap must not land on what moves up into its place. */
-const COPIED_MS = 400;
-
 const LISTS: readonly { id: keyof AddLists; name: string; empty: string }[] = [
   { id: 'recent', name: 'Recent', empty: 'No recent foods yet. Search for a food, or use quick add.' },
   { id: 'favourites', name: 'Favourites', empty: 'No favourites yet. The star in the Food library makes one.' },
-  { id: 'recipes', name: 'Recipes', empty: 'No recipes yet. New recipe is in the Food library.' },
+  { id: 'recipes', name: 'Recipes', empty: 'No recipes yet.' },
 ];
 
 const withMeal = (path: string, meal: string | null) => (meal === null ? path : `${path}/${meal}`);
@@ -109,7 +106,7 @@ function LastMealRow({ title, last, onCopy, onCopied }: LastMealRowProps) {
     busy.current = true;
     if (await onCopy()) {
       setCopied(true);
-      setTimeout(onCopied, COPIED_MS);
+      setTimeout(onCopied, LOGGED_TICK_MS);
     } else busy.current = false;
   }
 
@@ -342,7 +339,19 @@ export function AddFood({ db, entries, settings, date, timeZone, today, time, pi
               <FoodRows foods={lists[list]} {...inRows} />
             ) : (
               <p className="muted">
-                {foods.length === 0 ? 'No foods in the library yet. Type a name to add one; quick add works without a food.' : empty}
+                {foods.length === 0 && list !== 'recipes' ? 'No foods in the library yet. Type a name to add one; quick add works without a food.' : empty}
+              </p>
+            )}
+            {list === 'recipes' && (
+              <p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigate(`#/food/recipe/new/add/${mealInLinks ?? NO_MEAL}`);
+                  }}
+                >
+                  New recipe
+                </button>
               </p>
             )}
           </Card>
