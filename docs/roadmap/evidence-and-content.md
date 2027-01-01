@@ -11,7 +11,7 @@ milestone is written. The rest of the list below has no fixed place.
 | --- | --- | --- |
 | Protein and 1RM, both live | *Done 2026-12-26* | The default of 1.6–2.0 g/kg stays, with a note for a cut (decision 14). Epley and Brzycki were both tested, at 5 reps only (decision 53) |
 | Climbing | M3f part 2 | `m3f-climbing.md` item 1, and *Climbing pass* below |
-| Running | M3r | `m3r-running.md` item 1, `r-1`, `r-3`, `r-4` |
+| Running | M3r | `m3r-running.md` item 1, `r-1`, `r-3`, `r-4`, `r-5` |
 | Body clock | M4 | The DLMO offset and its uncertainty (spec §8), watson-2015, the half-life values of grzegorzewski-2021, light timing for time-zone changes |
 | Dieting and hard training | M5 | Low energy availability in men who train, short sleep in a deficit (`b-40`), easy sessions and walks as recovery (`b-65`, `b-66`) |
 | Energy | M6 | Diet breaks, a source that validates trend-based TDEE; how wide the band of the starting value has to be, and Mifflin–St Jeor against Oxford/Henry (`n-9`; `research/macrofactor.md`, *Third review*) |
@@ -22,6 +22,7 @@ Verify per `docs/evidence/README.md` before any level changes:
 - **Strength register:**
   - amdi, ferrari, kassiano, mohan (rest could go from low to moderate after a full-text read), vasconcelos, pang, mcmahon. LIT
   - SBS leads for 1.1 planning: Plotkin 2022, Chaves 2024 (progression), Coleman 2024, Bell 2023 (deloads), Zhang 2021, Hickmott 2022 (autoregulation), Nuzzo 2024 (e1RM). SBS
+  - Second SBS review (2027-01-01): breaks, holds, drop sets, sets in a row, and the three lifts. List in `research/stronger-by-science.md`, *Studies, not yet verified*. Before the technique notes, first the squat, bench press and deadlift rows. SBS
 - **Nutrition register:**
   - zhang, verdi, siervo, almeida, lopez-gil. LIT
   - Diet breaks: Poon 2025. SBS
@@ -62,7 +63,8 @@ Verify per `docs/evidence/README.md` before any level changes:
 
 ## Content track (parallel)
 
-- Short technique notes per main lift in our own words (what is individual vs what to avoid), with no injury-risk numbers. SBS **[decision]**
+- Short technique notes for squat, bench press and deadlift in our own words (what is individual, what to check), with no injury-risk numbers. SBS *Decided 2026-12-31: yes. 2027-01-01:* written in a docs session of its own just before M3e part 2
+  (Opus, medium), in the layout of `b-60`. The material: `research/stronger-by-science.md`, *Material for the technique notes*
 - Glossary of estimate terms.
 
 - `b-60` One layout for technique notes: what is individual (stance, grip, depth) and what to check. *Not asked, from the books.*

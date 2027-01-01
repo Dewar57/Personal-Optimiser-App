@@ -39,13 +39,13 @@ with v0 (rule 5).
 - `n-11` Suspicious days listed once a week for confirmation (item 4)
 - `n-12` (Kuba, 2026-12-25) An option for who sets the targets: the app, the app and Kuba together, or Kuba alone. The weekly check-in (`n-4`) has to follow it; details in the M6 plan
 - `n-13` (Kuba, 2026-12-25) Look at whether targets should differ on very hard days. Exercise never goes into the food log as negative kcal: the TDEE already contains the usual training (`research/repos/food-logging.md`, idea 28)
-- `n-14` *Proposed 2026-12-31 (MF):* an ⓘ text at the TDEE: food that is never logged, such as oil in the pan, makes the TDEE read lower by about that much, and the targets still fit as long as the habit stays the same
-- `n-15` *Proposed 2026-12-31 (MF), later:* an ⓘ text on why the weight jumps after a change of diet or goal (water, food in the gut). A study first; until then `low`. A lead since the third review: Wilson 2020 (PMID 28399015). Also: after a trip, wait 3 to 4 days before the first weight
+- `n-14` *Proposed 2026-12-31 (MF):* an ⓘ text at the TDEE: food that is never logged, such as oil in the pan, makes the TDEE read lower by about that much, and the targets still fit as long as the habit stays the same. *Proposed 2027-01-01 (SBS):* also that wrong labels mostly even out over weeks
+- `n-15` *Proposed 2026-12-31 (MF), later:* an ⓘ text on why the weight jumps after a change of diet or goal (water, food in the gut). A study first; until then `low`. A lead since the third review: Wilson 2020 (PMID 28399015). Also: after a trip, wait 3 to 4 days before the first weight. *Proposed 2027-01-01 (SBS):* also that the jumps from one day to the next are mostly water, so the trend counts
 - `n-16` (Kuba, 2026-12-31: decide in the M6 plan) **A planned higher day,** for example Saturday +600 kcal and the other six days −100, with the same total for the week. Off by default, next to `b-45`. Nothing is made up for afterwards. Evidence `low`: one trial of 36 people over 14 days, not read
 
 **From Kuba's books (chosen by Kuba 2026-12-25; `b-` codes: `roadmap/later.md`, *From the books*):**
 
 - `b-44` Before a target changes: is the goal moving, is strength moving, were enough days logged? The reason is stored with the change (widens `n-4`)
 - `b-45` An option for about 20 % less carbohydrate on rest days, so the day's energy falls too; off by default, in a deficit or at maintenance only. A convention
-- `b-46`, `b-47` Goal picker that explains recomposition and also shows a goal as % of maintenance; the way back to maintenance as a visible phase
+- `b-46`, `b-47` Goal picker that explains recomposition and also shows a goal as % of maintenance; the way back to maintenance as a visible phase. *Proposed 2027-01-01 (SBS):* recomposition explained as a nearly stable weight, and a slow cut when strength matters
 - `b-68` A mode without a food log for busy weeks, with only the weight trend. The TDEE is held (`n-1`) and intake stays missing. *Proposed 2026-12-31 (MF):* the same mode serves for keeping the weight with little logging: weight once or twice a week, food on some days

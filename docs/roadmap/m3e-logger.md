@@ -123,3 +123,9 @@ sorts every line above into one of them and updates the spec (D29, §4). Until p
 - `e-48` A rest of its own between the left and the right side, apart from the rest after the set; optional. In the one storage step, with `e-8` and `e-27`
 - `e-49` Leave out one exercise in one week of a program; the other weeks keep it. Next to skipping a whole session (`e-36`)
 - `e-50` A changed target in a program asks once: *this week* or *all weeks*. No more choices than these two
+
+**From the second Stronger by Science review (`research/stronger-by-science.md`, *Second review, result*):**
+
+- `e-51` (Kuba, 2027-01-01: yes) **A range of sets in the plan,** such as 2–4, in routines and programs; one number still works. The lower number is enough, the rest are optional sets, and leaving them out needs no answer at *Finish*. No extra tap in the workout. In the one storage step of part 1
+- *Proposed, details of the holds (D29):* total seconds held per exercise next to the longest hold
+- *Part 2:* the technique notes for squat, bench press and deadlift stand on the exercise page. They are written just before part 2 ([content track](evidence-and-content.md))
