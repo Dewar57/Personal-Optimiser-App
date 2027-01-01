@@ -47,6 +47,7 @@ Grouped by when they are needed. The M3d questions were answered on
 1. *Decided 2026-12-25:* M3e part 1, M3f part 1 (logbook), M3e part 2, M3f part 2 (`research/repos/climbing-sessions.md`).
 2. Gym bar and plate set for the plate calculator; a warm-up scheme preference?
 3. Which calisthenics skills are you training (for progression chains, 1.1)?
+    *Material 2027-01-01* (`research/stronger-by-science.md`, *Second review, result*): four ladders for the basics; nothing on lever, planche or muscle-up. Still open.
 4. Climbing: which grade scales do your gyms and crags use (Font, V, French, UIAA, colour circuits)? *Answered 2026-12-21 (D34): rope too (top rope), outdoor as well, logbook in every venue.* *Partly answered 2026-12-23:* the gyms differ, some use colours and some grades; no Saxon scale. *2026-12-24:* start with Font, V, UIAA, French and own scales (`research/repos/climbing-grades.md`). Still open: which gym uses which, the order of its colours, and whether it publishes a range for them.
 5. TopLogger has no export: bring your history in through a Strava export or a GDPR request to TopLogger, or start fresh? *2026-12-25:* Kuba also climbs on LED boards and spray walls, and brings nothing in from a board app. Open: TopLogger, which boards, and whether their grades are Font or V.
 6. *Decided 2026-12-19:* split `forearms` into flexors and extensors (D29 amended).
@@ -71,6 +72,7 @@ Grouped by when they are needed. The M3d questions were answered on
 13. Band around the target weight for maintain mode.
     *Starting point 2026-12-31* (`research/macrofactor.md`): ±0.7 kg, and outside it 0.15 % of body weight a week back towards the target. MacroFactor's
     convention, evidence `unknown`. Still open. *2026-12-31, the articles:* no other width; the reason for a band is that maintenance is itself a range (*Third review*).
+    *2027-01-01, Stronger by Science:* no width either; only the trend can be compared with a band, because single days differ by water.
 
 **Before 1.1 and the evidence track**
 
@@ -83,6 +85,7 @@ Grouped by when they are needed. The M3d questions were answered on
 15. Fat floor: keep 0.8 g/kg or consider SBS's height-based minimum?
     *Material 2026-12-31* (`research/macrofactor.md`, *Third review*): MacroFactor's articles use at least 20 % of the energy. Our 0.8 g/kg is stricter
     in a usual cut (64 g against 53 g for an invented 80 kg and 2400 kcal). No study is named for the 20 %. Still open.
+    *Material 2027-01-01* (`research/stronger-by-science.md`, *Second review, result*): the lowest useful amounts by purpose, at most 40 to 60 g a day. 0.8 g/kg is 64 g for an invented 80 kg, above all of them. Still open.
 16. Bulk rate: keep up to 0.5 %/week, or cap at 0.25 %? Goal presets as % of body weight per week?
     *Decided 2026-12-26* (Kuba): goals stay kcal offsets, but the list shows their % of the trend weight per week
     and holds only goals up to 1 % loss or 0.5 % gain (`goal-rate-v1`; `nutrition.md`, goal-rate presets, `low`).
@@ -90,6 +93,7 @@ Grouped by when they are needed. The M3d questions were answered on
     *Sports Med Open*, doi:10.1186/s40798-023-00651-y (17 lifters, 8 weeks: faster gain went with more skinfold
     growth), which speaks against raising the 0.5 %.
 17. PR noise band (stall-v2)?
+    *Material 2027-01-01* (`research/stronger-by-science.md`, *Second review, result*): no band stated. Progress slows with the years, so the fixed 4-week window belongs to the same question. Still open.
 18. Set modifiers: do you use a belt or straps? *Straps: yes, answered 2026-12-22.* The belt is open.
 19. Rename `hrvMs` to `hrvSdnnMs` (field exists in storage; needs a migration)?
     *2026-12-26:* due before M3h, not 1.1, because M3h stores the first real HRV values (`h-2`).
@@ -244,3 +248,7 @@ Grouped by when they are needed. The M3d questions were answered on
     - Own foods sorted by protein per 100 kcal: yes, with the food storage step (`d-37`).
     - Protein per portion in a recipe, to get the amount of one ingredient: yes, in recipes part 1 (`m-18`).
     - A planned higher day with the same total for the week: later, decided in the M6 plan (`n-16`).
+72. *Decided 2026-12-31 and 2027-01-01:* the questions of the second Stronger by Science review (`research/stronger-by-science.md`, *Second review, result*):
+    - Technique notes for squat, bench press and deadlift: yes (2026-12-31). In our own words: what is individual (stance, grip, depth) and what to check, no injury-risk numbers.
+    - They are written just before M3e part 2, in a docs session of their own (`b-60`).
+    - A range of sets in the plan, such as 2–4: yes, optional, in the M3e storage step (`e-51`).

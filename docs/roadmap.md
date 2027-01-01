@@ -11,10 +11,10 @@ with barcodes (M0 to M3d). Checked on the iPhone on 2026-12-25. More in [done](r
 **Settled 2026-12-26:** the design of the whole app (`plans/2026-12-25-ui-design.md`, spec D37). The main idea stays; details may
 change while it is built.
 
-**Now (31.12.2026):** design step 2, the new Food day with *Add food* and *Amount*, is finished, after M3g part 1, the log refit (30.12.2026), the new TDEE engine (28.12.2026) and design step 1 (27.12.2026). The app is called **Baseline**.
+**Now (1.1.2027):** design step 2, the new Food day with *Add food* and *Amount*, is finished, after M3g part 1, the log refit (30.12.2026), the new TDEE engine (28.12.2026) and design step 1 (27.12.2026). The app is called **Baseline**.
 You type only weight, tape, sick and travel; the training day comes from Train, alcohol and caffeine from Food, and daily supplements take one tap. A known food takes two taps. What each step brought: [done](roadmap/done.md).
 How to try step 2: `plans/2026-12-31-design-step-2-demo.md`; part 1 of M3g: `plans/2026-12-30-m3g-part-1-demo.md`.
-The first of three reviews, docs only, is done (MacroFactor, help centre and articles, 31.12.2026: `research/macrofactor.md`, *Second review, result* and *Third review, the articles*); two are left, then phase 2.
+Two of three reviews, docs only, are done: MacroFactor (31.12.2026, `research/macrofactor.md`, *Second review, result* and *Third review, the articles*) and Stronger by Science (1.1.2027, `research/stronger-by-science.md`, *Second review, result*). One is left, then phase 2.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
@@ -31,8 +31,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 18 | **Next:** targeted review of Stronger by Science articles (Kuba, 2026-12-31). A docs commit only, no code, in a session of its own. Also before the food storage step | `research/stronger-by-science.md`, *Second review, planned* | medium (proposed) |
-| 19 | Review of the training and nutrition apps in Train Libre's [comparison table](https://trainlibre.com/) (section *Compare*; Kuba, 2026-12-31). A docs commit only, no code, in a session of its own. Also before the food storage step | [`research/feature-matrix.md`](research/feature-matrix.md#app-review-planned), *App review, planned* | medium |
+| 19 | **Next:** review of the training and nutrition apps in Train Libre's [comparison table](https://trainlibre.com/) (section *Compare*; Kuba, 2026-12-31). A docs commit only, no code, in a session of its own. Also before the food storage step | [`research/feature-matrix.md`](research/feature-matrix.md#app-review-planned), *App review, planned* | medium |
 
 **Kuba, on the iPhone, when it comes up:** P18 to P23, the short list in `plans/2026-12-30-m3g-part-1-demo.md`; P24, P25 and P30 in `plans/2026-12-30-design-step-2.md` §9.
 
@@ -72,6 +71,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 | --- | --- | --- |
 | [M3e](roadmap/m3e-logger.md) part 1 with design step 4 | New workout screen, programs, holds, training load, Hevy history | L |
 | [M3f](roadmap/m3f-climbing.md) part 1 with design step 5 | Climbing logbook, other sports | M |
+| [Technique notes](roadmap/evidence-and-content.md#content-track-parallel) | Squat, bench press, deadlift. Before M3e part 2 | docs |
 | M3e part 2 | Plate and warm-up calculators, body map, exercise pages | M |
 | [Reading pass](roadmap/evidence-and-content.md): climbing | Before M3f part 2 | docs |
 | M3f part 2 | Progress views, pain log, benchmark tests | L |
@@ -133,7 +133,7 @@ everything already decided.
 | Any time | `g-13` | Supplement library: names to pick from, or the name from a barcode? ([M3g](roadmap/m3g-log-refit.md)) |
 | Any time | 36, 37 | Columns of the analysis export; sharing with friends |
 
-Technique notes (content track) and the sources for a TopLogger import also still wait for a yes; they have no number.
+The sources for a TopLogger import also still wait for a yes; they have no number.
 
 ## How to keep this in order
 

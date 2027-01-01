@@ -30,3 +30,4 @@ item 9 (Zone 2 log, VO2max trend) into its own milestone after M3f.
   The app works out the time in each zone from the single bpm readings of the run (`h-9` in [M3h](m3h-history-import.md)). Zones calculated from maximum and resting heart rate (heart rate reserve) are a second choice, only after the reading pass has given
   the method an evidence level. As far as we know, the Apple Health export has no zones and no limits; *to check* with a real export. The limits are health values, so they never stand in this repo
 - `r-4` The literature pass looks again at the cardio and sprint studies excluded before running had a milestone
+- `r-5` *Proposed 2027-01-01 (SBS):* one line of text on lifting and running on the same day (lift first, or some hours apart), after the reading pass. No warning for doing both. First studies: `research/stronger-by-science.md`, *Studies, not yet verified*

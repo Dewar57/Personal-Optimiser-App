@@ -10,7 +10,7 @@ descriptions and rules are in our own words. Nothing here changes an evidence
 level: claims that rest only on SBS are `low` until traced to a primary study
 (`docs/evidence/README.md`).
 
-Date: 2026-12-17.
+Date: 2026-12-17; second review, 61 articles, 2027-01-01 (*Second review, result*), which also corrects some lines below.
 Sources: strongerbyscience.com (13 pages, the WordPress post index with 642
 posts, 18 articles checked for their primary references, program bundle
 page), macrofactor.com (terms page, ownership only), PubMed E-utilities and
@@ -649,9 +649,256 @@ Decided by Kuba on 2026-12-31: after the second MacroFactor review and before th
 
 - **What there is:** 642 posts on 2026-12-31. Read so far are the 13 pages of 2026-12-17; 18 more articles were only checked for their studies.
 - **Next, about 40 to 60 articles:** programming, hypertrophy and recovery (for 1.1); nutrition and body composition (for M6); squat, bench, deadlift and technique
-  (for the technique notes, which still need Kuba's yes); cardio.
+  (for the technique notes); cardio.
 - **Skipped:** podcasts, translations, steroid articles, most newsletters, and what the MacroFactor review already covered.
 - **What they are for:** ideas, and the way to studies. A claim stays `low` until its study is read (D26). In our own words, no copied text.
+
+**Kuba's answers of 2026-12-31:**
+
+- All four topics: programming, hypertrophy and recovery (for 1.1); nutrition and body composition (for M6); squat, bench press, deadlift and technique; cardio.
+- **Technique notes for squat, bench press and deadlift: yes.** In our own words: what is individual (stance, grip, depth) and what to check, no injury-risk numbers. This review only collects the material; writing the notes is a later step.
+
+**The choice:** 61 articles, one more than planned, from the list of 642 posts (151 podcasts, 189 newsletters, about 240 articles, the rest translations and news). Chosen was what bears on a line of the roadmap or an open decision.
+Ten of the 61 are newsletter or research-spotlight posts, taken because each covers one study or question that no long article covers. The names are the ends of the addresses on strongerbyscience.com.
+**F** = read in full, **S** = read shortened.
+
+| Topic | Articles | Why |
+| --- | --- | --- |
+| Progress and planning (11) | F: `adaptable-training-program`, `autoregulation`, `training-back-to-back`, `reps-sets`, `research-spotlight-modeling-strength`. S: `progressive-overload-strategies`, `weekly-load-progression`, `flexible-training`, `training-frequency`, `specificity`, `reps-percentage` | `a-6`, `a-8`, `b-48`, `e-36`, e1RM v2, decision 17 |
+| Plateau, break, little time (6) | F: `strategies-returning-to-training`, `time-off-plateaus`. S: `detraining`, `training-for-time-poor`, `plateaus-training-intensity`, `supercompensation` | `b-50`, `b-52`, `b-53` |
+| Growth, set types, recovery (9) | F: `doms`. S: `correlation-strength-hypertrophy`, `isometric-training`, `drop-sets`, `rom`, `high-versus-low-load`, `warm-up`, `grip`, `no-gym` | Holds (D29), `b-64`, `b-54`, decision 3 |
+| Nutrition and body composition (10) | F: `calories-muscle-burn`, `calories-weight`, `nutrition-labels`, `research-spotlight-changes-in-body-composition`. S: `metabolic-adaptation`, `muscle-caloric-deficit`, `bulking`, `dietary-fat`, `stay-shredded`, `crash-dieting` | M6, decisions 13 and 15 |
+| Squat (9) | F: `squat-stance-width`, `sitting-back-squat-much-ado-little`, `the-sticking-point-in-the-squat-what-causes-it-and-what-to-do-about-it`, `squats-adductors`, `fixing-the-good-morning-squat`, `research-spotlight-ankle-mobility`, `research-spotlight-heavy-squat`. S: `high-bar-and-low-bar-squatting-2-0`, `the-belt-bible` | Technique notes, decision 18, `e-31` |
+| Deadlift (5) | F: `sumo-deadlifts-seem-easier`, `should-you-deadlift-conventional-or-sumo`, `everything-you-think-is-wrong-with-your-deadlift`. S: `trap-bar-deadlifts`, `lumbar-flexion` | Technique notes |
+| Bench press (3) | F: `bench-press-bar-path`, `why-you-should-not-tuck-your-elbows-benching`, `research-spotlight-bench-grip-muscle` | Technique notes |
+| Cardio (8) | F: `practical-considerations-for-combining-cardiovascular-training-and-lifting`, `research-spotlight-interference-effect`, `research-spotlight-runners`, `research-spotlight-cardio-bigger`. S: `concurrent-training`, `concurrent-training-part-2`, `lifting-replace-cardio`, `avoiding-cardio-could-be-holding-you-back` | M3r, M3f, training load |
+
+**Considered, only listed, not read** (14): `core-training`, `neglected-movements-muscles`, `heuristics-effect-sizes`, `diet-tracking`, `energy-balance-calories`, `glycogen-depletion`, `p-ratios`, `goal-setting`, `body-fat-goals`, `effective-reps`,
+`frequency-muscle`, `range-of-motion-specificity`, `periodization-data`, `strength-changes-hypertrophy`. They repeat a chosen article, or the first review or the MacroFactor reviews covered the subject.
+
+## Second review, result (2027-01-01)
+
+**In one paragraph.** Nothing found here overturns a rule of the app. The articles mostly say that the calm way is right: a load that stays the same is normal, a missed session moves back, a week off costs almost no strength, and one value of the scale says little.
+Worth taking are a range of sets instead of one number (`e-51`, decided), a plain fact about how many reps usually drop from set to set (`a-12`), a rule by length of break for lighter starting loads (`b-52`), and the material for the technique notes.
+For the fat floor there is now a reason per purpose, and our 0.8 g/kg is above all of them for an 80 kg example.
+
+**Kuba's answers, 2027-01-01:**
+
+- **The technique notes are written just before M3e part 2,** in a docs session of their own (Opus, medium), so that they fit the exercise page (`b-60`).
+- **A range of sets, such as 2 to 4: yes,** optional, in the M3e storage step (`e-51`).
+
+**How it was read**
+
+| How | What |
+| --- | --- |
+| **In full** (29) | Marked F above |
+| **Shortened** (32) | Marked S: headings, the first sentence of every paragraph plus one with numbers, advice or studies, and the conclusions mostly in full |
+| **Only listed** (14) | See above |
+
+- A detail that stands only in the middle of a shortened article can be missing here. Pictures, charts and videos were not looked at.
+- The texts came from the site's public list of posts, a few slow requests. The site's `robots.txt` allows general use as a reference but not training, and it names several AI crawlers as unwanted, Claude's own among them. A single reading that Kuba asked for was taken as the former; for a third
+  review, decide that again.
+- Many articles, nearly all on technique, are from 2014 to 2019. Where an old and a new one differ, the new one counts here.
+
+**Corrections to the first review**
+
+- **Low bar and high bar (2.4).** It says that high bar loads the quads more. The article on the two bar positions (2015, updated) says the quads work about the same in both; low bar asks more of the hips and usually allows about 10 % more load, and the upper back limits high bar sooner.
+- **Fat floor (2.3, gap 16).** "No primary source on either side" is no longer right for the reasons behind a minimum. The article of 2023 gives one per purpose, and its hormone part rests on whittaker-2021, which our register already has. The height formula itself is still without a study.
+- **Bulk rate (2.3).** 0.25 % a week is not one line for everybody: later articles say about 0.1 % for experienced lifters, 0.25 % for beginners, and 0.1 to 0.25 % as moderate. All opinion. Decision 16 stays.
+- **Tipping forward in the squat (2.4).** The reading as "weak quads" comes from a post of 2014. An article of 2015 says that nearly everyone has the same weakest point, whatever the muscles, and one of 2021 that ankle mobility explains much of the lean. One more reason not to show a diagnosis.
+- **Technique notes (question 7)** and the fat-floor and belt lines in *Open questions* below are older than the answers in `roadmap/decisions.md`; the decisions file counts.
+
+### Programming: what they say and what we have
+
+| They say | Ours today or planned | Worth taking? |
+| --- | --- | --- |
+| **Plan a range of sets,** for example 2 to 4, and do the lower number on a bad day | One number | **Yes, decided**, `e-51` |
+| A missed session moves back; sessions are not squeezed together. The most important one comes first in the week, and the last one may drop out | `e-36`, next session by order | Have it |
+| Pick the hard or the easy session by how the day feels. Gains were similar, adherence perhaps better | `e-36` lets Kuba jump | Have it, by his own choice. Their 0 to 10 readiness rating is not taken (rule 6) |
+| More load or more reps: about equal for size, load perhaps slightly better for strength | `b-48`; Chaves and Plotkin are leads | Confirms our plan |
+| **Repeating the same load is a normal result.** Progress need not come every week | `a-8`, more weight only when all sets reach the top | **Yes**, a word for the copy of `a-8`: "same load again", never "failed" |
+| Other rules: the last set to failure decides, or the average effort of all sets | `a-6`, `a-8` | Have it. Ours is stricter |
+| **Reps drop from set to set.** In sets to failure at one load, set 2 has about 70 % of the reps of set 1, set 3 about 55 %, set 4 about 50 % | Nothing says what is normal | **Yes**, `a-12`. A rough average; rest and effort change it |
+| Reps at a given share of the maximum differ by exercise and by person, more with light loads. An own table can come from own sets to failure | e1RM v2 (Nuzzo 2024), planned | Detail for e1RM v2: Kuba's own sets to failure per exercise |
+| **Each further step takes about twice as long** as the one before, in about 15 000 gym members, and a similar curve in powerlifters | `stall-v1`, 4 weeks for everyone | Material for decision 17 and `b-50`, see below |
+| Two sessions on following days do as well as spread ones when the weekly work is equal (three small studies) | No rest-day rule | Have it |
+| Higher frequency gave about 20 % faster strength gains, in the upper body (own calculation, 2018) | No frequency target, `moderate` | No change. It is older than the sources in our register |
+| Very specific training for a maximum runs dry after about 4 to 7 weeks | No peaking | No |
+
+### Plateau, break and little time: what they say and what we have
+
+| They say | Ours today or planned | Worth taking? |
+| --- | --- | --- |
+| A week off as a cure for a plateau: no study shows that it wins. Look at the other causes first | `b-50` asks first whether Kuba is tired | Confirms our plan. Coleman 2024 and Ogasawara 2013 stay leads |
+| Another rep range is a fair thing to try. How somebody answered to one range did not predict the next block | `b-50` | **Yes**, as one option in `b-50`. No "responder" label |
+| **Strength hardly falls in up to about 4 weeks off** in younger adults; endurance in sets falls sooner. Regaining takes about half the time of the break | `b-52`, lighter loads after about a month off | **Yes**, `b-52` by length: up to 4 weeks as before, longer means a lighter start. A convention |
+| How to start again: one article says a third of the load with all sets, another about half of the sets with low effort | `b-52` | Both are opinion and they differ. Offer a lighter first week that Kuba can edit, and say that the number is a convention |
+| A first small dose protects against most of the soreness of the next one | Not said | A reason to name in `b-52`, once read |
+| Strength holds for about two months on half the sets, or on a few heavy singles; 2 to 3 sets per lift and week still build it | `b-53`; minimum dose in the register | Have it. Keep the main lift, cut accessories first |
+
+### Growth, set types and recovery: what they say and what we have
+
+| They say | Ours today or planned | Worth taking? |
+| --- | --- | --- |
+| A strong link between strength and size in one new study comes mostly from the way it was calculated | We never call strength gains muscle | Have it |
+| **Holds can build size about as well as moving reps** (a few small studies), best in a stretched position. Counted best in total seconds held | D29: holds with the longest hold as record | **Yes**, details for M3e: total seconds per exercise next to the longest hold |
+| Holds progress by a longer time first, then more load. Strength is gained mostly at the trained angle | `e-13`, time × load | Yes, the order time, then load, for `b-48`; a convention |
+| Drop sets: same size in less time, strength probably better with normal sets | Count like working sets, a convention | Have it |
+| Full or part of the range: strength grows where you train; for size, the long end matters | Register: full as default, partials `low` | Have it |
+| Size is the same from about 30 % of the maximum up, close to failure; strength wants heavy | Register, same | Have it |
+| Soreness starts after about 8 hours, peaks after 2 to 3 days and says nothing about growth | `b-64`, open which day | **Yes**, `b-64`: ask on the second morning. A change of nothing else |
+| Warm up briefly and for the lift itself; no proof for activation drills | `b-14`, `b-24` | Have it |
+| Grip: pinching, holding and crushing are different skills; after 60 s of rest the grip is still about 7 % weaker | `e-19`, `e-43`; each kind its own exercise | Have it. About lifters, not climbers |
+| Training without a gym: ladders of variations; the upper body is easy to load, legs and lower back are hard | `b-54`, `a-5` | **Yes**, the order of some ladders, see decision 3 |
+
+### Nutrition and body composition: what they say and what we have
+
+| They say | Ours today or planned | Worth taking? |
+| --- | --- | --- |
+| **Day-to-day jumps are water.** In an example of 80 kg, up to 2 kg either way | Trend leads on Body; `n-15` | **Yes**, for the text of `n-15` |
+| Around maintenance there is a span of intake in which the weight hardly moves (experience) | Open decision 13 | Material, see below |
+| In a deficit the lean mass gain is smaller, strength not clearly so; at about 500 kcal a day it is gone on average. Losing up to 0.5 % a week is their advice for keeping the gains | Cut 0.5 to 1 %, default about 0.7 | No change. Words for `b-46`: a slow cut when strength matters. Murphy 2022 is registered |
+| Recomposition works anywhere from a slow loss to a very slow gain, depending on fat and training years | `b-46` | Yes, as its explanation: nearly stable weight |
+| Overeating makes some people move much more, others not | The TDEE follows the data | Have it: one more reason against a fixed formula |
+| A hard cut did not bring more loss than a moderate one; 0.5 to 1 % a week | Register, same | Have it |
+| After a cut go to maintenance at once | `b-47` | Confirms, as MacroFactor says |
+| Energy use falls in a cut mostly because people move less | TDEE learns it | Have it |
+| A kilogram of muscle burns about 13 kcal a day at rest | Not said | No. Too small to show |
+| **Label errors shrink over time.** In their simulation, foods off by 10 to 20 % give a day off by 3 to 5 % on average and a month by about 1 %. An error that is always the same does no harm | `n-14`, food is `estimated` | **Yes**, a second sentence for `n-14` |
+| Devices for body fat miss a change by more than 2 points for one person; scale and tape say more | Tape, no body fat % | Have it |
+| 30 kcal per kg of lean mass is a rule of thumb for low energy, not a threshold | Reading pass before M5 | Lead for that pass |
+
+### Cardio: what they say and what we have
+
+| They say | Ours today or planned | Worth taking? |
+| --- | --- | --- |
+| **Cardio hardly costs strength or size** (43 studies). Only jumping and speed strength gain less | Nothing said. schumann-2022 is a lead | For M3r: no warning when both are logged |
+| People who are already at their limit, sleep badly or diet hard have to be more careful | Training load, no risk | Have it. No rule from it |
+| Both on one day: lift first, or a few hours apart, or other muscles | Nothing | `r-5`, one line of text, after the running pass |
+| Easy cardio first: 2 × 20 to 30 minutes a week, then 10 minutes more a week when needed (opinion, 2015) | M3r, running pass | No number from it |
+| High-rep squats and deadlifts do not replace the bike | – | No |
+| Heavy lifting improved running economy a little in trained runners, after about 8 to 10 weeks; start with 1 session of 2 to 3 sets | M3r, item 1 | Lead for the running pass |
+| Six weeks of cycling before a lifting block tended to help growth | – | One small study. No |
+
+### The ideas, with a proposal
+
+*Decided* = Kuba, 2027-01-01. The others are proposals and can be changed in the plan of their milestone.
+
+| Code | Idea | Milestone | Size | Proposal |
+| --- | --- | --- | --- | --- |
+| `e-51` | A planned number of sets may be a range ("2–4"); the lower number is enough, the rest are optional sets | M3e part 1, storage step | S | **Take, decided** |
+| `b-60` | Technique notes, from the material below | Content, before M3e part 2 | docs | **Take, decided** |
+| `a-12` | An ⓘ that says how many reps usually drop from set to set | 1.1, with `a-6` | S | Take, after the study is read |
+| `r-5` | One line on lifting and running on the same day | M3r | S | After the running pass |
+| `a-8` | "Same load again" as a normal result | 1.1 | S | Take as detail |
+| `b-50` | Another rep range as one of the options | 1.1 | S | Take as detail |
+| `b-52` | Up to about 4 weeks off as before; after that a lighter first week he can edit | 1.1 | S | Take as detail |
+| `b-54` | The ladders listed under decision 3 | 1.1 | S | Take as a start |
+| `b-64` | Ask on the second morning | 1.1 | S | Take as detail; the scale stays open |
+| – | Holds: total seconds per exercise; time first, then load | M3e, 1.1 | S | Take as detail of the D29 holds |
+| `e-31` | The sticking-point tag only counts; for squats nearly everyone has the same spot | M3e | – | Keep, no conclusion from it |
+| `b-55` | Belt and trap-bar handle height (low or high) as marks, compared like with like | 1.1 | S | Take as detail; the belt itself waits for decision 18 |
+| `n-14`, `n-15`, `b-46` | The sentences named above | M6 | S | Take as detail |
+
+### Material for the technique notes
+
+What the articles say, in our own words, for the session that writes the notes. All of it is `low` until a study is read. No injury-risk numbers and no diagnosis of a "weak" muscle.
+Each lift has two parts, as `b-60` wants: **what is individual** and **what to check**. Filming: from the side (stated for squat and bench press; for the deadlift our addition).
+
+**Squat**
+
+- *Individual:*
+  - Stance: take the one that is comfortable and lets you go deepest. A narrow stance is not "for quads", nor a wide one "for hips".
+  - Sitting back or down: similar work. Sitting down usually goes deeper, so it is the better start.
+  - Bar: low allows more load and leans you forward more; high keeps you more upright. The quads work about the same.
+  - Lean: depends on the ankles more than on the length of the legs. A raised heel, a slightly wider stance or knees out can help.
+- *Check:*
+  - The same depth in every set; otherwise the numbers cannot be compared.
+  - Hips and shoulders rise together out of the bottom.
+  - The hardest spot is just above parallel, for nearly everyone. There: bring the hips under the bar, push the back into the bar.
+  - Full breath and braced trunk before going down; press up fast in every rep. The register's note on holding the breath goes with it.
+- *What it trains:* thighs at the front, inner thighs and glutes; hardly the hamstrings. Our library has it that way (`src/storage/seed/exercises.ts`): quads and glutes direct, adductors indirect, no hamstrings. Whether adductors should count as direct is a question for `e-32`.
+
+**Bench press**
+
+- *Individual:*
+  - Grip width: in the muscle measurements it made hardly a difference for chest, shoulders and triceps. Take the one that is strong and comfortable.
+  - Where the bar touches: between just below the nipples and just below the breastbone.
+  - How far the elbows are tucked follows from grip and touch point. No angle to aim for; the first review names 45 to 60° from the bench guide.
+- *Check:*
+  - The bar stays above the elbow, seen from the side. Elbows in front of the bar mean too much tuck.
+  - From the chest the bar goes up **and back** towards the shoulders, not straight up. This comes from old film analysis of very good and average lifters, and the article is from 2016.
+  - The same touch point in every set, so that the sets can be compared (our addition).
+- *Not stated in these three:* arch, feet, shoulder blades. The first review (2.5) has a little on them.
+
+**Deadlift**
+
+- *Individual:*
+  - Conventional or sumo: decided by the hips and by comfort, and not to be read from height or arm length. Train both for some months and keep the one that feels strongest at about 70 to 80 %.
+  - On average both are equally strong. Sumo asks more of the quads, conventional somewhat more of the back.
+  - Hip height follows from the build. Long legs with a short trunk look nearly stiff-legged, and that is fine.
+  - Trap bar: a good choice without competition. Somewhat more load, easier to learn; high handles for stiff hips. Low and high handles are two different lifts for records.
+- *Check:*
+  - When the bar leaves the floor: bar below the shoulders, close to the leg, shins nearly upright.
+  - The back keeps the shape it started with. "Neutral" is a zone, not a point. If the back rounds without intent, take less weight.
+  - Sumo and conventional are compared only with themselves.
+
+**All lifts, belt:** usually a little more load or reps, needs practice; tight, but a full breath must fit. Nothing suggests that it makes the trunk weak; long studies are missing. They advise against it with high blood pressure or a hernia, which belongs to the register's safety note, not to a tip.
+
+### Material for the open decisions
+
+- **3, calisthenics skills:** lever, planche and muscle-up are not stated. Usable are four ladders: push-up (raised hands → floor → rings → handstand push-up, first partial), pull-up (with help → free → with weight), squat on one leg (split squat → skater squat → pistol), Nordic curl (with band → free).
+  Their order is a coach's experience.
+- **13, band for "maintain":** no width stated. Two points speak for a band and against a narrow one: days differ by up to 2 kg from water alone in their 80 kg example, so only the trend can be compared with it; and a span of intake exists that does not move the weight. ±0.7 kg on the trend stays the starting point.
+- **15, fat floor:** their estimates of the **lowest** useful amount, by purpose: against gallstones in a very fast loss 7 to 12 g a day, essential fatty acids 20 to 30 g, vitamins 20 to 30 g, sex hormones 40 to 60 g (at least 20 % of the energy). They are not targets, and they rest on little. For an invented 80 kg our 0.8 g/kg is 64 g,
+  above all of them; below 75 kg it falls inside the last range. So there is room below our floor, but no need to use it. The hormone reason must not appear in the app (rule 7).
+- **17, record noise band:** no number stated. But if progress slows as they say, a fixed window of 4 weeks will say "no new record lately" more and more often although nothing is wrong. So the window belongs to the same question as the band.
+- **18, belt:** material above. Whether Kuba uses one stays open.
+- **20, baseline of 28 or 60 days:** not stated.
+
+### Studies, not yet verified
+
+Titles and numbers from PubMed, looked up on 2026-12-31; nothing read. Left out: what this file, `macrofactor.md` or the register already has.
+
+| For | Study | Id |
+| --- | --- | --- |
+| Break (`b-52`) | Bosquet 2013, stopping training, meta-analysis | PMID 23347054 |
+| Break, soreness (`b-52`, `b-64`) | Nosaka 2001 and Huang 2019, a small first dose protects | PMID 11513318, 30778759 |
+| Little time (`b-53`) | Tavares 2017, strength and size on fewer sessions | PMID 28316261 |
+| Plateau (`b-50`) | Carneiro 2022, changing the load range | doi:10.1007/s11332-022-00907-2 |
+| Own choice of session (`e-36`) | McNamara 2010; Colquhoun 2017 | PMID 20042923, 28129275 |
+| Following days | Yang 2018; da Silva Carvalho 2018 | PMID 29967584, 27682004 |
+| Reps from set to set (`a-12`) | Nuzzo 2024, repeated sets; PubMed calls it a secondary analysis. Check that it is the one the article means | PMID 38781472 |
+| Pace of progress (decision 17) | Steele 2023 (online 2022), years of one set a week | PMID 35591809 |
+| Strength and size | Marques 2025, with the doubt about its method | PMID 40680785 |
+| Holds | Oranchuk 2019, review; Kubo 2006, knee angles; Varovic 2025, 23 trained people | PMID 30580468, 16643193, 40911904 |
+| Drop sets | Sødal 2023 and Havers 2026, meta-analyses; Fink 2018 | PMID 37523092, 41920484, 28474868 |
+| Range of motion | Bazyler 2014; Pedrosa 2022 | PMID 24662234, 33977835 |
+| Blood flow restriction | Bjørnsen 2019 | PMID 30543499 |
+| Grip | Shimose 2011, wrist extension and grip | PMID 20931218 |
+| Squat | Escamilla 2001, stance; Swinton 2012, three styles; Glassbrook 2017 and 2019, bar position | PMID 11404665, 22505136, 28570490, 28195975 |
+| Squat | Kubo 2019, depth and muscles; Fuglsang 2017, ankles; Bryanton 2012 and Larsen 2025 (online 2022), load | PMID 31230110, 28301442, 22797000, 35686617 |
+| Bench press | Saeterbakken 2017 and 2021, grip width; Madsen 1984, bar path | PMID 28713459, 34198674, 6493018 |
+| Deadlift | Escamilla 2000 and 2002, sumo; Swinton 2011 and Lake 2017, trap bar | PMID 10912892, 11932579, 21659894, 29910442 |
+| Belt (decision 18) | Lander 1990 and 1992 | PMID 2304406, 1533266 |
+| Cardio and lifting | Petré 2021; Murlasits 2018, order; Murach 2016 | PMID 33751469, 28783467, 26932769 |
+| Cardio and lifting | Androulakis-Korakakis 2018, bike or barbell; Thomas 2022; Kazior 2016; Snijders 2017 | PMID 28431408, 35971745, 26885978, 27897408 |
+| Running (M3r) | Eihara 2022, heavy lifting or jumping, 22 studies | PMID 36370207 |
+| Energy (M6) | Levine 1999, overfeeding and movement; Vargas-Molina 2023, cut in two sizes; Ashtary-Larky 2020, slow or fast loss | PMID 9880251, 36802029, 32576318 |
+| Body composition | Tinsley 2022, devices and change | PMID 34325758 |
+| Fat floor (decision 15) | Festi 1998, gallstones; Aranceta 2012, review of recommendations | PMID 9665682, 22591906 |
+
+### What we do not want, and why
+
+- **A program from the app,** a peak for a maximum, or their templates: Kuba writes his programs (D25 as well).
+- **A readiness number** that picks the session, and "high or low responder": scores by another name (rule 6), and the second did not hold in their own example.
+- **A diagnosis from a missed squat** or from the ratio of two lifts.
+- **Injury numbers,** such as the load ratio one article uses (register: technique and injury).
+- **Soreness as a sign of a good workout.**
+- **Body fat %,** and a cut or bulk steered by it.
+- **The reason "for your hormones"** for the fat floor (rule 7).
+- **Heart-rate and minute targets for cardio** from an opinion of 2015.
+- **Buttons or extra taps for the range of sets:** the plan shows it, the workout stays as it is.
 
 ## Open questions for Kuba
 
@@ -672,3 +919,4 @@ Decided by Kuba on 2026-12-31: after the second MacroFactor review and before th
    the full one? Should a `tools/` evidence-watch script be planned?
 7. **Technique notes**: OK to write short notes in our own words for the
    main lifts, drawing on the SBS lift guides and the registered studies?
+   *Answered 2026-12-31: yes, see the second review.*
