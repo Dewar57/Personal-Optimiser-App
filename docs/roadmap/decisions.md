@@ -263,3 +263,4 @@ Grouped by when they are needed. The M3d questions were answered on
     - Several gyms: no, one is enough (`x-27`).
     - A workout or an exercise that "does not count": yes, both, in M3e part 1 (`e-52`).
     - Repeat a meal without some foods (`d-38`) and two foods side by side (`d-39`): yes, with the food storage step. Ask about an odd weight (`g-14`): yes, a commit of its own.
+76. *Decided 2027-01-02:* the body map may use the outlines of `flutter_body_highlighter` as its base. This is not a product reference in the sense of D25: the MIT licence allows it if the licence note stays. Missing muscles are drawn by us (`e-20`, `research/apps-2027-01.md`, *Addition*).
