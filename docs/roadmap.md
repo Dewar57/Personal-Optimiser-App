@@ -14,7 +14,7 @@ change while it is built.
 **Now (1.1.2027):** design step 2, the new Food day with *Add food* and *Amount*, is finished, after M3g part 1, the log refit (30.12.2026), the new TDEE engine (28.12.2026) and design step 1 (27.12.2026). The app is called **Baseline**.
 You type only weight, tape, sick and travel; the training day comes from Train, alcohol and caffeine from Food, and daily supplements take one tap. A known food takes two taps. What each step brought: [done](roadmap/done.md).
 How to try step 2: `plans/2026-12-31-design-step-2-demo.md`; part 1 of M3g: `plans/2026-12-30-m3g-part-1-demo.md`.
-Reviews, docs only, that are done: MacroFactor (31.12.2026, `research/macrofactor.md`, *Second review, result* and *Third review, the articles*), Stronger by Science (1.1.2027, `research/stronger-by-science.md`, *Second review, result*) and two of three websites (2.1.2027, `research/websites-2027-01.md`). Left are the app review and a local session with books and ExRx (lines 19 and 21), then phase 2.
+Reviews, docs only, that are done: MacroFactor (31.12.2026, `research/macrofactor.md`, *Second review, result* and *Third review, the articles*), Stronger by Science (1.1.2027, `research/stronger-by-science.md`, *Second review, result*), two of three websites (2.1.2027, `research/websites-2027-01.md`) and the training and nutrition apps (2.1.2027, `research/apps-2027-01.md`; seven of them wait for the local session). Left is the local session with books, ExRx and those seven apps (line 21), then phase 2.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
@@ -31,8 +31,7 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 19 | **Next:** review of the training and nutrition apps in Train Libre's [comparison table](https://trainlibre.com/) (section *Compare*; Kuba, 2026-12-31). A docs commit only, no code, in a session of its own. Also before the food storage step | [`research/feature-matrix.md`](research/feature-matrix.md#app-review-planned), *App review, planned* | medium |
-| 21 | **Local session on Kuba's computer:** Kurz's book on planning, other books from the desktop, and ExRx in Kuba's own browser (Kuba, 2027-01-02). Docs only, one book per session. Also before the food storage step | `research/websites-2027-01.md`, *ExRx, prepared for the local session*; `research/sources-to-review.md` | medium |
+| 21 | **Next: local session on Kuba's computer.** Kurz's book on planning first, then other books from the desktop, and, in Kuba's own browser, ExRx and seven app sites, Cronometer and Fitbod first (Kuba, 2027-01-02). Docs only, one book per session, the websites in a session of their own. Also before the food storage step | `research/websites-2027-01.md`, *ExRx, prepared for the local session*; `research/apps-2027-01.md`, *Prepared for the local session: seven sites*; `research/sources-to-review.md` | medium |
 
 **Kuba, on the iPhone, when it comes up:** P18 to P23, the short list in `plans/2026-12-30-m3g-part-1-demo.md`; P24, P25 and P30 in `plans/2026-12-30-design-step-2.md` §9.
 
@@ -60,9 +59,9 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | Milestone | What it brings | Size |
 | --- | --- | --- |
-| M3g part 2 | Sleep and quick logs from the watch through the Pi; only if the Shortcuts test passes | M |
+| M3g part 2 | Sleep and quick logs from the watch through the Pi; only if the Shortcuts test passes. With it or before, as a commit of its own: ask about an odd weight (`g-14`) | M |
 | [M3p](roadmap/m3p-notifications.md) | Notifications, sync and backup failures first | M |
-| Food storage step (`d-5`, `d-6`, `d-10`, `d-23` to `d-25`, `d-35` to `d-37`) | Sugars, saturated fat, salt; servings; recipe portions; type kcal or protein and get the grams; sort by protein per kcal | M |
+| Food storage step (`d-5`, `d-6`, `d-10`, `d-23` to `d-25`, `d-35` to `d-39`) | Sugars, saturated fat, salt; servings; recipe portions; type kcal or protein and get the grams; sort by protein per kcal; a meal without one food; two foods side by side | M |
 | Recipes ([1.2](roadmap/v1.2.md) part 1) | Recipe from a link or pasted text, with steps and nutrition facts; cook mode; change a recipe for one day; pot weights. Moved here 2026-12-27 | L |
 | Design step 3 | Body tab, one page behind every number, "how is this computed", a drawing per tape place (`x-22`) | M |
 | [M3h](roadmap/m3h-history-import.md) with design step 6 | Five years of AutoSleep, Apple Health history, the Sleep tab | L |

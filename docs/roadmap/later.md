@@ -86,6 +86,10 @@ From Kuba, 2026-12-30, while M3g commit 11a was in review:
   no schedule and no reminder. Needs a line in the spec (D16 is about supplements) and probably a storage step. It can explain other data. Leads, for the register: ibuprofen 1200 mg a day for 8 weeks and less
   muscle gain than low-dose aspirin (Lilja 2018, PMID 28834248), no difference at 400 mg a day (PMID 18461099), higher blood pressure at high doses over months (PRECISION-ABPM 2017, PMID 29020251). S
 
+From the app review, 2027-01-02:
+
+- `x-27` **Several gyms,** each with its own plates, dumbbells and machine steps. Not planned: one gym is enough (Kuba, 2027-01-02). Comes back only with lifting in a second place; `e-39` covers the one gym
+
 ## Export and native app
 
 From the screens digest (2026-12-23), proposed:
