@@ -23,6 +23,8 @@ threads are still known only through search summaries; user sentiment comes
 mostly from store reviews. "Verified on <host>, 2026-12-18" marks a claim
 read on the official page that day.
 
+**Newer, 2027-01-02:** Alpha Progression, Strong's help pages, openGym, LibreFit and FitNotes in [`../apps-2027-01.md`](../apps-2027-01.md).
+
 ## Key takeaways for our app
 
 1. **Calculators are the cheapest big win.** A plate calculator (plates per

@@ -22,6 +22,8 @@ raw.githubusercontent.com (Open Food Facts API docs, zxing-wasm README and
 package.json). Store ratings come from search snippets of differing dates;
 treat them as indicative. Nothing here is legal advice.
 
+**Newer, 2027-01-02:** Train Libre's food part, YAZIO, Lifesum, Noom and Cal AI in [`../apps-2027-01.md`](../apps-2027-01.md).
+
 ## Key takeaways for our app
 
 1. **Data source is the trust problem, not the UI.** MyFitnessPal's and

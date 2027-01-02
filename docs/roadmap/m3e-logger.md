@@ -129,3 +129,12 @@ sorts every line above into one of them and updates the spec (D29, §4). Until p
 - `e-51` (Kuba, 2027-01-01: yes) **A range of sets in the plan,** such as 2–4, in routines and programs; one number still works. The lower number is enough, the rest are optional sets, and leaving them out needs no answer at *Finish*. No extra tap in the workout. In the one storage step of part 1
 - *Proposed, details of the holds (D29):* total seconds held per exercise next to the longest hold
 - *Part 2:* the technique notes for squat, bench press and deadlift stand on the exercise page. They are written just before part 2 ([content track](evidence-and-content.md))
+
+**From the app review (2027-01-02, `research/apps-2027-01.md`), part 1 unless it says otherwise:**
+
+- `e-52` (Kuba, 2027-01-02: yes) **"Does not count",** for a whole workout or one exercise in it, such as an easy day, a day of illness, or a strange machine. One optional line in the `⋮` menu, no question and no extra tap in a normal workout. The sets stay in the history, in the weekly sets and in the training load; they are not "last time"
+  and feed no suggestion (1.1). The plan decides about records and the 1RM chart. In the one storage step. The easy weeks of a program (`b-22`) can use the same field
+- `e-53` *Proposed:* move the sets of a wrongly picked exercise to the right one, in the workout and later in the history, with *Undo*; it says so when the two exercises do not log the same things
+- `e-54` *Proposed, later:* the share of body weight an exercise moves, for push-ups and similar, so that they have a load. A study first; until then no number
+- *Proposed, details:* `b-14` fewer warm-up sets when the muscle has already worked today (a convention); `e-11` *failure* says in words what it means: one more rep was tried and missed; `e-16` the picker shows when an exercise was last done, and finds it by parts of its name; `e-21` in the table of best loads, a row that another one with more reps beats is paler;
+  `e-22` a small body map on the routine, with the counting of the big one; `e-26` the plates per side stand in the row of the set; `e-36` *partly done* is an outcome of its own; `e-44` a workout typed in afterwards takes no record from a later one, to check in the plan

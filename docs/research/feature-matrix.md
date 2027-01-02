@@ -315,6 +315,10 @@ Kuba accepted that list on 2026-12-24 and brought some of it back on 2026-12-25 
 
 ## App review, planned
 
+**Done 2027-01-02:** [`apps-2027-01.md`](apps-2027-01.md). Seven apps, Cronometer and Fitbod among them, do not want programs to read their sites and wait for the local session (roadmap, line 21).
+
+**Kuba's answers of 2027-01-01:** food and training get the same depth. If a site does not want AI programs to read it, ask each time, for several sites at once.
+
 Decided by Kuba on 2026-12-31: a docs commit only, no code, in a session of its own, after the second reviews of MacroFactor and Stronger by Science and before the food storage step.
 
 **Where to look:** the table in the section *Compare* of trainlibre.com (reviewed there 2026-10-21). It is only a list of places to look: one of the compared apps made it, and "not documented" does not mean missing. Each claim is checked at the app's

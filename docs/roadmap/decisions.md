@@ -257,3 +257,9 @@ Grouped by when they are needed. The M3d questions were answered on
     - Supplement pages as a full library: number 61.
     - Westside's blog may be read slowly, a picked list, nothing copied. ExRx is read by Kuba in his own browser, not by a program.
     - Kurz's book, other books from Kuba's desktop and ExRx: a local session after the app review and before the food storage step, one book per session, docs only.
+75. *Decided 2027-01-02:* the questions of the app review (`research/apps-2027-01.md`):
+    - Cronometer, MyFitnessPal, Boostcamp, Caliber, Lose It!, Fitbod and Fud AI are not read by a program. They are left for the local session, Cronometer and Fitbod first.
+    - From 2027-01-01: food and training get the same depth. If a site does not want AI programs to read it, Kuba is asked each time, for several sites at once.
+    - Several gyms: no, one is enough (`x-27`).
+    - A workout or an exercise that "does not count": yes, both, in M3e part 1 (`e-52`).
+    - Repeat a meal without some foods (`d-38`) and two foods side by side (`d-39`): yes, with the food storage step. Ask about an odd weight (`g-14`): yes, a commit of its own.
