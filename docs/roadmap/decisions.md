@@ -252,3 +252,4 @@ Grouped by when they are needed. The M3d questions were answered on
     - Technique notes for squat, bench press and deadlift: yes (2026-12-31). In our own words: what is individual (stance, grip, depth) and what to check, no injury-risk numbers.
     - They are written just before M3e part 2, in a docs session of their own (`b-60`).
     - A range of sets in the plan, such as 2–4: yes, optional, in the M3e storage step (`e-51`).
+73. *Decided 2027-01-02:* the rest of the relevant Stronger by Science articles is read in parts, each just before the milestone it serves, not in one more review (`research/stronger-by-science.md`, *The rest of the relevant articles, planned*).

@@ -83,3 +83,36 @@ products with lab-analysed generic foods, as MacroFactor is said to do.
 - Foods hold no vitamins, and no minerals beyond salt, today, and the spec
   and roadmap do not plan them. Adding them needs Kuba's decision, a schema
   version and EFSA entries in the evidence register.
+
+## Websites and a book, noted 2027-01-02
+
+From Kuba. **Only noted: nothing was opened or read yet.** They get a review in depth, docs only, in the next session, before the app review (roadmap, line 20).
+Before reading, check each site's `robots.txt` and terms. If a site does not want AI programs, ask Kuba first, in the options window, for all such sites at once (his answer of 2027-01-01).
+
+| # | Source | What it is for | What to watch |
+| --- | --- | --- | --- |
+| 21 | https://the-other-side-of-the-supplement.xerxesw.chatgpt.site/ | Supplements (`x-6`, decision 61) | Who wrote it and with which sources is not known yet. No advice to take a supplement (D16); every claim is `low` until its study is read |
+| 22 | https://exrx.net/ | Exercise library: muscles per exercise, names, variations (`b-25`, `e-23`, `e-32`) | Ideas and checks only, no texts, pictures or data (D25). Compare its muscle mapping with ours |
+| 23 | https://www.westside-barbell.com/blogs/the-blog | Strength methods, special exercises, conditioning (1.1) | Coaches' experience from powerlifting, and a shop. Pick by title, like the Stronger by Science articles |
+| 24 | Thomas Kurz, *Science of Sports Training: How to Plan and Control Training for Peak Performance*, 2nd ed., Stadion, 2001 | Planning of a season, several sports side by side (M3f, M3r, 1.1) | A book of 2001, so older than most studies in our register. Needs Kuba's file in the private library first |
+
+## An early TDEE page of Kuba's, looked at 2027-01-02
+
+A single web page from about mid-2026, in pounds: weight and kcal per day, a smoothed trend, and a TDEE from the last 7 entries. Both files Kuba sent are the same. **Nothing to take over.** The app has every part of it in a better form:
+
+- It has the faults listed in spec §6: missing kcal are filled with a median (and with 2000 at the start), and it counts entries instead of days.
+- Its smoothing makes the TDEE read too low at the start of a cut. Tested with an invented person (true TDEE 2500, eats 2000, no noise): 2165 kcal on day 8, 2340 on day 15, 2463 on day 29. The same fault was found in the old engine and led to `tdee-regression-v2` (D38).
+- What was right from the start: blank kcal allowed, the trend above the single weight, and "need n more days" instead of a number. All three are in the app.
+
+## Books and papers that would help
+
+Asked by Kuba on 2027-01-02. **No book is the last word on all our areas.** A book is a secondary source (D26): it gives an overview and leads, and the level comes from the studies. Editions checked on the web on 2027-01-02.
+
+| Order | What | For | Note |
+| --- | --- | --- | --- |
+| 1 | **Full texts of the papers our rules rest on.** About 97 entries of the registers say *Read: abstract* | Everything | Worth more than any book. Many are free and can be read without Kuba. Not free in Europe PMC, so a PDF from Kuba would help: pelland-2026 (weekly sets), robinson-2024 (effort), halperin-2022 (RIR), Bosquet 2013 (breaks), Kubo 2019 (squat) |
+| 2 | Schoenfeld, *Science and Development of Muscle Hypertrophy*, 3rd ed., Human Kinetics, copyright 2027 (release announced for 2026-10-23) | Training, 1.1 | The best single book on muscle growth; every claim has its study. Take the 3rd edition, not the 2nd |
+| 3 | Burke, Deakin, Minehan, *Clinical Sports Nutrition*, 6th ed., McGraw-Hill, 2021 | Food, M6, supplements | The standard work on sports nutrition |
+| 4 | Haff, Triplett (eds.), *Essentials of Strength Training and Conditioning*, 5th ed., Human Kinetics, 2026 | Technique notes, tests, planning | Wide and solid, less deep than 2 |
+| 5 | Helms, Morgan, Valdez, *The Muscle and Strength Pyramids* (Training, Nutrition), 2nd ed., 2019 | 1.1, M6 | Practical and honest about evidence; overlaps with what we have read |
+| Later | One book each for climbing (before M3f part 2) and running (before M3r) | M3f, M3r | Chosen with their reading passes |
