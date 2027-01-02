@@ -16,7 +16,7 @@ dips, plate calculator, warm-up generator, body map. The rows marked
 
 | Item | Notes | From |
 | --- | --- | --- |
-| Timed sets / holds | `Exercise.metric: 'reps' \| 'time'`, `durationSec` per set, hold timer with absolute start time, longest-hold records. Dexie version bump + migration test (rule 9). | BW |
+| Timed sets / holds | `Exercise.metric: 'reps' \| 'time'`, `durationSec` per set, hold timer with absolute start time, longest-hold records. A hold without a load must be possible, such as pushing against fixed pins *(proposed 2027-01-02)*. Dexie version bump + migration test (rule 9). | BW |
 | Body weight as load for pull-ups / dips | Load = trend weight that day (+ added load, − assistance), quality `estimated`; enables e1RM and volume for these lifts. | SL, BW |
 | Plate calculator | Bar weight and plate inventory in settings; plates per side. | SL |
 | Warm-up set generator | Percentage ramp to first working set, rounded via the plate calculator; labelled a convention. | SL |
@@ -81,7 +81,7 @@ typed in as a routine or program and logged without writing the plan into a note
 - `b-3`, `b-4` Effort and reps for each set line, the last set apart from the early ones; reps, load or effort may stay empty; "work up to 3 reps at RPE 9"; AMRAP with an effort cap
 - `b-7`, `b-8`, `b-30` Loads as a % (also a range) of any rep max or of a max typed by hand, or of the parent lift's max; say when rounding cancels a step; a guided rep-max test, and Kuba confirms the new max. A planning number, never shown as our e1RM
 - `b-10`, `b-13` Clusters, all-partial sets, a loaded stretch after a set; holds with a load, several holds in one set, carries by time
-- `b-67` Distance in metres as a set value, for wall walks and carries
+- `b-67` Distance in metres as a set value, for wall walks and carries. *Proposed 2027-01-02:* one trip is one set, with its load, also for a sled
 - `b-14`, `b-15` Number of warm-up sets per exercise with a few ramps to choose from (all conventions); warm-up lists with sets, reps or seconds and side, picked by type of day
 - `b-16` Substitutes per exercise in order of preference, swapped for today or for the block; the prescription stays. Meets `a-7`
 - `b-18`, `b-19` A cycle of any length, by order and not by weekday; one template for several weeks, or two that alternate

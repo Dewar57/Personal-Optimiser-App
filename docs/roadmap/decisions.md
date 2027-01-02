@@ -208,7 +208,7 @@ Grouped by when they are needed. The M3d questions were answered on
     leg press, where the average falls outside the app's range. *Decided the same day:* `moderate` for the leg press only up to 5 reps to failure, `low`
     above, with a sentence that the equations run low there; the bench press stays as it is (`e1rm-v7`).
     *Built 2026-12-26.*
-54. to 64. Questions from the UI audit (2026-12-27, `plans/2026-12-27-ui-audit.md`; reasons in the sections given). **59 to 63 are open**, proposed answer in brackets:
+54. to 64. Questions from the UI audit (2026-12-27, `plans/2026-12-27-ui-audit.md`; reasons in the sections given). **59, 60, 62 and 63 are open**, proposed answer in brackets:
     - 54: fields and buttons on Today at 44 px with 16 px text now, before commit 5 (§3)? *Decided 2026-12-27:* no, with design commit 6, as planned.
     - 55: commit 7 also folds the long texts on Body and shows the present week first on *Volume* (§3)? *Decided 2026-12-27:* yes, both.
     - 56: three card sizes, one lead card per tab (§4, §6)? *Decided 2026-12-27:* yes; on Body the weight leads.
@@ -220,7 +220,7 @@ Grouped by when they are needed. The M3d questions were answered on
       *Built for Food 2026-12-30* (PR #156).
     - 59: "Log something else" as the last line on Today, with the first new kind (yes; §4).
     - 60: Sleep becomes *Recover* when sauna, cold water or the lamp is built (yes; §4).
-    - 61: supplements show evidence and Kuba's own comparison, without advice; a small change of D16 (yes; `x-6`). *Material 2026-12-31:* 16 supplements in `research/macrofactor.md`, *Third review*. Still open.
+    - 61: supplements show evidence and Kuba's own comparison, without advice; a small change of D16 (yes; `x-6`). *Decided 2027-01-02:* yes, as a **full library**, also for supplements Kuba does not take. Never advice to take one; one row per effect, each with level and source. Material: `research/macrofactor.md`, *Third review*, and `research/websites-2027-01.md`.
     - 62: weather through the Pi with a rounded place, instead of typing (yes; `x-12`).
     - 63: which MITO LIGHT model, and is there a grip dynamometer (`x-13`, `x-9`)?
     - 64: evidence in one place in the code (`x-15`, §6)? *Decided 2026-12-27:* yes, as a PR of its own right after M3g commit 5 and before commit 7 (Opus, medium).
@@ -253,3 +253,7 @@ Grouped by when they are needed. The M3d questions were answered on
     - They are written just before M3e part 2, in a docs session of their own (`b-60`).
     - A range of sets in the plan, such as 2–4: yes, optional, in the M3e storage step (`e-51`).
 73. *Decided 2027-01-02:* the rest of the relevant Stronger by Science articles is read in parts, each just before the milestone it serves, not in one more review (`research/stronger-by-science.md`, *The rest of the relevant articles, planned*).
+74. *Decided 2027-01-02:* the questions of the review of three websites (`research/websites-2027-01.md`):
+    - Supplement pages as a full library: number 61.
+    - Westside's blog may be read slowly, a picked list, nothing copied. ExRx is read by Kuba in his own browser, not by a program.
+    - Kurz's book, other books from Kuba's desktop and ExRx: a local session after the app review and before the food storage step, one book per session, docs only.

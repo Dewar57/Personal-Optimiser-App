@@ -25,8 +25,9 @@ the number of days, and never a proof. Most of them share two storage parts, *Se
 - `x-5` **Sickness:** an episode with start, end, symptoms and how bad, instead of only the mark *Sick*. "Prevention" as far as it is honest: a note when two or
   more own values leave their usual range (`a-1`), and what is known about sleep and colds. Never a forecast. Goes with the easier session of `b-65`
 - `x-6` **Supplements and their influence:** what is known per supplement, with level and source, and Kuba's own weeks with and without as an experiment
-  (1.1 item 3). Builds on the log of M3g (11, 11a). Still no advice to take anything; changes D16 a little, so **[decision 61]**.
-  What to measure is chosen before the start, and what else changed is written down (spec §5.4). Start of the texts: the table of 16 supplements in `research/macrofactor.md`, *Third review* (claims, doses, studies to check; nothing graded yet)
+  (1.1 item 3). Builds on the log of M3g (11, 11a). Still no advice to take anything. *Decided 2027-01-02* (decision 61): a **full library**, also for supplements he does not take; D16 and rule 7 of AGENTS.md get their wording in its plan.
+  What to measure is chosen before the start, and what else changed is written down (spec §5.4). Start of the texts: the table in `research/macrofactor.md`, *Third review* (claims, doses, studies to check; nothing graded yet).
+  One row per effect, with who was studied; apart from each other: what people notice, side effects, only a blood value, only a mechanism. The active part counts, not the weight of the capsule. Two reviews may disagree. No page without a graded study; order of the reading in `research/websites-2027-01.md`
 - `x-7` **Swimming logger:** pool length, laps, stroke, sets, pace per 100 m, effort; from the watch where possible. Extends the activity sessions of M3f (item 5b, `f-9`) and
   the workout import of M3h
 - `x-8` **Body check through mobility:** a few fixed tests with a retest date (knee to wall `b-34`, overhead reach, sit and reach, hip rotation), left and right.
@@ -43,6 +44,7 @@ the number of days, and never a proof. Most of them share two storage parts, *Se
 - `x-14` **Lab reports and blood tests:** one report with date, time, fasted or not, lab, and many values with unit and the lab's own range. History per value, and
   whether a change is larger than normal variation. No interpretation; own notes "to ask the doctor". Import from a PDF later, on Kuba's own devices only. Extends
   *Occasional measurements* above (`b-38`). Also kept: results that are not a plain number ("negative", "<0.5"), the unit as printed, and the lab's own flag. **No real report goes into this public repo, also not as test data**
+- `x-26` *(proposed 2027-01-02)* With `x-14`: a lab report lists the supplements logged in the two weeks before the blood was taken, with dose, as a fact to tell the doctor. Some change lab values without changing health (creatine and creatinine, biotin). No interpretation; studies first. S
 
 From the audit itself: `x-15` **evidence in one place**, one entry per rule that engines and screens read, so that a new review changes one entry (§6 there).
 **Done 2026-12-28** (decision 64, PR #120; `src/evidence/rules.ts`, plan `plans/2026-12-28-evidence-in-one-place.md`). Nothing new on the screen; sources and dates can come with design step 3.
