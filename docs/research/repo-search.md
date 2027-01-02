@@ -150,6 +150,7 @@ not reachable on GitHub).
 | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) | Text public domain; **pictures unclear** | 897 exercises, 17 muscles | Names and instructions only. 25 forearm exercises, but one value for the whole forearm |
 | [exercemus](https://github.com/exercemus/exercises), [exercises.json](https://github.com/wrkout/exercises.json) | Mixed; public domain | 872; not counted | Older relatives of the two above |
 | [sandbag](https://github.com/OpenBeta/sandbag) grade tables | MIT, no share-alike | 108 rows each for boulders and routes, 17 KB | **Leave out:** no source for the main columns; the rough range Kuba wants gets its own table with named sources (`repos/climbing-grades.md`) |
+| [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter), added 2027-01-02 | MIT | SVG outlines, front and back | **Base of the body map, decided** (`e-20`, decision 76); only side delts have to be cut out (`apps-2027-01.md`) |
 | [OpenSupplementDB](https://github.com/rfivesix/OpenSupplementDB) | CC BY 4.0 | 40 substances | **Leave out:** text written by AI and not reviewed; efficacy claims are out of scope (D16) |
 
 ## First answers for M3g (A)
