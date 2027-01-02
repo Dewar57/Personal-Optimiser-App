@@ -61,6 +61,8 @@ Verify per `docs/evidence/README.md` before any level changes:
   First those that a chosen line waits for: short sleep in a deficit (`b-40`), soreness (`b-64`), pain limits (`b-32`),
   the knee-to-wall test (`b-34`), and easy sessions or walks as recovery (`b-65`, `b-66`).
 
+- **The rest of the relevant Stronger by Science articles** (Kuba, 2027-01-02): each part is read just before its milestone, with the pass of that milestone. List: `research/stronger-by-science.md`, *The rest of the relevant articles, planned*. SBS
+
 ## Content track (parallel)
 
 - Short technique notes for squat, bench press and deadlift in our own words (what is individual, what to check), with no injury-risk numbers. SBS *Decided 2026-12-31: yes. 2027-01-01:* written in a docs session of its own just before M3e part 2

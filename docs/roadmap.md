@@ -14,7 +14,7 @@ change while it is built.
 **Now (1.1.2027):** design step 2, the new Food day with *Add food* and *Amount*, is finished, after M3g part 1, the log refit (30.12.2026), the new TDEE engine (28.12.2026) and design step 1 (27.12.2026). The app is called **Baseline**.
 You type only weight, tape, sick and travel; the training day comes from Train, alcohol and caffeine from Food, and daily supplements take one tap. A known food takes two taps. What each step brought: [done](roadmap/done.md).
 How to try step 2: `plans/2026-12-31-design-step-2-demo.md`; part 1 of M3g: `plans/2026-12-30-m3g-part-1-demo.md`.
-Two of three reviews, docs only, are done: MacroFactor (31.12.2026, `research/macrofactor.md`, *Second review, result* and *Third review, the articles*) and Stronger by Science (1.1.2027, `research/stronger-by-science.md`, *Second review, result*). One is left, then phase 2.
+Two of three reviews, docs only, are done: MacroFactor (31.12.2026, `research/macrofactor.md`, *Second review, result* and *Third review, the articles*) and Stronger by Science (1.1.2027, `research/stronger-by-science.md`, *Second review, result*). One is left, and a look at three websites (line 20), then phase 2.
 
 **Kuba, before you change the goal:** do this on every device (iPhone, iPad, notebook):
 
@@ -31,13 +31,16 @@ One session per line, one PR each, merged before the next one starts. Model: Opu
 
 | # | What | Plan | Effort |
 | --- | --- | --- | --- |
-| 19 | **Next:** review of the training and nutrition apps in Train Libre's [comparison table](https://trainlibre.com/) (section *Compare*; Kuba, 2026-12-31). A docs commit only, no code, in a session of its own. Also before the food storage step | [`research/feature-matrix.md`](research/feature-matrix.md#app-review-planned), *App review, planned* | medium |
+| 20 | **Next:** review in depth of three websites (supplements, ExRx, Westside Barbell) and, if the file is there, Kurz's book on planning (Kuba, 2027-01-02). A docs commit only, no code, in a session of its own | `research/sources-to-review.md`, *Websites and a book* | medium (proposed) |
+| 19 | Review of the training and nutrition apps in Train Libre's [comparison table](https://trainlibre.com/) (section *Compare*; Kuba, 2026-12-31). A docs commit only, no code, in a session of its own. Also before the food storage step | [`research/feature-matrix.md`](research/feature-matrix.md#app-review-planned), *App review, planned* | medium |
 
 **Kuba, on the iPhone, when it comes up:** P18 to P23, the short list in `plans/2026-12-30-m3g-part-1-demo.md`; P24, P25 and P30 in `plans/2026-12-30-design-step-2.md` §9.
 
 **Kuba, once, soon:** install the changed service file on the Pi (`y-3`, `server/README.md` part 4).
 
 **Kuba, any time before phase 2:** the Shortcuts test on the iPhone (M3g plan §6).
+
+**Kuba, when you like:** put Kurz's book and PDFs of papers into the private library; which ones help most: `research/sources-to-review.md`, *Books and papers that would help*.
 
 **Kuba, any time before the recipes:** 5 to 10 links of recipes you really cook, from the sites you use. They show which pages can be read.
 
