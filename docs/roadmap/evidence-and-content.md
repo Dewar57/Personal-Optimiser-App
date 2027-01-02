@@ -27,7 +27,8 @@ Verify per `docs/evidence/README.md` before any level changes:
   - zhang, verdi, siervo, almeida, lopez-gil. LIT
   - Diet breaks: Poon 2025. SBS
   - The 29 studies MacroFactor cites. MF
-  - Supplements: the studies in `research/macrofactor.md`, *Third review*, before `x-6`; first those that Kuba logs. MF
+  - Supplements: the studies in `research/macrofactor.md`, *Third review*, before `x-6`, and those in `research/websites-2027-01.md`; first those that Kuba logs, then in the order given there (full library, decision 61). MF
+  - Before M4: Gardiner 2025 (PMID 39377163, caffeine dose and hours before bed) and Burke 2015 (PMID 26378246, caffeine and the body clock)
 - **Gap review (D35):**
   - Low energy availability in men who train (triage rows 374 and 36, plus a
     search).

@@ -86,15 +86,15 @@ products with lab-analysed generic foods, as MacroFactor is said to do.
 
 ## Websites and a book, noted 2027-01-02
 
-From Kuba. **Only noted: nothing was opened or read yet.** They get a review in depth, docs only, in the next session, before the app review (roadmap, line 20).
+From Kuba. **Reviewed 2027-01-02: rows 21 and 23,** result in [`websites-2027-01.md`](websites-2027-01.md). **Waiting: rows 22 and 24,** for the local session on Kuba's computer after the app review (roadmap, line 21).
 Before reading, check each site's `robots.txt` and terms. If a site does not want AI programs, ask Kuba first, in the options window, for all such sites at once (his answer of 2027-01-01).
 
 | # | Source | What it is for | What to watch |
 | --- | --- | --- | --- |
-| 21 | https://the-other-side-of-the-supplement.xerxesw.chatgpt.site/ | Supplements (`x-6`, decision 61) | Who wrote it and with which sources is not known yet. No advice to take a supplement (D16); every claim is `low` until its study is read |
-| 22 | https://exrx.net/ | Exercise library: muscles per exercise, names, variations (`b-25`, `e-23`, `e-32`) | Ideas and checks only, no texts, pictures or data (D25). Compare its muscle mapping with ours |
-| 23 | https://www.westside-barbell.com/blogs/the-blog | Strength methods, special exercises, conditioning (1.1) | Coaches' experience from powerlifting, and a shop. Pick by title, like the Stronger by Science articles |
-| 24 | Thomas Kurz, *Science of Sports Training: How to Plan and Control Training for Peak Performance*, 2nd ed., Stadion, 2001 | Planning of a season, several sports side by side (M3f, M3r, 1.1) | A book of 2001, so older than most studies in our register. Needs Kuba's file in the private library first |
+| 21 | https://the-other-side-of-the-supplement.xerxesw.chatgpt.site/ | Supplements (`x-6`, decision 61) | Reviewed. The author is named, profession and method are not stated. No advice to take a supplement (D16); every claim is `low` until its study is read |
+| 22 | https://exrx.net/ | Exercise library: muscles per exercise, names, variations (`b-25`, `e-23`, `e-32`) | Waiting: the site does not let programs in. Kuba opens the pages himself; the list and the questions are prepared. Ideas and checks only, no texts, pictures or data (D25) |
+| 23 | https://www.westside-barbell.com/blogs/the-blog | Strength methods, special exercises, conditioning (1.1) | Reviewed, 31 picked articles. Coaches' experience from powerlifting, and a shop |
+| 24 | Thomas Kurz, *Science of Sports Training: How to Plan and Control Training for Peak Performance*, 2nd ed., Stadion, 2001 | Planning of a season, several sports side by side (M3f, M3r, 1.1) | A book of 2001, so older than most studies in our register. Waiting: the file is too large for GitHub, so it is read on Kuba's computer. Notes go to the private library |
 
 ## An early TDEE page of Kuba's, looked at 2027-01-02
 

@@ -1291,6 +1291,8 @@ A detail that stands only in the middle of a shortened article can therefore be 
 For `x-6` and decision 61. Everything is **their claim**; for us it counts as `low` until the study is read and graded (D26). No line says that Kuba should take something (D16).
 Doses are those of the articles, not advice. "Ours" is what the register has today.
 
+Rows marked **OS** were added on 2027-01-02. They are claims of another website, *The Other Side of the Supplement* ([`websites-2027-01.md`](websites-2027-01.md), with the PubMed numbers), not of MacroFactor. "Not stated here" means that no dose was noted.
+
 | Supplement | What they claim | Dose they name | Ours | Studies to check |
 | --- | --- | --- | --- | --- |
 | Creatine | More strength and lean mass with training, part of it water; a small loss of fat % in older adults; perhaps memory | 3–5 g a day, full after about a month; or 20–25 g for 5–7 days, which upsets some stomachs | Effect `high`, dosing `moderate`, water note | Desai 2024, Forbes 2019 and 2021, Xu 2024 |
@@ -1309,8 +1311,30 @@ Doses are those of the articles, not advice. "Ours" is what the register has tod
 | Fibre | Psyllium has the best data for constipation; raise slowly, with water | Up to the fibre target | 14 g per 1000 kcal | Christodoulides 2016, Fu 2022 |
 | Multivitamin | "Insurance" for gaps, no longer life; men can get too much vitamin A or iron | One that stays near the reference values | Nothing | Biesalski 2017, Michels 2023 |
 | Collagen | Skin has the most data, joints in osteoarthritis some, muscle none; an incomplete protein; careful with kidney stones | 5–15 g a day | Nothing | Pu 2023, García-Coronado 2019, Brueckheimer 2025, Balshaw 2023 |
+| **OS:** Creatine | About 1 kg more lean mass with training (adults under 50); before or after training makes no difference; raises creatinine in blood tests without a clear change of the kidneys; brain: small or unclear | 3–5 g a day; 10 g at once upset more stomachs than 2 × 5 g | As above | Dinan 2022, Lugaresi 2013, Tsiaras 2026, Sandkühler 2023 |
+| **OS:** Caffeine | Endurance about 2–3 % better; 100 mg 4 h before bed without a measurable effect on sleep, 400 mg disturbs it much earlier in the day; coffee with a meal lowers iron absorption; a stop is felt for 2–9 days | 3–6 mg/kg | As above | Gardiner 2025, Burke 2015, Southward 2018, Morck 1983 |
+| **OS:** Pea protein | About like milk protein for building muscle protein; digested slightly less well | 30 g in the study | Protein range | Pinckaers 2024, McKendry 2024, Guillin 2022 |
+| **OS:** Psyllium | Lower LDL cholesterol; more regular stools; no weight loss. Needs water, and some hours between it and medicines | About 10 g a day | 14 g fibre per 1000 kcal | Not listed yet |
+| **OS:** Collagen | Knee pain: small effect. Skin: no effect left in studies not paid by makers. Tendons: very uncertain. Not a complete protein | Not stated here | Nothing | Myung 2025, Bischof 2024, Zdzieblik 2015 |
+| **OS:** Beetroot | Small gain in endurance; products differ about 50-fold in nitrate, so the nitrate counts and not the millilitres; blood pressure mixed | 8.4 mmol nitrate helped, 4.2 mmol did not | Nothing | Gallardo 2019, Wylie 2013, Poon 2025, Kapil 2015 |
+| **OS:** Omega-3 | 1 g a day: no clear gain for the heart in healthy people; more atrial fibrillation, above all in high doses | EPA and DHA count, not the oil | `d-29`, `x-16` (fish) | Manson 2019, Gencer 2021 |
+| **OS:** Taurine | Endurance: small gain; blood pressure a little lower; slower ageing: no longer well supported | 1.6–6 g | Nothing | Waldron 2018, Sun 2016, Tzang 2024 |
+| **OS:** Tyrosine | No gain in endurance; attention holds up better in cold or after too little sleep; older adults did worse with a high dose | 150 mg/kg in the studies | Nothing | Solon-Júnior 2023, Matsumoto 2026 |
+| **OS:** Magnesium | Blood pressure about 2 mmHg lower; sleep: small gain, weak studies; cramps: hardly any. The L-threonate form has no proof of more deep sleep | Limit for supplements: 250 mg (EU), 350 mg (USA) | `d-11` | Zhang 2016, Schuster 2025, Mah 2021, Garrison 2020 |
+| **OS:** Iron | Only with a shown deficiency; every other day is absorbed better | Not stated here | `d-11` | Stoffel 2020, Vaucher 2012 |
+| **OS:** Vitamin D3 and K2 | No fewer fractures, cancers or heart attacks in people without a deficiency; one very large yearly dose led to more falls. K2 changes blood markers, hard results are missing | Limit 4000 IU a day | `d-29`: food cannot answer | LeBoff 2022, Manson 2019, Sanders 2010 |
+| **OS:** Vitamin C | Colds about 8 % shorter; from 1000 mg a day more kidney stones in men | Not stated here | `d-11` | Ferraro 2016 |
+| **OS:** Ashwagandha | Better stress and sleep scores in short trials of low certainty; more strength in one trial with untrained men. Rare liver damage, effects on the thyroid | Not stated here | Nothing | Lopresti 2019, Cheah 2021, Wankhede 2015, Björnsson 2020, Hayashi 2024 |
+| **OS:** Rhodiola | Mixed; in one trial the placebo did better | Not stated here | Nothing | De Bock 2004, Punja 2014 |
+| **OS:** Glycine | Slightly better sleep scores in a few very small studies; sleep stages unchanged | 3 g before bed | Nothing | Bannai 2012 |
+| **OS:** Tart cherry | Less soreness and faster return of strength after hard exercise; sleep: one small study | Not stated here | Nothing | Hill 2021, Bell 2016, Howatson 2012 |
+| **OS:** Curcumin | Knee pain: modest. Rare serious liver damage, more with pepper extract | Not stated here | Nothing | Halegoua-DeMarzio 2023 |
+| **OS:** Coenzyme Q10 | Small effects in heart failure and migraine; muscle pain from statins unclear | Not stated here | Nothing | López-Lluch 2019 |
 
-L-theanine, ashwagandha and other plant extracts: not in these articles. For the pages, only supplements that Kuba logs would be read first (proposal).
+**OS**, only read shortened and too mixed or too small for a row: mushroom blends, lion's mane, bacopa, maca, moringa, NAD+, shilajit (can hold metals), spirulina (no reliable B12), berberine, boswellia, MSM, fenugreek, inositol, choline, nattokinase, astaxanthin, black cumin oil, green coffee, plant sterols and others.
+Two warnings from there, also unchecked: beta-carotene and more lung cancer in smokers; too much iodine and the thyroid.
+
+L-theanine is in neither. Kuba decided on 2027-01-02 that the pages become a full library (decision 61). The reading still starts with the supplements that he logs; the order is in `websites-2027-01.md`.
 
 ### Material for the open decisions
 
